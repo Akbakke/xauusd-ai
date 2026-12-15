@@ -3727,12 +3727,48 @@
         "reboot_dispatched": false,
         "remaining_invocations": 0,
         "research_fit_authorized": false,
-        "state": "HOST_IDLE_BLOCKED_BEFORE_REBOOT",
+        "state": "SUPERSEDED_BEFORE_DISPATCH",
+        "superseded_by": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_HOST_SCOPE.json",
+          "sha256": "8bc658267b88b70097150fafe392f4f2a18bee0e0b09c0a4d62c79aeb78e6fe8"
+        },
+        "training_authorized": false
+      },
+      "m5_price_fact_aux0_side_readout_fit_20261215_002": {
+        "TEST_authorized": false,
+        "codex_requalification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/AUX0_CODEX_IDENTITY_26_1212_2500_0.json",
+          "sha256": "35cdc77885d5aceba69d1f6458c201e3b859a783e7f7be234336eed0a0debd6a"
+        },
+        "current_blocker_count": 14,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_HOST_SCOPE.json",
+          "sha256": "8bc658267b88b70097150fafe392f4f2a18bee0e0b09c0a4d62c79aeb78e6fe8"
+        },
+        "latest_host_blocker": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_PHYSICAL_REBOOT/BLOCKED_20261215T164608628329Z.json",
+          "sha256": "adf213fc27565f590138bdba5269752788fbac5ac17ebe363366abc5220cf755"
+        },
+        "operator_restart": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_OPERATOR_WINDOWS_RESTART_20261215_001_RETURN.json",
+          "sha256": "a708ea884e94ac2e51dfce93950184e4bc12b769f0b11fe9d9c885605979f53c"
+        },
+        "plan": null,
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "c04fa544aabee242833017381d40ab4ea40898ba56141ee5c40b0b6aaafb7517"
+        },
+        "previous_blocker_count": 7,
+        "reboot_dispatched": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "HOST_DEFENDER_IDENTITY_BLOCKED_BEFORE_DISPATCH",
         "training_authorized": false
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify the exact updated signed Codex Sandbox Service identity in an immutable collector, retire FIT 001 before dispatch and bind fresh FIT 002 host scope. Require a fresh complete idle inspection before restart. Preserve sealed TEST and all other host checks.",
+      "next_action": "Qualify exact new signed Defender service files and four updated Defender task bindings, then bind fresh FIT 003 scope. Preserve immutable FIT 002 receipts and all runtime idle gates.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -3763,7 +3799,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T15:34:46.960415+00:00",
+      "observed_utc": "2026-12-15T16:46:08.628378+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -4222,7 +4258,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_FROZEN_SIDE_READOUT_HOST_IDLE_BLOCKED",
+      "status": "AUX0_FROZEN_SIDE_READOUT_HOST_DEFENDER_IDENTITY_BLOCKED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -4379,7 +4415,7 @@
     "latest_terminal_evidence_scope": "354550 TRAIN and 6024 June frozen AUX0 F32 hidden rows, exact paired CUDA parity and zero label reading.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "aux0_frozen_price_side_cuda_full_capture",
-    "observed_utc": "2026-12-15T15:34:46.960415+00:00",
+    "observed_utc": "2026-12-15T16:46:08.628378+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -4507,7 +4543,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_FROZEN_SIDE_READOUT_HOST_IDLE_BLOCKED",
+    "status": "AUX0_FROZEN_SIDE_READOUT_HOST_DEFENDER_IDENTITY_BLOCKED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7661,7 +7697,43 @@
     "reboot_dispatched": false,
     "remaining_invocations": 0,
     "research_fit_authorized": false,
-    "state": "HOST_IDLE_BLOCKED_BEFORE_REBOOT",
+    "state": "SUPERSEDED_BEFORE_DISPATCH",
+    "superseded_by": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_HOST_SCOPE.json",
+      "sha256": "8bc658267b88b70097150fafe392f4f2a18bee0e0b09c0a4d62c79aeb78e6fe8"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_side_readout_fit_20261215_002": {
+    "TEST_authorized": false,
+    "codex_requalification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/AUX0_CODEX_IDENTITY_26_1212_2500_0.json",
+      "sha256": "35cdc77885d5aceba69d1f6458c201e3b859a783e7f7be234336eed0a0debd6a"
+    },
+    "current_blocker_count": 14,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_HOST_SCOPE.json",
+      "sha256": "8bc658267b88b70097150fafe392f4f2a18bee0e0b09c0a4d62c79aeb78e6fe8"
+    },
+    "latest_host_blocker": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_PHYSICAL_REBOOT/BLOCKED_20261215T164608628329Z.json",
+      "sha256": "adf213fc27565f590138bdba5269752788fbac5ac17ebe363366abc5220cf755"
+    },
+    "operator_restart": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_OPERATOR_WINDOWS_RESTART_20261215_001_RETURN.json",
+      "sha256": "a708ea884e94ac2e51dfce93950184e4bc12b769f0b11fe9d9c885605979f53c"
+    },
+    "plan": null,
+    "pre_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+      "sha256": "c04fa544aabee242833017381d40ab4ea40898ba56141ee5c40b0b6aaafb7517"
+    },
+    "previous_blocker_count": 7,
+    "reboot_dispatched": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "HOST_DEFENDER_IDENTITY_BLOCKED_BEFORE_DISPATCH",
     "training_authorized": false
   },
   "m5_price_fact_aux0_warm_20261212_001": {
@@ -8384,14 +8456,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify the exact updated signed Codex Sandbox Service identity in an immutable collector, retire FIT 001 before dispatch and bind fresh FIT 002 host scope. Require a fresh complete idle inspection before restart. Preserve sealed TEST and all other host checks.",
-  "observed_utc": "2026-12-15T15:34:46.960415+00:00",
+  "next_action": "Qualify exact new signed Defender service files and four updated Defender task bindings, then bind fresh FIT 003 scope. Preserve immutable FIT 002 receipts and all runtime idle gates.",
+  "observed_utc": "2026-12-15T16:46:08.628378+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_FROZEN_SIDE_READOUT_HOST_IDLE_BLOCKED",
+  "status": "AUX0_FROZEN_SIDE_READOUT_HOST_DEFENDER_IDENTITY_BLOCKED",
   "tf32_allowed": false,
   "training_enabled": false
 }

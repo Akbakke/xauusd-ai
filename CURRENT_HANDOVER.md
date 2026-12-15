@@ -6,7 +6,7 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Status i policy er `AUX0_FROZEN_SIDE_READOUT_HOST_IDLE_BLOCKED`.
+Status i policy er `AUX0_FROZEN_SIDE_READOUT_HOST_DEFENDER_IDENTITY_BLOCKED`.
 Fullt frossent AUX0-opptak er komplett og forbrukt. Kilde `65108c16`,
 plan `5520953a`, SOURCE `0bfcaeee`, PREFLIGHT `b6e21187`, RESULT
 `0a207162`, TERMINAL `b0f65b4f` og FINAL `00229850` er verifisert.
@@ -26,15 +26,35 @@ syntetiske rader besto. En ekstra kontroll verifiserte begge aksejoinene
 mot arkivmetadata med erstattede vert-/fitkvitteringer og null åpne
 binærpayloads. Begge rutene venter på egen eksakt engangsadmisjon.
 
-FIT 001 var bundet til kilde `17bf715f8`, kvalifikasjon `915765a6`
-og host-scope `84f68d08`. Kl. 15:34 UTC viste helvertkontrollen de
-samme 86 blokkerende inventarradene på Windows-boot 62 som kl. 14:11
-og 15:30. Kvittering `7c851183`. Ingen PRE_INSPECTION, omstart,
-fitplan eller claim. Windows har installert signert Codex Sandbox
-Service `26.1212.2500.0`. Samleren var bundet til den forrige
-versjonen. Kvalifiser tjenestens eksakte nye identitet og bind
-FIT 002 til en fersk helvertkontroll. Apper, GPU og vedlikehold
-følger de samme tomgangskravene.
+FIT 002 har kilde `cdd39fde5`, kvalifikasjon `9b12eb56` og
+host-scope `8bc65826`. Signert Codex Sandbox Service `26.1212.2500.0`
+er bundet i identitetskvittering `35cdc778`. Den eksakte samleren
+`98bb1f57` endrer kun egen sti og tjenestens bundne sti/hash.
+FIT 001 er erstattet før omstart eller claim. Bevar scope `84f68d08`
+og siste blokkering `7c851183`.
+
+Helvertkontroll kl. 15:40 UTC på Windows-boot 62 verifiserte
+tjenesten som inaktivt kjent vedlikehold, kvittering `bad4978f`.
+Da falt kun to oppføringer for samme tjenesterad bort. Kl. 15:42
+UTC var signatur og hash uendret. Målt CPU-aktivitet i tjenesten
+gjorde at begge oppføringene kom tilbake. De øvrige 84 oppføringene
+var identiske. Siste kvittering `3b20ef9b`. Ingen PRE_INSPECTION,
+omstart, fitplan eller claim.
+
+Brukeren bestilte ordinær omstart av 3090. Windows-boot 62 → 63 og
+ny WSL-ID er verifisert i returkvittering `a708ea88`. FIT 002-tomgangs-
+kontrollen besto på boot 63, PRE_INSPECTION `c04fa544`. Den påkrevde
+ferske kontrollen ved dispatch fant deretter aktiv Windows Update
+via `MoUsoCoreWorker.exe`. Kvittering `5a044480` har sju
+blokkerende oppføringer. Ingen INTENT, DISPATCH, ny FIT-omstart,
+fitplan eller claim. Kl. 16:46 UTC var oppdateringen avsluttet.
+Ny plattform `4.18.26110.10-0` endret eksakte identitetsbindinger
+for fire allerede kjente Defender-prosesser og fire registrerte
+oppgaver. Kvittering `adf213fc`. Uavhengig elevert kontroll
+`9d838d2a` bekreftet for de fire oppgavene eksakt XML, køstatus,
+null registrerte instanser og null kjørende instanser inkludert
+skjulte. Kvalifiser bare identitetsendringene og bind nytt FIT 003-
+scope. Driftsvakter og TEST-segl består.
 
 ### Parkert historisk 2019–2020-kontroll
 

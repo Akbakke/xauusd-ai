@@ -16,7 +16,6 @@ import sys
 import tarfile
 import tempfile
 
-from gx1.audit import native_m5_aux0_codex_identity_261212_v1 as aux0_codex
 from gx1.audit import native_m5_price_fact_order_codex_identity_v1 as codex
 from gx1.audit import native_m5_price_fact_order_host_v1 as host
 
@@ -343,18 +342,20 @@ EARLY_DEV_FIT_BOOT = BootContext(
 
 
 AUX0_SIDE_READOUT_FIT_BOOT = BootContext(
-    "M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_002",
+    "M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_003",
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001" / "TERMINAL.json"),
      "sha256": "b0f65b4f991a138013f764bbf20d50a3dfebe404bd708a72c904591d43513906"},
     EARLY_DEV_FIT_BOOT.previous_boot,
-    "m5_price_fact_aux0_side_readout_fit_20261215_002",
+    "m5_price_fact_aux0_side_readout_fit_20261215_003",
 )
 
 
 def collector_identity(context):
     if context == AUX0_SIDE_READOUT_FIT_BOOT:
-        ref = host.file_ref(aux0_codex.RECEIPT_PATH)
-        return ref, aux0_codex.require_requalification(ref)
+        from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
+
+        ref = host.file_ref(aux0_defender.RECEIPT_PATH)
+        return ref, aux0_defender.require_requalification(ref)
     return CODEX, codex.require_requalification(CODEX)
 
 
@@ -614,7 +615,8 @@ def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
             context.previous_boot, context.previous_terminal]
     if context == AUX0_SIDE_READOUT_FIT_BOOT:
-        refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"]))
+        refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
+                     identity_record["queue_proof"]))
     return refs
 
 
