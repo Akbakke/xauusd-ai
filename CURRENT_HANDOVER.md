@@ -6,30 +6,25 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Status i policy er `AUX0_FROZEN_SIDE_CUDA_WITNESS_COMPLETE`.
-Signert CUDA-vitne er komplett og forbrukt. Kilde `d92d41a1`,
-SOURCE `13838c1c`, PREFLIGHT `fb0fff20`, RESULT `486ebe6a`,
-TERMINAL `ca0fd28a` og FINAL `67868867` er verifisert.
-576 F32-rader à 128 verdier på samme akse som CPU-vitnet. Eksakt
-UP-input i samme forward, kontrollert FULL10-restore og frossen
-modell/RNG. Begge juni-logittene gjenskapt bit for bit på første
-B96. Maksimal observert CPU–CUDA-differanse i h var 1,45e-5.
+Status i policy er `AUX0_FROZEN_SIDE_CUDA_FULL_CAPTURE_COMPLETE`.
+Fullt frossent AUX0-opptak er komplett og forbrukt. Kilde `65108c16`,
+plan `5520953a`, SOURCE `0bfcaeee`, PREFLIGHT `b6e21187`, RESULT
+`0a207162`, TERMINAL `b0f65b4f` og FINAL `00229850` er verifisert.
+Separate F32-arkiver à 128 verdier per rad. TRAIN `3f27a11b` har
+354 550 rader, juni `5607a697` har 6 024. Totalt 3 757 forwards med
+original B96 og haler på 22 og 72 rader. Seks vitnepakker gjenskapt
+bit for bit. Begge originale CUDA-juni-logitter gjenskapt bit for bit
+på samtlige 6 024 rader. Null optimizer, fit, juniutfall og TEST.
 
-Seks CUDA-forwards: første 1,231 s, varme 0,486–0,497 s, median
-0,491 s synkronisert per B96. Hele jobben tok 96,77 s. CUDA reserverte
-484 MiB, guard observerte maksimalt 1 304 MiB og 155,51 W, 50/52 °C,
-med 65 prøver og verifisert 200 W før og etter. Første preflight
-stanset på signert telemetri-timeout uten claim. Samme plan besto
-etter ny fersk runtime-kontroll. Null trening, juniutfall og TEST.
-CPU-vitne `e9244973` og FINAL `8b471f1a` beholdes.
-
-Neste steg er en separat signert, nulloppdaterings full capture av
-354 550 TRAIN- og 6 024 juni-rader med identiske B96 og haler. Bevar
-atskilte TRAIN-/juni-artefakter og eksakt paritet mot CUDA-vitnet.
-Estimert varm forwardtid ved målt maks er ca. 31,1 min for 3 757
-packets, pluss data, restore og arkivering. Bruk eksisterende guard
-og egen forhåndsbundet kapasitetskontroll. Frys TRAIN-leseren før
-juni-fasit åpnes. Ingen prognosegevinst er målt ennå.
+Jobbtid 1 947,09 s, 1 829,84 s synkronisert forward, 480 MiB CUDA-
+reservasjon. Guard observerte 1 215 prøver, 182,52 W, GPU 62 °C og
+minne 68 °C som topp, innen de bundne grensene. Opptaket gir ennå
+ingen rangering av den nye leseren. FIT-ruten bindes til de to TRAIN-
+arkivene og en fersk fysisk boot. Den separate SCORE-ruten krever
+verifisert FIT/FINAL før juniutfall åpnes. Åtte fokuserte tester med
+syntetiske rader besto. En ekstra kontroll verifiserte begge aksejoinene
+mot arkivmetadata med erstattede vert-/fitkvitteringer og null åpne
+binærpayloads. Begge rutene venter på egen eksakt engangsadmisjon.
 
 ### Parkert historisk 2019–2020-kontroll
 
