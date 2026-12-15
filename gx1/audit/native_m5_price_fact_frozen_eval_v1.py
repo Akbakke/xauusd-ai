@@ -417,7 +417,10 @@ def _price_fact_dev_payload_guard(plan):
             path = canonical
         else:
             writing = isinstance(mode, str) and any(c in mode for c in 'wa+x') or isinstance(flags, int) and bool(flags&(os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND))
-            if path not in inputs|outputs or writing: deny(path)
+            if path not in inputs|outputs or writing or (
+                path in inputs and path not in state.get('active_inputs', inputs)
+            ):
+                deny(path)
         state['physical_payload_opens'][path] = state['physical_payload_opens'].get(path, 0)+1
     sys.addaudithook(audit)
     return state

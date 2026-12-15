@@ -120,6 +120,16 @@ ved +5/+15. Faste horisonter, priorsannsynligheter, leser og
 persistens beholdes ved en senere urørt skår. En slik skår
 venter fortsatt på kvalifisert fysisk TEST-disjunkt kilde.
 
+En egen paret juni-diagnose kan skåre den ferdig frosne
+persistensreferansen på de opprinnelige 6 024 utstedelsene. V3s
+2026-part `30c20d98` går til siste M5-barstart før 1. juli. Den
+siste lukken ved skillet ekskluderes. Prognosefasen låser de fem
+persistenslogittene før den separate lesingen av juniutfall.
+Original AUX0-logit, frosne priorer, leserskårer, horisonter og
+moden støtte er bundet. Ingen ny fit eller modellvalg i juni.
+48 fokuserte tester og arkivert metadata-preflight uten
+nyttelast besto. Dette er gjenbrukt DEV.
+
 ### Vertskjede og parkert historisk kontroll
 
 Operatørbestilt omstart 62 → 63 er verifisert i `a708ea88`. FIT 001
