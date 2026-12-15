@@ -67,6 +67,15 @@ sluttet på den samme 2025-batchen med 22 rader. Kontrasten
 endret hele rekkefølgen, og effekten av akkurat slutten av
 2025 er fortsatt uisolert. Rekkefølge RESULT e8457198.
 
+De to stegrekkene `ee1ca617` og `e8457198` ble matchet på
+alle 3 694 batch-ID-er, issue- og kildeaksehasher, støtte per
+horisont og oppdateringsflagg. På de samme 256 2025-batchene
+mellom steg 3 328 og 3 584 var log loss før oppdatering
+0,68663 kronologisk og 0,69213 kalenderflettet (6 098 703
+kjente par). Siste 110 ga 0,68604 og 0,69029 (2 508 735 par).
+Det er lavere tap i den kronologiske treningsbanen. Armene
+så batchene på ulike steg, og målingen gjelder TRAIN.
+
 ### AUX0 før de siste 366 treningsstegene
 
 Frossen CPU-kontroll av de kronologiske AUX0-checkpointene
