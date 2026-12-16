@@ -16,6 +16,7 @@ if __name__ == "__main__":
 
 from gx1.audit import native_m5_h1_linear_host_v1 as storage
 from gx1.audit import native_m5_price_fact_centered_up_june_inputs_v1 as centered_june
+from gx1.audit import native_m5_price_fact_centered_up_level_rank_v1 as level_rank
 from gx1.audit import native_m5_h1_m5_context_v1 as archive
 from gx1.audit import native_m5_price_fact_frozen_eval_v1 as binary
 from gx1.audit import native_m5_price_fact_frozen_side_readout_run_v1 as readout
@@ -61,8 +62,9 @@ ATTRIBUTE = Stage("M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001", Non
 GRADIENT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001", None)
 BATCH_SUPPORT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001", None)
 CENTERED_JUNE_SCORE = Stage(centered_june.SCORE, None)
+LEVEL_RANK = Stage(level_rank.NAME, None)
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
-          "centered_june_score": CENTERED_JUNE_SCORE}
+          "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -113,6 +115,15 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == LEVEL_RANK:
+        leaves = (
+            "gx1/audit/native_m5_price_fact_centered_up_level_rank_v1.py",
+            "gx1/contracts/native_m5_price_fact_order_execution_v1.py",
+            "gx1/audit/native_m5_low_adverse_data_v1.py",
+            "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py",
+            "tests/test_native_m5_price_fact_centered_up_level_rank_v1.py",
+        )
+        return [*source_refs(CENTERED_JUNE_SCORE), *(host.file_ref(host.REPO / leaf) for leaf in leaves)]
     if stage == CENTERED_JUNE_SCORE:
         leaves = (
             "gx1/audit/native_m5_price_fact_later_readout_run_v1.py",
@@ -448,7 +459,9 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == CENTERED_JUNE_SCORE:
+    if stage == LEVEL_RANK:
+        inputs, metadata, parents, predecessor = level_rank.bindings(q)
+    elif stage == CENTERED_JUNE_SCORE:
         predecessor = q["previous_terminal"]
         inputs, metadata, parents = centered_june.score_bindings(predecessor, q["capture_final"])
     elif stage == BATCH_SUPPORT:
@@ -470,7 +483,7 @@ def plan_document(stage):
     elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
-    rows = (centered_june.ROWS if stage == CENTERED_JUNE_SCORE
+    rows = (level_rank.ROWS if stage == LEVEL_RANK else centered_june.ROWS if stage == CENTERED_JUNE_SCORE
             else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
     return {"name": stage.name, "source_commit": q["source_commit"], "source_qualification": qualified,
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
@@ -594,6 +607,13 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["fit_calls"] == report["optimizer_updates"] == 0
                  and report["historical_reference_replay_exact"] is True, "EXACT_CENTERED_JUNE_SCORE")
             body = {"score": report, "capture": metadata["candidate_capture"], "NN_forwards": 0}
+        elif stage == LEVEL_RANK:
+            report = level_rank.run(inputs, metadata, guard, stage.root, binding, claim)
+            need(report["rows_TRAIN"] == plan["rows"] and report["rows_June"] == centered_june.ROWS
+                 and report["june_original_scores_replayed"] is True and report["test_data_used"] is False
+                 and report["forward_calls"] == report["fit_calls"] == report["optimizer_updates"] == 0,
+                 "EXACT_PAIRED_LEVEL_RANK")
+            body = {"diagnostic": report, "NN_forwards": 0}
         elif stage == GRADIENT:
             body = {"gradient": measure_train_gradient(inputs, metadata), "TRAIN_only": True,
                     "NN_forwards": 0, "model_or_checkpoint_opens": 0}
@@ -641,6 +661,16 @@ def finish(stage, binding, policy_ref, lane, guard):
             output = result["packet" if stage == DATA else "prediction"]["arrays"]
             need(output["path"] == str(stage.root / stage.output), "EXACT_FINAL_OUTPUT")
             refs.append(output)
+    if stage == LEVEL_RANK:
+        for key, file in (("train_level", level_rank.LEVEL_SEAL), ("june_adjustment", level_rank.JUNE_SEAL)):
+            path = stage.root / file
+            if terminal["status"] == "COMPLETE" or path.is_file():
+                seal = host.file_ref(path)
+                records = host.read(seal, path)
+                need(records["claim"] == terminal["claim"] and records["plan"] == binding
+                     and (terminal["status"] != "COMPLETE" or result["diagnostic"][key] == seal),
+                     "EXACT_FINAL_LEVEL_RANK_SEAL")
+                refs.append(seal)
     if stage == SCORE and (stage.root / "FORECAST.json").is_file():
         seal = host.file_ref(stage.root / "FORECAST.json")
         forecast = host.read(seal)
