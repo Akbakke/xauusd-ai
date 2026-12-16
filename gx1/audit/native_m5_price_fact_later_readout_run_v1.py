@@ -18,6 +18,7 @@ from gx1.audit import native_m5_h1_linear_host_v1 as storage
 from gx1.audit import native_m5_price_fact_centered_up_june_inputs_v1 as centered_june
 from gx1.audit import native_m5_price_fact_centered_up_level_rank_v1 as level_rank
 from gx1.audit import native_m5_price_fact_centered_up_cross_inputs_v1 as cross_june
+from gx1.audit import native_m5_price_fact_centered_up_train_head_inputs_v1 as train_head
 from gx1.audit import native_m5_h1_m5_context_v1 as archive
 from gx1.audit import native_m5_price_fact_frozen_eval_v1 as binary
 from gx1.audit import native_m5_price_fact_frozen_side_readout_run_v1 as readout
@@ -65,8 +66,10 @@ BATCH_SUPPORT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001", 
 CENTERED_JUNE_SCORE = Stage(centered_june.SCORE, None)
 LEVEL_RANK = Stage(level_rank.NAME, None)
 CROSS_JUNE_SCORE = Stage(cross_june.SCORE, None)
+TRAIN_HEAD_SCORE = Stage(train_head.SCORE, None)
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
-          "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE}
+          "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE,
+          "train_head_score": TRAIN_HEAD_SCORE}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -117,6 +120,16 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == TRAIN_HEAD_SCORE:
+        leaves = (
+            "gx1/audit/native_m5_price_fact_centered_up_train_head_inputs_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_train_head_scores_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_level_rank_v1.py",
+            "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py",
+            "gx1/audit/native_m5_low_adverse_data_v1.py",
+            "tests/test_native_m5_price_fact_centered_up_train_head_scores_v1.py",
+        )
+        return [*source_refs(CENTERED_JUNE_SCORE), *(host.file_ref(host.REPO / leaf) for leaf in leaves)]
     if stage == CROSS_JUNE_SCORE:
         leaves = (
             "gx1/audit/native_m5_price_fact_centered_up_cross_inputs_v1.py",
@@ -470,7 +483,10 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == CROSS_JUNE_SCORE:
+    if stage == TRAIN_HEAD_SCORE:
+        predecessor = q["previous_terminal"]
+        inputs, metadata, parents = train_head.score_bindings(predecessor, q["capture_final"])
+    elif stage == CROSS_JUNE_SCORE:
         predecessor = q["previous_terminal"]
         inputs, metadata, parents = cross_june.score_bindings(predecessor, q["capture_final"])
     elif stage == LEVEL_RANK:
@@ -497,7 +513,7 @@ def plan_document(stage):
     elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
-    rows = (level_rank.ROWS if stage == LEVEL_RANK else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE)
+    rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE) else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE)
             else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
     return {"name": stage.name, "source_commit": q["source_commit"], "source_qualification": qualified,
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
@@ -607,6 +623,27 @@ def cross_score_work(inputs, metadata, guard):
     return {**report, "historical_diagonal_scores_exact": True}
 
 
+def train_head_score_work(inputs, metadata, guard):
+    import numpy as np
+
+    from gx1.audit import native_m5_price_fact_centered_up_train_head_scores_v1 as scores
+    from gx1.audit.native_m5_low_adverse_data_v1 import decode_selected
+
+    forecast = inputs["head_forecast"]
+    guard["active_inputs"] = [forecast["path"]]
+    packet = decode_selected(forecast, metadata["head_forecast_headers"],
+                             ("issue_ns", "source_rows", "sci_head_sci_hidden", "centered_head_sci_hidden"))
+    need(set(guard["physical_payload_opens"]) == {forecast["path"]}, "TRAIN_HEAD_FORECAST_BEFORE_OUTCOME")
+    guard["active_inputs"] = [inputs["train_truth"]["path"]]
+    truth = decode_selected(inputs["train_truth"], metadata["train_truth_headers"],
+                            ("issue_ns", "source_rows", "net_change_bps", "net_price_known"))
+    for key in ("net_change_bps", "net_price_known"):
+        truth[key] = np.ascontiguousarray(truth[key][:, level_rank.COLUMNS])
+    report = scores.score(packet, truth, host.read(metadata["price_statistics"]))
+    scores.require_sci005_replay(report, host.read(metadata["level_rank_comparison"])["diagnostic"]["TRAIN"])
+    return {**report, "archived_sci005_scores_exact": True}
+
+
 def execute(stage, binding, plan, policy_ref, cap, guard):
     from gx1.audit import native_m5_full_direction_study_v1 as npz
 
@@ -658,6 +695,11 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["fit_calls"] == report["optimizer_updates"] == 0
                  and report["historical_reference_replay_exact"] is True, "EXACT_CENTERED_JUNE_SCORE")
             body = {"score": report, "capture": metadata["candidate_capture"], "NN_forwards": 0}
+        elif stage == TRAIN_HEAD_SCORE:
+            report = train_head_score_work(inputs, metadata, guard)
+            need(report["rows"] == plan["rows"] and report["archived_sci005_scores_exact"] is True,
+                 "EXACT_TRAIN_HEAD_SCORE")
+            body = {"score": report, "capture": metadata["candidate_capture"], "NN_forwards": 0, "TRAIN_only": True}
         elif stage == CROSS_JUNE_SCORE:
             report = cross_score_work(inputs, metadata, guard)
             need(report["rows"] == plan["rows"] and report["historical_diagonal_scores_exact"] is True,
@@ -686,7 +728,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
         need(0 < peak <= cap["memory_max"], "VERIFIED_CGROUP_PEAK")
         result = host.publish(stage.root / "RESULT.json", {
             **body, "plan": binding, "claim": claim, "fit_calls": 0, "optimizer_updates": 0, "test_data_used": False,
-            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT), "payload": guard, "peak_memory_bytes": peak,
+            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT, TRAIN_HEAD_SCORE), "payload": guard, "peak_memory_bytes": peak,
             "elapsed_seconds": time.monotonic() - start,
         })
     except BaseException as exc:

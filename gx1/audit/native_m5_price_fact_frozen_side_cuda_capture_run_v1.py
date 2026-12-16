@@ -24,6 +24,7 @@ from gx1.audit import native_m5_h1_m5_context_v1 as archives
 from gx1.audit import native_m5_price_fact_frozen_eval_v1 as frozen
 from gx1.audit import native_m5_price_fact_centered_up_june_inputs_v1 as centered_june
 from gx1.audit import native_m5_price_fact_centered_up_cross_inputs_v1 as cross_june
+from gx1.audit import native_m5_price_fact_centered_up_train_head_inputs_v1 as train_head
 from gx1.audit import native_m5_price_fact_order_host_v1 as host
 
 core, guards = guarded.core, guarded.guards
@@ -46,6 +47,7 @@ class Capture:
     later: bool = False
     centered: bool = False
     cross: bool = False
+    train_head: bool = False
 
     @property
     def root(self):
@@ -76,6 +78,8 @@ class Capture:
 
     @property
     def rows(self):
+        if self.train_head:
+            return {"train": TRAIN_ROWS}
         if self.centered or self.cross:
             return {"june": JUNE_ROWS}
         if self.later:
@@ -88,12 +92,16 @@ class Capture:
 
     @property
     def outputs(self):
+        if self.train_head:
+            return {"train": "FORECAST.npz"}
         if self.centered or self.cross:
             return {"june": "FORECAST.npz"}
         return {role: role.upper() + "_HIDDEN.npz" if self.full or self.later else "HIDDEN.npz" for role in self.rows}
 
     @property
     def predecessor(self):
+        if self.train_head:
+            return train_head.PREDECESSOR
         if self.cross:
             return cross_june.PREDECESSOR
         if self.centered:
@@ -114,6 +122,7 @@ LATER = Capture("M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001",
 
 CENTERED_JUNE = Capture(centered_june.CAPTURE, centered_june.CAPTURE.lower(), False, LIMITS, centered=True)
 CROSS_JUNE = Capture(cross_june.CAPTURE, cross_june.CAPTURE.lower(), False, LIMITS, cross=True)
+TRAIN_HEAD = Capture(train_head.CAPTURE, train_head.CAPTURE.lower(), False, LIMITS, train_head=True)
 
 CPU_REFS = {
     "plan": {"path": str(host.EVIDENCE / (CPU_NAME + "_PLAN.json")),
@@ -272,12 +281,22 @@ def cross_june_source_refs():
     return [*centered_june_source_refs(), *(host.file_ref(host.REPO / key) for key in additional)]
 
 
+def train_head_source_refs():
+    added = ("gx1/audit/native_m5_price_fact_centered_up_train_head_inputs_v1.py",
+             "gx1/audit/native_m5_price_fact_centered_up_train_head_worker_v1.py",
+             "tests/test_native_m5_price_fact_centered_up_train_head_worker_v1.py")
+    return [*cross_june_source_refs(), *(host.file_ref(host.REPO / key) for key in added)]
+
+
 def centered_june_plan_document(job):
     qref, runtime = host.file_ref(job.qualification), host.file_ref(job.runtime)
     q, live = host.read(qref), host.read(runtime)
     host.head_clear(q["source_commit"])
     core.future_cuda_require_runtime(live)
-    if job.cross:
+    if job.train_head:
+        inputs, capture_metadata, parents, archived_runtime = train_head.capture_inputs()
+        sources = train_head_source_refs()
+    elif job.cross:
         inputs, capture_metadata, parents, archived_runtime = cross_june.capture_inputs()
         sources = cross_june_source_refs()
     else:
@@ -297,13 +316,19 @@ def centered_june_plan_document(job):
                       "outcomes_allowed": False, "reused_development_only": True},
             "execution": {"class": "trainer", "memory": "20G", "swap": "512M", "guard_limits": job.limits},
             "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
-    if job.cross:
+    if job.train_head:
+        plan["capture_metadata"] = capture_metadata
+        plan["reference_runtime"] = archived_runtime
+        plan["scope"] = {"rows": TRAIN_ROWS, "batch_rows": B96, "tail_rows": TRAIN_ROWS % B96,
+                         "head_packets": job.forwards, "native_forwards": 0,
+                         "full_width_affine_calls": 2 * job.forwards, "outcomes_allowed": False}
+    elif job.cross:
         plan["capture_metadata"] = capture_metadata
     return plan
 
 
 def plan_document(job=WITNESS):
-    if job.centered or job.cross:
+    if job.centered or job.cross or job.train_head:
         return centered_june_plan_document(job)
     if job.later:
         return later_plan_document(job)
@@ -423,6 +448,8 @@ def run(binding, preflight, job=WITNESS):
         from gx1.audit import native_m5_price_fact_centered_up_june_capture_v1 as worker
     elif job.cross:
         from gx1.audit import native_m5_price_fact_centered_up_cross_worker_v1 as worker
+    elif job.train_head:
+        from gx1.audit import native_m5_price_fact_centered_up_train_head_worker_v1 as worker
     from gx1.audit.native_m5_full_direction_study_v1 import _publish_direction_path_npz
 
     require(not FIREWALL["denied_attempts"] and sys.dont_write_bytecode
@@ -437,7 +464,9 @@ def run(binding, preflight, job=WITNESS):
     lane = policy_binding(host.read(policy_ref), binding, active=not preflight, job=job)
     archives.archive_verified(lane["SOURCE_backup"], binding, "SOURCE", name=job.name)
     reference = job.predecessor
-    if job.cross:
+    if job.train_head:
+        train_head.capture_inputs()
+    elif job.cross:
         cross_june.capture_inputs()
     elif job.centered:
         centered_june.capture_inputs()
@@ -450,10 +479,13 @@ def run(binding, preflight, job=WITNESS):
                                   name=WITNESS.name if job.full else CPU_NAME)
     guard = frozen._price_fact_dev_payload_guard(plan)
     inputs = {key: value for key, value in plan["inputs"].items() if key != "reference_capture"}
-    prepared = worker.prepare(inputs, plan["capture_metadata"]) if job.cross else worker.prepare(inputs)
+    prepared = (worker.prepare(inputs, plan["capture_metadata"]) if job.cross or job.train_head
+                else worker.prepare(inputs))
     live = core.collect_future_cuda_runtime_metadata()
     core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
-    if job.centered or job.cross:
+    if job.train_head:
+        archived_runtime = plan["reference_runtime"]
+    elif job.centered or job.cross:
         archived_runtime = host.read(inputs["scientific_plan"])["metadata"]["runtime"]
     elif job.later:
         archived_runtime = host.read(plan["reference_result"])["runtime"]
@@ -472,7 +504,8 @@ def run(binding, preflight, job=WITNESS):
     job.root.mkdir()
     claim = host.publish(job.root / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
                                                "remaining_invocations": 0, "observed_utc": host.stamp()})
-    print(f"Signed AUX0 CUDA capture claimed, {job.forwards} forwards", flush=True)
+    work_unit = "head packets" if job.train_head else "forwards"
+    print(f"Signed AUX0 CUDA capture claimed, {job.forwards} {work_unit}", flush=True)
     start = time.monotonic()
 
     def timeout(_signum, _frame):
@@ -487,7 +520,10 @@ def run(binding, preflight, job=WITNESS):
              patch.object(torch.autograd, "backward", _forbid_update), \
              patch.object(torch.autograd, "grad", _forbid_update), \
              patch.object(torch.Tensor, "backward", _forbid_update):
-            if job.cross:
+            if job.train_head:
+                measured, arrays = worker.capture(inputs, plan["capture_metadata"], runtime=live)
+                cohorts = {"train": arrays}
+            elif job.cross:
                 measured, arrays = worker.capture(inputs, plan["capture_metadata"], runtime=live)
                 cohorts = {"june": arrays}
             elif job.later or job.centered:
@@ -498,7 +534,20 @@ def run(binding, preflight, job=WITNESS):
             else:
                 measured, arrays = worker.capture(inputs, runtime=live)
                 cohorts = {"witness": arrays}
-        if job.cross:
+        if job.train_head:
+            counts = measured["counts"]
+            require(counts["NN_forwards"] == counts["forward_rows"] == 0
+                    and counts["head_replay_rows"] == measured["rows"] == TRAIN_ROWS
+                    and counts["full_width_affine_calls"] == 2 * measured["packets"] == 2 * job.forwards
+                    and measured["tail_rows"] == TRAIN_ROWS % B96 and measured["batch_rows"] == B96
+                    and measured["runtime_state_preserved"] is measured["diagonal_order_and_ties_preserved"]
+                    is measured["sci005_arm_uses_archived_logits"] is True and measured["test_data_used"] is False
+                    and set(arrays) == {"issue_ns", "source_rows", "sci_head_sci_hidden", "centered_head_sci_hidden"}
+                    and all(measured[key] == 0 for key in ("updates", "optimizer_constructions", "fit_calls",
+                                                           "score_calls", "target_arrays_decoded")),
+                    "EXACT_FROZEN_TRAIN_HEAD_REPLAY")
+            difference = None
+        elif job.cross:
             counts = measured["counts"]
             require(counts["NN_forwards"] == counts["provider_packet_gathers"] == job.forwards
                     and counts["forward_rows"] == measured["rows"] == JUNE_ROWS
@@ -560,7 +609,7 @@ def run(binding, preflight, job=WITNESS):
         guard["enabled"] = False
         end_power = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
         expected_opens = {plan["inputs"][key]["path"] for key in worker.PAYLOAD_KEYS}
-        if not (job.later or job.centered or job.cross):
+        if not (job.later or job.centered or job.cross or job.train_head):
             expected_opens.add(plan["inputs"]["reference_capture"]["path"])
         expected_opens.update(str(job.root / name) for name in job.outputs.values())
         require(core.physical_windows_boot_id() == live["physical_windows_boot_id"]
@@ -570,7 +619,8 @@ def run(binding, preflight, job=WITNESS):
                 and host.file_ref(job.plan) == binding and plan == plan_document(job), "SIGNED_SOURCE_PAYLOAD_RUNTIME_BOOKENDS")
         result = host.publish(job.root / "RESULT.json", {"plan": binding, "claim": claim, "capture": capture,
                               "measured": measured, "max_abs_reference_hidden_difference": difference,
-                              "reference": ("archived_SCI005_and_centered_June_diagonal_rank_ties" if job.cross
+                              "reference": ("archived_SCI005_TRAIN_native_M5_representation" if job.train_head
+                                            else "archived_SCI005_and_centered_June_diagonal_rank_ties" if job.cross
                                             else "archived_SCI005_June_axes_only" if job.centered
                                             else "archived_CUDA_parity_metadata" if job.later
                                             else "CUDA_witness" if job.full else "CPU_witness"),
@@ -600,7 +650,7 @@ def archive_phase(binding, label, job=WITNESS):
     lane = policy_binding(host.read(policy_ref), binding, active=label == "FINAL", job=job)
     if label == "SOURCE":
         refs = [binding, plan["source_qualification"], plan["runtime_proof"], *plan["sources"]]
-        if job.centered or job.cross:
+        if job.centered or job.cross or job.train_head:
             refs.extend(plan["parents"])
         else:
             refs.extend([*job.predecessor.values(), plan["reference_result"]])
@@ -633,7 +683,7 @@ def main():
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--preflight", action="store_true")
     args = parser.parse_args()
-    jobs = {job.plan: job for job in (WITNESS, FULL, LATER, CENTERED_JUNE, CROSS_JUNE)}
+    jobs = {job.plan: job for job in (WITNESS, FULL, LATER, CENTERED_JUNE, CROSS_JUNE, TRAIN_HEAD)}
     require(args.plan_json in jobs and re.fullmatch("[0-9a-f]{64}", args.plan_sha256), "EXACT_PLAN")
     job = jobs[args.plan_json]
     print(run({"path": str(job.plan), "sha256": args.plan_sha256}, args.preflight, job), flush=True)

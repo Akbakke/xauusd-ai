@@ -2238,7 +2238,10 @@ configure_frozen_sequence_cuda_probe() {
       local later_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
       local centered_output="${output}M5_PRICE_FACT_AUX0_CENTERED_UP_JUNE_CAPTURE_20261216_001"
       local cross_output="${output}M5_PRICE_FACT_AUX0_CENTERED_UP_CROSS_JUNE_CAPTURE_20261216_001"
-      if [[ "${5:-}" == "${cross_output}_PLAN.json" ]]; then
+      local train_head_output="${output}M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001"
+      if [[ "${5:-}" == "${train_head_output}_PLAN.json" ]]; then
+        output="$train_head_output"
+      elif [[ "${5:-}" == "${cross_output}_PLAN.json" ]]; then
         output="$cross_output"
       elif [[ "${5:-}" == "${centered_output}_PLAN.json" ]]; then
         output="$centered_output"

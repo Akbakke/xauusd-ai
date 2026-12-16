@@ -1714,6 +1714,8 @@ def test_running_telemetry_query_failure_preserves_diagnostic_and_rejects_stdout
      "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
     ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_CENTERED_UP_CROSS_JUNE_CAPTURE_20261216_001",
      "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
+    ("native_m5_price_fact_frozen_side_cuda_capture_run_v1", "M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001",
+     "native_m5_frozen_sequence_cuda_probe_run_v1", (900, 870)),
     ("native_m5_price_fact_centered_up_gradient_probe_run_v1", "M5_PRICE_FACT_AUX0_CENTERED_UP_VJP_20261215_001",
      "native_m5_price_fact_frozen_side_cuda_capture_run_v1", (900, 870)),
 ])
