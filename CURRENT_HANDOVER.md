@@ -6,9 +6,53 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED`.
-Siste TERMINAL `04a0083f`, RESULT `97a391e7`, FINAL `aaa3fb5b`.
+Policy `AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED`.
+Siste TERMINAL `dad67674`, RESULT `2ac82c0e`, FINAL `d3292025`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Isolert H1-sidegradient og bitidentisk gjenoppretting
+
+WARM og COLD brukte original 7 250-output INITIAL og native prisoppgave.
+Hjelpeleddet var binært krysstap for sertifisert OPP/NED i neste hele
+provider-H1, på det separate H1-sidehodet. Skalaen var den frosne native
+`(TRAIN_rows / 96) / global_TRAIN_M`. Alle fem tidsrammer inngikk i
+modellen. På hver felles forward var den opprinnelige prisgradienten
+bitidentisk. Andre hjelpehoder fikk ingen direkte gradient eller
+AdamW-tilstand.
+
+| TRAIN-batch | Sertifisert H1-side | H1-steg | Prissteg | H1-representasjon L2 | Endring i delt vektgradient L2 |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 72 | 1 | 1 | 0 | 0 |
+| 2 | 48 | 2 | 2 | 2,0183e-8 | 9,8554e-7 |
+| 228 | 0 | 2 | 3 | 0 | 0 |
+| 3693 | 10 | 3 | 4 | 1,0186e-8 | 4,5264e-7 |
+
+H1-vektgradienten i første steg var 3,9464e-4 L2. Etter den første
+oppdateringen var gradientkontakten med delt representasjon målbar.
+På batch 228 beholdt H1-hodet vekter, bias og begge AdamW-momenter
+bitidentisk mens prisoppgaven tok et steg. Alle fire klippefaktorene
+var 1,0. COLD startet fra egen `CURSOR001` og gjentok 2, 228 og 3693.
+Alle ti tilstandsfingeravtrykk, tilstand utenfor treningen og
+steghistorikk matchet WARM bit for bit.
+
+| Fase | Oppstart | Forwards og oppdateringer | Sekunder | SOURCE / RESULT / TERMINAL / FINAL |
+|---|---:|---:|---:|---|
+| WARM | 72 | 5 / 4 | 108,60 | `fae6beb3` / `8e05ad3b` / `2ac65843` / `5f971832` |
+| COLD | 73 | 3 / 3 | 52,76 | `6fa28495` / `2ac82c0e` / `dad67674` / `d3292025` |
+
+28 fokuserte tester besto. Begge kjøringer hadde signert 200 W og
+20 GiB/512 MiB. Den første WARM-klarsjekken ventet på signert
+vertsmåling og stoppet før claim. Samme plan passerte etter at
+vertsmålingen svarte. Begge engangsadgangene er brukt.
+
+Neste vitenskapelige kontrast binder én kronologisk TRAIN-passering
+fra samme INITIAL med sertifisert H1-side som eneste tapsendring.
+Bruk alle 354 550 rader, 3 694 prissteg med B22-hale og 3 680
+støttede H1-steg. Bind den ekte batchmasken i vitenskapelige
+checkpoint og resume, samt alle fem pris- og tilstandsoppgavene på
+sine faktiske støtter. For senere DEV må hele H1-målbaren ha
+sammenlignbar observasjonsdekning og en frossen kausal
+persistensreferanse. Urørt generalisering og skalering gjenstår.
 
 ### Neste hele H1-bar på de opprinnelige TRAIN-radene
 
@@ -51,18 +95,8 @@ Engangsadgangen for 002 er brukt.
 Hele joint50-sidelogittmatrisen på TRAIN var bitidentisk mellom AUX0
 SCI005 og INITIAL. AUX0 WARM målte null hjelpegradient i det genuine
 H1-sidehodet. AUX1 trente H1 sammen med alle hjelpetapene. Isolert
-H1-side med AUX0-pristap er uprøvd.
-
-Neste mekanikkprøve binder egen native INITIAL, B96 1 og 2, tom
-H1-støtte i 228 og B22 3693. Bruk direkte BCE fra det eksisterende
-separate H1-sidehodet med den samme frosne prisskalaen. Den direkte
-H1-vektgradienten kan være aktiv fra første steg. Med fabrikkvekten
-lik null skal hjelpegradienten inn i delt representasjon komme først
-etter at H1-hodet er oppdatert. Mål det med ekte WARM/COLD, eksakt
-admisjon og fersk fysisk oppstart før oppdatering. Alle fem strømmer,
-genuine familier, prisoppgaven, QUIET og UNKNOWN inngår i kontrollen.
-Før senere utviklingsskår trengs samme observasjonsstøtte som TRAIN
-og en egen, frossen kausal persistensreferanse for hele H1-baren.
+H1-side med AUX0-pristap er mekanisk verifisert. Retningsskår etter
+en hel TRAIN-passering gjenstår.
 
 ### De frosne ordinære og parvise UP-hodene på juni-DEV
 

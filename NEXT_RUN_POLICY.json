@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3886,16 +3886,17 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/TERMINAL.json",
-        "sha256": "04a0083f30d8a481484c98c538a21fe01c5dd2e6e844e6fb4a21f43b78bdab73"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
+        "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
       },
       "latest_terminal_evidence_gaps": [
-        "Direct and shared gradients under the isolated native whole-H1 task remain to be qualified.",
-        "Matched whole-H1 later DEV still needs an exact causal persistence reference and observation-coverage comparison."
+        "No scientific one-pass TRAIN result for the isolated H1 objective.",
+        "Whole-H1 causal persistence and matched development observation coverage still need qualification.",
+        "Untouched development verification and independent effects of additional TRAIN years and epochs remain unmeasured."
       ],
-      "latest_terminal_evidence_scope": "Covered the exact full SCI005 TRAIN joint50 archive. Measured certified provider whole-H1 state support, maturity, repeated training issues, and four witness axis matches.",
+      "latest_terminal_evidence_scope": "Exact whole-H1 S-only native WARM/COLD mechanics. Four exact SCI005 TRAIN visits in WARM, three replayed from own CURSOR001 after a new physical boot. H1 and price slot counts, shared H1 gradient on second update and FULL10 are verified.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_whole_h1_support_20261216_002",
+      "latest_terminal_role": "m5_price_fact_aux0_whole_h1_cold_20261216_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -5488,6 +5489,80 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_cold_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_FINAL.receipt.json",
+          "sha256": "d3292025087a62861a9bb0a9fdd89f17be524f8e1ae03bcf8feab518a632a069"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_SOURCE.receipt.json",
+          "sha256": "6fa284956616ef978b3eb302b5ded2d0ae0a9547a2a06feafcbba4689957bec2"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_HOST_SCOPE.json",
+          "sha256": "19172f68f6d49f7835fc31a2341ca2af759dc9e4c7d787ab18b5e0f6edae84ec"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PLAN.json",
+          "sha256": "ec376b9e0cebb40d8e53cc5feaf615e653a5da0b435b26492a23e6cc3bfd69b2"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "88b82226f9ffd02782ab279b3a02beb840602daf19905a56eb29111227f5d44e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PREFLIGHT.json",
+          "sha256": "ef785db298f85eed68173f71188c6ff6c06d20a7bb566872ce3cc1fa34796285"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/RESULT.json",
+          "sha256": "2ac82c0e9865c16a7259e0a3502c4e56b24a33460d26b4e4cc77fe71010a44d3"
+        },
+        "review": {
+          "H1_adamw_steps": [
+            1,
+            2,
+            2,
+            3
+          ],
+          "H1_qualification_cursor001": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/CURSOR001_RECEIPT.json",
+            "sha256": "e2a75268ffde98f2612f5a99871b31e62c2d1d05e687ad58efce6cf74d8778b9"
+          },
+          "authentic_native_INITIAL": true,
+          "cold_FULL10_and_step_history_bitexact": true,
+          "h1_only_direct_auxiliary_gradient": true,
+          "no_H1_slot_step_on_unknown_side_batch": true,
+          "price_adamw_steps": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "scientific_TRAIN_measured": false,
+          "shared_gradient_after_first_optimizer_update": true
+        },
+        "runtime_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_RUNTIME.json",
+          "sha256": "ae47f6a959335f4555443ca0f1bc480fce31fc7af19e07702a44b85d56523322"
+        },
+        "scientific_fit_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_SOURCE_QUALIFICATION.json",
+          "sha256": "fc7cdb743529854f917f99e4d0261fa4075b834f78ae4655959efc530332a818"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
+          "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_whole_h1_support_20261216_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -5567,9 +5642,59 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_warm_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_FINAL.receipt.json",
+          "sha256": "5f97183290bf17a5e3e1c003819e02210811db75f283f2fa69e764013766a2c8"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_SOURCE.receipt.json",
+          "sha256": "fae6beb3fe05511bbfff299356bbbb034b40a6062d2ff542a0748394f9def6aa"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_HOST_SCOPE.json",
+          "sha256": "f45a2336cb1db809c45d4c03bc24116d6a9d4310c4fb7d1a99055a3a110540e2"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PLAN.json",
+          "sha256": "a0fa41f016ff83cad080321d5265d93cabfc8a57c6ca312c3661f76f23cb90eb"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "fdd861dd9016f2c584dd0fc7a44e2fbd941f6ab7df0c6821f4174f7dc0d96a1d"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PREFLIGHT.json",
+          "sha256": "6bdaa4daf46cb8fc7b0d499025d616f5ce1399bb58c41e4fba5d49e40d9a4884"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/RESULT.json",
+          "sha256": "8e05ad3b9fe440ef4013444a5d110f1f8c2dc7539579a052759537aafc9b9976"
+        },
+        "runtime_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_RUNTIME.json",
+          "sha256": "8afece8755849bf7d2de2566c09698a73b2230bab41c554b683a3179b6869c0a"
+        },
+        "scientific_fit_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_SOURCE_QUALIFICATION.json",
+          "sha256": "43a29ef86466b5af28706d8188e163cf2f26fa9fdc1c81f711b81998435c7d8c"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/TERMINAL.json",
+          "sha256": "2ac6584318c0af95a5bf695f668d4de12c61a8ee7f9964727da59ad5963debb0"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prebind a matched native WARM/COLD whole-H1 S-only contrast from the original authenticated INITIAL. Use the exact SCI005 B96 witnesses 1 and 2, empty support 228, and B22 3693. Add only certified whole-provider H1 conditional-side BCE at existing (TRAIN_rows/96)/global_TRAIN_M. Verify independent H1 logit and model-weight oracles, shared-gradient onset after the first actual update, unchanged native price term and absent direct gradients into other readouts. Qualify exact execution and require fresh physical boot before any update. Keep TEST sealed.",
+      "next_action": "Qualify one exact matched scientific native TRAIN pass from the original INITIAL with certified whole-provider H1 S-only BCE at the existing AUX0 scale. Bind all 354550 chronological rows, all 3694 B96 visits with B22 tail, 3694 price and 3680 H1 slot steps, scientific full-prefix restore, and native price/whole-H1 proper scores and within-period rankings. Keep later DEV admission separate, bind the H1 whole-bar observation coverage, frozen prior and causal persistence reference, and keep TEST sealed. No scaling admission.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5600,7 +5725,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T01:54:10.751444+00:00",
+      "observed_utc": "2026-12-16T02:23:51.942037+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6059,7 +6184,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6207,18 +6332,19 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/TERMINAL.json",
-      "sha256": "04a0083f30d8a481484c98c538a21fe01c5dd2e6e844e6fb4a21f43b78bdab73"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
+      "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
     },
     "latest_terminal_evidence_gaps": [
-      "Direct and shared gradients under the isolated native whole-H1 task remain to be qualified.",
-      "Matched whole-H1 later DEV still needs an exact causal persistence reference and observation-coverage comparison."
+      "No scientific one-pass TRAIN result for the isolated H1 objective.",
+      "Whole-H1 causal persistence and matched development observation coverage still need qualification.",
+      "Untouched development verification and independent effects of additional TRAIN years and epochs remain unmeasured."
     ],
-    "latest_terminal_evidence_scope": "Covered the exact full SCI005 TRAIN joint50 archive. Measured certified provider whole-H1 state support, maturity, repeated training issues, and four witness axis matches.",
+    "latest_terminal_evidence_scope": "Exact whole-H1 S-only native WARM/COLD mechanics. Four exact SCI005 TRAIN visits in WARM, three replayed from own CURSOR001 after a new physical boot. H1 and price slot counts, shared H1 gradient on second update and FULL10 are verified.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_whole_h1_support_20261216_002",
-    "next_action": "Prebind a matched native WARM/COLD whole-H1 S-only contrast from the original authenticated INITIAL. Use the exact SCI005 B96 witnesses 1 and 2, empty support 228, and B22 3693. Add only certified whole-provider H1 conditional-side BCE at existing (TRAIN_rows/96)/global_TRAIN_M. Verify independent H1 logit and model-weight oracles, shared-gradient onset after the first actual update, unchanged native price term and absent direct gradients into other readouts. Qualify exact execution and require fresh physical boot before any update. Keep TEST sealed.",
-    "observed_utc": "2026-12-16T01:54:10.751440+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_whole_h1_cold_20261216_001",
+    "next_action": "Qualify one exact matched scientific native TRAIN pass from the original INITIAL with certified whole-provider H1 S-only BCE at the existing AUX0 scale. Bind all 354550 chronological rows, all 3694 B96 visits with B22 tail, 3694 price and 3680 H1 slot steps, scientific full-prefix restore, and native price/whole-H1 proper scores and within-period rankings. Keep later DEV admission separate, bind the H1 whole-bar observation coverage, frozen prior and causal persistence reference, and keep TEST sealed. No scaling admission.",
+    "observed_utc": "2026-12-16T02:23:51.942033+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6346,7 +6472,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6369,7 +6495,9 @@
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
-    "isolated_native_whole_H1_gradient_qualified": false,
+    "isolated_native_whole_H1_COLD_full10_qualified": true,
+    "isolated_native_whole_H1_gradient_qualified": true,
+    "isolated_native_whole_H1_scientific_TRAIN_measured": false,
     "later_generalization_proven": false,
     "matched_batch_order_effect_measured": true,
     "matched_batch_order_primary_price_gain_qualified": false,
@@ -10801,6 +10929,80 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_cold_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_FINAL.receipt.json",
+      "sha256": "d3292025087a62861a9bb0a9fdd89f17be524f8e1ae03bcf8feab518a632a069"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_SOURCE.receipt.json",
+      "sha256": "6fa284956616ef978b3eb302b5ded2d0ae0a9547a2a06feafcbba4689957bec2"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_HOST_SCOPE.json",
+      "sha256": "19172f68f6d49f7835fc31a2341ca2af759dc9e4c7d787ab18b5e0f6edae84ec"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PLAN.json",
+      "sha256": "ec376b9e0cebb40d8e53cc5feaf615e653a5da0b435b26492a23e6cc3bfd69b2"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "88b82226f9ffd02782ab279b3a02beb840602daf19905a56eb29111227f5d44e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_PREFLIGHT.json",
+      "sha256": "ef785db298f85eed68173f71188c6ff6c06d20a7bb566872ce3cc1fa34796285"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/RESULT.json",
+      "sha256": "2ac82c0e9865c16a7259e0a3502c4e56b24a33460d26b4e4cc77fe71010a44d3"
+    },
+    "review": {
+      "H1_adamw_steps": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "H1_qualification_cursor001": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/CURSOR001_RECEIPT.json",
+        "sha256": "e2a75268ffde98f2612f5a99871b31e62c2d1d05e687ad58efce6cf74d8778b9"
+      },
+      "authentic_native_INITIAL": true,
+      "cold_FULL10_and_step_history_bitexact": true,
+      "h1_only_direct_auxiliary_gradient": true,
+      "no_H1_slot_step_on_unknown_side_batch": true,
+      "price_adamw_steps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "scientific_TRAIN_measured": false,
+      "shared_gradient_after_first_optimizer_update": true
+    },
+    "runtime_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_RUNTIME.json",
+      "sha256": "ae47f6a959335f4555443ca0f1bc480fce31fc7af19e07702a44b85d56523322"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001_SOURCE_QUALIFICATION.json",
+      "sha256": "fc7cdb743529854f917f99e4d0261fa4075b834f78ae4655959efc530332a818"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
+      "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_whole_h1_support_20261216_001": {
     "TEST_authorized": false,
     "execution_authorized": false,
@@ -10877,6 +11079,56 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/TERMINAL.json",
       "sha256": "04a0083f30d8a481484c98c538a21fe01c5dd2e6e844e6fb4a21f43b78bdab73"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_whole_h1_warm_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_FINAL.receipt.json",
+      "sha256": "5f97183290bf17a5e3e1c003819e02210811db75f283f2fa69e764013766a2c8"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_SOURCE.receipt.json",
+      "sha256": "fae6beb3fe05511bbfff299356bbbb034b40a6062d2ff542a0748394f9def6aa"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_HOST_SCOPE.json",
+      "sha256": "f45a2336cb1db809c45d4c03bc24116d6a9d4310c4fb7d1a99055a3a110540e2"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PLAN.json",
+      "sha256": "a0fa41f016ff83cad080321d5265d93cabfc8a57c6ca312c3661f76f23cb90eb"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "fdd861dd9016f2c584dd0fc7a44e2fbd941f6ab7df0c6821f4174f7dc0d96a1d"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_PREFLIGHT.json",
+      "sha256": "6bdaa4daf46cb8fc7b0d499025d616f5ce1399bb58c41e4fba5d49e40d9a4884"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/RESULT.json",
+      "sha256": "8e05ad3b9fe440ef4013444a5d110f1f8c2dc7539579a052759537aafc9b9976"
+    },
+    "runtime_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_RUNTIME.json",
+      "sha256": "8afece8755849bf7d2de2566c09698a73b2230bab41c554b683a3179b6869c0a"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001_SOURCE_QUALIFICATION.json",
+      "sha256": "43a29ef86466b5af28706d8188e163cf2f26fa9fdc1c81f711b81998435c7d8c"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001/TERMINAL.json",
+      "sha256": "2ac6584318c0af95a5bf695f668d4de12c61a8ee7f9964727da59ad5963debb0"
     },
     "training_authorized": false
   },
@@ -11525,14 +11777,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prebind a matched native WARM/COLD whole-H1 S-only contrast from the original authenticated INITIAL. Use the exact SCI005 B96 witnesses 1 and 2, empty support 228, and B22 3693. Add only certified whole-provider H1 conditional-side BCE at existing (TRAIN_rows/96)/global_TRAIN_M. Verify independent H1 logit and model-weight oracles, shared-gradient onset after the first actual update, unchanged native price term and absent direct gradients into other readouts. Qualify exact execution and require fresh physical boot before any update. Keep TEST sealed.",
-  "observed_utc": "2026-12-16T01:54:10.751415+00:00",
+  "next_action": "Qualify one exact matched scientific native TRAIN pass from the original INITIAL with certified whole-provider H1 S-only BCE at the existing AUX0 scale. Bind all 354550 chronological rows, all 3694 B96 visits with B22 tail, 3694 price and 3680 H1 slot steps, scientific full-prefix restore, and native price/whole-H1 proper scores and within-period rankings. Keep later DEV admission separate, bind the H1 whole-bar observation coverage, frozen prior and causal persistence reference, and keep TEST sealed. No scaling admission.",
+  "observed_utc": "2026-12-16T02:23:51.942009+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
