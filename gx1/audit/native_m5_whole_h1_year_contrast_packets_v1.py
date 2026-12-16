@@ -1,4 +1,8 @@
-"""Read the exact DATA003 boundary packets without constructing a model."""
+"""Read DATA003 packets and complete native TRAIN contexts without a model."""
+
+import hashlib
+import json
+from pathlib import Path
 
 import numpy as np
 
@@ -36,6 +40,7 @@ ARCHIVE_ROLES = (*EARLY_ROLES, *ORIGINAL_ROLES)
 FEATURE_KEYS = {"seq_x", "snap_x", "ctx_cont", "ctx_cat", "seq_m5", "seq_m15", "seq_h1", "seq_h4", "seq_d1"}
 FACTORY_SHA256 = "3a683368e6b742fb61687e30c4c1d6e316402e1e14620cf733498093c560f740"
 FROZEN_M = 743_949_693
+ARMS = ("earlier_2019_2020", "matched_budget_original_prefix")
 
 
 def _need(condition, detail):
@@ -98,8 +103,10 @@ def _boundary_schedule(schedule, result):
 
 def prepare(inputs):
     """Authenticate DATA003, native initial state and target/feature headers without numerical I/O."""
-    original_plan, early_result, data_plan, data_result, schedule = map(
-        cache.read, (SCI_PLAN, EARLY_RESULT, DATA_PLAN, DATA_RESULT, VISITS))
+    original_plan, early_result, data_plan, data_result = map(cache.read, (SCI_PLAN, EARLY_RESULT, DATA_PLAN, DATA_RESULT))
+    visit_bytes = Path(VISITS["path"]).read_bytes()
+    _need(hashlib.sha256(visit_bytes).hexdigest() == VISITS["sha256"], "EXACT_VISITS_BYTES")
+    schedule = json.loads(visit_bytes)
     _need(inputs == _typed_roles(data_result, early_result, original_plan), "EXACT_INPUT_ROLES")
     data_terminal = _read_terminal(DATA_TERMINAL, DATA_RESULT)
     early_terminal = _read_terminal(EARLY_TERMINAL, EARLY_RESULT)
@@ -145,6 +152,15 @@ def prepare(inputs):
           and docs["normalization"]["contract_sha256"] == docs["input_binding"]["input_normalization_sha256"]
           and early_axes != original_axes and early_axes == compatibility["earlier_source_axes_sha256"],
           "DISTINCT_PROVIDER_AXES_AND_SHARED_FROZEN_TRANSFORM")
+    early_coverage = compatibility["qualified_windows_and_domains"]
+    _need(early_coverage["rows"] == visits.EARLY_ROWS
+          and early_coverage["input_ready_all"] is early_coverage["all_issue_axis_preserved"]
+          is early_coverage["category_domain_all_rows"] is True
+          and early_coverage["input_normalization_refit"] is early_coverage["model_constructed_at_qualification"] is False
+          and all(early_coverage[key + "_sha256"] == visits.EARLY_AXES[key] for key in visits.AXES)
+          and set(early_coverage["causal_windows"]) == set(docs["input_binding"]["timeframes"])
+          and all(cell["causal_closed_tails"] == cell["consecutive_source_windows"] == visits.EARLY_ROWS
+                  for cell in early_coverage["causal_windows"].values()), "DATA003_FULL_EARLY_SOURCE_QUALIFICATION")
     feature_headers = compatibility["boundary_packets"]
     for key, header_key in EARLY_HEADER_NAMES.items():
         _need(set(feature_headers[header_key]["inputs"]) == FEATURE_KEYS
@@ -153,6 +169,7 @@ def prepare(inputs):
     initial = native["initial"]["initial_result"]["factory"]
     _need(initial["factory_state"]["state"] == FACTORY_SHA256, "EXACT_INITIAL_FACTORY_DIGEST")
     return {**native, "inputs": dict(inputs), "selection": selection, "snapshots": snapshots,
+            "census": schedule["census"], "visit_bytes": visit_bytes,
             "source_axes": {"early": early_axes, "original": original_axes}, "early_feature_headers": feature_headers,
             "target_headers": {
                 "earlier_price": early_result["price_archive"]["array_headers"],
@@ -169,6 +186,33 @@ def _headers(arrays):
             for key, array in arrays.items()}
 
 
+def _early_h1_masks(state, issue_ns):
+    h1 = support.H1
+    known = state["side_known"][:, h1]
+    up = state["side_up"][:, h1]
+    mature = state["mature"][:, h1]
+    start = state["target_start_ns"][:, h1]
+    close = state["validity_ns"][:, h1]
+    present = state["target_present"][:, h1]
+    observed = state["state_hlc_observed"][:, h1] & state["provider_hlc_observed"][:, h1]
+    _need(np.array_equal(mature, present & (close < visits.TRAIN_UPPER_NS))
+          and np.all(start[present] >= issue_ns[present])
+          and np.all(close[present] - start[present] == 3_600_000_000_000)
+          and not np.any(known & ~(mature & observed & state["activity_known"][:, h1] & state["activity"][:, h1])),
+          "EARLIER_WHOLE_H1_CERTIFIED_SIDE")
+    return known, up
+
+
+def _verify_visit_support(price_known, known, up, visit):
+    points, known_count, up_count = (int(mask.sum()) for mask in (price_known, known, up))
+    _need(not np.any(up & ~known) and points == visit["price_known_points"]
+          and 2 * points == visit["observed_denominator"] and known_count == visit["h1_known"]
+          and up_count == visit["h1_UP"] and known_count - up_count == visit["h1_DOWN"]
+          and visits._digest(price_known) == visit["price_known_sha256"]
+          and visits._digest(known) == visit["h1_known_sha256"] and visits._digest(up) == visit["h1_up_sha256"],
+          "EXACT_NATIVE_VISIT_TARGET_SUPPORT")
+
+
 def _target_packet(prices, states, visit, *, original_labels=None):
     take = slice(visit["source_offset_start"], visit["source_offset_stop_exclusive"])
     truth = {key: array[take].copy() for key, array in prices.items()}
@@ -176,32 +220,14 @@ def _target_packet(prices, states, visit, *, original_labels=None):
     _need(len(truth["issue_ns"]) == visit["rows"]
           and all(visits._digest(truth[key]) == visit[key + "_sha256"] for key in visits.AXES), "EXACT_NATIVE_VISIT_AXES")
     state = {key: states["state__" + key][take] for key in support.joint.JOINT_STATE_KEYS}
-    h1 = support.H1
     if original_labels is None:
-        known = state["side_known"][:, h1]
-        up = state["side_up"][:, h1]
-        mature = state["mature"][:, h1]
-        start = state["target_start_ns"][:, h1]
-        close = state["validity_ns"][:, h1]
-        present = state["target_present"][:, h1]
-        observed = state["state_hlc_observed"][:, h1] & state["provider_hlc_observed"][:, h1]
-        _need(np.array_equal(mature, present & (close < visits.TRAIN_UPPER_NS))
-              and np.all(start[present] >= truth["issue_ns"][present])
-              and np.all(close[present] - start[present] == 3_600_000_000_000)
-              and not np.any(known & ~(mature & observed & state["activity_known"][:, h1] & state["activity"][:, h1])),
-              "EARLIER_WHOLE_H1_CERTIFIED_SIDE")
+        known, up = _early_h1_masks(state, truth["issue_ns"])
     else:
         state["target_observation_certificate_ref"] = original_labels["observation_certificate"]
         known, up = science.mechanics.h1.certified_h1_side(
             state, fold_upper_ns=visits.TRAIN_UPPER_NS, observation_contracts=original_labels["observation_contracts"])
     known, up = np.ascontiguousarray(known), np.ascontiguousarray(up)
-    points, known_count, up_count = (int(mask.sum()) for mask in (truth["net_price_known"], known, up))
-    _need(not np.any(up & ~known) and points == visit["price_known_points"]
-          and 2 * points == visit["observed_denominator"] and known_count == visit["h1_known"]
-          and up_count == visit["h1_UP"] and known_count - up_count == visit["h1_DOWN"]
-          and visits._digest(truth["net_price_known"]) == visit["price_known_sha256"]
-          and visits._digest(known) == visit["h1_known_sha256"] and visits._digest(up) == visit["h1_up_sha256"],
-          "EXACT_NATIVE_VISIT_TARGET_SUPPORT")
+    _verify_visit_support(truth["net_price_known"], known, up, visit)
     return {"price_truth": truth, "h1_known": known, "h1_up": up, "visit": dict(visit)}
 
 
@@ -252,3 +278,103 @@ def load(inputs, prepared, *, selected=PACKETS):
     return packets, {"packets": measured, "selected": list(selected), "archive_roles": roles,
                      "initial_identity": prepared["initial_identity"], "fit_calls": 0, "model_forwards": 0,
                      "normalization_fits": 0, "test_data_used": False}
+
+
+def validate_visit(ctx, visit):
+    """Check the scheduled local rows and target support before forwarding the visit."""
+    start, stop, rows = (visit[key] for key in ("source_offset_start", "source_offset_stop_exclusive", "rows"))
+    _need(type(start) is type(stop) is type(rows) is int and 0 <= start < stop <= ctx["rows"]
+          and start == visit["segment_batch"] * visits.BATCH_ROWS and stop - start == rows <= visits.BATCH_ROWS,
+          "EXACT_SCIENTIFIC_VISIT_OFFSETS")
+    take = slice(start, stop)
+    truth = ctx["price_truth"]
+    _need(all(visits._digest(truth[key][take]) == visit[key + "_sha256"] for key in visits.AXES),
+          "EXACT_NATIVE_VISIT_AXES")
+    _verify_visit_support(truth["net_price_known"][take], ctx["h1_known"][take], ctx["h1_up"][take], visit)
+    return np.arange(start, stop, dtype=np.int64)
+
+
+def _planned_visits(census, arm):
+    prefix, suffix = census["prefixes"][arm], census["shared_original_suffix"]
+    _need(prefix["rows"] == visits.EARLY_ROWS and suffix["rows"] == visits.ORIGINAL_ROWS
+          and prefix["visit_count"] == len(prefix["visits"]) == 1477 and prefix["tail_rows"] == 29
+          and suffix["visit_count"] == len(suffix["visits"]) == 3694 and suffix["tail_rows"] == 22
+          and prefix["price_updates"] == 1477 and suffix["price_updates"] == 3694
+          and prefix["h1_updates"] == (1474 if arm == ARMS[0] else 1470) and suffix["h1_updates"] == 3680,
+          "EXACT_SCIENTIFIC_ARM_SUPPORT")
+    result = []
+    for segment in (prefix, suffix):
+        for local, visit in enumerate(segment["visits"]):
+            start = local * visits.BATCH_ROWS
+            stop = min(start + visits.BATCH_ROWS, segment["rows"])
+            _need(visit["global_visit"] == len(result) and visit["segment_batch"] == local
+                  and visit["source_offset_start"] == start and visit["source_offset_stop_exclusive"] == stop
+                  and visit["rows"] == stop - start and visit["price_update"] is True
+                  and visit["h1_update"] is (visit["h1_known"] > 0), "EXACT_SIGNED_SCIENTIFIC_VISIT_ORDER")
+            result.append(visit)
+    return result
+
+
+def _read_early_train(inputs, prepared):
+    headers = prepared["target_headers"]
+    prices = decode_selected(inputs["earlier_price"], headers["earlier_price"], tuple(price.PRICE_FACT_ARRAY_DTYPES))
+    earlier_members = ("issue_ns", "target_start_ns", "validity_ns", "target_present", "mature", "activity_known",
+                       "activity", "side_known", "side_up", "provider_hlc_observed", "state_hlc_observed")
+    states = decode_selected(inputs["earlier_state"], headers["earlier_state"],
+                             (*visits.AXES, *("state__" + key for key in earlier_members)))
+    _need(all(np.array_equal(prices[key], states[key]) for key in visits.AXES)
+          and np.array_equal(states["state__issue_ns"], prices["issue_ns"]), "EXACT_JOINED_EARLY_TRAIN_AXES")
+    state = {key: states["state__" + key] for key in earlier_members}
+    known, up = _early_h1_masks(state, prices["issue_ns"])
+    return {key: states[key] for key in visits.AXES}, prices, known, up
+
+
+def _scientific_context(inputs, prepared, *, early):
+    group = "early" if early else "original"
+    rows, axes = (visits.EARLY_ROWS, visits.EARLY_AXES) if early else (visits.ORIGINAL_ROWS, visits.ORIGINAL_AXES)
+    read_train = _read_early_train if early else science._load_train
+    target, truth, known, up = read_train(inputs, prepared)
+    issue, source = (truth[key] for key in visits.AXES)
+    _need(all(truth[key].shape == (rows,) and visits._digest(truth[key]) == axes[key]
+              and np.array_equal(truth[key], target[key]) for key in visits.AXES)
+          and known.shape == up.shape == (rows,) and known.dtype == up.dtype == np.bool_
+          and not np.any(up & ~known), "EXACT_SCIENTIFIC_TRAIN_TARGET_AXES")
+    provider = cache.load_snapshot(prepared["snapshots"][group])
+    _need(provider.source_axes_sha256 == prepared["source_axes"][group]
+          and 0 <= source[0] <= source[-1] < len(provider.issue_ns)
+          and np.array_equal(provider.source_row[source], source) and np.array_equal(provider.issue_ns[source], issue)
+          and bool(provider.input_ready[source].all()), "EXACT_SCIENTIFIC_PROVIDER_AXES_AND_READINESS")
+    docs = prepared["docs"]
+    norm, binding = docs["normalization"], docs["input_binding"]
+    qualify = _qualify_provider_windows if early else science.frozen._qualify_provider
+    args = (norm,) if early else (norm, binding)
+    # The full source proofs live in DATA003 and SCI002. Recheck the physical boundary packets.
+    tail_start = rows - (rows % visits.BATCH_ROWS or visits.BATCH_ROWS)
+    for take in (slice(0, visits.BATCH_ROWS), slice(tail_start, rows)):
+        qualify(provider, issue[take], source[take], *args)
+    known, up = np.ascontiguousarray(known), np.ascontiguousarray(up)
+    known.flags.writeable = up.flags.writeable = False
+    return {"rows": rows, "provider": provider, "target": target, "price_truth": truth, "h1_known": known, "h1_up": up,
+            "input_binding": binding, "task": docs["task_contract"], "statistics": docs["fit_statistics"],
+            "price_task": docs["price_fact_task_contract"], "price_statistics": docs["price_fact_fit_statistics"]}
+
+
+def load_scientific(inputs, prepared, *, arm):
+    """Load one arm's segment contexts and signed visits for the frozen objective."""
+    _need(inputs == prepared["inputs"] and arm in ARMS, "EXACT_SCIENTIFIC_INPUTS_AND_ARM")
+    visit_bytes = prepared["visit_bytes"]
+    _need(hashlib.sha256(visit_bytes).hexdigest() == VISITS["sha256"], "EXACT_VISITS_BYTES")
+    census = json.loads(visit_bytes)["census"]
+    all_visits = _planned_visits(census, arm)
+    original = _scientific_context(inputs, prepared, early=False)
+    earlier = arm == ARMS[0]
+    prefix = _scientific_context(inputs, prepared, early=True) if earlier else original
+    proof = {"arm": arm, "visit_schedule": VISITS, "visit_bytes": visit_bytes,
+             "prefix_visits": census["prefix_visits"], "suffix_visits": census["suffix_visits"],
+             "archive_roles": list(ARCHIVE_ROLES if earlier else ORIGINAL_ROLES),
+             "source_axes_sha256": {"prefix": prefix["provider"].source_axes_sha256,
+                                    "original": original["provider"].source_axes_sha256},
+             "primary_score_support": census["primary_score_support"], "frozen_global_TRAIN_M": FROZEN_M,
+             "frozen_original_rows_divisor": visits.ORIGINAL_ROWS, "fit_calls": 0, "model_forwards": 0,
+             "normalization_fits": 0, "test_data_used": False}
+    return prefix, original, all_visits, proof

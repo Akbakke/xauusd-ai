@@ -1,3 +1,6 @@
+import hashlib
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -57,6 +60,43 @@ def test_early_packet_keeps_price_zero_unknown_and_certified_h1_separate():
     assert np.isnan(result["price_truth"]["net_change_bps"][1, 0])
     with pytest.raises(ValueError, match="EXACT_NATIVE_VISIT_TARGET_SUPPORT"):
         work._target_packet(prices, states, {**visit, "observed_denominator": 3})
+    ctx = {**result, "rows": 2}
+    visit["segment_batch"] = 0
+    assert np.array_equal(work.validate_visit(ctx, visit), np.arange(2, dtype=np.int64))
+    # The count alone cannot detect a known-cell substitution within the price packet.
+    result["price_truth"]["net_price_known"][0, :2] = [False, True]
+    with pytest.raises(ValueError, match="EXACT_NATIVE_VISIT_TARGET_SUPPORT"):
+        work.validate_visit(ctx, visit)
     state["provider_hlc_observed"][0, h1] = False
     with pytest.raises(ValueError, match="EARLIER_WHOLE_H1_CERTIFIED_SIDE"):
         work._target_packet(prices, states, visit)
+
+
+def test_scientific_repeated_prefix_keeps_same_original_context_and_signed_visit_bytes(monkeypatch):
+    inputs = {key: {"path": "/synthetic/" + key} for key in work.ARCHIVE_ROLES}
+    raw = b'{"census":{"prefix_visits":1477,"suffix_visits":3694,"primary_score_support":{"rows":354550}}}'
+    prepared = {"inputs": inputs, "visit_bytes": raw, "census": {"untrusted": True}}
+    monkeypatch.setattr(work, "VISITS", {"path": "/synthetic/visits.json", "sha256": hashlib.sha256(raw).hexdigest()})
+    control = work.ARMS[1]
+    fake_ctx = {"provider": SimpleNamespace(source_axes_sha256="b" * 64)}
+    visits = [{"global_visit": 0}, {"global_visit": 1}]
+    opened = []
+
+    def context(provided, verified, *, early):
+        assert provided == inputs and verified is prepared and early is False
+        opened.append(early)
+        return fake_ctx
+
+    def signed_order(census, arm):
+        assert census["prefix_visits"] == 1477 and arm == control
+        return visits
+
+    monkeypatch.setattr(work, "_scientific_context", context)
+    monkeypatch.setattr(work, "_planned_visits", signed_order)
+    prefix, original, order, proof = work.load_scientific(inputs, prepared, arm=control)
+    assert prefix is original is fake_ctx and opened == [False]
+    assert order == visits and proof["visit_bytes"] == raw
+    assert proof["archive_roles"] == list(work.ORIGINAL_ROLES)
+    with pytest.raises(ValueError, match="EXACT_VISITS_BYTES"):
+        work.load_scientific(inputs, {**prepared, "visit_bytes": raw + b"\n"}, arm=control)
+    assert opened == [False]

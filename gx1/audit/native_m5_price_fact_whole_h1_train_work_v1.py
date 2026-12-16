@@ -174,7 +174,8 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
             **preclip, **{key + "_sha256": frozen.digest(truth[key]) for key in AXES}}
 
 
-def _strict_prefix_roundtrip(model, optimizer, trajectory, binding, saved, runtime, live, steps, scores, counts):
+def _strict_prefix_roundtrip(model, optimizer, trajectory, binding, saved, runtime, live, steps, scores, counts,
+                             *, year_contrast_visit_bytes=None):
     import torch
 
     receipt = saved["receipt_document"]
@@ -198,6 +199,7 @@ def _strict_prefix_roundtrip(model, optimizer, trajectory, binding, saved, runti
     position = train.strict_restore(
         model, optimizer, payload, trajectory=trajectory, original_plan_ref=binding, expected_cursor=PREFIX_CURSOR,
         current_runtime=runtime, expected_state_proof=before, optimizer_parameter_names=trajectory["optimizer_parameter_names"],
+        year_contrast_visit_bytes=year_contrast_visit_bytes,
     )
     counts["model_restores"] += 1
     _need(position == train.position(trajectory["schedule"], PREFIX_CURSOR) and current() == before

@@ -21,8 +21,12 @@ referansen ved cursor 3 besto fysisk FULL10-lesing. TERMINAL
 Signert 200 W er gjenopprettet (`f48085af`). WARM001 stoppet
 på ugyldig PowerShell-null før omstart (`981b6b86`), og
 WARM002 besto med atomisk CLR NullString.
-Neste vitenskapelige steg er den matchede årskontrasten med
-5 171 prissteg per arm og felles frossen leseflate.
+Årskontrastens runner er kildekvalifisert for 5 171
+prissteg per arm og frossen skåring på de samme 354 550
+opprinnelige TRAIN-radene. Kildekontrollen bandt begge
+prefiks til DATA003 og bevarer FULL10-restore. Earlier følger
+egen signert 160 W-admisjon. Repeat krever fullført Earlier
+og egen ny oppstart. Måling av ekstra epoker står separat.
 Gjenbruk beståtte, hashbundne data- og kildekontroller.
 Gjør ny live-sjekk ved faktisk tilstandsendring eller når
 oppstartsgaten krever fersk vertsobservasjon.

@@ -1,0 +1,29 @@
+from copy import deepcopy
+
+import pytest
+
+from gx1.audit import native_m5_price_fact_whole_h1_mechanics_run_v1 as route
+
+
+@pytest.mark.parametrize("stage", (route.YEAR_EARLIER, route.YEAR_REPEAT))
+def test_exact_year_scientific_launch_and_power_limits(stage, monkeypatch):
+    plan = {
+        "schema_version": route.SCHEMA, "name": stage.name, "role": stage.role,
+        "output_root": str(stage.root), "routing": route.METHOD, "scope": route._scope(stage),
+        "output_names": stage.outputs, "execution": route._execution(stage),
+        "maximum_invocations": 1, "scientific_fit_authorized": True, "TEST_authorized": False,
+    }
+    monkeypatch.setattr(route.host, "read", lambda _: plan)
+    assert route.launch_facts(stage.plan, "a" * 64) == ("scientific", 45030, 45000)
+    assert stage.updates == 5171 and stage.outputs[-1] == "FINAL005171_RECEIPT.json"
+    for key, value in (("GPU_MAX_POWER_LIMIT_W", 160), ("GPU_MAX_POWER_DRAW_W", 210),
+                       ("MAX_WALL_SECONDS", 45030), ("MODEL_MAX_WALL_SECONDS", 45000)):
+        monkeypatch.setenv("GX1_TRAINER_" + key, str(value))
+    monkeypatch.setattr(route.guards, "_signed_cuda_power_limit_proof", lambda _, target: target)
+    proof = route.guards.require_whole_h1_year_scientific_power_proof
+    assert proof({"plan_value": plan}) == 160
+    for key, value in (("optimizer_updates", 3694), ("year_arm", "wrong"), ("frozen_TRAIN_scoring_rows", 496275)):
+        wrong = deepcopy(plan)
+        wrong["scope"][key] = value
+        with pytest.raises(RuntimeError, match="YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE"):
+            proof({"plan_value": wrong})

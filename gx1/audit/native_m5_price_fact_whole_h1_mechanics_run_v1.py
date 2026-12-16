@@ -40,6 +40,7 @@ SCI_LIMITS = {**LIMITS, "MAX_WALL_SECONDS": 45030, "MODEL_MAX_WALL_SECONDS": 450
 SCI002_LIMITS = {**SCI_LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
 YEAR_LIMITS = {**LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
 YEAR_VISITS = (0, 1476, 1477)
+YEAR_SCI_VISITS = 5171
 YEAR_CAPSULES = {"warm": ("CURSOR002", "REFERENCE_CURSOR003"), "cold": ("REPLAYED_CURSOR003",)}
 YEAR_DATA_KEY = "m5_whole_h1_year_contrast_data_20261216_003"
 SCI_ROWS, SCI_VISITS, SCI_H1_UPDATES = 354550, 3694, 3680
@@ -63,7 +64,17 @@ class Stage(established.Stage):
         return self.name in (boot.WHOLE_H1_YEAR_WARM_NAME, boot.WHOLE_H1_YEAR_COLD_NAME)
 
     @property
+    def year_arm(self):
+        return {boot.WHOLE_H1_YEAR_EARLIER_NAME: "earlier", boot.WHOLE_H1_YEAR_REPEAT_NAME: "repeat"}.get(self.name)
+
+    @property
+    def year_scientific(self):
+        return self.year_arm is not None
+
+    @property
     def limits(self):
+        if self.year_scientific:
+            return SCI002_LIMITS
         if self.year_boundary:
             return YEAR_LIMITS
         if self == SCI002:
@@ -72,6 +83,8 @@ class Stage(established.Stage):
 
     @property
     def context(self):
+        if self.year_scientific:
+            return boot.whole_h1_year_earlier_boot() if self.year_arm == "earlier" else boot.whole_h1_year_repeat_boot()
         if self.year_boundary:
             return boot.WHOLE_H1_YEAR_WARM_BOOT if self.role == "warm" else boot.whole_h1_year_cold_boot()
         if self == SCI002:
@@ -82,7 +95,12 @@ class Stage(established.Stage):
 
     @property
     def outputs(self):
-        if self.scientific:
+        if self.year_scientific:
+            from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
+
+            capsules = year.CAPSULES
+            outputs = [*PUBLIC_OUTPUTS, "TRAIN_FINAL.npz"]
+        elif self.scientific:
             capsules = (*SCI_CURSOR_NAMES, SCI_FINAL)
             outputs = [*PUBLIC_OUTPUTS, "TRAIN_FINAL.npz"]
         else:
@@ -95,6 +113,8 @@ class Stage(established.Stage):
 
     @property
     def updates(self):
+        if self.year_scientific:
+            return YEAR_SCI_VISITS
         if self.year_boundary:
             return 3 if self.role == "warm" else 1
         if self.scientific:
@@ -108,7 +128,9 @@ SCI = Stage("scientific", boot.WHOLE_H1_SCI_NAME, boot.WHOLE_H1_SCI_NAME.lower()
 SCI002 = Stage("scientific", boot.WHOLE_H1_SCI_RECOVERY_NAME, boot.WHOLE_H1_SCI_RECOVERY_NAME.lower())
 YEAR_WARM = Stage("warm", boot.WHOLE_H1_YEAR_WARM_NAME, boot.WHOLE_H1_YEAR_WARM_NAME.lower())
 YEAR_COLD = Stage("cold", boot.WHOLE_H1_YEAR_COLD_NAME, boot.WHOLE_H1_YEAR_COLD_NAME.lower())
-STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD)}
+YEAR_EARLIER = Stage("scientific", boot.WHOLE_H1_YEAR_EARLIER_NAME, boot.WHOLE_H1_YEAR_EARLIER_NAME.lower())
+YEAR_REPEAT = Stage("scientific", boot.WHOLE_H1_YEAR_REPEAT_NAME, boot.WHOLE_H1_YEAR_REPEAT_NAME.lower())
+STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD, YEAR_EARLIER, YEAR_REPEAT)}
 
 
 def need(condition, detail):
@@ -150,7 +172,7 @@ def source_refs(stage=None):
         ):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
-    if stage is not None and stage.year_boundary:
+    if stage is not None and (stage.year_boundary or stage.year_scientific):
         for relative in (
             "gx1/audit/native_m5_whole_h1_year_boundary_work_v1.py",
             "gx1/audit/native_m5_whole_h1_year_boundary_power_v1.py",
@@ -162,6 +184,11 @@ def source_refs(stage=None):
             "tests/test_native_future_state_training_optimizer_membership_v1.py",
             "tests/test_native_m5_whole_h1_year_contrast_packets_v1.py",
         ):
+            ref = host.file_ref(host.REPO / relative)
+            sources[ref["path"]] = ref
+    if stage is not None and stage.year_scientific:
+        for relative in ("gx1/audit/native_m5_whole_h1_year_scientific_work_v1.py",
+                         "tests/test_native_m5_whole_h1_year_scientific_route_v1.py"):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
     return list(sources.values())
@@ -197,6 +224,25 @@ def _year_inputs(stage):
     inputs, parents = packets.bindings()
     packets.prepare(inputs)
     parents = [*parents, RUNTIME_REFERENCE, SUPPORT["result"]]
+    if stage.year_scientific:
+        from gx1.audit import native_m5_price_fact_whole_h1_scientific_scores_v1 as scores
+
+        policy = host.read(host.file_ref(host.POLICY), host.POLICY)
+        prerequisites = (YEAR_COLD,) if stage == YEAR_EARLIER else (YEAR_COLD, YEAR_EARLIER)
+        for predecessor in prerequisites:
+            lane = policy[predecessor.key]
+            need(lane["state"] == "COMPLETE_CONSUMED" and lane["remaining_invocations"] == 0
+                 and lane["execution_authorized"] is lane["training_authorized"] is False, "CLOSED_YEAR_PREREQUISITE")
+            prior, _, refs = archived.source_receipts(predecessor.name, lane["terminal"], lane["FINAL_backup"])
+            need(prior["optimizer_updates"] == predecessor.updates, "EXACT_YEAR_PREREQUISITE_BUDGET")
+            _require_measurement(predecessor, prior["measured"])
+            parents.extend(refs)
+        need(lane["terminal"] == stage.context.previous_terminal, "EXACT_YEAR_PREDECESSOR_TERMINAL")
+        score_inputs, score_parents = scores.input_bindings()
+        need(not score_inputs, "FROZEN_SCORE_METADATA_ONLY")
+        parents.extend(score_parents)
+        if stage == YEAR_REPEAT:
+            inputs = {key: inputs[key] for key in packets.ORIGINAL_ROLES}
     if stage == YEAR_COLD:
         inputs = {key: ref for key, ref in inputs.items() if not key.startswith("earlier_")}
         previous = host.read(host.file_ref(host.POLICY), host.POLICY)[YEAR_WARM.key]
@@ -218,7 +264,7 @@ def _year_inputs(stage):
 
 def inputs_for(stage):
     """Preboot-checkable archived metadata. No runtime collector or payload opens."""
-    if stage.year_boundary:
+    if stage.year_boundary or stage.year_scientific:
         return _year_inputs(stage)
     result, _, refs = archived.source_receipts(SUPPORT_NAME, SUPPORT["terminal"], SUPPORT["final"])
     support_plan = host.read(SUPPORT["plan"])
@@ -302,6 +348,9 @@ def qualification(stage):
 
 
 def _scope(stage):
+    if stage.year_scientific:
+        return {"year_arm": stage.year_arm, "TRAIN_only": True,
+                "optimizer_updates": YEAR_SCI_VISITS, "frozen_TRAIN_scoring_rows": SCI_ROWS}
     if stage.year_boundary:
         return {"warm_batch_order": list(YEAR_VISITS), "replay_batch_order": list(YEAR_VISITS[-1:]),
                 "optimizer_updates": stage.updates, "TRAIN_only": True}
@@ -365,14 +414,14 @@ def build_plan(stage):
          and all(runtime[key] == prior[key] for key in ("gpu", "library_versions")), "EXACT_NEW_PHYSICAL_BOOT_RUNTIME")
     inputs, parents = inputs_for(stage)
     need(worker.METHOD == METHOD, "EXACT_WHOLE_H1_WORKER")
-    if stage.scientific:
+    if stage.scientific and not stage.year_scientific:
         from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as train
 
         train.prepare(inputs)
-    elif not stage.year_boundary:
+    elif not (stage.year_boundary or stage.year_scientific):
         worker.prepare(inputs, role=stage.role)
     recovery = {}
-    if stage.year_boundary:
+    if stage.year_boundary or stage.year_scientific:
         profile = _year_profile(stage, runtime)
         parents.append(profile)
         recovery["hardware_profile"] = profile
@@ -461,6 +510,28 @@ def execution_proof(stage, binding, preflight):
 
 
 def _require_measurement(stage, measured):
+    if stage.year_scientific:
+        from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
+
+        counts = measured["counts"]
+        earlier = stage.year_arm == "earlier"
+        expected = {"model_fits": 1, "model_constructions": 1, "optimizer_constructions": 1,
+                    "NN_forwards": 8865, "provider_packet_gathers": 8865, "forward_rows": 850825,
+                    "backward_calls": YEAR_SCI_VISITS, "optimizer_updates": YEAR_SCI_VISITS,
+                    "context_loads": 2 if earlier else 1, "feature_archive_decodes": 2 if earlier else 1,
+                    "feature_arrays_decoded": 54 if earlier else 27, "score_calls": 1,
+                    "checkpoint_loads": 1, "model_restores": 1, "initial_prediction_archive_decodes": 0,
+                    "checkpoint_writes": len(year.CAPSULES), "checkpoint_readbacks": len(year.CAPSULES)}
+        need(all(counts[key] == count for key, count in expected.items())
+             and measured["price_optimizer_steps"] == YEAR_SCI_VISITS
+             and measured["h1_optimizer_steps"] == year.ARMS[stage.year_arm][1]
+             and measured["year_arm"] == stage.year_arm and measured["method"] == METHOD
+             and measured["strict_prefix_restore_verified"] is True
+             and measured["strict_prefix_restore"]["cursor"] == 256
+             and set(measured["checkpoints"]) == set(year.CAPSULES)
+             and measured["TRAIN_only"] is True and measured["test_data_used"] is False,
+             "EXACT_YEAR_SCIENTIFIC_NATIVE_BUDGET")
+        return counts
     if stage.year_boundary:
         warm = stage == YEAR_WARM
         counts = measured["counts"]
@@ -540,7 +611,9 @@ def run(stage, binding, preflight):
     live = core.collect_future_cuda_runtime_metadata()
     core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
     power_scope = {"plan_value": plan, "live_runtime": live}
-    if stage.year_boundary:
+    if stage.year_scientific:
+        power_proof = guards.require_whole_h1_year_scientific_power_proof
+    elif stage.year_boundary:
         power_proof = guards.require_whole_h1_year_boundary_power_proof
     elif stage == SCI002:
         power_proof = guards.require_whole_h1_scientific_recovery_power_proof
@@ -573,7 +646,13 @@ def run(stage, binding, preflight):
     try:
         guard["enabled"] = True
         arguments = {"runtime": live, "binding": binding, "root": stage.root, "source_owners": plan["source_owners"]}
-        if stage.year_boundary:
+        if stage.year_scientific:
+            from gx1.audit import native_m5_whole_h1_year_contrast_packets_v1 as packets
+            from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
+
+            full_inputs, _ = packets.bindings()
+            measured = year.run(full_inputs, arm=stage.year_arm, support_ref=SUPPORT["result"], **arguments)
+        elif stage.year_boundary:
             from gx1.audit import native_m5_whole_h1_year_boundary_work_v1 as year
             from gx1.audit import native_m5_whole_h1_year_contrast_packets_v1 as packets
 

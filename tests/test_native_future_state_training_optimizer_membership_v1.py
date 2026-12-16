@@ -1,6 +1,8 @@
 """Tiny synthetic AdamW membership checks; no native data/model or GPU work."""
 import copy
+import hashlib
 import io
+import json
 import random
 
 import numpy as np
@@ -532,3 +534,109 @@ def test_whole_h1_year_boundary_rejects_resealed_drift_before_state_copy(aux0_ca
     monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
     with pytest.raises(ValueError, match=f"CHECKPOINT_WHOLE_H1_(YEAR_BOUNDARY_)?{reason}"):
         restore(cold, optimizer, checkpoint)
+
+
+@pytest.fixture(scope="module")
+def year_science_visits():
+    def segment(size, tail, skipped, seed, start=0):
+        visits = []
+        for batch in range(size):
+            known = batch not in skipped
+            rows = tail if batch == size - 1 else 96
+            digests = {key: hashlib.sha256(f"{seed}:{batch}:{key}".encode()).hexdigest()
+                       for key in ("issue_ns_sha256", "source_rows_sha256", "price_known_sha256",
+                                   "h1_known_sha256", "h1_up_sha256")}
+            visits.append({"global_visit": start + batch, "segment_batch": batch, "rows": rows,
+                           "observed_denominator": rows * 2, "h1_known": 2 * int(known),
+                           "h1_DOWN": int(known), "h1_UP": int(known), "h1_update": known, "price_update": True,
+                           **digests})
+        return visits
+
+    arms = {"earlier_2019_2020": segment(1477, 29, {2, 100, 1400}, "earlier"),
+            "matched_budget_original_prefix": segment(1477, 29, set(range(7)), "repeat")}
+    suffix = segment(3694, 22, owner._WHOLE_H1_EMPTY_SCIENCE_BATCHES, "original", start=1477)
+    raw = json.dumps({"census": {"prefixes": {arm: {"visits": visits} for arm, visits in arms.items()},
+                                  "shared_original_suffix": {"visits": suffix},
+                                  "visits_per_arm": 5171, "rows_per_arm": 496275,
+                                  "original_steps_verified": 3694, "test_data_used": False}}).encode()
+    return raw, arms, suffix
+
+
+def _year_science_capsule(aux0_capsule, monkeypatch, fixture, arm, cursor):
+    fresh, _, checkpoint = _whole_h1_scientific_capsule(aux0_capsule, 2)
+    raw, arms, suffix = fixture
+    visit_ref = {"path": "/synthetic/VISITS.json", "sha256": hashlib.sha256(raw).hexdigest()}
+    monkeypatch.setattr(owner, "_WHOLE_H1_YEAR_VISIT_SCHEDULE", visit_ref)
+    visits = arms[arm] + suffix
+    flags = [visit["h1_update"] for visit in visits]
+    trajectory = checkpoint["trajectory"]
+    trajectory["year_contrast_arm"] = arm
+    trajectory["year_contrast_visit_schedule"] = dict(visit_ref)
+    trajectory["schedule"].update(batches_per_pass=5171, logical_batches=5171, update_flags=[True] * 5171,
+                                 scope="one_complete_whole_H1_year_contrast_TRAIN_pass")
+    trajectory["whole_h1_side_supervision"]["update_flags"] = flags
+    steps, h1_steps = [], 0
+    for index, visit in enumerate(visits[:cursor]):
+        h1_steps += int(visit["h1_update"])
+        steps.append({**visit, "canonical_batch": index, "logical_index": index, "optimizer_update_applied": True,
+                      "price_optimizer_step": index + 1, "h1_optimizer_step": h1_steps,
+                      "h1_state_preserved_without_support": None if visit["h1_update"] else True})
+    checkpoint["steps"] = steps
+    checkpoint["position"] = owner.position(trajectory["schedule"], cursor)
+    for slot, state in checkpoint["optimizer_state"]["state"].items():
+        name = checkpoint["optimizer_parameter_names"][slot]
+        state["step"].fill_(h1_steps if name.startswith("readout.state.side_heads.H1.") else cursor)
+
+    def restore(model, optimizer, *, visit_bytes):
+        return owner.strict_restore(model, optimizer, checkpoint, trajectory=trajectory,
+            original_plan_ref=reference("original.json"), expected_cursor=cursor, current_runtime=runtime(702),
+            expected_state_proof=owner.checkpoint_proof(checkpoint),
+            optimizer_parameter_names=checkpoint["optimizer_parameter_names"], year_contrast_visit_bytes=visit_bytes)
+
+    return fresh, checkpoint, restore
+
+
+@pytest.mark.parametrize("arm,cursor,h1_steps", [
+    ("earlier_2019_2020", 1478, 1475), ("matched_budget_original_prefix", 5171, 5150),
+])
+def test_whole_h1_year_science_restore_uses_exact_prefix_and_per_arm_slot_history(
+        aux0_capsule, monkeypatch, year_science_visits, arm, cursor, h1_steps):
+    fresh, checkpoint, restore = _year_science_capsule(aux0_capsule, monkeypatch, year_science_visits, arm, cursor)
+    model, optimizer = fresh()
+    position = restore(model, optimizer, visit_bytes=year_science_visits[0])
+    assert position["optimizer_updates"] == cursor
+    assert checkpoint["steps"][1476]["rows"] == 29
+    assert checkpoint["steps"][1477]["segment_batch"] == 0
+    if cursor == 5171:
+        assert checkpoint["steps"][-1]["rows"] == 22
+    assert all(int(optimizer.state[p]["step"]) == h1_steps for p in model.readout.state.side_heads["H1"].parameters())
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("wrong_arm", "SUPPORT_TRAJECTORY"), ("wrong_bytes", "VISIT_BYTES"), ("missing_bytes", "BYTES_SCOPE"),
+    ("known_mask", "PREFIX"), ("zero_support_movement", "PREFIX"), ("h1_slot", "READOUT_STEP_POSITION"),
+])
+def test_whole_h1_year_science_restore_rejects_resealed_drift_before_copy(
+        aux0_capsule, monkeypatch, year_science_visits, fault, reason):
+    fresh, checkpoint, restore = _year_science_capsule(
+        aux0_capsule, monkeypatch, year_science_visits, "earlier_2019_2020", 256,
+    )
+    raw = year_science_visits[0]
+    if fault == "wrong_arm":
+        checkpoint["trajectory"]["year_contrast_arm"] = "matched_budget_original_prefix"
+    elif fault == "wrong_bytes":
+        raw += b"\n"
+    elif fault == "missing_bytes":
+        raw = None
+    elif fault == "known_mask":
+        checkpoint["steps"][3]["h1_known_sha256"] = "0" * 64
+    elif fault == "zero_support_movement":
+        checkpoint["steps"][2]["h1_state_preserved_without_support"] = False
+    else:
+        slot = checkpoint["optimizer_parameter_names"].index("readout.state.side_heads.H1.weight")
+        checkpoint["optimizer_state"]["state"][slot]["step"].fill_(256)
+    model, optimizer = fresh()
+    monkeypatch.setattr(model, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+    monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
+    with pytest.raises(ValueError, match=f"CHECKPOINT_WHOLE_H1_(YEAR_SCIENCE_)?{reason}"):
+        restore(model, optimizer, visit_bytes=raw)

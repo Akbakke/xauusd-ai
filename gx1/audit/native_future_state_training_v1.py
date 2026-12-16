@@ -524,14 +524,77 @@ def _require_whole_h1_year_boundary_prefix(trajectory, h1_flags, steps, cursor, 
              'CHECKPOINT_WHOLE_H1_YEAR_BOUNDARY_PREFIX')
 
 
-def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps):
+_WHOLE_H1_YEAR_SCIENCE_SCOPE = 'one_complete_whole_H1_year_contrast_TRAIN_pass'
+_WHOLE_H1_YEAR_SCIENCE_ARM_STEPS = {'earlier_2019_2020': 5154, 'matched_budget_original_prefix': 5150}
+_WHOLE_H1_YEAR_SCIENCE_STEP_FIELDS = (
+    'segment_batch', 'rows', 'observed_denominator', 'h1_known', 'h1_DOWN', 'h1_UP',
+    'issue_ns_sha256', 'source_rows_sha256', 'price_known_sha256', 'h1_known_sha256', 'h1_up_sha256',
+)
+
+
+def require_whole_h1_year_science_prefix(trajectory, steps, cursor, *, year_contrast_visit_bytes):
+    """Validate the step history against the authenticated DATA003 visit census."""
+    arm = trajectory.get('year_contrast_arm')
+    schedule = trajectory['schedule']
+    integers = {'batch_rows': 96, 'batches_per_pass': 5171, 'logical_batches': 5171, 'passes': 1, 'tail_rows': 22}
+    need(type(arm) is str and arm in _WHOLE_H1_YEAR_SCIENCE_ARM_STEPS
+         and schedule == {**integers, 'scope': _WHOLE_H1_YEAR_SCIENCE_SCOPE,
+                          'qualification_batch_order': [], 'update_flags': [True] * 5171}
+         and all(type(schedule[key]) is int for key in integers)
+         and all(flag is True for flag in schedule['update_flags'])
+         and type(cursor) is int and 0 <= cursor <= 5171
+         and trajectory.get('year_contrast_visit_schedule') == _WHOLE_H1_YEAR_VISIT_SCHEDULE
+         and trajectory.get('data_refs', {}).get('fit_statistics') == _WHOLE_H1_JOINT_FIT,
+         'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_SCHEDULE')
+    need(type(year_contrast_visit_bytes) is bytes
+         and hashlib.sha256(year_contrast_visit_bytes).hexdigest() == _WHOLE_H1_YEAR_VISIT_SCHEDULE['sha256'],
+         'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_VISIT_BYTES')
+    census = json.loads(year_contrast_visit_bytes)['census']
+    prefix = census['prefixes'][arm]['visits']
+    suffix = census['shared_original_suffix']['visits']
+    visits = prefix + suffix
+    h1_flags = [visit['h1_update'] for visit in visits]
+    need(len(prefix) == 1477 and len(suffix) == 3694 and prefix[-1]['rows'] == 29 and suffix[-1]['rows'] == 22
+         and all(visit['price_update'] is True for visit in visits)
+         and all(type(flag) is bool for flag in h1_flags) and sum(h1_flags) == _WHOLE_H1_YEAR_SCIENCE_ARM_STEPS[arm]
+         and census['visits_per_arm'] == 5171 and census['original_steps_verified'] == 3694
+         and census['rows_per_arm'] == 496275 and census['test_data_used'] is False,
+         'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_VISIT_CENSUS')
+    method = trajectory.get('whole_h1_side_supervision')
+    need(method == {'method': 'whole_provider_H1_certified_S_only_v1', 'tf_index': 2,
+                    'output': 'side_logits', 'update_flags': h1_flags}
+         and type(method['tf_index']) is int and all(type(flag) is bool for flag in method['update_flags'])
+         and trajectory.get('whole_h1_support_result') == _WHOLE_H1_SUPPORT_RESULT,
+         'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_SUPPORT_TRAJECTORY')
+    need(type(steps) is list and len(steps) == cursor, 'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_PREFIX')
+    h1_steps = 0
+    for index, record in enumerate(steps):
+        visit = visits[index]
+        h1_steps += int(h1_flags[index])
+        expected = {key: visit[key] for key in _WHOLE_H1_YEAR_SCIENCE_STEP_FIELDS}
+        expected.update(logical_index=index, canonical_batch=visit['global_visit'],
+                        price_optimizer_step=index + 1, h1_optimizer_step=h1_steps)
+        need(type(record) is dict and record.get('optimizer_update_applied') is True
+             and 'h1_state_preserved_without_support' in record
+             and record['h1_state_preserved_without_support'] is (None if h1_flags[index] else True)
+             and all(type(record.get(key)) is type(value) and record[key] == value for key, value in expected.items()),
+             'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_PREFIX')
+    return h1_flags
+
+
+def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps,
+                                      *, year_contrast_visit_bytes=None):
     """Authenticate registered whole-H1 trajectories before state copy."""
     method = trajectory.get('whole_h1_side_supervision')
     support = trajectory.get('whole_h1_support_result')
     schedule = trajectory['schedule']
     scientific = schedule.get('scope') == _WHOLE_H1_SCIENCE_SCOPE
     year_boundary = schedule.get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE
-    if year_boundary:
+    year_science = schedule.get('scope') == _WHOLE_H1_YEAR_SCIENCE_SCOPE
+    if year_science:
+        h1_flags = require_whole_h1_year_science_prefix(trajectory, steps, cursor,
+                                                      year_contrast_visit_bytes=year_contrast_visit_bytes)
+    elif year_boundary:
         h1_flags = [True] * len(_WHOLE_H1_YEAR_BOUNDARY_VISITS)
     elif scientific:
         h1_flags = [index not in _WHOLE_H1_EMPTY_SCIENCE_BATCHES for index in range(3694)]
@@ -542,8 +605,11 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
                         'output': 'side_logits', 'update_flags': h1_flags}
          and type(method['tf_index']) is int and all(type(flag) is bool for flag in method['update_flags'])
          and support == _WHOLE_H1_SUPPORT_RESULT
-         and ('year_contrast_visit_schedule' in trajectory) is year_boundary, 'CHECKPOINT_WHOLE_H1_TRAJECTORY')
-    if year_boundary:
+         and ('year_contrast_visit_schedule' in trajectory) is (year_boundary or year_science)
+         and ('year_contrast_arm' in trajectory) is year_science, 'CHECKPOINT_WHOLE_H1_TRAJECTORY')
+    if year_science:
+        need(updates == cursor, 'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_PREFIX')
+    elif year_boundary:
         _require_whole_h1_year_boundary_prefix(trajectory, h1_flags, steps, cursor, updates)
     elif scientific:
         _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates)
@@ -565,7 +631,7 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
          'CHECKPOINT_WHOLE_H1_READOUT_STEP_POSITION')
 
 
-def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None):
+def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None,year_contrast_visit_bytes=None):
     """Validate authentic original trajectory before any parameter copy.
 
     A new execution may have a new boot/policy/plan. Its admission must bind the
@@ -583,6 +649,8 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
         and len(checkpoint['steps'])==expected_cursor,'CHECKPOINT_TRAJECTORY_CURSOR')
     need(type(expected_state_proof)is dict and checkpoint_proof(checkpoint)==expected_state_proof,
         'AUTHENTIC_ORIGINAL_CHECKPOINT_STATE_PROOF_BEFORE_COPY')
+    year_science = trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_SCIENCE_SCOPE
+    need((year_contrast_visit_bytes is not None) is year_science, 'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_BYTES_SCOPE')
     runtime_binding=runtime_compatible(trajectory['runtime_compatibility'],current_runtime,driver_requalification=driver_requalification)
     if driver_requalification is not None:
         need(original_plan_ref==runtime_binding['original_plan']and expected_cursor==runtime_binding['expected_cursor']
@@ -617,10 +685,11 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
     if ('whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory
-            or 'year_contrast_visit_schedule' in trajectory
-            or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE):
+            or 'year_contrast_visit_schedule' in trajectory or 'year_contrast_arm' in trajectory
+            or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE or year_science):
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,
-                                          opt['state'], expected_cursor, updates, checkpoint['steps'])
+                                          opt['state'], expected_cursor, updates, checkpoint['steps'],
+                                          year_contrast_visit_bytes=year_contrast_visit_bytes)
     elif aux0_heads is None:
         need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
             and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')

@@ -7314,6 +7314,35 @@ def require_whole_h1_year_boundary_power_proof(bound):
     return _signed_cuda_power_limit_proof(bound, 160)
 
 
+def require_whole_h1_year_scientific_power_proof(bound):
+    """Confirm signed 160 W for one exact full year-contrast arm."""
+    from gx1.audit.native_m5_h1_linear_host_v1 import WHOLE_H1_YEAR_EARLIER_NAME, WHOLE_H1_YEAR_REPEAT_NAME
+
+    require = _native_v3_development_require
+    plan = bound['plan_value']
+    execution = plan['execution']
+    limits = execution['guard_limits']
+    scope = plan['scope']
+    arms = {WHOLE_H1_YEAR_EARLIER_NAME: 'earlier', WHOLE_H1_YEAR_REPEAT_NAME: 'repeat'}
+    require(plan['name'] in arms and plan['role'] == 'scientific'
+        and plan['routing'] == 'whole_provider_H1_certified_S_only_v1'
+        and plan['scientific_fit_authorized'] is True and plan['TEST_authorized'] is False
+        and scope == {'year_arm': arms[plan['name']], 'TRAIN_only': True,
+                      'optimizer_updates': 5171, 'frozen_TRAIN_scoring_rows': 354550}
+        and scope['TRAIN_only'] is True
+        and all(type(scope[key]) is int for key in ('optimizer_updates', 'frozen_TRAIN_scoring_rows'))
+        and execution['class'] == 'trainer' and execution['memory'] == '20G' and execution['swap'] == '512M'
+        and execution['outer_seconds'] == limits['MAX_WALL_SECONDS'] == 45030
+        and execution['internal_seconds'] == limits['MODEL_MAX_WALL_SECONDS'] == 45000
+        and limits['GPU_MAX_POWER_LIMIT_W'] == 160 and limits['GPU_MAX_POWER_DRAW_W'] == 210
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_LIMIT_W') == '160'
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_DRAW_W') == '210'
+        and os.environ.get('GX1_TRAINER_MAX_WALL_SECONDS') == '45030'
+        and os.environ.get('GX1_TRAINER_MODEL_MAX_WALL_SECONDS') == '45000',
+        'WHOLE_H1_YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE')
+    return _signed_cuda_power_limit_proof(bound, 160)
+
+
 def _signed_cuda_power_limit_proof(bound, target):
     import csv, hashlib, math, subprocess
     from datetime import datetime, timezone
