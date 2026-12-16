@@ -6,9 +6,38 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_JUNE_SCORE_COMPLETE_CONSUMED`.
-Siste TERMINAL `f812b760`, RESULT `18b143f7`, FINAL `ec7bfcd1`.
+Policy `AUX0_CENTERED_UP_LEVEL_RANK_COMPLETE_CONSUMED`.
+Siste TERMINAL `3610cfdb`, RESULT `7e4865c9`, FINAL `ca447c49`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### TRAIN-bundet nivåskift og gjenværende rangtap
+
+På nøyaktig samme kjente, ikke-null TRAIN-rader ble forskjellen
+i gjennomsnittlig OPP-logitt mot SCI005 beregnet per horisont.
+De fem skiftene i logitt var +0,099/+0,081/+0,110/+0,070/+0,177.
+TRAIN-leddet `cf14016b` og juni-prognosehash `bbd2fd72` ble
+forseglet før juni-fasiten åpnet. De opprinnelige juni-skårene
+ble gjenskapt. 31,0 s under 4 GiB/512 MiB, ingen forwards,
+tilpasning eller optimizeroppdatering. Åtte fokuserte tester besto.
+
+Paret NLL-gap mot SCI005 ble redusert fra +0,01603 til +0,01192
+på TRAIN og fra +0,04907 til +0,03169 i juni. Det TRAIN-bundne
+skiftet fjernet 35,4 % av junitapet. AUC og ties var uendret.
+Ved +1 440 min var AUC i samme juniuke 0,408 mot 0,524 for
+SCI005. På de 387 770 sammenlignbare parene i samme uke med
+lik kausal persistensskår var AUC 0,447 mot 0,540. Restgapet
+i log-tap kan også romme annen kalibrering og spredning.
+
+Neste avgrensede kontroll er et frosset 2×2-kryss mellom
+UP-hodene og M5-representasjonene fra SCI005 og sentrert UP.
+Krev at originalkombinasjonene gjenskaper de arkiverte
+diagonalene med identisk rangering og ties. +1 440 er hovedmålet,
+og de fire øvrige registrerte horisontene rapporteres på samme
+støtte. Bruk samme juniakser med utfall lukket ved prognose.
+M5-representasjonen fra SCI005 finnes. Sentrert representasjon
+krever en egen avgrenset nullstegsfangst. Kontrollen måler
+hvor avviket sitter i de to frosne modellene. TEST, urørt
+generalisering og ny treningsadmisjon er separate.
 
 ### Frosset juni-sammenligning
 
@@ -66,10 +95,8 @@ Opprinnelig INITIAL ga 0,693725/0,498531. Normalisert pris-MSE
 endret seg marginalt fra 0,997616 til 0,997613.
 Verifiserte modellrapporter `af1419b1` og `05e22bfb`.
 
-Neste diagnostikk bruker de frosne TRAIN- og juni-logittene til
-å måle nivåskift og tap av rangering hver for seg. Et eventuelt
-nivåledd bindes fra TRAIN alene. Ingen kandidat velges på juni.
-Effekt på urørt DEV, flere TRAIN-år og flere epoker er uavklart.
+TRAIN-bundet nivåtest er rapportert ovenfor. Effekt på urørt DEV,
+flere TRAIN-år og flere epoker er uavklart.
 
 ### Native optimizerkontroll og bitidentisk gjenoppretting
 
