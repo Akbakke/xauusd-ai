@@ -6,9 +6,36 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED`.
-Siste TERMINAL `dad67674`, RESULT `2ac82c0e`, FINAL `d3292025`.
-Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+Policy `AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW`.
+Siste kvittering fra modellarbeideren er COLD `dad67674`.
+Ingen aktiv eller forberedt plan. Trening, DEV og TEST er stengt.
+
+### Maskinvarestopp på den vitenskapelige H1-passeringen
+
+SCI001 med plan `2b0f2ba8` tok CLAIM `14a0afab` etter fysisk
+oppstart 73 → 74 og signert 200 W-klarsjekk. GPU-vakten stoppet
+kjøringen kl. 02:52:36 UTC. Den logget 277,79 W målt topp mot
+210 W stoppgrense, 58 °C på kjernen og 62 °C på minnet.
+Prosessen og cgroup er borte. Outputmappen inneholder bare
+CLAIM. Antall utførte optimizersteg er ukjent. Ingen
+checkpoint, RESULT eller terminalkvittering fra arbeideren ble
+publisert. Engangsadgangen er forbrukt.
+
+Ytre vaktstopp `289e00e3` og det separate feilarkivet `9fb028ef`
+binder CLAIM, plan, den aktive policyen, SOURCE, preflight og
+loggene. Alle ni arkivmedlemmene ble lest tilbake uavhengig.
+Windows-eieren og signert telemetri bekreftet fortsatt 200 W etter
+stoppen. Den eksisterende 160 W-vakten er generell. En ny eksakt
+H1-plan med lavere effekt må kvalifisere egen signert profil på
+idle vert og binde dette vaktstoppbeviset. Pris-/H1-oppsettet
+skal være identisk i den kontrasten.
+
+Urørt senere DEV er fortsatt ubekreftet. V3 og den registrerte
+GC MBP-studiekilden stopper 1. juli. Det separate OANDA-opptaket
+1. oktober–5. november har 6 888 M5-rader og 25 reviderte
+D1-rader mot kravet om 252 brukbare lukkede D1-indekser.
+En urørt kjøring trenger en fysisk TEST-adskilt OANDA-kilde
+med nok historikk og verifisert frossen featureparitet.
 
 ### Én matchet TRAIN-passering med sertifisert H1-side
 
