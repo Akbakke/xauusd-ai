@@ -68,7 +68,7 @@ try {
     finally { $fh.Dispose() }
     if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash.ToLowerInvariant() -cne '__AFTER__') { throw 'Staged SHA' }
     if ((Read-Keeper).disk_sha256 -cne '__BEFORE__') { throw 'Keeper config changed during write' }
-    [IO.File]::Replace($temp,$config,$null)
+    [IO.File]::Replace($temp,$config,[System.Management.Automation.Language.NullString]::Value)
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force }
 }
