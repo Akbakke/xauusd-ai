@@ -43,7 +43,9 @@ innen måned gir ingen kvalifisert samlet sidemodell eller skalering.
 
 Neste kontrast er én skrivebeskyttet TRAIN-skåring på første
 sertifiserte utstedelse per unik hel provider-H1-målbar.
-Bruk frosne SCI002-prognoser og samme TRAIN-prior. Senere DEV må
+Bruk frosne SCI002-prognoser og samme TRAIN-prior. Skåreren
+gjenskaper først utstedelsesvektede H1-skårer fra RESULT. 14
+fokuserte tester besto for barutvalg, støtter og skåring. Senere DEV må
 binde faktisk hele-H1-observasjon og kausal persistens. 2019–2020
 har 141 725 eldre native M5-kandidater og arkiverte providerdata.
 Ny felles feature-/målkvalifisering på disse radene trengs før en
