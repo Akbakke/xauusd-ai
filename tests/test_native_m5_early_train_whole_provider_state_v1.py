@@ -72,12 +72,12 @@ def test_exact_provider_enables_certified_h1_and_keeps_first_2021_quiet(panels):
     assert report["projection_contract"]["contract_sha256"] != state.joint.JOINT_STATE_SHA
 
 
-def test_rejects_wrong_first_h1_or_equal_clock_with_different_hlc(panels):
+def test_rejects_absent_native_h1_or_equal_clock_with_different_hlc(panels):
     tape, issue, source, provider = panels
     original_h1 = provider["H1"]
     selected = original_h1["target_start_ns"] == _ns("2020-12-31T23:00")
     missing = {**provider, "H1": {key: value[~selected] for key, value in original_h1.items()}}
-    with pytest.raises(ValueError, match="FIRST_PROVIDER_START_AND_CLOSE:H1"):
+    with pytest.raises(ValueError, match="EXACT_NATIVE_PROVIDER_CLOCK:H1"):
         _project(tape, issue, source, missing)
     moved = original_h1["hlc"].copy()
     moved[selected, 0] += 0.25
@@ -99,3 +99,20 @@ def test_rejects_wrong_source_axis_before_projecting(panels):
     tape, issue, source, provider = panels
     with pytest.raises(ValueError, match="EXACT_NATIVE_ISSUE_SOURCE_JOIN"):
         _project(tape, issue, source + 1, provider)
+
+def test_archived_close_disagreement_keeps_exact_range_and_masks_side(panels):
+    tape, issue, source, provider = panels
+    provider_h1 = provider["H1"]
+    clock = _ns("2020-12-31T23:00")
+    at = np.searchsorted(provider_h1["target_start_ns"], clock)
+    changed = provider_h1["hlc"].copy()
+    changed[at, 2] = 100.25
+    inputs = {**provider, "H1": {**provider_h1, "hlc": changed}}
+    evidence = {"H1": {"close_pairs": {str(clock): [101.0, 100.25]}}}
+    arrays, report = state.project(tape, issue, source, inputs, fold_upper_ns=tape.cutoff_ns,
+                                   source_closure_contract=CLOSURE, archived_differences=evidence)
+    assert arrays["state__target_start_ns"][0, H1] == clock
+    assert arrays["state__activity_known"][0, H1] and arrays["state__activity"][0, H1]
+    assert not arrays["state__state_hlc_observed"][0, H1]
+    assert not arrays["state__side_known"][0, H1]
+    assert report["provider_clock_and_close_checks"]["H1"]["archived_close_difference_starts"] == [clock]

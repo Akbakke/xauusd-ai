@@ -17,7 +17,7 @@ TIMEFRAMES = native.TIMEFRAMES
 PROVIDER_TIMEFRAMES = TIMEFRAMES[1:]
 PROVIDER_KEYS = ("target_start_ns", "validity_ns", "hlc")
 ARRAY_KEYS = (*joint.TARGET_KEYS, *("state__" + key for key in joint.JOINT_STATE_KEYS))
-SCHEMA = "gx1_native_m5_early_TRAIN_whole_provider_joint50_v1"
+SCHEMA = "gx1_native_m5_early_TRAIN_whole_provider_joint50_v2"
 HORIZONS = np.asarray(joint.JOINT_HORIZONS, np.int64)
 HORIZONS.flags.writeable = False
 
@@ -41,18 +41,20 @@ def projection_contract():
             "native_state_contract_sha256": native.fully_future_state_contract()["contract_sha256"],
             "legacy_provider_semantics_sha256": legacy["contract_sha256"],
             "issue_path_contract_sha256": native.issue_path_contract()["contract_sha256"],
-            "candidate": "first_observed_whole_bar_start_at_or_after_issue",
+            "candidate": "first_native_observed_whole_bar_start_at_or_after_issue",
             "coverage": "native_M5_complete_and_exact_mature_higher_TF_provider_mid_HLC",
+            "archived_close_only_difference": "exact_range_retained_HLC_and_side_unobserved",
             "continuous_coordinates": [coordinate["name"] for coordinate in joint._joint_coordinates()]}
     seal = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {**body, "contract_sha256": seal}
 
 
-def _provider_joins(state, issue_ns, provider_by_tf, fold_upper_ns):
+def _provider_joins(state, issue_ns, provider_by_tf, fold_upper_ns, archived_differences):
     _need(type(provider_by_tf) is dict and set(provider_by_tf) == set(PROVIDER_TIMEFRAMES), "PROVIDER_TIMEFRAMES")
     spec = native.fully_future_state_contract()
     matched = np.zeros_like(state["mature"])
-    headers = {}
+    uncertain_close = np.zeros_like(matched)
+    headers, checks = {}, {}
     for j, tf in enumerate(PROVIDER_TIMEFRAMES, start=1):
         arrays = provider_by_tf[tf]
         _need(type(arrays) is dict and set(arrays) == set(PROVIDER_KEYS), "PROVIDER_KEYS:" + tf)
@@ -65,26 +67,46 @@ def _provider_joins(state, issue_ns, provider_by_tf, fold_upper_ns):
         _need(isinstance(hlc, np.ndarray) and hlc.dtype == np.float64 and hlc.shape == (start.size, 3)
               and np.isfinite(hlc).all() and np.all((hlc[:, 1] > 0) & (hlc[:, 1] <= hlc[:, 2])
                                                     & (hlc[:, 2] <= hlc[:, 0])), "PROVIDER_HLC:" + tf)
-        at = np.searchsorted(start, issue_ns, side="left")
         ready = state["mature"][:, j]
-        _need(np.array_equal(at < start.size, ready), "FIRST_PROVIDER_START_SUPPORT:" + tf)
-        selected = at[ready]
-        _need(np.array_equal(start[selected], state["target_start_ns"][ready, j])
-              and np.array_equal(close[selected], state["validity_ns"][ready, j]), "FIRST_PROVIDER_START_AND_CLOSE:" + tf)
-        _need(np.array_equal(hlc[selected], state["target_ohlc"][ready, j][:, [1, 2, 3]]), "EXACT_PROVIDER_MID_HLC:" + tf)
-        matched[:, j] = ready
+        native_start, native_close = state["target_start_ns"][ready, j], state["validity_ns"][ready, j]
+        selected = np.searchsorted(start, native_start)
+        _need(np.all(selected < len(start)) and np.array_equal(start[selected], native_start)
+              and np.array_equal(close[selected], native_close), "EXACT_NATIVE_PROVIDER_CLOCK:" + tf)
+        first_provider = start[np.searchsorted(start, issue_ns[ready])]
+        earlier = first_provider < native_start
+        expected = archived_differences.get(tf, {})
+        _need(np.all(first_provider <= native_start)
+              and set(first_provider[earlier].tolist()) <= set(expected.get("provider_only_starts", ())),
+              "UNPROVED_FIRST_PROVIDER_CLOCK_DIFFERENCE:" + tf)
+        actual, wanted = state["target_ohlc"][ready, j][:, [1, 2, 3]], hlc[selected]
+        same_extrema = np.all(actual[:, :2] == wanted[:, :2], axis=1)
+        _need(same_extrema.all(), "EXACT_PROVIDER_MID_HLC:" + tf)
+        different_close = actual[:, 2] != wanted[:, 2]
+        archived_closes = expected.get("close_pairs", {})
+        _need(all(archived_closes.get(str(int(at))) == [float(nc), float(pc)]
+                  for at, nc, pc in zip(native_start[different_close], actual[different_close, 2], wanted[different_close, 2])),
+              "EXACT_PROVIDER_MID_HLC:" + tf)
+        matched[ready, j] = ~different_close
+        uncertain_close[ready, j] = different_close
         headers[tf] = {key: _header(value) for key, value in arrays.items()}
-    return matched, headers
+        checks[tf] = {"earlier_direct_provider_issues": int(earlier.sum()),
+                      "earlier_direct_provider_starts": np.unique(first_provider[earlier]).tolist(),
+                      "archived_close_difference_issues": int(different_close.sum()),
+                      "archived_close_difference_starts": np.unique(native_start[different_close]).tolist()}
+    return matched, uncertain_close, headers, checks
 
 
-def _observable_states(state, provider_matched, issue_ns, fold_upper_ns):
+def _observable_states(state, provider_matched, uncertain_close, issue_ns, fold_upper_ns):
     present, mature, complete = (state[key] for key in ("target_present", "mature", "state_window_complete"))
     starts, closes = state["target_start_ns"], state["validity_ns"]
     issued = np.broadcast_to(issue_ns[:, None], mature.shape)
-    observed = complete | provider_matched
+    observed = (complete | provider_matched) & ~uncertain_close
+    range_observed = observed | uncertain_close
     _need(np.all(starts[present] >= issued[present]) and np.array_equal(mature, present & (closes < fold_upper_ns))
           and not np.any(complete & ~mature) and np.array_equal(complete[:, 0], mature[:, 0])
-          and np.array_equal(provider_matched[:, 1:], mature[:, 1:]) and not provider_matched[:, 0].any(), "MATURITY_AND_NATIVE_M5")
+          and np.array_equal((provider_matched | uncertain_close)[:, 1:], mature[:, 1:])
+          and not np.any(provider_matched & uncertain_close)
+          and not np.any((provider_matched | uncertain_close)[:, 0]), "MATURITY_AND_NATIVE_M5")
     atr, available = state["atr14_asof"], state["atr_asof_available_ns"]
     valid_scale = np.isfinite(atr) & (atr >= 0)
     scale = np.where(valid_scale, 0.5 * atr, np.nan)
@@ -96,13 +118,15 @@ def _observable_states(state, provider_matched, issue_ns, fold_upper_ns):
     _need(np.array_equal(ranges[mature], (high - low)[mature])
           and np.all(np.isnan(state["target_ohlc"][~mature])) and np.all(np.isnan(ranges[~mature])), "MATURE_HLC_ONLY")
     active = mature & valid_scale & (ranges > 0) & (ranges >= scale)
-    quiet = observed & ((ranges == 0) | (valid_scale & (ranges < scale)))
+    quiet = range_observed & ((ranges == 0) | (valid_scale & (ranges < scale)))
     up = np.where(scale > 0, close - low >= scale, close - low > 0)
     down = np.where(scale > 0, high - close >= scale, high - close > 0)
     known, side = active | quiet, observed & active & (up ^ down)
     _need(np.array_equal(active, state["activity"]) and np.array_equal(active & ~complete, state["partial_range_active"])
-          and not np.any(state["activity_known"] & ~known) and not np.any(state["side_known"] & ~side)
-          and np.array_equal(state["side_up"][state["side_known"]], up[state["side_known"]]), "PRESERVED_NATIVE_STATE_FACTS")
+          and not np.any(state["activity_known"] & ~known)
+          and not np.any(state["side_known"] & ~side & ~uncertain_close)
+          and np.array_equal(state["side_up"][state["side_known"] & ~uncertain_close],
+                             up[state["side_known"] & ~uncertain_close]), "PRESERVED_NATIVE_STATE_FACTS")
     return {**state, "provider_hlc_observed": provider_matched, "state_hlc_observed": observed,
             "activity_known": known, "side_known": side, "side_up": side & up}
 
@@ -141,7 +165,8 @@ def _coverage(state):
                  **{key: int(mask[:, j].sum()) for key, mask in cells.items()}} for j, tf in enumerate(TIMEFRAMES)}
 
 
-def project(native_tape, issue_ns, source_rows, provider_by_tf, *, fold_upper_ns, source_closure_contract):
+def project(native_tape, issue_ns, source_rows, provider_by_tf, *, fold_upper_ns, source_closure_contract,
+            archived_differences=None):
     """Return immutable joint50 arrays and an axis/schema proof for a new DATA stage."""
     _need(isinstance(native_tape, native.NativeM5Targets) and type(fold_upper_ns) is int
           and native_tape.cutoff_ns == fold_upper_ns == TRAIN_UPPER_NS
@@ -156,8 +181,10 @@ def project(native_tape, issue_ns, source_rows, provider_by_tf, *, fold_upper_ns
           and np.array_equal(native_tape.source_row[at], source_rows), "EXACT_NATIVE_ISSUE_SOURCE_JOIN")
     state = native_tape.gather_fully_future_state(issue_ns, fold_upper_ns=fold_upper_ns,
                                                 source_closure_contract=source_closure_contract)
-    matched, provider_headers = _provider_joins(state, issue_ns, provider_by_tf, fold_upper_ns)
-    state = _observable_states(state, matched, issue_ns, fold_upper_ns)
+    matched, uncertain_close, provider_headers, provider_checks = _provider_joins(
+        state, issue_ns, provider_by_tf, fold_upper_ns, archived_differences or {},
+    )
+    state = _observable_states(state, matched, uncertain_close, issue_ns, fold_upper_ns)
     raw = native_tape.gather_issue_path(issue_ns, fold_upper_ns=fold_upper_ns, fit_levels=None)
     arrays = {"issue_ns": issue_ns.copy(), "source_rows": source_rows.copy(),
               **_continuous(raw, issue_ns, source_rows, fold_upper_ns),
@@ -167,6 +194,7 @@ def project(native_tape, issue_ns, source_rows, provider_by_tf, *, fold_upper_ns
         array.flags.writeable = False
     report = {"projection_contract": projection_contract(), "rows": int(issue_ns.size),
               "first_issue_ns": int(issue_ns[0]), "last_issue_ns": int(issue_ns[-1]),
+              "provider_clock_and_close_checks": provider_checks,
               "provider_array_headers": provider_headers, "array_headers": {key: _header(value) for key, value in arrays.items()},
               "state_support": _coverage(state), "continuous_known_per_coordinate": arrays["target_mask"].sum(axis=0).tolist(),
               "target_statistics_fits": 0, "model_forwards": 0, "test_data_used": False}

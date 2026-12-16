@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
+    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
+      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,17 +3890,13 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
-        "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
+        "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
       },
-      "latest_terminal_evidence_gaps": [
-        "Price endpoints and exact whole-provider H1 targets and proof for the added dates remain to be qualified.",
-        "Independent years and additional epochs experiments have not been measured.",
-        "SCI002 beats fixed causal persistence on TRAIN but loses to the frozen prior in pooled ranking and proper scores; untouched TEST-disjoint DEV coverage is still unqualified."
-      ],
-      "latest_terminal_evidence_scope": "Earlier native 2019–2020 input-axis qualification; 141725 exact original cadence input-ready issues, 27 arrays and five closed TF owner windows bit-exact on 265807 common later TRAIN issues. Frozen normalization lineage, zero targets, fitting, DEV or TEST.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_002",
+      "latest_terminal_evidence_gaps": [],
+      "latest_terminal_evidence_scope": "2019–2020 target projection stopped on first M15 provider/native bar-clock mismatch",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "DATA",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4355,6 +4351,42 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
           "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
+        },
+        "training_authorized": false
+      },
+      "m5_early_train_2019_2020_targets_qualification_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_FINAL.receipt.json",
+          "sha256": "f864852de33efb5a676d6c7d4a61e02c076640ac30c46509de52266ca9d17a5a"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_SOURCE.receipt.json",
+          "sha256": "325d93a7d738d2b4ba64fabe9248022eb3a4e2a3c83df376d680a1011201b805"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/CLAIM.json",
+          "sha256": "860909fb4ffec47414cb2fc9cba0b178c3c5e83d48a8d526d694075908039952"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_PLAN.json",
+          "sha256": "f8df70467258d150d351071296eaa544f1db6711a95e33bbb48338770cbb2995"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "review": {
+          "TEST_open": false,
+          "blocking_error": "EARLY_TRAIN_WHOLE_PROVIDER_STATE_FIRST_PROVIDER_START_AND_CLOSE:M15",
+          "published_target_archives": 0
+        },
+        "source_commit": "75a8be5afdc8d651ddb2aff0c51c909d6197c9e3",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
+          "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
         },
         "training_authorized": false
       },
@@ -6159,7 +6191,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
+      "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6190,7 +6222,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:24:48.846912+00:00",
+      "observed_utc": "2026-12-16T06:38:48.169221+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6648,9 +6680,9 @@
         },
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -6797,19 +6829,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
-      "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
+      "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
     },
-    "latest_terminal_evidence_gaps": [
-      "Price endpoints and exact whole-provider H1 targets and proof for the added dates remain to be qualified.",
-      "Independent years and additional epochs experiments have not been measured.",
-      "SCI002 beats fixed causal persistence on TRAIN but loses to the frozen prior in pooled ranking and proper scores; untouched TEST-disjoint DEV coverage is still unqualified."
-    ],
-    "latest_terminal_evidence_scope": "Earlier native 2019–2020 input-axis qualification; 141725 exact original cadence input-ready issues, 27 arrays and five closed TF owner windows bit-exact on 265807 common later TRAIN issues. Frozen normalization lineage, zero targets, fitting, DEV or TEST.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_002",
-    "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
-    "observed_utc": "2026-12-16T06:24:48.846908+00:00",
+    "latest_terminal_evidence_gaps": [],
+    "latest_terminal_evidence_scope": "2019–2020 target projection stopped on first M15 provider/native bar-clock mismatch",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "DATA",
+    "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
+    "observed_utc": "2026-12-16T06:38:48.169217+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6936,9 +6964,9 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": true,
-    "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -7238,6 +7266,42 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
       "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
+    },
+    "training_authorized": false
+  },
+  "m5_early_train_2019_2020_targets_qualification_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_FINAL.receipt.json",
+      "sha256": "f864852de33efb5a676d6c7d4a61e02c076640ac30c46509de52266ca9d17a5a"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_SOURCE.receipt.json",
+      "sha256": "325d93a7d738d2b4ba64fabe9248022eb3a4e2a3c83df376d680a1011201b805"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/CLAIM.json",
+      "sha256": "860909fb4ffec47414cb2fc9cba0b178c3c5e83d48a8d526d694075908039952"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001_PLAN.json",
+      "sha256": "f8df70467258d150d351071296eaa544f1db6711a95e33bbb48338770cbb2995"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "review": {
+      "TEST_open": false,
+      "blocking_error": "EARLY_TRAIN_WHOLE_PROVIDER_STATE_FIRST_PROVIDER_START_AND_CLOSE:M15",
+      "published_target_archives": 0
+    },
+    "source_commit": "75a8be5afdc8d651ddb2aff0c51c909d6197c9e3",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
+      "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
     },
     "training_authorized": false
   },
@@ -12716,14 +12780,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
-  "observed_utc": "2026-12-16T06:24:48.846893+00:00",
+  "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
+  "observed_utc": "2026-12-16T06:38:48.169205+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
+  "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
   "tf32_allowed": false,
   "training_enabled": false
 }

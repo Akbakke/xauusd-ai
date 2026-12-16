@@ -6,7 +6,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED`.
+Policy `AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK`.
+TARGETS001 har TERMINAL `259d3153` og FINAL `f864852d`.
 DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
 Kausal H1-referanse har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
 Første barlesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
@@ -113,10 +114,17 @@ da et nyere SHA-kall ikke fantes i kanonisk Python 3.10.
 DATA002 brukte blokkvis SHA på samme filhåndtak med tilbakespoling
 før og etter paritetskontrollen. Begge fokuserte testene besto.
 
-Neste DATA-scope er prisutfall og hele provider-H1-mål for de
-141 725 verifiserte utstedelsene, med original TRAIN-cutoff og
-autentiske kilder. En senere årskontrast må bevare de
-3 694 eksisterende B96-besøkene og måle årseffekt separat fra
+TARGETS001 stoppet i engangskontrollen da første M15-vindu
+på providerklokken og native M5-klokken avvek. Ingen
+målarkiver ble publisert. FINAL verifiserte alle seks
+feilmedlemmene. Sammenligningen `04cece9c` viste 15 klokker
+i 2019 som fantes hos provider og manglet i aktiv V3 på
+både M15 og H1. H4 og D1 hadde hver én slik klokke og 14
+felles barer med ulik sluttkurs. TARGETS002 bruker samme
+native målvalg som opprinnelig JOINT50. Dokumenterte
+sluttkursavvik beholder sertifisert intervall, med ukjent
+hel HLC og side. Inputs, kausal ATR og rå prismål beholdes. En senere årskontrast må bevare de 3 694
+eksisterende B96-besøkene og måle årseffekt separat fra
 flere epoker. En urørt fysisk TEST-adskilt DEV gjenstår.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
