@@ -6,7 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT`.
+Kilde og vertsscope for WARM er bundet (`a1277cfb`, `c756afa7`).
+Vertssjekk `ae3099bc` besto. Windows-keeperens handling for
+å klargjøre 160 W stoppet. Kvittering `981b6b86` bekrefter
+200 W på disk og live, uten omstart eller optimizerclaim.
+Neste steg er å isolere den konkrete Windows-handlingen.
+Gjenbruk beståtte, hashbundne data- og kildekontroller.
+Gjør ny live-sjekk ved faktisk tilstandsendring eller når
+oppstartsgaten krever fersk vertsobservasjon.
 Årskontrast DATA003 har TERMINAL `16862204`, RESULT `bd7212fa`, FINAL `2d555b1b`.
 DATA002 stoppet på kvitteringsstrukturen (`24b46968`, `30ef472c`).
 DATA001 stoppet før CLAIM (`2d7dab7c`, `c65ea98a`).

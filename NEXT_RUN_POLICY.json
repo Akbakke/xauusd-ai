@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -6104,6 +6104,25 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_001_HOST_SCOPE.json",
+          "sha256": "c756afa77cd257c31da38a22f44e22ec2ba80f89af9038904dae8e073f88be32"
+        },
+        "power_stage_observation": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_001_160W_STAGE_ATTEMPT_001.json",
+          "sha256": "981b6b8605092bd6c840d08729df7e78c36a2590124b2ddda250a787202a491c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "scientific_fit_authorized": false,
+        "source_commit": "556d7fc8f4e877ea80efe05c713ca8bd8b41a1de",
+        "state": "HOST_SCOPE_QUALIFIED",
+        "training_authorized": false
+      },
       "m5_price_fact_whole_h1_bar_readout_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_BAR_READOUT_20261216_001_FINAL.receipt.json",
@@ -6422,7 +6441,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
+      "next_action": "Resolve the Windows keeper config action failure using the existing signed scope and exact baseline proof. No optimizer plan or reboot was dispatched.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6453,7 +6472,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T07:03:38.360932+00:00",
+      "observed_utc": "2026-12-16T07:21:55.845816+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6912,7 +6931,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7067,8 +7086,8 @@
     "latest_terminal_evidence_scope": "Exact two TRAIN prefixes and original suffix, physical candidate provider, frozen input transform",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "DATA",
-    "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
-    "observed_utc": "2026-12-16T07:03:38.360928+00:00",
+    "next_action": "Resolve the Windows keeper config action failure using the existing signed scope and exact baseline proof. No optimizer plan or reboot was dispatched.",
+    "observed_utc": "2026-12-16T07:21:55.845812+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7196,7 +7215,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -12282,6 +12301,25 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_001_HOST_SCOPE.json",
+      "sha256": "c756afa77cd257c31da38a22f44e22ec2ba80f89af9038904dae8e073f88be32"
+    },
+    "power_stage_observation": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_001_160W_STAGE_ATTEMPT_001.json",
+      "sha256": "981b6b8605092bd6c840d08729df7e78c36a2590124b2ddda250a787202a491c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "scientific_fit_authorized": false,
+    "source_commit": "556d7fc8f4e877ea80efe05c713ca8bd8b41a1de",
+    "state": "HOST_SCOPE_QUALIFIED",
+    "training_authorized": false
+  },
   "m5_price_fact_full_day_cold_20261211_003": {
     "FINAL_backup": {
       "manifest": {
@@ -13243,14 +13281,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
-  "observed_utc": "2026-12-16T07:03:38.360914+00:00",
+  "next_action": "Resolve the Windows keeper config action failure using the existing signed scope and exact baseline proof. No optimizer plan or reboot was dispatched.",
+  "observed_utc": "2026-12-16T07:21:55.845801+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_STAGE_STOPPED_BEFORE_REBOOT",
   "tf32_allowed": false,
   "training_enabled": false
 }
