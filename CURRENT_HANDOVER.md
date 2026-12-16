@@ -6,9 +6,52 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED`.
-Siste TERMINAL `b7dec201`, RESULT `9c82fc72`, FINAL `8fdfbb54`.
+Policy `AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED`.
+Siste TERMINAL `73043f37`, RESULT `25802c8b`, FINAL `d7771f43`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### De frosne ordinære og parvise UP-hodene på juni-DEV
+
+FORECAST `155ad88b` og NPZ `161bc9fb` ble lest tilbake før den
+separate fasiten ble åpnet. 6 024 utstedelser, samme SCI005-
+representasjoner, 63 B96-pakker med hale på 72 og 126 affine kall.
+Prior, SCI005 og kausal persistens ble gjenskapt eksakt på samme
+støtte. 20 fokuserte tester besto. SOURCE `600f3658`, 0,81 s og
+396 435 456 byte cgroup-topp. Null encoderforwards, fit og
+optimizeroppdateringer. Engangsadgangen er brukt.
+
+| Minutter | Ordinær AUC innen uke | Parvis | SCI005 | Kausal persistens |
+|---|---:|---:|---:|---:|
+| 5 | 0,511475 | 0,507488 | 0,509625 | 0,525456 |
+| 15 | 0,508869 | 0,508167 | 0,500204 | 0,509623 |
+| 60 | 0,508745 | 0,513735 | 0,505153 | 0,498083 |
+| 240 | 0,476800 | 0,499645 | 0,461509 | 0,499503 |
+| 1440 | 0,417577 | 0,547756 | 0,523738 | 0,571482 |
+
+Ved +1 440 er den parvise gevinsten mot ordinært hode +0,130179 på
+1 133 359 sammenlignbare par innen samme uke. Differansen mot kausal
+persistens er −0,023726. Uten første uke ble det 0,455901 mot
+0,501549. Innen samme uke og samme persistensskår ble det 0,472816
+mot 0,500000 på 387 770 par. +1 440 omfatter 2 897 NED, 1 747 OPP,
+null EXACT_ZERO og 1 380 UNKNOWN.
+
+Parvis NLL/Brier ved +1 440 var 0,778944/0,291783 mot
+0,712121/0,259471 for persistens. Begge sannsynlighetsskårene tapte
+mot frossen prior og persistens på hver horisont. På observerte
+NED-utfall ved +1 440 ga den parvise armen 38,27 % gjennomsnittlig
+P(NED) mot 46,50 % for persistens. QUIET-skårene kommer fra de
+arkiverte, separate aktivitetshodene. D1 har null kjent QUIET og
+1 709 UNKNOWN på sitt native punkt. Juni er gjenbrukt utvikling.
+Utfallet stenger skalering av det parvise hodet.
+
+Neste native kontrast tar utgangspunkt i den målte uenigheten mellom
+netto M5-pris og genuin H1-tilstand på samme støtte. Kontroller
+arkivert fasit, målmodning, referanse og faktisk gradient for
+isolert betinget H1-side. Før en eventuell ny avgrenset kjøring
+må den direkte H1-sideendringen være uprøvd, med nøyaktig én
+forskjell i tapet. Bevar alle fem strømmer, M5-prisoppgaven,
+UNKNOWN, QUIET og TEST-seglet. Opprett ny eksakt admisjon og
+fersk fysisk oppstart før en eventuell oppdatering.
 
 ### Parvis UP-vektgradient på samme frosne SCI005-representasjon
 
@@ -40,14 +83,6 @@ cgroup-topp etter verifisert fysisk oppstart 70 → 71. Null
 encoderforwards. Frosne hoder `20078ec1` og TRAIN-prognoser
 `867be921` ble lest tilbake før skåring. SOURCE `89dc0d30`.
 Den eksakte engangsadgangen er brukt.
-
-Neste steg er én frossen juni-DEV-sammenligning av de to kompakte
-hodene på den allerede arkiverte SCI005 juni-representasjonen.
-Bind framtidsfri prognose først, +1 440 AUC innen samme UTC-uke
-mot kausal persistens som hovedmål og alle fem horisonter med
-log loss og Brier som kontroller. Juni er gjenbrukt DEV. Bevar
-begge frosne hoder, eksakt støtte, de målte sannsynlighetsskårene
-og TEST-seglet.
 
 ### To native UP-hoder på samme frosne TRAIN-representasjon
 

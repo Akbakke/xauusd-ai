@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3886,15 +3886,16 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
-        "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/TERMINAL.json",
+        "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400"
       },
       "latest_terminal_evidence_gaps": [
-        "Fixed encoder and same TRAIN rows only, no untouched validation. QUIET and native full-model fit were out of scope."
+        "Reused development only. No gain over causal persistence at the prescribed +1440 primary.",
+        "Untouched later validation and separately matched effects of more TRAIN years or epochs remain unmeasured."
       ],
-      "latest_terminal_evidence_scope": "Matched five native UP rows on frozen SCI005 TRAIN representations. Identical INITIAL, rows, masks, schedule and optimizer settings.",
+      "latest_terminal_evidence_scope": "Two frozen compact UP heads on identical SCI005 June representations. Bit-exact prior, SCI005 and causal persistence replay on proper scores and rank support. Pairwise improved +1440 weekly AUC versus ordinary and SCI005 and lost versus persistence.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_train_20261216_001",
+      "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_june_20261216_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4829,6 +4830,52 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_pairwise_up_june_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_FINAL.receipt.json",
+          "sha256": "d7771f438c9afe4460c4bba2e02dc8b84b418fd6de55a38dc1900ce83a55214f"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_SOURCE.receipt.json",
+          "sha256": "600f3658ac8a95a4de0637005aeb8715c470cb06ccfc6bad3b04c9e60e1bb685"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_PLAN.json",
+          "sha256": "67131c933c211449255547b0449ae75b1c980917fa7a4a194c749c3c6f03f36a"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_PREFLIGHT.json",
+          "sha256": "7b70a4786ecc5470b3eeb3bedb1aab913fc722ba9ca090db93b5e8ff85053870"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/RESULT.json",
+          "sha256": "25802c8b43d5770c5d4fde4f7d92f8c628b7fe6d2fccda7a288e2a5589aa6a8d"
+        },
+        "review": {
+          "frozen_forecast": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/FORECAST.json",
+            "sha256": "155ad88ba24917ec5d6f818213a8dacfe862235719f13b21e078cebf5abd0dea"
+          },
+          "pairwise_beat_causal_persistence_on_primary": false,
+          "pairwise_beat_causal_persistence_without_first_week": false,
+          "pairwise_improved_over_ordinary_and_SCI005_within_week": true,
+          "primary_lead_minutes": 1440,
+          "proper_scores_lost_to_prior_and_persistence_all_five_leads": true,
+          "qualifies_for_scaling": false,
+          "reused_development_only": true
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/TERMINAL.json",
+          "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_pairwise_up_train_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_FINAL.receipt.json",
@@ -5443,7 +5490,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
+      "next_action": "Retain the consumed pairwise head as negative evidence for scaling. Verify an isolated native H1 conditional-side supervision contrast on the existing causal TRAIN state targets and all five streams. Start with archived target and gradient provenance, and prebind a single matched change only if it is untested and the genuine future-state masks and gradient isolation qualify. Preserve the sealed TEST.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5474,7 +5521,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T01:32:39.264767+00:00",
+      "observed_utc": "2026-12-16T01:41:56.339890+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5933,7 +5980,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
+      "status": "AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6081,17 +6128,18 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
-      "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/TERMINAL.json",
+      "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400"
     },
     "latest_terminal_evidence_gaps": [
-      "Fixed encoder and same TRAIN rows only, no untouched validation. QUIET and native full-model fit were out of scope."
+      "Reused development only. No gain over causal persistence at the prescribed +1440 primary.",
+      "Untouched later validation and separately matched effects of more TRAIN years or epochs remain unmeasured."
     ],
-    "latest_terminal_evidence_scope": "Matched five native UP rows on frozen SCI005 TRAIN representations. Identical INITIAL, rows, masks, schedule and optimizer settings.",
+    "latest_terminal_evidence_scope": "Two frozen compact UP heads on identical SCI005 June representations. Bit-exact prior, SCI005 and causal persistence replay on proper scores and rank support. Pairwise improved +1440 weekly AUC versus ordinary and SCI005 and lost versus persistence.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_train_20261216_001",
-    "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
-    "observed_utc": "2026-12-16T01:32:39.264763+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_june_20261216_001",
+    "next_action": "Retain the consumed pairwise head as negative evidence for scaling. Verify an isolated native H1 conditional-side supervision contrast on the existing causal TRAIN state targets and all five streams. Start with archived target and gradient provenance, and prebind a single matched change only if it is untested and the genuine future-state masks and gradient isolation qualify. Preserve the sealed TEST.",
+    "observed_utc": "2026-12-16T01:41:56.339886+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6219,7 +6267,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
+    "status": "AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6235,7 +6283,9 @@
     "economic_edge_proven": false,
     "family_TF_gradient_contact_measured": true,
     "fixed_representation_pairwise_UP_TRAIN_measured": true,
+    "fixed_representation_pairwise_UP_later_gain_qualified": false,
     "fixed_representation_pairwise_UP_qualified_for_scaling": false,
+    "fixed_representation_pairwise_UP_reused_June_measured": true,
     "frozen_checkpoint_TRAIN_progression_measured": true,
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
@@ -9709,6 +9759,52 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_pairwise_up_june_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_FINAL.receipt.json",
+      "sha256": "d7771f438c9afe4460c4bba2e02dc8b84b418fd6de55a38dc1900ce83a55214f"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_SOURCE.receipt.json",
+      "sha256": "600f3658ac8a95a4de0637005aeb8715c470cb06ccfc6bad3b04c9e60e1bb685"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_PLAN.json",
+      "sha256": "67131c933c211449255547b0449ae75b1c980917fa7a4a194c749c3c6f03f36a"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001_PREFLIGHT.json",
+      "sha256": "7b70a4786ecc5470b3eeb3bedb1aab913fc722ba9ca090db93b5e8ff85053870"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/RESULT.json",
+      "sha256": "25802c8b43d5770c5d4fde4f7d92f8c628b7fe6d2fccda7a288e2a5589aa6a8d"
+    },
+    "review": {
+      "frozen_forecast": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/FORECAST.json",
+        "sha256": "155ad88ba24917ec5d6f818213a8dacfe862235719f13b21e078cebf5abd0dea"
+      },
+      "pairwise_beat_causal_persistence_on_primary": false,
+      "pairwise_beat_causal_persistence_without_first_week": false,
+      "pairwise_improved_over_ordinary_and_SCI005_within_week": true,
+      "primary_lead_minutes": 1440,
+      "proper_scores_lost_to_prior_and_persistence_all_five_leads": true,
+      "qualifies_for_scaling": false,
+      "reused_development_only": true
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001/TERMINAL.json",
+      "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_pairwise_up_train_20261216_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_FINAL.receipt.json",
@@ -11269,14 +11365,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
-  "observed_utc": "2026-12-16T01:32:39.264747+00:00",
+  "next_action": "Retain the consumed pairwise head as negative evidence for scaling. Verify an isolated native H1 conditional-side supervision contrast on the existing causal TRAIN state targets and all five streams. Start with archived target and gradient provenance, and prebind a single matched change only if it is untested and the genuine future-state masks and gradient isolation qualify. Preserve the sealed TEST.",
+  "observed_utc": "2026-12-16T01:41:56.339871+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
+  "status": "AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
