@@ -30,6 +30,15 @@ H1-plan med lavere effekt må kvalifisere egen signert profil på
 idle vert og binde dette vaktstoppbeviset. Pris-/H1-oppsettet
 skal være identisk i den kontrasten.
 
+SCI002-kilden er kvalifisert med 95 fokuserte tester. Nytt løp
+krever signert og lokal NVML-verifisert 160 W kortgrense, med
+210 W målt stopp og eksisterende temperatur-/minnevakter.
+Bruk eksisterende Windows-effekteier for én boot med 160 W.
+Den opprinnelige 200 W-konfigurasjonen legges byteidentisk
+tilbake på disk før en eventuell modellstart. Først når jobben
+og prosjektlåsen er avsluttet, kan effekteieren lastes på nytt
+for å gjenopprette live 200 W. Ingen ny treningsadgang ennå.
+
 Urørt senere DEV er fortsatt ubekreftet. V3 og den registrerte
 GC MBP-studiekilden stopper 1. juli. Det separate OANDA-opptaket
 1. oktober–5. november har 6 888 M5-rader og 25 reviderte

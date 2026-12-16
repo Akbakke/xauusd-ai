@@ -1337,3 +1337,49 @@ def test_temporal_scientific_guard_bridge_rejects_undeclared_changes(monkeypatch
     if fault=='expected_sha':before[names[0]]='0'*64
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_SCI_BRIDGE_'):
         g.full_direction_cuda_temporal_scientific_source_bridge(before)
+
+
+@pytest.mark.parametrize(("suffix", "signed_w", "nvml_w", "error"), [
+    ("002", 160, 160, None),
+    ("001", 160, 160, "WHOLE_H1_RECOVERY_EXACT_SIGNED_RESOURCE_SCOPE"),
+    ("002", 200, 160, "SIGNED_EXACT_POWER"),
+    ("002", 160, 200, "NVML_EXACT_POWER"),
+])
+def test_whole_h1_recovery_requires_exact_signed_and_nvml_160_w(
+    monkeypatch, suffix, signed_w, nvml_w, error,
+):
+    import subprocess
+
+    gpu = {"uuid": "GPU-12345678-1234-1234-1234-123456789abc"}
+    plan = {
+        "name": f"M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_{suffix}",
+        "role": "scientific", "routing": "whole_provider_H1_certified_S_only_v1",
+        "scientific_fit_authorized": True, "TEST_authorized": False,
+        "scope": {"TRAIN_only": True, "chronological_train_passes": 1},
+        "execution": {"guard_limits": {"GPU_MAX_POWER_LIMIT_W": 160, "GPU_MAX_POWER_DRAW_W": 210}},
+        "metadata": {"runtime": {"gpu": gpu}},
+    }
+    helper = Path(capped_execution.__file__).resolve().parents[2] / "scripts/gx1_host_telemetry_bridge_query.sh"
+    for key, value in {
+        "HOST_TELEMETRY_QUERY_PATH": str(helper), "HOST_TELEMETRY_TIMEOUT_SECONDS": "2",
+        "HOST_TELEMETRY_URL": "http://synthetic.local", "HOST_TELEMETRY_CERT_PATH": "/tmp/synthetic-cert",
+        "HOST_TELEMETRY_CERT_SHA256": "d" * 64, "HOST_TELEMETRY_GPU_UUID": gpu["uuid"],
+        "GPU_MAX_POWER_LIMIT_W": "160", "GPU_MAX_POWER_DRAW_W": "210",
+    }.items():
+        monkeypatch.setenv("GX1_TRAINER_" + key, value)
+
+    def query(command, **_kwargs):
+        if command[0] == str(helper):
+            assert command[-1] == "--host-resources"
+            return f"40,60,120,{signed_w},1000,40,50,34359738368,21474836480,100,34359738368,false,false,false"
+        assert command[0] == "nvidia-smi" and "--id=" + gpu["uuid"] in command
+        return f"{gpu['uuid']}, {nvml_w}"
+
+    monkeypatch.setattr(subprocess, "check_output", query)
+    bound = {"plan_value": plan, "live_runtime": {"gpu": gpu}}
+    if error:
+        with pytest.raises(RuntimeError, match=error):
+            capped_execution.require_whole_h1_scientific_recovery_power_proof(bound)
+    else:
+        proof = capped_execution.require_whole_h1_scientific_recovery_power_proof(bound)
+        assert proof["target_power_limit_w"] == 160 and proof["exact_power_verified_before_NN"] is True

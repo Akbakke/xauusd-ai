@@ -7261,13 +7261,33 @@ def _native_ta_accuracy_bias_evaluation_environment(plan_sha256, bound):
 
 
 def _native_ta_accuracy_bias_evaluation_power_proof(bound):
-    """Fresh signed host and NVML power evidence; no scope reuse or sensor fallback."""
+    """Fresh signed host and NVML evidence under the fixed 200 W contract."""
+    design = _native_v3_development_read(_ACCURACY_BIAS_DESIGN['path'], _ACCURACY_BIAS_DESIGN['sha256'])
+    target = design['GPU_power_target_W']
+    _native_v3_development_require(type(target) is int and target == 200, 'ACCURACY_BIAS_FIXED_200W_TARGET')
+    return _signed_cuda_power_limit_proof(bound, target)
+
+
+def require_whole_h1_scientific_recovery_power_proof(bound):
+    """Authenticate the lower configured cap for the exact new scientific case."""
+    require = _native_v3_development_require
+    plan = bound['plan_value']
+    limits = plan['execution']['guard_limits']
+    require(plan['name'] == 'M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002'
+        and plan['role'] == 'scientific' and plan['routing'] == 'whole_provider_H1_certified_S_only_v1'
+        and plan['scientific_fit_authorized'] is True and plan['TEST_authorized'] is False
+        and plan['scope']['TRAIN_only'] is True and plan['scope']['chronological_train_passes'] == 1
+        and limits['GPU_MAX_POWER_LIMIT_W'] == 160 and limits['GPU_MAX_POWER_DRAW_W'] == 210
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_LIMIT_W') == '160'
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_DRAW_W') == '210',
+        'WHOLE_H1_RECOVERY_EXACT_SIGNED_RESOURCE_SCOPE')
+    return _signed_cuda_power_limit_proof(bound, 160)
+
+
+def _signed_cuda_power_limit_proof(bound, target):
     import csv, hashlib, math, subprocess
     from datetime import datetime, timezone
     require = _native_v3_development_require
-    design = _native_v3_development_read(_ACCURACY_BIAS_DESIGN['path'], _ACCURACY_BIAS_DESIGN['sha256'])
-    target = design['GPU_power_target_W']
-    require(type(target) is int and target == 200, 'ACCURACY_BIAS_FIXED_200W_TARGET')
     gpu = bound['plan_value']['metadata']['runtime']['gpu']
     require(type(gpu) is dict and bound['live_runtime']['gpu'] == gpu
         and type(gpu.get('uuid')) is str and re.fullmatch('GPU-[0-9a-fA-F-]{36}', gpu['uuid']) is not None,

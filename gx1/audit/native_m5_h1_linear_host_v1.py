@@ -400,9 +400,78 @@ WHOLE_H1_SCI_BOOT = BootContext(
 )
 
 
+WHOLE_H1_SCI_RECOVERY_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002"
+WHOLE_H1_SCI_RECOVERY_PLAN = {
+    "path": str(EVIDENCE / (WHOLE_H1_SCI_NAME + "_PLAN.json")),
+    "sha256": "2b0f2ba8575e44ee831d8b60e587ca0e607b9d172d363d1dc1a222f08265c32c",
+}
+WHOLE_H1_SCI_RECOVERY_STOP = {
+    "path": str(EVIDENCE / (WHOLE_H1_SCI_NAME + "_GUARD_STOP.json")),
+    "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6",
+}
+WHOLE_H1_SCI_RECOVERY_FINAL = {
+    "path": str(EVIDENCE / (WHOLE_H1_SCI_NAME + "_GUARD_STOP_FINAL.receipt.json")),
+    "sha256": "9fb028ef6a7c55e1d7f29f26f7e73835f20d3fba6c356ccad9b2fc5c90942e8c",
+}
+WHOLE_H1_SCI_RECOVERY_CLAIM = {
+    "path": str(EVIDENCE / WHOLE_H1_SCI_NAME / "CLAIM.json"),
+    "sha256": "14a0afabbf66ad93849b043671657370427a1d8346de771fb7e0668cf213aa7c",
+}
+WHOLE_H1_SCI_RECOVERY_PREVIOUS_BOOT_ID = 74
+WHOLE_H1_SCI_RECOVERY_BOOT = BootContext(
+    WHOLE_H1_SCI_RECOVERY_NAME, WHOLE_H1_SCI_BOOT.previous_terminal,
+    {"path": str(WHOLE_H1_SCI_BOOT.post_path),
+     "sha256": "1316a2388fd4e5340d734b8ccc4682c82eb53982b3be4c681ee20b29f8b816b1"},
+    WHOLE_H1_SCI_RECOVERY_NAME.lower(),
+)
+
+
 def _whole_h1_context(context):
-    return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT) or (
+    return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT) or (
         context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot())
+
+
+def _whole_h1_scientific_recovery(previous_boot):
+    """Bind the consumed SCI001 guard exit, preserving the genuine COLD terminal."""
+    context = WHOLE_H1_SCI_RECOVERY_BOOT
+    plan_ref = WHOLE_H1_SCI_RECOVERY_PLAN
+    stop_ref = WHOLE_H1_SCI_RECOVERY_STOP
+    claim_ref = WHOLE_H1_SCI_RECOVERY_CLAIM
+    archive_ref = WHOLE_H1_SCI_RECOVERY_FINAL
+    plan, stop, claim = (host.read(ref) for ref in (plan_ref, stop_ref, claim_ref))
+    need(plan["name"] == previous_boot["name"] == WHOLE_H1_SCI_NAME and plan["role"] == "scientific"
+         and plan["source_commit"] == previous_boot["source_commit"]
+         and previous_boot["after"]["physical_windows_boot_id"] == WHOLE_H1_SCI_RECOVERY_PREVIOUS_BOOT_ID
+         and plan["previous_terminal"] == context.previous_terminal and plan["reboot"] == context.previous_boot,
+         "WHOLE_H1_SCI_RECOVERY_BOOT_74_AND_COLD")
+    need(stop["schema_version"] == "gx1_whole_h1_scientific_external_guard_stop_v1"
+         and stop["status"] == "FAILED_CONSUMED_HARDWARE_GUARD" and stop["outer_exit_code"] == 75
+         and stop["plan"] == claim["plan"] == plan_ref and stop["claim"] == claim_ref
+         and stop["active_policy"] == claim["policy"] and stop["guard_log"]["path"] == claim["execution"]["guard_log_path"]
+         and "event=stop reason=power_draw " in stop["guard_stop_line"]
+         and stop["peak_draw_w"] > stop["draw_stop_w"] == 210 and stop["board_limit_w"] == 200
+         and stop["child_process_and_cgroup_absent"] is stop["source_unchanged"] is True
+         and stop["relaunch_allowed"] is stop["worker_terminal_present"] is stop["worker_result_present"]
+         is stop["TEST_authorized"] is False
+         and stop["optimizer_updates"] is None and stop["published_checkpoints"] == 0
+         and stop["remaining_invocations"] == claim["remaining_invocations"] == 0,
+         "WHOLE_H1_SCI_RECOVERY_EXACT_CONSUMED_GUARD_STOP")
+    archive = host.read(archive_ref)
+    stem = EVIDENCE / (WHOLE_H1_SCI_NAME + "_GUARD_STOP_FINAL")
+    manifest = host.read(archive["manifest"], stem.with_suffix(".manifest.json"))
+    members = {item["path"]: item["sha256"] for item in manifest["members"]}
+    required = (plan_ref, stop_ref, claim_ref, stop["active_policy"], stop["guard_log"],
+                stop["launcher_log"], stop["trainer_stdio_log"])
+    need(archive["archive"] == host.file_ref(stem.with_suffix(".tar.gz"))
+         and archive["name"] == manifest["name"] == WHOLE_H1_SCI_NAME
+         and archive["label"] == manifest["label"] == "GUARD_STOP_FINAL"
+         and archive["plan"] == manifest["plan"] == plan_ref
+         and archive["members_verified"] == len(manifest["members"]) == len(members) == 9
+         and archive["storage_scope"] == "local_3090" and archive["separate_disk"] is False
+         and archive["independent_member_readback"] is archive["fsync_file_and_parent"] is True
+         and all(members.get(ref["path"]) == ref["sha256"] for ref in required),
+         "WHOLE_H1_SCI_RECOVERY_EXACT_FAILED_ARCHIVE")
+    return {"guard_stop": stop_ref, "archive": archive_ref, "claim": claim_ref}
 
 
 CENTERED_UP_WARM_BOOT = BootContext(
@@ -489,12 +558,15 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
+    recovery = {}
+    if context == WHOLE_H1_SCI_RECOVERY_BOOT:
+        recovery["recovery_from"] = _whole_h1_scientific_recovery(previous_boot)
     collector_ref, identity = collector_identity(context)
     return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,
             "source_qualification": source_qualification, "previous_terminal": context.previous_terminal,
             "previous_boot": context.previous_boot, "codex_requalification": collector_ref,
             "collector": identity["qualified_collector"], "physical_reboot_authorized": True,
-            "native_training_authority": False, "TEST_authorized": False}
+            "native_training_authority": False, "TEST_authorized": False, **recovery}
 
 
 def scope_record(scope_ref, source_commit, source_qualification=None, *, context=DEFAULT_BOOT_CONTEXT):
@@ -516,6 +588,19 @@ def closed_policy(scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
          and work["latest_terminal"] == context.previous_terminal and state["host_scope"] == scope_ref
          and state.get("training_authorized") is False and state.get("TEST_authorized") is False,
          "SCOPED_IDLE_CLOSED_POLICY")
+    if context == WHOLE_H1_SCI_RECOVERY_BOOT:
+        key = WHOLE_H1_SCI_BOOT.policy_key
+        failed = node[key]
+        need(failed == policy[key] and failed["state"] == "FAILED_CONSUMED"
+             and failed["plan"] == WHOLE_H1_SCI_RECOVERY_PLAN and failed["claim"] == WHOLE_H1_SCI_RECOVERY_CLAIM
+             and failed["guard_stop"] == WHOLE_H1_SCI_RECOVERY_STOP
+             and failed["failed_FINAL_receipt"] == WHOLE_H1_SCI_RECOVERY_FINAL
+             and failed["postboot_proof"] == context.previous_boot and failed["observed_boot"] == WHOLE_H1_SCI_RECOVERY_PREVIOUS_BOOT_ID
+             and all(failed[flag] is False for flag in ("training_authorized", "TEST_authorized", "execution_authorized",
+                                                        "scientific_fit_authorized", "research_fit_authorized", "relaunch_allowed"))
+             and failed["terminal"] is failed["result"] is None
+             and failed["remaining_invocations"] == failed["checkpoint_count"] == 0,
+             "WHOLE_H1_SCI_RECOVERY_PREVIOUS_POLICY_CONSUMED")
     return ref
 
 
@@ -640,6 +725,9 @@ def records(scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
          and all(record["pre_inspection"] == pre_ref and record["command"] == host.COMMAND
                  and record["force"] is record["retry_authorized"] is False for record in (intent, dispatch)),
          "EXACT_NONFORCE_DISPATCH")
+    if context == WHOLE_H1_SCI_RECOVERY_BOOT:
+        need(pre["boot"]["physical_windows_boot_id"] >= WHOLE_H1_SCI_RECOVERY_PREVIOUS_BOOT_ID,
+             "WHOLE_H1_SCI_RECOVERY_NO_BOOT_ROLLBACK")
     return pre_ref, pre, dispatch_ref, dispatch
 
 
@@ -721,6 +809,10 @@ def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
     if _aux0_defender_context(context):
         refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
                      identity_record["queue_proof"]))
+    if context == WHOLE_H1_SCI_RECOVERY_BOOT:
+        recovery = _whole_h1_scientific_recovery(host.read(context.previous_boot))
+        need(scope["recovery_from"] == recovery, "WHOLE_H1_SCI_RECOVERY_BOOT_ARCHIVE_LINEAGE")
+        refs.extend((*recovery.values(), WHOLE_H1_SCI_RECOVERY_PLAN))
     return refs
 
 

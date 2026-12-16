@@ -1809,26 +1809,26 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
 
 @pytest.mark.parametrize("variant", ["warm", "cold", "scientific", "wrong_scientific_name", "wrong_sha",
                                       "wrong_module", "wrong_class", "used_output", "whole_h1_warm", "whole_h1_cold",
-                                      "whole_h1_scientific", "whole_h1_wrong_scientific_name",
+                                      "whole_h1_scientific", "whole_h1_recovery", "whole_h1_wrong_scientific_name",
                                       "whole_h1_wrong_name", "whole_h1_wrong_owner", "whole_h1_wrong_deadline"])
 def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
     evidence = tmp_path / "evidence"
     evidence.mkdir()
     scientific = variant in {"scientific", "wrong_scientific_name"}
     whole_h1 = variant.startswith("whole_h1_")
-    whole_h1_sci = variant in {"whole_h1_scientific", "whole_h1_wrong_scientific_name"}
+    whole_h1_sci = variant in {"whole_h1_scientific", "whole_h1_recovery", "whole_h1_wrong_scientific_name"}
     role = "scientific" if scientific or whole_h1_sci else (
         "cold" if variant in {"cold", "whole_h1_cold"} else "warm")
     name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_002"
     if whole_h1 and variant != "whole_h1_wrong_name":
         label = "SCI" if whole_h1_sci else role.upper()
-        sequence = "002" if variant == "whole_h1_wrong_scientific_name" else "001"
+        sequence = {"whole_h1_recovery": "002", "whole_h1_wrong_scientific_name": "003"}.get(variant, "001")
         name = f"M5_PRICE_FACT_AUX0_WHOLE_H1_{label}_20261216_{sequence}"
     if scientific:
         sequence = "001" if variant == "scientific" else "002"
         name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_{sequence}"
     wall, internal = ("45030", "45000") if scientific or whole_h1_sci else ("900", "870")
-    power = "250" if scientific else "200"
+    power = "250" if scientific else {"whole_h1_recovery": "160"}.get(variant, "200")
     root = evidence / name
     plan = evidence / (name + "_PLAN.json")
     plan.write_text('{"test_only":true}\n')
@@ -1859,11 +1859,13 @@ def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
         matcher,
         "configure_m5_first_hit_training " + shlex.join(args),
         'printf "%s\\n" "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_OUT_BUNDLE_DIR" '
-        '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W"',
+        '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W" '
+        '"$TRAINER_GPU_MAX_POWER_DRAW_W"',
     ])
     result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=10)
-    if variant in ("warm", "cold", "scientific", "whole_h1_warm", "whole_h1_cold", "whole_h1_scientific"):
+    if variant in ("warm", "cold", "scientific", "whole_h1_warm", "whole_h1_cold", "whole_h1_scientific", "whole_h1_recovery"):
         assert result.returncode == 0, result.stderr
-        assert result.stdout.splitlines() == [role, str(root), wall, internal, power]
+        draw_stop = "250" if scientific else "210"
+        assert result.stdout.splitlines() == [role, str(root), wall, internal, power, draw_stop]
     else:
         assert result.returncode == 75

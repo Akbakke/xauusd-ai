@@ -37,6 +37,7 @@ SUPPORT = {
 }
 RUNTIME_REFERENCE = centered_june.SCIENCE["plan"]
 SCI_LIMITS = {**LIMITS, "MAX_WALL_SECONDS": 45030, "MODEL_MAX_WALL_SECONDS": 45000}
+SCI002_LIMITS = {**SCI_LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
 SCI_ROWS, SCI_VISITS, SCI_H1_UPDATES = 354550, 3694, 3680
 SCI_CURSOR_NAMES = tuple(f"CURSOR{cursor:06d}" for cursor in range(256, SCI_VISITS, 256))
 SCI_FINAL = f"FINAL{SCI_VISITS:06d}"
@@ -55,10 +56,14 @@ class Stage(established.Stage):
 
     @property
     def limits(self):
+        if self == SCI002:
+            return SCI002_LIMITS
         return SCI_LIMITS if self.scientific else LIMITS
 
     @property
     def context(self):
+        if self == SCI002:
+            return boot.WHOLE_H1_SCI_RECOVERY_BOOT
         if self.scientific:
             return boot.WHOLE_H1_SCI_BOOT
         return boot.WHOLE_H1_WARM_BOOT if self.role == "warm" else boot.whole_h1_cold_boot()
@@ -83,7 +88,8 @@ class Stage(established.Stage):
 WARM = Stage("warm", WARM_NAME, WARM_NAME.lower())
 COLD = Stage("cold", COLD_NAME, COLD_NAME.lower())
 SCI = Stage("scientific", boot.WHOLE_H1_SCI_NAME, boot.WHOLE_H1_SCI_NAME.lower())
-STAGES = {stage.role: stage for stage in (WARM, COLD, SCI)}
+SCI002 = Stage("scientific", boot.WHOLE_H1_SCI_RECOVERY_NAME, boot.WHOLE_H1_SCI_RECOVERY_NAME.lower())
+STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002)}
 
 
 def need(condition, detail):
@@ -108,12 +114,20 @@ def source_refs(stage=None):
     ):
         ref = host.file_ref(host.REPO / relative)
         sources[ref["path"]] = ref
-    if stage == SCI:
+    if stage is not None and stage.scientific:
         for relative in (
             "gx1/audit/native_m5_price_fact_whole_h1_train_work_v1.py",
             "gx1/audit/native_m5_price_fact_whole_h1_scientific_scores_v1.py",
             "tests/test_native_m5_price_fact_whole_h1_train_work_v1.py",
             "tests/test_native_m5_price_fact_whole_h1_scientific_scores_v1.py",
+        ):
+            ref = host.file_ref(host.REPO / relative)
+            sources[ref["path"]] = ref
+    if stage == SCI002:
+        for relative in (
+            "tests/test_gx1_capped_execution.py",
+            "tests/test_native_m5_h1_linear_host_whole_h1_recovery_v1.py",
+            "tests/test_native_m5_price_fact_whole_h1_recovery_route_v1.py",
         ):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
@@ -152,7 +166,7 @@ def inputs_for(stage):
                                      "task_contract", "fit_statistics", "price_fact_target_certificate",
                                      "price_fact_task_contract", "price_fact_fit_statistics", "feature_snapshot",
                                      "normalization", "input_binding")]]
-    if stage in (WARM, SCI):
+    if stage == WARM or stage.scientific:
         initial = host.read(native["initial_result"])
         need(initial["readout"]["prediction"]["arrays"] == native["initial_prediction"], "EXACT_ORIGINAL_FACTORY_PREDICTION")
         inputs["initial_prediction"] = native["initial_prediction"]
@@ -177,7 +191,7 @@ def inputs_for(stage):
         inputs.update(warm_plan=terminal["plan"], warm_result=terminal["result"],
                       warm_terminal=lane["terminal"], warm_checkpoint=first["checkpoint"])
         parents.extend([*warm_refs, first["receipt"], reference["receipt"]])
-    if stage == SCI:
+    if stage.scientific:
         from gx1.audit import native_m5_price_fact_whole_h1_scientific_scores_v1 as scores
 
         cold, _, cold_refs = archived.source_receipts(COLD_NAME, stage.context.previous_terminal, SCI_COLD_FINAL)
@@ -191,6 +205,9 @@ def inputs_for(stage):
         need(not set(score_inputs).intersection(inputs), "DISJOINT_TRAIN_SCORE_INPUT_ROLES")
         inputs.update(score_inputs)
         parents.extend([*cold_refs, *score_parents])
+    if stage == SCI002:
+        parents.extend((boot.WHOLE_H1_SCI_RECOVERY_STOP, boot.WHOLE_H1_SCI_RECOVERY_FINAL,
+                        boot.WHOLE_H1_SCI_RECOVERY_CLAIM))
     unique = {ref["path"]: ref for ref in parents}
     need(all(unique[ref["path"]] == ref for ref in parents), "EXACT_PARENT_HASHES")
     return inputs, list(unique.values())
@@ -221,6 +238,19 @@ def _execution(stage):
             "outer_seconds": limits["MAX_WALL_SECONDS"], "internal_seconds": limits["MODEL_MAX_WALL_SECONDS"]}
 
 
+def _recovery_profile(stage, runtime):
+    path = stage.sidecar("_160W_PROFILE.json")
+    ref = host.file_ref(path)
+    proof = host.read(ref, path)
+    need(proof["schema_version"] == "gx1_whole_h1_recovery_160w_profile_v1"
+         and proof["status"] == "PASS_SCOPED_LIVE_160W_BASELINE_ON_DISK_RESTORED"
+         and proof["configured_power_limit_w"] == stage.limits["GPU_MAX_POWER_LIMIT_W"]
+         and proof["original_disk_configuration_restored"] is True
+         and proof["physical_windows_boot_id"] == runtime["physical_windows_boot_id"]
+         and proof["gpu_uuid"] == runtime["gpu"]["uuid"], "EXACT_RECOVERY_HARDWARE_PROFILE")
+    return ref
+
+
 def build_plan(stage):
     from gx1.audit import native_m5_price_fact_whole_h1_mechanics_work_v1 as worker
 
@@ -246,8 +276,13 @@ def build_plan(stage):
         train.prepare(inputs)
     else:
         worker.prepare(inputs, role=stage.role)
+    recovery = {}
+    if stage == SCI002:
+        profile = _recovery_profile(stage, runtime)
+        parents.append(profile)
+        recovery["hardware_profile"] = profile
     sources = qualified["sources"]
-    return {"schema_version": SCHEMA, "name": stage.name, "role": stage.role, "source_commit": commit,
+    return {**recovery, "schema_version": SCHEMA, "name": stage.name, "role": stage.role, "source_commit": commit,
             "source_qualification": qualification_ref, "sources": sources,
             "source_owners": {str(Path(ref["path"]).relative_to(host.REPO)): ref["sha256"] for ref in sources},
             "reboot": post_ref, "runtime_proof": runtime_ref, "metadata": {"runtime": runtime},
@@ -258,16 +293,22 @@ def build_plan(stage):
             "scientific_fit_authorized": stage.scientific, "TEST_authorized": False}
 
 
-def launch_facts(path, digest):
-    """Route only the exact immutable whole-H1 plans through the signed cap."""
+def _launch_stage(path, digest):
     plan = host.read(archived.ref(path, digest))
-    stage = STAGES[plan["role"]]
-    need(Path(path) == stage.plan and plan["name"] == stage.name and plan["output_root"] == str(stage.root)
+    stage = STAGES.get(plan["name"])
+    need(stage is not None and plan["role"] == stage.role and Path(path) == stage.plan
+         and plan["output_root"] == str(stage.root)
          and plan["schema_version"] == SCHEMA and plan["routing"] == METHOD and plan["scope"] == _scope(stage)
          and plan["output_names"] == stage.outputs and plan["execution"] == _execution(stage)
          and type(plan["maximum_invocations"]) is int and plan["maximum_invocations"] == 1
          and plan["scientific_fit_authorized"] is stage.scientific and plan["TEST_authorized"] is False,
          "EXACT_SIGNED_LAUNCHER_PLAN")
+    return stage
+
+
+def launch_facts(path, digest):
+    """Route only the exact immutable whole-H1 plans through the signed cap."""
+    stage = _launch_stage(path, digest)
     return stage.role, stage.limits["MAX_WALL_SECONDS"], stage.limits["MODEL_MAX_WALL_SECONDS"]
 
 
@@ -290,6 +331,17 @@ def policy_binding(stage, policy, plan, binding, *, active):
     need(all(node["prepared_plan"] == (None if active else binding)
              and node["active_plan"] == (binding if active else None)
              and node["active_stage"] == (stage.key if active else None) for node in (current, work)), "EXACT_STAGE_OWNERS")
+    if stage == SCI002:
+        prior = work[SCI.key]
+        need(prior == policy[SCI.key] and prior["state"] == "FAILED_CONSUMED"
+             and type(prior["remaining_invocations"]) is int and prior["remaining_invocations"] == 0
+             and prior["guard_stop"] == boot.WHOLE_H1_SCI_RECOVERY_STOP
+             and prior["failed_FINAL_receipt"] == boot.WHOLE_H1_SCI_RECOVERY_FINAL
+             and prior["claim"] == boot.WHOLE_H1_SCI_RECOVERY_CLAIM
+             and prior["terminal"] is prior["result"] is None and prior["checkpoint_count"] == 0
+             and all(prior[key] is False for key in ("training_authorized", "execution_authorized",
+                                                     "research_fit_authorized", "scientific_fit_authorized",
+                                                     "relaunch_allowed", "TEST_authorized")), "EXACT_CONSUMED_SCI001")
     return lane
 
 
@@ -365,7 +417,9 @@ def run(stage, binding, preflight):
     live = core.collect_future_cuda_runtime_metadata()
     core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
     power_scope = {"plan_value": plan, "live_runtime": live}
-    before = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
+    power_proof = (guards.require_whole_h1_scientific_recovery_power_proof if stage == SCI002
+                   else guards._native_ta_accuracy_bias_evaluation_power_proof)
+    before = power_proof(power_scope)
     cap = {**cap, "guard_log_path": str(monitor), "power_proof_before": before}
     need(not guard["physical_payload_opens"] and not guard["denied_attempts"] and not FIREWALL["denied_attempts"],
          "NO_PAYLOAD_PREFLIGHT")
@@ -405,7 +459,7 @@ def run(stage, binding, preflight):
         need(set(guard["physical_payload_opens"]) == expected and not guard["denied_attempts"]
              and not FIREWALL["denied_attempts"] and {path.name for path in stage.root.iterdir()}
              == set(stage.outputs) - {"RESULT.json", "TERMINAL.json"}, "EXACT_PAYLOAD_AND_OUTPUT_BOUNDARY")
-        after = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
+        after = power_proof(power_scope)
         need(host.file_ref(host.POLICY) == policy_ref and host.file_ref(stage.plan) == binding
              and plan == build_plan(stage), "EXACT_RUNTIME_AND_SOURCE_BOOKENDS")
         result = host.publish(stage.root / "RESULT.json", {
@@ -487,8 +541,8 @@ def main():
     parser.add_argument("--preflight", action="store_true")
     args = parser.parse_args()
     need(re.fullmatch("[0-9a-f]{64}", args.plan_sha256) is not None, "PLAN_SHA")
-    role, _, _ = launch_facts(str(args.plan_json), args.plan_sha256)
-    print(run(STAGES[role], archived.ref(args.plan_json, args.plan_sha256), args.preflight), flush=True)
+    stage = _launch_stage(args.plan_json, args.plan_sha256)
+    print(run(stage, archived.ref(args.plan_json, args.plan_sha256), args.preflight), flush=True)
 
 
 if __name__ == "__main__":
