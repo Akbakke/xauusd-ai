@@ -6,7 +6,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED`.
+Earlier fullførte 5 171 prissteg og 5 154 H1-steg. Skåring
+på original TRAIN omfatter 354 550 rader. TERMINAL `a5e3a55d`,
+RESULT `dbc0b6b9`, FINAL `136e9565`. Signert live 200 W er
+gjenopprettet (`2d58d3a3`). Neste arm gjentar det matchede
+opprinnelige prefikset med samme prisstegbudsjett.
 COLD gjenopprettet WARM cursor 2 i en egen prosess og etter
 en ny fysisk Windows-oppstart. Én original B96 gjenskapte
 FULL10, utsiden og steghistorikken bit for bit ved cursor 3.
