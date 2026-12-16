@@ -2236,7 +2236,10 @@ configure_frozen_sequence_cuda_probe() {
     gx1.audit.native_m5_price_fact_frozen_side_cuda_capture_run_v1)
       local full_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001"
       local later_output="${output}M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
-      if [[ "${5:-}" == "${later_output}_PLAN.json" ]]; then
+      local centered_output="${output}M5_PRICE_FACT_AUX0_CENTERED_UP_JUNE_CAPTURE_20261216_001"
+      if [[ "${5:-}" == "${centered_output}_PLAN.json" ]]; then
+        output="$centered_output"
+      elif [[ "${5:-}" == "${later_output}_PLAN.json" ]]; then
         output="$later_output"
       elif [[ "${5:-}" == "${full_output}_PLAN.json" ]]; then
         output="$full_output"

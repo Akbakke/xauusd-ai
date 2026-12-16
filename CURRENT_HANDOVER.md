@@ -6,9 +6,39 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED`.
-Siste TERMINAL `568721df`. Ingen aktiv eller forberedt plan.
-Native trening og TEST er stengt.
+Policy `AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED`.
+Siste TERMINAL `af6a9977`, RESULT `4e02be0e`, FINAL `4980d3a5`.
+Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Sentrert UP på de frosne TRAIN-radene
+
+Kandidaten fullførte alle 3 694 oppdateringer. Sluttcheckpoint
+`853065fd` ble lagret 1 t 57 min etter claim. TRAIN-forward og
+skåring ble fullført i samme jobb. Kandidat og SCI005 brukte
+354 550 identiske issues, de samme 288 horisontene og samme
+mål- og masketellinger.
+
+| Minutter | Kjent ikke-null | SCI005 AUC | Sentrert UP AUC |
+|---|---:|---:|---:|
+| 5 | 352 220 | 0,509435 | 0,508381 |
+| 15 | 350 110 | 0,513411 | 0,512125 |
+| 60 | 338 775 | 0,520730 | 0,516424 |
+| 240 | 328 358 | 0,522435 | 0,517407 |
+| 1 440 | 281 441 | 0,513178 | 0,501671 |
+
+AUC er vektet over gyldige OPP/NED-par innen hver TRAIN-måned.
+Alle 60 måneder hadde begge sider per rapportert horisont.
+Ternær NLL/Brier på 87 482 665 kjente rad–horisont-par gikk
+fra SCI005s 0,696956/0,501706 til 0,697175/0,501907.
+Opprinnelig INITIAL ga 0,693725/0,498531. Normalisert pris-MSE
+endret seg marginalt fra 0,997616 til 0,997613.
+Verifiserte modellrapporter `af1419b1` og `05e22bfb`.
+
+Kandidaten kvalifiserer ikke til flere epoker eller større TRAIN.
+Den forhåndsbundne juni-kontrollen brukes til å sjekke om
+tilbakegangen gjentar seg på senere rader. Prognosene fryses før
+fasit åpnes. Effekt på urørt DEV, flere TRAIN-år og flere epoker
+er fortsatt uavklart.
 
 ### Native optimizerkontroll og bitidentisk gjenoppretting
 

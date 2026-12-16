@@ -15,6 +15,7 @@ if __name__ == "__main__":
     FIREWALL = install_native_m5_direction_io_firewall()
 
 from gx1.audit import native_m5_h1_linear_host_v1 as storage
+from gx1.audit import native_m5_price_fact_centered_up_june_inputs_v1 as centered_june
 from gx1.audit import native_m5_h1_m5_context_v1 as archive
 from gx1.audit import native_m5_price_fact_frozen_eval_v1 as binary
 from gx1.audit import native_m5_price_fact_frozen_side_readout_run_v1 as readout
@@ -59,7 +60,9 @@ SCORE = Stage("M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_002", "FORECAST.n
 ATTRIBUTE = Stage("M5_PRICE_FACT_AUX0_LATER_STATE_ATTRIBUTION_20261215_001", None)
 GRADIENT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001", None)
 BATCH_SUPPORT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001", None)
-STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT}
+CENTERED_JUNE_SCORE = Stage(centered_june.SCORE, None)
+STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
+          "centered_june_score": CENTERED_JUNE_SCORE}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -110,6 +113,25 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == CENTERED_JUNE_SCORE:
+        leaves = (
+            "gx1/audit/native_m5_price_fact_later_readout_run_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_june_inputs_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_june_scores_v1.py",
+            "gx1/audit/native_m5_price_fact_order_scores_v1.py",
+            "gx1/audit/native_m5_price_fact_persistence_dev_work_v1.py",
+            "gx1/audit/native_m5_price_fact_frozen_eval_v1.py",
+            "gx1/audit/native_m5_turn_quiet_score_v1.py",
+            "gx1/audit/native_m5_full_direction_study_v1.py",
+            "gx1/audit/native_m5_h1_linear_host_v1.py",
+            "gx1/audit/native_m5_h1_m5_context_v1.py",
+            "gx1/audit/native_m5_price_fact_order_host_v1.py",
+            "tests/test_native_m5_price_fact_centered_up_june_scores_v1.py",
+            "gx1/contracts/native_m5_direction_io_firewall_v1.py",
+            "gx1/contracts/gx1_capped_execution_v1.py",
+            "scripts/gx1_capped_run.sh",
+        )
+        return [host.file_ref(host.REPO / leaf) for leaf in leaves]
     leaves = SOURCES_DATA + (SOURCES_SCORE if stage != DATA else ())
     if stage == BATCH_SUPPORT:
         leaves += (
@@ -426,7 +448,10 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == BATCH_SUPPORT:
+    if stage == CENTERED_JUNE_SCORE:
+        predecessor = q["previous_terminal"]
+        inputs, metadata, parents = centered_june.score_bindings(predecessor, q["capture_final"])
+    elif stage == BATCH_SUPPORT:
         inputs, metadata, parents, predecessor = batch_support_inputs()
     elif stage == GRADIENT:
         inputs, metadata, parents, predecessor = train_gradient_inputs()
@@ -445,11 +470,13 @@ def plan_document(stage):
     elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
+    rows = (centered_june.ROWS if stage == CENTERED_JUNE_SCORE
+            else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
     return {"name": stage.name, "source_commit": q["source_commit"], "source_qualification": qualified,
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
             "inputs": inputs, "metadata": metadata, "output_root": str(stage.root), "output_names": [] if stage.output is None else [stage.output],
             "execution": {"class": "audit", "memory": "4G", "swap": "512M", "CUDA_VISIBLE_DEVICES": ""},
-            "rows": metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335,
+            "rows": rows,
             "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
 
 
@@ -561,6 +588,12 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
             need(report["rows"] == plan["rows"] and report["fit_calls"] == report["optimizer_updates"] == 0
                  and report["test_data_used"] is False, "EXACT_STATE_ATTRIBUTION")
             body = {"attribution": report}
+        elif stage == CENTERED_JUNE_SCORE:
+            report = centered_june.score_work(inputs, metadata, guard)
+            need(report["rows"] == plan["rows"] and report["test_data_used"] is False
+                 and report["fit_calls"] == report["optimizer_updates"] == 0
+                 and report["historical_reference_replay_exact"] is True, "EXACT_CENTERED_JUNE_SCORE")
+            body = {"score": report, "capture": metadata["candidate_capture"], "NN_forwards": 0}
         elif stage == GRADIENT:
             body = {"gradient": measure_train_gradient(inputs, metadata), "TRAIN_only": True,
                     "NN_forwards": 0, "model_or_checkpoint_opens": 0}

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3886,15 +3886,15 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002/TERMINAL.json",
-        "sha256": "568721dfca21e10e1861b587e37868124743df1a5c9cd4cdff7a7cd6042b1ce1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/TERMINAL.json",
+        "sha256": "af6a9977670b89fcc5032dc6f1b01b7b49d48066254d63901223b551199ae16c"
       },
       "latest_terminal_evidence_gaps": [
-        "One-pass matched TRAIN fit, directional gain on reused and untouched DEV, matched QUIET support, training-year and epoch effects, and economic edge remain unproven."
+        "Matched TRAIN and frozen June direction readout review, followed by untouched DEV if qualified."
       ],
-      "latest_terminal_evidence_scope": "Native centered-UP AUX0 mechanics on signed Windows boots 68 and 69. Identical INITIAL forward, three WARM updates, two COLD replay updates, FULL10 and exact step-history parity.",
+      "latest_terminal_evidence_scope": "One chronological TRAIN contrast to SCI005, with exact centered UP gradient and TEST sealed.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "aux0_centered_up_mechanics_cold",
+      "latest_terminal_role": "m5_price_fact_aux0_centered_up_sci_20261215_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4250,6 +4250,55 @@
         "remaining_invocations": 0,
         "research_fit_authorized": false,
         "state": "HOST_IDLE_BLOCKED",
+        "training_authorized": false
+      },
+      "m5_price_fact_aux0_centered_up_sci_20261215_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_FINAL.receipt.json",
+          "sha256": "4980d3a5de2029827b40d1013038a981621520599fa7164a536a67f85dfa83a2"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE.receipt.json",
+          "sha256": "637d3a1082f98586ebf086cd681e084d75c8a77d78e5b48e231f58a3e88aeafb"
+        },
+        "TEST_authorized": false,
+        "bounded_optimizer_updates_authorized": false,
+        "claimed_invocations": 1,
+        "completed_invocations": 1,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_HOST_SCOPE.json",
+          "sha256": "1ac84777a2a80df7112a7ef706928acdb15bfdba07916c527334ef66c2626cbe"
+        },
+        "max_invocations": 1,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_PLAN.json",
+          "sha256": "33aed80f1add01c4613d2d50063cb0d3c4be53e8a3cc0842bd8dca3832626537"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_PREFLIGHT.json",
+          "sha256": "ad40e169e607298da65ed37d39c65b051ced8c9618ce19ec9d5ea3bbe724210e"
+        },
+        "relaunch_authorized": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/RESULT.json",
+          "sha256": "4e02be0e9adeb72d6f48efb502da18eabc9e933855fd7f080a020f9da1d91832"
+        },
+        "scientific_fit_authorized": false,
+        "scope_authorization": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE_SCOPE.json",
+          "sha256": "478f5f0fef6d9ca8207ddb2c5b9e9903e7015bd3b444aba1ff199be937ff8963"
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE_QUALIFICATION.json",
+          "sha256": "dd99cf92f232fb739245fe5f93d79bc5c5ea4b7847339bf961e058b3277fecc4"
+        },
+        "status": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/TERMINAL.json",
+          "sha256": "af6a9977670b89fcc5032dc6f1b01b7b49d48066254d63901223b551199ae16c"
+        },
         "training_authorized": false
       },
       "m5_price_fact_aux0_later_persistence_data_20261215_001": {
@@ -5106,7 +5155,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Source-qualify one chronological centered-UP AUX0 scientific pass matched to SCI005 on its original INITIAL, 354550 TRAIN rows, 3694 batch supports and optimizer recipe. Bind timing and a fresh exact one-use admission. Freeze a separate candidate June DEV capture before opening matched outcomes. Preserve TEST and measure more years and epochs separately.",
+      "next_action": "Verify TRAIN side change on the matched archive before separate frozen June capture and score.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5137,7 +5186,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-15T19:52:13.492514+00:00",
+      "observed_utc": "2026-12-16T00:15:25.100782+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5596,7 +5645,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED",
+      "status": "AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -5744,17 +5793,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002/TERMINAL.json",
-      "sha256": "568721dfca21e10e1861b587e37868124743df1a5c9cd4cdff7a7cd6042b1ce1"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/TERMINAL.json",
+      "sha256": "af6a9977670b89fcc5032dc6f1b01b7b49d48066254d63901223b551199ae16c"
     },
     "latest_terminal_evidence_gaps": [
-      "One-pass matched TRAIN fit, directional gain on reused and untouched DEV, matched QUIET support, training-year and epoch effects, and economic edge remain unproven."
+      "Matched TRAIN and frozen June direction readout review, followed by untouched DEV if qualified."
     ],
-    "latest_terminal_evidence_scope": "Native centered-UP AUX0 mechanics on signed Windows boots 68 and 69. Identical INITIAL forward, three WARM updates, two COLD replay updates, FULL10 and exact step-history parity.",
+    "latest_terminal_evidence_scope": "One chronological TRAIN contrast to SCI005, with exact centered UP gradient and TEST sealed.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "aux0_centered_up_mechanics_cold",
-    "next_action": "Source-qualify one chronological centered-UP AUX0 scientific pass matched to SCI005 on its original INITIAL, 354550 TRAIN rows, 3694 batch supports and optimizer recipe. Bind timing and a fresh exact one-use admission. Freeze a separate candidate June DEV capture before opening matched outcomes. Preserve TEST and measure more years and epochs separately.",
-    "observed_utc": "2026-12-15T19:52:13.492510+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_centered_up_sci_20261215_001",
+    "next_action": "Verify TRAIN side change on the matched archive before separate frozen June capture and score.",
+    "observed_utc": "2026-12-16T00:15:25.100778+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -5882,7 +5931,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED",
+    "status": "AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -8460,6 +8509,55 @@
       "sha256": "823a8b324985a18be2e0a7015ef3f76eb0f72a8d35eebda92941d5b0e2262c6f"
     }
   },
+  "m5_price_fact_aux0_centered_up_sci_20261215_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_FINAL.receipt.json",
+      "sha256": "4980d3a5de2029827b40d1013038a981621520599fa7164a536a67f85dfa83a2"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE.receipt.json",
+      "sha256": "637d3a1082f98586ebf086cd681e084d75c8a77d78e5b48e231f58a3e88aeafb"
+    },
+    "TEST_authorized": false,
+    "bounded_optimizer_updates_authorized": false,
+    "claimed_invocations": 1,
+    "completed_invocations": 1,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_HOST_SCOPE.json",
+      "sha256": "1ac84777a2a80df7112a7ef706928acdb15bfdba07916c527334ef66c2626cbe"
+    },
+    "max_invocations": 1,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_PLAN.json",
+      "sha256": "33aed80f1add01c4613d2d50063cb0d3c4be53e8a3cc0842bd8dca3832626537"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_PREFLIGHT.json",
+      "sha256": "ad40e169e607298da65ed37d39c65b051ced8c9618ce19ec9d5ea3bbe724210e"
+    },
+    "relaunch_authorized": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/RESULT.json",
+      "sha256": "4e02be0e9adeb72d6f48efb502da18eabc9e933855fd7f080a020f9da1d91832"
+    },
+    "scientific_fit_authorized": false,
+    "scope_authorization": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE_SCOPE.json",
+      "sha256": "478f5f0fef6d9ca8207ddb2c5b9e9903e7015bd3b444aba1ff199be937ff8963"
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_SOURCE_QUALIFICATION.json",
+      "sha256": "dd99cf92f232fb739245fe5f93d79bc5c5ea4b7847339bf961e058b3277fecc4"
+    },
+    "status": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/TERMINAL.json",
+      "sha256": "af6a9977670b89fcc5032dc6f1b01b7b49d48066254d63901223b551199ae16c"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_cold_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -10593,14 +10691,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Source-qualify one chronological centered-UP AUX0 scientific pass matched to SCI005 on its original INITIAL, 354550 TRAIN rows, 3694 batch supports and optimizer recipe. Bind timing and a fresh exact one-use admission. Freeze a separate candidate June DEV capture before opening matched outcomes. Preserve TEST and measure more years and epochs separately.",
-  "observed_utc": "2026-12-15T19:52:13.492491+00:00",
+  "next_action": "Verify TRAIN side change on the matched archive before separate frozen June capture and score.",
+  "observed_utc": "2026-12-16T00:15:25.100758+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_CENTERED_UP_COLD_COMPLETE_CONSUMED",
+  "status": "AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
