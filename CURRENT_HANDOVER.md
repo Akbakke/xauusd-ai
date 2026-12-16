@@ -16,6 +16,13 @@ Windows-effekteierens live 200 W er verifisert og gjenopprettet.
 
 ### Hel matchet TRAIN-passering med H1-side
 
+Modellen bruker M5, M15, H1, H4 og D1 sammen. Attention
+kobler tidsrammene og de tekniske familiene i de delte lagene.
+SCI002 brukte den ordinære prisoppgaven over 288 horisonter
+og ett ekstra, direkte sidetap på H1 i den avgrensede kontrollen.
+Merverdien av egne sidetap på alle fem samtidig er fortsatt
+umålt i dette forsøksoppsettet.
+
 SCI002 fullførte samtlige 354 550 kronologiske TRAIN-rader med
 3 694 prissteg, 3 680 H1-steg og 7 388 forwards inkludert
 den frosne TRAIN-skåringen. 15 checkpoints ble lest tilbake.
