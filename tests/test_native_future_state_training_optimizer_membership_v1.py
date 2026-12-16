@@ -544,6 +544,101 @@ def test_whole_five_tf_side_rejects_drift_before_state_copy(aux0_capsule, monkey
         replay(model, optimizer, checkpoint)
 
 
+def _whole_five_tf_side_replay_capsule(aux0_capsule, monkeypatch):
+    fresh, restore, capsule = _whole_five_tf_side_capsule(aux0_capsule, monkeypatch, 512)
+    steps = capsule["steps"]
+    h1_flags = capsule["trajectory"]["whole_h1_side_supervision"]["update_flags"]
+    for step in steps[256:]:
+        canonical = step["canonical_batch"]
+        count = int(h1_flags[canonical])
+        step.update(observed_denominator=1, h1_known=count, h1_DOWN=count, h1_UP=0,
+                    h1_state_preserved_without_support=None if count else True,
+                    issue_ns_sha256=f"{canonical:064x}", source_rows_sha256=f"{canonical + 1000:064x}")
+    digest = owner.core.state_sha(steps)
+    monkeypatch.setattr(owner, "_WHOLE_FIVE_TF_SIDE_REPLAY_INHERITED_STEPS", digest)
+    capsule["trajectory"]["whole_five_tf_side_replay"] = {
+        "method": "repeat_five_certified_whole_bar_S_256_512_v1",
+        "start_cursor": 512, "stop_cursor": 768,
+        "source_start_cursor": 256, "source_stop_cursor": 512,
+        "parent_checkpoint_receipt": dict(owner._WHOLE_FIVE_TF_SIDE_REPLAY_PARENT_RECEIPT),
+    }
+
+    h1_steps = steps[-1]["h1_optimizer_step"]
+    for logical, canonical in enumerate(range(256, 512), 512):
+        h1_steps += int(h1_flags[canonical])
+        step = copy.deepcopy(steps[canonical])
+        step.update(logical_index=logical, price_optimizer_step=logical + 1, h1_optimizer_step=h1_steps)
+        steps.append(step)
+    for index, slot in capsule["optimizer_state"]["state"].items():
+        name = capsule["optimizer_parameter_names"][index]
+        if name.startswith("readout.price_fact_heads."):
+            slot["step"].fill_(768)
+        elif name.startswith("readout.state.side_heads.H1."):
+            slot["step"].fill_(h1_steps)
+        else:
+            slot["step"].mul_(2)
+    capsule["position"] = owner._checkpoint_position(capsule["trajectory"], 768)
+    return fresh, restore, capsule
+
+
+def test_whole_five_tf_side_replay_is_an_exact_terminal_restore(aux0_capsule, monkeypatch):
+    fresh, restore, capsule = _whole_five_tf_side_replay_capsule(aux0_capsule, monkeypatch)
+    model, optimizer = fresh()
+    actual = restore(model, optimizer, capsule)
+    base = owner.position(capsule["trajectory"]["schedule"], 768)
+    assert actual == {**base, "next_batch_in_pass": -1, "scoped_replay_terminal": 1}
+    assert owner.core.state_sha(optimizer.state_dict()) == owner.core.state_sha(capsule["optimizer_state"])
+    for tf, expected in {"M5": 512, "M15": 256, "H1": 761, "H4": 256}.items():
+        for parameter in model.readout.state.side_heads[tf].parameters():
+            assert optimizer.state[parameter]["step"].item() == expected
+    assert all(parameter not in optimizer.state for parameter in model.readout.state.side_heads["D1"].parameters())
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("parent_receipt", "SIDE_REPLAY_TRAJECTORY"),
+    ("parent_steps", "SIDE_REPLAY_INHERITED_PREFIX"),
+    ("logical_order", "SIDE_REPLAY_VISIT"),
+    ("canonical_order", "SIDE_REPLAY_VISIT"),
+    ("axis", "SIDE_REPLAY_VISIT"),
+    ("support_type", "SIDE_REPLAY_VISIT"),
+    ("continuation_missing", "SIDE_REPLAY_SCOPE"),
+    ("cursor", "SIDE_REPLAY_ENDPOINT"),
+    ("native_position", "TRAJECTORY_CURSOR"),
+    ("h1_step", "WHOLE_H1_READOUT_STEP_POSITION"),
+    ("extra_step", "WHOLE_H1_READOUT_STEP_POSITION"),
+])
+def test_whole_five_tf_side_replay_refuses_nonterminal_or_resealed_drift(aux0_capsule, monkeypatch, fault, reason):
+    fresh, restore, capsule = _whole_five_tf_side_replay_capsule(aux0_capsule, monkeypatch)
+    trajectory, steps = capsule["trajectory"], capsule["steps"]
+    if fault == "parent_receipt":
+        trajectory["whole_five_tf_side_replay"]["parent_checkpoint_receipt"]["sha256"] = "0" * 64
+    elif fault == "parent_steps":
+        steps[511]["loss"] = 0.1
+    elif fault == "logical_order":
+        steps[512]["logical_index"] = 256
+    elif fault == "canonical_order":
+        steps[512]["canonical_batch"] = 512
+    elif fault == "axis":
+        steps[767]["issue_ns_sha256"] = steps[766]["issue_ns_sha256"]
+    elif fault == "support_type":
+        steps[512]["extra_side_support"]["M5"]["UP"] = True
+    elif fault == "continuation_missing":
+        del trajectory["whole_five_tf_side_continuation"]
+    elif fault == "cursor":
+        capsule["position"]["logical_cursor"] = 767
+    elif fault == "native_position":
+        capsule["position"] = owner.position(trajectory["schedule"], 768)
+    else:
+        head = "H1" if fault == "h1_step" else "M5"
+        index = capsule["optimizer_parameter_names"].index(f"readout.state.side_heads.{head}.weight")
+        capsule["optimizer_state"]["state"][index]["step"].sub_(1)
+    model, optimizer = fresh()
+    monkeypatch.setattr(model, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+    monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
+    with pytest.raises(ValueError, match=r"CHECKPOINT_(?:WHOLE_FIVE_TF_)?" + reason):
+        restore(model, optimizer, capsule)
+
+
 def _whole_h1_year_boundary_capsule(aux0_capsule):
     from gx1.contracts import native_m5_price_fact_execution_v1 as price
 

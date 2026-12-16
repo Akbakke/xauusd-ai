@@ -564,6 +564,11 @@ def _checkpoint(model,optimizer,trajectory,origin,cursor,steps,scores,runtime,ro
             need(schedule['canonical_batch_order'] == visits and len(steps) == cursor
                  and [item['canonical_batch'] for item in steps] == prefix, 'PRICE_ORDER_EXACT_CHECKPOINT_PREFIX')
             receipt.update(cursor_semantics=order.ORDER_CURSOR_SEMANTICS, consumed_canonical_batches=prefix)
+    if 'whole_five_tf_side_replay' in trajectory:
+        need(value['position'].get('scoped_replay_terminal') == 1
+             and value['position'].get('next_batch_in_pass') == -1, 'EXACT_SCOPED_REPLAY_ENDPOINT')
+        receipt.update(cursor_semantics='complete_bounded_five_TF_TRAIN_replay_endpoint',
+                       consumed_canonical_batches=[item['canonical_batch'] for item in steps])
     ref=base.publish_json(root,name+'_RECEIPT.json',receipt)
     for key in('checkpoint_writes','checkpoint_readbacks','checkpoint_prepublication_roundtrips'):_count(counts,key)
     return {'checkpoint':saved,'receipt':ref,'receipt_document':receipt}

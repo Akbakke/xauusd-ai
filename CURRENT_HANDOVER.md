@@ -6,6 +6,36 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Kontroll av ekstra gjennomgang på samme FIT-rader
+
+Neste kontrast skal starte fra den komplette fem-S-kapselen ved
+logisk steg 512. Gjenta de samme fysiske B96-batchene 256–511
+én gang i identisk rekkefølge, med samme frosne pris- og
+sidetap og arvet AdamW- og RNG-tilstand. Den fysiske
+datapopulasjonen er fortsatt 24 576 FIT-rader. Endepunktet ved
+logisk steg 768 har egen avgrenset checkpoint-identitet.
+Forsøket tilfører ekstra oppdateringer med samme data og måler
+dette separat fra en eventuell utvidelse med eldre TRAIN-år.
+
+Bruk den første fem-S-kjøringens arkiverte FIT- og Q1-skår som
+null ekstra oppdateringer. Sammenlign AUC innen utstedelsesmåned,
+Brier, log loss og OPP/NED-recall på samme sertifiserte fysiske
+barer per TF. Rapporter alle fem mot sine frosne priorer,
+H1 også mot registrert kausal persistens. Prisoppgaven dekker
+de samme 288 horisontene. QUIET og UNKNOWN har egne støtter.
+Rå prognoser fra den uendrede oppskriften brukes i begge armer.
+Endret rang alene, ensidig recall eller lavere tap alene
+kvalifiserer ikke stabil prognosegevinst. Q1 er original TRAIN
+og brukes kun til den forhåndsbundne diagnosen.
+
+Kildegrunnlag for en senere årskontrast er bevart for 2019–2020.
+Den autentiserte tidligere statskilden dekker 141 725 utstedelser
+og sertifiserte sider på fem TF, med separate maskede H4/D1-utfall
+ved kildeavvik. En matchet kontrast med fem sidetap må binde
+egne eksakte batchvise S-støtter for de fire ekstra hodene.
+Den tidligere H1-årskontrasten kan ikke bevise den effekten.
+Urørt utviklingsdata er fortsatt en egen kildeport.
+
 ### Matchet native sidetrening på fem tidsrammer fullført
 
 Policy `AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED`. Fra samme

@@ -385,11 +385,19 @@ def _checkpoint_optimizer_membership(model,optimizer,trajectory,optimizer_parame
     return selected
 
 
+def _checkpoint_position(trajectory, cursor):
+    current = position(trajectory['schedule'], cursor)
+    if 'whole_five_tf_side_replay' in trajectory:
+        need(cursor == 768, 'CHECKPOINT_WHOLE_FIVE_TF_SIDE_REPLAY_ENDPOINT')
+        current.update(next_batch_in_pass=-1, scoped_replay_terminal=1)
+    return current
+
+
 def make_checkpoint(model,optimizer,*,trajectory,original_plan_ref,lane,cursor,steps,scores,producer_runtime,optimizer_parameter_names=None):
     selected=_checkpoint_optimizer_membership(model,optimizer,trajectory,optimizer_parameter_names)
     return {'schema_version':'gx1_native_future_state_training_checkpoint_v1','trajectory':trajectory,
         'producer':{'original_plan':original_plan_ref,'lane':lane,'runtime':producer_runtime},
-        'position':position(trajectory['schedule'],cursor),'model_state':model.state_dict(),
+        'position':_checkpoint_position(trajectory,cursor),'model_state':model.state_dict(),
         'optimizer_state':optimizer.state_dict(),'scheduler_state':None,'rng_state':core.training_rng(),
         'training':model.training,'optimizer_parameter_names':[n for n,_ in selected],
         'steps':steps,'scores':scores}
@@ -632,6 +640,47 @@ def _whole_five_tf_side_slots(continuation, steps, cursor, ids_by_name):
     return expected
 
 
+_WHOLE_FIVE_TF_SIDE_REPLAY_METHOD = 'repeat_five_certified_whole_bar_S_256_512_v1'
+_WHOLE_FIVE_TF_SIDE_REPLAY_PARENT_RECEIPT = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/FIVE_SIDE_CURSOR000512_RECEIPT.json',
+    'sha256': '1144c02ea59e0ff1fd056f5790b087cc00e0342b5fffc6c6e7e391878acbe5c3',
+}
+_WHOLE_FIVE_TF_SIDE_REPLAY_INHERITED_STEPS = 'e1aba23833690cbcdcef629dfdfab1555aa9bc5ee74e91e41557f2ea59b5d3fc'
+_WHOLE_FIVE_TF_SIDE_REPLAY_MATCH = (
+    'canonical_batch', 'rows', 'optimizer_update_applied', 'observed_denominator',
+    'h1_known', 'h1_DOWN', 'h1_UP', 'h1_state_preserved_without_support',
+    'issue_ns_sha256', 'source_rows_sha256', 'extra_side_support',
+)
+
+
+def _require_whole_five_tf_side_replay(replay, steps, h1_flags, cursor, updates):
+    """Authenticate the scoped endpoint and return its cumulative H1 step count."""
+    cursors = {'start_cursor': 512, 'stop_cursor': 768, 'source_start_cursor': 256, 'source_stop_cursor': 512}
+    need(type(replay) is dict and replay == {
+        **cursors, 'method': _WHOLE_FIVE_TF_SIDE_REPLAY_METHOD,
+        'parent_checkpoint_receipt': _WHOLE_FIVE_TF_SIDE_REPLAY_PARENT_RECEIPT,
+    } and all(type(replay[key]) is int for key in cursors) and cursor == updates == cursors['stop_cursor'],
+         'CHECKPOINT_WHOLE_FIVE_TF_SIDE_REPLAY_TRAJECTORY')
+    start = cursors['start_cursor']
+    need(type(steps) is list and len(steps) == cursor
+         and core.state_sha(steps[:start]) == _WHOLE_FIVE_TF_SIDE_REPLAY_INHERITED_STEPS,
+         'CHECKPOINT_WHOLE_FIVE_TF_SIDE_REPLAY_INHERITED_PREFIX')
+    h1_steps = sum(h1_flags[:start])
+    original = range(cursors['source_start_cursor'], cursors['source_stop_cursor'])
+    for logical, canonical in enumerate(original, start):
+        record, source = steps[logical], steps[canonical]
+        h1_steps += int(h1_flags[canonical])
+        counters = {'logical_index': logical, 'price_optimizer_step': logical + 1, 'h1_optimizer_step': h1_steps}
+        need(type(record) is dict
+             and all(type(record.get(key)) is int and record[key] == value for key, value in counters.items())
+             and all(key in record and key in source for key in _WHOLE_FIVE_TF_SIDE_REPLAY_MATCH)
+             and core.state_sha([record[key] for key in _WHOLE_FIVE_TF_SIDE_REPLAY_MATCH])
+             == core.state_sha([source[key] for key in _WHOLE_FIVE_TF_SIDE_REPLAY_MATCH]),
+             'CHECKPOINT_WHOLE_FIVE_TF_SIDE_REPLAY_VISIT')
+    return h1_steps
+
+
 def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps,
                                       *, year_contrast_visit_bytes=None):
     """Authenticate registered whole-H1 trajectories before state copy."""
@@ -641,6 +690,11 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
     scientific = schedule.get('scope') == _WHOLE_H1_SCIENCE_SCOPE
     year_boundary = schedule.get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE
     year_science = schedule.get('scope') == _WHOLE_H1_YEAR_SCIENCE_SCOPE
+    replay = 'whole_five_tf_side_replay' in trajectory
+    if replay:
+        need(scientific and 'whole_five_tf_side_continuation' in trajectory
+             and 'whole_h1_shared_gradient_projection' not in trajectory,
+             'CHECKPOINT_WHOLE_FIVE_TF_SIDE_REPLAY_SCOPE')
     if year_science:
         h1_flags = require_whole_h1_year_science_prefix(trajectory, steps, cursor,
                                                       year_contrast_visit_bytes=year_contrast_visit_bytes)
@@ -662,7 +716,10 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
     elif year_boundary:
         _require_whole_h1_year_boundary_prefix(trajectory, h1_flags, steps, cursor, updates)
     elif scientific:
-        _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates)
+        if replay:
+            _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps[:512], 512, 512)
+        else:
+            _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates)
     else:
         need(schedule['scope'] == 'whole_H1_certified_S_only_qualification'
              and schedule['qualification_batch_order'] == [1, 2, 228, 3693]
@@ -672,7 +729,9 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
     names = {'readout.state.side_heads.H1.weight', 'readout.state.side_heads.H1.bias'}
     h1_ids = {ids[i] for i, (name, _) in enumerate(selected) if name in names}
     need(len(h1_ids) == 2 and h1_ids <= heads and not (h1_ids & price_ids), 'CHECKPOINT_WHOLE_H1_HEAD_MEMBERSHIP')
-    h1_steps = sum(h1_flags[:cursor])
+    h1_steps = (_require_whole_five_tf_side_replay(trajectory['whole_five_tf_side_replay'],
+                                                    steps, h1_flags, cursor, updates)
+                if replay else sum(h1_flags[:cursor]))
     expected = {i: updates for i in price_ids} if updates else {}
     if h1_steps:
         expected.update({i: h1_steps for i in h1_ids})
@@ -680,8 +739,10 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
         need(scientific and 'whole_h1_shared_gradient_projection' not in trajectory,
              'CHECKPOINT_WHOLE_FIVE_TF_SIDE_SCIENCE_SCOPE')
         ids_by_name = {name: index for (name, _), index in zip(selected, ids, strict=True)}
-        expected.update(_whole_five_tf_side_slots(trajectory['whole_five_tf_side_continuation'],
-                                                  steps, cursor, ids_by_name))
+        continuation_cursor = 512 if replay else cursor
+        extra = _whole_five_tf_side_slots(trajectory['whole_five_tf_side_continuation'],
+                                         steps, continuation_cursor, ids_by_name)
+        expected.update({index: count * (2 if replay else 1) for index, count in extra.items()})
     need(heads & set(state) == set(expected) and (updates > 0 or not state)
          and all(float(state[i]['step']) == steps for i, steps in expected.items()),
          'CHECKPOINT_WHOLE_H1_READOUT_STEP_POSITION')
@@ -699,7 +760,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     need(type(checkpoint)is dict and set(checkpoint)==keys
         and checkpoint['schema_version']=='gx1_native_future_state_training_checkpoint_v1'
         and checkpoint['trajectory']==trajectory and checkpoint['producer']['original_plan']==original_plan_ref
-        and checkpoint['position']==position(trajectory['schedule'],expected_cursor)
+        and checkpoint['position']==_checkpoint_position(trajectory,expected_cursor)
         and all(type(v)is int for v in checkpoint['position'].values())
         and checkpoint['scheduler_state']is None and checkpoint['training']is True
         and len(checkpoint['steps'])==expected_cursor,'CHECKPOINT_TRAJECTORY_CURSOR')
@@ -741,7 +802,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
     if ('whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory
-            or 'whole_five_tf_side_continuation' in trajectory
+            or 'whole_five_tf_side_continuation' in trajectory or 'whole_five_tf_side_replay' in trajectory
             or 'year_contrast_visit_schedule' in trajectory or 'year_contrast_arm' in trajectory
             or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE or year_science):
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,

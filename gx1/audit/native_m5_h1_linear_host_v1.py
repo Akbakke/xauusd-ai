@@ -532,6 +532,19 @@ def whole_five_tf_side_scout_boot():
                        WHOLE_FIVE_TF_SIDE_SCOUT_NAME.lower())
 
 
+WHOLE_FIVE_TF_SIDE_REPLAY_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_REPLAY_20261216_001"
+
+
+def whole_five_tf_side_replay_boot():
+    terminal = {
+        "path": str(EVIDENCE / "M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001" / "TERMINAL.json"),
+        "sha256": "ea2437b69d36dd61ee472e84a29b39d3c7e2ce3bcc266f2c59205e44692fac9b",
+    }
+    return BootContext(WHOLE_FIVE_TF_SIDE_REPLAY_NAME, terminal,
+                       file_ref(whole_five_tf_side_scout_boot().post_path),
+                       WHOLE_FIVE_TF_SIDE_REPLAY_NAME.lower())
+
+
 def _whole_h1_context(context):
     return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT,
                        WHOLE_H1_YEAR_WARM_BOOT, WHOLE_H1_YEAR_EARLIER_BOOT) or (
@@ -542,7 +555,8 @@ def _whole_h1_context(context):
         context.name == WHOLE_H1_SCI002_READER_NAME and context == whole_h1_sci002_reader_boot()) or (
         context.name == WHOLE_H1_SCI002_READER_SPAN_NAME and context == whole_h1_sci002_reader_span_boot()) or (
         context.name == WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME and context == whole_h1_sci002_reader_span_retry_boot()) or (
-        context.name == WHOLE_FIVE_TF_SIDE_SCOUT_NAME and context == whole_five_tf_side_scout_boot())
+        context.name == WHOLE_FIVE_TF_SIDE_SCOUT_NAME and context == whole_five_tf_side_scout_boot()) or (
+        context.name == WHOLE_FIVE_TF_SIDE_REPLAY_NAME and context == whole_five_tf_side_replay_boot())
 
 
 def _whole_h1_scientific_recovery(previous_boot):

@@ -132,10 +132,15 @@ def _extra_side_witness(model, losses, before_counts, counts):
 
 
 def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, expected_known,
-          raw_packet=None, measure_preclip=False, h1_priority=False, extra_side=None):
+          raw_packet=None, measure_preclip=False, h1_priority=False, extra_side=None, canonical_batch=None):
     import torch
 
     head, price_heads, other_aux = parameters
+    if canonical_batch is None:
+        canonical_batch = index
+    else:
+        _need(extra_side is not None and 512 <= index < 768 and canonical_batch == index - 256,
+              "EXACT_FIVE_SIDE_REPLAY_VISIT")
     stats = ctx["price_statistics"]
     supported = expected_known > 0
     _need(mechanics._slot_steps(optimizer, head) == h1_before
@@ -219,7 +224,7 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
     _need(head_step == h1_before + int(supported) and price_step == index + 1
           and (supported or preserved is True) and all(p.grad is None for p in model.parameters()),
           "POSTUPDATE_SLOT_POSITION_AND_EMPTY_H1_BYPASS")
-    return {"logical_index": index, "canonical_batch": index, "rows": len(take), "optimizer_update_applied": True,
+    return {"logical_index": index, "canonical_batch": canonical_batch, "rows": len(take), "optimizer_update_applied": True,
             "h1_optimizer_step": head_step, "price_optimizer_step": price_step, "h1_known": term["known"],
             "h1_DOWN": term["DOWN"], "h1_UP": term["UP"], "h1_state_preserved_without_support": preserved,
             "price_numerator": float(sums["numerator"].detach()), "price_loss": float(price_loss.detach()),
