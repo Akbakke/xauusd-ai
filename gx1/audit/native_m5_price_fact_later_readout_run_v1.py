@@ -68,9 +68,15 @@ LEVEL_RANK = Stage(level_rank.NAME, None)
 CROSS_JUNE_SCORE = Stage(cross_june.SCORE, None)
 TRAIN_HEAD_SCORE = Stage(train_head.SCORE, None)
 PAIRWISE_JUNE = Stage("M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001", "FORECAST.npz")
+WHOLE_H1_SUPPORT = Stage("M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_001", None)
+WHOLE_H1_PREDECESSOR = {
+    "path": str(PAIRWISE_JUNE.root / "TERMINAL.json"),
+    "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400",
+}
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
           "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE,
-          "train_head_score": TRAIN_HEAD_SCORE, "pairwise_june": PAIRWISE_JUNE}
+          "train_head_score": TRAIN_HEAD_SCORE, "pairwise_june": PAIRWISE_JUNE,
+          "whole_h1_support": WHOLE_H1_SUPPORT}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -121,6 +127,28 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == WHOLE_H1_SUPPORT:
+        leaves = (
+            "gx1/audit/native_m5_price_fact_later_readout_run_v1.py",
+            "gx1/audit/native_m5_price_fact_whole_h1_support_v1.py",
+            "gx1/audit/native_m5_low_adverse_data_v1.py",
+            "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py",
+            "gx1/audit/native_m5_price_fact_order_host_v1.py",
+            "gx1/audit/native_m5_h1_linear_host_v1.py",
+            "gx1/audit/native_m5_h1_m5_context_v1.py",
+            "gx1/audit/native_m5_price_fact_frozen_side_readout_run_v1.py",
+            "gx1/audit/native_m5_price_fact_frozen_eval_v1.py",
+            "gx1/contracts/native_m5_low_adverse_targets_v1.py",
+            "gx1/contracts/market_state_native_m5_targets_v1.py",
+            "gx1/contracts/market_state_ta_integrated_objective_v1.py",
+            "gx1/contracts/native_future_state_provider_hlc_v1.py",
+            "gx1/contracts/native_m5_price_fact_order_execution_v1.py",
+            "gx1/contracts/native_m5_direction_io_firewall_v1.py",
+            "gx1/contracts/gx1_capped_execution_v1.py",
+            "scripts/gx1_capped_run.sh",
+            "tests/test_native_m5_price_fact_whole_h1_support_v1.py",
+        )
+        return [host.file_ref(host.REPO / leaf) for leaf in leaves]
     if stage == PAIRWISE_JUNE:
         leaves = (
             "gx1/audit/native_m5_price_fact_pairwise_up_june_inputs_v1.py",
@@ -507,7 +535,17 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == PAIRWISE_JUNE:
+    if stage == WHOLE_H1_SUPPORT:
+        from gx1.audit import native_m5_price_fact_whole_h1_support_v1 as whole_h1
+
+        inputs, metadata, parents = whole_h1.bindings()
+        predecessor = WHOLE_H1_PREDECESSOR
+        previous = host.read(predecessor)
+        need(inputs == q["exact_inputs"] and set(inputs) == {"joint_train_truth"}
+             and previous["status"] == "COMPLETE" and previous["test_data_used"] is False
+             and previous["remaining_invocations"] == 0, "QUALIFIED_WHOLE_H1_TRAIN_TARGET")
+        parents = [*parents, predecessor]
+    elif stage == PAIRWISE_JUNE:
         from gx1.audit import native_m5_price_fact_pairwise_up_june_inputs_v1 as pairwise
 
         inputs, metadata, parents = pairwise.bindings()
@@ -546,7 +584,7 @@ def plan_document(stage):
     elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
-    rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE)
+    rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE, WHOLE_H1_SUPPORT)
             else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE, PAIRWISE_JUNE)
             else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
     evaluation = {} if stage != PAIRWISE_JUNE else {"evaluation": {
@@ -793,6 +831,16 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["forward_calls"] == report["fit_calls"] == report["optimizer_updates"] == 0,
                  "EXACT_PAIRED_LEVEL_RANK")
             body = {"diagnostic": report, "NN_forwards": 0}
+        elif stage == WHOLE_H1_SUPPORT:
+            from gx1.audit import native_m5_price_fact_whole_h1_support_v1 as whole_h1
+
+            report = whole_h1.measure(inputs, metadata, guard)
+            need(report["rows"] == plan["rows"] and report["test_data_used"] is False
+                 and report["tf_index"] == 2 and report["target_mask"] == "state__side_known"
+                 and report["fit_calls"] == report["model_forwards"] == report["optimizer_updates"]
+                 == report["score_calls"] == 0, "EXACT_WHOLE_H1_TRAIN_SUPPORT")
+            body = {"whole_h1_support": report, "TRAIN_only": True, "NN_forwards": 0,
+                    "model_or_checkpoint_opens": 0}
         elif stage == GRADIENT:
             body = {"gradient": measure_train_gradient(inputs, metadata), "TRAIN_only": True,
                     "NN_forwards": 0, "model_or_checkpoint_opens": 0}
@@ -809,7 +857,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
         need(0 < peak <= cap["memory_max"], "VERIFIED_CGROUP_PEAK")
         result = host.publish(stage.root / "RESULT.json", {
             **body, "plan": binding, "claim": claim, "fit_calls": 0, "optimizer_updates": 0, "test_data_used": False,
-            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT, TRAIN_HEAD_SCORE), "payload": guard, "peak_memory_bytes": peak,
+            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT, TRAIN_HEAD_SCORE, WHOLE_H1_SUPPORT), "payload": guard, "peak_memory_bytes": peak,
             "elapsed_seconds": time.monotonic() - start,
         })
     except BaseException as exc:
