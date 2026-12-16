@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,12 +3890,12 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
-        "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
+        "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "2019–2020 inputs and price/joint50 targets on DATA002, original TRAIN cutoff only",
-      "latest_terminal_exit_code": 0,
+      "latest_terminal_evidence_scope": "CPU metadata-only stopped before claim or payloads",
+      "latest_terminal_exit_code": 1,
       "latest_terminal_role": "DATA",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
@@ -6288,9 +6288,37 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_year_contrast_data_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_FINAL.receipt.json",
+          "sha256": "c65ea98acb94124322914c04000b8f64d9464e5e88c8e6f1e64de3b44d6df5fa"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_SOURCE.receipt.json",
+          "sha256": "f02e9b5fca7c822018063d90518b0c540a14cc589eabd215ab0f27ebe5f18069"
+        },
+        "TEST_authorized": false,
+        "claim": null,
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_PLAN.json",
+          "sha256": "7c45164d88aadc418a386038f9d3beeb7084c68a5080b9286ae1f6d4711b5fb5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "source_commit": "c9c01416877d519ffebee97f18e3e5b51b310e74",
+        "state": "FAILED_NO_ADMISSION",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
+          "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
+      "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6321,7 +6349,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:50:36.129278+00:00",
+      "observed_utc": "2026-12-16T06:57:57.401031+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6780,8 +6808,8 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
-      "terminal_exit_code": 0,
+      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -6928,15 +6956,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
-      "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
+      "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "2019–2020 inputs and price/joint50 targets on DATA002, original TRAIN cutoff only",
-    "latest_terminal_exit_code": 0,
+    "latest_terminal_evidence_scope": "CPU metadata-only stopped before claim or payloads",
+    "latest_terminal_exit_code": 1,
     "latest_terminal_role": "DATA",
-    "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
-    "observed_utc": "2026-12-16T06:50:36.129274+00:00",
+    "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
+    "observed_utc": "2026-12-16T06:57:57.401027+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7064,8 +7092,8 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
-    "terminal_exit_code": 0
+    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -12976,16 +13004,44 @@
       "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
     }
   },
+  "m5_whole_h1_year_contrast_data_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_FINAL.receipt.json",
+      "sha256": "c65ea98acb94124322914c04000b8f64d9464e5e88c8e6f1e64de3b44d6df5fa"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_SOURCE.receipt.json",
+      "sha256": "f02e9b5fca7c822018063d90518b0c540a14cc589eabd215ab0f27ebe5f18069"
+    },
+    "TEST_authorized": false,
+    "claim": null,
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_PLAN.json",
+      "sha256": "7c45164d88aadc418a386038f9d3beeb7084c68a5080b9286ae1f6d4711b5fb5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "source_commit": "c9c01416877d519ffebee97f18e3e5b51b310e74",
+    "state": "FAILED_NO_ADMISSION",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
+      "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
+    },
+    "training_authorized": false
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
-  "observed_utc": "2026-12-16T06:50:36.129261+00:00",
+  "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
+  "observed_utc": "2026-12-16T06:57:57.401016+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -6,7 +6,10 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION`.
+Årskontrast DATA001 stoppet på en metadataassert før CLAIM,
+med ytre TERMINAL `2d7dab7c` og FINAL `c65ea98a`. DATA002
+tillater import av metadataavhengigheten med CUDA uinitialisert.
 TARGETS002 har TERMINAL `72d809c9`, RESULT `f9a9601b`, FINAL `ea66fb2e`.
 TARGETS001 har TERMINAL `259d3153` og FINAL `f864852d`.
 DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
