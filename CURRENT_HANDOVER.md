@@ -6,9 +6,44 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_LEVEL_RANK_COMPLETE_CONSUMED`.
-Siste TERMINAL `3610cfdb`, RESULT `7e4865c9`, FINAL `ca447c49`.
+Policy `AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED`.
+Siste TERMINAL `25dbffa6`, RESULT `8edb4e56`, FINAL `28929fa7`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Frosset kryss mellom UP-hode og M5-representasjon
+
+Fangst RESULT `626ba235` og FINAL `7a82b9e1` binder fire
+prognoser `df4345c5` på 6 024 identiske juni-utstedelser før
+fasiten åpnet. Én modellforward per B96, 63 totalt med hale
+på 72. Original SCI005-representasjon ble gjenbrukt. Begge
+originalkombinasjonene traff arkiverte UP-logitter bit for bit.
+Modelltilstand, RNG, aktivitet og QUIET var uendret.
+27 fokuserte tester besto. Null fit og oppdateringer.
+
+AUC ved +1 440 min på 387 770 sammenlignbare par innen samme
+UTC-uke og med lik kausal persistensskår:
+
+| UP-hode | SCI005-representasjon | Sentrert representasjon |
+|---|---:|---:|
+| SCI005 | 0,539725 | 0,510685 |
+| Sentrert | 0,432790 | 0,447293 |
+
+På denne forhåndsvalgte støtten falt AUC ved hodebytte på
+begge representasjoner, med 0,107 på SCI005-representasjonen
+og 0,063 på den sentrerte. Ved fast SCI005-hode falt AUC
+0,029 ved representasjonsbytte. Uten krav om lik persistensskår
+var AUC innen uke henholdsvis 0,524/0,432 for SCI005-hodet og
+0,515/0,408 for det sentrerte. Effekten avhenger dermed av
+parstøtten. +1 440 hadde 2 897 NED, 1 747 OPP, null EXACT_ZERO
+og 1 380 UNKNOWN. De fire andre horisontene er med i RESULT.
+
+Neste kontroll holder den opprinnelige native TRAIN-
+representasjonen fast og bytter bare de to arkiverte UP-hodene.
+`TRAIN_HIDDEN.npz` `3f27a11b` dekker 354 550 identiske rader.
+Krev arkivert diagonalparitet og skår på alle fem registrerte
+horisonter innen TRAIN-måned, før en ny endring av oppskriften
+vurderes. Juni er gjenbrukt DEV. Urørt generalisering og effekten
+av flere TRAIN-år og epoker er fortsatt uavklart.
 
 ### TRAIN-bundet nivåskift og gjenværende rangtap
 
@@ -28,16 +63,7 @@ SCI005. På de 387 770 sammenlignbare parene i samme uke med
 lik kausal persistensskår var AUC 0,447 mot 0,540. Restgapet
 i log-tap kan også romme annen kalibrering og spredning.
 
-Neste avgrensede kontroll er et frosset 2×2-kryss mellom
-UP-hodene og M5-representasjonene fra SCI005 og sentrert UP.
-Krev at originalkombinasjonene gjenskaper de arkiverte
-diagonalene med identisk rangering og ties. +1 440 er hovedmålet,
-og de fire øvrige registrerte horisontene rapporteres på samme
-støtte. Bruk samme juniakser med utfall lukket ved prognose.
-M5-representasjonen fra SCI005 finnes. Sentrert representasjon
-krever en egen avgrenset nullstegsfangst. Kontrollen måler
-hvor avviket sitter i de to frosne modellene. TEST, urørt
-generalisering og ny treningsadmisjon er separate.
+Det frosne 2×2-krysset er gjennomført og rapportert ovenfor.
 
 ### Frosset juni-sammenligning
 
