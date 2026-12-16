@@ -6,9 +6,48 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW`.
-Siste kvittering fra modellarbeideren er COLD `dad67674`.
-Ingen aktiv eller forberedt plan. Trening, DEV og TEST er stengt.
+Policy `AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY`.
+TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
+Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
+Windows-effekteierens live 200 W er verifisert og gjenopprettet.
+
+### Hel matchet TRAIN-passering med H1-side
+
+SCI002 fullførte samtlige 354 550 kronologiske TRAIN-rader med
+3 694 prissteg, 3 680 H1-steg og 7 388 forwards inkludert
+den frosne TRAIN-skåringen. 15 checkpoints ble lest tilbake.
+Streng FULL10-restore besto ved steg 256. Modellarbeideren
+brukte 8 512,34 s med signert 160 W før og etter. GPU-vakten
+registrerte 173,41 W målt topp og 59/68 °C topp på kjerne/minne.
+FINAL leste tilbake 40 medlemmer. Diskbaseline ble gjenopprettet
+før start (`c79781a0`), live baseline etter endt jobb (`41e34360`).
+
+| TRAIN-måling | SCI002 | SCI005 | Frossen TRAIN-prior |
+|---|---:|---:|---:|
+| Sertifisert H1, AUC innen måned | 0,517731 | 0,500000 | 0,500000 |
+| Sertifisert H1, samlet AUC | 0,494746 | 0,500000 | 0,500000 |
+| Sertifisert H1, NLL | 0,693673 | 0,690503 | 0,690503 |
+| Sertifisert H1, Brier | 0,250238 | 0,248679 | 0,248679 |
+| Pris +1 440, UP-AUC innen måned | 0,530744 | 0,513178 | 0,500000 |
+| Pris 288 horisonter, ternær NLL | 0,697308 | 0,696956 | 0,693725 |
+| Pris 288 horisonter, ternær Brier | 0,502043 | 0,501706 | 0,498531 |
+| Pris 288 horisonter, normalisert MSE | 0,997648 | 0,997616 | 0,997614 |
+
+H1-rangeringen slo 0,50 innen måned i 40 av 60 måneder.
+193 317 sertifiserte utstedelser peker til 16 602 ulike
+H1-målbarer. Ved terskel 0,50 valgte SCI002 OPP på alle kjente
+H1-utstedelser. Snittet på 57,50 % P(OPP) oversteg 53,63 %
+observert OPP. QUIET er målt på 60 757 utstedelser, aktiv med
+ukjent side på 100 464 og ukjent aktivitet på 12. H1-ranggevinst
+innen måned gir ingen kvalifisert samlet sidemodell eller skalering.
+
+Neste kontrast er én skrivebeskyttet TRAIN-skåring på første
+sertifiserte utstedelse per unik hel provider-H1-målbar.
+Bruk frosne SCI002-prognoser og samme TRAIN-prior. Senere DEV må
+binde faktisk hele-H1-observasjon og kausal persistens. 2019–2020
+har 141 725 eldre native M5-kandidater og arkiverte providerdata.
+Ny felles feature-/målkvalifisering på disse radene trengs før en
+egen årskontrast. Ingen ny fit er innrømmet.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
@@ -30,14 +69,9 @@ H1-plan med lavere effekt må kvalifisere egen signert profil på
 idle vert og binde dette vaktstoppbeviset. Pris-/H1-oppsettet
 skal være identisk i den kontrasten.
 
-SCI002-kilden er kvalifisert med 95 fokuserte tester. Nytt løp
-krever signert og lokal NVML-verifisert 160 W kortgrense, med
-210 W målt stopp og eksisterende temperatur-/minnevakter.
-Bruk eksisterende Windows-effekteier for én boot med 160 W.
-Den opprinnelige 200 W-konfigurasjonen legges byteidentisk
-tilbake på disk før en eventuell modellstart. Først når jobben
-og prosjektlåsen er avsluttet, kan effekteieren lastes på nytt
-for å gjenopprette live 200 W. Ingen ny treningsadgang ennå.
+SCI002-kilden besto 95 fokuserte tester før en ny fysisk oppstart
+74 → 75. Plan `a9b4f589` og SOURCE `94f10e44` bandt den
+forbrukte SCI001-kvitteringen og 160 W-profil `d4304982`.
 
 Urørt senere DEV er fortsatt ubekreftet. V3 og den registrerte
 GC MBP-studiekilden stopper 1. juli. Det separate OANDA-opptaket
@@ -62,9 +96,8 @@ A/C/S, QUIET og de ulike ukjente utfallene har adskilt støtte.
 Prisskårene rapporterer NLL, Brier og normalisert MSE over alle
 288 horisonter, samt AUC innen måned ved 5/15/60/240/1440 minutter.
 Den arkiverte SCI005-referansen og metadatastiene er verifisert.
-78 fokuserte tester besto. Trening krever fersk kvalifisert
-fysisk oppstart og signert preflight. Senere DEV og skalering
-har egne porter. Prognosegevinsten er fortsatt umålt.
+78 fokuserte tester besto i den første rutekvalifiseringen.
+Den fullførte SCI002-kontrasten er rapportert ovenfor.
 
 ### Isolert H1-sidegradient og bitidentisk gjenoppretting
 

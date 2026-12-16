@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW",
+    "current_activity": "AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW",
+      "current_activity": "AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,17 +3890,17 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
-        "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/TERMINAL.json",
+        "sha256": "62b6881c5034dbb6cdd37cb95f998c588b189e2558623adc95672c434587d409"
       },
       "latest_terminal_evidence_gaps": [
-        "No scientific one-pass TRAIN result for the isolated H1 objective.",
-        "Whole-H1 causal persistence and matched development observation coverage still need qualification.",
+        "A pooled H1 side or calibrated probability gain remains unproven; the 0.5 threshold still chooses UP on all known H1 issues.",
+        "One-issue-per-target-bar H1 contrast and causal persistence for the exact whole-provider-H1 target remain unmeasured.",
         "Untouched development verification and independent effects of additional TRAIN years and epochs remain unmeasured."
       ],
-      "latest_terminal_evidence_scope": "Exact whole-H1 S-only native WARM/COLD mechanics. Four exact SCI005 TRAIN visits in WARM, three replayed from own CURSOR001 after a new physical boot. H1 and price slot counts, shared H1 gradient on second update and FULL10 are verified.",
+      "latest_terminal_evidence_scope": "One complete matched 354550-row chronological TRAIN pass with original INITIAL, isolated next-whole-provider-H1 certified side supervision and frozen TRAIN_FINAL across 288 price leads and all five native timeframe supports. Strict restore at cursor256. Rank gains within month without pooled H1 or proper-score gain.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_whole_h1_cold_20261216_001",
+      "latest_terminal_role": "m5_price_fact_aux0_whole_h1_sci_20261216_002",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -5650,6 +5650,100 @@
         "terminal": null,
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_sci_20261216_002": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_FINAL.receipt.json",
+          "sha256": "c8c7bde37f4f18c89ff0cf6e26f911189d8d6448bb8cd0ffcca6a7203aca770e"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_SOURCE.receipt.json",
+          "sha256": "94f10e44f630ed2f447eae41d5a0a96b27a0e6478a27458bf4350e777c058543"
+        },
+        "TEST_authorized": false,
+        "baseline_live_power_restoration": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_160W_BASELINE_RESTORED.json",
+          "sha256": "41e34360a312a25ec0a7099e27b815469bcdfb270d492bfbfee8deab99ab5aca"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/CLAIM.json",
+          "sha256": "f29b28d3555516c186262210a020319f46727a1bf8c0209491ccdf365cc6fb49"
+        },
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "ff6932345fd338b49b53a3d8e3da516cfb40aa2481f4988c9b5113251c436ee6"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_HOST_SCOPE.json",
+          "sha256": "d7cd2347d5414f62e21b262c67d2f452c9411e9b963358378a0761c3d16e0196"
+        },
+        "observed_boot": 75,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PLAN.json",
+          "sha256": "a9b4f5892f1e8c4116a6556f96be31b0f96f66e567a49742f734e194d9c9651d"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "5d30c7d60e4fcee59fc76e54b4376e4a37384991801153533e4212d83a36c343"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PREFLIGHT.json",
+          "sha256": "1012a83401f7dba3e8a441355968c5c0c29887078cb18421212d3675fd942276"
+        },
+        "profile_disk_restoration": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_160W_DISK_BASELINE_RESTORED.json",
+          "sha256": "c79781a0f9bb535f8b9d01689bd726d05977fc44156bc1a500a33dc1fbe57638"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/RESULT.json",
+          "sha256": "d8d49bbf81e47c7eba861d55f8625d67767c5b828b185d53f501794270c2819a"
+        },
+        "review": {
+          "H1_Brier": 0.2502383588545228,
+          "H1_NLL": 0.6936734184960602,
+          "H1_all_known_called_UP": true,
+          "H1_known_issues": 193317,
+          "H1_pooled_AUC": 0.4947464163725412,
+          "H1_reference_AUC": 0.5,
+          "H1_unique_target_bars": 16602,
+          "H1_updates": 3680,
+          "H1_within_month_AUC": 0.517730590350688,
+          "TRAIN_rows": 354550,
+          "price_updates": 3694,
+          "qualified_advancement_to_scaling": false,
+          "qualified_later_generalization": false,
+          "strict_restore_cursor": 256
+        },
+        "runtime_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_RUNTIME.json",
+          "sha256": "3ea015c55a96f7c735b07e6396c36c31066ec4f613b63be1d4e35a1f4d4d67d3"
+        },
+        "scientific_fit_authorized": false,
+        "scope": {
+          "H1_optimizer_updates": 3680,
+          "TRAIN_only": true,
+          "TRAIN_rows": 354550,
+          "batch_rows": 96,
+          "chronological_train_passes": 1,
+          "frozen_TRAIN_scoring_rows": 354550,
+          "optimizer_updates": 3694,
+          "strict_prefix_restore_cursor": 256,
+          "tail_rows": 22
+        },
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_SOURCE_QUALIFICATION.json",
+          "sha256": "ecb070c3dc97b98e7b26e84f2fddb283279c4107af9ee0cba1129b5ee0defc3a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/TERMINAL.json",
+          "sha256": "62b6881c5034dbb6cdd37cb95f998c588b189e2558623adc95672c434587d409"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_whole_h1_support_20261216_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -5781,7 +5875,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain the observed hardware stop and consumed claim. Investigate an already authorized stricter exact GPU power profile or a new protected hardware qualification; keep the scientific design unchanged and all execution closed pending a new exact plan. No DEV or TEST admission.",
+      "next_action": "The exact TRAIN run is consumed and the signed 200 W owner baseline is restored. Next bind a read-only contrast on the earliest certified issue per whole-provider H1 target bar using frozen SCI002 predictions and old TRAIN prior. Keep DEV, TEST and any fit or scaling closed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5812,7 +5906,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T03:06:54.572734+00:00",
+      "observed_utc": "2026-12-16T06:02:52.569616+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6271,7 +6365,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW",
+      "status": "AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6419,19 +6513,19 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001/TERMINAL.json",
-      "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/TERMINAL.json",
+      "sha256": "62b6881c5034dbb6cdd37cb95f998c588b189e2558623adc95672c434587d409"
     },
     "latest_terminal_evidence_gaps": [
-      "No scientific one-pass TRAIN result for the isolated H1 objective.",
-      "Whole-H1 causal persistence and matched development observation coverage still need qualification.",
+      "A pooled H1 side or calibrated probability gain remains unproven; the 0.5 threshold still chooses UP on all known H1 issues.",
+      "One-issue-per-target-bar H1 contrast and causal persistence for the exact whole-provider-H1 target remain unmeasured.",
       "Untouched development verification and independent effects of additional TRAIN years and epochs remain unmeasured."
     ],
-    "latest_terminal_evidence_scope": "Exact whole-H1 S-only native WARM/COLD mechanics. Four exact SCI005 TRAIN visits in WARM, three replayed from own CURSOR001 after a new physical boot. H1 and price slot counts, shared H1 gradient on second update and FULL10 are verified.",
+    "latest_terminal_evidence_scope": "One complete matched 354550-row chronological TRAIN pass with original INITIAL, isolated next-whole-provider-H1 certified side supervision and frozen TRAIN_FINAL across 288 price leads and all five native timeframe supports. Strict restore at cursor256. Rank gains within month without pooled H1 or proper-score gain.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_whole_h1_cold_20261216_001",
-    "next_action": "Retain the observed hardware stop and consumed claim. Investigate an already authorized stricter exact GPU power profile or a new protected hardware qualification; keep the scientific design unchanged and all execution closed pending a new exact plan. No DEV or TEST admission.",
-    "observed_utc": "2026-12-16T03:06:54.572730+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_whole_h1_sci_20261216_002",
+    "next_action": "The exact TRAIN run is consumed and the signed 200 W owner baseline is restored. Next bind a read-only contrast on the earliest certified issue per whole-provider H1 target bar using frozen SCI002 predictions and old TRAIN prior. Keep DEV, TEST and any fit or scaling closed.",
+    "observed_utc": "2026-12-16T06:02:52.569612+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6559,7 +6653,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW",
+    "status": "AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6584,7 +6678,10 @@
     "genuine_price_fact_WARM_qualified": true,
     "isolated_native_whole_H1_COLD_full10_qualified": true,
     "isolated_native_whole_H1_gradient_qualified": true,
-    "isolated_native_whole_H1_scientific_TRAIN_measured": false,
+    "isolated_native_whole_H1_scientific_TRAIN_measured": true,
+    "isolated_native_whole_H1_scientific_pooled_or_proper_gain_qualified": false,
+    "isolated_native_whole_H1_scientific_qualified_for_scaling": false,
+    "isolated_native_whole_H1_scientific_within_month_rank_gain_measured": true,
     "later_generalization_proven": false,
     "matched_batch_order_effect_measured": true,
     "matched_batch_order_primary_price_gain_qualified": false,
@@ -11173,6 +11270,100 @@
     "terminal": null,
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_sci_20261216_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_FINAL.receipt.json",
+      "sha256": "c8c7bde37f4f18c89ff0cf6e26f911189d8d6448bb8cd0ffcca6a7203aca770e"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_SOURCE.receipt.json",
+      "sha256": "94f10e44f630ed2f447eae41d5a0a96b27a0e6478a27458bf4350e777c058543"
+    },
+    "TEST_authorized": false,
+    "baseline_live_power_restoration": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_160W_BASELINE_RESTORED.json",
+      "sha256": "41e34360a312a25ec0a7099e27b815469bcdfb270d492bfbfee8deab99ab5aca"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/CLAIM.json",
+      "sha256": "f29b28d3555516c186262210a020319f46727a1bf8c0209491ccdf365cc6fb49"
+    },
+    "dispatch": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PHYSICAL_REBOOT/DISPATCH.json",
+      "sha256": "ff6932345fd338b49b53a3d8e3da516cfb40aa2481f4988c9b5113251c436ee6"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_HOST_SCOPE.json",
+      "sha256": "d7cd2347d5414f62e21b262c67d2f452c9411e9b963358378a0761c3d16e0196"
+    },
+    "observed_boot": 75,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PLAN.json",
+      "sha256": "a9b4f5892f1e8c4116a6556f96be31b0f96f66e567a49742f734e194d9c9651d"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "5d30c7d60e4fcee59fc76e54b4376e4a37384991801153533e4212d83a36c343"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_PREFLIGHT.json",
+      "sha256": "1012a83401f7dba3e8a441355968c5c0c29887078cb18421212d3675fd942276"
+    },
+    "profile_disk_restoration": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_160W_DISK_BASELINE_RESTORED.json",
+      "sha256": "c79781a0f9bb535f8b9d01689bd726d05977fc44156bc1a500a33dc1fbe57638"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/RESULT.json",
+      "sha256": "d8d49bbf81e47c7eba861d55f8625d67767c5b828b185d53f501794270c2819a"
+    },
+    "review": {
+      "H1_Brier": 0.2502383588545228,
+      "H1_NLL": 0.6936734184960602,
+      "H1_all_known_called_UP": true,
+      "H1_known_issues": 193317,
+      "H1_pooled_AUC": 0.4947464163725412,
+      "H1_reference_AUC": 0.5,
+      "H1_unique_target_bars": 16602,
+      "H1_updates": 3680,
+      "H1_within_month_AUC": 0.517730590350688,
+      "TRAIN_rows": 354550,
+      "price_updates": 3694,
+      "qualified_advancement_to_scaling": false,
+      "qualified_later_generalization": false,
+      "strict_restore_cursor": 256
+    },
+    "runtime_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_RUNTIME.json",
+      "sha256": "3ea015c55a96f7c735b07e6396c36c31066ec4f613b63be1d4e35a1f4d4d67d3"
+    },
+    "scientific_fit_authorized": false,
+    "scope": {
+      "H1_optimizer_updates": 3680,
+      "TRAIN_only": true,
+      "TRAIN_rows": 354550,
+      "batch_rows": 96,
+      "chronological_train_passes": 1,
+      "frozen_TRAIN_scoring_rows": 354550,
+      "optimizer_updates": 3694,
+      "strict_prefix_restore_cursor": 256,
+      "tail_rows": 22
+    },
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002_SOURCE_QUALIFICATION.json",
+      "sha256": "ecb070c3dc97b98e7b26e84f2fddb283279c4107af9ee0cba1129b5ee0defc3a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_002/TERMINAL.json",
+      "sha256": "62b6881c5034dbb6cdd37cb95f998c588b189e2558623adc95672c434587d409"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_whole_h1_support_20261216_001": {
     "TEST_authorized": false,
     "execution_authorized": false,
@@ -11947,14 +12138,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain the observed hardware stop and consumed claim. Investigate an already authorized stricter exact GPU power profile or a new protected hardware qualification; keep the scientific design unchanged and all execution closed pending a new exact plan. No DEV or TEST admission.",
-  "observed_utc": "2026-12-16T03:06:54.572714+00:00",
+  "next_action": "The exact TRAIN run is consumed and the signed 200 W owner baseline is restored. Next bind a read-only contrast on the earliest certified issue per whole-provider H1 target bar using frozen SCI002 predictions and old TRAIN prior. Keep DEV, TEST and any fit or scaling closed.",
+  "observed_utc": "2026-12-16T06:02:52.569597+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SCI_FAILED_CONSUMED_POWER_DRAW",
+  "status": "AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY",
   "tf32_allowed": false,
   "training_enabled": false
 }
