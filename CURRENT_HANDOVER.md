@@ -6,46 +6,29 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED`.
-Earlier fullførte 5 171 prissteg og 5 154 H1-steg. Skåring
-på original TRAIN omfatter 354 550 rader. TERMINAL `a5e3a55d`,
-RESULT `dbc0b6b9`, FINAL `136e9565`. Signert live 200 W er
-gjenopprettet (`2d58d3a3`). Neste arm gjentar det matchede
-opprinnelige prefikset med samme prisstegbudsjett.
-COLD gjenopprettet WARM cursor 2 i en egen prosess og etter
-en ny fysisk Windows-oppstart. Én original B96 gjenskapte
-FULL10, utsiden og steghistorikken bit for bit ved cursor 3.
-TERMINAL `7a26fb0e`, RESULT `59c77b2d`, FINAL `d09a3d7b`.
-COLD leste den originale inputpakken med alle fem TF.
-Signert live 200 W er gjenopprettet (`0c1d177b`).
-WARM002 fullførte tre ekte pris- og H1-steg på 96, 29 og
-96 rader. Direkte H1-gradient nådde den delte projeksjonen
-på B29 og første originale B96. Checkpoint ved cursor 2 og
-referansen ved cursor 3 besto fysisk FULL10-lesing. TERMINAL
-`df5ed5f1`, RESULT `aaad76f0`, FINAL `a18974ea`.
-Signert 200 W er gjenopprettet (`f48085af`). WARM001 stoppet
-på ugyldig PowerShell-null før omstart (`981b6b86`), og
-WARM002 besto med atomisk CLR NullString.
-Årskontrastens runner er kildekvalifisert for 5 171
-prissteg per arm og frossen skåring på de samme 354 550
-opprinnelige TRAIN-radene. Kildekontrollen bandt begge
-prefiks til DATA003 og bevarer FULL10-restore. Earlier følger
-egen signert 160 W-admisjon. Repeat krever fullført Earlier
-og egen ny oppstart. Måling av ekstra epoker står separat.
-Gjenbruk beståtte, hashbundne data- og kildekontroller.
-Gjør ny live-sjekk ved faktisk tilstandsendring eller når
-oppstartsgaten krever fersk vertsobservasjon.
-Årskontrast DATA003 har TERMINAL `16862204`, RESULT `bd7212fa`, FINAL `2d555b1b`.
-DATA002 stoppet på kvitteringsstrukturen (`24b46968`, `30ef472c`).
-DATA001 stoppet før CLAIM (`2d7dab7c`, `c65ea98a`).
-TARGETS002 har TERMINAL `72d809c9`, RESULT `f9a9601b`, FINAL `ea66fb2e`.
-TARGETS001 har TERMINAL `259d3153` og FINAL `f864852d`.
-DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
-Kausal H1-referanse har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
-Første barlesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
-SCI002 har TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
+Policy `AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-Windows-effekteierens live 200 W er verifisert og gjenopprettet.
+Begge årskontrastarmene er forbrukt. Signert live 200 W ble
+gjenopprettet etter Earlier (`2d58d3a3`) og Repeat (`379c55fa`).
+Siste TRAIN-lesning gjenbrukte to frosne prognoser, felles fasit og
+de arkiverte referansene. TERMINAL `e6a906d0`, RESULT `8e05231d`,
+FINAL `9d33269a`. Bruk [årskontrasten](#20192020-med-samme-tekniske-inputs)
+for tall og beslutning.
+
+Gjenbruk beståtte, hashbundne data-, kilde- og maskinvarebevis
+innen deres målte omfang. Samle uavhengige kontroller og vis
+utfall og avvik. Bruk fersk vertsobservasjon ved tilstandsendring
+eller eksakt oppstartsgate. For en stabil langkjøring, bruk
+jobbhåndtaket, maskinvaktene og en manuell sjekk omtrent
+hvert 15.–30. minutt, sjeldnere ved stabil drift.
+
+Begge armer bruker samtidig M5/M15/H1/H4/D1. Det isolerte
+ekstra sidetapet og uttrekket gjelder H1. Nyttig prognosesamspill
+mellom de fem tidsrammene er fortsatt ubekreftet. Prioriter
+en ny, falsifiserbar årsak til NED-kollaps med frosne bevis
+før en eventuell ny fit. Urørt, TEST-adskilt DEV trenger en
+kvalifisert OANDA-akse. Det separate oktober–november-opptaket
+har 25 av de 252 brukbare D1-barene kilden krever.
 
 ### Hel matchet TRAIN-passering med H1-side
 
@@ -199,10 +182,44 @@ ble brukt. Den native grensekontrollen besto
 for B96, B29 og første originale B96 under signert 160 W.
 WARM lagret cursor 2 og COLD gjentok første originale B96
 bitidentisk i ny prosess. De tre valgte batchene beviser
-gjenoppretting på grensen. En full
-årskontrast og måling av flere epoker gjenstår.
-Fem samtidige direkte sidetap krever en egen matchet kontroll.
-En urørt fysisk TEST-adskilt DEV gjenstår.
+gjenoppretting på grensen.
+
+**Målt effekt av årgangene ved likt prisstegbudsjett.** Earlier
+la til 2019–2020. Repeat gjentok de første 141 725 radene, om lag
+40 prosent av originalpasseringen. Begge brukte 496 275 radbesøk
+og 5 171 prissteg. H1 oppdaterte 5 154 og 5 150 ganger på naturlig
+sertifisert støtte. Begge besto streng restore ved cursor 256.
+Earlier har TERMINAL `a5e3a55d`, RESULT `dbc0b6b9` og FINAL
+`136e9565`. Repeat har TERMINAL `b46749dd`, RESULT `081406f7`
+og FINAL `e02840d9`.
+
+| H1 på 193 317 sertifiserte utstedelser | AUC | AUC innen måned | NLL | Brier |
+|---|---:|---:|---:|---:|
+| SCI002, én original passering | 0,494746 | 0,517731 | 0,693673 | 0,250238 |
+| Earlier, med 2019–2020 | 0,505188 | 0,512160 | 0,693142 | 0,249979 |
+| Repeat, ekstra prefiks | 0,511108 | 0,516896 | 0,693098 | 0,249957 |
+| Frossen TRAIN-prior | 0,500000 | 0,500000 | 0,690503 | 0,248679 |
+
+| H1 på 16 602 distinkte målbarer | AUC | AUC innen måned | NLL | Brier |
+|---|---:|---:|---:|---:|
+| SCI002 | 0,494361 | 0,520231 | 0,693850 | 0,250326 |
+| Earlier | 0,502969 | 0,510961 | 0,693328 | 0,250071 |
+| Repeat | 0,511339 | 0,518472 | 0,693254 | 0,250035 |
+| Frossen TRAIN-prior | 0,500000 | 0,500000 | 0,690585 | 0,248720 |
+| Frossen kausal persistens | 0,488716 | 0,486470 | 0,784915 | 0,289813 |
+
+Lesningen brukte tidligste sertifiserte utstedelse per målbar,
+med identiske utvalgsbevis og 1 141 944 par fra 60 UTC-måneder.
+Ved terskel 0,5 valgte alle tre native modeller OPP på samtlige
+193 317 sertifiserte utstedelser. Støtten omfatter 89 632 NED,
+103 685 OPP, 60 757 QUIET, 100 464 aktive med ukjent side og
+12 med ukjent aktivitet. Aktivitets- og sertifiseringslogittene
+er bitidentiske mellom modellene. Resultatet viser svakere
+rangering med 2019–2020 enn ved repetert prefiks og høyere
+NLL og Brier enn prioren. Den kontrollerte prefiksrepetisjonen
+målte en delvis ekstrapassering. Effekten av en hel ekstra
+epoke, senere generalisering og økonomisk verdi er umålt.
+Tallene støtter foreløpig ingen kjøring på 30–40 epoker.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 

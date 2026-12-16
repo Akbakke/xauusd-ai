@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,13 +3890,13 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_EARLIER_20261216_001/TERMINAL.json",
-        "sha256": "a5e3a55d549570e1f80fa53457859d148948db186998423047e888bed185e8c9"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/TERMINAL.json",
+        "sha256": "e6a906d029e2a0214a2a5d594f3a6d42cf95c9a33b053fe043502eee43bbddb1"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Whole-H1 native, one completed TRAIN year arm with frozen original TRAIN score",
+      "latest_terminal_evidence_scope": "Two frozen year-arm forecasts, exact archived TRAIN H1-bar cohort and references",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "scientific",
+      "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -6198,6 +6198,53 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_year_repeat_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_FINAL.receipt.json",
+          "sha256": "e02840d9408166cef5030ae0fcc5725919089c51488029765b3d3ce116707d00"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_SOURCE.receipt.json",
+          "sha256": "10fbd66e658aab039dd32013453dd6bf93fe439fe3041afa1210a59d3fceb5e7"
+        },
+        "TEST_authorized": false,
+        "baseline_restored": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_160W_BASELINE_RESTORED.json",
+          "sha256": "379c55fa346483e7c3851de4aee81f38a504656acacafeca7ee766c6115a0dec"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/CLAIM.json",
+          "sha256": "bc27f25290b344a86e35601dc663dda54b0e1da44d8520b285052d8aa43b33f9"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_HOST_SCOPE.json",
+          "sha256": "e7f5eab641f95f4c0ca410702e64b3fc31ebe757e010e01d7a611f06248f94a3"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_PLAN.json",
+          "sha256": "e9c4ad5de3db7417942370132f7744617615f3247ae62b6f384c2c44c96bfc00"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_PREFLIGHT.json",
+          "sha256": "8a0c9479531cda17a6d5b4cc6ab801bab29efb4d9fe35023017c3e67ab0e7222"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/RESULT.json",
+          "sha256": "081406f70f9b2f67939d68c299fb89cc6fc597fd87884949a9d1c2b02c0619ab"
+        },
+        "scientific_fit_authorized": false,
+        "source_commit": "955c8dc24b29028c9074e2b1566e6eb4e4550470",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/TERMINAL.json",
+          "sha256": "b46749dd0789c2bea941a53dc38730ed284d7b5f53d84b5590b852a2deefbfb7"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -6449,6 +6496,40 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_year_bar_comparison_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_FINAL.receipt.json",
+          "sha256": "9d33269a4dbe1ef0b25be571c213a89749d21a842904ddc6a733c1600466c5ca"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_SOURCE.receipt.json",
+          "sha256": "a38cc4a9991b4971d776d14a7e36c3e0940c7d7715da7b20fb36cf3a7cd776a0"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/CLAIM.json",
+          "sha256": "fdd5eb851d7259e267584212885fdcec4f48544b2cdd70408ab204f6f8d49a66"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_PLAN.json",
+          "sha256": "22833f12796d2e0342be7e554e23cb9cfaff1ebcef45ab64b16bd7ad74e2ebe9"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/RESULT.json",
+          "sha256": "8e05231de4f62c341304eaa3392ed8ac3c4ed246c1bacb4d9adf3284ab78e913"
+        },
+        "source_commit": "955c8dc24b29028c9074e2b1566e6eb4e4550470",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/TERMINAL.json",
+          "sha256": "e6a906d029e2a0214a2a5d594f3a6d42cf95c9a33b053fe043502eee43bbddb1"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_year_contrast_data_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_FINAL.receipt.json",
@@ -6583,7 +6664,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Run the separately qualified Repeat arm with the same 5,171 price steps and the same frozen original TRAIN scoring, then compare both published forecasts.",
+      "next_action": "Use the archived year-arm contrast. A 30–40 epoch fit requires qualified directional benefit and new admission.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6614,7 +6695,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T11:15:54.888230+00:00",
+      "observed_utc": "2026-12-16T14:47:19.442503+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7073,7 +7154,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7221,15 +7302,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_EARLIER_20261216_001/TERMINAL.json",
-      "sha256": "a5e3a55d549570e1f80fa53457859d148948db186998423047e888bed185e8c9"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/TERMINAL.json",
+      "sha256": "e6a906d029e2a0214a2a5d594f3a6d42cf95c9a33b053fe043502eee43bbddb1"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Whole-H1 native, one completed TRAIN year arm with frozen original TRAIN score",
+    "latest_terminal_evidence_scope": "Two frozen year-arm forecasts, exact archived TRAIN H1-bar cohort and references",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "scientific",
-    "next_action": "Run the separately qualified Repeat arm with the same 5,171 price steps and the same frozen original TRAIN scoring, then compare both published forecasts.",
-    "observed_utc": "2026-12-16T11:15:54.888226+00:00",
+    "latest_terminal_role": "TRAIN_frozen_score",
+    "next_action": "Use the archived year-arm contrast. A 30–40 epoch fit requires qualified directional benefit and new admission.",
+    "observed_utc": "2026-12-16T14:47:19.442500+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7357,13 +7438,14 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
   "full_val_allowed": false,
   "learning_gate": {
+    "additional_TRAIN_years_whole_H1_gain_qualified": false,
     "calendar_conditioned_TRAIN_price_rank_measured": true,
     "chronological_order_causal_effect_proven": false,
     "current_TRAIN_primary_price_gain_qualified": false,
@@ -7378,6 +7460,7 @@
     "earlier_2019_2020_native_year_boundary_warm_qualified": true,
     "earlier_2019_2020_targets_qualified": true,
     "economic_edge_proven": false,
+    "equal_extra_prefix_repetition_effect_measured": true,
     "family_TF_gradient_contact_measured": true,
     "fixed_representation_pairwise_UP_TRAIN_measured": true,
     "fixed_representation_pairwise_UP_later_gain_qualified": false,
@@ -7387,7 +7470,7 @@
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
-    "independent_additional_TRAIN_years_effect_measured": false,
+    "independent_additional_TRAIN_years_effect_measured": true,
     "independent_additional_epochs_effect_measured": false,
     "isolated_native_whole_H1_COLD_full10_qualified": true,
     "isolated_native_whole_H1_causal_TRAIN_persistence_measured": true,
@@ -7413,7 +7496,9 @@
     "price_only_genuine_WARM_gradient_qualified": true,
     "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false,
-    "whole_H1_year_contrast_scientific_earlier_qualified": true
+    "whole_H1_year_contrast_distinct_bar_readout_measured": true,
+    "whole_H1_year_contrast_scientific_earlier_qualified": true,
+    "whole_H1_year_contrast_scientific_repeat_qualified": true
   },
   "m5_d1_frozen_label_swap_20261214_001": {
     "FINAL_backup": {
@@ -12541,6 +12626,53 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_year_repeat_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_FINAL.receipt.json",
+      "sha256": "e02840d9408166cef5030ae0fcc5725919089c51488029765b3d3ce116707d00"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_SOURCE.receipt.json",
+      "sha256": "10fbd66e658aab039dd32013453dd6bf93fe439fe3041afa1210a59d3fceb5e7"
+    },
+    "TEST_authorized": false,
+    "baseline_restored": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_160W_BASELINE_RESTORED.json",
+      "sha256": "379c55fa346483e7c3851de4aee81f38a504656acacafeca7ee766c6115a0dec"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/CLAIM.json",
+      "sha256": "bc27f25290b344a86e35601dc663dda54b0e1da44d8520b285052d8aa43b33f9"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_HOST_SCOPE.json",
+      "sha256": "e7f5eab641f95f4c0ca410702e64b3fc31ebe757e010e01d7a611f06248f94a3"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_PLAN.json",
+      "sha256": "e9c4ad5de3db7417942370132f7744617615f3247ae62b6f384c2c44c96bfc00"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001_PREFLIGHT.json",
+      "sha256": "8a0c9479531cda17a6d5b4cc6ab801bab29efb4d9fe35023017c3e67ab0e7222"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/RESULT.json",
+      "sha256": "081406f70f9b2f67939d68c299fb89cc6fc597fd87884949a9d1c2b02c0619ab"
+    },
+    "scientific_fit_authorized": false,
+    "source_commit": "955c8dc24b29028c9074e2b1566e6eb4e4550470",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_REPEAT_20261216_001/TERMINAL.json",
+      "sha256": "b46749dd0789c2bea941a53dc38730ed284d7b5f53d84b5590b852a2deefbfb7"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
     "TEST_authorized": false,
     "execution_authorized": false,
@@ -13435,6 +13567,40 @@
       "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
     }
   },
+  "m5_whole_h1_year_bar_comparison_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_FINAL.receipt.json",
+      "sha256": "9d33269a4dbe1ef0b25be571c213a89749d21a842904ddc6a733c1600466c5ca"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_SOURCE.receipt.json",
+      "sha256": "a38cc4a9991b4971d776d14a7e36c3e0940c7d7715da7b20fb36cf3a7cd776a0"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/CLAIM.json",
+      "sha256": "fdd5eb851d7259e267584212885fdcec4f48544b2cdd70408ab204f6f8d49a66"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001_PLAN.json",
+      "sha256": "22833f12796d2e0342be7e554e23cb9cfaff1ebcef45ab64b16bd7ad74e2ebe9"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/RESULT.json",
+      "sha256": "8e05231de4f62c341304eaa3392ed8ac3c4ed246c1bacb4d9adf3284ab78e913"
+    },
+    "source_commit": "955c8dc24b29028c9074e2b1566e6eb4e4550470",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_BAR_COMPARISON_20261216_001/TERMINAL.json",
+      "sha256": "e6a906d029e2a0214a2a5d594f3a6d42cf95c9a33b053fe043502eee43bbddb1"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_year_contrast_data_20261216_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_FINAL.receipt.json",
@@ -13569,14 +13735,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Run the separately qualified Repeat arm with the same 5,171 price steps and the same frozen original TRAIN scoring, then compare both published forecasts.",
-  "observed_utc": "2026-12-16T11:15:54.888212+00:00",
+  "next_action": "Use the archived year-arm contrast. A 30–40 epoch fit requires qualified directional benefit and new admission.",
+  "observed_utc": "2026-12-16T14:47:19.442489+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_EARLIER_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
