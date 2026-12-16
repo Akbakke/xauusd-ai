@@ -6,9 +6,41 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_SCI_COMPLETE_CONSUMED`.
-Siste TERMINAL `af6a9977`, RESULT `4e02be0e`, FINAL `4980d3a5`.
+Policy `AUX0_CENTERED_UP_JUNE_SCORE_COMPLETE_CONSUMED`.
+Siste TERMINAL `f812b760`, RESULT `18b143f7`, FINAL `ec7bfcd1`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Frosset juni-sammenligning
+
+`36c173ed` og FINAL `0e1ec19a` binder 63 forwards på 6 024
+utstedelser og alle 16 prognosefelt. Prognosefil `78c352fd` ble
+forseglet før utfallet ble åpnet. Modelltilstand og RNG var identiske
+før og etter. CPU-skåringen gjenskapte arkivert SCI005, TRAIN-prior
+og persistens eksakt, med null fit og null oppdateringer.
+
+| Betinget OPP/NED | AUC per horisontpar | AUC innen uke | NLL | Brier |
+|---|---:|---:|---:|---:|
+| Sentrert UP | 0,499812 | 0,496670 | 0,756662 | 0,279908 |
+| SCI005 | 0,502149 | 0,499056 | 0,707592 | 0,257181 |
+| Frossen TRAIN-prior | 0,500000 | 0,500000 | 0,698362 | 0,252604 |
+| Kausal persistens | 0,513023 | 0,517248 | 0,698036 | 0,252441 |
+
+De fem horisontene hadde 27 917 kjente ikke-nullutfall,
+11 EXACT_ZERO og 2 192 UNKNOWN. Sentrert UP ga snitt P(OPP)
+61,75 % ved 44,57 % observert OPP. Ved +1 440 min var AUC
+innen uke 0,408 mot 0,524 for SCI005 og 0,571 for persistens.
+Ved +60 og +240 steg AUC innen uke mot begge kontrollene.
+Betinget NLL og Brier var dårligere enn alle tre referansene
+på hver av de fem horisontene. Over alle 288 native horisonter
+ga kandidaten litt lavere ternær NLL/Brier enn SCI005, og
+lavere AUC, 0,457 mot 0,488 og 0,500 for TRAIN-prioren.
+
+Aktivitets- og QUIET-sidelogittene er bitidentiske med SCI005.
+På native M5/M15/H1/H4-punkt med kjent QUIET var AUC 0,5 og
+recall 0. D1 hadde null kjente QUIET og 1 709 UNKNOWN.
+Juni er gjenbrukt utvikling. Denne kandidaten er ukvalifisert
+for videre skalering på grunnlag av både TRAIN og juni.
+
 
 ### Sentrert UP på de frosne TRAIN-radene
 
@@ -34,11 +66,10 @@ Opprinnelig INITIAL ga 0,693725/0,498531. Normalisert pris-MSE
 endret seg marginalt fra 0,997616 til 0,997613.
 Verifiserte modellrapporter `af1419b1` og `05e22bfb`.
 
-Kandidaten kvalifiserer ikke til flere epoker eller større TRAIN.
-Den forhåndsbundne juni-kontrollen brukes til å sjekke om
-tilbakegangen gjentar seg på senere rader. Prognosene fryses før
-fasit åpnes. Effekt på urørt DEV, flere TRAIN-år og flere epoker
-er fortsatt uavklart.
+Neste diagnostikk bruker de frosne TRAIN- og juni-logittene til
+å måle nivåskift og tap av rangering hver for seg. Et eventuelt
+nivåledd bindes fra TRAIN alene. Ingen kandidat velges på juni.
+Effekt på urørt DEV, flere TRAIN-år og flere epoker er uavklart.
 
 ### Native optimizerkontroll og bitidentisk gjenoppretting
 
@@ -87,15 +118,7 @@ gjenbruker 45 000/45 030 s frister og signert 200 W som målt
 effektmål. Kandidatens kjøretid må måles. Det holdes av én
 TRAIN-passering og én frossen TRAIN-skåring på samme rader.
 
-Etter fullført FINAL skal kandidaten prognostisere de samme
-6 024 juni-utstedelsene før juni-fasit åpnes. Bruk de arkiverte
-AUX0- og persistensprognosene og frossen TRAIN-prior. Mål betinget
-side med NLL, Brier og AUC samlet og per fast horisont. Mål også
-AUC med parvekting innen UTC-uke og horisont. De native
-treklasseskårene bruker egne nonzero-logitter over alle 288
-horisonter. QUIET bruker egen kjent aktivitetsstøtte per TF.
-EXACT_ZERO og UNKNOWN telles separat, og D1 uten QUIET har
-udefinert rangering. Juni er gjenbrukt utvikling. TEST er forseglet.
+Den forhåndsbundne juni-kontrasten er fullført og rapportert ovenfor.
 
 ### Frossen native kontroll av sentrert UP-gradient
 
