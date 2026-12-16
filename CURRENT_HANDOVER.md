@@ -94,6 +94,9 @@ sannsynlighetsskår. Urørt DEV er fortsatt ubekreftet.
 providerdata. Neste DATA-kontroll må verifisere samme tekniske
 felter og fem tidsrammer på eldre rader og bitparitet på
 fellesrader med original TRAIN, med frossen normalisering.
+Metadata-preflight bandt 18 inputroller og 265 807 forventede
+felles utstedelser. To fokuserte tester besto. Selve bitpariteten
+og full inputberedskap krever DATA-kjøringen.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
