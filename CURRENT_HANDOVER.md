@@ -64,9 +64,14 @@ på 1 141 944 sammenlignbare par i 60 måneder. Samlet rangering
 og sannsynlighetsskår er fortsatt svakere enn prior.
 SCI002 valgte OPP på samtlige 16 602 barer ved terskel 0,50.
 
-Neste kontroll binder kausal persistens fra sist fullt lukket
-provider-H1 til det samme hele-H1-målet. Før senere skåring
-trengs et kvalifisert, fysisk TEST-adskilt utviklingsutvalg.
+Kilden for neste kontroll binder siste provider-H1 med lukking
+ved eller før utstedelsen og den kausale ATR-skalaen ved samme
+utstedelse. Historikken skal gjenskapes med alle 29 567 H1-rader
+bitidentisk mot frossent provider-sertifikat. TRAIN-fasitarkivet
+dekker 29 566 ulike H1-målbarer. Den ene tidligere raden hentes
+fra et separat arkivert OANDA-svar før TRAIN-cutoff. 21 fokuserte
+tester besto. Før senere skåring trengs et kvalifisert, fysisk
+TEST-adskilt utviklingsutvalg.
 2019–2020 har 141 725 eldre native M5-kandidater og arkiverte
 providerdata. Egen feature-/målkvalifisering med frossen
 normalisering gjenstår før en matchet årskontrast.
