@@ -10,6 +10,26 @@ Policy `AUX0_WHOLE_H1_COLD_COMPLETE_CONSUMED`.
 Siste TERMINAL `dad67674`, RESULT `2ac82c0e`, FINAL `d3292025`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
 
+### Én matchet TRAIN-passering med sertifisert H1-side
+
+Kilden for én SCI-passering gjenbruker original INITIAL, samme 354 550
+rader i januar 2021–desember 2025 og samme prisoppgave som SCI005.
+Eksakt forskjell er sertifisert S-only H1-krysstap på hele neste
+providerbar. Av 3 694 prissteg har 3 680 sertifisert H1-støtte.
+Alle 15 opprinnelige checkpoint-punkter beholdes. Før neste batch
+etter 256 kreves FULL10-paritet ved streng restore av eget ekte
+prefiks. Ferdige TRAIN-prognoser fryses på disk før skåring.
+
+Primærlesningen bruker sertifisert H1-side med NLL, Brier og
+AUC innen UTC-måned mot egen INITIAL og SCI005 på identisk støtte.
+A/C/S, QUIET og de ulike ukjente utfallene har adskilt støtte.
+Prisskårene rapporterer NLL, Brier og normalisert MSE over alle
+288 horisonter, samt AUC innen måned ved 5/15/60/240/1440 minutter.
+Den arkiverte SCI005-referansen og metadatastiene er verifisert.
+78 fokuserte tester besto. Trening krever fersk kvalifisert
+fysisk oppstart og signert preflight. Senere DEV og skalering
+har egne porter. Prognosegevinsten er fortsatt umålt.
+
 ### Isolert H1-sidegradient og bitidentisk gjenoppretting
 
 WARM og COLD brukte original 7 250-output INITIAL og native prisoppgave.

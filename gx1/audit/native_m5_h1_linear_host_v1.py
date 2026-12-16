@@ -373,6 +373,7 @@ PAIRWISE_UP_FIT_BOOT = BootContext(
 
 WHOLE_H1_WARM_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001"
 WHOLE_H1_COLD_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001"
+WHOLE_H1_SCI_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_001"
 WHOLE_H1_WARM_BOOT = BootContext(
     WHOLE_H1_WARM_NAME,
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002" / "TERMINAL.json"),
@@ -389,8 +390,18 @@ def whole_h1_cold_boot():
                        file_ref(warm.post_path), WHOLE_H1_COLD_NAME.lower())
 
 
+WHOLE_H1_SCI_BOOT = BootContext(
+    WHOLE_H1_SCI_NAME,
+    {"path": str(EVIDENCE / WHOLE_H1_COLD_NAME / "TERMINAL.json"),
+     "sha256": "dad676745d8b5c0ca5497cc38acfe5531077730f4c1977c080379727aaca3ffe"},
+    {"path": str(EVIDENCE / (WHOLE_H1_COLD_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+     "sha256": "88b82226f9ffd02782ab279b3a02beb840602daf19905a56eb29111227f5d44e"},
+    WHOLE_H1_SCI_NAME.lower(),
+)
+
+
 def _whole_h1_context(context):
-    return context == WHOLE_H1_WARM_BOOT or (
+    return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT) or (
         context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot())
 
 

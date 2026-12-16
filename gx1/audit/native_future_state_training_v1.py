@@ -433,24 +433,64 @@ def _checkpoint_aux0_readout_ids(trajectory, model, selected, ids):
     return active_ids
 
 
-def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates):
-    """Validate the one registered whole-H1 mechanics trajectory before state copy."""
+_WHOLE_H1_SUPPORT_RESULT = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/RESULT.json',
+    'sha256': '97a391e726330c8114abaeb614717e4f41cf6db4f46df8d9ca951809a23505ea',
+}
+_WHOLE_H1_SCIENCE_SCOPE = 'one_complete_chronological_whole_h1_TRAIN_pass'
+_WHOLE_H1_JOINT_FIT = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_JOINT_STATE_PATH_DATA_20261208_001/FIT_STATISTICS.json',
+    'sha256': 'a0c682ef3a15a908769cc88757440625d6a11a469fc89bad65adbad08a58f585',
+}
+# Verified against archived joint prefit TRAIN S counts at H1 index 2.
+_WHOLE_H1_EMPTY_SCIENCE_BATCHES = frozenset((228, 328, 441, 452, 514, 535, 821, 1542, 1791, 1854,
+                                          2261, 2573, 2965, 3406))
+
+
+def _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates):
+    schedule = trajectory['schedule']
+    integer_fields = {'batch_rows': 96, 'batches_per_pass': 3694, 'logical_batches': 3694,
+                      'passes': 1, 'tail_rows': 22}
+    need(schedule == {**integer_fields, 'qualification_batch_order': [], 'scope': _WHOLE_H1_SCIENCE_SCOPE,
+                      'update_flags': [True] * 3694}
+         and all(type(schedule[key]) is int for key in integer_fields)
+         and all(flag is True for flag in schedule['update_flags']) and updates == cursor
+         and trajectory.get('data_refs', {}).get('fit_statistics') == _WHOLE_H1_JOINT_FIT,
+         'CHECKPOINT_WHOLE_H1_SCIENCE_SCHEDULE')
+    need(type(steps) is list and len(steps) == cursor, 'CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX')
+    h1_steps = 0
+    for index, record in enumerate(steps):
+        h1_steps += int(h1_flags[index])
+        expected = {'logical_index': index, 'canonical_batch': index, 'rows': 22 if index == 3693 else 96,
+                    'price_optimizer_step': index + 1, 'h1_optimizer_step': h1_steps}
+        need(type(record) is dict and record.get('optimizer_update_applied') is True
+             and all(type(record.get(key)) is int and record[key] == value for key, value in expected.items()),
+             'CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX')
+
+
+def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps):
+    """Authenticate either registered whole-H1 trajectory before state copy."""
     method = trajectory.get('whole_h1_side_supervision')
     support = trajectory.get('whole_h1_support_result')
     schedule = trajectory['schedule']
-    h1_flags = [True, True, False, True]
+    scientific = schedule.get('scope') == _WHOLE_H1_SCIENCE_SCOPE
+    h1_flags = ([index not in _WHOLE_H1_EMPTY_SCIENCE_BATCHES for index in range(3694)]
+                if scientific else [True, True, False, True])
     need(price_ids is not None
          and method == {'method': 'whole_provider_H1_certified_S_only_v1', 'tf_index': 2,
                         'output': 'side_logits', 'update_flags': h1_flags}
          and type(method['tf_index']) is int and all(type(flag) is bool for flag in method['update_flags'])
-         and support == {'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
-                                 'M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/RESULT.json',
-                         'sha256': '97a391e726330c8114abaeb614717e4f41cf6db4f46df8d9ca951809a23505ea'}
-         and schedule['scope'] == 'whole_H1_certified_S_only_qualification'
-         and schedule['qualification_batch_order'] == [1, 2, 228, 3693]
-         and schedule['logical_batches'] == 4 and schedule['update_flags'] == [True] * 4
-         and all(type(flag) is bool for flag in schedule['update_flags']) and updates == cursor,
-         'CHECKPOINT_WHOLE_H1_TRAJECTORY')
+         and support == _WHOLE_H1_SUPPORT_RESULT, 'CHECKPOINT_WHOLE_H1_TRAJECTORY')
+    if scientific:
+        _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates)
+    else:
+        need(schedule['scope'] == 'whole_H1_certified_S_only_qualification'
+             and schedule['qualification_batch_order'] == [1, 2, 228, 3693]
+             and schedule['logical_batches'] == 4 and schedule['update_flags'] == [True] * 4
+             and all(type(flag) is bool for flag in schedule['update_flags']) and updates == cursor,
+             'CHECKPOINT_WHOLE_H1_TRAJECTORY')
     names = {'readout.state.side_heads.H1.weight', 'readout.state.side_heads.H1.bias'}
     h1_ids = {ids[i] for i, (name, _) in enumerate(selected) if name in names}
     need(len(h1_ids) == 2 and h1_ids <= heads and not (h1_ids & price_ids), 'CHECKPOINT_WHOLE_H1_HEAD_MEMBERSHIP')
@@ -516,7 +556,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
     if 'whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory:
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,
-                                          opt['state'], expected_cursor, updates)
+                                          opt['state'], expected_cursor, updates, checkpoint['steps'])
     elif aux0_heads is None:
         need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
             and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')

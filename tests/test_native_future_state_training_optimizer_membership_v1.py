@@ -345,3 +345,100 @@ def test_whole_h1_restore_requires_exact_support_prefix_and_separate_slot_steps(
     else:
         assert replay(cold, cold_optimizer, checkpoint) == checkpoint["position"]
         assert owner.core.state_sha(cold_optimizer.state_dict()) == owner.core.state_sha(checkpoint["optimizer_state"])
+
+
+def _whole_h1_scientific_capsule(aux0_capsule, cursor):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+
+    create, _, save, replay = aux0_capsule
+
+    def fresh():
+        model, _ = create()
+        model.readout.state = nn.Module()
+        model.readout.state.side_heads = nn.ModuleDict({"H1": nn.Linear(3, 1)})
+        return model, torch.optim.AdamW(model.parameters(), **price.RECIPE["optimizer"])
+
+    _, _, original = save(cursor=0)
+    empty = {228, 328, 441, 452, 514, 535, 821, 1542, 1791, 1854, 2261, 2573, 2965, 3406}
+    flags = [i not in empty for i in range(3694)]
+    model, optimizer = fresh()
+    names = [name for name, _ in model.named_parameters()]
+    trajectory = {**original["trajectory"], "optimizer_parameter_names": names,
+                  "schedule": {"batch_rows": 96, "batches_per_pass": 3694, "logical_batches": 3694,
+                               "passes": 1, "tail_rows": 22, "qualification_batch_order": [],
+                               "scope": "one_complete_chronological_whole_h1_TRAIN_pass",
+                               "update_flags": [True] * 3694},
+                  "whole_h1_side_supervision": {"method": "whole_provider_H1_certified_S_only_v1",
+                                                "tf_index": 2, "output": "side_logits", "update_flags": flags},
+                  "whole_h1_support_result": dict(owner._WHOLE_H1_SUPPORT_RESULT),
+                  "data_refs": {"fit_statistics": dict(owner._WHOLE_H1_JOINT_FIT)}}
+    h1_updates = 0
+    steps = []
+    for i in range(cursor):
+        h1_updates += int(flags[i])
+        steps.append({"logical_index": i, "canonical_batch": i, "rows": 22 if i == 3693 else 96,
+                      "optimizer_update_applied": True, "price_optimizer_step": i + 1, "h1_optimizer_step": h1_updates})
+    # Construct tiny CPU slots with real AdamW layout; no synthetic full-epoch training.
+    for name, parameter in model.named_parameters():
+        if name.startswith("readout.price_fact_heads."):
+            count = cursor
+        elif name.startswith("readout.state.side_heads.H1."):
+            count = h1_updates
+        else:
+            continue
+        if count:
+            optimizer.state[parameter] = {"step": torch.tensor(float(count)), "exp_avg": torch.ones_like(parameter),
+                                          "exp_avg_sq": torch.ones_like(parameter)}
+    checkpoint = owner.make_checkpoint(model, optimizer, trajectory=trajectory,
+        original_plan_ref=reference("original.json"), lane="scientific", cursor=cursor, steps=steps,
+        scores={}, producer_runtime=runtime(), optimizer_parameter_names=names)
+    return fresh, replay, checkpoint
+
+
+@pytest.mark.parametrize("cursor,h1_updates", [(0, 0), (228, 228), (229, 228), (256, 255), (3694, 3680)])
+def test_whole_h1_scientific_restore_binds_real_chronological_prefix(aux0_capsule, cursor, h1_updates):
+    fresh, replay, checkpoint = _whole_h1_scientific_capsule(aux0_capsule, cursor)
+    cold, optimizer = fresh()
+    position = replay(cold, optimizer, checkpoint)
+    assert position["logical_cursor"] == position["optimizer_updates"] == cursor
+    assert position["completed_passes"] == int(cursor == 3694)
+    assert position["next_batch_in_pass"] == cursor % 3694
+    if cursor:
+        assert all(int(optimizer.state[parameter]["step"]) == h1_updates
+                   for parameter in cold.readout.state.side_heads["H1"].parameters())
+    else:
+        assert not optimizer.state
+    assert owner.core.state_sha(optimizer.state_dict()) == owner.core.state_sha(checkpoint["optimizer_state"])
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("same_count_different_mask", "CHECKPOINT_WHOLE_H1_TRAJECTORY"),
+    ("wrong_fit_statistics", "CHECKPOINT_WHOLE_H1_SCIENCE_SCHEDULE"),
+    ("reordered_partial_prefix", "CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX"),
+    ("wrong_prefix_counter", "CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX"),
+    ("wrong_final_tail", "CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX"),
+    ("h1_slot_at_price_step", "CHECKPOINT_WHOLE_H1_READOUT_STEP_POSITION"),
+])
+def test_whole_h1_scientific_restore_rejects_drift_before_copy(aux0_capsule, monkeypatch, fault, reason):
+    cursor = 3694 if fault == "wrong_final_tail" else 256
+    fresh, replay, checkpoint = _whole_h1_scientific_capsule(aux0_capsule, cursor)
+    trajectory = checkpoint["trajectory"]
+    if fault == "same_count_different_mask":
+        flags = trajectory["whole_h1_side_supervision"]["update_flags"]
+        flags[228], flags[229] = flags[229], flags[228]
+    elif fault == "wrong_fit_statistics":
+        trajectory["data_refs"]["fit_statistics"]["sha256"] = "0" * 64
+    elif fault == "reordered_partial_prefix":
+        checkpoint["steps"][228]["canonical_batch"] = 229
+    elif fault == "wrong_prefix_counter":
+        checkpoint["steps"][228]["h1_optimizer_step"] = 229
+    elif fault == "wrong_final_tail":
+        checkpoint["steps"][-1]["rows"] = 96
+    else:
+        h1_id = checkpoint["optimizer_parameter_names"].index("readout.state.side_heads.H1.weight")
+        checkpoint["optimizer_state"]["state"][h1_id]["step"].fill_(cursor)
+    cold, optimizer = fresh()
+    monkeypatch.setattr(cold, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+    monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
+    with pytest.raises(ValueError, match=reason):
+        replay(cold, optimizer, checkpoint)
