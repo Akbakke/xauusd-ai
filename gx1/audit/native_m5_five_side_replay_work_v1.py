@@ -77,8 +77,6 @@ def bindings():
         "extra_update_flags": {tf: [row["known"] > 0 for row in expected[tf]] for tf in EXTRA},
     }}
     prefix = first_steps + original_fit
-    _need(train.core.state_sha(prefix) == receipt["proof"]["steps"]
-          and train.core.state_sha(trajectory) == receipt["proof"]["trajectory"], "SIGNED_PARENT_STEPS_AND_TRAJECTORY")
     historical_roles = {"start_checkpoint", "start_receipt", "baseline_checkpoint", "baseline_receipt", "baseline_score"}
     inputs = {key: ref for key, ref in original_inputs.items() if key not in historical_roles}
     inputs.update(replay_checkpoint=capsule["checkpoint"], replay_receipt=capsule["receipt"])
@@ -102,6 +100,9 @@ def _strict_load(model, optimizer, capsule, trajectory, steps, runtime, counts):
     ref = capsule["checkpoint"]
     _need(receipt["checkpoint"] == ref and receipt["cursor"] == len(steps)
           and host.file_ref(Path(ref["path"])) == ref, "CAPSULE_FILE_BEFORE")
+    _need(train.core.state_sha(steps) == receipt["proof"]["steps"]
+          and train.core.state_sha(trajectory) == receipt["proof"]["trajectory"],
+          "SIGNED_STEPS_AND_TRAJECTORY_BEFORE_PAYLOAD")
     saved = torch.load(ref["path"], map_location="cpu", weights_only=True)
     _need(saved["steps"] == steps, "SIGNED_STEPS_BEFORE_RESTORE")
     position = train.strict_restore(model, optimizer, saved, trajectory=trajectory, original_plan_ref=receipt["plan"],
