@@ -1,5 +1,6 @@
 """One complete native AUX0 TRAIN pass with the qualified whole-H1 side term."""
 
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -96,19 +97,42 @@ def _trajectory(aux0, source_owners, names, runtime, support_ref, known_counts):
             "whole_h1_support_result": support_ref}
 
 
-def _readout_parameters(model):
+def _readout_parameters(model, *, extra_heads=()):
     names = dict(model.trainable_named_parameters())
     h1 = [names[key] for key in mechanics.H1_PARAMETER_NAMES]
     price_parameters = [names[f"readout.price_fact_heads.{key}.{part}"]
                         for key in objective.PRICE_FACT_OUTPUT_KEYS for part in ("weight", "bias")]
     other = [value for key, value in names.items()
              if key.startswith("readout.") and not key.startswith("readout.price_fact_heads.")
-             and key not in mechanics.H1_PARAMETER_NAMES]
+             and key not in mechanics.H1_PARAMETER_NAMES
+             and not any(key.startswith(f"readout.state.side_heads.{tf}.") for tf in extra_heads)]
     return h1, price_parameters, other
 
 
+def _extra_side_witness(model, losses, before_counts, counts):
+    """Inspect genuine contact on the first two certified visits of each added head."""
+    import torch
+
+    witnesses = {}
+    for tf, component in losses.items():
+        seen = before_counts[tf]
+        if seen > 1:
+            continue
+        head = model.readout.state.side_heads[tf]
+        weight, projection = torch.autograd.grad(
+            component, (head.weight, model.backbone.entry_q_joint_in.weight), retain_graph=True)
+        head_norm = float(torch.linalg.vector_norm(weight.to(torch.float64)))
+        projected_norm = float(torch.linalg.vector_norm(projection.to(torch.float64)))
+        _need(head_norm > 0 and (projected_norm > 0 if seen else projected_norm == 0),
+              "EXTRA_CERTIFIED_SIDE_SHARED_CONTACT:" + tf)
+        witnesses[tf] = {"prior_updates": seen, "direct_weight_gradient_L2": head_norm,
+                         "shared_projection_gradient_L2": projected_norm}
+        counts["autograd_grad_calls"] += 1
+    return witnesses
+
+
 def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, expected_known,
-          raw_packet=None, measure_preclip=False, h1_priority=False):
+          raw_packet=None, measure_preclip=False, h1_priority=False, extra_side=None):
     import torch
 
     head, price_heads, other_aux = parameters
@@ -118,7 +142,9 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
           and mechanics._slot_steps(optimizer, price_heads) == index, "PREUPDATE_SLOT_POSITION")
     optimizer.zero_grad(set_to_none=True)
     saved_h1 = None if supported else mechanics._h1_state(optimizer, head)
-    with mechanics.h1.observe_h1_side(model) as trace:
+    _need(extra_side is None or not (measure_preclip or h1_priority), "ONE_SIDE_MECHANISM")
+    extra_hook = mechanics.h1.observe_other_tf_side_heads(model) if extra_side is not None else nullcontext({})
+    with mechanics.h1.observe_h1_side(model) as trace, extra_hook as extra_logits:
         if raw_packet is None:
             output = price._price_forward(model, ctx, take, counts)
         else:
@@ -144,6 +170,22 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
         preclip["preclip"] = proof
         counts["autograd_grad_calls"] += proof["autograd_grad_calls"]
     loss = price_loss + term["loss"] if supported else price_loss
+    extra_parameters = {}
+    if extra_side is not None:
+        extra_parameters = {tf: tuple(model.readout.state.side_heads[tf].parameters()) for tf in extra_logits}
+        extra = mechanics.h1.extra_side_term(output, extra_logits, extra_side["known"], extra_side["up"],
+                                            fit_rows=ROWS, train_m=stats["global_TRAIN_M"])
+        support, before = extra["support"], extra_side["before"]
+        _need(support == extra_side["expected"]
+              and all(mechanics._slot_steps(optimizer, params) == before[tf]
+                      for tf, params in extra_parameters.items()), "EXACT_FOUR_EXTRA_SIDE_SUPPORT_AND_CURSOR")
+        bypass = {tf: mechanics._h1_state(optimizer, params) for tf, params in extra_parameters.items()
+                  if support[tf]["known"] == 0}
+        preclip.update(extra_side_support=support,
+                       extra_side_gradient_witness=_extra_side_witness(model, extra["loss_by_tf"], before, counts),
+                       extra_side_numerator=float(extra["numerator"].detach()) if extra["loss"] is not None else None)
+        if extra["loss"] is not None:
+            loss = loss + extra["loss"]
     if h1_priority:
         route = mechanics.h1.backward_with_h1_priority(model, price_loss, term["loss"])
         preclip["shared_gradient_projection"] = route
@@ -155,6 +197,9 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
           and all(item.grad is not None for item in price_heads)
           and all(item.grad is None and item not in optimizer.state for item in other_aux),
           "ONLY_PRICE_AND_CERTIFIED_H1_READOUT_BRANCHES")
+    if extra_side is not None:
+        _need(all((param.grad is not None) == (support[tf]["known"] > 0)
+                  for tf, params in extra_parameters.items() for param in params), "NO_GRAD_ON_UNSUPPORTED_SIDE_HEAD")
     if index == 0:
         _need(supported and torch.count_nonzero(head[0]) == 0 and torch.count_nonzero(head[0].grad) > 0,
               "FRESH_INITIAL_FIRST_H1_WEIGHT_GRADIENT")
@@ -164,6 +209,10 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
     counts["optimizer_updates"] += 1
     counts["logical_batches_consumed"] += 1
     optimizer.zero_grad(set_to_none=True)
+    if extra_side is not None:
+        _need(all(mechanics._slot_steps(optimizer, params) == before[tf] + int(support[tf]["known"] > 0)
+                  and (tf not in bypass or mechanics._h1_state(optimizer, params) == bypass[tf])
+                  for tf, params in extra_parameters.items()), "EXACT_EXTRA_SIDE_SLOT_AND_EMPTY_BYPASS")
     head_step = mechanics._slot_steps(optimizer, head)
     price_step = mechanics._slot_steps(optimizer, price_heads)
     preserved = None if supported else saved_h1 == mechanics._h1_state(optimizer, head)

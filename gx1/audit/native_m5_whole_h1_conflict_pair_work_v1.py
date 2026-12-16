@@ -132,7 +132,7 @@ def _restore(model, optimizer, prepared, runtime, role, counts):
     return payload["steps"], payload["scores"], trajectory
 
 
-def _score(model, ctx, axis, controls, counts, root, filename):
+def _score(model, ctx, axis, controls, counts, root, filename, *, require_q1_reference=True):
     import torch
 
     scored, take = axis
@@ -184,9 +184,10 @@ def _score(model, ctx, axis, controls, counts, root, filename):
     saved = old._publish_direction_path_npz(root, filename, pack)
     summary = bars._score_selection(pack["side_logits"][chosen, bars.H1], ctx["h1_up"][take], pack["issue_ns"][chosen],
                                     controls["frozen_TRAIN_prior_P_UP"])
-    for month in SCORE_MONTHS:
-        _need(summary["per_UTC_issue_month"][month]["frozen_TRAIN_prior"] ==
-              controls["per_UTC_issue_month"][month]["frozen_TRAIN_prior"], "EXACT_MONTHLY_CAUSAL_REFERENCE_SUPPORT")
+    if require_q1_reference:
+        for month in SCORE_MONTHS:
+            _need(summary["per_UTC_issue_month"][month]["frozen_TRAIN_prior"] ==
+                  controls["per_UTC_issue_month"][month]["frozen_TRAIN_prior"], "EXACT_MONTHLY_CAUSAL_REFERENCE_SUPPORT")
     counts["score_calls"] += 1
     return {"forecast": saved, "H1": summary, "true_H1_issue_support": support, "H1_state_probabilities": probabilities, "price": scores._price_cell(len(scored) * 288, votes.sum(axis=1), totals.sum(axis=1)),
             "price_by_horizon": [scores._price_cell(len(scored), v, t) for v, t in zip(votes.T, totals.T, strict=True)]}

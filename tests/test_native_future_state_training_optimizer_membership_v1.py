@@ -349,7 +349,7 @@ def test_whole_h1_restore_requires_exact_support_prefix_and_separate_slot_steps(
         assert owner.core.state_sha(cold_optimizer.state_dict()) == owner.core.state_sha(checkpoint["optimizer_state"])
 
 
-def _whole_h1_scientific_capsule(aux0_capsule, cursor):
+def _whole_h1_scientific_capsule(aux0_capsule, cursor, *, extra_flags=None):
     from gx1.contracts import native_m5_price_fact_execution_v1 as price
 
     create, _, save, replay = aux0_capsule
@@ -357,7 +357,8 @@ def _whole_h1_scientific_capsule(aux0_capsule, cursor):
     def fresh():
         model, _ = create()
         model.readout.state = nn.Module()
-        model.readout.state.side_heads = nn.ModuleDict({"H1": nn.Linear(3, 1)})
+        timeframes = ("H1", *extra_flags) if extra_flags is not None else ("H1",)
+        model.readout.state.side_heads = nn.ModuleDict({name: nn.Linear(3, 1) for name in timeframes})
         return model, torch.optim.AdamW(model.parameters(), **price.RECIPE["optimizer"])
 
     _, _, original = save(cursor=0)
@@ -380,12 +381,28 @@ def _whole_h1_scientific_capsule(aux0_capsule, cursor):
         h1_updates += int(flags[i])
         steps.append({"logical_index": i, "canonical_batch": i, "rows": 22 if i == 3693 else 96,
                       "optimizer_update_applied": True, "price_optimizer_step": i + 1, "h1_optimizer_step": h1_updates})
+    if extra_flags is not None:
+        trajectory["whole_five_tf_side_continuation"] = {
+            "method": "price_with_all_five_certified_whole_bar_S_v1",
+            "start_cursor": 256, "stop_cursor": 512,
+            "extra_update_flags": extra_flags,
+            "support_result": dict(owner._WHOLE_FIVE_TF_SIDE_SUPPORT_RESULT),
+        }
+        for offset, step in enumerate(steps[256:512]):
+            step["extra_side_support"] = {
+                tf: {"known": 3, "DOWN": 2, "UP": 1} if flags[offset]
+                else {"known": 0, "DOWN": 0, "UP": 0}
+                for tf, flags in extra_flags.items()
+            }
     # Construct tiny CPU slots with real AdamW layout; no synthetic full-epoch training.
     for name, parameter in model.named_parameters():
         if name.startswith("readout.price_fact_heads."):
             count = cursor
         elif name.startswith("readout.state.side_heads.H1."):
             count = h1_updates
+        elif extra_flags is not None and name.startswith("readout.state.side_heads."):
+            tf = name.split(".")[-2]
+            count = sum(extra_flags[tf][:max(cursor - 256, 0)])
         else:
             continue
         if count:
@@ -444,6 +461,87 @@ def test_whole_h1_scientific_restore_rejects_drift_before_copy(aux0_capsule, mon
     monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
     with pytest.raises(ValueError, match=reason):
         replay(cold, optimizer, checkpoint)
+
+
+def _whole_five_tf_side_capsule(aux0_capsule, monkeypatch, cursor):
+    extra_flags = {
+        "M5": [True] * 256,
+        "M15": [True, False] * 128,
+        "H4": [False, True, True, False] * 64,
+        "D1": [False] * 256,
+    }
+    fresh, replay, checkpoint = _whole_h1_scientific_capsule(aux0_capsule, cursor, extra_flags=extra_flags)
+    # Bind the synthetic inherited records without weakening the production SHA pin.
+    digest = owner.core.state_sha(checkpoint["steps"][:256])
+    monkeypatch.setattr(owner, "_WHOLE_FIVE_TF_SIDE_INHERITED_STEPS", digest)
+    return fresh, replay, checkpoint
+
+
+@pytest.mark.parametrize("cursor,expected", [
+    (256, {}),
+    (257, {"M5": 1, "M15": 1}),
+    (512, {"M5": 256, "M15": 128, "H4": 128}),
+])
+def test_whole_five_tf_side_restore_checks_completed_extra_slots(aux0_capsule, monkeypatch, cursor, expected):
+    fresh, replay, checkpoint = _whole_five_tf_side_capsule(aux0_capsule, monkeypatch, cursor)
+    model, optimizer = fresh()
+    assert replay(model, optimizer, checkpoint) == checkpoint["position"]
+    for tf in ("M5", "M15", "H4", "D1"):
+        for parameter in model.readout.state.side_heads[tf].parameters():
+            if tf in expected:
+                assert optimizer.state[parameter]["step"].item() == expected[tf]
+            else:
+                assert parameter not in optimizer.state
+    assert owner.core.state_sha(optimizer.state_dict()) == owner.core.state_sha(checkpoint["optimizer_state"])
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("reference", "SIDE_CONTINUATION"),
+    ("cursor", "SIDE_CONTINUATION"),
+    ("projection", "SIDE_SCIENCE_SCOPE"),
+    ("nonbool", "SIDE_UPDATE_FLAGS"),
+    ("inherited", "SIDE_INHERITED_PREFIX"),
+    ("inherited_support", "SIDE_INHERITED_PREFIX"),
+    ("counts", "SIDE_SUPPORT"),
+    ("flag", "SIDE_SUPPORT"),
+    ("missing_bias", "H1_READOUT_STEP_POSITION"),
+    ("wrong_step", "H1_READOUT_STEP_POSITION"),
+    ("unexpected_head", "H1_READOUT_STEP_POSITION"),
+])
+def test_whole_five_tf_side_rejects_drift_before_state_copy(aux0_capsule, monkeypatch, fault, reason):
+    cursor = 513 if fault == "cursor" else 512
+    fresh, replay, checkpoint = _whole_five_tf_side_capsule(aux0_capsule, monkeypatch, cursor)
+    trajectory = checkpoint["trajectory"]
+    extension = trajectory["whole_five_tf_side_continuation"]
+    steps = checkpoint["steps"]
+    slots = checkpoint["optimizer_state"]["state"]
+    names = checkpoint["optimizer_parameter_names"]
+    extra_bias_id = names.index("readout.state.side_heads.M15.bias")
+    if fault == "reference":
+        extension["support_result"]["sha256"] = "0" * 64
+    elif fault == "projection":
+        trajectory["whole_h1_shared_gradient_projection"] = {}
+    elif fault == "nonbool":
+        extension["extra_update_flags"]["M5"][0] = 1
+    elif fault == "inherited":
+        steps[0]["loss"] = 0.1
+    elif fault == "inherited_support":
+        steps[255]["extra_side_support"] = copy.deepcopy(steps[256]["extra_side_support"])
+    elif fault == "counts":
+        steps[256]["extra_side_support"]["M5"]["UP"] = 14
+    elif fault == "flag":
+        steps[256]["extra_side_support"]["M5"] = {"known": 0, "DOWN": 0, "UP": 0}
+    elif fault == "missing_bias":
+        del slots[extra_bias_id]
+    elif fault == "wrong_step":
+        slots[extra_bias_id]["step"].fill_(129)
+    elif fault == "unexpected_head":
+        slots[names.index("readout.auxiliary.bias")] = copy.deepcopy(slots[extra_bias_id])
+    model, optimizer = fresh()
+    monkeypatch.setattr(model, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+    monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
+    with pytest.raises(ValueError, match="CHECKPOINT_WHOLE_(FIVE_TF_|)" + reason):
+        replay(model, optimizer, checkpoint)
 
 
 def _whole_h1_year_boundary_capsule(aux0_capsule):

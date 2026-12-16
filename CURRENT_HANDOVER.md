@@ -6,6 +6,30 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Matchet native sidetrening på fem tidsrammer
+
+Neste avgrensede kontroll starter fra samme SCI002-checkpoint ved
+steg 256 og følger de samme 256 B96-batchene som det arkiverte
+endepunktet ved steg 512. Begge bruker M5, M15, H1, H4 og D1 i
+én forward. Kandidaten legger målte, sertifiserte sidetap fra
+M5, M15, H4 og D1 til den eksisterende prisoppgaven og H1-tapet.
+Kilde og avgrensede tester kvalifiserer maskering, direkte
+gradienter, delt projeksjon og uendret optimizertilstand i batcher
+uten støtte. Prisskåren dekker de samme 288 horisontene.
+
+Frossen OPP/NED-skår måles på de felles FIT-radene og på
+etterfølgende Q1 2022 i original TRAIN. Baselineprediksjonene
+for Q1 gjenbrukes. Hver tidsramme skåres på én sertifisert
+observasjon per fysisk målbar. QUIET og UNKNOWN rapporteres
+med egen sann støtte. H1 sammenlignes med frossen prior og
+kausal persistens. Alle fem får måling mot sin frosne prior.
+Utfallet må knyttes til denne konkrete økningen i sidetrening.
+Egen effekt av samspill og effekt av flere epoker er fortsatt umålt.
+Dette kildebeviset inneholder ingen nye målte native prognoser.
+Eksakt engangsadmisjon og maskinvarekontroll kreves før oppstart.
+
+### Siste forbrukte kjøring
+
 Policy `AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED`.
 Bredt FIT med 10 598 modne H1-barer bedret begge frosne
 leserne mot de siste 799 med samme sluttdato. På 3 551

@@ -1,4 +1,4 @@
-"""Isolated certified side BCE on the native next-whole-H1 readout."""
+"""Isolated certified side BCE on native whole-provider readouts."""
 
 from contextlib import ExitStack, contextmanager
 from math import isfinite, pi, sqrt
@@ -11,6 +11,7 @@ from gx1.contracts.entry_exit_feature_base_v1 import ENTRY_MTF_CONTEXT_TIMEFRAME
 
 
 H1 = TIMEFRAMES.index("H1")
+EXTRA_SIDE_TIMEFRAMES = tuple(tf for tf in TIMEFRAMES if tf != "H1")
 BATCH = 96
 H1_PREFIX = "readout.state.side_heads.H1."
 METHOD = "whole_provider_H1_certified_S_only_v1"
@@ -41,6 +42,26 @@ def observe_h1_side(model):
         hooks.callback(model.backbone.entry_q_joint_in.register_forward_hook(observe_projection).remove)
         yield trace
     _need(set(trace) == {"hidden", "logit", "projection_input", "projection_output"}, "EXACT_LIVE_NATIVE_TRACE")
+
+
+@contextmanager
+def observe_other_tf_side_heads(model):
+    """Capture the live logits from the four side heads outside the H1 route."""
+    logits = {}
+
+    def observe_side(timeframe, args, output):
+        _need(len(args) == 1 and timeframe not in logits, "ONE_LIVE_EXTRA_SIDE_CALL:" + timeframe)
+        logits[timeframe] = output
+
+    with ExitStack() as hooks:
+        for tf in EXTRA_SIDE_TIMEFRAMES:
+            head = model.readout.state.side_heads[tf]
+            handle = head.register_forward_hook(
+                lambda _module, args, output, timeframe=tf: observe_side(timeframe, args, output)
+            )
+            hooks.callback(handle.remove)
+        yield logits
+    _need(set(logits) == set(EXTRA_SIDE_TIMEFRAMES), "EXACT_LIVE_EXTRA_SIDE_TRACE")
 
 
 def certified_h1_side(truth, *, fold_upper_ns, observation_contracts):
@@ -81,6 +102,44 @@ def h1_side_term(output, trace, known, up, *, fit_rows, train_m):
     labels = torch.tensor(up[known], dtype=torch.float64, device=raw.device)
     numerator = binary_cross_entropy_with_logits(raw[mask, 0].to(torch.float64), labels, reduction="sum")
     return {**report, "loss": (fit_rows / BATCH) * numerator / train_m, "numerator": numerator}
+
+
+def extra_side_term(output, logits, known, up, *, fit_rows, train_m):
+    """Add certified BCE for each nonempty pre-stack side head outside H1."""
+    import torch
+    from torch.nn.functional import binary_cross_entropy_with_logits
+
+    side = output["side_logits"]
+    _need(isinstance(side, torch.Tensor) and side.dtype == torch.float32
+          and side.ndim == 2 and side.shape[1] == len(TIMEFRAMES), "EXTRA_SIDE_OUTPUT")
+    _scale(fit_rows, train_m, len(side))
+    _need(set(logits) == set(EXTRA_SIDE_TIMEFRAMES), "EXACT_LIVE_EXTRA_SIDE_TRACE")
+    shape = tuple(side.shape)
+    _need(all(isinstance(mask, np.ndarray) and mask.dtype == np.bool_ and mask.shape == shape
+              for mask in (known, up)) and not np.any(up & ~known), "CERTIFIED_EXTRA_SIDE_MASKS")
+
+    support = {}
+    numerators = {}
+    for tf in EXTRA_SIDE_TIMEFRAMES:
+        column = TIMEFRAMES.index(tf)
+        raw = logits[tf]
+        _need(isinstance(raw, torch.Tensor) and raw.dtype == torch.float32 and raw.shape == (len(side), 1)
+              and raw.device == side.device and raw.requires_grad and _same_bits(raw[:, 0], side[:, column])
+              and bool(torch.isfinite(raw).all()), "EXACT_PRESTACK_EXTRA_SIDE_LOGIT_BITS:" + tf)
+        selected = known[:, column]
+        count = int(selected.sum())
+        positives = int(up[:, column].sum())
+        support[tf] = {"known": count, "DOWN": count - positives, "UP": positives}
+        if count:
+            mask = torch.tensor(selected, device=raw.device)
+            labels = torch.tensor(up[selected, column], dtype=torch.float64, device=raw.device)
+            numerators[tf] = binary_cross_entropy_with_logits(raw[mask, 0].to(torch.float64), labels, reduction="sum")
+    if not numerators:
+        return {"loss": None, "numerator": None, "support": support, "loss_by_tf": {}}
+    numerator = torch.stack(tuple(numerators.values())).sum()
+    loss_by_tf = {tf: (fit_rows / BATCH) * value / train_m for tf, value in numerators.items()}
+    return {"loss": (fit_rows / BATCH) * numerator / train_m, "numerator": numerator,
+            "support": support, "loss_by_tf": loss_by_tf}
 
 
 def backward_with_h1_priority(model, price_loss, h1_loss):

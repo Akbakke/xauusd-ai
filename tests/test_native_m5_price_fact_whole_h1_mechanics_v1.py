@@ -151,6 +151,101 @@ def test_term_rejects_nonidentical_stacked_h1_values_and_unknown_positive():
         work.h1_side_term(output, trace, known, impossible, fit_rows=FIT_ROWS, train_m=TRAIN_M)
 
 
+def test_extra_side_mixed_support_preserves_native_direct_grads_and_opens_shared_path():
+    model, inputs, truth, h1_known, h1_up = _fixture()
+    optimizer = torch.optim.AdamW(model.parameters(), **execution.RECIPE["optimizer"])
+    known = np.zeros((len(inputs), len(work.TIMEFRAMES)), dtype=bool)
+    up = np.zeros_like(known)
+    known[:, work.H1], up[:, work.H1] = h1_known, h1_up
+    known[[0, 2, 5], 0], up[2, 0] = True, True
+    known[[1, 7], 3], up[[1, 7], 3] = True, True
+    heads = model.readout.state.side_heads
+    inactive = [param for tf in ("M15", "D1") for param in heads[tf].parameters()]
+    projection = model.backbone.entry_q_joint_in.weight
+
+    def terms(mask, labels):
+        with work.observe_h1_side(model) as trace, work.observe_other_tf_side_heads(model) as logits:
+            output = model(inputs)
+        native = price_fact_loss_sums(
+            model_output={key: output[key] for key in PRICE_FACT_OUTPUT_KEYS}, price_truth=truth,
+            fit_rms_bps=torch.ones(len(PRICE_FACT_HORIZONS), dtype=torch.float64), fold_upper_ns=TRAIN_UPPER_NS,
+        )
+        h1 = work.h1_side_term(output, trace, h1_known, h1_up, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+        ordinary = (FIT_ROWS / work.BATCH) * native["numerator"] / TRAIN_M + h1["loss"]
+        return output, logits, ordinary, work.extra_side_term(
+            output, logits, mask, labels, fit_rows=FIT_ROWS, train_m=TRAIN_M,
+        )
+
+    output, logits, ordinary, extra = terms(known, up)
+    assert extra["support"] == {
+        "M5": {"known": 3, "DOWN": 2, "UP": 1},
+        "M15": {"known": 0, "DOWN": 0, "UP": 0},
+        "H4": {"known": 2, "DOWN": 0, "UP": 2},
+        "D1": {"known": 0, "DOWN": 0, "UP": 0},
+    }
+    assert set(extra["loss_by_tf"]) == {"M5", "H4"}
+    selected = known.copy()
+    selected[:, work.H1] = False
+    raw = output["side_logits"].detach().to(torch.float64)[selected]
+    expected = torch.logaddexp(torch.zeros_like(raw), torch.where(torch.from_numpy(up[selected]), -raw, raw)).sum()
+    torch.testing.assert_close(extra["numerator"], expected, rtol=1e-15, atol=0)
+    torch.testing.assert_close(extra["loss"], (FIT_ROWS / work.BATCH) * expected / TRAIN_M, rtol=1e-15, atol=0)
+    shared, m5, h4 = torch.autograd.grad(extra["loss"], (projection, logits["M5"], logits["H4"]), retain_graph=True)
+    assert torch.count_nonzero(shared) == 0
+    for column, grad in ((0, m5), (3, h4)):
+        assert torch.count_nonzero(grad[~known[:, column]]) == 0
+        assert torch.count_nonzero(grad[known[:, column]]) == known[:, column].sum()
+
+    direct = tuple(heads["H1"].parameters()) + tuple(model.readout.price_fact_heads.parameters())
+    expected_grads = torch.autograd.grad(ordinary, direct, retain_graph=True)
+    (ordinary + extra["loss"]).backward()
+    assert all(work._same_bits(param.grad, expected)
+               for param, expected in zip(direct, expected_grads, strict=True))
+    assert all(param.grad is None for param in (*inactive, *model.readout.state.activity_heads.parameters()))
+    nn.utils.clip_grad_norm_(model.parameters(), execution.RECIPE["gradient_clip_norm"], error_if_nonfinite=True)
+    optimizer.step()
+    optimizer.zero_grad(set_to_none=True)
+    assert all(param not in optimizer.state for param in inactive)
+    assert torch.count_nonzero(heads["M5"].weight) and torch.count_nonzero(heads["H4"].weight)
+
+    _, _, _, learned = terms(known, up)
+    for per_head in learned["loss_by_tf"].values():
+        (shared,) = torch.autograd.grad(per_head, (projection,), retain_graph=True)
+        assert torch.count_nonzero(shared)
+
+    empty = known.copy()
+    empty[:, (0, 3)] = False
+    _, _, ordinary, extra = terms(empty, up & empty)
+    assert extra["loss"] is extra["numerator"] is None
+    assert extra["loss_by_tf"] == {}
+    assert all(counts == {"known": 0, "DOWN": 0, "UP": 0} for counts in extra["support"].values())
+    supported = [param for tf in ("M5", "H4") for param in heads[tf].parameters()]
+    before = [(param.detach().clone(), deepcopy(optimizer.state[param])) for param in supported]
+    ordinary.backward()
+    assert all(param.grad is None for param in (*inactive, *supported))
+    optimizer.step()
+    for param, (weight, saved) in zip(supported, before, strict=True):
+        assert work._same_bits(param, weight)
+        assert all(work._same_bits(optimizer.state[param][key], value) for key, value in saved.items())
+    assert all(param not in optimizer.state for param in inactive)
+
+
+def test_extra_side_validates_all_prestack_outputs_and_full_certified_mask():
+    model, inputs, _, _, _ = _fixture()
+    with work.observe_other_tf_side_heads(model) as logits:
+        output = model(inputs)
+    known = np.zeros(tuple(output["side_logits"].shape), dtype=bool)
+    impossible = known.copy()
+    impossible[0, 0] = True
+    with pytest.raises(ValueError, match="CERTIFIED_EXTRA_SIDE_MASKS"):
+        work.extra_side_term(output, logits, known, impossible, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+    stale = {**output, "side_logits": output["side_logits"].clone()}
+    stale["side_logits"][0, -1] += 1
+    with pytest.raises(ValueError, match="EXACT_PRESTACK_EXTRA_SIDE_LOGIT_BITS:D1"):
+        work.extra_side_term(stale, logits, known, known, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+    assert all(not head._forward_hooks for head in model.readout.state.side_heads.values())
+
+
 def _projection_case(mode):
     model = nn.Module()
     model.backbone = nn.Module()

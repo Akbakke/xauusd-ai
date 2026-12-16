@@ -582,6 +582,56 @@ def require_whole_h1_year_science_prefix(trajectory, steps, cursor, *, year_cont
     return h1_flags
 
 
+_WHOLE_FIVE_TF_SIDE_METHOD = 'price_with_all_five_certified_whole_bar_S_v1'
+_WHOLE_FIVE_TF_SIDE_EXTRA = ('M5', 'M15', 'H4', 'D1')
+_WHOLE_FIVE_TF_SIDE_SUPPORT_RESULT = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_WHOLE_H1_SCI002_READER_FIT_AUDIT_20261216_002/RESULT.json',
+    'sha256': '753a97ebef6172006d68cf6209fabe8928b2f392e754b2037a6bf2d4e705dab6',
+}
+# FULL10 steps member of the authentic SCI002 CURSOR000256 receipt.
+_WHOLE_FIVE_TF_SIDE_INHERITED_STEPS = '8af09a4444fab5cc9a582133129453c5af495113e58cd87eec95175eec45e374'
+
+
+def _whole_five_tf_side_slots(continuation, steps, cursor, ids_by_name):
+    """Bind extra S-only AdamW slots to the completed portion of one continuation."""
+    start, stop = 256, 512
+    need(type(continuation) is dict and set(continuation) == {
+        'method', 'start_cursor', 'stop_cursor', 'extra_update_flags', 'support_result',
+    } and continuation['method'] == _WHOLE_FIVE_TF_SIDE_METHOD
+         and type(continuation['start_cursor']) is int and continuation['start_cursor'] == start
+         and type(continuation['stop_cursor']) is int and continuation['stop_cursor'] == stop
+         and continuation['support_result'] == _WHOLE_FIVE_TF_SIDE_SUPPORT_RESULT
+         and start <= cursor <= stop, 'CHECKPOINT_WHOLE_FIVE_TF_SIDE_CONTINUATION')
+    flags = continuation['extra_update_flags']
+    need(type(flags) is dict and set(flags) == set(_WHOLE_FIVE_TF_SIDE_EXTRA)
+         and all(type(values) is list and len(values) == stop - start
+                 and all(type(flag) is bool for flag in values) for values in flags.values()),
+         'CHECKPOINT_WHOLE_FIVE_TF_SIDE_UPDATE_FLAGS')
+    inherited = steps[:start]
+    need(all('extra_side_support' not in step for step in inherited)
+         and core.state_sha(inherited) == _WHOLE_FIVE_TF_SIDE_INHERITED_STEPS,
+         'CHECKPOINT_WHOLE_FIVE_TF_SIDE_INHERITED_PREFIX')
+    for offset, step in enumerate(steps[start:cursor]):
+        support = step.get('extra_side_support')
+        need(type(support) is dict and set(support) == set(flags), 'CHECKPOINT_WHOLE_FIVE_TF_SIDE_SUPPORT')
+        for tf, counts in support.items():
+            need(type(counts) is dict and set(counts) == {'known', 'DOWN', 'UP'}
+                 and all(type(value) is int and 0 <= value <= step['rows'] for value in counts.values())
+                 and counts['known'] == counts['DOWN'] + counts['UP']
+                 and (counts['known'] > 0) is flags[tf][offset],
+                 'CHECKPOINT_WHOLE_FIVE_TF_SIDE_SUPPORT')
+
+    expected = {}
+    for tf in _WHOLE_FIVE_TF_SIDE_EXTRA:
+        names = tuple(f'readout.state.side_heads.{tf}.{key}' for key in ('weight', 'bias'))
+        need(all(name in ids_by_name for name in names), 'CHECKPOINT_WHOLE_FIVE_TF_SIDE_HEAD_MEMBERSHIP')
+        updates = sum(flags[tf][:cursor - start])
+        if updates:
+            expected.update({ids_by_name[name]: updates for name in names})
+    return expected
+
+
 def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps,
                                       *, year_contrast_visit_bytes=None):
     """Authenticate registered whole-H1 trajectories before state copy."""
@@ -626,6 +676,12 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
     expected = {i: updates for i in price_ids} if updates else {}
     if h1_steps:
         expected.update({i: h1_steps for i in h1_ids})
+    if 'whole_five_tf_side_continuation' in trajectory:
+        need(scientific and 'whole_h1_shared_gradient_projection' not in trajectory,
+             'CHECKPOINT_WHOLE_FIVE_TF_SIDE_SCIENCE_SCOPE')
+        ids_by_name = {name: index for (name, _), index in zip(selected, ids, strict=True)}
+        expected.update(_whole_five_tf_side_slots(trajectory['whole_five_tf_side_continuation'],
+                                                  steps, cursor, ids_by_name))
     need(heads & set(state) == set(expected) and (updates > 0 or not state)
          and all(float(state[i]['step']) == steps for i, steps in expected.items()),
          'CHECKPOINT_WHOLE_H1_READOUT_STEP_POSITION')
@@ -685,6 +741,7 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
     if ('whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory
+            or 'whole_five_tf_side_continuation' in trajectory
             or 'year_contrast_visit_schedule' in trajectory or 'year_contrast_arm' in trajectory
             or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE or year_science):
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,
