@@ -493,6 +493,18 @@ def whole_h1_sci002_reader_boot():
                        WHOLE_H1_SCI002_READER_NAME.lower())
 
 
+WHOLE_H1_SCI002_READER_SPAN_NAME = "M5_WHOLE_H1_SCI002_READER_SPAN_20261216_001"
+
+
+def whole_h1_sci002_reader_span_boot():
+    terminal = {
+        "path": str(EVIDENCE / "M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001" / "TERMINAL.json"),
+        "sha256": "d252c3092178da45de19e024cd5ba67947906a29d7773e9699439ae7b06c0535",
+    }
+    return BootContext(WHOLE_H1_SCI002_READER_SPAN_NAME, terminal,
+                       file_ref(whole_h1_sci002_reader_boot().post_path), WHOLE_H1_SCI002_READER_SPAN_NAME.lower())
+
+
 def _whole_h1_context(context):
     return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT,
                        WHOLE_H1_YEAR_WARM_BOOT, WHOLE_H1_YEAR_EARLIER_BOOT) or (
@@ -500,7 +512,8 @@ def _whole_h1_context(context):
         context.name == WHOLE_H1_YEAR_COLD_NAME and context == whole_h1_year_cold_boot()) or (
         context.name == WHOLE_H1_YEAR_REPEAT_NAME and context == whole_h1_year_repeat_boot()) or (
         context.name == WHOLE_H1_CONFLICT_SCOUT_NAME and context == whole_h1_conflict_scout_boot()) or (
-        context.name == WHOLE_H1_SCI002_READER_NAME and context == whole_h1_sci002_reader_boot())
+        context.name == WHOLE_H1_SCI002_READER_NAME and context == whole_h1_sci002_reader_boot()) or (
+        context.name == WHOLE_H1_SCI002_READER_SPAN_NAME and context == whole_h1_sci002_reader_span_boot())
 
 
 def _whole_h1_scientific_recovery(previous_boot):

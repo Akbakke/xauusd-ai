@@ -6,8 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
+Det frosne SCI002-checkpointet ved cursor 512 ga 9 012
+nye modne FIT-barer for april 2022–desember 2024 og 3 551
+separate målbarer til låst 2025-skår. TERMINAL `d252c309`,
+RESULT `18c279ed` og FINAL `d594c742`. Opprinnelig Q4 2021
+og Q1 2022-arkiv gjenbrukes. Bredt FIT blir 10 598 fysiske
+målbarer, med egen kontroll fra de siste 799 med samme sluttdato.
+
 Samme låste leserkoeffisienter ga 0,720920 og 0,839165 AUC
 innen måned på FIT for henholdsvis H1 og fem TF, mot 0,506170
 og 0,486274 i Q1 2022. Ingen refit eller modellforward i replay.
@@ -480,7 +487,7 @@ tilpassede radene, med svært svak rangering i neste kvartal.
 Det skiller foreløpig ikke mellom lite FIT-grunnlag og
 skiftende markedsforhold. Hold SCI002-basen, lesertypen og
 L2 fast. Gjenbruk Q4 2021 og Q1 2022 fra de frosne arkivene.
-Hent bare de manglende fysikalske målbarene april 2022 til
+Hent bare de manglende fysiske målbarene april 2022 til
 desember 2025 i original TRAIN. En senere kontroll kan
 sammenligne de små frosne leserne med samme oppskrift over
 modne målbarer til utgangen av 2024, med låst 2025-score og

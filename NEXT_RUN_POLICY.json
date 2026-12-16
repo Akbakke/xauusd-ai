@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,11 +3890,11 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_FIT_AUDIT_20261216_002/TERMINAL.json",
-        "sha256": "475681c50276d076b1417b36bab0067a3ca0dcb74dc220e700c65af8129882a1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/TERMINAL.json",
+        "sha256": "d252c3092178da45de19e024cd5ba67947906a29d7773e9699439ae7b06c0535"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Exact archived FIT-reader replay against its previously sealed Q1 result",
+      "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
       "latest_terminal_exit_code": 0,
       "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
@@ -6615,6 +6615,40 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_sci002_expanded_reader_capture_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_FINAL.receipt.json",
+          "sha256": "d594c74218282c6d54e2dc5583d20da1f31d86871068314c6aede8146b460d13"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_SOURCE.receipt.json",
+          "sha256": "785f404f78e13eee69e9072334625fe612ff737a052294ea7ba37039a37296b6"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/CLAIM.json",
+          "sha256": "2a2465fac29ee5a4068e9e18a2b8ef0a4f4138a984173109012db2729b6b6102"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_PLAN.json",
+          "sha256": "50de2040101050b2a76d74a6c19cb23ff7d65c05e0ee9ab3940b41ce89e3617f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/RESULT.json",
+          "sha256": "18c279ed41187c4b6c303aa8ec13c3a6dcbaf0c499c588bf73bb1f2c8e56a9fc"
+        },
+        "source_commit": "af76b4b75edb3a259d497a54de6eb54b87b31a87",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/TERMINAL.json",
+          "sha256": "d252c3092178da45de19e024cd5ba67947906a29d7773e9699439ae7b06c0535"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_sci002_frozen_reader_capture_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -7085,7 +7119,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Capture only the missing Apr 2022–Dec 2025 SCI002 cursor-512 hidden rows. Keep archived Q4/Q1 inputs, then isolate more mature FIT years with frozen 2025 scoring before another native fit.",
+      "next_action": "Fit mature recent 799 and same-end expanded 10598 reader prefixes and reuse the earlier frozen 799 models on the identical 3551 original TRAIN bars from 2025, with the exact CPU-only admission.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7116,7 +7150,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T16:04:27.243145+00:00",
+      "observed_utc": "2026-12-16T16:27:07.041462+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7575,7 +7609,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7723,15 +7757,15 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_FIT_AUDIT_20261216_002/TERMINAL.json",
-      "sha256": "475681c50276d076b1417b36bab0067a3ca0dcb74dc220e700c65af8129882a1"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/TERMINAL.json",
+      "sha256": "d252c3092178da45de19e024cd5ba67947906a29d7773e9699439ae7b06c0535"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Exact archived FIT-reader replay against its previously sealed Q1 result",
+    "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "Capture only the missing Apr 2022–Dec 2025 SCI002 cursor-512 hidden rows. Keep archived Q4/Q1 inputs, then isolate more mature FIT years with frozen 2025 scoring before another native fit.",
-    "observed_utc": "2026-12-16T16:04:27.243141+00:00",
+    "next_action": "Fit mature recent 799 and same-end expanded 10598 reader prefixes and reuse the earlier frozen 799 models on the identical 3551 original TRAIN bars from 2025, with the exact CPU-only admission.",
+    "observed_utc": "2026-12-16T16:27:07.041458+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7859,7 +7893,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7888,6 +7922,7 @@
     "fixed_representation_pairwise_UP_qualified_for_scaling": false,
     "fixed_representation_pairwise_UP_reused_June_measured": true,
     "frozen_SCI002_H1_exact_hidden_capture_qualified": true,
+    "frozen_SCI002_H1_expanded_hidden_capture_qualified": true,
     "frozen_SCI002_H1_matched_reader_direction_gain_qualified": false,
     "frozen_SCI002_H1_matched_reader_measured": true,
     "frozen_SCI002_five_TF_reader_increment_qualified": false,
@@ -14120,6 +14155,40 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_sci002_expanded_reader_capture_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_FINAL.receipt.json",
+      "sha256": "d594c74218282c6d54e2dc5583d20da1f31d86871068314c6aede8146b460d13"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_SOURCE.receipt.json",
+      "sha256": "785f404f78e13eee69e9072334625fe612ff737a052294ea7ba37039a37296b6"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/CLAIM.json",
+      "sha256": "2a2465fac29ee5a4068e9e18a2b8ef0a4f4138a984173109012db2729b6b6102"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001_PLAN.json",
+      "sha256": "50de2040101050b2a76d74a6c19cb23ff7d65c05e0ee9ab3940b41ce89e3617f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/RESULT.json",
+      "sha256": "18c279ed41187c4b6c303aa8ec13c3a6dcbaf0c499c588bf73bb1f2c8e56a9fc"
+    },
+    "source_commit": "af76b4b75edb3a259d497a54de6eb54b87b31a87",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_20261216_001/TERMINAL.json",
+      "sha256": "d252c3092178da45de19e024cd5ba67947906a29d7773e9699439ae7b06c0535"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_sci002_frozen_reader_capture_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -14590,14 +14659,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Capture only the missing Apr 2022–Dec 2025 SCI002 cursor-512 hidden rows. Keep archived Q4/Q1 inputs, then isolate more mature FIT years with frozen 2025 scoring before another native fit.",
-  "observed_utc": "2026-12-16T16:04:27.243131+00:00",
+  "next_action": "Fit mature recent 799 and same-end expanded 10598 reader prefixes and reuse the earlier frozen 799 models on the identical 3551 original TRAIN bars from 2025, with the exact CPU-only admission.",
+  "observed_utc": "2026-12-16T16:27:07.041445+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
