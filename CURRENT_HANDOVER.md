@@ -6,11 +6,10 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED`.
-Årskontrast DATA002 stoppet på lesing av DATA002-aksens
-kvitteringsstruktur, med TERMINAL `24b46968` og FINAL
-`30ef472c`. DATA001 stoppet under metadata før CLAIM, med
-ytre TERMINAL `2d7dab7c` og FINAL `c65ea98a`.
+Policy `AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED`.
+Årskontrast DATA003 har TERMINAL `16862204`, RESULT `bd7212fa`, FINAL `2d555b1b`.
+DATA002 stoppet på kvitteringsstrukturen (`24b46968`, `30ef472c`).
+DATA001 stoppet før CLAIM (`2d7dab7c`, `c65ea98a`).
 TARGETS002 har TERMINAL `72d809c9`, RESULT `f9a9601b`, FINAL `ea66fb2e`.
 TARGETS001 har TERMINAL `259d3153` og FINAL `f864852d`.
 DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
@@ -147,13 +146,31 @@ normalisering, modellforwards eller DEV-/TEST-skåring.
 
 De arkiverte sluttkursavvikene ga avgrenset observasjon på 672 H4-utstedelser og 3 815 D1-utstedelser.
 
-Årskontrasten kvalifiserer to prefiks med 1 477 besøk hver.
-Det ene bruker 2019–2020. Det andre gjentar de første
-141 725 opprinnelige radene med identisk batchgeometri.
-Begge beholder B29-halen og fortsetter med samtlige 3 694
-opprinnelige besøk, inkludert B22-halen. Frossen normalisering
-og original pris-/H1-vekting beholdes. Egen mekanikkadmisjon
-og separat måling av flere epoker gjenstår.
+Årskontrast DATA003 verifiserte begge prefiks og alle
+3 694 originale batcher maskinelt mot SCI002. Begge armer
+har støtte til 5 171 planlagte prisoppdateringer.
+Kontrollprefikset gjentar de første 141 725 opprinnelige
+radene. Egen B29-hale går over i første originale B96,
+og den opprinnelige B22-halen står uendret. H1-steg følger
+sertifisert støtte og rapporteres per arm.
+
+| Segment | Rader | Besøk | Kjent H1-side | H1-aktive batcher |
+|---|---:|---:|---:|---:|
+| 2019–2020 | 141 725 | 1 477 | 75 928 | 1 474 |
+| Gjenta originalt prefiks | 141 725 | 1 477 | 76 909 | 1 470 |
+| Felles originaldel | 354 550 | 3 694 | 193 317 | 3 680 |
+
+Det tekniske inputarkivet ble lest tilbake på 27 medlemmer.
+Alle 141 725 tidlige utstedelser består frossen transform
+og observerte, kausale vinduer på alle fem TF. Opprinnelig
+INITIAL, normalisering, RMS og global TRAIN-nevner beholdes.
+Dette er retrospektiv TRAIN med modning før original cutoff.
+Tolv tidlige H1-sider har målbar som lukker ved eller etter
+første originale utstedelse. Ingen modellsteg, DEV eller TEST
+ble brukt. Neste kontroll
+skal bevise ekte native gradient og streng restore gjennom
+B29 og første originale B96 med signert 160 W, før eventuell
+ny full årskontrast. Måling av flere epoker gjenstår.
 Fem samtidige direkte sidetap krever en egen matchet kontroll.
 En urørt fysisk TEST-adskilt DEV gjenstår.
 

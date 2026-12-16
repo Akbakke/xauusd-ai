@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,12 +3890,12 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
-        "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
+        "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "DATA stopped at early feature receipt envelope lookup",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "Exact two TRAIN prefixes and original suffix, physical candidate provider, frozen input transform",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "DATA",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
@@ -6351,9 +6351,78 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_year_contrast_data_20261216_003": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_FINAL.receipt.json",
+          "sha256": "2d555b1b4c7dd1194002ec7baafd94df1e6a26b03ca70014c7de4d65742e1c2a"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_SOURCE.receipt.json",
+          "sha256": "a29e4b62d3eae2ab7e9bb563e4d77d24d09f33384cc3581fa410a954cd3d028f"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/CLAIM.json",
+          "sha256": "1fe07988d2d0d8b761ca5ac4b0736b0e901c1b696cd9d3f510d38828a483d589"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_PLAN.json",
+          "sha256": "506c018ed3de6bd956a25fdf09dd328ade623fc58834589efc30f1f711751554"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/RESULT.json",
+          "sha256": "bd7212faed4cc441f43b6faa5af21ab754d8a23ef0274395e4cffc13c0774f2a"
+        },
+        "review": {
+          "DEV_rows": 0,
+          "TEST_open": false,
+          "counts": {
+            "earlier": {
+              "h1_known": 75928,
+              "h1_updates": 1474,
+              "price_known_points": 34869824,
+              "rows": 141725,
+              "tail_rows": 29,
+              "visit_count": 1477
+            },
+            "original": {
+              "h1_known": 193317,
+              "h1_updates": 3680,
+              "price_known_points": 87482665,
+              "rows": 354550,
+              "tail_rows": 22,
+              "visit_count": 3694
+            },
+            "repeat": {
+              "h1_known": 76909,
+              "h1_updates": 1470,
+              "price_known_points": 35006984,
+              "rows": 141725,
+              "tail_rows": 29,
+              "visit_count": 1477
+            }
+          },
+          "feature_scope": "five native TF and the original frozen transform, retrospective TRAIN only",
+          "fit_calls": 0,
+          "model_forwards": 0,
+          "rows_per_arm": 496275,
+          "same_price_step_budget": 5171
+        },
+        "source_commit": "a78bd8b8deeb2411ae715da0d438ec70c62e78a7",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
+          "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
+      "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6384,7 +6453,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T07:00:18.325626+00:00",
+      "observed_utc": "2026-12-16T07:03:38.360932+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6842,9 +6911,9 @@
         },
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -6991,15 +7060,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
-      "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
+      "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "DATA stopped at early feature receipt envelope lookup",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "Exact two TRAIN prefixes and original suffix, physical candidate provider, frozen input transform",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "DATA",
-    "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
-    "observed_utc": "2026-12-16T07:00:18.325623+00:00",
+    "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
+    "observed_utc": "2026-12-16T07:03:38.360928+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7126,9 +7195,9 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": null,
-    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -7141,6 +7210,7 @@
     "current_function_selected_cohort_initial_baseline_scope": "All354550TRAIN/B96/3694/tail22, all288leads5..1440; normal COMPLETE INITIAL verified and physically preserved.",
     "current_training_source_qualified": false,
     "earlier_2019_2020_frozen_technical_overlap_qualified": true,
+    "earlier_2019_2020_matched_year_contrast_data_qualified": true,
     "earlier_2019_2020_native_input_axis_qualified": true,
     "earlier_2019_2020_targets_qualified": true,
     "economic_edge_proven": false,
@@ -13102,16 +13172,85 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_year_contrast_data_20261216_003": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_FINAL.receipt.json",
+      "sha256": "2d555b1b4c7dd1194002ec7baafd94df1e6a26b03ca70014c7de4d65742e1c2a"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_SOURCE.receipt.json",
+      "sha256": "a29e4b62d3eae2ab7e9bb563e4d77d24d09f33384cc3581fa410a954cd3d028f"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/CLAIM.json",
+      "sha256": "1fe07988d2d0d8b761ca5ac4b0736b0e901c1b696cd9d3f510d38828a483d589"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003_PLAN.json",
+      "sha256": "506c018ed3de6bd956a25fdf09dd328ade623fc58834589efc30f1f711751554"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/RESULT.json",
+      "sha256": "bd7212faed4cc441f43b6faa5af21ab754d8a23ef0274395e4cffc13c0774f2a"
+    },
+    "review": {
+      "DEV_rows": 0,
+      "TEST_open": false,
+      "counts": {
+        "earlier": {
+          "h1_known": 75928,
+          "h1_updates": 1474,
+          "price_known_points": 34869824,
+          "rows": 141725,
+          "tail_rows": 29,
+          "visit_count": 1477
+        },
+        "original": {
+          "h1_known": 193317,
+          "h1_updates": 3680,
+          "price_known_points": 87482665,
+          "rows": 354550,
+          "tail_rows": 22,
+          "visit_count": 3694
+        },
+        "repeat": {
+          "h1_known": 76909,
+          "h1_updates": 1470,
+          "price_known_points": 35006984,
+          "rows": 141725,
+          "tail_rows": 29,
+          "visit_count": 1477
+        }
+      },
+      "feature_scope": "five native TF and the original frozen transform, retrospective TRAIN only",
+      "fit_calls": 0,
+      "model_forwards": 0,
+      "rows_per_arm": 496275,
+      "same_price_step_budget": 5171
+    },
+    "source_commit": "a78bd8b8deeb2411ae715da0d438ec70c62e78a7",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
+      "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
+    },
+    "training_authorized": false
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
-  "observed_utc": "2026-12-16T07:00:18.325612+00:00",
+  "next_action": "Qualify a distinct signed 160W native boundary/restore witness through B29 and the identical first original B96 with unchanged INITIAL, optimizer, scaler, feature order and model. Reuse SCI002 output as original baseline. No fit, DEV or TEST is admitted.",
+  "observed_utc": "2026-12-16T07:03:38.360914+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
+  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA003_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
