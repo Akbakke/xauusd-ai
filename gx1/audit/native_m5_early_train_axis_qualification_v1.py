@@ -174,6 +174,15 @@ def _compare_prefix(archive, header, key, rows, value, positions=None):
     return {"rows": rows, "sha256": digest.hexdigest()}
 
 
+def _archive_sha(stream):
+    stream.seek(0)
+    digest = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+    stream.seek(0)
+    return digest.hexdigest()
+
+
 def _overlap(provider, snapshot, previous, binding):
     surfaces = provider.surfaces
     _need(surfaces["provider_contract"] == snapshot["surfaces_metadata"]["provider_contract"]
@@ -188,8 +197,7 @@ def _overlap(provider, snapshot, previous, binding):
     registered = raw_owner.stamp(path)
     with open(path, "rb") as stream, zipfile.ZipFile(stream) as archive:
         before = os.fstat(stream.fileno())
-        stream.seek(0)
-        _need(hashlib.file_digest(stream, "sha256").hexdigest() == binding["sha256"], "ACTIVE_ARCHIVE_IDENTITY")
+        _need(_archive_sha(stream) == binding["sha256"], "ACTIVE_ARCHIVE_IDENTITY")
         names = archive.namelist()
         _need(len(names) == 27 and set(names) == {key + ".npy" for key in ARRAYS}, "ACTIVE_ARRAY_INVENTORY")
 
@@ -233,6 +241,7 @@ def _overlap(provider, snapshot, previous, binding):
                                            - int(features.htf.MULTI_TF_SHIFT[tf].value), side="right") - 1
             _need(np.array_equal(active_tails + first, old_tails), "IDENTICAL_CLOSED_TF_WINDOWS:" + tf)
             windows[tf] = {"rows_per_window": window, "closed_owner_rows_sha256": cache.digest(original[old_tails])}
+        _need(_archive_sha(stream) == binding["sha256"], "ACTIVE_ARCHIVE_SHA_BOOKEND")
         after = os.fstat(stream.fileno())
     _need(len(compared) == 27 and registered == raw_owner.stamp(path)
           and (after.st_dev, after.st_ino) == (registered["device"], registered["inode"])

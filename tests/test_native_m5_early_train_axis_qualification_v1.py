@@ -1,3 +1,4 @@
+import hashlib
 import io
 import zipfile
 
@@ -30,7 +31,10 @@ def test_overlap_compares_only_shared_prefix_and_preserves_float_bits(monkeypatc
     positions = np.array([1, 2])
     buffer = io.BytesIO()
     np.savez_compressed(buffer, signal=archive_value)
+    expected_archive_sha = hashlib.sha256(buffer.getvalue()).hexdigest()
     with zipfile.ZipFile(buffer) as archive:
+        assert work._archive_sha(buffer) == expected_archive_sha
+        assert buffer.tell() == 0
         proof = work._compare_prefix(archive, header, "signal", 2, historical, positions)
         assert proof == {"rows": 2, "sha256": work.cache.digest(archive_value[:2])}
         with pytest.raises(ValueError, match="ACTIVE_MEMBER_HEADER"):
@@ -38,3 +42,5 @@ def test_overlap_compares_only_shared_prefix_and_preserves_float_bits(monkeypatc
         historical[1, 1] = 0.0
         with pytest.raises(ValueError, match="OVERLAP_BITS"):
             work._compare_prefix(archive, header, "signal", 2, historical, positions)
+        assert work._archive_sha(buffer) == expected_archive_sha
+        assert buffer.tell() == 0

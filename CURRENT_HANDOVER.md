@@ -97,6 +97,11 @@ fellesrader med original TRAIN, med frossen normalisering.
 Metadata-preflight bandt 18 inputroller og 265 807 forventede
 felles utstedelser. To fokuserte tester besto. Selve bitpariteten
 og full inputberedskap krever DATA-kjøringen.
+DATA001 ble forbrukt og arkivert etter at den kanoniske Python
+3.10-motoren avviste et nyere SHA-kall før paritetsresultat.
+TERMINAL `b1aa909e`, FINAL `84ce52d8`. SHA verifiseres nå
+blokkvis på samme åpne fil både før og etter sammenligningen.
+Begge fokuserte testene besto på nytt.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
