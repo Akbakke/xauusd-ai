@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,13 +3890,13 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
-        "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
+        "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Exact two TRAIN prefixes and original suffix, physical candidate provider, frozen input transform",
+      "latest_terminal_evidence_scope": "Whole-H1 native, exact selected TRAIN year-boundary optimizer witnesses only",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "DATA",
+      "latest_terminal_role": "warm",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -6124,6 +6124,53 @@
         "state": "FAILED_NO_ADMISSION",
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_year_warm_20261216_002": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_FINAL.receipt.json",
+          "sha256": "a18974ea3f67ff11a9b9cdcef62422e06453d80b835922302ed75a6bcccffd72"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_SOURCE.receipt.json",
+          "sha256": "83184d48f0b931b7d7987634cbfc6bd4c0de638342a48ccb39abed5be7f7a19a"
+        },
+        "TEST_authorized": false,
+        "baseline_restored": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_160W_BASELINE_RESTORED.json",
+          "sha256": "f48085af772276f526d4900d167e19f544a2e5fe943edc269ee8ad568ff22ead"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/CLAIM.json",
+          "sha256": "4dee9121ab1f1ec09d2c50e42f0aa09e422d6be3612ca48ca9d8758ff173bcc4"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_HOST_SCOPE.json",
+          "sha256": "a0f86f2a4a320efca216c201b5f65460a9018cf1d2e40d317a916b68c1f6eeee"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_PLAN.json",
+          "sha256": "7c5f9d5eff64ec08769d8277dee8efeb44af1804c727b49741110307f728ba1b"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_PREFLIGHT.json",
+          "sha256": "f262d0e970b88ee309d696444703c0ef03697c33807cf5447ffc1216a0d11b5c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/RESULT.json",
+          "sha256": "aaad76f0250a1f4ccec31ff7b4fbcf835a67f48a132068685e3490b379c482c3"
+        },
+        "scientific_fit_authorized": false,
+        "source_commit": "5e054d6b8928c2b8521b545ab519bf2fd2504402",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
+          "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_whole_h1_bar_readout_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_BAR_READOUT_20261216_001_FINAL.receipt.json",
@@ -6442,7 +6489,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stage exact successor WARM002 with the verified CLR NullString atomic replace and fresh idle evidence.",
+      "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6473,7 +6520,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T07:21:55.845816+00:00",
+      "observed_utc": "2026-12-16T07:37:26.560376+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6932,7 +6979,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED",
+      "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7080,15 +7127,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/TERMINAL.json",
-      "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
+      "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Exact two TRAIN prefixes and original suffix, physical candidate provider, frozen input transform",
+    "latest_terminal_evidence_scope": "Whole-H1 native, exact selected TRAIN year-boundary optimizer witnesses only",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "DATA",
-    "next_action": "Stage exact successor WARM002 with the verified CLR NullString atomic replace and fresh idle evidence.",
-    "observed_utc": "2026-12-16T07:21:55.845812+00:00",
+    "latest_terminal_role": "warm",
+    "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
+    "observed_utc": "2026-12-16T07:37:26.560372+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7216,7 +7263,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED",
+    "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7232,6 +7279,7 @@
     "earlier_2019_2020_frozen_technical_overlap_qualified": true,
     "earlier_2019_2020_matched_year_contrast_data_qualified": true,
     "earlier_2019_2020_native_input_axis_qualified": true,
+    "earlier_2019_2020_native_year_boundary_warm_qualified": true,
     "earlier_2019_2020_targets_qualified": true,
     "economic_edge_proven": false,
     "family_TF_gradient_contact_measured": true,
@@ -12322,6 +12370,53 @@
     "state": "FAILED_NO_ADMISSION",
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_year_warm_20261216_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_FINAL.receipt.json",
+      "sha256": "a18974ea3f67ff11a9b9cdcef62422e06453d80b835922302ed75a6bcccffd72"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_SOURCE.receipt.json",
+      "sha256": "83184d48f0b931b7d7987634cbfc6bd4c0de638342a48ccb39abed5be7f7a19a"
+    },
+    "TEST_authorized": false,
+    "baseline_restored": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_160W_BASELINE_RESTORED.json",
+      "sha256": "f48085af772276f526d4900d167e19f544a2e5fe943edc269ee8ad568ff22ead"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/CLAIM.json",
+      "sha256": "4dee9121ab1f1ec09d2c50e42f0aa09e422d6be3612ca48ca9d8758ff173bcc4"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_HOST_SCOPE.json",
+      "sha256": "a0f86f2a4a320efca216c201b5f65460a9018cf1d2e40d317a916b68c1f6eeee"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_PLAN.json",
+      "sha256": "7c5f9d5eff64ec08769d8277dee8efeb44af1804c727b49741110307f728ba1b"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002_PREFLIGHT.json",
+      "sha256": "f262d0e970b88ee309d696444703c0ef03697c33807cf5447ffc1216a0d11b5c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/RESULT.json",
+      "sha256": "aaad76f0250a1f4ccec31ff7b4fbcf835a67f48a132068685e3490b379c482c3"
+    },
+    "scientific_fit_authorized": false,
+    "source_commit": "5e054d6b8928c2b8521b545ab519bf2fd2504402",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
+      "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_full_day_cold_20261211_003": {
     "FINAL_backup": {
       "manifest": {
@@ -13283,14 +13378,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stage exact successor WARM002 with the verified CLR NullString atomic replace and fresh idle evidence.",
-  "observed_utc": "2026-12-16T07:21:55.845801+00:00",
+  "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
+  "observed_utc": "2026-12-16T07:37:26.560361+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED",
+  "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -6,12 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_WARM_POWER_NULLSTRING_QUALIFIED`.
-WARM001 stoppet før omstart og CLAIM. Kvittering `981b6b86`
-verifiserte 200 W på disk og live. En test med midlertidige
-filer i samme Windows-katalog gjenskapte ugyldig baneargument
-med vanlig PowerShell-null. CLR NullString ga korrekt atomisk
-bytte. WARM002 bruker den korrigerte varianten.
+Policy `AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED`.
+WARM002 fullførte tre ekte pris- og H1-steg på 96, 29 og
+96 rader. Direkte H1-gradient nådde den delte projeksjonen
+på B29 og første originale B96. Checkpoint ved cursor 2 og
+referansen ved cursor 3 besto fysisk FULL10-lesing. TERMINAL
+`df5ed5f1`, RESULT `aaad76f0`, FINAL `a18974ea`.
+Signert 200 W er gjenopprettet (`f48085af`). WARM001 stoppet
+på ugyldig PowerShell-null før omstart (`981b6b86`), og
+WARM002 besto med atomisk CLR NullString.
+COLD skal gjenopprette cursor 2 og gjenta første originale B96.
 Gjenbruk beståtte, hashbundne data- og kildekontroller.
 Gjør ny live-sjekk ved faktisk tilstandsendring eller når
 oppstartsgaten krever fersk vertsobservasjon.
