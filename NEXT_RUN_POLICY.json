@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
+    "current_activity": "FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
+      "current_activity": "FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,16 +3890,16 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
-        "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/TERMINAL.json",
+        "sha256": "ea2437b69d36dd61ee472e84a29b39d3c7e2ce3bcc266f2c59205e44692fac9b"
       },
       "latest_terminal_evidence_gaps": [
-        "Chronological Q1 2022 is original TRAIN",
-        "Independent DEV and time-frame interaction value unqualified"
+        "Original TRAIN Q1 is reused; independent DEV remains unqualified.",
+        "Shift is a frozen diagnostic and not a native fit or selected candidate."
       ],
-      "latest_terminal_evidence_scope": "Matched native price plus H1 versus price plus five certified side heads",
+      "latest_terminal_evidence_scope": "M5/M15 unlabeled FIT prior-level translation on archived five-side Q1",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "TRAIN_matched_native_forecast",
+      "latest_terminal_role": "TRAIN_frozen_comparison",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4489,6 +4489,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
           "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+        },
+        "training_authorized": false
+      },
+      "m5_five_side_prior_level_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_FINAL.receipt.json",
+          "sha256": "7375746227984aeea94e38f54ede951b2dc1baa6486a2c2370ef2f8c0c6bbcfd"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_SOURCE.receipt.json",
+          "sha256": "50b623bf816d2186f0fd77fa2327d69e26fed9c11185544f35be398bbc2e551f"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/CLAIM.json",
+          "sha256": "5fef132e6dbef12d36030ca4072a7d46a155aa54feb368fb7571b0d5f79f05fe"
+        },
+        "execution_authorized": false,
+        "forecast": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/FROZEN_FORECAST.json",
+          "sha256": "6a918237e72be7696cbe3462d0ea33d1d52089f63ceaf2bbe2df5bacb3b8e812"
+        },
+        "level": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/FROZEN_LEVEL.json",
+          "sha256": "3272ff15de7b6739892af551a066b833e3efc69659d39c3257fb6d4a6c1890a1"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_PLAN.json",
+          "sha256": "38fda610e8caac88c09583b021c87f8ffec5ad46dc7a54eab7b4e646b7815779"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_PREFLIGHT.json",
+          "sha256": "a1eeccd256e2ebad2ab77aa8dafb8a4fef4cc2bb5353fdb365c924d19a49d6c1"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/RESULT.json",
+          "sha256": "82bec4d70852bc4984c4a4861f3762e66e77d7f95977a7cdbb897123c415be74"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/TERMINAL.json",
+          "sha256": "ea2437b69d36dd61ee472e84a29b39d3c7e2ce3bcc266f2c59205e44692fac9b"
         },
         "training_authorized": false
       },
@@ -7274,7 +7319,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
+      "next_action": "Keep the archived raw and prior-level evidence. Independent frozen score requires a contiguous, qualifying OANDA M5 axis outside the sealed period. Prepare only a separately prebound native learning contrast while that source is unavailable.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7305,7 +7350,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T17:19:41.944732+00:00",
+      "observed_utc": "2026-12-16T17:28:41.922562+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7764,7 +7809,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
+      "status": "FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7912,18 +7957,18 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
-      "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/TERMINAL.json",
+      "sha256": "ea2437b69d36dd61ee472e84a29b39d3c7e2ce3bcc266f2c59205e44692fac9b"
     },
     "latest_terminal_evidence_gaps": [
-      "Chronological Q1 2022 is original TRAIN",
-      "Independent DEV and time-frame interaction value unqualified"
+      "Original TRAIN Q1 is reused; independent DEV remains unqualified.",
+      "Shift is a frozen diagnostic and not a native fit or selected candidate."
     ],
-    "latest_terminal_evidence_scope": "Matched native price plus H1 versus price plus five certified side heads",
+    "latest_terminal_evidence_scope": "M5/M15 unlabeled FIT prior-level translation on archived five-side Q1",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "TRAIN_matched_native_forecast",
-    "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
-    "observed_utc": "2026-12-16T17:19:41.944728+00:00",
+    "latest_terminal_role": "TRAIN_frozen_comparison",
+    "next_action": "Keep the archived raw and prior-level evidence. Independent frozen score requires a contiguous, qualifying OANDA M5 axis outside the sealed period. Prepare only a separately prebound native learning contrast while that source is unavailable.",
+    "observed_utc": "2026-12-16T17:28:41.922558+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -8051,7 +8096,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
+    "status": "FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -8513,6 +8558,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
       "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+    },
+    "training_authorized": false
+  },
+  "m5_five_side_prior_level_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_FINAL.receipt.json",
+      "sha256": "7375746227984aeea94e38f54ede951b2dc1baa6486a2c2370ef2f8c0c6bbcfd"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_SOURCE.receipt.json",
+      "sha256": "50b623bf816d2186f0fd77fa2327d69e26fed9c11185544f35be398bbc2e551f"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/CLAIM.json",
+      "sha256": "5fef132e6dbef12d36030ca4072a7d46a155aa54feb368fb7571b0d5f79f05fe"
+    },
+    "execution_authorized": false,
+    "forecast": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/FROZEN_FORECAST.json",
+      "sha256": "6a918237e72be7696cbe3462d0ea33d1d52089f63ceaf2bbe2df5bacb3b8e812"
+    },
+    "level": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/FROZEN_LEVEL.json",
+      "sha256": "3272ff15de7b6739892af551a066b833e3efc69659d39c3257fb6d4a6c1890a1"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_PLAN.json",
+      "sha256": "38fda610e8caac88c09583b021c87f8ffec5ad46dc7a54eab7b4e646b7815779"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001_PREFLIGHT.json",
+      "sha256": "a1eeccd256e2ebad2ab77aa8dafb8a4fef4cc2bb5353fdb365c924d19a49d6c1"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/RESULT.json",
+      "sha256": "82bec4d70852bc4984c4a4861f3762e66e77d7f95977a7cdbb897123c415be74"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001/TERMINAL.json",
+      "sha256": "ea2437b69d36dd61ee472e84a29b39d3c7e2ce3bcc266f2c59205e44692fac9b"
     },
     "training_authorized": false
   },
@@ -14972,14 +15062,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
-  "observed_utc": "2026-12-16T17:19:41.944717+00:00",
+  "next_action": "Keep the archived raw and prior-level evidence. Independent frozen score requires a contiguous, qualifying OANDA M5 axis outside the sealed period. Prepare only a separately prebound native learning contrast while that source is unavailable.",
+  "observed_utc": "2026-12-16T17:28:41.922543+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
+  "status": "FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

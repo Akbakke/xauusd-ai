@@ -71,14 +71,25 @@ Gjennomsnittsnivåets bidrag er +0,000160456 og +0,000189391.
 Den sentrerte resten er −0,000147880 og −0,000133830.
 Dette observerte skille bruker Q1-fasit til diagnose.
 
-Kontrollen for prognosebruk låser én additiv logitjustering for
-M5 og M15. Gjennomsnittlig sannsynlighet på de 24 576 arkiverte
-FIT-utstedelsene bringes til opprinnelig frossen TRAIN-prior
-uten å lese fasit. Justeringen og Q1-prognosene forsegles før
-målarkivet åpnes. Original Q1-skår må gjenskapes på eksakt
-sertifisert støtte. Log loss, Brier og OPP/NED-recall vurderes
-med forhåndsbundet sammenligning mot frossen prior og rå
-prognose. Kontrollens Q1-rader ligger i original TRAIN.
+Policy `FIVE_SIDE_PRIOR_LEVEL_COMPLETE_CONSUMED`. Én additiv
+logitjustering for M5 og M15 brakte middelprognosen over de
+24 576 arkiverte FIT-utstedelsene til frossen TRAIN-prior.
+Nivå og Q1-prognoser ble forseglet før målarkivet åpnet.
+Opprinnelig Q1-skår ble reprodusert eksakt på samme sertifiserte
+støtte. Ingen refit, modellforward eller optimizeroppdatering.
+
+| TF | Brier før → etter (prior) | Log loss før → etter (prior) | NED-recall før → etter |
+|---|---:|---:|---:|
+| M5 | 0,249932 → 0,249771 (0,249920) | 0,693012 → 0,692688 (0,692987) | 66,25 % → 7,82 % |
+| M15 | 0,249457 → 0,249274 (0,249401) | 0,692061 → 0,691695 (0,691950) | 10,42 % → 0 % |
+
+Etter nivåjustering er Brier og log loss under prior i alle tre
+Q1-månedene. Rangeringen er identisk, og OPP/NED-utfallet ved
+0,5 er fortsatt svakt balansert. Oppnådde sannsynlighetsskår
+gjelder gjenbrukt original TRAIN. En native oppskrift trenger
+sterkere nytte av rangeringen, målt på begge sanne sider og på
+urørt utviklingsdata. Ingen ny kandidat eller terskel er valgt
+på Q1. TERMINAL `ea2437b6`, RESULT `82bec4d7`, FINAL `73757462`.
 
 ### Tidligere frossen leserkontroll
 
