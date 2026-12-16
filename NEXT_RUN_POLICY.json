@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
+    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
+      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,12 +3890,12 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
-        "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
+        "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "2019–2020 target projection stopped on first M15 provider/native bar-clock mismatch",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "2019–2020 inputs and price/joint50 targets on DATA002, original TRAIN cutoff only",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "DATA",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
@@ -4387,6 +4387,105 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
           "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
+        },
+        "training_authorized": false
+      },
+      "m5_early_train_2019_2020_targets_qualification_20261216_002": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_FINAL.receipt.json",
+          "sha256": "ea66fb2ef00a2109e007eef20aa0c39611b3c69d2dd587355dbfbbce925b168c"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_SOURCE.receipt.json",
+          "sha256": "3fd92ee12fadb356626c134eb0daccfa6e9cb7de78fd32a227be04f91ca0a150"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/CLAIM.json",
+          "sha256": "0796a6a4c0b405c34106cf121acc839d3b8693aa15faa5258af60d98d5d5973c"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_PLAN.json",
+          "sha256": "e66cf13ac0c407968a0287c2f42df00d00fe4947f97381d9ea472eac9fe52a6e"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/RESULT.json",
+          "sha256": "f9a9601b2a95c04e4d1ddeaab291feb5ff4022f29c5438c9085ca77610a238e6"
+        },
+        "review": {
+          "DEV_rows": 0,
+          "TEST_open": false,
+          "fit_calls": 0,
+          "five_native_TF_state": {
+            "D1": {
+              "ACTIVE_OBSERVATION_UNKNOWN": 3263,
+              "ACTIVE_SIDE_UNKNOWN": 41004,
+              "ACTIVITY_UNKNOWN": 0,
+              "DOWN": 35657,
+              "QUIET": 9357,
+              "UP": 52444,
+              "distinct_certified_bars": 324,
+              "distinct_cross_year_mature_targets": 1
+            },
+            "H1": {
+              "ACTIVE_OBSERVATION_UNKNOWN": 0,
+              "ACTIVE_SIDE_UNKNOWN": 42037,
+              "ACTIVITY_UNKNOWN": 0,
+              "DOWN": 34402,
+              "QUIET": 23760,
+              "UP": 41526,
+              "distinct_certified_bars": 6534,
+              "distinct_cross_year_mature_targets": 1
+            },
+            "H4": {
+              "ACTIVE_OBSERVATION_UNKNOWN": 479,
+              "ACTIVE_SIDE_UNKNOWN": 42507,
+              "ACTIVITY_UNKNOWN": 0,
+              "DOWN": 33879,
+              "QUIET": 20271,
+              "UP": 44589,
+              "distinct_certified_bars": 1763,
+              "distinct_cross_year_mature_targets": 1
+            },
+            "M15": {
+              "ACTIVE_OBSERVATION_UNKNOWN": 0,
+              "ACTIVE_SIDE_UNKNOWN": 37768,
+              "ACTIVITY_UNKNOWN": 0,
+              "DOWN": 38805,
+              "QUIET": 22013,
+              "UP": 43139,
+              "distinct_certified_bars": 27980,
+              "distinct_cross_year_mature_targets": 1
+            },
+            "M5": {
+              "ACTIVE_OBSERVATION_UNKNOWN": 0,
+              "ACTIVE_SIDE_UNKNOWN": 34305,
+              "ACTIVITY_UNKNOWN": 0,
+              "DOWN": 42165,
+              "QUIET": 19697,
+              "UP": 45558,
+              "distinct_certified_bars": 87723,
+              "distinct_cross_year_mature_targets": 1
+            }
+          },
+          "model_forwards": 0,
+          "original_TRAIN_cutoff_ns": 1767225600000000000,
+          "price_horizons": 288,
+          "rows": 141725,
+          "year_rows": {
+            "2019": 70692,
+            "2020": 71033
+          }
+        },
+        "source_commit": "7510382dce0fd524b55af6ae13c5d729bffc5e6e",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
+          "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
         },
         "training_authorized": false
       },
@@ -6191,7 +6290,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
+      "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6222,7 +6321,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:38:48.169221+00:00",
+      "observed_utc": "2026-12-16T06:50:36.129278+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6680,9 +6779,9 @@
         },
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -6829,15 +6928,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
-      "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
+      "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "2019–2020 target projection stopped on first M15 provider/native bar-clock mismatch",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "2019–2020 inputs and price/joint50 targets on DATA002, original TRAIN cutoff only",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "DATA",
-    "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
-    "observed_utc": "2026-12-16T06:38:48.169217+00:00",
+    "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
+    "observed_utc": "2026-12-16T06:50:36.129274+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6964,9 +7063,9 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": null,
-    "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -6980,7 +7079,7 @@
     "current_training_source_qualified": false,
     "earlier_2019_2020_frozen_technical_overlap_qualified": true,
     "earlier_2019_2020_native_input_axis_qualified": true,
-    "earlier_2019_2020_targets_qualified": false,
+    "earlier_2019_2020_targets_qualified": true,
     "economic_edge_proven": false,
     "family_TF_gradient_contact_measured": true,
     "fixed_representation_pairwise_UP_TRAIN_measured": true,
@@ -7302,6 +7401,105 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_001/TERMINAL.json",
       "sha256": "259d3153bf753fdc07ea83073fa64a6b0dbf9691cc42f0e7106f221d2f200718"
+    },
+    "training_authorized": false
+  },
+  "m5_early_train_2019_2020_targets_qualification_20261216_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_FINAL.receipt.json",
+      "sha256": "ea66fb2ef00a2109e007eef20aa0c39611b3c69d2dd587355dbfbbce925b168c"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_SOURCE.receipt.json",
+      "sha256": "3fd92ee12fadb356626c134eb0daccfa6e9cb7de78fd32a227be04f91ca0a150"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/CLAIM.json",
+      "sha256": "0796a6a4c0b405c34106cf121acc839d3b8693aa15faa5258af60d98d5d5973c"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002_PLAN.json",
+      "sha256": "e66cf13ac0c407968a0287c2f42df00d00fe4947f97381d9ea472eac9fe52a6e"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/RESULT.json",
+      "sha256": "f9a9601b2a95c04e4d1ddeaab291feb5ff4022f29c5438c9085ca77610a238e6"
+    },
+    "review": {
+      "DEV_rows": 0,
+      "TEST_open": false,
+      "fit_calls": 0,
+      "five_native_TF_state": {
+        "D1": {
+          "ACTIVE_OBSERVATION_UNKNOWN": 3263,
+          "ACTIVE_SIDE_UNKNOWN": 41004,
+          "ACTIVITY_UNKNOWN": 0,
+          "DOWN": 35657,
+          "QUIET": 9357,
+          "UP": 52444,
+          "distinct_certified_bars": 324,
+          "distinct_cross_year_mature_targets": 1
+        },
+        "H1": {
+          "ACTIVE_OBSERVATION_UNKNOWN": 0,
+          "ACTIVE_SIDE_UNKNOWN": 42037,
+          "ACTIVITY_UNKNOWN": 0,
+          "DOWN": 34402,
+          "QUIET": 23760,
+          "UP": 41526,
+          "distinct_certified_bars": 6534,
+          "distinct_cross_year_mature_targets": 1
+        },
+        "H4": {
+          "ACTIVE_OBSERVATION_UNKNOWN": 479,
+          "ACTIVE_SIDE_UNKNOWN": 42507,
+          "ACTIVITY_UNKNOWN": 0,
+          "DOWN": 33879,
+          "QUIET": 20271,
+          "UP": 44589,
+          "distinct_certified_bars": 1763,
+          "distinct_cross_year_mature_targets": 1
+        },
+        "M15": {
+          "ACTIVE_OBSERVATION_UNKNOWN": 0,
+          "ACTIVE_SIDE_UNKNOWN": 37768,
+          "ACTIVITY_UNKNOWN": 0,
+          "DOWN": 38805,
+          "QUIET": 22013,
+          "UP": 43139,
+          "distinct_certified_bars": 27980,
+          "distinct_cross_year_mature_targets": 1
+        },
+        "M5": {
+          "ACTIVE_OBSERVATION_UNKNOWN": 0,
+          "ACTIVE_SIDE_UNKNOWN": 34305,
+          "ACTIVITY_UNKNOWN": 0,
+          "DOWN": 42165,
+          "QUIET": 19697,
+          "UP": 45558,
+          "distinct_certified_bars": 87723,
+          "distinct_cross_year_mature_targets": 1
+        }
+      },
+      "model_forwards": 0,
+      "original_TRAIN_cutoff_ns": 1767225600000000000,
+      "price_horizons": 288,
+      "rows": 141725,
+      "year_rows": {
+        "2019": 70692,
+        "2020": 71033
+      }
+    },
+    "source_commit": "7510382dce0fd524b55af6ae13c5d729bffc5e6e",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
+      "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
     },
     "training_authorized": false
   },
@@ -12780,14 +12978,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Diagnose the exact M15 provider/native first whole bar discrepancy inside TRAIN. Preserve source observation masks, require positive lineage on all established support, and use a distinct bounded DATA admission for any further payload work.",
-  "observed_utc": "2026-12-16T06:38:48.169205+00:00",
+  "next_action": "Bind exact segmented TRAIN visits for years-only contrast preserving all original B96 visits and frozen statistics, then qualify mechanics separately. Joint direct five-TF supervision requires its own matched contrast. Later untouched DEV remains unqualified; no training, DEV or TEST admitted.",
+  "observed_utc": "2026-12-16T06:50:36.129261+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK",
+  "status": "AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

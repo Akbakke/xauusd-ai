@@ -6,7 +6,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_EARLY_TRAIN_2019_2020_TARGETS001_FAILED_CONSUMED_M15_CLOCK`.
+Policy `AUX0_EARLY_TRAIN_2019_2020_TARGETS_COMPLETE_CONSUMED`.
+TARGETS002 har TERMINAL `72d809c9`, RESULT `f9a9601b`, FINAL `ea66fb2e`.
 TARGETS001 har TERMINAL `259d3153` og FINAL `f864852d`.
 DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
 Kausal H1-referanse har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
@@ -123,9 +124,30 @@ både M15 og H1. H4 og D1 hadde hver én slik klokke og 14
 felles barer med ulik sluttkurs. TARGETS002 bruker samme
 native målvalg som opprinnelig JOINT50. Dokumenterte
 sluttkursavvik beholder sertifisert intervall, med ukjent
-hel HLC og side. Inputs, kausal ATR og rå prismål beholdes. En senere årskontrast må bevare de 3 694
-eksisterende B96-besøkene og måle årseffekt separat fra
-flere epoker. En urørt fysisk TEST-adskilt DEV gjenstår.
+hel HLC og side. Inputs, kausal ATR og rå prismål beholdes.
+
+TARGETS002 kvalifiserte prisfasit på 288 horisonter og 19
+joint50-arkivmedlemmer, inkludert de 35 kontinuerlige målene,
+på den samme DATA002-aksen. Original TRAIN-cutoff 1. januar
+2026 ble beholdt. Alle 40 kildene ble åpnet én gang hver.
+FINAL leste tilbake ni medlemmer. Ingen fit, tilpasset
+normalisering, modellforwards eller DEV-/TEST-skåring.
+
+| TF | NED | OPP | QUIET | AKTIV med ukjent side | Ukjent aktivitet |
+|---|---:|---:|---:|---:|---:|
+| M5 | 42 165 | 45 558 | 19 697 | 34 305 | 0 |
+| M15 | 38 805 | 43 139 | 22 013 | 37 768 | 0 |
+| H1 | 34 402 | 41 526 | 23 760 | 42 037 | 0 |
+| H4 | 33 879 | 44 589 | 20 271 | 42 986 | 0 |
+| D1 | 35 657 | 52 444 | 9 357 | 44 267 | 0 |
+
+De arkiverte sluttkursavvikene ga avgrenset observasjon på 672 H4-utstedelser og 3 815 D1-utstedelser.
+
+En årskontrast må kvalifisere 1 477 B96-besøk fra 2019–2020
+og bevare de 3 694 opprinnelige B96-besøkene med samme
+normalisering. Årseffekt og flere epoker må måles separat.
+Fem samtidige direkte sidetap krever en egen matchet kontroll.
+En urørt fysisk TEST-adskilt DEV gjenstår.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
