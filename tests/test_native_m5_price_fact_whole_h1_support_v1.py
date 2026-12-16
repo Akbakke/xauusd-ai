@@ -95,3 +95,25 @@ def test_native_clock_and_mask_checks_reject_unqualified_whole_bar(train_case, i
         arrays["state__partial_range_active"][0, work.H1] = False
     with pytest.raises(ValueError, match="OBSERVABILITY|STATE_MASKS"):
         work._analyze(arrays, metadata)
+
+
+@pytest.mark.parametrize("case", ["exact_source", "wrong_digest", "other_stage", "final"])
+def test_whole_h1_external_certificate_archive_role(monkeypatch, case):
+    from pathlib import Path
+
+    from gx1.audit import native_m5_price_fact_later_readout_run_v1 as run
+
+    stage = run.BATCH_SUPPORT if case == "other_stage" else run.WHOLE_H1_SUPPORT
+    label = "FINAL" if case == "final" else "SOURCE"
+    binding = {"path": str(stage.plan), "sha256": "a" * 64}
+    refs = run.WHOLE_H1_PROVIDER_METADATA
+    if case == "wrong_digest":
+        refs = ({**refs[0], "sha256": "0" * 64}, refs[1])
+    monkeypatch.setattr(run.host, "typed", lambda ref: Path(ref["path"]))
+    monkeypatch.setattr(run.storage, "write_local_archive", lambda *args: args[4])
+    if case == "exact_source":
+        members = run.bundle(stage, label, binding, [binding, *refs])
+        assert set(members) == {stage.plan, *(Path(ref["path"]) for ref in refs)}
+    else:
+        with pytest.raises(ValueError, match="ARCHIVE_SCOPE"):
+            run.bundle(stage, label, binding, [binding, *refs])

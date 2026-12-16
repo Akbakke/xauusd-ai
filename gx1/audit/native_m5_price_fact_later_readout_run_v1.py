@@ -68,10 +68,20 @@ LEVEL_RANK = Stage(level_rank.NAME, None)
 CROSS_JUNE_SCORE = Stage(cross_june.SCORE, None)
 TRAIN_HEAD_SCORE = Stage(train_head.SCORE, None)
 PAIRWISE_JUNE = Stage("M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001", "FORECAST.npz")
-WHOLE_H1_SUPPORT = Stage("M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_001", None)
+WHOLE_H1_SUPPORT = Stage("M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002", None)
+WHOLE_H1_PROVIDER_METADATA = (
+    {"path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/FUTURE_STATE_HLC_DATASET001.json",
+     "sha256": "a2090061047f9befcca7befcf645aa9084e51cd2922b66836db2014efcba089d"},
+    {"path": "/home/andre2/GX1_RUNS/NATIVE_ALL_TF_PROVIDER_HLC_TARGET_QUALIFICATION_20261125_001/ALL_TF_PROVIDER_HLC_CERTIFICATE001.json",
+     "sha256": "5d2df9f7ade9e29cd8dca17bb1d9b1ed7dd5ec88b6adc0c4a7bcb7153591bd2c"},
+)
 WHOLE_H1_PREDECESSOR = {
     "path": str(PAIRWISE_JUNE.root / "TERMINAL.json"),
     "sha256": "73043f37ba50c72909d076b4e3f3fb4c9d10ff8825c619bf32206ea64d926400",
+}
+WHOLE_H1_SOURCE_REJECTED = {
+    "path": str(host.EVIDENCE / "M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_001_SOURCE_REJECTED.json"),
+    "sha256": "26fc5fa8df59c7e3295ccbde102a3fe61bd2dff68d6cfab18896d587ea3024d0",
 }
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
           "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE,
@@ -544,7 +554,12 @@ def plan_document(stage):
         need(inputs == q["exact_inputs"] and set(inputs) == {"joint_train_truth"}
              and previous["status"] == "COMPLETE" and previous["test_data_used"] is False
              and previous["remaining_invocations"] == 0, "QUALIFIED_WHOLE_H1_TRAIN_TARGET")
-        parents = [*parents, predecessor]
+        rejected = host.read(WHOLE_H1_SOURCE_REJECTED)
+        need(rejected["status"] == "SUPERSEDED_BEFORE_CLAIM" and rejected["payloads_opened"] == 0
+             and rejected["claim_present"] is rejected["relaunch_allowed"] is rejected["test_data_used"] is False
+             and tuple(rejected["external_PROVIDER_HLC_JSON_refs"]) == WHOLE_H1_PROVIDER_METADATA
+             and all(ref in parents for ref in WHOLE_H1_PROVIDER_METADATA), "EXACT_WHOLE_H1_PROVIDER_ARCHIVE_ROLES")
+        parents = [*parents, predecessor, WHOLE_H1_SOURCE_REJECTED]
     elif stage == PAIRWISE_JUNE:
         from gx1.audit import native_m5_price_fact_pairwise_up_june_inputs_v1 as pairwise
 
@@ -630,7 +645,9 @@ def bundle(stage, label, binding, refs):
         else:
             need(path.suffix in {".json", ".py", ".sh", ".log"}
                  and (path.is_relative_to(host.REPO) or path.is_relative_to(host.EVIDENCE)
-                      or reference == readout.PERSISTENCE_MANIFEST), "ARCHIVE_SCOPE")
+                      or reference == readout.PERSISTENCE_MANIFEST
+                      or (stage == WHOLE_H1_SUPPORT and label == "SOURCE"
+                          and reference in WHOLE_H1_PROVIDER_METADATA)), "ARCHIVE_SCOPE")
     return storage.write_local_archive(stage.name, stage.key, label, binding, members,
                                        archive.archive_paths(label, name=stage.name))
 
