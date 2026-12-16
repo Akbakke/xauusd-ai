@@ -6,16 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SCI002_READER_FIT_AUDIT_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-Begge frosne lesere fra SCI002 cursor 512 valgte NED, med
-balansert treffrate 48,09 % for H1 og 49,39 % for alle fem
-token. Begge fikk høyere NLL og Brier enn native H1 og frossen
-prior på identiske 787 H1-målbarer i Q1 2022. Den faste
-fem-TF-leseren kvalifiserte ingen merverdi mot H1-leseren.
-TERMINAL `faa26f74`, RESULT `377cbc46` og FINAL `86ab567d`.
-Den frosne representasjonen har TERMINAL `1b26afb0`,
-RESULT `ebd22bde` og FINAL `c2f66a14`.
+Samme låste leserkoeffisienter ga 0,720920 og 0,839165 AUC
+innen måned på FIT for henholdsvis H1 og fem TF, mot 0,506170
+og 0,486274 i Q1 2022. Ingen refit eller modellforward i replay.
+TERMINAL `475681c5`, RESULT `753a97eb` og FINAL `4e4a6054`.
+Den matchede lesingen har TERMINAL `faa26f74`, RESULT
+`377cbc46` og FINAL `86ab567d`. Den frosne representasjonen
+har TERMINAL `1b26afb0`, RESULT `ebd22bde` og FINAL `c2f66a14`.
 
 Native konfliktprojeksjon fullførte 256 matchede prisoppdateringer.
 Innen-måned AUC steg fra 0,500339 til 0,504369 på 787 fysiske
@@ -464,6 +463,47 @@ audit-ruten. Etter signert omstart gikk en midlertidig
 WSL-tidsaktivitet over før ny klarsjekk besto.
 Ingen DEV eller TEST. TERMINAL `faa26f74`, RESULT
 `377cbc46` og FINAL `86ab567d`.
+
+### Samme frosne lesere på FIT og på neste kvartal
+
+Replay brukte bare de opprinnelige 799 FIT-radene og frosne
+koeffisienter. Q1-tallene kom fra den eksisterende kvitteringen.
+
+| Leser | FIT AUC innen måned | Q1 AUC innen måned | FIT NLL | Q1 NLL |
+|---|---:|---:|---:|---:|
+| Native SCI002 | 0,521572 | 0,500339 | 0,687764 | 0,689536 |
+| H1-token | 0,720920 | 0,506170 | 0,612115 | 0,781924 |
+| Fem TF-token | 0,839165 | 0,486274 | 0,514776 | 0,932044 |
+
+Det store FIT–Q1-gapet viser at leserne kan skille de
+tilpassede radene, med svært svak rangering i neste kvartal.
+Det skiller foreløpig ikke mellom lite FIT-grunnlag og
+skiftende markedsforhold. Hold SCI002-basen, lesertypen og
+L2 fast. Gjenbruk Q4 2021 og Q1 2022 fra de frosne arkivene.
+Hent bare de manglende fysikalske målbarene april 2022 til
+desember 2025 i original TRAIN. En senere kontroll kan
+sammenligne de små frosne leserne med samme oppskrift over
+modne målbarer til utgangen av 2024, med låst 2025-score og
+separat prior og kausal persistens.
+
+Samme sannhetslesning kvalifiserte sertifisert S-støtte for
+alle fem TF på de originale B96-batchene [256, 512).
+Q1 teller første sertifiserte utstedelse per fysisk målbar.
+
+| TF | FIT NED | FIT OPP | FIT-batcher uten S | Q1 distinkte NED | Q1 distinkte OPP |
+|---|---:|---:|---:|---:|---:|
+| M5 | 7 552 | 7 774 | 0 | 5 591 | 5 800 |
+| M15 | 6 715 | 7 121 | 0 | 1 670 | 1 849 |
+| H1 | 6 042 | 6 789 | 3 | 356 | 431 |
+| H4 | 6 070 | 7 359 | 20 | 94 | 122 |
+| D1 | 6 754 | 8 718 | 71 | 15 | 33 |
+
+På Q1-aksen har D1 null sertifisert QUIET og 5 212 aktive
+utstedelser med ukjent side. Disse holdes separate i
+beviset. Native isolert S-supervisjon på alle fem hoder
+og nye optimizersteg er foreløpig umålt. FIT-auditen
+korrigerte en rapportnøkkel i plan 002 etter at 001 stoppet.
+Ingen refit, modellforward, DEV eller TEST.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
