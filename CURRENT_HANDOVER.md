@@ -6,13 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-Det eksakte SCI002-checkpointet ved cursor 512 ga frosne
-fem-TF-token for 799 modne H1 FIT-barer i Q4 2021 og 787
-H1 SCORE-barer i Q1 2022. TERMINAL `1b26afb0`, RESULT
-`ebd22bde` og FINAL `c2f66a14`. To matchede CPU-lesere
-gjenstår under egen eksakt admisjon.
+Begge frosne lesere fra SCI002 cursor 512 valgte NED, med
+balansert treffrate 48,09 % for H1 og 49,39 % for alle fem
+token. Begge fikk høyere NLL og Brier enn native H1 og frossen
+prior på identiske 787 H1-målbarer i Q1 2022. Den faste
+fem-TF-leseren kvalifiserte ingen merverdi mot H1-leseren.
+TERMINAL `faa26f74`, RESULT `377cbc46` og FINAL `86ab567d`.
+Den frosne representasjonen har TERMINAL `1b26afb0`,
+RESULT `ebd22bde` og FINAL `c2f66a14`.
 
 Native konfliktprojeksjon fullførte 256 matchede prisoppdateringer.
 Innen-måned AUC steg fra 0,500339 til 0,504369 på 787 fysiske
@@ -41,9 +44,10 @@ Begge armer bruker samtidig M5/M15/H1/H4/D1. Det isolerte
 ekstra sidetapet og uttrekket gjelder H1. Nyttig prognosesamspill
 mellom de fem tidsrammene er fortsatt ubekreftet. Den matchede
 gradientkontrollen ga svak rangendring og ingen NED-valg.
-Før en ny fit, bruk frossen lesning for å skille signal i
-native H1-representasjon fra feilen i sidehodet. Nivåskift og
-gradientlesning er dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
+To frosne affine lesere ga tosidige prediksjoner med svakere
+sannsynlighetsskår. Denne leserkontrasten avgrenser det
+lineært tilgjengelige signalet med den målte oppskriften og
+perioden. Urørt, TEST-adskilt DEV trenger en
 kvalifisert OANDA-akse. Det separate oktober–november-opptaket
 har 25 av de 252 brukbare D1-barene kilden krever.
 
@@ -419,6 +423,47 @@ To forbrukte CPU-planer stoppet før uttrekk. Første manglet
 importalias, andre brukte en CUDA-spesifikk tilstandssjekk.
 Plan 003 brukte verifisert CPU-tilstand, RNG og original
 normalisering. Alle 1 586 forward-rader besto. DEV og TEST er stengt.
+
+### Matchede lesere på eksakt frossen SCI002
+
+To separate F64 L2-logistikklesere med fast C=1 og fri
+intercept ble tilpasset de samme 799 modne Q4 2021-barene.
+H1-leseren brukte 128 koordinater. Fem-TF-leseren brukte
+640 med identiske H1-kolonner. Begge brukte samme
+FIT-bundne standardisering. Koeffisientene ble publisert
+og lest tilbake før SCORE-representasjonen ble åpnet.
+Eksakte scorerader var de samme 787 målbarene i Q1 2022,
+med 356 NED og 431 OPP. Begge perioder ligger i original
+TRAIN. Den opprinnelige modellnormaliseringen var bundet til
+hele TRAIN.
+
+| H1-leser | AUC | AUC innen måned | NLL | Brier | NED-recall | OPP-recall | Balansert treffrate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Native SCI002 | 0,492603 | 0,500339 | 0,689536 | 0,248195 | 0,0000 | 1,0000 | 0,5000 |
+| H1-token | 0,505227 | 0,506170 | 0,781924 | 0,282242 | 0,3933 | 0,5684 | 0,4809 |
+| Fem TF-token | 0,484567 | 0,486274 | 0,932044 | 0,327027 | 0,5562 | 0,4316 | 0,4939 |
+| Frossen TRAIN-prior | 0,500000 | 0,500000 | 0,688857 | 0,247857 | 0,0000 | 1,0000 | 0,5000 |
+
+Den kausale persistensen har innen-måned AUC 0,490895,
+NLL 0,774040 og Brier 0,284997 på de samme barene.
+Den opprinnelige CPU-lesningen gjenskapte eksakt AUC for
+arkiverte GPU-logitter. Leserkontrasten fant svak,
+inkonsistent rangering med begge leservarianter og klart
+svakere proper scores enn frossen prior. H1-tokenet
+er allerede fusjonert på tvers av fem tidsrammer. Kontrollens
+fem-TF-arm målte ekstra lineært tilgjengelig informasjon fra
+de øvrige tokenene. Resultatet avgrenser denne leseren på
+det målte kvartalet. Det er fortsatt behov for stabil
+native retning og kvalifisert, urørt DEV.
+
+219 fokuserte tester besto for den gjenbrukte numeriske
+L2-eieren. Separat CPU-kjøring med nøyaktig to leserfits,
+null native forwards og null refit på SCORE. Første
+vertskontroll ble flyttet til den eksisterende 4 GiB
+audit-ruten. Etter signert omstart gikk en midlertidig
+WSL-tidsaktivitet over før ny klarsjekk besto.
+Ingen DEV eller TEST. TERMINAL `faa26f74`, RESULT
+`377cbc46` og FINAL `86ab567d`.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 

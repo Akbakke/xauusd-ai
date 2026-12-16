@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,11 +3890,11 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
-        "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/TERMINAL.json",
+        "sha256": "faa26f743b62f6b013c69ebf4d38d07e8c3b0c529ae955c3ea56b72fb2cabc4a"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
+      "latest_terminal_evidence_scope": "Matched H1-only and all-five readers in retrospective original TRAIN",
       "latest_terminal_exit_code": 0,
       "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
@@ -6709,6 +6709,56 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_sci002_matched_reader_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_FINAL.receipt.json",
+          "sha256": "86ab567dd0b8c7708316a8962d2c6a98a5549eac1e41fa24732cf43b45e4cb94"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_SOURCE.receipt.json",
+          "sha256": "8254fc906f7f49cdef82817b8f1552ce8de2dc11ad4fff04af494aac96789022"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "6925590d591002bbe9900d4c99a452f73bf9dfd3fc94351beb691cf40e7a44ff"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/CLAIM.json",
+          "sha256": "3a1e51ee781754ef86ce9eed800a851f226ecc9ed1f6052462d53adfa51b49f3"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_HOST_SCOPE.json",
+          "sha256": "ba92c150e6600847e54f86473469b9dc791499355838c43b0d79048f799bcafa"
+        },
+        "native_training_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PLAN.json",
+          "sha256": "9110dbe051052e84036aca31b04efafb788fe418d729b28679636f30158913f4"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PREFLIGHT.json",
+          "sha256": "8fdcf0456db0930d03da91c762d6c4bbe8eecc91035b139e8e984d38044cfda3"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_SOURCE_QUALIFICATION.json",
+          "sha256": "9dad1977ce8e799c4491edc9fd4391b3506285238f136bade0907de4c0634618"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/RESULT.json",
+          "sha256": "377cbc4654e2651041ff51fcef504a5e83604864f56711fa28d6dc852037371a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/TERMINAL.json",
+          "sha256": "faa26f743b62f6b013c69ebf4d38d07e8c3b0c529ae955c3ea56b72fb2cabc4a"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_shared_gradient_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -6971,7 +7021,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
+      "next_action": "Both exact frozen SCI002 readers remain unqualified on Q1 original TRAIN. Assess stable native direction learning with evidence beyond this fixed reader and single quarter. Independent TEST-disjoint DEV is still unqualified.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7002,7 +7052,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T15:53:29.131776+00:00",
+      "observed_utc": "2026-12-16T15:59:30.660168+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7461,7 +7511,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7609,15 +7659,15 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
-      "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/TERMINAL.json",
+      "sha256": "faa26f743b62f6b013c69ebf4d38d07e8c3b0c529ae955c3ea56b72fb2cabc4a"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
+    "latest_terminal_evidence_scope": "Matched H1-only and all-five readers in retrospective original TRAIN",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
-    "observed_utc": "2026-12-16T15:53:29.131773+00:00",
+    "next_action": "Both exact frozen SCI002 readers remain unqualified on Q1 original TRAIN. Assess stable native direction learning with evidence beyond this fixed reader and single quarter. Independent TEST-disjoint DEV is still unqualified.",
+    "observed_utc": "2026-12-16T15:59:30.660164+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7745,7 +7795,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7774,6 +7824,9 @@
     "fixed_representation_pairwise_UP_qualified_for_scaling": false,
     "fixed_representation_pairwise_UP_reused_June_measured": true,
     "frozen_SCI002_H1_exact_hidden_capture_qualified": true,
+    "frozen_SCI002_H1_matched_reader_direction_gain_qualified": false,
+    "frozen_SCI002_H1_matched_reader_measured": true,
+    "frozen_SCI002_five_TF_reader_increment_qualified": false,
     "frozen_checkpoint_TRAIN_progression_measured": true,
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
@@ -14094,6 +14147,56 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_sci002_matched_reader_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_FINAL.receipt.json",
+      "sha256": "86ab567dd0b8c7708316a8962d2c6a98a5549eac1e41fa24732cf43b45e4cb94"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_SOURCE.receipt.json",
+      "sha256": "8254fc906f7f49cdef82817b8f1552ce8de2dc11ad4fff04af494aac96789022"
+    },
+    "TEST_authorized": false,
+    "boot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "6925590d591002bbe9900d4c99a452f73bf9dfd3fc94351beb691cf40e7a44ff"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/CLAIM.json",
+      "sha256": "3a1e51ee781754ef86ce9eed800a851f226ecc9ed1f6052462d53adfa51b49f3"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_HOST_SCOPE.json",
+      "sha256": "ba92c150e6600847e54f86473469b9dc791499355838c43b0d79048f799bcafa"
+    },
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PLAN.json",
+      "sha256": "9110dbe051052e84036aca31b04efafb788fe418d729b28679636f30158913f4"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_PREFLIGHT.json",
+      "sha256": "8fdcf0456db0930d03da91c762d6c4bbe8eecc91035b139e8e984d38044cfda3"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001_SOURCE_QUALIFICATION.json",
+      "sha256": "9dad1977ce8e799c4491edc9fd4391b3506285238f136bade0907de4c0634618"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/RESULT.json",
+      "sha256": "377cbc4654e2651041ff51fcef504a5e83604864f56711fa28d6dc852037371a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_MATCHED_READER_20261216_001/TERMINAL.json",
+      "sha256": "faa26f743b62f6b013c69ebf4d38d07e8c3b0c529ae955c3ea56b72fb2cabc4a"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_shared_gradient_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -14356,14 +14459,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
-  "observed_utc": "2026-12-16T15:53:29.131763+00:00",
+  "next_action": "Both exact frozen SCI002 readers remain unqualified on Q1 original TRAIN. Assess stable native direction learning with evidence beyond this fixed reader and single quarter. Independent TEST-disjoint DEV is still unqualified.",
+  "observed_utc": "2026-12-16T15:59:30.660153+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_SCI002_MATCHED_READER_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
