@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,13 +3890,13 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
-        "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/TERMINAL.json",
+        "sha256": "7a26fb0eb708ee8e590f104c005df063554e424553fd8a779dfc5799fe1a715b"
       },
       "latest_terminal_evidence_gaps": [],
       "latest_terminal_evidence_scope": "Whole-H1 native, exact selected TRAIN year-boundary optimizer witnesses only",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "warm",
+      "latest_terminal_role": "cold",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -6104,6 +6104,53 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_whole_h1_year_cold_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_FINAL.receipt.json",
+          "sha256": "d09a3d7b7c1770ac5cd4becf97d1411ce1ca32fb9de697fdca56901d47d37ed8"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_SOURCE.receipt.json",
+          "sha256": "8f5dd171e14602cfa308887de36cabcd32161813868bc6405f9e2a97072a2612"
+        },
+        "TEST_authorized": false,
+        "baseline_restored": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_160W_BASELINE_RESTORED.json",
+          "sha256": "0c1d177b643d43c72f53135cd8c0ca5cab8e3c0992c49cb2a1c2bbffc61f5029"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/CLAIM.json",
+          "sha256": "d584fdea0dfafa73139eb0ce006292c06b7db27d13ae14c2e0cf6841b4b6246a"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_HOST_SCOPE.json",
+          "sha256": "02b4773c282692d61e9e7bd3017d71345239cd32646bc1d3fc5f3cdf94d18b94"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_PLAN.json",
+          "sha256": "a067f3e9d6d31f1b694feadf640be5d5c8768eb8800ee9a0a9e378e6b8d85429"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_PREFLIGHT.json",
+          "sha256": "729a937d6ce4cfd79171331607221b538c4defdfd68a21156deb2c56c3ea7a24"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/RESULT.json",
+          "sha256": "59c77b2d8e287985417f54e9d50b4dff365fb90ddc4e77f338321514f3208649"
+        },
+        "scientific_fit_authorized": false,
+        "source_commit": "bc931d57da7e7d47b0fab363f89f410927ed1e1f",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/TERMINAL.json",
+          "sha256": "7a26fb0eb708ee8e590f104c005df063554e424553fd8a779dfc5799fe1a715b"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -6489,7 +6536,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
+      "next_action": "Prepare the distinct matched 5,171-update native year comparison using the proven segment boundary, same frozen original score support and priors. Requires new scientific one-use scope. Extra epochs remain a separate contrast.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6520,7 +6567,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T07:37:26.560376+00:00",
+      "observed_utc": "2026-12-16T07:52:34.520058+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6979,7 +7026,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7127,15 +7174,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_002/TERMINAL.json",
-      "sha256": "df5ed5f157a242134f330453e11d9887af43e890c487ba3141a6e9541ca6ed80"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/TERMINAL.json",
+      "sha256": "7a26fb0eb708ee8e590f104c005df063554e424553fd8a779dfc5799fe1a715b"
     },
     "latest_terminal_evidence_gaps": [],
     "latest_terminal_evidence_scope": "Whole-H1 native, exact selected TRAIN year-boundary optimizer witnesses only",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "warm",
-    "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
-    "observed_utc": "2026-12-16T07:37:26.560372+00:00",
+    "latest_terminal_role": "cold",
+    "next_action": "Prepare the distinct matched 5,171-update native year comparison using the proven segment boundary, same frozen original score support and priors. Requires new scientific one-use scope. Extra epochs remain a separate contrast.",
+    "observed_utc": "2026-12-16T07:52:34.520054+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7263,7 +7310,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7279,6 +7326,8 @@
     "earlier_2019_2020_frozen_technical_overlap_qualified": true,
     "earlier_2019_2020_matched_year_contrast_data_qualified": true,
     "earlier_2019_2020_native_input_axis_qualified": true,
+    "earlier_2019_2020_native_year_boundary_cold_qualified": true,
+    "earlier_2019_2020_native_year_boundary_mechanics_qualified": true,
     "earlier_2019_2020_native_year_boundary_warm_qualified": true,
     "earlier_2019_2020_targets_qualified": true,
     "economic_edge_proven": false,
@@ -12350,6 +12399,53 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_whole_h1_year_cold_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_FINAL.receipt.json",
+      "sha256": "d09a3d7b7c1770ac5cd4becf97d1411ce1ca32fb9de697fdca56901d47d37ed8"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_SOURCE.receipt.json",
+      "sha256": "8f5dd171e14602cfa308887de36cabcd32161813868bc6405f9e2a97072a2612"
+    },
+    "TEST_authorized": false,
+    "baseline_restored": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_160W_BASELINE_RESTORED.json",
+      "sha256": "0c1d177b643d43c72f53135cd8c0ca5cab8e3c0992c49cb2a1c2bbffc61f5029"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/CLAIM.json",
+      "sha256": "d584fdea0dfafa73139eb0ce006292c06b7db27d13ae14c2e0cf6841b4b6246a"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_HOST_SCOPE.json",
+      "sha256": "02b4773c282692d61e9e7bd3017d71345239cd32646bc1d3fc5f3cdf94d18b94"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_PLAN.json",
+      "sha256": "a067f3e9d6d31f1b694feadf640be5d5c8768eb8800ee9a0a9e378e6b8d85429"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001_PREFLIGHT.json",
+      "sha256": "729a937d6ce4cfd79171331607221b538c4defdfd68a21156deb2c56c3ea7a24"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/RESULT.json",
+      "sha256": "59c77b2d8e287985417f54e9d50b4dff365fb90ddc4e77f338321514f3208649"
+    },
+    "scientific_fit_authorized": false,
+    "source_commit": "bc931d57da7e7d47b0fab363f89f410927ed1e1f",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001/TERMINAL.json",
+      "sha256": "7a26fb0eb708ee8e590f104c005df063554e424553fd8a779dfc5799fe1a715b"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_whole_h1_year_warm_20261216_001": {
     "TEST_authorized": false,
     "execution_authorized": false,
@@ -13378,14 +13474,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a fresh signed 160 W COLD role using WARM002 cursor 2 and replay only the original B96. Compare FULL10 against WARM002 cursor 3.",
-  "observed_utc": "2026-12-16T07:37:26.560361+00:00",
+  "next_action": "Prepare the distinct matched 5,171-update native year comparison using the proven segment boundary, same frozen original score support and priors. Requires new scientific one-use scope. Extra epochs remain a separate contrast.",
+  "observed_utc": "2026-12-16T07:52:34.520041+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -6,7 +6,13 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_WARM_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_YEAR_COLD_COMPLETE_CONSUMED`.
+COLD gjenopprettet WARM cursor 2 i en egen prosess og etter
+en ny fysisk Windows-oppstart. Én original B96 gjenskapte
+FULL10, utsiden og steghistorikken bit for bit ved cursor 3.
+TERMINAL `7a26fb0e`, RESULT `59c77b2d`, FINAL `d09a3d7b`.
+COLD leste den originale inputpakken med alle fem TF.
+Signert live 200 W er gjenopprettet (`0c1d177b`).
 WARM002 fullførte tre ekte pris- og H1-steg på 96, 29 og
 96 rader. Direkte H1-gradient nådde den delte projeksjonen
 på B29 og første originale B96. Checkpoint ved cursor 2 og
@@ -15,7 +21,8 @@ referansen ved cursor 3 besto fysisk FULL10-lesing. TERMINAL
 Signert 200 W er gjenopprettet (`f48085af`). WARM001 stoppet
 på ugyldig PowerShell-null før omstart (`981b6b86`), og
 WARM002 besto med atomisk CLR NullString.
-COLD skal gjenopprette cursor 2 og gjenta første originale B96.
+Neste vitenskapelige steg er den matchede årskontrasten med
+5 171 prissteg per arm og felles frossen leseflate.
 Gjenbruk beståtte, hashbundne data- og kildekontroller.
 Gjør ny live-sjekk ved faktisk tilstandsendring eller når
 oppstartsgaten krever fersk vertsobservasjon.
@@ -179,11 +186,11 @@ INITIAL, normalisering, RMS og global TRAIN-nevner beholdes.
 Dette er retrospektiv TRAIN med modning før original cutoff.
 Tolv tidlige H1-sider har målbar som lukker ved eller etter
 første originale utstedelse. Ingen modellsteg, DEV eller TEST
-ble brukt. Den native grensekontrollen er kildekvalifisert
+ble brukt. Den native grensekontrollen besto
 for B96, B29 og første originale B96 under signert 160 W.
-WARM publiserer checkpoint ved cursor 2. COLD gjenoppretter
-det i ny prosess og krever bitidentisk FULL10 etter replay
-av B96. Disse tre valgte batchene er mekanikkbevis. En full
+WARM lagret cursor 2 og COLD gjentok første originale B96
+bitidentisk i ny prosess. De tre valgte batchene beviser
+gjenoppretting på grensen. En full
 årskontrast og måling av flere epoker gjenstår.
 Fem samtidige direkte sidetap krever en egen matchet kontroll.
 En urørt fysisk TEST-adskilt DEV gjenstår.
