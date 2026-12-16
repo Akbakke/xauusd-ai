@@ -505,6 +505,20 @@ def whole_h1_sci002_reader_span_boot():
                        file_ref(whole_h1_sci002_reader_boot().post_path), WHOLE_H1_SCI002_READER_SPAN_NAME.lower())
 
 
+WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME = "M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002"
+
+
+def whole_h1_sci002_reader_span_retry_boot():
+    terminal = {
+        "path": str(EVIDENCE / "M5_WHOLE_H1_SCI002_READER_SPAN_20261216_001" / "TERMINAL.json"),
+        "sha256": "4693849ea73d23efdc8ed374b642fd7f3c00f9aba5915f395f7bda4c6c528182",
+    }
+    return BootContext(
+        WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME, terminal,
+        file_ref(whole_h1_sci002_reader_span_boot().post_path), WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME.lower(),
+    )
+
+
 def _whole_h1_context(context):
     return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT,
                        WHOLE_H1_YEAR_WARM_BOOT, WHOLE_H1_YEAR_EARLIER_BOOT) or (
@@ -513,7 +527,8 @@ def _whole_h1_context(context):
         context.name == WHOLE_H1_YEAR_REPEAT_NAME and context == whole_h1_year_repeat_boot()) or (
         context.name == WHOLE_H1_CONFLICT_SCOUT_NAME and context == whole_h1_conflict_scout_boot()) or (
         context.name == WHOLE_H1_SCI002_READER_NAME and context == whole_h1_sci002_reader_boot()) or (
-        context.name == WHOLE_H1_SCI002_READER_SPAN_NAME and context == whole_h1_sci002_reader_span_boot())
+        context.name == WHOLE_H1_SCI002_READER_SPAN_NAME and context == whole_h1_sci002_reader_span_boot()) or (
+        context.name == WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME and context == whole_h1_sci002_reader_span_retry_boot())
 
 
 def _whole_h1_scientific_recovery(previous_boot):
@@ -636,10 +651,18 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
         and previous["exit_code"] == 1 and previous["error_type"] == "RuntimeError"
         and previous["error"] == "PRICE_FACT_FROZEN_DEV_CENTERED_UP_MECHANICS_PRECLIP_ORACLE"
     )
+    reader_span_solver_rejected = (
+        context.name == WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME
+        and context == whole_h1_sci002_reader_span_retry_boot()
+        and previous["status"] == "FAILED" and previous["exit_code"] == 1
+        and previous["error"] == "RuntimeError('DIRECTION_PROBABILITY_REFERENCE_FIT_WARNING')"
+        and "result" not in previous and previous["remaining_invocations"] == 0
+        and previous["relaunch_allowed"] is False
+    )
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected)
+         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected)
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")

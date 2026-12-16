@@ -6,7 +6,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_EXPANDED_READER_CAPTURE_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED`.
+CPU-plan 001 stoppet på solvervarsel, før frossen koeffisientfil
+eller 2025-score. TERMINAL `4693849e`, FINAL `dc3eacf6`.
+En ny isolert CPU-plan kan bruke det eksisterende L-BFGS-budsjettet
+på 2 000 iterasjoner. Faste rader, C=1, toleranse og 2025-skår
+beholdes. Varsel forbruker også den nye planen.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
 Det frosne SCI002-checkpointet ved cursor 512 ga 9 012
 nye modne FIT-barer for april 2022–desember 2024 og 3 551
