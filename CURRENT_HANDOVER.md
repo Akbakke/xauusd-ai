@@ -6,8 +6,9 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_COMPLETE_CONSUMED_TRAIN_RANK_GAIN_ONLY`.
-TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
+Policy `AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY`.
+Siste lesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
+SCI002 har TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
 Windows-effekteierens live 200 W er verifisert og gjenopprettet.
 
@@ -41,15 +42,34 @@ observert OPP. QUIET er målt på 60 757 utstedelser, aktiv med
 ukjent side på 100 464 og ukjent aktivitet på 12. H1-ranggevinst
 innen måned gir ingen kvalifisert samlet sidemodell eller skalering.
 
-Neste kontrast er én skrivebeskyttet TRAIN-skåring på første
-sertifiserte utstedelse per unik hel provider-H1-målbar.
-Bruk frosne SCI002-prognoser og samme TRAIN-prior. Skåreren
-gjenskaper først utstedelsesvektede H1-skårer fra RESULT. 14
-fokuserte tester besto for barutvalg, støtter og skåring. Senere DEV må
-binde faktisk hele-H1-observasjon og kausal persistens. 2019–2020
-har 141 725 eldre native M5-kandidater og arkiverte providerdata.
-Ny felles feature-/målkvalifisering på disse radene trengs før en
-egen årskontrast. Ingen ny fit er innrømmet.
+### Én sertifisert utstedelse per hel H1-målbar
+
+Den frosne TRAIN-lesningen gjenskapte først alle 193 317
+sertifiserte utstedelser. Første sertifiserte utstedelse per
+målbar ga 16 602 barer med 8 895 OPP og 7 707 NED. 176 715
+gjentatte utstedelser ble tatt ut av denne sammenligningen.
+De to eksakt bundne TRAIN-arkivene hadde tre fysiske åpninger
+hver, med null avviste åpninger. Tre prognosefelter og 16
+tilstands-/aksefelter ble dekodet. Null fit og modellforwards.
+
+| H1 per målbar, TRAIN | SCI002 | Frossen prior |
+|---|---:|---:|
+| AUC innen måned | 0,520231 | 0,500000 |
+| Samlet AUC | 0,494361 | 0,500000 |
+| NLL | 0,693850 | 0,690585 |
+| Brier | 0,250326 | 0,248720 |
+
+Ranggevinsten innen måned består med én utstedelse per bar
+på 1 141 944 sammenlignbare par i 60 måneder. Samlet rangering
+og sannsynlighetsskår er fortsatt svakere enn prior.
+SCI002 valgte OPP på samtlige 16 602 barer ved terskel 0,50.
+
+Neste kontroll binder kausal persistens fra sist fullt lukket
+provider-H1 til det samme hele-H1-målet. Før senere skåring
+trengs et kvalifisert, fysisk TEST-adskilt utviklingsutvalg.
+2019–2020 har 141 725 eldre native M5-kandidater og arkiverte
+providerdata. Egen feature-/målkvalifisering med frossen
+normalisering gjenstår før en matchet årskontrast.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
