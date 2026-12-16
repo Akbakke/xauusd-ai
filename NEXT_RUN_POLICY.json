@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,12 +3890,12 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_001/TERMINAL.json",
-        "sha256": "4693849ea73d23efdc8ed374b642fd7f3c00f9aba5915f395f7bda4c6c528182"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
+        "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
       },
       "latest_terminal_evidence_gaps": [],
       "latest_terminal_evidence_scope": "Matched mature FIT span at one close, frozen 2025 original TRAIN comparison",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
@@ -6903,6 +6903,56 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_sci002_reader_span_20261216_002": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_FINAL.receipt.json",
+          "sha256": "95f909faa93442b92318c2c0aa0597be0b72f5cd22f59b398b4e7e23a4095bf2"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_SOURCE.receipt.json",
+          "sha256": "6043627049b7a7a7ae3530cbe1cb28cc71fcfa379d1eca6a4f4ef312b7ef0f50"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "054572dcc62d0266cd5baf4f072cfc9a945de842be087ca085d25316da0b7886"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/CLAIM.json",
+          "sha256": "e8318fc5dd527c4c251175b3c13999379787018126362f970646e9d2094ea6d1"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_HOST_SCOPE.json",
+          "sha256": "6cfe0d1bf68fc514584b8cf6d47364382466d7e420211cc23bf87afebde205a6"
+        },
+        "native_training_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PLAN.json",
+          "sha256": "b121df817f12f412e5e98d71793042d2dec447a5ddd9b5d5d820d7770d0fc252"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PREFLIGHT.json",
+          "sha256": "de49647822e8e48e0da8e5ede5c920da067c14a0212da78fad2cd99dac27255f"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_SOURCE_QUALIFICATION.json",
+          "sha256": "3e302e640f656540973aa51a7795326d9069d29e79d025dd423e42f2b3c156ac"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/RESULT.json",
+          "sha256": "5e4a7c248c6c7503e8100a5c3d0ae2213c85fd9af487f460bb6b518da615412b"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
+          "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_shared_gradient_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -7165,7 +7215,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The first matched CPU fit-span plan was consumed on a solver warning before any 2025 scores. Bind a new fit with only the fixed numerical iteration budget raised from 500 to 2000.",
+      "next_action": "Older additional mature FIT years improved the fixed readers versus matched-end recent-799, yet neither expanded reader beats both priors on frozen 2025. No native scaling or independent DEV gain is qualified. Use certified five-TF S support to assess a native directional mechanism.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7196,7 +7246,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T16:32:22.412675+00:00",
+      "observed_utc": "2026-12-16T16:41:29.538874+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7654,9 +7704,9 @@
         },
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": false,
-      "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -7803,15 +7853,15 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_001/TERMINAL.json",
-      "sha256": "4693849ea73d23efdc8ed374b642fd7f3c00f9aba5915f395f7bda4c6c528182"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
+      "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
     },
     "latest_terminal_evidence_gaps": [],
     "latest_terminal_evidence_scope": "Matched mature FIT span at one close, frozen 2025 original TRAIN comparison",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "The first matched CPU fit-span plan was consumed on a solver warning before any 2025 scores. Bind a new fit with only the fixed numerical iteration budget raised from 500 to 2000.",
-    "observed_utc": "2026-12-16T16:32:22.412672+00:00",
+    "next_action": "Older additional mature FIT years improved the fixed readers versus matched-end recent-799, yet neither expanded reader beats both priors on frozen 2025. No native scaling or independent DEV gain is qualified. Use certified five-TF S support to assess a native directional mechanism.",
+    "observed_utc": "2026-12-16T16:41:29.538870+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7938,9 +7988,9 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": false,
-    "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -7972,8 +8022,11 @@
     "frozen_SCI002_H1_matched_reader_direction_gain_qualified": false,
     "frozen_SCI002_H1_matched_reader_measured": true,
     "frozen_SCI002_five_TF_reader_increment_qualified": false,
+    "frozen_SCI002_reader_FIT_span_direction_gain_vs_both_priors_qualified": false,
+    "frozen_SCI002_reader_FIT_span_improves_proper_scores_vs_recent_799": true,
     "frozen_SCI002_readers_large_FIT_to_Q1_transfer_gap_measured": true,
     "frozen_SCI002_readers_matched_FIT_and_Q1_measured": true,
+    "frozen_SCI002_readout_fit_span_measured": true,
     "frozen_checkpoint_TRAIN_progression_measured": true,
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
@@ -14489,6 +14542,56 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_sci002_reader_span_20261216_002": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_FINAL.receipt.json",
+      "sha256": "95f909faa93442b92318c2c0aa0597be0b72f5cd22f59b398b4e7e23a4095bf2"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_SOURCE.receipt.json",
+      "sha256": "6043627049b7a7a7ae3530cbe1cb28cc71fcfa379d1eca6a4f4ef312b7ef0f50"
+    },
+    "TEST_authorized": false,
+    "boot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "054572dcc62d0266cd5baf4f072cfc9a945de842be087ca085d25316da0b7886"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/CLAIM.json",
+      "sha256": "e8318fc5dd527c4c251175b3c13999379787018126362f970646e9d2094ea6d1"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_HOST_SCOPE.json",
+      "sha256": "6cfe0d1bf68fc514584b8cf6d47364382466d7e420211cc23bf87afebde205a6"
+    },
+    "native_training_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PLAN.json",
+      "sha256": "b121df817f12f412e5e98d71793042d2dec447a5ddd9b5d5d820d7770d0fc252"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_PREFLIGHT.json",
+      "sha256": "de49647822e8e48e0da8e5ede5c920da067c14a0212da78fad2cd99dac27255f"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002_SOURCE_QUALIFICATION.json",
+      "sha256": "3e302e640f656540973aa51a7795326d9069d29e79d025dd423e42f2b3c156ac"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/RESULT.json",
+      "sha256": "5e4a7c248c6c7503e8100a5c3d0ae2213c85fd9af487f460bb6b518da615412b"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
+      "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_shared_gradient_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -14751,14 +14854,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The first matched CPU fit-span plan was consumed on a solver warning before any 2025 scores. Bind a new fit with only the fixed numerical iteration budget raised from 500 to 2000.",
-  "observed_utc": "2026-12-16T16:32:22.412663+00:00",
+  "next_action": "Older additional mature FIT years improved the fixed readers versus matched-end recent-799, yet neither expanded reader beats both priors on frozen 2025. No native scaling or independent DEV gain is qualified. Use certified five-TF S support to assess a native directional mechanism.",
+  "observed_utc": "2026-12-16T16:41:29.538861+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED",
+  "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

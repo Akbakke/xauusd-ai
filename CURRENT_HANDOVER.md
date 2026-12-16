@@ -6,12 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SCI002_READER_SPAN_FAILED_CONSUMED`.
-CPU-plan 001 stoppet på solvervarsel, før frossen koeffisientfil
-eller 2025-score. TERMINAL `4693849e`, FINAL `dc3eacf6`.
-En ny isolert CPU-plan kan bruke det eksisterende L-BFGS-budsjettet
-på 2 000 iterasjoner. Faste rader, C=1, toleranse og 2025-skår
-beholdes. Varsel forbruker også den nye planen.
+Policy `AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED`.
+Bredt FIT med 10 598 modne H1-barer bedret begge frosne
+leserne mot de siste 799 med samme sluttdato. På 3 551
+2025-barer ga bred H1-leser AUC 0,518266 innen måned og
+NED-recall 19,25 %, med høyere NLL og Brier enn begge priorer.
+TERMINAL `bddfa332`, RESULT `5e4a7c24` og FINAL `95f909fa`.
+Den første solverplanen stoppet før 2025-skår (`4693849e`).
+Den avgrensede reserveplanen beholdt C=1 og toleransen,
+og økte bare iterasjonsbudsjettet fra 500 til 2 000.
+
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
 Det frosne SCI002-checkpointet ved cursor 512 ga 9 012
 nye modne FIT-barer for april 2022–desember 2024 og 3 551
@@ -516,6 +520,44 @@ beviset. Native isolert S-supervisjon på alle fem hoder
 og nye optimizersteg er foreløpig umålt. FIT-auditen
 korrigerte en rapportnøkkel i plan 002 etter at 001 stoppet.
 Ingen refit, modellforward, DEV eller TEST.
+
+### Samme FIT-slutt, flere FIT-år og frossen 2025-skår
+
+SCI002 cursor 512 og begge tokenflater var frosset. Samme
+L2-oppskrift med C=1 ble brukt på de siste 799 modne barene
+og 10 598 modne barer gjennom 2024. Armene hadde identisk
+siste FIT-utstedelse og samme SCORE-populasjon. Vi gjenbrukte
+også de to leserne frosset på Q4 2021. Bredt FIT dekker
+flere og eldre regimer ved samme sluttdato. At flere rader
+bedrer skåren er en måling for den frosne leseren.
+
+| 3 551 sertifiserte 2025-barer | AUC innen måned | NLL | Brier | NED-recall | Balansert treffrate |
+|---|---:|---:|---:|---:|---:|
+| Native SCI002 cursor 512 | 0,503009 | 0,687505 | 0,247182 | 0,0000 | 0,5000 |
+| Q4 2021, 799, H1 | 0,507522 | 0,807703 | 0,288786 | 0,3552 | 0,5038 |
+| Q4 2021, 799, fem TF | 0,504106 | 0,906364 | 0,316942 | 0,4893 | 0,4937 |
+| Siste 799, H1 | 0,499054 | 0,806564 | 0,292424 | 0,5386 | 0,4994 |
+| Siste 799, fem TF | 0,503079 | 0,938200 | 0,326200 | 0,6137 | 0,5066 |
+| Bredt FIT, H1 | 0,518266 | 0,689072 | 0,247889 | 0,1925 | 0,5073 |
+| Bredt FIT, fem TF | 0,515366 | 0,710858 | 0,256904 | 0,1342 | 0,5051 |
+| Frossen TRAIN-prior | 0,500000 | 0,686260 | 0,246562 | 0,0000 | 0,5000 |
+| Prior fra modne distinkte barer før 2025 | 0,500000 | 0,687422 | 0,247140 | 0,0000 | 0,5000 |
+| Arkivert kausal persistens | 0,483957 | 0,786666 | 0,290601 | 0,2741 | 0,4887 |
+
+Bred H1 fikk bedre AUC enn native i 7 av 12 måneder og
+lavere NLL enn frossen TRAIN-prior i 6 av 12. Samlet slo
+begge brede lesere kausal persistens på NLL og Brier.
+Begge lå bak begge priorene på samme skårer. Den brede
+fem-TF-leseren ga svakere skårer enn bred H1. Lesertesten
+måler de frosne tokenene, der H1 allerede bruker delt MTF-
+informasjon. Samlet tosidig retning er fortsatt svakt dokumentert.
+
+Fire CPU-leserfits; 130/327 iterasjoner for siste 799 og
+145/809 for bredt H1/fem TF. Den utvidede solvergrensen
+endret ingen rader, skalering, C eller toleranse. Ingen
+native modellforward, refit på SCORE, DEV eller TEST.
+2025 er original TRAIN med full-TRAIN-normalisering i
+donormodellen. Det beviser ingen senere native generalisering.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
