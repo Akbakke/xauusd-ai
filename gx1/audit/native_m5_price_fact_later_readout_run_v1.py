@@ -662,7 +662,7 @@ def bundle(stage, label, binding, refs):
             need(path.suffix in {".json", ".py", ".sh", ".log"}
                  and (path.is_relative_to(host.REPO) or path.is_relative_to(host.EVIDENCE)
                       or reference == readout.PERSISTENCE_MANIFEST
-                      or (stage == WHOLE_H1_SUPPORT and label == "SOURCE"
+                      or (stage in (WHOLE_H1_SUPPORT, FIVE_SIDE_PRIOR_LEVEL) and label == "SOURCE"
                           and reference in WHOLE_H1_PROVIDER_METADATA)), "ARCHIVE_SCOPE")
     return storage.write_local_archive(stage.name, stage.key, label, binding, members,
                                        archive.archive_paths(label, name=stage.name))
