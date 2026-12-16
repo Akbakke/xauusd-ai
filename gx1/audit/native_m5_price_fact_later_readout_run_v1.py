@@ -65,6 +65,7 @@ GRADIENT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_GRADIENT_20261215_001", None)
 BATCH_SUPPORT = Stage("M5_PRICE_FACT_AUX0_TRAIN_UP_BATCH_SUPPORT_20261215_001", None)
 CENTERED_JUNE_SCORE = Stage(centered_june.SCORE, None)
 LEVEL_RANK = Stage(level_rank.NAME, None)
+FIVE_SIDE_PRIOR_LEVEL = Stage("M5_FIVE_SIDE_PRIOR_LEVEL_20261216_001", None)
 CROSS_JUNE_SCORE = Stage(cross_june.SCORE, None)
 TRAIN_HEAD_SCORE = Stage(train_head.SCORE, None)
 PAIRWISE_JUNE = Stage("M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001", "FORECAST.npz")
@@ -86,7 +87,7 @@ WHOLE_H1_SOURCE_REJECTED = {
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
           "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE,
           "train_head_score": TRAIN_HEAD_SCORE, "pairwise_june": PAIRWISE_JUNE,
-          "whole_h1_support": WHOLE_H1_SUPPORT}
+          "whole_h1_support": WHOLE_H1_SUPPORT, "five_side_prior_level": FIVE_SIDE_PRIOR_LEVEL}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -137,6 +138,15 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == FIVE_SIDE_PRIOR_LEVEL:
+        leaves = (
+            "gx1/audit/native_m5_five_side_prior_level_v1.py",
+            "gx1/audit/native_m5_five_side_pair_work_v1.py",
+            "gx1/audit/native_m5_price_fact_whole_h1_bar_readout_v1.py",
+            "gx1/audit/native_m5_whole_h1_conflict_pair_work_v1.py",
+            "tests/test_native_m5_five_side_prior_level_v1.py",
+        )
+        return [*source_refs(WHOLE_H1_SUPPORT), *(host.file_ref(host.REPO / leaf) for leaf in leaves)]
     if stage == WHOLE_H1_SUPPORT:
         leaves = (
             "gx1/audit/native_m5_price_fact_later_readout_run_v1.py",
@@ -545,7 +555,12 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == WHOLE_H1_SUPPORT:
+    if stage == FIVE_SIDE_PRIOR_LEVEL:
+        from gx1.audit import native_m5_five_side_prior_level_v1 as five_level
+
+        inputs, metadata, parents, predecessor = five_level.bindings()
+        need(stage.name == five_level.NAME and inputs == q["exact_inputs"], "EXACT_FROZEN_PRIOR_LEVEL_INPUTS")
+    elif stage == WHOLE_H1_SUPPORT:
         from gx1.audit import native_m5_price_fact_whole_h1_support_v1 as whole_h1
 
         inputs, metadata, parents = whole_h1.bindings()
@@ -601,7 +616,8 @@ def plan_document(stage):
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
     rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE, WHOLE_H1_SUPPORT)
             else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE, PAIRWISE_JUNE)
-            else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
+            else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT)
+            else metadata["rows"] if stage == FIVE_SIDE_PRIOR_LEVEL else 28335)
     evaluation = {} if stage != PAIRWISE_JUNE else {"evaluation": {
         "primary": "within_UTC_week_pair_weighted_AUC_1440",
         "primary_baseline": "frozen_causal_persistence",
@@ -848,6 +864,14 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["forward_calls"] == report["fit_calls"] == report["optimizer_updates"] == 0,
                  "EXACT_PAIRED_LEVEL_RANK")
             body = {"diagnostic": report, "NN_forwards": 0}
+        elif stage == FIVE_SIDE_PRIOR_LEVEL:
+            from gx1.audit import native_m5_five_side_prior_level_v1 as five_level
+
+            report = five_level.run(inputs, metadata, guard, stage.root, binding, claim)
+            need(report["rows"] == plan["rows"] and report["fit_calls"] == report["NN_forwards"] == 0
+                 and report["outcome_opened_after_forecast_seal"] is True and report["test_data_used"] is False,
+                 "EXACT_FIVE_SIDE_PRIOR_LEVEL")
+            body = {"diagnostic": report, "TRAIN_only": True, "NN_forwards": 0}
         elif stage == WHOLE_H1_SUPPORT:
             from gx1.audit import native_m5_price_fact_whole_h1_support_v1 as whole_h1
 
@@ -874,7 +898,7 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
         need(0 < peak <= cap["memory_max"], "VERIFIED_CGROUP_PEAK")
         result = host.publish(stage.root / "RESULT.json", {
             **body, "plan": binding, "claim": claim, "fit_calls": 0, "optimizer_updates": 0, "test_data_used": False,
-            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT, TRAIN_HEAD_SCORE, WHOLE_H1_SUPPORT), "payload": guard, "peak_memory_bytes": peak,
+            "reused_development_only": stage not in (GRADIENT, BATCH_SUPPORT, TRAIN_HEAD_SCORE, WHOLE_H1_SUPPORT, FIVE_SIDE_PRIOR_LEVEL), "payload": guard, "peak_memory_bytes": peak,
             "elapsed_seconds": time.monotonic() - start,
         })
     except BaseException as exc:
@@ -914,6 +938,18 @@ def finish(stage, binding, policy_ref, lane, guard):
                 need(records["claim"] == terminal["claim"] and records["plan"] == binding
                      and (terminal["status"] != "COMPLETE" or result["diagnostic"][key] == seal),
                      "EXACT_FINAL_LEVEL_RANK_SEAL")
+                refs.append(seal)
+    if stage == FIVE_SIDE_PRIOR_LEVEL:
+        from gx1.audit import native_m5_five_side_prior_level_v1 as five_level
+
+        for key, file in (("level", five_level.LEVEL_SEAL), ("forecast", five_level.FORECAST_SEAL)):
+            path = stage.root / file
+            if terminal["status"] == "COMPLETE" or path.is_file():
+                seal = host.file_ref(path)
+                records = host.read(seal, path)
+                need(records["claim"] == terminal["claim"] and records["plan"] == binding
+                     and (terminal["status"] != "COMPLETE" or result["diagnostic"][key] == seal),
+                     "EXACT_FINAL_FIVE_SIDE_LEVEL_SEAL")
                 refs.append(seal)
     seal_path = stage.root / "FORECAST.json"
     if stage in (SCORE, PAIRWISE_JUNE) and (terminal["status"] == "COMPLETE" or seal_path.is_file()):

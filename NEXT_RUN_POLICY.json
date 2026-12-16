@@ -7274,7 +7274,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
+      "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7922,7 +7922,7 @@
     "latest_terminal_evidence_scope": "Matched native price plus H1 versus price plus five certified side heads",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_matched_native_forecast",
-    "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
+    "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
     "observed_utc": "2026-12-16T17:19:41.944728+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -14972,7 +14972,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
+  "next_action": "Run one unlabeled FIT prior-level diagnostic with archived five-side predictions on exact M5/M15 Q1 original TRAIN support. Freeze adjusted forecasts before opening truth. Independent DEV remains source-blocked.",
   "observed_utc": "2026-12-16T17:19:41.944717+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

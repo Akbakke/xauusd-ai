@@ -54,7 +54,33 @@ Neste kvalifisering trenger en separat OANDA-akse med D1-
 forhistorikk før uavhengig skår. Behold plan og frosne prediksjoner.
 Alle kjøringsporter er stengt, og TEST er forseglet.
 
-### Siste forbrukte kjøring
+### Urørt utviklingskilde og nivåkontroll
+
+Ny metadataobservasjon fant ingen ekstra sammenhengende M5-akse.
+V3 slutter 1. juli 2026, V4 er forseglet og oktober–november har
+25 brukbare D1-rader. OANDAs separate D1-referanse går til utgangen
+av 2025, og de to andre M5-kallene gjelder åpninger i 2021.
+Selv kalenderdagene siden 1. juli er under 252 per 16. desember,
+før markedslukkinger og indikatoroppvarming. En eventuell ny
+offlineakse må dokumentere faktisk kontinuitet og fysisk
+TEST-eksklusjon for inputhistorikk og utfall.
+
+Den arkiverte Brier-differansen på Q1-barene for M5 og M15 er
+henholdsvis +0,000012576 og +0,000055561 mot frossen prior.
+Gjennomsnittsnivåets bidrag er +0,000160456 og +0,000189391.
+Den sentrerte resten er −0,000147880 og −0,000133830.
+Dette observerte skille bruker Q1-fasit til diagnose.
+
+Kontrollen for prognosebruk låser én additiv logitjustering for
+M5 og M15. Gjennomsnittlig sannsynlighet på de 24 576 arkiverte
+FIT-utstedelsene bringes til opprinnelig frossen TRAIN-prior
+uten å lese fasit. Justeringen og Q1-prognosene forsegles før
+målarkivet åpnes. Original Q1-skår må gjenskapes på eksakt
+sertifisert støtte. Log loss, Brier og OPP/NED-recall vurderes
+med forhåndsbundet sammenligning mot frossen prior og rå
+prognose. Kontrollens Q1-rader ligger i original TRAIN.
+
+### Tidligere frossen leserkontroll
 
 Policy `AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED`.
 Bredt FIT med 10 598 modne H1-barer bedret begge frosne
