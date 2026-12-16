@@ -6826,7 +6826,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
+      "next_action": "Conflict scout source implemented and focused tests passed. Bind a fresh signed host scope, preflight the exact one-shot 256-batch route, then compare against existing SCI002 cursor 512 on frozen Q1 2022 TRAIN.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7471,7 +7471,7 @@
     "latest_terminal_evidence_scope": "Paired stateless CPU F32 AdamW proposals from authentic SCI002 moments",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
+    "next_action": "Conflict scout source implemented and focused tests passed. Bind a fresh signed host scope, preflight the exact one-shot 256-batch route, then compare against existing SCI002 cursor 512 on frozen Q1 2022 TRAIN.",
     "observed_utc": "2026-12-16T15:11:38.317515+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -14063,7 +14063,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
+  "next_action": "Conflict scout source implemented and focused tests passed. Bind a fresh signed host scope, preflight the exact one-shot 256-batch route, then compare against existing SCI002 cursor 512 on frozen Q1 2022 TRAIN.",
   "observed_utc": "2026-12-16T15:11:38.317505+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

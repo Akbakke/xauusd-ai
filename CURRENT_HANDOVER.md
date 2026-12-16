@@ -342,6 +342,28 @@ lesende preflight fant dekoratørfilen for AdamW i stedet
 for den pinnede implementasjonen. Etter kildeoppslag gjennom
 dekoratøren besto preflight før første CLAIM.
 
+### Matchet native kontroll av H1-prioritet
+
+Klarsjekket kilde for én kandidat fra autentisk SCI002 cursor
+256. Den tar de 256 påfølgende originale B96-stegene til
+cursor 512. Det allerede lagrede native `CURSOR000512` med
+FULL10 er den matchede referansen. En ekstra referansefit
+er overflødig. Det originale prefikset og AdamW-momentene
+er bundet, med samme loss, prisfasit, H1-masker og optimizer
+for kandidaten. Bare backbone-gradienten korrigeres, og bare
+ved negativ kryssdot mellom pris og sertifisert H1-side.
+Normklipp og AdamW følger samme native inngang.
+
+Skåren bruker januar–mars 2022 i original TRAIN, etter at
+siste fit-mål er modent. Den dekker 787 distinkte H1-målbarer
+med 356 NED og 431 OPP, samt pris over hele den samme
+utstedelsesperioden. Prior og kausal persistens gjenbrukes
+etter eksakt målbar- og støttematch. QUIET og UNKNOWN er egne
+fasitstøtter. Kandidaten må gjennom streng checkpoint-restore
+før frossen skåring. 13 fokuserte kildetester dekker ruting,
+matchet launcher, stengt helepokeport og skåringsgrensen.
+GPU-utfallet gjenstår. TEST og DEV er stengt.
+
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
 SCI001 med plan `2b0f2ba8` tok CLAIM `14a0afab` etter fysisk

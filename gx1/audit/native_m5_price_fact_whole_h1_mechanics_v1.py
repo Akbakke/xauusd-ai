@@ -1,7 +1,7 @@
 """Isolated certified side BCE on the native next-whole-H1 readout."""
 
 from contextlib import ExitStack, contextmanager
-from math import pi, sqrt
+from math import isfinite, pi, sqrt
 
 import numpy as np
 
@@ -81,6 +81,59 @@ def h1_side_term(output, trace, known, up, *, fit_rows, train_m):
     labels = torch.tensor(up[known], dtype=torch.float64, device=raw.device)
     numerator = binary_cross_entropy_with_logits(raw[mask, 0].to(torch.float64), labels, reduction="sum")
     return {**report, "loss": (fit_rows / BATCH) * numerator / train_m, "numerator": numerator}
+
+
+def backward_with_h1_priority(model, price_loss, h1_loss):
+    """Keep ordinary backward; remove conflicting price gradient on the backbone only."""
+    import torch
+
+    named = tuple(model.named_parameters())
+    _need(all(parameter.grad is None for _, parameter in named), "PROJECTION_REQUIRES_FRESH_GRADIENTS")
+    if h1_loss is None:
+        price_loss.backward()
+        return {"conflict": False, "projection_coefficient": 0.0, "shared_price_squared_L2": None,
+                "shared_h1_squared_L2": 0.0, "shared_cross_dot": 0.0,
+                "shared_parameter_tensors": 0, "autograd_grad_calls": 0}
+
+    backbone = tuple(parameter for name, parameter in named if name.startswith("backbone.") and parameter.requires_grad)
+    _need(backbone and all(parameter.device == price_loss.device for parameter in backbone)
+          and h1_loss.device == price_loss.device, "PROJECTION_SHARED_BACKBONE_DEVICE")
+    price_grad = torch.autograd.grad(price_loss, backbone, retain_graph=True, allow_unused=True)
+    h1_grad = torch.autograd.grad(h1_loss, backbone, retain_graph=True, allow_unused=True)
+    price_squares, h1_squares, dots = [], [], []
+    for p, h in zip(price_grad, h1_grad, strict=True):
+        p64 = None if p is None else p.to(torch.float64)
+        h64 = None if h is None else h.to(torch.float64)
+        if p64 is not None:
+            price_squares.append(p64.square().sum())
+        if h64 is not None:
+            h1_squares.append(h64.square().sum())
+        if p64 is not None and h64 is not None:
+            dots.append((p64 * h64).sum())
+    del price_grad
+    zero = price_loss.new_zeros((), dtype=torch.float64)
+    price_sq, h1_sq, dot = torch.stack(tuple(torch.stack(parts).sum() if parts else zero
+                                           for parts in (price_squares, h1_squares, dots))).tolist()
+    _need(all(isfinite(value) for value in (price_sq, h1_sq, dot)) and (dot >= 0.0 or h1_sq > 0.0),
+          "PROJECTION_FINITE_SHARED_GEOMETRY")
+    conflict = dot < 0.0
+    coefficient = -dot / h1_sq if conflict else 0.0
+    _need(isfinite(coefficient), "PROJECTION_FINITE_COEFFICIENT")
+    if not conflict:
+        del h1_grad
+
+    (price_loss + h1_loss).backward()
+    if conflict:
+        with torch.no_grad():
+            _need(all(h is None or parameter.grad is not None for parameter, h in zip(backbone, h1_grad, strict=True)),
+                  "PROJECTION_CANONICAL_SHARED_GRADIENT")
+            for parameter, h in zip(backbone, h1_grad, strict=True):
+                if h is not None:
+                    # Match the qualified F32 proposal, retaining direct backward's rounding.
+                    parameter.grad.add_(h, alpha=coefficient)
+    return {"conflict": conflict, "projection_coefficient": coefficient, "shared_price_squared_L2": price_sq,
+            "shared_h1_squared_L2": h1_sq, "shared_cross_dot": dot,
+            "shared_parameter_tensors": len(backbone), "autograd_grad_calls": 2}
 
 
 def _max_error(actual, expected, magnitude, *, terms):

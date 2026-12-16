@@ -468,12 +468,26 @@ def whole_h1_year_repeat_boot():
                        file_ref(earlier.post_path), WHOLE_H1_YEAR_REPEAT_NAME.lower())
 
 
+WHOLE_H1_CONFLICT_SCOUT_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_CONFLICT_SCOUT_20261216_001"
+
+
+def whole_h1_conflict_scout_boot():
+    prior = whole_h1_year_repeat_boot()
+    terminal = {
+        "path": str(EVIDENCE / "M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001" / "TERMINAL.json"),
+        "sha256": "92d2f7ff2a7c1c786ab2affa5a21970dc9a0547a0e4e3ca6b7b8badb5bf7d136",
+    }
+    return BootContext(WHOLE_H1_CONFLICT_SCOUT_NAME, terminal, file_ref(prior.post_path),
+                       WHOLE_H1_CONFLICT_SCOUT_NAME.lower())
+
+
 def _whole_h1_context(context):
     return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT,
                        WHOLE_H1_YEAR_WARM_BOOT, WHOLE_H1_YEAR_EARLIER_BOOT) or (
         context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot()) or (
         context.name == WHOLE_H1_YEAR_COLD_NAME and context == whole_h1_year_cold_boot()) or (
-        context.name == WHOLE_H1_YEAR_REPEAT_NAME and context == whole_h1_year_repeat_boot())
+        context.name == WHOLE_H1_YEAR_REPEAT_NAME and context == whole_h1_year_repeat_boot()) or (
+        context.name == WHOLE_H1_CONFLICT_SCOUT_NAME and context == whole_h1_conflict_scout_boot())
 
 
 def _whole_h1_scientific_recovery(previous_boot):

@@ -108,7 +108,7 @@ def _readout_parameters(model):
 
 
 def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, expected_known,
-          raw_packet=None, measure_preclip=False):
+          raw_packet=None, measure_preclip=False, h1_priority=False):
     import torch
 
     head, price_heads, other_aux = parameters
@@ -144,7 +144,12 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
         preclip["preclip"] = proof
         counts["autograd_grad_calls"] += proof["autograd_grad_calls"]
     loss = price_loss + term["loss"] if supported else price_loss
-    loss.backward()
+    if h1_priority:
+        route = mechanics.h1.backward_with_h1_priority(model, price_loss, term["loss"])
+        preclip["shared_gradient_projection"] = route
+        counts["autograd_grad_calls"] += route["autograd_grad_calls"]
+    else:
+        loss.backward()
     counts["backward_calls"] += 1
     _need(all((item.grad is not None) is supported for item in head)
           and all(item.grad is not None for item in price_heads)

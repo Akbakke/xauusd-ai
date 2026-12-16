@@ -149,3 +149,72 @@ def test_term_rejects_nonidentical_stacked_h1_values_and_unknown_positive():
     impossible[~known] = True
     with pytest.raises(ValueError, match="CERTIFIED_H1_SIDE_MASKS"):
         work.h1_side_term(output, trace, known, impossible, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+
+
+def _projection_case(mode):
+    model = nn.Module()
+    model.backbone = nn.Module()
+    model.readout = nn.Module()
+    for name, values in (("shared", [0.5, -0.5]), ("price_only", [0.25]), ("h1_only", [0.5]), ("unused", [1.0])):
+        model.backbone.register_parameter(name, nn.Parameter(torch.tensor(values)))
+    for name in ("price", "h1", "other"):
+        model.readout.register_parameter(name, nn.Parameter(torch.tensor([0.25])))
+    body, heads = model.backbone, model.readout
+    price = (2 * body.shared[0] + 2 * body.price_only.sum() + heads.price.square().sum()).to(torch.float64)
+    if mode == "empty":
+        h1 = None
+    else:
+        h1 = heads.h1.square().sum()
+        if mode != "head_only":
+            direction = -1 if mode == "negative" else 1
+            h1 = h1 + direction * body.shared[0] + body.shared[1] + body.h1_only.sum()
+        h1 = h1.to(torch.float64)
+    return model, price, h1
+
+
+@pytest.mark.parametrize("mode,calls", [("empty", 0), ("head_only", 2), ("positive", 2)])
+def test_h1_priority_no_op_keeps_direct_backward_bits(mode, calls):
+    ordinary, price, h1 = _projection_case(mode)
+    (price if h1 is None else price + h1).backward()
+    model, price, h1 = _projection_case(mode)
+    state, rng = deepcopy(model.state_dict()), torch.get_rng_state().clone()
+    proof = work.backward_with_h1_priority(model, price, h1)
+    assert proof["conflict"] is False and proof["projection_coefficient"] == 0
+    assert proof["autograd_grad_calls"] == calls
+    assert proof["shared_cross_dot"] == (2 if mode == "positive" else 0)
+    for value, expected in zip(model.parameters(), ordinary.parameters(), strict=True):
+        if expected.grad is None:
+            assert value.grad is None
+        else:
+            assert work._same_bits(value.grad, expected.grad)
+    assert all(torch.equal(value, state[key]) for key, value in model.state_dict().items())
+    assert torch.equal(torch.get_rng_state(), rng)
+
+
+def test_h1_priority_negative_projection_keeps_heads_and_unused_backbone_slots():
+    ordinary, price, h1 = _projection_case("negative")
+    (price + h1).backward()
+    model, price, h1 = _projection_case("negative")
+    state, rng = deepcopy(model.state_dict()), torch.get_rng_state().clone()
+    proof = work.backward_with_h1_priority(model, price, h1)
+    assert proof["conflict"] is True and proof["autograd_grad_calls"] == 2
+    assert proof["shared_cross_dot"] == -2 and proof["shared_price_squared_L2"] == 8
+    assert proof["shared_h1_squared_L2"] == 3 and proof["projection_coefficient"] == 2 / 3
+    body = model.backbone
+    wanted = ordinary.backbone.shared.grad.add(torch.tensor([-1.0, 1.0]), alpha=2 / 3)
+    assert work._same_bits(body.shared.grad, wanted)
+    assert work._same_bits(body.h1_only.grad, ordinary.backbone.h1_only.grad.add(torch.ones(1), alpha=2 / 3))
+    assert work._same_bits(body.price_only.grad, ordinary.backbone.price_only.grad)
+    assert body.unused.grad is model.readout.other.grad is None
+    for key in ("price", "h1"):
+        assert work._same_bits(getattr(model.readout, key).grad, getattr(ordinary.readout, key).grad)
+    assert all(torch.equal(value, state[key]) for key, value in model.state_dict().items())
+    assert torch.equal(torch.get_rng_state(), rng)
+
+
+def test_h1_priority_rejects_unexpected_accumulated_gradients():
+    model, price, h1 = _projection_case("negative")
+    model.readout.other.grad = torch.ones(1)
+    with pytest.raises(ValueError, match="PROJECTION_REQUIRES_FRESH_GRADIENTS"):
+        work.backward_with_h1_priority(model, price, h1)
+    assert model.backbone.shared.grad is None

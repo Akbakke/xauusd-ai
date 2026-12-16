@@ -37,6 +37,7 @@ SUPPORT = {
 }
 RUNTIME_REFERENCE = centered_june.SCIENCE["plan"]
 SCI_LIMITS = {**LIMITS, "MAX_WALL_SECONDS": 45030, "MODEL_MAX_WALL_SECONDS": 45000}
+CONFLICT_SCOUT_LIMITS = {**LIMITS, "MAX_WALL_SECONDS": 4500, "MODEL_MAX_WALL_SECONDS": 4470}
 SCI002_LIMITS = {**SCI_LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
 YEAR_LIMITS = {**LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
 YEAR_VISITS = (0, 1476, 1477)
@@ -72,7 +73,13 @@ class Stage(established.Stage):
         return self.year_arm is not None
 
     @property
+    def conflict_scout(self):
+        return self.name == boot.WHOLE_H1_CONFLICT_SCOUT_NAME
+
+    @property
     def limits(self):
+        if self.conflict_scout:
+            return CONFLICT_SCOUT_LIMITS
         if self.year_scientific:
             return SCI002_LIMITS
         if self.year_boundary:
@@ -83,6 +90,8 @@ class Stage(established.Stage):
 
     @property
     def context(self):
+        if self.conflict_scout:
+            return boot.whole_h1_conflict_scout_boot()
         if self.year_scientific:
             return boot.whole_h1_year_earlier_boot() if self.year_arm == "earlier" else boot.whole_h1_year_repeat_boot()
         if self.year_boundary:
@@ -95,6 +104,11 @@ class Stage(established.Stage):
 
     @property
     def outputs(self):
+        if self.conflict_scout:
+            from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+            return [*PUBLIC_OUTPUTS, pair.BASELINE_FORECAST, pair.PROJECTED_FORECAST,
+                    pair.CAPSULE + ".pt", pair.CAPSULE + "_RECEIPT.json"]
         if self.year_scientific:
             from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
 
@@ -113,6 +127,10 @@ class Stage(established.Stage):
 
     @property
     def updates(self):
+        if self.conflict_scout:
+            from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+            return pair.STOP - pair.START
         if self.year_scientific:
             return YEAR_SCI_VISITS
         if self.year_boundary:
@@ -130,7 +148,9 @@ YEAR_WARM = Stage("warm", boot.WHOLE_H1_YEAR_WARM_NAME, boot.WHOLE_H1_YEAR_WARM_
 YEAR_COLD = Stage("cold", boot.WHOLE_H1_YEAR_COLD_NAME, boot.WHOLE_H1_YEAR_COLD_NAME.lower())
 YEAR_EARLIER = Stage("scientific", boot.WHOLE_H1_YEAR_EARLIER_NAME, boot.WHOLE_H1_YEAR_EARLIER_NAME.lower())
 YEAR_REPEAT = Stage("scientific", boot.WHOLE_H1_YEAR_REPEAT_NAME, boot.WHOLE_H1_YEAR_REPEAT_NAME.lower())
-STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD, YEAR_EARLIER, YEAR_REPEAT)}
+CONFLICT_SCOUT = Stage("scientific", boot.WHOLE_H1_CONFLICT_SCOUT_NAME, boot.WHOLE_H1_CONFLICT_SCOUT_NAME.lower())
+STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD, YEAR_EARLIER, YEAR_REPEAT,
+                                        CONFLICT_SCOUT)}
 
 
 def need(condition, detail):
@@ -189,6 +209,13 @@ def source_refs(stage=None):
     if stage is not None and stage.year_scientific:
         for relative in ("gx1/audit/native_m5_whole_h1_year_scientific_work_v1.py",
                          "tests/test_native_m5_whole_h1_year_scientific_route_v1.py"):
+            ref = host.file_ref(host.REPO / relative)
+            sources[ref["path"]] = ref
+    if stage is not None and stage.conflict_scout:
+        for relative in ("gx1/audit/native_m5_whole_h1_conflict_pair_work_v1.py",
+                         "gx1/audit/native_m5_h1_linear_host_v1.py",
+                         "gx1/audit/native_m5_price_fact_whole_h1_bar_readout_v1.py",
+                         "tests/test_native_m5_whole_h1_conflict_pair_v1.py"):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
     return list(sources.values())
@@ -264,6 +291,13 @@ def _year_inputs(stage):
 
 def inputs_for(stage):
     """Preboot-checkable archived metadata. No runtime collector or payload opens."""
+    if stage.conflict_scout:
+        from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+        inputs, parents, _ = pair.bindings()
+        unique = {ref["path"]: ref for ref in parents}
+        need(all(unique[ref["path"]] == ref for ref in parents), "EXACT_CONFLICT_SCOUT_PARENT_HASHES")
+        return inputs, list(unique.values())
     if stage.year_boundary or stage.year_scientific:
         return _year_inputs(stage)
     result, _, refs = archived.source_receipts(SUPPORT_NAME, SUPPORT["terminal"], SUPPORT["final"])
@@ -347,7 +381,21 @@ def qualification(stage):
     return binding, qualified
 
 
+def _method(stage):
+    if stage.conflict_scout:
+        from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+        return pair.METHOD
+    return METHOD
+
+
 def _scope(stage):
+    if stage.conflict_scout:
+        from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+        return {"original_checkpoint_cursor": pair.START, "baseline_borrowed_cursor": pair.STOP,
+                "optimizer_updates": stage.updates, "TRAIN_score_UTC_issue_months": list(pair.SCORE_MONTHS),
+                "TRAIN_only": True}
     if stage.year_scientific:
         return {"year_arm": stage.year_arm, "TRAIN_only": True,
                 "optimizer_updates": YEAR_SCI_VISITS, "frozen_TRAIN_scoring_rows": SCI_ROWS}
@@ -414,7 +462,9 @@ def build_plan(stage):
          and all(runtime[key] == prior[key] for key in ("gpu", "library_versions")), "EXACT_NEW_PHYSICAL_BOOT_RUNTIME")
     inputs, parents = inputs_for(stage)
     need(worker.METHOD == METHOD, "EXACT_WHOLE_H1_WORKER")
-    if stage.scientific and not stage.year_scientific:
+    if stage.conflict_scout:
+        pass  # inputs_for already authenticated the original scientific binding.
+    elif stage.scientific and not stage.year_scientific:
         from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as train
 
         train.prepare(inputs)
@@ -435,7 +485,7 @@ def build_plan(stage):
             "source_owners": {str(Path(ref["path"]).relative_to(host.REPO)): ref["sha256"] for ref in sources},
             "reboot": post_ref, "runtime_proof": runtime_ref, "metadata": {"runtime": runtime},
             "previous_terminal": context.previous_terminal, "parents": parents, "inputs": inputs,
-            "output_root": str(stage.root), "output_names": stage.outputs, "routing": METHOD,
+            "output_root": str(stage.root), "output_names": stage.outputs, "routing": _method(stage),
             "model_function": "native_m5_price_fact_full_day", "training_objective": {"auxiliary_loss_weight": 0.0},
             "scope": _scope(stage), "execution": _execution(stage), "maximum_invocations": 1,
             "scientific_fit_authorized": stage.scientific, "TEST_authorized": False}
@@ -446,7 +496,7 @@ def _launch_stage(path, digest):
     stage = STAGES.get(plan["name"])
     need(stage is not None and plan["role"] == stage.role and Path(path) == stage.plan
          and plan["output_root"] == str(stage.root)
-         and plan["schema_version"] == SCHEMA and plan["routing"] == METHOD and plan["scope"] == _scope(stage)
+         and plan["schema_version"] == SCHEMA and plan["routing"] == _method(stage) and plan["scope"] == _scope(stage)
          and plan["output_names"] == stage.outputs and plan["execution"] == _execution(stage)
          and type(plan["maximum_invocations"]) is int and plan["maximum_invocations"] == 1
          and plan["scientific_fit_authorized"] is stage.scientific and plan["TEST_authorized"] is False,
@@ -466,13 +516,14 @@ def policy_binding(stage, policy, plan, binding, *, active):
     current = policy["current_work"]
     work = current["direction_low_adverse_work"]
     lane = work[stage.key]
+    enabled = {"training_enabled"} if stage.conflict_scout else {"training_enabled", "full_epoch_training_allowed"}
     need(lane == policy[stage.key] and lane["plan"] == binding
          and lane["state"] == ("ACTIVE" if active else "PREPARED")
          and all(lane[key] is active for key in ("training_authorized", "execution_authorized",
                                                 "research_fit_authorized", "scientific_fit_authorized"))
          and lane["TEST_authorized"] is work["TEST_authorized"] is False and lane["relaunch_allowed"] is False
          and type(lane["remaining_invocations"]) is int and lane["remaining_invocations"] == 1
-         and all(policy[flag] is (active if flag in {"training_enabled", "full_epoch_training_allowed"} else False)
+         and all(policy[flag] is (active if flag in enabled else False)
                  for flag in host.FLAGS)
          and policy["tf32_allowed"] is False and current["latest_terminal"] == plan["previous_terminal"]
          and plan["scope"] == _scope(stage), "EXACT_SCIENTIFIC_TRAIN_ONLY_POLICY")
@@ -510,6 +561,21 @@ def execution_proof(stage, binding, preflight):
 
 
 def _require_measurement(stage, measured):
+    if stage.conflict_scout:
+        from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+        counts = measured["counts"]
+        need(measured["method"] == pair.METHOD and measured["fit_batches"] == [pair.START, pair.STOP]
+             and measured["score_months"] == list(pair.SCORE_MONTHS)
+             and measured["score_distinct_H1_bars"] == pair.SCORE_DISTINCT_BARS
+             and set(measured["scores"]) == {"baseline", "projected"}
+             and measured["TRAIN_only"] is True and measured["test_data_used"] is False
+             and measured["DEV_rows"] == 0 and measured["strict_candidate_restore_verified"] is True
+             and counts["optimizer_updates"] == counts["backward_calls"] == counts["logical_batches_consumed"] == stage.updates
+             and counts["model_constructions"] == counts["optimizer_constructions"] == counts["checkpoint_writes"] == 1
+             and counts["model_restores"] == counts["checkpoint_loads"] == 3 and counts["score_calls"] == 2,
+             "EXACT_CONFLICT_SCOUT_NATIVE_BUDGET")
+        return counts
     if stage.year_scientific:
         from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
 
@@ -646,7 +712,11 @@ def run(stage, binding, preflight):
     try:
         guard["enabled"] = True
         arguments = {"runtime": live, "binding": binding, "root": stage.root, "source_owners": plan["source_owners"]}
-        if stage.year_scientific:
+        if stage.conflict_scout:
+            from gx1.audit import native_m5_whole_h1_conflict_pair_work_v1 as pair
+
+            measured = pair.run(plan["inputs"], **arguments)
+        elif stage.year_scientific:
             from gx1.audit import native_m5_whole_h1_year_contrast_packets_v1 as packets
             from gx1.audit import native_m5_whole_h1_year_scientific_work_v1 as year
 
