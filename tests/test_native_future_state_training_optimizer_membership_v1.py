@@ -442,3 +442,93 @@ def test_whole_h1_scientific_restore_rejects_drift_before_copy(aux0_capsule, mon
     monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
     with pytest.raises(ValueError, match=reason):
         replay(cold, optimizer, checkpoint)
+
+
+def _whole_h1_year_boundary_capsule(aux0_capsule):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+
+    create, _, save, restore = aux0_capsule
+
+    def fresh():
+        model, _ = create()
+        model.readout.state = nn.Module()
+        model.readout.state.side_heads = nn.ModuleDict({"H1": nn.Linear(3, 1)})
+        return model, torch.optim.AdamW(model.parameters(), **price.RECIPE["optimizer"])
+
+    _, _, original = save(cursor=0)
+    model, optimizer = fresh()
+    names = [name for name, _ in model.named_parameters()]
+    trajectory = {
+        **original["trajectory"], "optimizer_parameter_names": names,
+        "schedule": {"batch_rows": 96, "batches_per_pass": 5171, "logical_batches": 3, "passes": 1, "tail_rows": 22,
+                     "qualification_batch_order": [0, 1476, 1477], "scope": "whole_H1_year_boundary_qualification",
+                     "update_flags": [True, True, True]},
+        "whole_h1_side_supervision": {"method": "whole_provider_H1_certified_S_only_v1", "tf_index": 2,
+                                      "output": "side_logits", "update_flags": [True, True, True]},
+        "whole_h1_support_result": dict(owner._WHOLE_H1_SUPPORT_RESULT),
+        "year_contrast_visit_schedule": dict(owner._WHOLE_H1_YEAR_VISIT_SCHEDULE),
+        "data_refs": {"fit_statistics": dict(owner._WHOLE_H1_JOINT_FIT)},
+    }
+
+    def step(model, optimizer, i):
+        visit = owner._WHOLE_H1_YEAR_BOUNDARY_VISITS[i]
+        optimizer.zero_grad(set_to_none=True)
+        signal = torch.rand(visit["rows"], 2) + random.random() + np.random.random()
+        hidden = model.backbone(signal)
+        loss = sum(layer(hidden).square().mean() for layer in model.readout.price_fact_heads.values())
+        loss = loss + model.readout.state.side_heads["H1"](hidden).square().mean()
+        loss.backward()
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        return {**visit, "logical_index": i, "optimizer_update_applied": True, "h1_state_preserved_without_support": None,
+                "price_optimizer_step": i + 1, "h1_optimizer_step": i + 1, "synthetic_loss": float(loss.detach())}
+
+    def state(model, optimizer, steps):
+        capsule = owner.make_checkpoint(model, optimizer, trajectory=trajectory,
+            original_plan_ref=reference("original.json"), lane="qualification", cursor=len(steps), steps=steps,
+            scores={}, producer_runtime=runtime(), optimizer_parameter_names=names)
+        return copy.deepcopy(capsule)
+
+    steps = [step(model, optimizer, i) for i in range(2)]
+    checkpoint = state(model, optimizer, steps)
+    steps.append(step(model, optimizer, 2))
+    return fresh, restore, step, state, checkpoint, state(model, optimizer, steps)
+
+
+def test_whole_h1_year_boundary_restores_b29_prefix_and_replays_first_original_packet(aux0_capsule):
+    fresh, restore, step, state, checkpoint, expected = _whole_h1_year_boundary_capsule(aux0_capsule)
+    cold, optimizer = fresh()
+    assert [record["rows"] for record in checkpoint["steps"]] == [96, 29]
+    assert restore(cold, optimizer, checkpoint)["optimizer_updates"] == 2
+    steps = [*checkpoint["steps"], step(cold, optimizer, 2)]
+    actual = state(cold, optimizer, steps)
+    assert actual["position"]["logical_cursor"] == 3
+    assert [record["canonical_batch"] for record in actual["steps"]] == [0, 1476, 1477]
+    assert owner.checkpoint_proof(actual) == owner.checkpoint_proof(expected)
+
+
+@pytest.mark.parametrize("fault,reason", [
+    ("visit_schedule", "SCHEDULE"), ("visit_order", "SCHEDULE"),
+    ("tail_rows", "PREFIX"), ("mask_bits", "PREFIX"), ("side_counts", "PREFIX"),
+    ("h1_slots", "READOUT_STEP_POSITION"),
+])
+def test_whole_h1_year_boundary_rejects_resealed_drift_before_state_copy(aux0_capsule, monkeypatch, fault, reason):
+    fresh, restore, _, _, checkpoint, _ = _whole_h1_year_boundary_capsule(aux0_capsule)
+    if fault == "visit_schedule":
+        checkpoint["trajectory"]["year_contrast_visit_schedule"]["sha256"] = "0" * 64
+    elif fault == "visit_order":
+        checkpoint["trajectory"]["schedule"]["qualification_batch_order"] = [0, 1477, 1476]
+    elif fault == "tail_rows":
+        checkpoint["steps"][1]["rows"] = 96
+    elif fault == "mask_bits":
+        checkpoint["steps"][1]["h1_up_sha256"] = "0" * 64
+    elif fault == "side_counts":
+        checkpoint["steps"][1].update(h1_DOWN=17, h1_UP=12)
+    else:
+        slot = checkpoint["optimizer_parameter_names"].index("readout.state.side_heads.H1.weight")
+        checkpoint["optimizer_state"]["state"][slot]["step"].fill_(1)
+    cold, optimizer = fresh()
+    monkeypatch.setattr(cold, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+    monkeypatch.setattr(optimizer, "load_state_dict", lambda *a, **k: pytest.fail("optimizer copy"))
+    with pytest.raises(ValueError, match=f"CHECKPOINT_WHOLE_H1_(YEAR_BOUNDARY_)?{reason}"):
+        restore(cold, optimizer, checkpoint)

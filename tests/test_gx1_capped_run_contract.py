@@ -1573,12 +1573,9 @@ def test_alternate_xdg_cannot_start_a_second_top_level_job(tmp_path: Path) -> No
         encoding="utf-8",
     )
     forbidden_dispatch.chmod(0o700)
-    env = os.environ.copy()
-    for name in (
-        "GX1_CAPPED_CLASS", "GX1_CAPPED_MEMORY_BYTES",
-        "GX1_CAPPED_SWAP_BYTES", "GX1_CAPPED_TASKS_MAX",
-    ):
-        env.pop(name, None)
+    # Simulate a new top-level request without the parent route's environment.
+    env = {key: value for key, value in os.environ.items()
+           if not key.startswith(("GX1_CAPPED_", "GX1_NATIVE_", "GX1_TRAINER_"))}
     env["XDG_RUNTIME_DIR"] = str(alternate)
     env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
     result = subprocess.run(

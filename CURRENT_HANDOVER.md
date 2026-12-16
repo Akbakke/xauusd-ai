@@ -167,10 +167,12 @@ INITIAL, normalisering, RMS og global TRAIN-nevner beholdes.
 Dette er retrospektiv TRAIN med modning før original cutoff.
 Tolv tidlige H1-sider har målbar som lukker ved eller etter
 første originale utstedelse. Ingen modellsteg, DEV eller TEST
-ble brukt. Neste kontroll
-skal bevise ekte native gradient og streng restore gjennom
-B29 og første originale B96 med signert 160 W, før eventuell
-ny full årskontrast. Måling av flere epoker gjenstår.
+ble brukt. Den native grensekontrollen er kildekvalifisert
+for B96, B29 og første originale B96 under signert 160 W.
+WARM publiserer checkpoint ved cursor 2. COLD gjenoppretter
+det i ny prosess og krever bitidentisk FULL10 etter replay
+av B96. Disse tre valgte batchene er mekanikkbevis. En full
+årskontrast og måling av flere epoker gjenstår.
 Fem samtidige direkte sidetap krever en egen matchet kontroll.
 En urørt fysisk TEST-adskilt DEV gjenstår.
 

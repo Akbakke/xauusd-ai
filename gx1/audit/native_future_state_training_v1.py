@@ -470,20 +470,82 @@ def _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, upd
              'CHECKPOINT_WHOLE_H1_SCIENCE_PREFIX')
 
 
+_WHOLE_H1_YEAR_BOUNDARY_SCOPE = 'whole_H1_year_boundary_qualification'
+_WHOLE_H1_YEAR_VISIT_SCHEDULE = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003/VISITS.json',
+    'sha256': '8895c9a2d7e6b18606a054da97b03867a13165cbf4225fa1cd5379c767d9e6d5',
+}
+# DATA003 selected EARLY[0], EARLY[1476] and ORIGINAL[0] in that order.
+_WHOLE_H1_YEAR_BOUNDARY_VISITS = (
+    {'canonical_batch': 0, 'segment_batch': 0, 'rows': 96,
+     'observed_denominator': 52992, 'h1_known': 84, 'h1_DOWN': 36, 'h1_UP': 48,
+     'issue_ns_sha256': 'ec4c0c32527d43005f121b4ac8a8c1081fdba5ad57aa58d1b5a9aaa37239c23e',
+     'source_rows_sha256': '721ac32a762a47fd6856fed44e08b6b7ba8072230a43e6fc29e44b35d6cdebbd',
+     'price_known_sha256': '954f2272d7582a4bb126a4e8982ea421f456e55256655c2514cca8ef12f613ee',
+     'h1_known_sha256': '87b078e1458a0cae87bd1e7b894ae82a44a6bfa8d32789aef4c93b7d08372c8a',
+     'h1_up_sha256': 'fd0bde5cb85e3a8a22a0e09aa4c17101432213a80123c69bfe2ba994a9093025'},
+    {'canonical_batch': 1476, 'segment_batch': 1476, 'rows': 29,
+     'observed_denominator': 812, 'h1_known': 29, 'h1_DOWN': 12, 'h1_UP': 17,
+     'issue_ns_sha256': 'bd462690ac57e9e30a2dc13302aac58b6de6b821e37bd58c7637779e9060e685',
+     'source_rows_sha256': 'b608020b28b63349ff0cb20f3924289e06db139c032f1aefe787d1ebf78a0e77',
+     'price_known_sha256': '265c1d90cdc3ae93b01212352d639666e171cfb4c73bce44a181c5ad4b96e913',
+     'h1_known_sha256': '993c36a18400df7ab61fe4713437cb9ab32947d6b4b9bc319cf5809043bd7adf',
+     'h1_up_sha256': 'd261fc349ef32611f761e36c704e0c9dcd60f32e2e7ee237c018048c97f07f86'},
+    {'canonical_batch': 1477, 'segment_batch': 0, 'rows': 96,
+     'observed_denominator': 52992, 'h1_known': 37, 'h1_DOWN': 0, 'h1_UP': 37,
+     'issue_ns_sha256': '8680d9bf04d705a5a83c5eb4d0ee9e75be0919aadd0f4389311e7e8463606299',
+     'source_rows_sha256': '57b8afa403780c67f135f2f8e39e3066331a0ffaee34e7ad1fed5c921f2647fd',
+     'price_known_sha256': '954f2272d7582a4bb126a4e8982ea421f456e55256655c2514cca8ef12f613ee',
+     'h1_known_sha256': '6d1acd83efc8cde87485477bccc41257aae68219b4e7f50fc542524e067c1b20',
+     'h1_up_sha256': '6d1acd83efc8cde87485477bccc41257aae68219b4e7f50fc542524e067c1b20'},
+)
+
+
+def _require_whole_h1_year_boundary_prefix(trajectory, h1_flags, steps, cursor, updates):
+    schedule = trajectory['schedule']
+    integers = {'batch_rows': 96, 'batches_per_pass': 5171, 'logical_batches': 3, 'passes': 1, 'tail_rows': 22}
+    need(schedule == {**integers, 'scope': _WHOLE_H1_YEAR_BOUNDARY_SCOPE,
+                      'qualification_batch_order': [0, 1476, 1477], 'update_flags': h1_flags}
+         and all(type(schedule[key]) is int for key in integers)
+         and all(flag is True for flag in schedule['update_flags'])
+         and all(type(visit) is int for visit in schedule['qualification_batch_order'])
+         and 0 <= cursor <= len(_WHOLE_H1_YEAR_BOUNDARY_VISITS) and updates == cursor
+         and trajectory.get('year_contrast_visit_schedule') == _WHOLE_H1_YEAR_VISIT_SCHEDULE
+         and trajectory.get('data_refs', {}).get('fit_statistics') == _WHOLE_H1_JOINT_FIT,
+         'CHECKPOINT_WHOLE_H1_YEAR_BOUNDARY_SCHEDULE')
+    need(type(steps) is list and len(steps) == cursor, 'CHECKPOINT_WHOLE_H1_YEAR_BOUNDARY_PREFIX')
+    for index, record in enumerate(steps):
+        expected = {**_WHOLE_H1_YEAR_BOUNDARY_VISITS[index], 'logical_index': index,
+                    'price_optimizer_step': index + 1, 'h1_optimizer_step': index + 1}
+        need(type(record) is dict and record.get('optimizer_update_applied') is True
+             and 'h1_state_preserved_without_support' in record and record['h1_state_preserved_without_support'] is None
+             and all(type(record.get(key)) is type(value) and record[key] == value for key, value in expected.items()),
+             'CHECKPOINT_WHOLE_H1_YEAR_BOUNDARY_PREFIX')
+
+
 def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps):
-    """Authenticate either registered whole-H1 trajectory before state copy."""
+    """Authenticate registered whole-H1 trajectories before state copy."""
     method = trajectory.get('whole_h1_side_supervision')
     support = trajectory.get('whole_h1_support_result')
     schedule = trajectory['schedule']
     scientific = schedule.get('scope') == _WHOLE_H1_SCIENCE_SCOPE
-    h1_flags = ([index not in _WHOLE_H1_EMPTY_SCIENCE_BATCHES for index in range(3694)]
-                if scientific else [True, True, False, True])
+    year_boundary = schedule.get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE
+    if year_boundary:
+        h1_flags = [True] * len(_WHOLE_H1_YEAR_BOUNDARY_VISITS)
+    elif scientific:
+        h1_flags = [index not in _WHOLE_H1_EMPTY_SCIENCE_BATCHES for index in range(3694)]
+    else:
+        h1_flags = [True, True, False, True]
     need(price_ids is not None
          and method == {'method': 'whole_provider_H1_certified_S_only_v1', 'tf_index': 2,
                         'output': 'side_logits', 'update_flags': h1_flags}
          and type(method['tf_index']) is int and all(type(flag) is bool for flag in method['update_flags'])
-         and support == _WHOLE_H1_SUPPORT_RESULT, 'CHECKPOINT_WHOLE_H1_TRAJECTORY')
-    if scientific:
+         and support == _WHOLE_H1_SUPPORT_RESULT
+         and ('year_contrast_visit_schedule' in trajectory) is year_boundary, 'CHECKPOINT_WHOLE_H1_TRAJECTORY')
+    if year_boundary:
+        _require_whole_h1_year_boundary_prefix(trajectory, h1_flags, steps, cursor, updates)
+    elif scientific:
         _require_whole_h1_scientific_prefix(trajectory, h1_flags, steps, cursor, updates)
     else:
         need(schedule['scope'] == 'whole_H1_certified_S_only_qualification'
@@ -554,7 +616,9 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
         need(bool((item['exp_avg_sq']>=0).all()),'CHECKPOINT_NONNEGATIVE_SECOND_MOMENT')
     heads={ids[i]for i,(name,p)in enumerate(selected)if name.startswith('readout.')}
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
-    if 'whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory:
+    if ('whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory
+            or 'year_contrast_visit_schedule' in trajectory
+            or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE):
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,
                                           opt['state'], expected_cursor, updates, checkpoint['steps'])
     elif aux0_heads is None:

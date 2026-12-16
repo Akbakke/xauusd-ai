@@ -48,21 +48,26 @@ def _build_price_model(plan,docs,ctx,device):
     return model
 
 def _price_forward(model,ctx,take,counts):
+    raw=ctx['provider'].gather(ctx['target']['source_rows'][take],max_rows=len(take))
+    return _price_packet_forward(model,ctx['input_binding'],raw,len(take),counts)
+
+
+def _price_packet_forward(model,input_binding,raw,rows,counts):
     import torch
     from gx1.models.entry_v10 import entry_v10_ctx_hybrid_transformer as body
     from gx1.contracts.market_state_ta_integrated_model_v1 import _native_bar_feature_keys
-    old=_old();raw=ctx['provider'].gather(ctx['target']['source_rows'][take],max_rows=len(take))
-    need(set(raw)==set(_native_bar_feature_keys(ctx['input_binding']))and len(raw)==9
-        and all(len(v)==len(take)and v.dtype in(np.dtype('float32'),np.dtype('int64'))and np.isfinite(v).all()for v in raw.values()),'NINE_GENUINE_FEATURE_PACKETS')
+    old=_old()
+    need(set(raw)==set(_native_bar_feature_keys(input_binding))and len(raw)==9
+        and all(len(v)==rows and v.dtype in(np.dtype('float32'),np.dtype('int64'))and np.isfinite(v).all()for v in raw.values()),'NINE_GENUINE_FEATURE_PACKETS')
     old._count(counts,'provider_packet_gathers');device=next(model.parameters()).device
     with torch.autocast(device_type=device.type,enabled=False),body.model_finite_check_scope('grouped'):
         out=model(**{k:torch.from_numpy(v).to(device)for k,v in raw.items()})
-    old._count(counts,'NN_forwards');old._count(counts,'forward_rows',len(take))
+    old._count(counts,'NN_forwards');old._count(counts,'forward_rows',rows)
     keys=tuple(old.JOINT_OUTPUT_KEYS)+tuple(old.DIRECTION_PATH_KEYS)
     need(type(out)is dict and set(out)==set(keys)|set(PRICE_KEYS),'EXACT_7250_OUTPUT_KEYS')
-    old._direction_path_forward_output({k:out[k]for k in keys},len(take),device)
+    old._direction_path_forward_output({k:out[k]for k in keys},rows,device)
     for key in PRICE_KEYS:
-        v=out[key];need(isinstance(v,torch.Tensor)and v.dtype==torch.float32 and v.shape==(len(take),288)
+        v=out[key];need(isinstance(v,torch.Tensor)and v.dtype==torch.float32 and v.shape==(rows,288)
             and v.device==device and bool(torch.isfinite(v).all()),'FINITE_F32_PRICE_HEAD:'+key)
     return out
 

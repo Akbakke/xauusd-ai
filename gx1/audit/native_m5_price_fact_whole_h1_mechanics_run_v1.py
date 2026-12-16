@@ -38,6 +38,10 @@ SUPPORT = {
 RUNTIME_REFERENCE = centered_june.SCIENCE["plan"]
 SCI_LIMITS = {**LIMITS, "MAX_WALL_SECONDS": 45030, "MODEL_MAX_WALL_SECONDS": 45000}
 SCI002_LIMITS = {**SCI_LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
+YEAR_LIMITS = {**LIMITS, "GPU_MAX_POWER_LIMIT_W": 160}
+YEAR_VISITS = (0, 1476, 1477)
+YEAR_CAPSULES = {"warm": ("CURSOR002", "REFERENCE_CURSOR003"), "cold": ("REPLAYED_CURSOR003",)}
+YEAR_DATA_KEY = "m5_whole_h1_year_contrast_data_20261216_003"
 SCI_ROWS, SCI_VISITS, SCI_H1_UPDATES = 354550, 3694, 3680
 SCI_CURSOR_NAMES = tuple(f"CURSOR{cursor:06d}" for cursor in range(256, SCI_VISITS, 256))
 SCI_FINAL = f"FINAL{SCI_VISITS:06d}"
@@ -55,13 +59,21 @@ class Stage(established.Stage):
         return self.role == "scientific"
 
     @property
+    def year_boundary(self):
+        return self.name in (boot.WHOLE_H1_YEAR_WARM_NAME, boot.WHOLE_H1_YEAR_COLD_NAME)
+
+    @property
     def limits(self):
+        if self.year_boundary:
+            return YEAR_LIMITS
         if self == SCI002:
             return SCI002_LIMITS
         return SCI_LIMITS if self.scientific else LIMITS
 
     @property
     def context(self):
+        if self.year_boundary:
+            return boot.WHOLE_H1_YEAR_WARM_BOOT if self.role == "warm" else boot.whole_h1_year_cold_boot()
         if self == SCI002:
             return boot.WHOLE_H1_SCI_RECOVERY_BOOT
         if self.scientific:
@@ -74,12 +86,17 @@ class Stage(established.Stage):
             capsules = (*SCI_CURSOR_NAMES, SCI_FINAL)
             outputs = [*PUBLIC_OUTPUTS, "TRAIN_FINAL.npz"]
         else:
-            capsules = ("CURSOR001", "REFERENCE_CURSOR004") if self.role == "warm" else ("REPLAYED_CURSOR004",)
+            if self.year_boundary:
+                capsules = YEAR_CAPSULES[self.role]
+            else:
+                capsules = ("CURSOR001", "REFERENCE_CURSOR004") if self.role == "warm" else ("REPLAYED_CURSOR004",)
             outputs = PUBLIC_OUTPUTS
         return [*outputs, *(name + suffix for name in capsules for suffix in (".pt", "_RECEIPT.json"))]
 
     @property
     def updates(self):
+        if self.year_boundary:
+            return 3 if self.role == "warm" else 1
         if self.scientific:
             return SCI_VISITS
         return len(BATCHES) if self.role == "warm" else len(BATCHES) - 1
@@ -89,7 +106,9 @@ WARM = Stage("warm", WARM_NAME, WARM_NAME.lower())
 COLD = Stage("cold", COLD_NAME, COLD_NAME.lower())
 SCI = Stage("scientific", boot.WHOLE_H1_SCI_NAME, boot.WHOLE_H1_SCI_NAME.lower())
 SCI002 = Stage("scientific", boot.WHOLE_H1_SCI_RECOVERY_NAME, boot.WHOLE_H1_SCI_RECOVERY_NAME.lower())
-STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002)}
+YEAR_WARM = Stage("warm", boot.WHOLE_H1_YEAR_WARM_NAME, boot.WHOLE_H1_YEAR_WARM_NAME.lower())
+YEAR_COLD = Stage("cold", boot.WHOLE_H1_YEAR_COLD_NAME, boot.WHOLE_H1_YEAR_COLD_NAME.lower())
+STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD)}
 
 
 def need(condition, detail):
@@ -131,6 +150,20 @@ def source_refs(stage=None):
         ):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
+    if stage is not None and stage.year_boundary:
+        for relative in (
+            "gx1/audit/native_m5_whole_h1_year_boundary_work_v1.py",
+            "gx1/audit/native_m5_whole_h1_year_boundary_power_v1.py",
+            "gx1/audit/native_m5_whole_h1_year_contrast_packets_v1.py",
+            "gx1/audit/native_m5_early_train_axis_qualification_v1.py",
+            "gx1/audit/native_m5_whole_h1_year_contrast_visits_v1.py",
+            "gx1/audit/native_m5_price_fact_whole_h1_train_work_v1.py",
+            "tests/test_native_m5_whole_h1_year_boundary_route_v1.py",
+            "tests/test_native_future_state_training_optimizer_membership_v1.py",
+            "tests/test_native_m5_whole_h1_year_contrast_packets_v1.py",
+        ):
+            ref = host.file_ref(host.REPO / relative)
+            sources[ref["path"]] = ref
     return list(sources.values())
 
 
@@ -140,8 +173,53 @@ def _support_witnesses(report):
     return witnesses
 
 
+def _year_warm_capsules(inputs):
+    measured = host.read(inputs["warm_result"])["measured"]
+    boundary = host.read(inputs["warm_boundary_receipt"])
+    reference = host.read(inputs["warm_reference_receipt"])
+    need(measured["role"] == "warm" and measured["test_data_used"] is False
+         and measured["counts"]["optimizer_updates"] == 3
+         and [step["canonical_batch"] for step in measured["steps"]] == list(YEAR_VISITS)
+         and measured["checkpoints"]["CURSOR002"]["receipt_document"] == boundary
+         and measured["checkpoints"]["REFERENCE_CURSOR003"]["receipt_document"] == reference
+         and boundary["plan"] == reference["plan"] == inputs["warm_plan"]
+         and boundary["checkpoint"] == inputs["warm_checkpoint"]
+         and (boundary["cursor"], reference["cursor"]) == (2, 3)
+         and boundary["selected_canonical_batches"] == reference["selected_canonical_batches"] == list(YEAR_VISITS)
+         and set(boundary["proof"]) == set(reference["proof"]) == capture.frozen.FULL10,
+         "EXACT_YEAR_WARM_BOUNDARY_AND_REFERENCE")
+    return {"plan": inputs["warm_plan"], "measured": measured, "boundary": boundary, "reference": reference}
+
+
+def _year_inputs(stage):
+    from gx1.audit import native_m5_whole_h1_year_contrast_packets_v1 as packets
+
+    inputs, parents = packets.bindings()
+    packets.prepare(inputs)
+    parents = [*parents, RUNTIME_REFERENCE, SUPPORT["result"]]
+    if stage == YEAR_COLD:
+        inputs = {key: ref for key, ref in inputs.items() if not key.startswith("earlier_")}
+        previous = host.read(host.file_ref(host.POLICY), host.POLICY)[YEAR_WARM.key]
+        need(previous["state"] == "COMPLETE_CONSUMED" and previous["remaining_invocations"] == 0
+             and previous["execution_authorized"] is previous["training_authorized"] is False
+             and previous["terminal"] == stage.context.previous_terminal, "EXACT_CONSUMED_YEAR_WARM")
+        report, members, refs = archived.source_receipts(YEAR_WARM.name, previous["terminal"], previous["FINAL_backup"])
+        capsules = report["measured"]["checkpoints"]
+        boundary, reference = (capsules[name] for name in YEAR_CAPSULES["warm"])
+        centered_june.members_include(members, boundary["checkpoint"], boundary["receipt"], reference["receipt"])
+        inputs.update(warm_plan=previous["plan"], warm_result=previous["result"], warm_checkpoint=boundary["checkpoint"],
+                      warm_boundary_receipt=boundary["receipt"], warm_reference_receipt=reference["receipt"])
+        _year_warm_capsules(inputs)
+        parents.extend((*refs, boundary["receipt"], reference["receipt"]))
+    unique = {ref["path"]: ref for ref in parents}
+    need(all(unique[ref["path"]] == ref for ref in parents), "EXACT_YEAR_PARENT_HASHES")
+    return inputs, list(unique.values())
+
+
 def inputs_for(stage):
     """Preboot-checkable archived metadata. No runtime collector or payload opens."""
+    if stage.year_boundary:
+        return _year_inputs(stage)
     result, _, refs = archived.source_receipts(SUPPORT_NAME, SUPPORT["terminal"], SUPPORT["final"])
     support_plan = host.read(SUPPORT["plan"])
     aux0, _ = control.control_metadata()
@@ -224,6 +302,9 @@ def qualification(stage):
 
 
 def _scope(stage):
+    if stage.year_boundary:
+        return {"warm_batch_order": list(YEAR_VISITS), "replay_batch_order": list(YEAR_VISITS[-1:]),
+                "optimizer_updates": stage.updates, "TRAIN_only": True}
     if stage.scientific:
         return {"TRAIN_only": True, "chronological_train_passes": 1, "TRAIN_rows": SCI_ROWS,
                 "batch_rows": 96, "tail_rows": 22, "optimizer_updates": SCI_VISITS, "H1_optimizer_updates": SCI_H1_UPDATES,
@@ -251,6 +332,20 @@ def _recovery_profile(stage, runtime):
     return ref
 
 
+def _year_profile(stage, runtime):
+    path = stage.sidecar("_160W_PROFILE.json")
+    binding = host.file_ref(path)
+    proof = host.read(binding, path)
+    need(proof["schema_version"] == "gx1_whole_h1_year_boundary_160w_profile_v1"
+         and proof["status"] == "PASS_SCOPED_LIVE_160W_BASELINE_ON_DISK_RESTORED"
+         and proof["plan_name"] == stage.name
+         and proof["configured_power_limit_w"] == stage.limits["GPU_MAX_POWER_LIMIT_W"]
+         and proof["original_disk_configuration_restored"] is True
+         and proof["physical_windows_boot_id"] == runtime["physical_windows_boot_id"]
+         and proof["gpu_uuid"] == runtime["gpu"]["uuid"], "EXACT_YEAR_HARDWARE_PROFILE")
+    return binding
+
+
 def build_plan(stage):
     from gx1.audit import native_m5_price_fact_whole_h1_mechanics_work_v1 as worker
 
@@ -274,10 +369,14 @@ def build_plan(stage):
         from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as train
 
         train.prepare(inputs)
-    else:
+    elif not stage.year_boundary:
         worker.prepare(inputs, role=stage.role)
     recovery = {}
-    if stage == SCI002:
+    if stage.year_boundary:
+        profile = _year_profile(stage, runtime)
+        parents.append(profile)
+        recovery["hardware_profile"] = profile
+    elif stage == SCI002:
         profile = _recovery_profile(stage, runtime)
         parents.append(profile)
         recovery["hardware_profile"] = profile
@@ -362,6 +461,30 @@ def execution_proof(stage, binding, preflight):
 
 
 def _require_measurement(stage, measured):
+    if stage.year_boundary:
+        warm = stage == YEAR_WARM
+        counts = measured["counts"]
+        need(measured["role"] == stage.role and measured["method"] == METHOD
+             and measured["fit_calls"] == 0 and measured["test_data_used"] is False
+             and [step["canonical_batch"] for step in measured["steps"]] == list(YEAR_VISITS)
+             and [step["rows"] for step in measured["steps"]] == [96, 29, 96]
+             and [step["h1_optimizer_step"] for step in measured["steps"]] == [1, 2, 3]
+             and counts["NN_forwards"] == counts["backward_calls"] == counts["optimizer_updates"] == stage.updates
+             and counts["provider_packet_gathers"] == stage.updates and counts["forward_rows"] == (221 if warm else 96)
+             and counts["context_loads"] == counts["feature_archive_decodes"] == (2 if warm else 1)
+             and counts["feature_arrays_decoded"] == (54 if warm else 27)
+             and counts["initial_prediction_archive_decodes"] == counts["initial_prediction_arrays_decoded"] == 0
+             and counts["autograd_grad_calls"] == 2 * stage.updates
+             and counts["model_constructions"] == counts["optimizer_constructions"] == 1
+             and counts["checkpoint_loads"] == counts["model_restores"] == int(not warm)
+             and counts["checkpoint_writes"] == counts["checkpoint_readbacks"]
+             == counts["checkpoint_prepublication_roundtrips"] == (2 if warm else 1)
+             and tuple(measured["checkpoints"]) == YEAR_CAPSULES[stage.role]
+             and measured["cold_parity"] == (None if warm else {
+                 "fresh_process": True, "full10_bitexact": True, "outside_bitexact": True,
+                 "step_history_exact": True, "restore_cursor": 2, "replay_cursor": 3,
+             }), "EXACT_YEAR_BOUNDARY_NATIVE_BUDGET")
+        return counts
     if stage.scientific:
         counts = measured["counts"]
         expected = {"NN_forwards": 2 * SCI_VISITS, "forward_rows": 2 * SCI_ROWS, "backward_calls": SCI_VISITS,
@@ -417,8 +540,12 @@ def run(stage, binding, preflight):
     live = core.collect_future_cuda_runtime_metadata()
     core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
     power_scope = {"plan_value": plan, "live_runtime": live}
-    power_proof = (guards.require_whole_h1_scientific_recovery_power_proof if stage == SCI002
-                   else guards._native_ta_accuracy_bias_evaluation_power_proof)
+    if stage.year_boundary:
+        power_proof = guards.require_whole_h1_year_boundary_power_proof
+    elif stage == SCI002:
+        power_proof = guards.require_whole_h1_scientific_recovery_power_proof
+    else:
+        power_proof = guards._native_ta_accuracy_bias_evaluation_power_proof
     before = power_proof(power_scope)
     cap = {**cap, "guard_log_path": str(monitor), "power_proof_before": before}
     need(not guard["physical_payload_opens"] and not guard["denied_attempts"] and not FIREWALL["denied_attempts"],
@@ -446,7 +573,15 @@ def run(stage, binding, preflight):
     try:
         guard["enabled"] = True
         arguments = {"runtime": live, "binding": binding, "root": stage.root, "source_owners": plan["source_owners"]}
-        if stage.scientific:
+        if stage.year_boundary:
+            from gx1.audit import native_m5_whole_h1_year_boundary_work_v1 as year
+            from gx1.audit import native_m5_whole_h1_year_contrast_packets_v1 as packets
+
+            full_inputs, _ = packets.bindings()
+            warm = _year_warm_capsules(plan["inputs"]) if stage == YEAR_COLD else None
+            measured = year.run(full_inputs, visit_schedule=packets.VISITS, support_ref=SUPPORT["result"],
+                                warm=warm, **arguments)
+        elif stage.scientific:
             from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as train
 
             measured = train.run(plan["inputs"], **arguments)
@@ -514,7 +649,7 @@ def archive_phase(stage, label):
             path = stage.root / name
             if name not in PUBLIC_OUTPUTS and (complete or path.exists() or path.is_symlink()):
                 capsules[name] = host.file_ref(path)
-        origin = plan["inputs"]["warm_plan"] if stage == COLD else binding
+        origin = plan["inputs"]["warm_plan"] if stage in (COLD, YEAR_COLD) else binding
         for name, ref in capsules.items():
             if name.endswith("_RECEIPT.json"):
                 receipt = host.read(ref, stage.root / name)

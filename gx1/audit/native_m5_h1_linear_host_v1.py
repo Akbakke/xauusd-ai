@@ -426,9 +426,28 @@ WHOLE_H1_SCI_RECOVERY_BOOT = BootContext(
 )
 
 
+WHOLE_H1_YEAR_WARM_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_WARM_20261216_001"
+WHOLE_H1_YEAR_COLD_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_YEAR_COLD_20261216_001"
+WHOLE_H1_YEAR_WARM_BOOT = BootContext(
+    WHOLE_H1_YEAR_WARM_NAME,
+    {"path": str(EVIDENCE / "M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_003" / "TERMINAL.json"),
+     "sha256": "16862204eda5daaed2a36417ebbc396dedda9f5464f2250d575a099eb8fb52aa"},
+    {"path": str(WHOLE_H1_SCI_RECOVERY_BOOT.post_path),
+     "sha256": "5d30c7d60e4fcee59fc76e54b4376e4a37384991801153533e4212d83a36c343"},
+    WHOLE_H1_YEAR_WARM_NAME.lower(),
+)
+
+
+def whole_h1_year_cold_boot():
+    warm = WHOLE_H1_YEAR_WARM_BOOT
+    return BootContext(WHOLE_H1_YEAR_COLD_NAME, file_ref(EVIDENCE / warm.name / "TERMINAL.json"),
+                       file_ref(warm.post_path), WHOLE_H1_YEAR_COLD_NAME.lower())
+
+
 def _whole_h1_context(context):
-    return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT) or (
-        context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot())
+    return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT, WHOLE_H1_YEAR_WARM_BOOT) or (
+        context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot()) or (
+        context.name == WHOLE_H1_YEAR_COLD_NAME and context == whole_h1_year_cold_boot())
 
 
 def _whole_h1_scientific_recovery(previous_boot):
@@ -558,6 +577,10 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
+    if context.name == WHOLE_H1_YEAR_COLD_NAME:
+        need(previous_complete and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
+             and previous["plan"]["path"] == str(EVIDENCE / (WHOLE_H1_YEAR_WARM_NAME + "_PLAN.json"))
+             and previous_boot["name"] == WHOLE_H1_YEAR_WARM_NAME, "WHOLE_H1_YEAR_COLD_OWN_COMPLETED_WARM")
     recovery = {}
     if context == WHOLE_H1_SCI_RECOVERY_BOOT:
         recovery["recovery_from"] = _whole_h1_scientific_recovery(previous_boot)

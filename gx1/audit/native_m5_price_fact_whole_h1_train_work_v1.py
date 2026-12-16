@@ -107,7 +107,8 @@ def _readout_parameters(model):
     return h1, price_parameters, other
 
 
-def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, expected_known):
+def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, expected_known,
+          raw_packet=None, measure_preclip=False):
     import torch
 
     head, price_heads, other_aux = parameters
@@ -118,7 +119,10 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
     optimizer.zero_grad(set_to_none=True)
     saved_h1 = None if supported else mechanics._h1_state(optimizer, head)
     with mechanics.h1.observe_h1_side(model) as trace:
-        output = price._price_forward(model, ctx, take, counts)
+        if raw_packet is None:
+            output = price._price_forward(model, ctx, take, counts)
+        else:
+            output = price._price_packet_forward(model, ctx["input_binding"], raw_packet, len(take), counts)
     truth = {key: value[take] for key, value in ctx["price_truth"].items()}
     sums = objective.price_fact_loss_sums(
         model_output={key: output[key] for key in objective.PRICE_FACT_OUTPUT_KEYS}, price_truth=truth,
@@ -129,6 +133,16 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
                                      fit_rows=ROWS, train_m=stats["global_TRAIN_M"])
     _need(sums["observed_denominator"] > 0 and term["known"] == expected_known
           and (term["loss"] is not None) is supported, "PRICE_AND_H1_BATCH_SUPPORT")
+    preclip = {}
+    if measure_preclip:
+        proof = mechanics.h1.compare(
+            model, output, trace, price_loss, term, ctx["h1_known"][take], ctx["h1_up"][take],
+            fit_rows=ROWS, train_m=stats["global_TRAIN_M"], price_truth=truth, fit_rms_bps=ctx["price_rms"],
+        )
+        _need(proof["native_price_vjps_bitexact"] is proof["other_auxiliary_vjps_absent"] is True
+              and proof["same_forward_h1_bits"] is True, "EXACT_PRECLIP_PRICE_AND_H1_GRADIENT")
+        preclip["preclip"] = proof
+        counts["autograd_grad_calls"] += proof["autograd_grad_calls"]
     loss = price_loss + term["loss"] if supported else price_loss
     loss.backward()
     counts["backward_calls"] += 1
@@ -157,7 +171,7 @@ def _step(model, optimizer, ctx, parameters, take, counts, *, index, h1_before, 
             "price_numerator": float(sums["numerator"].detach()), "price_loss": float(price_loss.detach()),
             "h1_numerator": None if not supported else float(term["numerator"].detach()), "loss": float(loss.detach()),
             "preclip_total_norm": float(norm), "observed_denominator": sums["observed_denominator"],
-            **{key + "_sha256": frozen.digest(truth[key]) for key in AXES}}
+            **preclip, **{key + "_sha256": frozen.digest(truth[key]) for key in AXES}}
 
 
 def _strict_prefix_roundtrip(model, optimizer, trajectory, binding, saved, runtime, live, steps, scores, counts):

@@ -7284,6 +7284,36 @@ def require_whole_h1_scientific_recovery_power_proof(bound):
     return _signed_cuda_power_limit_proof(bound, 160)
 
 
+def require_whole_h1_year_boundary_power_proof(bound):
+    """Confirm signed 160 W for only the exact year-boundary WARM/COLD witness."""
+    from gx1.audit.native_m5_h1_linear_host_v1 import WHOLE_H1_YEAR_COLD_NAME, WHOLE_H1_YEAR_WARM_NAME
+
+    require = _native_v3_development_require
+    plan = bound['plan_value']
+    execution = plan['execution']
+    limits = execution['guard_limits']
+    schedule = plan['scope']
+    roles = {WHOLE_H1_YEAR_WARM_NAME: ('warm', 3), WHOLE_H1_YEAR_COLD_NAME: ('cold', 1)}
+    require(plan['name'] in roles and (plan['role'], schedule['optimizer_updates']) == roles[plan['name']]
+        and type(schedule['optimizer_updates']) is int
+        and plan['routing'] == 'whole_provider_H1_certified_S_only_v1'
+        and plan['scientific_fit_authorized'] is plan['TEST_authorized'] is False
+        and schedule == {'warm_batch_order': [0, 1476, 1477], 'replay_batch_order': [1477],
+                         'optimizer_updates': schedule['optimizer_updates'], 'TRAIN_only': True}
+        and schedule['TRAIN_only'] is True
+        and all(type(visit) is int for key in ('warm_batch_order', 'replay_batch_order') for visit in schedule[key])
+        and execution['class'] == 'trainer' and execution['memory'] == '20G' and execution['swap'] == '512M'
+        and execution['outer_seconds'] == limits['MAX_WALL_SECONDS'] == 900
+        and execution['internal_seconds'] == limits['MODEL_MAX_WALL_SECONDS'] == 870
+        and limits['GPU_MAX_POWER_LIMIT_W'] == 160 and limits['GPU_MAX_POWER_DRAW_W'] == 210
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_LIMIT_W') == '160'
+        and os.environ.get('GX1_TRAINER_GPU_MAX_POWER_DRAW_W') == '210'
+        and os.environ.get('GX1_TRAINER_MAX_WALL_SECONDS') == '900'
+        and os.environ.get('GX1_TRAINER_MODEL_MAX_WALL_SECONDS') == '870',
+        'WHOLE_H1_YEAR_BOUNDARY_EXACT_SIGNED_RESOURCE_SCOPE')
+    return _signed_cuda_power_limit_proof(bound, 160)
+
+
 def _signed_cuda_power_limit_proof(bound, target):
     import csv, hashlib, math, subprocess
     from datetime import datetime, timezone
