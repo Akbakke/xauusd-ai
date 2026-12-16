@@ -27,6 +27,8 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
 - Gjenbruk ferdige inputs, targets, outputs og beståtte kontroller. Stabil
   langkjøring kontrolleres omtrent hver15.–30.minutt, gjerne sjeldnere ved
   stabil drift; ingen minuttvis modellpolling.
+  Følg oppstart via jobbhåndtaket og les CLAIM med skallverktøy. En egen Python-
+  statusleser i repoet kan utløse tomgangsvakten før CLAIM.
 - Modell-/treningskode endres bare for en konkret observert blokkering eller
   vedtatt designendring. Begrunn minste rettelse før implementasjon. Ingen
   forebyggende refaktorering, brede søk, nye rammeverk eller gjentatte fullsuiter.

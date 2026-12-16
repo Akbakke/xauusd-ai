@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,13 +3890,16 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
-        "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
+        "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
       },
-      "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Matched mature FIT span at one close, frozen 2025 original TRAIN comparison",
+      "latest_terminal_evidence_gaps": [
+        "Chronological Q1 2022 is original TRAIN",
+        "Independent DEV and time-frame interaction value unqualified"
+      ],
+      "latest_terminal_evidence_scope": "Matched native price plus H1 versus price plus five certified side heads",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "TRAIN_frozen_score",
+      "latest_terminal_role": "TRAIN_matched_native_forecast",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4767,6 +4770,62 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
           "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
+        },
+        "training_authorized": false
+      },
+      "m5_price_fact_aux0_five_side_scout_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_FINAL.receipt.json",
+          "sha256": "7eab24ca463a4cca695c2efdf6f55e8c3723787f7dd8d5cf0a77f6046f9012f0"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_SOURCE.receipt.json",
+          "sha256": "b85b521d09a66802aee14146cda58ce765261367c49edd468e62bfd60fb708b3"
+        },
+        "TEST_authorized": false,
+        "blocked_bootstrap_log": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_BLOCKED_BEFORE_CLAIM.log",
+          "sha256": "42aa0868e425984c5848dc58267d995d754da7f705c17aa0d5ea314a3bf1dcf3"
+        },
+        "checkpoint_count": 1,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/CLAIM.json",
+          "sha256": "eb511f753ef380da4f2bc36c755aa2c7bd086965aab0b3a9b0b98df289d9fb58"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_HOST_SCOPE.json",
+          "sha256": "7c6f37cca576b3792ac1f69742e3253b0556193b058df34b7ca3f525bab81994"
+        },
+        "optimizer_updates": 256,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PLAN.json",
+          "sha256": "250decf2601b63767a20ba6a63b1031db729fd7cbdcc84df7c8134f9bbe0c93a"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "e593ae591df5114317385e24540776a981b7ce23399626b2654bcbc7b9aa9fb0"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PREFLIGHT.json",
+          "sha256": "34fb6067702cc0a442b0d04df087717a54b4ca4ad710c1e61486baf6dfe84098"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/RESULT.json",
+          "sha256": "d09fc5ef5a5e5d51bf50733fbbae9fbc6b27af2b6bb93678f2572de084afd57d"
+        },
+        "scientific_fit_authorized": false,
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_SOURCE_QUALIFICATION.json",
+          "sha256": "f400e7e540065e2f51831e3bfba4a54b67b4beae3dcddd69923a226f10b5da09"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
+          "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
         },
         "training_authorized": false
       },
@@ -7215,7 +7274,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The focused tests passed for a TRAIN-only, 256-update contrast of price plus H1 against price plus five certified side heads. Reuse archived Q1 baseline forecasts and inspect the matching one-use host scope before admission.",
+      "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -7246,7 +7305,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T16:41:29.538874+00:00",
+      "observed_utc": "2026-12-16T17:19:41.944732+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7705,7 +7764,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+      "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7853,15 +7912,18 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_READER_SPAN_20261216_002/TERMINAL.json",
-      "sha256": "bddfa332f3145f71544cb8ce98333c8e52cd1a0d5c5800d46ceb0c7dd53b9240"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
+      "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
     },
-    "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Matched mature FIT span at one close, frozen 2025 original TRAIN comparison",
+    "latest_terminal_evidence_gaps": [
+      "Chronological Q1 2022 is original TRAIN",
+      "Independent DEV and time-frame interaction value unqualified"
+    ],
+    "latest_terminal_evidence_scope": "Matched native price plus H1 versus price plus five certified side heads",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "The focused tests passed for a TRAIN-only, 256-update contrast of price plus H1 against price plus five certified side heads. Reuse archived Q1 baseline forecasts and inspect the matching one-use host scope before admission.",
-    "observed_utc": "2026-12-16T16:41:29.538870+00:00",
+    "latest_terminal_role": "TRAIN_matched_native_forecast",
+    "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
+    "observed_utc": "2026-12-16T17:19:41.944728+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7989,7 +8051,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+    "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -11290,6 +11352,62 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CURSOR_20261214_001/TERMINAL.json",
       "sha256": "52e4df3a457e45c3224b7aad89c5f6da89ab819a7b823e6aa8fec20e853e5469"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_five_side_scout_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_FINAL.receipt.json",
+      "sha256": "7eab24ca463a4cca695c2efdf6f55e8c3723787f7dd8d5cf0a77f6046f9012f0"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_SOURCE.receipt.json",
+      "sha256": "b85b521d09a66802aee14146cda58ce765261367c49edd468e62bfd60fb708b3"
+    },
+    "TEST_authorized": false,
+    "blocked_bootstrap_log": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_BLOCKED_BEFORE_CLAIM.log",
+      "sha256": "42aa0868e425984c5848dc58267d995d754da7f705c17aa0d5ea314a3bf1dcf3"
+    },
+    "checkpoint_count": 1,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/CLAIM.json",
+      "sha256": "eb511f753ef380da4f2bc36c755aa2c7bd086965aab0b3a9b0b98df289d9fb58"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_HOST_SCOPE.json",
+      "sha256": "7c6f37cca576b3792ac1f69742e3253b0556193b058df34b7ca3f525bab81994"
+    },
+    "optimizer_updates": 256,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PLAN.json",
+      "sha256": "250decf2601b63767a20ba6a63b1031db729fd7cbdcc84df7c8134f9bbe0c93a"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "e593ae591df5114317385e24540776a981b7ce23399626b2654bcbc7b9aa9fb0"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_PREFLIGHT.json",
+      "sha256": "34fb6067702cc0a442b0d04df087717a54b4ca4ad710c1e61486baf6dfe84098"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/RESULT.json",
+      "sha256": "d09fc5ef5a5e5d51bf50733fbbae9fbc6b27af2b6bb93678f2572de084afd57d"
+    },
+    "scientific_fit_authorized": false,
+    "source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001_SOURCE_QUALIFICATION.json",
+      "sha256": "f400e7e540065e2f51831e3bfba4a54b67b4beae3dcddd69923a226f10b5da09"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_SCOUT_20261216_001/TERMINAL.json",
+      "sha256": "ba2c94e46dda78db3f35c54ee8befed429bda6a2e633e589fba658e3b76d9516"
     },
     "training_authorized": false
   },
@@ -14854,14 +14972,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The focused tests passed for a TRAIN-only, 256-update contrast of price plus H1 against price plus five certified side heads. Reuse archived Q1 baseline forecasts and inspect the matching one-use host scope before admission.",
-  "observed_utc": "2026-12-16T16:41:29.538861+00:00",
+  "next_action": "Preserve the five-side checkpoint and frozen predictions. The matched continuation is consumed. M5 and M15 learned on the fitted rows and retained modest rank signal in later original TRAIN; their later proper scores missed prior. H1 still predicts only UP. Qualify a separate untouched development source and freeze the next control before model scaling.",
+  "observed_utc": "2026-12-16T17:19:41.944717+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SCI002_READER_SPAN_COMPLETE_CONSUMED",
+  "status": "AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

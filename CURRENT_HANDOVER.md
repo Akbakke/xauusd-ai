@@ -6,27 +6,53 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Matchet native sidetrening på fem tidsrammer
+### Matchet native sidetrening på fem tidsrammer fullført
 
-Neste avgrensede kontroll starter fra samme SCI002-checkpoint ved
-steg 256 og følger de samme 256 B96-batchene som det arkiverte
-endepunktet ved steg 512. Begge bruker M5, M15, H1, H4 og D1 i
-én forward. Kandidaten legger målte, sertifiserte sidetap fra
-M5, M15, H4 og D1 til den eksisterende prisoppgaven og H1-tapet.
-Kilde og avgrensede tester kvalifiserer maskering, direkte
-gradienter, delt projeksjon og uendret optimizertilstand i batcher
-uten støtte. Prisskåren dekker de samme 288 horisontene.
+Policy `AUX0_FIVE_SIDE_SCOUT_COMPLETE_CONSUMED`. Fra samme
+SCI002-checkpoint ved steg 256 tok kandidaten 256 oppdateringer
+på de samme 24 576 FIT-radene. Begge modeller bruker alle fem
+tidsrammer i samme forward. Kandidaten fikk sertifiserte sidetap
+fra M5, M15, H4 og D1 i tillegg til den felles prisoppgaven og
+H1-tapet. Alle fire nådde delt projeksjon på andre støttede
+oppdatering. Prisleddene, opprinnelig batchrekkefølge og
+H1-støtten var matchet. Q1-baselineprediksjonene ble gjenbrukt.
 
-Frossen OPP/NED-skår måles på de felles FIT-radene og på
-etterfølgende Q1 2022 i original TRAIN. Baselineprediksjonene
-for Q1 gjenbrukes. Hver tidsramme skåres på én sertifisert
-observasjon per fysisk målbar. QUIET og UNKNOWN rapporteres
-med egen sann støtte. H1 sammenlignes med frossen prior og
-kausal persistens. Alle fem får måling mot sin frosne prior.
-Utfallet må knyttes til denne konkrete økningen i sidetrening.
-Egen effekt av samspill og effekt av flere epoker er fortsatt umålt.
-Dette kildebeviset inneholder ingen nye målte native prognoser.
-Eksakt engangsadmisjon og maskinvarekontroll kreves før oppstart.
+AUC innen utstedelsesmåned og OPP/NED-recall ved terskel 0,5:
+
+| TF | FIT AUC før → etter | Q1 2022 AUC før → etter | Q1 fysiske målbarer | Q1 OPP / NED-recall |
+|---|---:|---:|---:|---:|
+| M5 | 0,5000 → 0,5323 | 0,5000 → 0,5200 | 11 391 | 35,48 % / 66,25 % |
+| M15 | 0,5000 → 0,5472 | 0,5000 → 0,5172 | 3 519 | 91,13 % / 10,42 % |
+| H1 | 0,5381 → 0,5381 | 0,5003 → 0,5003 | 787 | 100 % / 0 % |
+| H4 | 0,5000 → 0,4915 | 0,5000 → 0,5453 | 216 | 100 % / 0 % |
+| D1 | 0,5000 → 0,6250 | 0,5000 → 0,6646 | 48 | 100 % / 0 % |
+
+M5 og M15 fikk bedre Brier og log loss enn prior på FIT og
+svakere enn prior i Q1. H4 og D1 fikk lavere Q1 Brier og log
+loss enn prior, med få fysiske målbarer og fortsatt bare OPP
+ved 0,5. H1 Q1 log loss var 0,689545 mot frossen prior 0,688857
+og kausal persistens 0,774040. Q1 ternær pris-NLL endret seg fra
+0,693619304 til 0,693618905 over de samme 288 horisontene.
+QUIET og UNKNOWN har egne støtter. D1 i Q1 har 0 QUIET-rader
+og 5 212 observerte aktive rader med ukjent side.
+
+952 forwards, 256 optimizersteg, tre restores og 734,13 s
+modellarbeid på ny fysisk boot 84 med signert 200 W før og
+etter. Full10-restore besto. SOURCE `b85b521d`, TERMINAL
+`ba2c94e4`, RESULT `d09fc5ef`, FINAL `7eab24ca` og kandidat-
+checkpoint `d2cb39b4`. Første oppstartsvakt stanset før CLAIM
+da en separat Python-statusleser i repoet ble sett som arbeid.
+Oppstart uten den leseren ga én CLAIM og fullført engangsplan.
+Behold den opprinnelige stopploggen. Bruk jobbhåndtaket og
+skallobservasjon av CLAIM ved tilsvarende oppstart.
+
+Q1 2022 er en senere blokk i original TRAIN. Kontrollen viser
+lærbare M5/M15-hoder på kort FIT og et målbart gradientbidrag til
+det delte nettet. Effekt av samspill mellom tidsrammene og
+stabil prognosegevinst på urørt DEV er fortsatt ubekreftet.
+Neste kvalifisering trenger en separat OANDA-akse med D1-
+forhistorikk før uavhengig skår. Behold plan og frosne prediksjoner.
+Alle kjøringsporter er stengt, og TEST er forseglet.
 
 ### Siste forbrukte kjøring
 
@@ -96,8 +122,8 @@ Modellen bruker M5, M15, H1, H4 og D1 sammen. Attention
 kobler tidsrammene og de tekniske familiene i de delte lagene.
 SCI002 brukte den ordinære prisoppgaven over 288 horisonter
 og ett ekstra, direkte sidetap på H1 i den avgrensede kontrollen.
-Merverdien av egne sidetap på alle fem samtidig er fortsatt
-umålt i dette forsøksoppsettet.
+Den matchede fem-TF-kontrollen over måler effekten av å legge
+fire sertifiserte sidetap til H1-oppskriften ved steg 256.
 
 SCI002 fullførte samtlige 354 550 kronologiske TRAIN-rader med
 3 694 prissteg, 3 680 H1-steg og 7 388 forwards inkludert
