@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3886,15 +3886,15 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_CROSS_JUNE_SCORE_20261216_001/TERMINAL.json",
-        "sha256": "25dbffa64fbc1164c2ef8d6aa29ebfea93f244952ac43078038267f7d41f4f4b"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
+        "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
       },
       "latest_terminal_evidence_gaps": [
-        "Reproduce head-only rank attribution on the frozen TRAIN representations, qualify a corrective recipe, then measure untouched DEV and separate year/epoch effects."
+        "No qualifying corrected recipe yet; independent post-fit DEV requires qualified non-TEST input/cutoff parity; separately matched data-year and epoch effects remain unmeasured."
       ],
-      "latest_terminal_evidence_scope": "Frozen 2x2 native UP head and M5 representation cross on matched June, bit-exact diagonals, unchanged QUIET. +1440 within week and equal persistence: SCI005 diagonal .539725, centered head on SCI005 .432790, SCI005 head on centered .510685, centered diagonal .447293.",
+      "latest_terminal_evidence_scope": "Frozen TRAIN head-only contrast on exact original representation: bit-exact SCI005 replay, all five within-month AUCs lower under centered head; +1440 .513178 to .485715 despite higher across-month rank.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_centered_up_cross_june_score_20261216_001",
+      "latest_terminal_role": "m5_price_fact_aux0_centered_up_train_head_score_20261216_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4464,6 +4464,72 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001/TERMINAL.json",
           "sha256": "af6a9977670b89fcc5032dc6f1b01b7b49d48066254d63901223b551199ae16c"
+        },
+        "training_authorized": false
+      },
+      "m5_price_fact_aux0_centered_up_train_head_capture_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_FINAL.receipt.json",
+          "sha256": "93f294bf15de4257ff4e0c1a70050861f4fe7f6489eab9ec11e257ec9c4fd89b"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_SOURCE.receipt.json",
+          "sha256": "34c829ad7f92d10971d8711dc99afff1d1e817d049d073117a2b68316a69e09c"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_PLAN.json",
+          "sha256": "bc4f69ca7acf3b8dcfc44c536b9dd0f3405a204709cab8cf3dca6e03cf4a1f05"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_PREFLIGHT.json",
+          "sha256": "c7c418c1555045f0be4cc083aedb013c80c5ba8ab237df27ce3d1da9cb9e441c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001/RESULT.json",
+          "sha256": "42253273f174166c9f9ac48ff5a8d66e08c36fbff048c390e2614ed04fb17de0"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001/TERMINAL.json",
+          "sha256": "7e08f175a03b6ebd75cbe32742bc5e4186afdd9a191f6d8b4b47685ae717a645"
+        },
+        "training_authorized": false
+      },
+      "m5_price_fact_aux0_centered_up_train_head_score_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_FINAL.receipt.json",
+          "sha256": "6022a4ab641d0f2c0e9dc47a8d31d5aaf4a2d0a47bd75798d05a4c1d449413a8"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_SOURCE.receipt.json",
+          "sha256": "cd484f10dfea3378047a82d465f01e341286dc8304309ffe3ac9cc0cc52acb21"
+        },
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_PLAN.json",
+          "sha256": "365119d3aef128e8a8cb01e46e556d80856d2c91b1fd596ee48ce0e959f1a2d9"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_PREFLIGHT.json",
+          "sha256": "32e3773fc842b2ffc39a19dd5919ad2c79e447be06c2ebe9d9017d8f6d0fa880"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/RESULT.json",
+          "sha256": "7974d396fe61e07188657261f338b2e334ff772f9789eac148f16f9249a61f06"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
+          "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
         },
         "training_authorized": false
       },
@@ -5321,7 +5387,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Replay SCI005 and centered full-width frozen UP heads on original archived native TRAIN_HIDDEN, 354550 fixed issues. Require archived SCI005 diagonal order/tie parity, then measure head-only rank and proper scores at all five leads within TRAIN month. Use the result to prebind the smallest native correction without June selection or TEST.",
+      "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5352,7 +5418,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T00:56:59.449258+00:00",
+      "observed_utc": "2026-12-16T01:07:07.221265+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5811,7 +5877,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED",
+      "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -5959,17 +6025,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_CROSS_JUNE_SCORE_20261216_001/TERMINAL.json",
-      "sha256": "25dbffa64fbc1164c2ef8d6aa29ebfea93f244952ac43078038267f7d41f4f4b"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
+      "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
     },
     "latest_terminal_evidence_gaps": [
-      "Reproduce head-only rank attribution on the frozen TRAIN representations, qualify a corrective recipe, then measure untouched DEV and separate year/epoch effects."
+      "No qualifying corrected recipe yet; independent post-fit DEV requires qualified non-TEST input/cutoff parity; separately matched data-year and epoch effects remain unmeasured."
     ],
-    "latest_terminal_evidence_scope": "Frozen 2x2 native UP head and M5 representation cross on matched June, bit-exact diagonals, unchanged QUIET. +1440 within week and equal persistence: SCI005 diagonal .539725, centered head on SCI005 .432790, SCI005 head on centered .510685, centered diagonal .447293.",
+    "latest_terminal_evidence_scope": "Frozen TRAIN head-only contrast on exact original representation: bit-exact SCI005 replay, all five within-month AUCs lower under centered head; +1440 .513178 to .485715 despite higher across-month rank.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_centered_up_cross_june_score_20261216_001",
-    "next_action": "Replay SCI005 and centered full-width frozen UP heads on original archived native TRAIN_HIDDEN, 354550 fixed issues. Require archived SCI005 diagonal order/tie parity, then measure head-only rank and proper scores at all five leads within TRAIN month. Use the result to prebind the smallest native correction without June selection or TEST.",
-    "observed_utc": "2026-12-16T00:56:59.449254+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_centered_up_train_head_score_20261216_001",
+    "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
+    "observed_utc": "2026-12-16T01:07:07.221261+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6097,7 +6163,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED",
+    "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -8890,6 +8956,72 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_centered_up_train_head_capture_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_FINAL.receipt.json",
+      "sha256": "93f294bf15de4257ff4e0c1a70050861f4fe7f6489eab9ec11e257ec9c4fd89b"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_SOURCE.receipt.json",
+      "sha256": "34c829ad7f92d10971d8711dc99afff1d1e817d049d073117a2b68316a69e09c"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_PLAN.json",
+      "sha256": "bc4f69ca7acf3b8dcfc44c536b9dd0f3405a204709cab8cf3dca6e03cf4a1f05"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001_PREFLIGHT.json",
+      "sha256": "c7c418c1555045f0be4cc083aedb013c80c5ba8ab237df27ce3d1da9cb9e441c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001/RESULT.json",
+      "sha256": "42253273f174166c9f9ac48ff5a8d66e08c36fbff048c390e2614ed04fb17de0"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_CAPTURE_20261216_001/TERMINAL.json",
+      "sha256": "7e08f175a03b6ebd75cbe32742bc5e4186afdd9a191f6d8b4b47685ae717a645"
+    },
+    "training_authorized": false
+  },
+  "m5_price_fact_aux0_centered_up_train_head_score_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_FINAL.receipt.json",
+      "sha256": "6022a4ab641d0f2c0e9dc47a8d31d5aaf4a2d0a47bd75798d05a4c1d449413a8"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_SOURCE.receipt.json",
+      "sha256": "cd484f10dfea3378047a82d465f01e341286dc8304309ffe3ac9cc0cc52acb21"
+    },
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_PLAN.json",
+      "sha256": "365119d3aef128e8a8cb01e46e556d80856d2c91b1fd596ee48ce0e959f1a2d9"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001_PREFLIGHT.json",
+      "sha256": "32e3773fc842b2ffc39a19dd5919ad2c79e447be06c2ebe9d9017d8f6d0fa880"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/RESULT.json",
+      "sha256": "7974d396fe61e07188657261f338b2e334ff772f9789eac148f16f9249a61f06"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
+      "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_cold_20261212_001": {
     "SOURCE_backup": {
       "manifest": {
@@ -11023,14 +11155,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Replay SCI005 and centered full-width frozen UP heads on original archived native TRAIN_HIDDEN, 354550 fixed issues. Require archived SCI005 diagonal order/tie parity, then measure head-only rank and proper scores at all five leads within TRAIN month. Use the result to prebind the smallest native correction without June selection or TEST.",
-  "observed_utc": "2026-12-16T00:56:59.449239+00:00",
+  "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
+  "observed_utc": "2026-12-16T01:07:07.221246+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED",
+  "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

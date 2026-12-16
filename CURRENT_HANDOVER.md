@@ -6,9 +6,57 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_CROSS_JUNE_SCORE_COMPLETE_CONSUMED`.
-Siste TERMINAL `25dbffa6`, RESULT `8edb4e56`, FINAL `28929fa7`.
+Policy `AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED`.
+Siste TERMINAL `a1b38611`, RESULT `7974d396`, FINAL `6022a4ab`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### To native UP-hoder på samme frosne TRAIN-representasjon
+
+Fangst RESULT `42253273`, FINAL `93f294bf` og prognoser
+`fac72c52` binder begge fullbreddehodene på 354 550 identiske
+native SCI005 M5-rader. 3 694 B96-pakker med 22 i halen,
+7 388 affine hodekall og null encoderforwards eller oppdateringer.
+SCI005-logittene, rekkefølgen, ties og de arkiverte SCI005-
+skårene ble gjenskapt eksakt. 25 fokuserte tester besto.
+Fangsten tok 111,1 s og skåringen 12,0 s.
+
+| Minutter | Kjent ikke-null | SCI005 AUC innen måned | Sentrert hode | Måneder bedre/svakere |
+|---|---:|---:|---:|---:|
+| 5 | 352 220 | 0,509435 | 0,503314 | 11/49 |
+| 15 | 350 110 | 0,513411 | 0,505094 | 15/45 |
+| 60 | 338 775 | 0,520730 | 0,508140 | 14/46 |
+| 240 | 328 358 | 0,522435 | 0,513027 | 31/29 |
+| 1440 | 281 441 | 0,513178 | 0,485715 | 26/34 |
+
+Sammenlagt AUC innen TRAIN-måned falt fra 0,515786 til 0,504186.
+Ved +1 440 falt den fra 0,513178 til 0,485715 på 316 609 314
+par. Samlet AUC per horisont uten månedsbinding steg fra
+0,501371 til 0,506807. +1 440 steg der fra 0,494694 til
+0,512477. Endringen i rangering avhenger av hvilket tidsrom
+parene sammenlignes innenfor. Betinget NLL samlet endret seg
+fra 0,693973 til 0,693639. Frossen TRAIN-prior ga 0,692521.
+De fem horisontene har 1 650 904 kjente ikke-nullutfall,
+1 973 EXACT_ZERO og 119 873 UNKNOWN.
+
+Neste minste native korreksjonsforsøk er et avgrenset par på
+samme frosne TRAIN-representasjon og samme egne INITIAL-hoder.
+Begge skal bruke samme B96-rekkefølge, masker, biasrute, AdamW
+og klipping. Sammenlign ordinær UP-vektgradient med en
+parvis vektgradient på kjente OPP/NED-par innen samme batch.
+Bruk ordinær rute i batcher uten begge utfall. Hovedmålet er
++1 440-rangering innen TRAIN-måned. Proper score og alle
+fem horisonter er faste kontrollmål. Prognoser og måling
+bindes før kandidatvalg. Ny eksakt admisjon og fersk fysisk
+oppstart kreves før noen vektoppdatering.
+
+Sluttbevis på urørt DEV mangler en kvalifisert post-fit-kilde.
+Aktiv V3 stopper ved den forseglede TEST-grensen 1. juli 2026.
+Det separate oktoberopptaket har 25 D1-rader og uavklart
+input-readiness. Offlinebekreftelse krever fysisk TEST-
+eksklusjon, nok historikk og paritet med frosne features
+på samme kalender. Juni er gjenbrukt DEV. Flere TRAIN-år og
+flere epoker gjenstår som egne matchede kontroller.
+
 
 ### Frosset kryss mellom UP-hode og M5-representasjon
 
@@ -37,13 +85,7 @@ var AUC innen uke henholdsvis 0,524/0,432 for SCI005-hodet og
 parstøtten. +1 440 hadde 2 897 NED, 1 747 OPP, null EXACT_ZERO
 og 1 380 UNKNOWN. De fire andre horisontene er med i RESULT.
 
-Neste kontroll holder den opprinnelige native TRAIN-
-representasjonen fast og bytter bare de to arkiverte UP-hodene.
-`TRAIN_HIDDEN.npz` `3f27a11b` dekker 354 550 identiske rader.
-Krev arkivert diagonalparitet og skår på alle fem registrerte
-horisonter innen TRAIN-måned, før en ny endring av oppskriften
-vurderes. Juni er gjenbrukt DEV. Urørt generalisering og effekten
-av flere TRAIN-år og epoker er fortsatt uavklart.
+Det frosne hodebyttet på samme TRAIN-representasjon er rapportert ovenfor.
 
 ### TRAIN-bundet nivåskift og gjenværende rangtap
 
