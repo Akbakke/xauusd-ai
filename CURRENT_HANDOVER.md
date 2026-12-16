@@ -6,8 +6,9 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY`.
-Siste lesning har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
+Policy `AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED`.
+DATA002 har TERMINAL `7341f936`, RESULT `c37ac00d`, FINAL `749db4da`.
+Kausal H1-referanse har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
 Første barlesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
 SCI002 har TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
@@ -90,18 +91,26 @@ slo denne faste persistensregelen på de rapporterte skårene.
 Frossen prior hadde fortsatt best samlet rangering og
 sannsynlighetsskår. Urørt DEV er fortsatt ubekreftet.
 
-2019–2020 har 141 725 eldre native M5-kandidater og arkiverte
-providerdata. Neste DATA-kontroll må verifisere samme tekniske
-felter og fem tidsrammer på eldre rader og bitparitet på
-fellesrader med original TRAIN, med frossen normalisering.
-Metadata-preflight bandt 18 inputroller og 265 807 forventede
-felles utstedelser. To fokuserte tester besto. Selve bitpariteten
-og full inputberedskap krever DATA-kjøringen.
-DATA001 ble forbrukt og arkivert etter at den kanoniske Python
-3.10-motoren avviste et nyere SHA-kall før paritetsresultat.
-TERMINAL `b1aa909e`, FINAL `84ce52d8`. SHA verifiseres nå
-blokkvis på samme åpne fil både før og etter sammenligningen.
-Begge fokuserte testene besto på nytt.
+### 2019–2020 med samme tekniske inputs
+
+DATA002 verifiserte 141 725 inputklare native M5-utstedelser,
+70 692 fra 2019 og 71 033 fra 2020, på original klokke.
+Alle 27 cachemedlemmer matchet bit for bit på 265 807 felles
+inputklare TRAIN-utstedelser. Sammenligningen beholdt lukkede
+vinduer på M5/M15/H1/H4/D1, fire native XAU D1-felter og
+observasjonsmaskene. Frossen normalisering er bundet. Ingen
+mål, normaliseringsfit, modellkjøring eller DEV/TEST ble brukt.
+
+DATA001 ble forbrukt med TERMINAL `b1aa909e` og FINAL `84ce52d8`
+da et nyere SHA-kall ikke fantes i kanonisk Python 3.10.
+DATA002 brukte blokkvis SHA på samme filhåndtak med tilbakespoling
+før og etter paritetskontrollen. Begge fokuserte testene besto.
+
+Neste DATA-scope er prisutfall og hele provider-H1-mål for de
+141 725 verifiserte utstedelsene, med original TRAIN-cutoff og
+autentiske kilder. En senere årskontrast må bevare de
+3 694 eksisterende B96-besøkene og måle årseffekt separat fra
+flere epoker. En urørt fysisk TEST-adskilt DEV gjenstår.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 

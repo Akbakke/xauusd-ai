@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS001_FAILED_CONSUMED_PY310_SHA",
+    "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS001_FAILED_CONSUMED_PY310_SHA",
+      "current_activity": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,16 +3890,17 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_001/TERMINAL.json",
-        "sha256": "b1aa909ed03bdf5198aaee330dd75f006ade6660a293a8e88e62aff1369782b4"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
+        "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
       },
       "latest_terminal_evidence_gaps": [
-        "No complete physical early DATA readiness and parity result was published.",
-        "Original H1 persistence result remains verified. A new exact DATA plan is required after the SHA compatibility fix."
+        "Price endpoints and exact whole-provider H1 targets and proof for the added dates remain to be qualified.",
+        "Independent years and additional epochs experiments have not been measured.",
+        "SCI002 beats fixed causal persistence on TRAIN but loses to the frozen prior in pooled ranking and proper scores; untouched TEST-disjoint DEV coverage is still unqualified."
       ],
-      "latest_terminal_evidence_scope": "DATA001 stopped before result because the canonical Python3.10 runtime lacks hashlib.file_digest in the same-file overlap SHA helper.",
-      "latest_terminal_exit_code": 1,
-      "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_001",
+      "latest_terminal_evidence_scope": "Earlier native 2019–2020 input-axis qualification; 141725 exact original cadence input-ready issues, 27 arrays and five closed TF owner windows bit-exact on 265807 common later TRAIN issues. Frozen normalization lineage, zero targets, fitting, DEV or TEST.",
+      "latest_terminal_exit_code": 0,
+      "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_002",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4285,6 +4286,75 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_001/TERMINAL.json",
           "sha256": "b1aa909ed03bdf5198aaee330dd75f006ade6660a293a8e88e62aff1369782b4"
+        },
+        "training_authorized": false
+      },
+      "m5_early_train_2019_2020_axis_qualification_20261216_002": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_FINAL.receipt.json",
+          "sha256": "749db4da6d7942ee5f99df4e74f27e3aad5981bb46ba567e8b1692e5009de562"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_SOURCE.receipt.json",
+          "sha256": "6a2d2a5896ea3e70055373239b360c8d94cc3aa15b55220d0df841ec98fadedb"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/CLAIM.json",
+          "sha256": "0a95317e79df8287d38ffe00d276d0655d22401e3fe1c87fd84529f760c1cf16"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_PLAN.json",
+          "sha256": "bb29acb40a969748e9491f813241f97692a3d04383e371e3bf557cf226fd8b67"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/RESULT.json",
+          "sha256": "c37ac00d184005b1b0935fa2e22a69fe83735c6e269b25d1ed1858e7a635c320"
+        },
+        "review": {
+          "fit_calls": 0,
+          "input_ready_rows": 141725,
+          "issue_ns_sha256": "81bdb3265e3a9852c2de8e010d023d78c4f88ebe0b8ca7d411a01632b4e49e61",
+          "model_calls": 0,
+          "normalization_fits": 0,
+          "overlap_arrays": 27,
+          "overlap_bits_exact": true,
+          "overlap_ready_issues": 265807,
+          "source_rows_sha256": "28da0b8e78d96dc6a4a2a3b6e81161c618e20c57888ebf3c6913b127584d9d51",
+          "target_rows_read": 0,
+          "test_data_used": false,
+          "years": {
+            "2019": {
+              "first_issue_ns": 1546383900000000000,
+              "input_ready_rows": 70692,
+              "issue_ns_sha256": "a2585d3c5b4d5ce6e103d4845d3cb65977bcae49eb8db906cf14ac4b48cd368f",
+              "last_issue_ns": 1577829600000000000,
+              "rows": 70692,
+              "source_row_start": 684304,
+              "source_row_stop_exclusive": 754996,
+              "source_rows_sha256": "38496003f2434950db6c18a682cdd626372fef9d98aaa357848e0eb376317857"
+            },
+            "2020": {
+              "first_issue_ns": 1577919900000000000,
+              "input_ready_rows": 71033,
+              "issue_ns_sha256": "4cba0adb215b581a7070c7f5d59b4747b5a0b6a935b27b557e5d0ba1859cbf37",
+              "last_issue_ns": 1609452000000000000,
+              "rows": 71033,
+              "source_row_start": 754996,
+              "source_row_stop_exclusive": 826029,
+              "source_rows_sha256": "63da7e522599a968991a6c4b081d6213074ab27363ffc19305fa3b8a1d3cb701"
+            }
+          }
+        },
+        "source_commit": "ca98737094f9062a82bd784da555b9f880438e0b",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
+          "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
         },
         "training_authorized": false
       },
@@ -6089,7 +6159,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the smallest Python3.10-compatible same-file SHA helper change and a new exact CPU DATA002 plan. Do not reopen DATA001. No target reads, fitting, DEV scoring, or TEST admission.",
+      "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6120,7 +6190,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:21:45.920458+00:00",
+      "observed_utc": "2026-12-16T06:24:48.846912+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6579,8 +6649,8 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS001_FAILED_CONSUMED_PY310_SHA",
-      "terminal_exit_code": 1,
+      "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -6727,18 +6797,19 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_001/TERMINAL.json",
-      "sha256": "b1aa909ed03bdf5198aaee330dd75f006ade6660a293a8e88e62aff1369782b4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
+      "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
     },
     "latest_terminal_evidence_gaps": [
-      "No complete physical early DATA readiness and parity result was published.",
-      "Original H1 persistence result remains verified. A new exact DATA plan is required after the SHA compatibility fix."
+      "Price endpoints and exact whole-provider H1 targets and proof for the added dates remain to be qualified.",
+      "Independent years and additional epochs experiments have not been measured.",
+      "SCI002 beats fixed causal persistence on TRAIN but loses to the frozen prior in pooled ranking and proper scores; untouched TEST-disjoint DEV coverage is still unqualified."
     ],
-    "latest_terminal_evidence_scope": "DATA001 stopped before result because the canonical Python3.10 runtime lacks hashlib.file_digest in the same-file overlap SHA helper.",
-    "latest_terminal_exit_code": 1,
-    "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_001",
-    "next_action": "Use the smallest Python3.10-compatible same-file SHA helper change and a new exact CPU DATA002 plan. Do not reopen DATA001. No target reads, fitting, DEV scoring, or TEST admission.",
-    "observed_utc": "2026-12-16T06:21:45.920454+00:00",
+    "latest_terminal_evidence_scope": "Earlier native 2019–2020 input-axis qualification; 141725 exact original cadence input-ready issues, 27 arrays and five closed TF owner windows bit-exact on 265807 common later TRAIN issues. Frozen normalization lineage, zero targets, fitting, DEV or TEST.",
+    "latest_terminal_exit_code": 0,
+    "latest_terminal_role": "m5_early_train_2019_2020_axis_qualification_20261216_002",
+    "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
+    "observed_utc": "2026-12-16T06:24:48.846908+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6866,8 +6937,8 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS001_FAILED_CONSUMED_PY310_SHA",
-    "terminal_exit_code": 1
+    "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -6879,6 +6950,9 @@
     "current_function_selected_cohort_initial_baseline_qualified": true,
     "current_function_selected_cohort_initial_baseline_scope": "All354550TRAIN/B96/3694/tail22, all288leads5..1440; normal COMPLETE INITIAL verified and physically preserved.",
     "current_training_source_qualified": false,
+    "earlier_2019_2020_frozen_technical_overlap_qualified": true,
+    "earlier_2019_2020_native_input_axis_qualified": true,
+    "earlier_2019_2020_targets_qualified": false,
     "economic_edge_proven": false,
     "family_TF_gradient_contact_measured": true,
     "fixed_representation_pairwise_UP_TRAIN_measured": true,
@@ -6889,6 +6963,8 @@
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
+    "independent_additional_TRAIN_years_effect_measured": false,
+    "independent_additional_epochs_effect_measured": false,
     "isolated_native_whole_H1_COLD_full10_qualified": true,
     "isolated_native_whole_H1_causal_TRAIN_persistence_measured": true,
     "isolated_native_whole_H1_distinct_bar_TRAIN_readout_measured": true,
@@ -7093,6 +7169,75 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_001/TERMINAL.json",
       "sha256": "b1aa909ed03bdf5198aaee330dd75f006ade6660a293a8e88e62aff1369782b4"
+    },
+    "training_authorized": false
+  },
+  "m5_early_train_2019_2020_axis_qualification_20261216_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_FINAL.receipt.json",
+      "sha256": "749db4da6d7942ee5f99df4e74f27e3aad5981bb46ba567e8b1692e5009de562"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_SOURCE.receipt.json",
+      "sha256": "6a2d2a5896ea3e70055373239b360c8d94cc3aa15b55220d0df841ec98fadedb"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/CLAIM.json",
+      "sha256": "0a95317e79df8287d38ffe00d276d0655d22401e3fe1c87fd84529f760c1cf16"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002_PLAN.json",
+      "sha256": "bb29acb40a969748e9491f813241f97692a3d04383e371e3bf557cf226fd8b67"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/RESULT.json",
+      "sha256": "c37ac00d184005b1b0935fa2e22a69fe83735c6e269b25d1ed1858e7a635c320"
+    },
+    "review": {
+      "fit_calls": 0,
+      "input_ready_rows": 141725,
+      "issue_ns_sha256": "81bdb3265e3a9852c2de8e010d023d78c4f88ebe0b8ca7d411a01632b4e49e61",
+      "model_calls": 0,
+      "normalization_fits": 0,
+      "overlap_arrays": 27,
+      "overlap_bits_exact": true,
+      "overlap_ready_issues": 265807,
+      "source_rows_sha256": "28da0b8e78d96dc6a4a2a3b6e81161c618e20c57888ebf3c6913b127584d9d51",
+      "target_rows_read": 0,
+      "test_data_used": false,
+      "years": {
+        "2019": {
+          "first_issue_ns": 1546383900000000000,
+          "input_ready_rows": 70692,
+          "issue_ns_sha256": "a2585d3c5b4d5ce6e103d4845d3cb65977bcae49eb8db906cf14ac4b48cd368f",
+          "last_issue_ns": 1577829600000000000,
+          "rows": 70692,
+          "source_row_start": 684304,
+          "source_row_stop_exclusive": 754996,
+          "source_rows_sha256": "38496003f2434950db6c18a682cdd626372fef9d98aaa357848e0eb376317857"
+        },
+        "2020": {
+          "first_issue_ns": 1577919900000000000,
+          "input_ready_rows": 71033,
+          "issue_ns_sha256": "4cba0adb215b581a7070c7f5d59b4747b5a0b6a935b27b557e5d0ba1859cbf37",
+          "last_issue_ns": 1609452000000000000,
+          "rows": 71033,
+          "source_row_start": 754996,
+          "source_row_stop_exclusive": 826029,
+          "source_rows_sha256": "63da7e522599a968991a6c4b081d6213074ab27363ffc19305fa3b8a1d3cb701"
+        }
+      }
+    },
+    "source_commit": "ca98737094f9062a82bd784da555b9f880438e0b",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/TERMINAL.json",
+      "sha256": "7341f9360611ca90c6d6e8badec6a0aff490e584414ea81221fd38fc849e41bd"
     },
     "training_authorized": false
   },
@@ -12571,14 +12716,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the smallest Python3.10-compatible same-file SHA helper change and a new exact CPU DATA002 plan. Do not reopen DATA001. No target reads, fitting, DEV scoring, or TEST admission.",
-  "observed_utc": "2026-12-16T06:21:45.920442+00:00",
+  "next_action": "Qualify exact older TRAIN price endpoints and whole-provider-H1 target/certifiability on the authenticated 141725-issue axis using existing V3/provider sources and strict original cutoff. Preserve current TRAIN features, labels, original B96 suffix and frozen numerical normalization in any future matched years contrast. Keep epochs independent and TEST sealed. Untouched TEST-disjoint later DEV is still missing.",
+  "observed_utc": "2026-12-16T06:24:48.846893+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS001_FAILED_CONSUMED_PY310_SHA",
+  "status": "AUX0_EARLY_TRAIN_2019_2020_AXIS002_COMPLETE_CONSUMED_INPUTS_QUALIFIED",
   "tf32_allowed": false,
   "training_enabled": false
 }
