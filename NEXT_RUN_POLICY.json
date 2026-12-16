@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,11 +3890,11 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_FROZEN_LEVEL_20261216_001/TERMINAL.json",
-        "sha256": "a1b2ad62b7f61017d8fcb12674108da653bd91b223a613ecf569d6ce26b4233c"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
+        "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Frozen additive logit level only on identical original TRAIN H1 bars",
+      "latest_terminal_evidence_scope": "Separate same-forward price and H1 VJPs on six frozen native TRAIN panels",
       "latest_terminal_exit_code": 0,
       "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
@@ -6530,6 +6530,100 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_shared_gradient_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_FINAL.receipt.json",
+          "sha256": "a278c4204a319165db6a3a645689b5ffb488370a2976bc4fa7a5bd30f2ea9a24"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_SOURCE.receipt.json",
+          "sha256": "58397d675b6ea0b679738df8a703a71d09f7933bce3fcf1b146118ed08116530"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001/CLAIM.json",
+          "sha256": "6e88c1d28ef1ed348d59dcd3d31f013dabeeac36d97471f56662f8d8de377654"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_PLAN.json",
+          "sha256": "78f7ff6d8e4f91c974141c28b3f4cb05491aa2396fec587d61d3817daa244973"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001/TERMINAL.json",
+          "sha256": "fa35f1fccb405756b33f3fc44171553f3504479db350915f5be9e7cc3107520e"
+        },
+        "training_authorized": false
+      },
+      "m5_whole_h1_shared_gradient_20261216_002": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_FINAL.receipt.json",
+          "sha256": "99cca50d95304d2d3968f794ee87b409a2cc216ca1335986a2ef65f47d6d3dfb"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_SOURCE.receipt.json",
+          "sha256": "988d9f134786e6611063444c85e6676a1a5832c5f6dec5eb679a7641c14a6465"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002/CLAIM.json",
+          "sha256": "81d724296cf95532982055ca33c87da034b5810b7bec63cce3cb31968cc5dab3"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_PLAN.json",
+          "sha256": "fed1993be151c605f314aef9854427322707524321c70298884c840bc158484f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002/TERMINAL.json",
+          "sha256": "4c1977a5d6f0f9855102a87371e80eae30fb4dc1c0de9b3fde468d3f9587233a"
+        },
+        "training_authorized": false
+      },
+      "m5_whole_h1_shared_gradient_20261216_003": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_FINAL.receipt.json",
+          "sha256": "6b3553db6993dc6d1be8fe04785810d4b7ca421e6989a1aa644ad306199a6e76"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_SOURCE.receipt.json",
+          "sha256": "79215e403edea38b3fa112fb00c0f037f41888800f8a80a5021bf214d000ff2f"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/CLAIM.json",
+          "sha256": "d2b2a637e1bfadc9226ee89435263ae61e8040839c9105f80223936d68e0e345"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_PLAN.json",
+          "sha256": "f2a8bd957c790f5d845d1b596753b012f9bf6e820b83e81cdcd681f5671c0173"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/RESULT.json",
+          "sha256": "2da81b40214228807e1aff26fdba6c9607411e2d0f7f8e22c064fc5a94a68821"
+        },
+        "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
+          "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_year_bar_comparison_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -6698,7 +6792,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Frozen prior-level shift recovered proper-score level but left NED recall at zero. Require a distinct mechanism improving two-sided separation on frozen TRAIN before scaling. Independent DEV source still unqualified.",
+      "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6729,7 +6823,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T14:52:01.244426+00:00",
+      "observed_utc": "2026-12-16T15:04:05.430064+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7188,7 +7282,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7336,15 +7430,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_FROZEN_LEVEL_20261216_001/TERMINAL.json",
-      "sha256": "a1b2ad62b7f61017d8fcb12674108da653bd91b223a613ecf569d6ce26b4233c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
+      "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Frozen additive logit level only on identical original TRAIN H1 bars",
+    "latest_terminal_evidence_scope": "Separate same-forward price and H1 VJPs on six frozen native TRAIN panels",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "Frozen prior-level shift recovered proper-score level but left NED recall at zero. Require a distinct mechanism improving two-sided separation on frozen TRAIN before scaling. Independent DEV source still unqualified.",
-    "observed_utc": "2026-12-16T14:52:01.244422+00:00",
+    "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
+    "observed_utc": "2026-12-16T15:04:05.430060+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7472,7 +7566,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7530,6 +7624,7 @@
     "price_only_genuine_WARM_gradient_qualified": true,
     "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false,
+    "whole_H1_PRICE_shared_geometry_measured": true,
     "whole_H1_fixed_prior_level_restores_NED": false,
     "whole_H1_frozen_TRAIN_level_effect_measured": true,
     "whole_H1_year_contrast_distinct_bar_readout_measured": true,
@@ -13637,6 +13732,100 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_shared_gradient_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_FINAL.receipt.json",
+      "sha256": "a278c4204a319165db6a3a645689b5ffb488370a2976bc4fa7a5bd30f2ea9a24"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_SOURCE.receipt.json",
+      "sha256": "58397d675b6ea0b679738df8a703a71d09f7933bce3fcf1b146118ed08116530"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001/CLAIM.json",
+      "sha256": "6e88c1d28ef1ed348d59dcd3d31f013dabeeac36d97471f56662f8d8de377654"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001_PLAN.json",
+      "sha256": "78f7ff6d8e4f91c974141c28b3f4cb05491aa2396fec587d61d3817daa244973"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_001/TERMINAL.json",
+      "sha256": "fa35f1fccb405756b33f3fc44171553f3504479db350915f5be9e7cc3107520e"
+    },
+    "training_authorized": false
+  },
+  "m5_whole_h1_shared_gradient_20261216_002": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_FINAL.receipt.json",
+      "sha256": "99cca50d95304d2d3968f794ee87b409a2cc216ca1335986a2ef65f47d6d3dfb"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_SOURCE.receipt.json",
+      "sha256": "988d9f134786e6611063444c85e6676a1a5832c5f6dec5eb679a7641c14a6465"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002/CLAIM.json",
+      "sha256": "81d724296cf95532982055ca33c87da034b5810b7bec63cce3cb31968cc5dab3"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002_PLAN.json",
+      "sha256": "fed1993be151c605f314aef9854427322707524321c70298884c840bc158484f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_002/TERMINAL.json",
+      "sha256": "4c1977a5d6f0f9855102a87371e80eae30fb4dc1c0de9b3fde468d3f9587233a"
+    },
+    "training_authorized": false
+  },
+  "m5_whole_h1_shared_gradient_20261216_003": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_FINAL.receipt.json",
+      "sha256": "6b3553db6993dc6d1be8fe04785810d4b7ca421e6989a1aa644ad306199a6e76"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_SOURCE.receipt.json",
+      "sha256": "79215e403edea38b3fa112fb00c0f037f41888800f8a80a5021bf214d000ff2f"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/CLAIM.json",
+      "sha256": "d2b2a637e1bfadc9226ee89435263ae61e8040839c9105f80223936d68e0e345"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003_PLAN.json",
+      "sha256": "f2a8bd957c790f5d845d1b596753b012f9bf6e820b83e81cdcd681f5671c0173"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/RESULT.json",
+      "sha256": "2da81b40214228807e1aff26fdba6c9607411e2d0f7f8e22c064fc5a94a68821"
+    },
+    "source_commit": "67ac28122773d38d56ccc809405ddf837d6d030c",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
+      "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_year_bar_comparison_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -13805,14 +13994,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Frozen prior-level shift recovered proper-score level but left NED recall at zero. Require a distinct mechanism improving two-sided separation on frozen TRAIN before scaling. Independent DEV source still unqualified.",
-  "observed_utc": "2026-12-16T14:52:01.244412+00:00",
+  "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
+  "observed_utc": "2026-12-16T15:04:05.430049+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

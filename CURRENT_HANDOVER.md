@@ -6,10 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-Siste lesning isolerte sannsynlighetsnivå på frosne TRAIN-prognoser.
-NED-recall ble 0 av 6 219 ved terskel 0,5 etter justering.
+Separat pris- og H1-gradient er målt over to frosne SCI002-checkpoints
+og seks små TRAIN-uttrekk. TERMINAL `c6662008`, RESULT
+`2da81b40` og FINAL `6b3553db`. Fire uttrekk viste negativ
+kryssdot. Samme faste positive H1-vekt ga tomt intervall
+for lokal rå nedstigning av begge tap på alle seks uttrekk.
+
+Nivåkontrollen ga fortsatt NED-recall 0 av 6 219 ved terskel 0,5.
 TERMINAL `a1b2ad62`, RESULT `ab8628a8` og FINAL `36fbbc85`.
 Begge årskontrastarmene er forbrukt. Signert live 200 W ble
 gjenopprettet etter Earlier (`2d58d3a3`) og Repeat (`379c55fa`).
@@ -25,9 +30,10 @@ hvert 15.–30. minutt, sjeldnere ved stabil drift.
 
 Begge armer bruker samtidig M5/M15/H1/H4/D1. Det isolerte
 ekstra sidetapet og uttrekket gjelder H1. Nyttig prognosesamspill
-mellom de fem tidsrammene er fortsatt ubekreftet. Krev en egen mekanisme med bedre separasjon av OPP og NED
-på frossen TRAIN før videre skalering. Nivåskiftet er forbrukt
-og dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
+mellom de fem tidsrammene er fortsatt ubekreftet. Den målte
+gradientkonflikten begrunner én matchet kontroll av konflikten
+på delte parametre. Bedre OPP/NED-separasjon må vises med frosne
+prognoser. Nivåskift og gradientlesning er dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
 kvalifisert OANDA-akse. Det separate oktober–november-opptaket
 har 25 av de 252 brukbare D1-barene kilden krever.
 
@@ -250,6 +256,52 @@ henholdsvis 0,000058 og 0,000086 høyere NLL enn prior.
 Resultatet gir en nivådiagnose, med fortsatt ubekreftet
 tosidig prognose. QUIET og UNKNOWN beholder egne støtter.
 Ingen modellforward, vektoppdatering, DEV eller TEST.
+
+### Pris- og H1-gradient på samme frosne TRAIN-forward
+
+De tre signerte steghistorikkene ga samlet skalert H1-tap
+på 0,0901 prosent av pristap for SCI002, 0,0874 for Earlier
+og 0,0911 for Repeat. Begge teller summer med samme frosne
+nevner. De 193 317 H1-labelene i SCI002 deler denne skalaen
+med prisoppgaven over 288 horisonter.
+
+CPU-kontrollen brukte samme native modell og de originale
+fem kausale vinduene. Checkpointene ved cursor 256 og 3 694
+besto FULL10-lesing og streng immutable-kontroll. Tre
+eksisterende TRAIN-batcher ga små deterministiske uttrekk
+med inntil to første sertifiserte per side og to uten
+sertifisert side. Uttrekkene måler lokale gradienter med
+styrt klassestøtte. Til sammen 32 radbesøk, seks forwards
+og to separate VJP-er per forward. Ingen optimizer eller
+oppdatering. H1-gradient var målbar i 35 grupper av delte
+parametre på alle seks uttrekk.
+
+| Checkpoint | Original batch | H1-norm i prosent av prisnorm | Gradientcosinus |
+|---|---:|---:|---:|
+| 256 | 1 | 0,0573 | +0,0328 |
+| 256 | 2 | 0,1206 | +0,0435 |
+| 256 | 3 693 | 10,2665 | −0,6145 |
+| 3 694 | 1 | 0,0647 | −0,6085 |
+| 3 694 | 2 | 0,1925 | −0,4163 |
+| 3 694 | 3 693 | 12,4654 | −0,6554 |
+
+For `g = g_pris + a*g_H1` krever lokal rå nedstigning av
+begge tap at begge gradienters dotprodukt med `g` er positivt.
+Ved negativ kryssdot `d = g_pris·g_H1` betyr det
+`a > -d/||g_H1||²` og `a < -||g_pris||²/d`. På de
+målte uttrekkene er maksimal nedre grense 941,20 og
+minimal øvre grense 12,24. Det finnes ingen felles skalar
+innen dette intervallet. Funnet gjelder det målte CPU-utvalget
+i eval-modus. Faktisk klippet AdamW-steg og prognosegevinst er
+egne spørsmål. En ny kontrast kan isolere konfliktbehandling
+på delte parametre med samme prisoppgave og sertifiserte H1-side.
+
+Første CPU-plan stoppet ved immutable-sammenligning fordi
+modellen var bygd uten opprinnelig seed (`fa35f1fc`). Neste plan
+kvalifiserte seed og immutable fabrikktest og traff 12 GiB
+på full B96 (`4c1977a5`). Separate plan 003 besto med mindre
+uttrekk innen samme grense. Alle tre admisjoner er forbrukt.
+Ingen DEV eller TEST.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
