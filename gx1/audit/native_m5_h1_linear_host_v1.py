@@ -360,6 +360,17 @@ AUX0_PERSISTENCE_OFFSET_FIT_BOOT = BootContext(
 )
 
 
+PAIRWISE_UP_FIT_BOOT = BootContext(
+    "M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001",
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001" / "TERMINAL.json"),
+     "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"},
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_001_PHYSICAL_REBOOT" /
+                 "POSTBOOT_PROOF.json"),
+     "sha256": "71201b62d09e401a602d157846b0398214da54d3acc2ebb99487b61657fac8e6"},
+    "m5_price_fact_aux0_pairwise_up_train_20261216_001",
+)
+
+
 CENTERED_UP_WARM_BOOT = BootContext(
     "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002",
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001" / "TERMINAL.json"),
@@ -397,8 +408,13 @@ def _centered_up_context(context):
         context.name.endswith("_CENTERED_UP_SCI_20261215_001") and context == centered_up_scientific_boot())
 
 
+def _aux0_defender_context(context):
+    return context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
+                       PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context)
+
+
 def collector_identity(context):
-    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context):
+    if _aux0_defender_context(context):
         from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
 
         ref = host.file_ref(aux0_defender.RECEIPT_PATH)
@@ -415,7 +431,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT, M15_TURN_HAZARD_LEVEL_BOOT, M15_TURN_CDF_LEVEL_BOOT,
                       M15_QUIET_FULL_LEAD_BOOT, M15_QUIET_NATIVE_LEAD_BOOT, M15_QUIET_NATIVE_AFFINE_BOOT,
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
-                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context),
+                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
@@ -667,7 +683,7 @@ def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
     refs = [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], collector_ref,
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
             context.previous_boot, context.previous_terminal]
-    if context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT) or _centered_up_context(context):
+    if _aux0_defender_context(context):
         refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
                      identity_record["queue_proof"]))
     return refs

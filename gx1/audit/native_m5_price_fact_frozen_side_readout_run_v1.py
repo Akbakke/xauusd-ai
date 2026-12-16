@@ -22,13 +22,21 @@ from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_research_pr
 
 BOOT = boot_owner.AUX0_SIDE_READOUT_FIT_BOOT
 OFFSET_BOOT = boot_owner.AUX0_PERSISTENCE_OFFSET_FIT_BOOT
-FIT_BOOTS = {"fit": BOOT, "offset_fit": OFFSET_BOOT}
+PAIRWISE_BOOT = boot_owner.PAIRWISE_UP_FIT_BOOT
+FIT_BOOTS = {"fit": BOOT, "offset_fit": OFFSET_BOOT, "pairwise_fit": PAIRWISE_BOOT}
+PAIRWISE_FORECAST = "TRAIN_FORECAST.npz"
+PAIRWISE_HEADS = "FROZEN_HEADS.json"
+PAIRWISE_ARCHIVED_TRAIN = {
+    "path": str(host.EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001" / "RESULT.json"),
+    "sha256": "7974d396fe61e07188657261f338b2e334ff772f9789eac148f16f9249a61f06",
+}
 NAMES = {
     "fit": BOOT.name,
     "score": "M5_PRICE_FACT_AUX0_SIDE_READOUT_SCORE_20261215_001",
     "persistence": "M5_PRICE_FACT_AUX0_TRAIN_PERSISTENCE_20261215_001",
     "persistence_dev": "M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001",
     "offset_fit": OFFSET_BOOT.name,
+    "pairwise_fit": PAIRWISE_BOOT.name,
     "offset_dev": "M5_PRICE_FACT_AUX0_PERSISTENCE_OFFSET_JUNE_DEV_20261215_001",
 }
 PARENT_NAME = Path(BOOT.previous_terminal["path"]).parent.name
@@ -73,6 +81,29 @@ PERSISTENCE_DEV_SOURCE_PATHS = (
 OFFSET_SOURCE_PATHS = (
     "gx1/audit/native_m5_price_fact_persistence_offset_work_v1.py",
     "tests/test_native_m5_price_fact_persistence_offset_work_v1.py",
+)
+PAIRWISE_SOURCE_PATHS = (
+    "gx1/audit/native_m5_price_fact_pairwise_up_math_v1.py",
+    "gx1/audit/native_m5_price_fact_pairwise_up_worker_v1.py",
+    "gx1/audit/native_m5_price_fact_pairwise_up_scores_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_train_head_inputs_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_cross_inputs_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_june_inputs_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_june_scores_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_train_head_scores_v1.py",
+    "gx1/audit/native_m5_price_fact_centered_up_level_rank_v1.py",
+    "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py",
+    "gx1/audit/native_m5_full_direction_study_v1.py",
+    "gx1/audit/native_m5_price_fact_persistence_v1.py",
+    "gx1/audit/native_m5_price_fact_train_up_gradient_v1.py",
+    "gx1/audit/qualify_native_m5_full_gc_direction_v1.py",
+    "gx1/contracts/native_m5_price_fact_execution_v1.py",
+    "gx1/contracts/native_m5_price_fact_objective_v1.py",
+    "gx1/contracts/native_m5_price_fact_order_execution_v1.py",
+    "gx1/contracts/market_state_five_endpoint_contract_v1.py",
+    "tests/test_native_m5_price_fact_pairwise_up_math_v1.py",
+    "tests/test_native_m5_price_fact_pairwise_up_worker_v1.py",
+    "tests/test_native_m5_price_fact_pairwise_up_scores_v1.py",
 )
 OFFSET_PARENT_FINAL = {
     "path": str(archive.archive_paths("FINAL", name=NAMES["persistence_dev"])[2]),
@@ -128,6 +159,8 @@ def path(stage, suffix=""):
 
 def source_refs(stage="fit"):
     leaves = SOURCE_PATHS
+    if stage == "pairwise_fit":
+        leaves += PAIRWISE_SOURCE_PATHS
     if stage in ("persistence", "persistence_dev", "offset_fit", "offset_dev"):
         leaves += PERSISTENCE_SOURCE_PATHS
     if stage in ("persistence_dev", "offset_fit", "offset_dev"):
@@ -138,7 +171,9 @@ def source_refs(stage="fit"):
 
 
 def qualification(stage="fit"):
-    if stage in ("offset_fit", "offset_dev"):
+    if stage == "pairwise_fit":
+        dest = PAIRWISE_BOOT.qual_path
+    elif stage in ("offset_fit", "offset_dev"):
         dest = OFFSET_BOOT.qual_path
     else:
         dest = path(stage, "_SOURCE_QUALIFICATION.json") if stage in ("persistence", "persistence_dev") else BOOT.qual_path
@@ -374,7 +409,41 @@ def offset_plan(stage):
                          "reference_readout": dev_plan["metadata"]["reference_readout"]}}
 
 
+def pairwise_plan():
+    from gx1.audit import native_m5_price_fact_pairwise_up_worker_v1 as pair
+
+    stage = "pairwise_fit"
+    qualified, q = qualification(stage)
+    inputs, metadata, parents = pair.bindings()
+    pair.prepare(inputs, metadata)
+    require(q["exact_inputs"] == inputs and q["previous_terminal"] == PAIRWISE_BOOT.previous_terminal,
+            "PAIRWISE_QUALIFIED_TRAIN_ROLES")
+    predecessor = host.read(PAIRWISE_BOOT.previous_terminal)
+    require(predecessor["result"] == PAIRWISE_ARCHIVED_TRAIN
+            and predecessor["status"] == "COMPLETE" and predecessor["test_data_used"] is False
+            and predecessor["remaining_invocations"] == 0, "PAIRWISE_PRIOR_REPLAY_PROOF")
+    boot = host.file_ref(PAIRWISE_BOOT.post_path)
+    boot_owner.require_current_boot(boot, source_commit=q["source_commit"],
+                                   source_qualification=qualified, context=PAIRWISE_BOOT)
+    return {
+        "name": NAMES[stage], "stage": stage, "source_commit": q["source_commit"],
+        "qualification": qualified, "sources": q["sources"], "boot": boot,
+        "parents": [*parents, PAIRWISE_ARCHIVED_TRAIN, *boot_owner.boot_archive_refs(boot, context=PAIRWISE_BOOT)],
+        "previous_terminal": PAIRWISE_BOOT.previous_terminal,
+        "output_root": str(path(stage)), "output_names": [PAIRWISE_FORECAST], "maximum_invocations": 1,
+        "native_training_authorized": False, "test_data_used": False, "research_fit_calls": 2,
+        "TRAIN_rows": 354550, "optimizer_updates_per_arm": 3694, "tail_rows": 22,
+        "fit_profile": "CPU_F32_frozen_SCI005_hidden_five_INITIAL_UP_rows",
+        "primary_score": "within_UTC_TRAIN_month_AUC_1440",
+        "fixed_controls": ["all_five_leads", "months_won_lost_tied", "conditional_NLL", "conditional_Brier",
+                           "frozen_TRAIN_prior", "frozen_SCI005", "exact_outcome_support"],
+        "inputs": inputs, "metadata": metadata,
+    }
+
+
 def plan_document(stage):
+    if stage == "pairwise_fit":
+        return pairwise_plan()
     if stage in ("offset_fit", "offset_dev"):
         return offset_plan(stage)
     if stage == "persistence_dev":
@@ -458,8 +527,9 @@ def bundle(stage, label, binding, refs):
         external = (PERSISTENCE_MANIFEST, PERSISTENCE_NORMALIZATION)
     elif stage == "persistence_dev":
         external = (PERSISTENCE_MANIFEST,)
+    forecast_output = path(stage) / PAIRWISE_FORECAST if stage == "pairwise_fit" and label == "FINAL" else None
     require(len(members) == len(refs) and binding in refs and all(
-        p.suffix in {".json", ".py", ".sh", ".log"}
+        (p.suffix in {".json", ".py", ".sh", ".log"} or p == forecast_output)
         and (p.is_relative_to(host.REPO) or p.is_relative_to(host.EVIDENCE) or ref in external)
         for p, ref in members.items()), "EXACT_METADATA_ARCHIVE_REFS")
     return boot_owner.write_local_archive(NAMES[stage], NAMES[stage].lower(), label, binding, members,
@@ -552,12 +622,45 @@ def _score_offset_dev(root, plan, binding, claim, guard):
             "optimizer_updates": 0, "june_outcome_rows": 6024, "reused_development_only": True}
 
 
+def _fit_pairwise(root, plan, binding, claim, guard):
+    from gx1.audit import native_m5_full_direction_study_v1 as npz
+    from gx1.audit import native_m5_price_fact_pairwise_up_scores_v1 as scores
+    from gx1.audit import native_m5_price_fact_pairwise_up_worker_v1 as pair
+
+    packet, truth, fitted, measured = pair.fit(plan["inputs"], plan["metadata"], guard)
+    require(measured["rows"] == plan["TRAIN_rows"] and measured["tail_rows"] == plan["tail_rows"]
+            and measured["batches_per_arm"] == plan["optimizer_updates_per_arm"]
+            and measured["optimizer_updates"] == dict.fromkeys(("ordinary", "pairwise"), plan["optimizer_updates_per_arm"])
+            and measured["fit_calls"] == plan["research_fit_calls"] == 2 and measured["cpu_threads"] == 1
+            and measured["NN_forwards"] == measured["june_outcome_rows_read"] == 0
+            and measured["test_data_used"] is False, "PAIRWISE_EXACT_UPDATE_BUDGET")
+    expected = {ref["path"] for ref in plan["inputs"].values()}
+    require(set(guard["physical_payload_opens"]) == expected and not guard["denied_attempts"]
+            and not FIREWALL["denied_attempts"], "PAIRWISE_EXACT_TRAIN_ROLES")
+    guard["active_inputs"] = []
+    forecast = npz._publish_direction_path_npz(root, PAIRWISE_FORECAST, packet)
+    frozen = host.publish(root / PAIRWISE_HEADS, {
+        "claim": claim, "plan": binding, "heads": fitted, "measured": measured, "prediction": forecast,
+        "TRAIN_only": True, "scoring_started": False,
+    })
+    require(host.read(frozen)["prediction"] == forecast and forecast["arrays"] == host.file_ref(root / PAIRWISE_FORECAST),
+            "PAIRWISE_FROZEN_BEFORE_SCORE")
+    persisted = worker.decode_selected(forecast["arrays"], forecast["array_headers"], tuple(packet))
+    historical = host.read(PAIRWISE_ARCHIVED_TRAIN)["score"]
+    comparison = scores.score(persisted, truth, plan["metadata"]["fit_statistics"], archived_train=historical)
+    require(comparison["rows"] == plan["TRAIN_rows"] and comparison["archived_sci005_scores_exact"] is True
+            and comparison["test_data_used"] is False, "PAIRWISE_EXACT_TRAIN_ROWS_AND_REFERENCE")
+    return {"forecast": forecast, "frozen_heads": frozen, "score": comparison, "measured": measured,
+            "fit_calls": plan["research_fit_calls"], "NN_forwards": 0, "TRAIN_only": True, "june_outcome_rows": 0}
+
+
 def _execute(stage, binding, plan, policy_ref, cap, guard):
     root = path(stage)
     expected = {
         "fit": worker.FIT_INPUTS, "score": worker.SCORE_INPUTS, "persistence": ("train_truth",),
         "persistence_dev": ("native_close", "june_original", "june_truth"),
         "offset_fit": worker.FIT_INPUTS, "offset_dev": worker.SCORE_INPUTS,
+        "pairwise_fit": ("initial_checkpoint", "train_hidden", "train_truth", "sci005_forecast"),
     }[stage]
     require(set(plan["inputs"]) == set(expected) and len({ref["path"] for ref in plan["inputs"].values()})
             == len(expected), "EXACT_STAGE_PAYLOAD_SET")
@@ -579,6 +682,8 @@ def _execute(stage, binding, plan, policy_ref, cap, guard):
                     "fit_calls": 0, "june_outcome_rows": 6024}
         elif stage == "persistence_dev":
             body = _score_persistence_dev(root, plan, binding, claim, guard)
+        elif stage == "pairwise_fit":
+            body = _fit_pairwise(root, plan, binding, claim, guard)
         elif stage == "offset_fit":
             body = _fit_persistence_offset(plan)
         elif stage == "offset_dev":
@@ -589,9 +694,11 @@ def _execute(stage, binding, plan, policy_ref, cap, guard):
             frozen, axis_proof = persistence.materialize(plan["inputs"], plan["metadata"])
             body = {"frozen": frozen, "TRAIN_axis": axis_proof, "reference_materializations": 1,
                     "fit_calls": 0, "june_outcome_rows": 0, "optimizer_updates": 0}
+        expected_opens = {ref["path"] for ref in plan["inputs"].values()}
+        expected_opens.update(str(root / name) for name in plan["output_names"])
         guard["enabled"] = False
         require(not guard["denied_attempts"] and not FIREWALL["denied_attempts"]
-                and set(guard["physical_payload_opens"]) == {ref["path"] for ref in plan["inputs"].values()}
+                and set(guard["physical_payload_opens"]) == expected_opens
                 and host.file_ref(host.POLICY) == policy_ref and plan == plan_document(stage),
                 "EXACT_STAGE_PAYLOAD_AND_SOURCE_BOOKENDS")
         name = "FROZEN_FIT.json" if stage in FIT_BOOTS else "RESULT.json"
@@ -617,6 +724,8 @@ def main():
     p.add_argument("phase", choices=("scope", "inspect-pre", "dispatch", "inspect-post", "plan", "SOURCE", "preflight", "run", "FINAL"))
     args = p.parse_args()
     stage, phase = args.stage, args.phase
+    if stage == "pairwise_fit":
+        require(Path(sys.executable).absolute() == host.REPO / ".venv/bin/python", "PAIRWISE_CANONICAL_PYTHON")
     cap = require_capped_cpu_research_producer_execution() if phase == "run" and (
         stage in FIT_BOOTS or stage == "score"
     ) else host.capped()
@@ -626,6 +735,13 @@ def main():
         binary_owner._price_fact_dev_payload_guard({"inputs": {}, "output_root": str(path(stage)), "output_names": []})
         qref, q = qualification(stage)
         if phase == "scope":
+            if stage == "pairwise_fit":
+                from gx1.audit import native_m5_price_fact_pairwise_up_worker_v1 as pair
+
+                inputs, metadata, _ = pair.bindings()
+                pair.prepare(inputs, metadata)
+                require(q["exact_inputs"] == inputs and q["previous_terminal"] == context.previous_terminal,
+                        "PAIRWISE_QUALIFIED_TRAIN_ROLES")
             result = host.publish(context.scope_path, boot_owner.build_scope(q["source_commit"], qref, context=context))
         else:
             result = boot_owner.boot_phase(phase, host.file_ref(context.scope_path), q["source_commit"], cap, context=context)
@@ -663,6 +779,19 @@ def main():
                             and (terminal["status"] != "COMPLETE" or host.read(terminal["result"])["forecast"] == forecast),
                             "DEV_ARCHIVE_EXACT_FORECAST")
                     refs.append(forecast)
+            if stage == "pairwise_fit":
+                heads = path(stage) / PAIRWISE_HEADS
+                if terminal["status"] == "COMPLETE" or heads.is_file():
+                    frozen = host.file_ref(heads)
+                    records = host.read(frozen, heads)
+                    require(records["claim"] == terminal["claim"] and records["plan"] == binding
+                            and (terminal["status"] != "COMPLETE" or
+                                 host.read(terminal["result"])["frozen_heads"] == frozen), "PAIRWISE_ARCHIVE_HEADS")
+                    refs.extend((frozen, records["prediction"]["arrays"]))
+                    guard.update(enabled=True, active_inputs=[])
+                elif (path(stage) / PAIRWISE_FORECAST).is_file():
+                    guard.update(enabled=True, active_inputs=[])
+                    refs.append(host.file_ref(path(stage) / PAIRWISE_FORECAST))
             result = bundle(stage, phase, binding, refs)
         else:
             require(not path(stage).exists() and not path(stage).is_symlink(), "FRESH_STAGE")
