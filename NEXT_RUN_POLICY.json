@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+    "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+      "current_activity": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,11 +3890,11 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
-        "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
+        "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "CPU metadata-only stopped before claim or payloads",
+      "latest_terminal_evidence_scope": "DATA stopped at early feature receipt envelope lookup",
       "latest_terminal_exit_code": 1,
       "latest_terminal_role": "DATA",
       "m15_quiet_blend_control": {
@@ -6316,9 +6316,44 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_year_contrast_data_20261216_002": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_FINAL.receipt.json",
+          "sha256": "30ef472c5b13cd0bcc96b7729cae7c334423c0799beac271fda4568d18763a68"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_SOURCE.receipt.json",
+          "sha256": "92c4b5edcb6c924de5ef8c355721e1e7ca002f8b39c6fa86ada22e2666f5afb1"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/CLAIM.json",
+          "sha256": "242e191d7dbb827180492715aaf84bb29b8320545b69933145554bfa7f1c035f"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_PLAN.json",
+          "sha256": "8aa562960c39a3ee719170e156fbdba1ce42340a9ec916209e6483947b7c0bc5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "review": {
+          "TEST_open": false,
+          "blocking_error": "'source_rows_sha256'"
+        },
+        "source_commit": "099c3006c6bf3562ca7cd8a6611c2eb78fae76b2",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
+          "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
+      "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6349,7 +6384,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:57:57.401031+00:00",
+      "observed_utc": "2026-12-16T07:00:18.325626+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6807,8 +6842,8 @@
         },
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+      "source_unchanged_at_terminal": null,
+      "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
       "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6956,15 +6991,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_001_OUTER_TERMINAL.json",
-      "sha256": "2d7dab7cfbb6c3173c8a1c5635d6c016b9d342aca313d0e3f45daf28c414bd96"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
+      "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "CPU metadata-only stopped before claim or payloads",
+    "latest_terminal_evidence_scope": "DATA stopped at early feature receipt envelope lookup",
     "latest_terminal_exit_code": 1,
     "latest_terminal_role": "DATA",
-    "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
-    "observed_utc": "2026-12-16T06:57:57.401027+00:00",
+    "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
+    "observed_utc": "2026-12-16T07:00:18.325623+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7091,8 +7126,8 @@
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
     },
-    "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+    "source_unchanged_at_terminal": null,
+    "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
     "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -13032,16 +13067,51 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_year_contrast_data_20261216_002": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_FINAL.receipt.json",
+      "sha256": "30ef472c5b13cd0bcc96b7729cae7c334423c0799beac271fda4568d18763a68"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_SOURCE.receipt.json",
+      "sha256": "92c4b5edcb6c924de5ef8c355721e1e7ca002f8b39c6fa86ada22e2666f5afb1"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/CLAIM.json",
+      "sha256": "242e191d7dbb827180492715aaf84bb29b8320545b69933145554bfa7f1c035f"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002_PLAN.json",
+      "sha256": "8aa562960c39a3ee719170e156fbdba1ce42340a9ec916209e6483947b7c0bc5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "review": {
+      "TEST_open": false,
+      "blocking_error": "'source_rows_sha256'"
+    },
+    "source_commit": "099c3006c6bf3562ca7cd8a6611c2eb78fae76b2",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_YEAR_CONTRAST_DATA_20261216_002/TERMINAL.json",
+      "sha256": "24b46968664535a0604b596f09d93d81fcb9af4f72db460a6525575ef3349f47"
+    },
+    "training_authorized": false
+  },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use a distinct named one-use CPU gate with original source and allow metadata imports while requiring no initialized CUDA, model, or fitting.",
-  "observed_utc": "2026-12-16T06:57:57.401016+00:00",
+  "next_action": "Read measured DATA002 axis fields from their immutable result envelope before any physical payload. Admit new exact CPU plan only.",
+  "observed_utc": "2026-12-16T07:00:18.325612+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA001_FAILED_NO_ADMISSION",
+  "status": "AUX0_WHOLE_H1_YEAR_CONTRAST_DATA002_FAILED_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
