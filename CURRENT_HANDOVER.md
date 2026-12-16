@@ -6,9 +6,48 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED`.
-Siste TERMINAL `a1b38611`, RESULT `7974d396`, FINAL `6022a4ab`.
+Policy `AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED`.
+Siste TERMINAL `b7dec201`, RESULT `9c82fc72`, FINAL `8fdfbb54`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Parvis UP-vektgradient på samme frosne SCI005-representasjon
+
+Begge kompakte hoder startet fra de samme fem genuine INITIAL-radene
+for UP. Begge fikk 354 550 TRAIN-issues, 3 694 kronologiske B96-steg
+med hale på 22, samme biasregel, AdamW og klipping. Bare regelen for vektgradienten
+endret seg for horisonter med kjent OPP og NED i samme batch.
+Encoderen var frosset. SCI005- og prior-skårene ble gjenskapt eksakt.
+
+| Minutter | Ordinær AUC innen TRAIN-måned | Parvis | Måneder bedre/svakere |
+|---|---:|---:|---:|
+| 5 | 0,512720 | 0,508131 | 18/42 |
+| 15 | 0,515332 | 0,511599 | 18/42 |
+| 60 | 0,518429 | 0,515851 | 25/35 |
+| 240 | 0,532010 | 0,520818 | 25/35 |
+| 1440 | 0,500883 | 0,527196 | 36/24 |
+
+Ved +1 440 hadde 1 459 av 3 694 batcher begge sider. Målingen omfatter
+316 609 314 sammenlignbare par innen TRAIN-måned. Frosset SCI005 ga
+0,513178 på samme støtte. +1 440 AUC på tvers av måneder falt fra
+0,512495 til 0,499217. Log loss ved +1 440 økte fra 0,693275 til
+0,703483, med frossen TRAIN-prior på 0,690483. Samlet log loss var
+0,693801 ordinært, 0,740717 parvis og 0,692521 for prior. Log loss og
+Brier forverret seg for alle fem horisontene. Resultatet kvalifiserer
++1 440 til en avgrenset utviklingsdiagnose. Skalering gjenstår.
+
+22 fokuserte tester besto. Kjøring 41,41 s og 3 224 121 344 byte
+cgroup-topp etter verifisert fysisk oppstart 70 → 71. Null
+encoderforwards. Frosne hoder `20078ec1` og TRAIN-prognoser
+`867be921` ble lest tilbake før skåring. SOURCE `89dc0d30`.
+Den eksakte engangsadgangen er brukt.
+
+Neste steg er én frossen juni-DEV-sammenligning av de to kompakte
+hodene på den allerede arkiverte SCI005 juni-representasjonen.
+Bind framtidsfri prognose først, +1 440 AUC innen samme UTC-uke
+mot kausal persistens som hovedmål og alle fem horisonter med
+log loss og Brier som kontroller. Juni er gjenbrukt DEV. Bevar
+begge frosne hoder, eksakt støtte, de målte sannsynlighetsskårene
+og TEST-seglet.
 
 ### To native UP-hoder på samme frosne TRAIN-representasjon
 
@@ -37,17 +76,6 @@ parene sammenlignes innenfor. Betinget NLL samlet endret seg
 fra 0,693973 til 0,693639. Frossen TRAIN-prior ga 0,692521.
 De fem horisontene har 1 650 904 kjente ikke-nullutfall,
 1 973 EXACT_ZERO og 119 873 UNKNOWN.
-
-Neste minste native korreksjonsforsøk er et avgrenset par på
-samme frosne TRAIN-representasjon og samme egne INITIAL-hoder.
-Begge skal bruke samme B96-rekkefølge, masker, biasrute, AdamW
-og klipping. Sammenlign ordinær UP-vektgradient med en
-parvis vektgradient på kjente OPP/NED-par innen samme batch.
-Bruk ordinær rute i batcher uten begge utfall. Hovedmålet er
-+1 440-rangering innen TRAIN-måned. Proper score og alle
-fem horisonter er faste kontrollmål. Prognoser og måling
-bindes før kandidatvalg. Ny eksakt admisjon og fersk fysisk
-oppstart kreves før noen vektoppdatering.
 
 Sluttbevis på urørt DEV mangler en kvalifisert post-fit-kilde.
 Aktiv V3 stopper ved den forseglede TEST-grensen 1. juli 2026.

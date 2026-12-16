@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3886,15 +3886,15 @@
         "Full historical calendar/asof/firstvintage UNKNOWN. TEST/M1/GC/trading boundaries remain."
       ],
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
-        "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
+        "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
       },
       "latest_terminal_evidence_gaps": [
-        "No qualifying corrected recipe yet; independent post-fit DEV requires qualified non-TEST input/cutoff parity; separately matched data-year and epoch effects remain unmeasured."
+        "Fixed encoder and same TRAIN rows only, no untouched validation. QUIET and native full-model fit were out of scope."
       ],
-      "latest_terminal_evidence_scope": "Frozen TRAIN head-only contrast on exact original representation: bit-exact SCI005 replay, all five within-month AUCs lower under centered head; +1440 .513178 to .485715 despite higher across-month rank.",
+      "latest_terminal_evidence_scope": "Matched five native UP rows on frozen SCI005 TRAIN representations. Identical INITIAL, rows, masks, schedule and optimizer settings.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_aux0_centered_up_train_head_score_20261216_001",
+      "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_train_20261216_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -4829,6 +4829,62 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_aux0_pairwise_up_train_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_FINAL.receipt.json",
+          "sha256": "8fdfbb54b278ef11e0661d6bb88ab8e0a69de9b78d0cbd43d5f1d25677c6b643"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_SOURCE.receipt.json",
+          "sha256": "89dc0d30311e6f2d7229ac20387d20c2086541d2b13f0bef8a52310347ca2f4c"
+        },
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "4483bc080895cf46db72ba62fa261ddb0b5435e1f4d5ca045f9e7550aa522bf1"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_HOST_SCOPE.json",
+          "sha256": "c9158e1284b96e11e21e92a05687975e6d068a3ebda87824ca3074fbd45fff91"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PLAN.json",
+          "sha256": "6986ccef0a6ae91f3a6d4041d14dacdcf852970ec6d1c780e2f3db890ebb9108"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PREFLIGHT.json",
+          "sha256": "ec5a8659fbac70297e7fd7bfa4352b9ea8e5b43d9c5cb91b26eb9f774980db8c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/FROZEN_FIT.json",
+          "sha256": "9c82fc72773f06ac6141bbec931f291ea58c097ad9acdf80cc23e4b74ca562d5"
+        },
+        "review": {
+          "chronological_DEV_measured": false,
+          "conditional_NLL_and_Brier_weaker_on_all_five_leads": true,
+          "frozen_TRAIN_forecast": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TRAIN_FORECAST.npz",
+            "sha256": "867be92174575aad7847235a4a39720c84b88212359887c293b7034ec5730090"
+          },
+          "frozen_heads": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/FROZEN_HEADS.json",
+            "sha256": "20078ec14324506b9ab8ecc834841bf336792437f791c4b7893427a32b9e74dd"
+          },
+          "qualified_for_scaling": false,
+          "within_TRAIN_month_1440_AUC_improved": true,
+          "within_TRAIN_month_other_leads_weaker": 4
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
+          "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
+        },
+        "training_authorized": false
+      },
       "m5_price_fact_aux0_persistence_june_dev_20261215_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_FINAL.receipt.json",
@@ -5387,7 +5443,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
+      "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5418,7 +5474,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T01:07:07.221265+00:00",
+      "observed_utc": "2026-12-16T01:32:39.264767+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -5877,7 +5933,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
+      "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6025,17 +6081,17 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_20261216_001/TERMINAL.json",
-      "sha256": "a1b3861158e175be54fe3433333dece703cc5d643766c24ad9c447d96436e21f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
+      "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
     },
     "latest_terminal_evidence_gaps": [
-      "No qualifying corrected recipe yet; independent post-fit DEV requires qualified non-TEST input/cutoff parity; separately matched data-year and epoch effects remain unmeasured."
+      "Fixed encoder and same TRAIN rows only, no untouched validation. QUIET and native full-model fit were out of scope."
     ],
-    "latest_terminal_evidence_scope": "Frozen TRAIN head-only contrast on exact original representation: bit-exact SCI005 replay, all five within-month AUCs lower under centered head; +1440 .513178 to .485715 despite higher across-month rank.",
+    "latest_terminal_evidence_scope": "Matched five native UP rows on frozen SCI005 TRAIN representations. Identical INITIAL, rows, masks, schedule and optimizer settings.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_aux0_centered_up_train_head_score_20261216_001",
-    "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
-    "observed_utc": "2026-12-16T01:07:07.221261+00:00",
+    "latest_terminal_role": "m5_price_fact_aux0_pairwise_up_train_20261216_001",
+    "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
+    "observed_utc": "2026-12-16T01:32:39.264763+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6163,7 +6219,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
+    "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6178,6 +6234,8 @@
     "current_training_source_qualified": false,
     "economic_edge_proven": false,
     "family_TF_gradient_contact_measured": true,
+    "fixed_representation_pairwise_UP_TRAIN_measured": true,
+    "fixed_representation_pairwise_UP_qualified_for_scaling": false,
     "frozen_checkpoint_TRAIN_progression_measured": true,
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
@@ -9651,6 +9709,62 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_aux0_pairwise_up_train_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_FINAL.receipt.json",
+      "sha256": "8fdfbb54b278ef11e0661d6bb88ab8e0a69de9b78d0cbd43d5f1d25677c6b643"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_SOURCE.receipt.json",
+      "sha256": "89dc0d30311e6f2d7229ac20387d20c2086541d2b13f0bef8a52310347ca2f4c"
+    },
+    "TEST_authorized": false,
+    "boot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "4483bc080895cf46db72ba62fa261ddb0b5435e1f4d5ca045f9e7550aa522bf1"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_HOST_SCOPE.json",
+      "sha256": "c9158e1284b96e11e21e92a05687975e6d068a3ebda87824ca3074fbd45fff91"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PLAN.json",
+      "sha256": "6986ccef0a6ae91f3a6d4041d14dacdcf852970ec6d1c780e2f3db890ebb9108"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001_PREFLIGHT.json",
+      "sha256": "ec5a8659fbac70297e7fd7bfa4352b9ea8e5b43d9c5cb91b26eb9f774980db8c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/FROZEN_FIT.json",
+      "sha256": "9c82fc72773f06ac6141bbec931f291ea58c097ad9acdf80cc23e4b74ca562d5"
+    },
+    "review": {
+      "chronological_DEV_measured": false,
+      "conditional_NLL_and_Brier_weaker_on_all_five_leads": true,
+      "frozen_TRAIN_forecast": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TRAIN_FORECAST.npz",
+        "sha256": "867be92174575aad7847235a4a39720c84b88212359887c293b7034ec5730090"
+      },
+      "frozen_heads": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/FROZEN_HEADS.json",
+        "sha256": "20078ec14324506b9ab8ecc834841bf336792437f791c4b7893427a32b9e74dd"
+      },
+      "qualified_for_scaling": false,
+      "within_TRAIN_month_1440_AUC_improved": true,
+      "within_TRAIN_month_other_leads_weaker": 4
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PAIRWISE_UP_TRAIN_20261216_001/TERMINAL.json",
+      "sha256": "b7dec201cefeb00ddc1c0ebe08a509c46a9d53b825e59600e2f973ce2bbc5a2d"
+    },
+    "training_authorized": false
+  },
   "m5_price_fact_aux0_persistence_june_dev_20261215_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_PERSISTENCE_JUNE_DEV_20261215_001_FINAL.receipt.json",
@@ -11155,14 +11269,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prebind one matched corrective head-only TRAIN experiment on the frozen SCI005 representation and same native INITIAL, B96 masks, bias and AdamW. Compare ordinary UP weight gradient with a mixed-batch pairwise ranking weight gradient. Keep +1440 within-TRAIN-month rank primary and all five leads/proper scores as fixed controls; requalify and reboot before any update. Seal TEST.",
-  "observed_utc": "2026-12-16T01:07:07.221246+00:00",
+  "next_action": "Prebind one zero-update, forecast-first June DEV check of both compact heads on the exact frozen SCI005 June representations. Keep +1440 within-week rank against causal persistence primary, all five leads and proper scores fixed, and June as reused development. No scaling admission. Keep TEST sealed.",
+  "observed_utc": "2026-12-16T01:32:39.264747+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_CENTERED_UP_TRAIN_HEAD_SCORE_COMPLETE_CONSUMED",
+  "status": "AUX0_PAIRWISE_UP_TRAIN_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
