@@ -259,9 +259,8 @@ def _overlap(provider, snapshot, previous, binding):
     }
 
 
-def measure(inputs, metadata):
-    """Qualify exact earlier input axes and technical bits; return JSON-compatible evidence."""
-    prepared, snapshot, previous, proof = _prepare(inputs, metadata)
+def _project_technical_history(prepared):
+    """Recreate the exact qualified technical provider from the historical cache."""
     raw_inputs = prepared["bindings"]["raw_inputs"]
     _need(all(cache.ref(ref["path"]) == ref for ref in raw_inputs), "HISTORICAL_RAW_HASHES")
     frame = early.owner.read_feature_source(prepared)
@@ -270,6 +269,67 @@ def measure(inputs, metadata):
     _need(np.array_equal(frame.index.asi8, provider.bar_start_ns), "AUTHENTICATED_SOURCE_CLOCK")
     del frame
     _need(all(cache.ref(ref["path"]) == ref for ref in raw_inputs), "HISTORICAL_RAW_BOOKENDS")
+    return provider, projection
+
+
+def qualify_frozen_training_prefix(inputs, metadata, *, issue, source, axis_result, original_binding):
+    """Prove source compatibility for older TRAIN visits using the original fitted transform."""
+    from gx1.audit.native_m5_first_hit_opportunity_frozen_eval_v1 import _qualify_provider_windows
+
+    prepared, active_snapshot, _, provenance = _prepare(inputs, metadata)
+    _validate_candidate_axis(issue, source, np.ones(len(issue), dtype=np.bool_), {
+        "rows": provenance["rows"],
+        "source_row_start": SOURCE_START,
+        "source_row_stop_exclusive": SOURCE_STOP,
+        "first_issue_ns": provenance["year_bounds"]["2019"]["first_issue_ns"],
+        "last_issue_ns": provenance["year_bounds"]["2020"]["last_issue_ns"],
+    })
+    _need(axis_result["source_rows_sha256"] == cache.digest(source) == SOURCE_SHA
+          and axis_result["issue_ns_sha256"] == cache.digest(issue)
+          and axis_result["frozen_normalization"] == NORMALIZATION
+          and axis_result["active_snapshot"] == active.FEATURE_SNAPSHOT
+          and axis_result["historical_snapshot"] == early.SNAPSHOT
+          and axis_result["overlap"]["overlap_bits_exact"] is True, "COMPLETED_EARLIER_INPUT_ANCESTRY")
+    normalization = normalization_owner.require_native_m5_input_normalization_contract(cache.read(NORMALIZATION))
+    binding = features.require_native_m5_input_binding(original_binding)
+    old = active_snapshot["surfaces_metadata"]
+    _need(binding["source_axes_sha256"] == normalization["source_axes_sha256"] == old["axes"]["contract_sha256"]
+          and binding["input_normalization_sha256"] == normalization["contract_sha256"]
+          and binding["feature_provider_contract_sha256"] == normalization["feature_provider_contract_sha256"]
+          == old["provider_contract"]["contract_sha256"]
+          and binding["execution_profile"] == old["provider_contract"]["execution_profile"],
+          "ORIGINAL_FITTED_TRANSFORM_AND_MODEL_BINDING")
+    provider, projection = _project_technical_history(prepared)
+    surfaces = provider.surfaces
+    _need(provider.source_axes_sha256 != binding["source_axes_sha256"]
+          and surfaces["provider_contract"] == old["provider_contract"]
+          and surfaces["source_binding"]["native_m5_manifest"] == normalization["native_m5_manifest"]
+          and surfaces["field_lineage"] == old["field_lineage"]
+          and surfaces["registry_contract_sha256"] == old["registry_contract_sha256"]
+          and surfaces["squeeze_binding"] == old["squeeze_binding"]
+          and surfaces["parameter_available_ns"] == old["parameter_available_ns"]
+          and "macro_binding" not in surfaces, "EXACT_EARLY_NATIVE_PROFILE_AND_LINEAGE")
+    domains = _qualify_provider_windows(provider, issue, source, normalization)
+    domains.pop("all_registered_June_issues_preserved")
+    witnesses = {}
+    for label, rows in (("initial_B96", source[:96]), ("tail_B29", source[-29:])):
+        packet = provider.gather(rows, max_rows=len(rows))
+        _need(len(packet) == 9, "NINE_RAW_MODEL_INPUTS")
+        witnesses[label] = {"source_rows_sha256": cache.digest(rows), "inputs": {
+            key: {"shape": list(value.shape), "dtype": value.dtype.str, "sha256": cache.digest(value)}
+            for key, value in packet.items()}}
+        del packet
+    return provider, {"earlier_source_axes_sha256": provider.source_axes_sha256,
+                      "original_model_binding": binding, "frozen_normalization": NORMALIZATION,
+                      "historical_projection": projection, "qualified_windows_and_domains": domains,
+                      "boundary_packets": witnesses, "fit_calls": 0, "model_forwards": 0,
+                      "retrospective_TRAIN_only": True}
+
+
+def measure(inputs, metadata):
+    """Qualify exact earlier input axes and technical bits; return JSON-compatible evidence."""
+    prepared, snapshot, previous, proof = _prepare(inputs, metadata)
+    provider, projection = _project_technical_history(prepared)
     years = {}
     edges = (early.PARTITION_BOUNDS[0], early.PARTITION_BOUNDS[1], early.PARTITION_BOUNDS[-1])
     for (year, expected), (lower, upper) in zip(proof["year_bounds"].items(), zip(edges, edges[1:]), strict=True):

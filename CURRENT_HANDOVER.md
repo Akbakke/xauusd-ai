@@ -143,9 +143,13 @@ normalisering, modellforwards eller DEV-/TEST-skåring.
 
 De arkiverte sluttkursavvikene ga avgrenset observasjon på 672 H4-utstedelser og 3 815 D1-utstedelser.
 
-En årskontrast må kvalifisere 1 477 B96-besøk fra 2019–2020
-og bevare de 3 694 opprinnelige B96-besøkene med samme
-normalisering. Årseffekt og flere epoker må måles separat.
+Årskontrasten kvalifiserer to prefiks med 1 477 besøk hver.
+Det ene bruker 2019–2020. Det andre gjentar de første
+141 725 opprinnelige radene med identisk batchgeometri.
+Begge beholder B29-halen og fortsetter med samtlige 3 694
+opprinnelige besøk, inkludert B22-halen. Frossen normalisering
+og original pris-/H1-vekting beholdes. Egen mekanikkadmisjon
+og separat måling av flere epoker gjenstår.
 Fem samtidige direkte sidetap krever en egen matchet kontroll.
 En urørt fysisk TEST-adskilt DEV gjenstår.
 

@@ -258,13 +258,19 @@ def inspect(path,sha256,*,admitted):
 
 
 def _qualify_provider(provider,issue,source_rows,normalization,binding):
+    need(provider.input_binding(normalization)==binding,'EXACT_REGISTERED_ISSUE_PROVIDER_SOURCE_JOIN')
+    return _qualify_provider_windows(provider,issue,source_rows,normalization)
+
+
+def _qualify_provider_windows(provider,issue,source_rows,normalization):
+    """Qualify a provider whose source and normalization lineage the caller has already bound."""
     from gx1.contracts import market_state_native_m5_feature_inputs_v1 as features
     from gx1.contracts import entry_model_native_input_normalization_v1 as norm
     from gx1.features import htf_features as htf
     positions=np.searchsorted(provider.issue_ns,issue)
     need(len(issue)>0 and np.all(np.diff(issue)>0)and np.all(np.diff(source_rows)>0)and np.all(positions<len(provider.issue_ns))
-        and np.array_equal(provider.issue_ns[positions],issue)and np.array_equal(provider.source_row[positions],source_rows)
-        and provider.input_binding(normalization)==binding,'EXACT_REGISTERED_ISSUE_PROVIDER_SOURCE_JOIN')
+        and np.array_equal(provider.issue_ns[positions],issue)and np.array_equal(provider.source_row[positions],source_rows),
+        'EXACT_REGISTERED_ISSUE_PROVIDER_SOURCE_JOIN')
     ready=provider.readiness_report(source_rows);support=provider.support_report(source_rows)
     need(provider.input_ready[positions].all()and ready['input_not_ready']==0 and all(v==0 for v in ready['failed_conditions'].values()),'ALL_REGISTERED_ISSUES_INPUT_READY')
     need(all(all(v==r['physical_rows']for v in r['observed_counts'])for r in support['surfaces'].values()),'FULL_OBSERVED_PHYSICAL_WINDOWS')
