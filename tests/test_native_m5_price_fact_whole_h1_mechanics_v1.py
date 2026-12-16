@@ -1,0 +1,151 @@
+"""Synthetic CPU witnesses for the whole-H1 native side route."""
+
+from copy import deepcopy
+
+import numpy as np
+import pytest
+import torch
+from torch import nn
+from torch.nn import functional
+
+from gx1.audit import native_m5_price_fact_whole_h1_mechanics_v1 as work
+from gx1.contracts import market_state_ta_integrated_objective_v1 as joint
+from gx1.contracts import native_m5_price_fact_execution_v1 as execution
+from gx1.contracts.native_m5_price_fact_frozen_eval_v1 import TRAIN_UPPER_NS
+from gx1.contracts.native_m5_price_fact_objective_v1 import PRICE_FACT_OUTPUT_KEYS, price_fact_loss_sums
+from gx1.contracts.native_m5_price_fact_targets_v1 import PRICE_FACT_HORIZONS, TICK_NS
+from tests.test_native_m5_price_fact_objective_v1 import price_truth_case
+
+
+WIDTH = 16
+FIT_ROWS, TRAIN_M = 354550, 743949693
+
+
+class _Surrogate(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = nn.Module()
+        self.backbone.entry_q_joint_in = nn.Linear(4 * WIDTH, WIDTH)
+        self.readout = nn.Module()
+        self.readout.state = nn.Module()
+        self.readout.state.side_heads = nn.ModuleDict({tf: nn.Linear(WIDTH, 1) for tf in work.TIMEFRAMES})
+        self.readout.state.activity_heads = nn.ModuleDict({tf: nn.Linear(WIDTH, 1) for tf in work.TIMEFRAMES})
+        self.readout.price_fact_heads = nn.ModuleDict({
+            key: nn.Linear(WIDTH, len(PRICE_FACT_HORIZONS)) for key in PRICE_FACT_OUTPUT_KEYS
+        })
+        with torch.no_grad():
+            for head in (*self.readout.state.side_heads.values(), *self.readout.price_fact_heads.values()):
+                head.weight.zero_()
+            self.readout.state.side_heads["H1"].bias.fill_(0.14564354717731476)
+
+    def forward(self, features):
+        project = self.backbone.entry_q_joint_in
+        project(features[:, 0])
+        hidden = functional.gelu(project(features))
+        side = torch.stack([self.readout.state.side_heads[tf](hidden[:, j]).squeeze(-1)
+                            for j, tf in enumerate(work.TIMEFRAMES)], dim=1)
+        activity = torch.stack([self.readout.state.activity_heads[tf](hidden[:, j]).squeeze(-1)
+                                for j, tf in enumerate(work.TIMEFRAMES)], dim=1)
+        return {"side_logits": side, "activity_logits": activity,
+                **{key: head(hidden[:, 0]) for key, head in self.readout.price_fact_heads.items()}}
+
+
+def _fixture():
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(71)
+        model = _Surrogate()
+        inputs = torch.randn(8, len(work.TIMEFRAMES), 4 * WIDTH)
+    start = int(np.datetime64("2025-12-27T00:00", "ns").astype(np.int64))
+    truth = price_truth_case(start + np.arange(len(inputs), dtype=np.int64) * TICK_NS)
+    known = np.array([True, True, False, True, False, True, True, False])
+    up = np.array([True, False, False, True, False, True, False, False])
+    return model, inputs, truth, known, up
+
+
+def _probe(model, inputs, truth, known, up):
+    state = deepcopy(model.state_dict())
+    rng = torch.get_rng_state().clone()
+    with work.observe_h1_side(model) as trace:
+        output = model(inputs)
+    rms = torch.ones(len(PRICE_FACT_HORIZONS), dtype=torch.float64)
+    native_packet = price_fact_loss_sums(model_output={key: output[key] for key in PRICE_FACT_OUTPUT_KEYS},
+                                         price_truth=truth, fit_rms_bps=rms, fold_upper_ns=TRAIN_UPPER_NS)
+    price_loss = (FIT_ROWS / work.BATCH) * native_packet["numerator"] / TRAIN_M
+    term = work.h1_side_term(output, trace, known, up, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+    result = work.compare(model, output, trace, price_loss, term, known, up, fit_rows=FIT_ROWS, train_m=TRAIN_M,
+                          price_truth=truth, fit_rms_bps=rms)
+    assert torch.equal(torch.get_rng_state(), rng)
+    assert all(torch.equal(value, state[key]) for key, value in model.state_dict().items())
+    assert all(parameter.grad is None for parameter in model.parameters())
+    return result, price_loss, term
+
+
+def test_whole_h1_certified_mask_uses_original_train_s_column(monkeypatch):
+    _, _, price_truth, known, labels = _fixture()
+    truth = {"issue_ns": price_truth["issue_ns"], "side_up": np.zeros((len(known), len(work.TIMEFRAMES)), dtype=bool)}
+    shape = truth["side_up"].shape
+    truth["side_up"][:, work.H1] = labels
+    support = np.ones(shape, dtype=bool)
+    support[:, work.H1] = known
+    observation = object()
+
+    def masks(received, *, rows, fold_upper_ns, observation_contracts, observation_role):
+        assert received is truth and rows == len(known) and fold_upper_ns == TRAIN_UPPER_NS
+        assert observation_contracts is observation and observation_role == "TRAIN"
+        return {"S": support}
+
+    monkeypatch.setattr(joint, "_joint_state_path_masks", masks)
+    actual_known, actual_up = work.certified_h1_side(truth, fold_upper_ns=TRAIN_UPPER_NS, observation_contracts=observation)
+    np.testing.assert_array_equal(actual_known, known)
+    np.testing.assert_array_equal(actual_up, labels)
+
+
+def test_vjp_contact_appears_only_after_optimizer_step_and_empty_batch_keeps_h1_slots():
+    model, inputs, truth, known, up = _fixture()
+    optimizer = torch.optim.AdamW(model.parameters(), **execution.RECIPE["optimizer"])
+    h1 = model.readout.state.side_heads["H1"]
+    sibling = model.readout.state.side_heads["M15"]
+    factory, price_loss, term = _probe(model, inputs, truth, known, up)
+    assert factory["autograd_grad_calls"] == 2 and factory["same_forward_h1_bits"]
+    assert factory["native_price_vjps_bitexact"] and factory["other_auxiliary_vjps_absent"]
+    assert not factory["head_weight_nonzero_before"] and factory["h1_support"] == {"known": 5, "DOWN": 2, "UP": 3}
+    assert factory["h1_weight_gradient_l2"] > 0 and factory["h1_bias_gradient_l2"] > 0
+    assert factory["h1_hidden_gradient_l2"] == factory["h1_projection_gradient_l2"] == factory["shared_projection_weight_delta_l2"] == 0.0
+
+    (price_loss + term["loss"]).backward()
+    assert sibling.weight.grad is sibling.bias.grad is None
+    nn.utils.clip_grad_norm_(model.parameters(), execution.RECIPE["gradient_clip_norm"], error_if_nonfinite=True)
+    optimizer.step()
+    optimizer.zero_grad(set_to_none=True)
+    assert torch.count_nonzero(h1.weight) and sibling.weight not in optimizer.state and sibling.bias not in optimizer.state
+    learned, _, _ = _probe(model, inputs, truth, known, up)
+    assert learned["head_weight_nonzero_before"]
+    assert learned["h1_hidden_gradient_l2"] > 0 and learned["h1_projection_gradient_l2"] > 0
+    assert learned["shared_projection_weight_delta_l2"] > 0
+
+    empty, ordinary_loss, empty_term = _probe(model, inputs, truth, np.zeros_like(known), np.zeros_like(up))
+    assert empty["autograd_grad_calls"] == 1 and not empty["h1_graph_materialized"]
+    assert empty_term["loss"] is empty_term["numerator"] is None
+    assert empty["h1_weight_gradient_l2"] == empty["h1_hidden_gradient_l2"] == empty["shared_projection_weight_delta_l2"] == 0.0
+    state = {parameter: deepcopy(optimizer.state[parameter]) for parameter in (h1.weight, h1.bias)}
+    weights = [parameter.detach().clone() for parameter in state]
+    ordinary_loss.backward()
+    assert h1.weight.grad is h1.bias.grad is None
+    optimizer.step()
+    assert all(torch.equal(parameter, before) for parameter, before in zip(state, weights, strict=True))
+    assert all(torch.equal(optimizer.state[parameter][key], value)
+               for parameter, saved in state.items() for key, value in saved.items())
+
+
+def test_term_rejects_nonidentical_stacked_h1_values_and_unknown_positive():
+    model, inputs, _, known, up = _fixture()
+    with work.observe_h1_side(model) as trace:
+        output = model(inputs)
+    stale = {**output, "side_logits": output["side_logits"].clone()}
+    stale["side_logits"][0, work.H1] += 1
+    with pytest.raises(ValueError, match="EXACT_PRESTACK_H1_LOGIT_BITS"):
+        work.h1_side_term(stale, trace, known, up, fit_rows=FIT_ROWS, train_m=TRAIN_M)
+    impossible = up.copy()
+    impossible[~known] = True
+    with pytest.raises(ValueError, match="CERTIFIED_H1_SIDE_MASKS"):
+        work.h1_side_term(output, trace, known, impossible, fit_rows=FIT_ROWS, train_m=TRAIN_M)

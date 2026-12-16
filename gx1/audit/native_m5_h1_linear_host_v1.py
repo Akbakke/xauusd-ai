@@ -371,6 +371,29 @@ PAIRWISE_UP_FIT_BOOT = BootContext(
 )
 
 
+WHOLE_H1_WARM_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001"
+WHOLE_H1_COLD_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001"
+WHOLE_H1_WARM_BOOT = BootContext(
+    WHOLE_H1_WARM_NAME,
+    {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002" / "TERMINAL.json"),
+     "sha256": "04a0083f30d8a481484c98c538a21fe01c5dd2e6e844e6fb4a21f43b78bdab73"},
+    {"path": str(PAIRWISE_UP_FIT_BOOT.post_path),
+     "sha256": "4483bc080895cf46db72ba62fa261ddb0b5435e1f4d5ca045f9e7550aa522bf1"},
+    WHOLE_H1_WARM_NAME.lower(),
+)
+
+
+def whole_h1_cold_boot():
+    warm = WHOLE_H1_WARM_BOOT
+    return BootContext(WHOLE_H1_COLD_NAME, file_ref(EVIDENCE / warm.name / "TERMINAL.json"),
+                       file_ref(warm.post_path), WHOLE_H1_COLD_NAME.lower())
+
+
+def _whole_h1_context(context):
+    return context == WHOLE_H1_WARM_BOOT or (
+        context.name == WHOLE_H1_COLD_NAME and context == whole_h1_cold_boot())
+
+
 CENTERED_UP_WARM_BOOT = BootContext(
     "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002",
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_001" / "TERMINAL.json"),
@@ -410,7 +433,7 @@ def _centered_up_context(context):
 
 def _aux0_defender_context(context):
     return context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
-                       PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context)
+                       PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
 def collector_identity(context):
@@ -431,7 +454,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       M15_QUIET_OFFSET_BOOT, M15_QUIET_SLOPE_BOOT, M15_QUIET_BLEND_BOOT, M15_QUIET_LEAD_BLEND_BOOT, M15_TURN_HAZARD_LEVEL_BOOT, M15_TURN_CDF_LEVEL_BOOT,
                       M15_QUIET_FULL_LEAD_BOOT, M15_QUIET_NATIVE_LEAD_BOOT, M15_QUIET_NATIVE_AFFINE_BOOT,
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
-                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context),
+                      AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
+         or _centered_up_context(context) or _whole_h1_context(context),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

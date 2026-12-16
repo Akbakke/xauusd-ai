@@ -278,3 +278,70 @@ def test_bad_aux0_slot_and_method_binding_fail_before_any_copy(aux0_capsule, mon
     monkeypatch.setattr(cold_opt, 'load_state_dict', lambda *a, **k: pytest.fail('optimizer copy'))
     with pytest.raises(ValueError, match=reason):
         replay(cold, cold_opt, checkpoint)
+
+
+@pytest.mark.parametrize("cursor,fault", [
+    (0, None), (1, None), (3, None), (4, None),
+    (3, "missing_h1"), (3, "wrong_h1_step"), (3, "wrong_schedule"), (3, "wrong_support"),
+])
+def test_whole_h1_restore_requires_exact_support_prefix_and_separate_slot_steps(aux0_capsule, monkeypatch, cursor, fault):
+    from gx1.contracts import native_m5_price_fact_execution_v1 as price
+
+    create, _, save, replay = aux0_capsule
+
+    def fresh_whole_h1():
+        model, _ = create()
+        model.readout.state = nn.Module()
+        model.readout.state.side_heads = nn.ModuleDict({"H1": nn.Linear(3, 1)})
+        return model, torch.optim.AdamW(model.parameters(), **price.RECIPE["optimizer"])
+
+    _, _, original = save(cursor=0)
+    trajectory = original["trajectory"]
+    model, optimizer = fresh_whole_h1()
+    names = [name for name, _ in model.named_parameters()]
+    flags = [True, True, False, True]
+    trajectory.update(
+        optimizer_parameter_names=names,
+        schedule={"logical_batches": 4, "batches_per_pass": 3694, "update_flags": [True] * 4,
+                  "scope": "whole_H1_certified_S_only_qualification",
+                  "qualification_batch_order": [1, 2, 228, 3693]},
+        whole_h1_side_supervision={"method": "whole_provider_H1_certified_S_only_v1", "tf_index": 2,
+                                   "output": "side_logits", "update_flags": flags},
+        whole_h1_support_result={
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/"
+                    "M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002/RESULT.json",
+            "sha256": "97a391e726330c8114abaeb614717e4f41cf6db4f46df8d9ca951809a23505ea",
+        },
+    )
+    x = torch.tensor([[1., 2.], [3., 4.]])
+    for train_h1 in flags[:cursor]:
+        optimizer.zero_grad(set_to_none=True)
+        hidden = model.backbone(x)
+        loss = sum(head(hidden).square().mean() for head in model.readout.price_fact_heads.values())
+        if train_h1:
+            loss = loss + model.readout.state.side_heads["H1"](hidden).square().mean()
+        loss.backward()
+        optimizer.step()
+    checkpoint = owner.make_checkpoint(model, optimizer, trajectory=trajectory,
+        original_plan_ref=reference("original.json"), lane="qualification", cursor=cursor, steps=[{}] * cursor,
+        scores={}, producer_runtime=runtime(), optimizer_parameter_names=names)
+    checkpoint = copy.deepcopy(checkpoint)
+    state = checkpoint["optimizer_state"]["state"]
+    h1_id = names.index("readout.state.side_heads.H1.weight")
+    if fault == "missing_h1":
+        state.pop(h1_id)
+    elif fault == "wrong_h1_step":
+        state[h1_id]["step"].fill_(cursor)
+    elif fault == "wrong_schedule":
+        checkpoint["trajectory"]["schedule"]["qualification_batch_order"][2] = 229
+    elif fault == "wrong_support":
+        checkpoint["trajectory"]["whole_h1_support_result"]["sha256"] = "0" * 64
+
+    cold, cold_optimizer = fresh_whole_h1()
+    if fault:
+        monkeypatch.setattr(cold, "load_state_dict", lambda *a, **k: pytest.fail("parameter copy"))
+        with pytest.raises(ValueError, match="CHECKPOINT_WHOLE_H1_(READOUT_STEP_POSITION|TRAJECTORY)"):
+            replay(cold, cold_optimizer, checkpoint)
+    else:
+        assert replay(cold, cold_optimizer, checkpoint) == checkpoint["position"]
+        assert owner.core.state_sha(cold_optimizer.state_dict()) == owner.core.state_sha(checkpoint["optimizer_state"])

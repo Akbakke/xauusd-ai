@@ -1,0 +1,398 @@
+"""One-use signed WARM/COLD mechanics for the next whole-H1 certified side."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import signal
+import sys
+import time
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    from gx1.contracts.native_m5_direction_io_firewall_v1 import install_native_m5_direction_io_firewall
+
+    FIREWALL = install_native_m5_direction_io_firewall()
+
+from gx1.audit import native_m5_price_fact_centered_up_june_inputs_v1 as centered_june
+from gx1.audit import native_m5_price_fact_centered_up_mechanics_run_v1 as established
+from gx1.contracts import native_m5_price_fact_order_execution_v1 as control
+
+host, core, guards, boot = established.host, established.core, established.guards, established.boot
+ARCHIVE, capture, archived = established.ARCHIVE, established.capture, established.archived
+PREFIX, LIMITS, PREFLIGHT_PASS = established.PREFIX, established.LIMITS, established.PREFLIGHT_PASS
+PUBLIC_OUTPUTS = established.PUBLIC_OUTPUTS
+SCHEMA = "gx1_whole_h1_two_process_mechanics_v1"
+METHOD = "whole_provider_H1_certified_S_only_v1"
+BATCHES = (1, 2, 228, 3693)
+WITNESSES = ("earliest_mixed_full_batch", "second_earliest_mixed_full_batch", "earliest_empty_full_batch", "final_tail")
+WARM_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_WARM_20261216_001"
+COLD_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_COLD_20261216_001"
+SUPPORT_NAME = "M5_PRICE_FACT_AUX0_WHOLE_H1_SUPPORT_20261216_002"
+SUPPORT = {
+    "plan": centered_june.pin(SUPPORT_NAME + "_PLAN.json", "f919b290c6eaa7c6f4b9dfda71b8f5e43730552d33f08d1bf784283134e337ea"),
+    "terminal": centered_june.pin(SUPPORT_NAME + "/TERMINAL.json", "04a0083f30d8a481484c98c538a21fe01c5dd2e6e844e6fb4a21f43b78bdab73"),
+    "result": centered_june.pin(SUPPORT_NAME + "/RESULT.json", "97a391e726330c8114abaeb614717e4f41cf6db4f46df8d9ca951809a23505ea"),
+    "final": centered_june.pin(SUPPORT_NAME + "_FINAL.receipt.json", "aaa3fb5b85904ff64972d2c08ad39d281fd3998df29d7ecbe3a2c324234a116d"),
+}
+RUNTIME_REFERENCE = centered_june.SCIENCE["plan"]
+
+
+class Stage(established.Stage):
+    @property
+    def context(self):
+        return boot.WHOLE_H1_WARM_BOOT if self.role == "warm" else boot.whole_h1_cold_boot()
+
+    @property
+    def outputs(self):
+        capsules = ("CURSOR001", "REFERENCE_CURSOR004") if self.role == "warm" else ("REPLAYED_CURSOR004",)
+        return [*PUBLIC_OUTPUTS, *(name + suffix for name in capsules for suffix in (".pt", "_RECEIPT.json"))]
+
+    @property
+    def updates(self):
+        return len(BATCHES) if self.role == "warm" else len(BATCHES) - 1
+
+
+WARM = Stage("warm", WARM_NAME, WARM_NAME.lower())
+COLD = Stage("cold", COLD_NAME, COLD_NAME.lower())
+STAGES = {stage.role: stage for stage in (WARM, COLD)}
+
+
+def need(condition, detail):
+    if not condition:
+        raise ValueError("WHOLE_H1_MECHANICS_" + detail)
+
+
+def source_refs():
+    sources = {ref["path"]: ref for ref in established.source_refs()}
+    for relative in (
+        "gx1/audit/native_m5_price_fact_whole_h1_mechanics_run_v1.py",
+        "gx1/audit/native_m5_price_fact_whole_h1_mechanics_v1.py",
+        "gx1/audit/native_m5_price_fact_whole_h1_mechanics_work_v1.py",
+        "gx1/audit/native_m5_price_fact_whole_h1_support_v1.py",
+        "gx1/contracts/market_state_ta_integrated_objective_v1.py",
+        "gx1/contracts/native_m5_low_adverse_targets_v1.py",
+        "gx1/models/native_m5_low_adverse_mean_v1.py",
+        "tests/test_gx1_capped_run_contract.py",
+        "tests/test_native_m5_price_fact_whole_h1_mechanics_v1.py",
+        "tests/test_native_m5_price_fact_whole_h1_mechanics_work_v1.py",
+        "tests/test_native_m5_price_fact_whole_h1_support_v1.py",
+    ):
+        ref = host.file_ref(host.REPO / relative)
+        sources[ref["path"]] = ref
+    return list(sources.values())
+
+
+def _support_witnesses(report):
+    witnesses = tuple(report[name] for name in WITNESSES)
+    need(tuple(row["canonical_batch"] for row in witnesses) == BATCHES, "EXACT_WHOLE_H1_CENSUS_BATCHES")
+    return witnesses
+
+
+def inputs_for(stage):
+    """Preboot-checkable archived metadata. No runtime collector or payload opens."""
+    result, _, refs = archived.source_receipts(SUPPORT_NAME, SUPPORT["terminal"], SUPPORT["final"])
+    support_plan = host.read(SUPPORT["plan"])
+    aux0, _ = control.control_metadata()
+    native = aux0["inputs"]
+    report = result["whole_h1_support"]
+    witnesses = _support_witnesses(report)
+    support_terminal = host.read(SUPPORT["terminal"])
+    need(support_terminal["plan"] == result["plan"] == SUPPORT["plan"] and support_terminal["result"] == SUPPORT["result"]
+         and result["TRAIN_only"] is True and result["test_data_used"] is report["test_data_used"] is False
+         and result["NN_forwards"] == result["fit_calls"] == result["optimizer_updates"] == 0
+         and report["rows"] == support_plan["rows"] == 354550
+         and report["batches"] == 3694 and report["batch_rows"] == 96 and report["tail_rows"] == 22
+         and support_plan["inputs"]["joint_train_truth"] == native["target_arrays"]
+         and all(row["known_both_sides"] is (index < 2) for index, row in enumerate(witnesses)),
+         "EXACT_ARCHIVED_WHOLE_H1_SUPPORT")
+    inputs = {"aux0_plan": control.CONTROL["plan"], "support_plan": SUPPORT["plan"],
+              "support_result": SUPPORT["result"], "support_terminal": SUPPORT["terminal"],
+              "feature_archive": native["feature_archive"], "train_truth": native["price_fact_target_arrays"],
+              "joint_train_truth": native["target_arrays"]}
+    parents = [*refs, *control.CONTROL.values(), RUNTIME_REFERENCE,
+               *[native[k] for k in ("initial_plan", "initial_result", "initial_terminal", "target_certificate",
+                                     "task_contract", "fit_statistics", "price_fact_target_certificate",
+                                     "price_fact_task_contract", "price_fact_fit_statistics", "feature_snapshot",
+                                     "normalization", "input_binding")]]
+    if stage == WARM:
+        initial = host.read(native["initial_result"])
+        need(initial["readout"]["prediction"]["arrays"] == native["initial_prediction"], "EXACT_ORIGINAL_FACTORY_PREDICTION")
+        inputs["initial_prediction"] = native["initial_prediction"]
+    else:
+        lane = host.read(host.file_ref(host.POLICY), host.POLICY)[WARM.key]
+        need(lane["state"] == "COMPLETE_CONSUMED" and lane["terminal"] == stage.context.previous_terminal
+             and lane["remaining_invocations"] == 0 and lane["execution_authorized"] is False
+             and lane["training_authorized"] is False, "EXACT_COMPLETED_OWN_WARM")
+        warm_result, members, warm_refs = archived.source_receipts(WARM.name, lane["terminal"], lane["FINAL_backup"])
+        terminal = host.read(lane["terminal"])
+        need(terminal["plan"] == lane["plan"] and warm_result["role"] == "warm"
+             and warm_result["optimizer_updates"] == WARM.updates, "EXACT_WARM_RESULT_WORK")
+        checkpoints = warm_result["measured"]["checkpoints"]
+        first, reference = (checkpoints[label] for label in ("CURSOR001", "REFERENCE_CURSOR004"))
+        for label, item, cursor in (("CURSOR001", first, 1), ("REFERENCE_CURSOR004", reference, len(BATCHES))):
+            receipt = host.read(item["receipt"], WARM.root / (label + "_RECEIPT.json"))
+            need(item["checkpoint"]["path"] == str(WARM.root / (label + ".pt"))
+                 and receipt["checkpoint"] == item["checkpoint"] and receipt["plan"] == terminal["plan"]
+                 and receipt["cursor"] == cursor and receipt["selected_canonical_batches"] == list(BATCHES)
+                 and set(receipt["proof"]) == capture.frozen.FULL10, "EXACT_ARCHIVED_WARM_FULL10")
+            centered_june.members_include(members, item["checkpoint"], item["receipt"])
+        inputs.update(warm_plan=terminal["plan"], warm_result=terminal["result"],
+                      warm_terminal=lane["terminal"], warm_checkpoint=first["checkpoint"])
+        parents.extend([*warm_refs, first["receipt"], reference["receipt"]])
+    unique = {ref["path"]: ref for ref in parents}
+    need(all(unique[ref["path"]] == ref for ref in parents), "EXACT_PARENT_HASHES")
+    return inputs, list(unique.values())
+
+
+def qualification(stage):
+    binding = host.file_ref(stage.qualification)
+    qualified = host.read(binding, stage.qualification)
+    host.head_clear(qualified["source_commit"])
+    need(qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and qualified["real_models_or_data_loaded"] is False
+         and qualified["cases_passed"] > 0 and qualified["route_tests_passed"] is True
+         and qualified["sources"] == source_refs(), "EXACT_SOURCE_AND_PROTECTED_ROUTE_QUALIFICATION")
+    return binding, qualified
+
+
+def _scope(stage):
+    return {"warm_batch_order": list(BATCHES), "replay_batch_order": list(BATCHES[1:]),
+            "optimizer_updates": stage.updates, "TRAIN_only": True}
+
+
+def _execution():
+    return {"class": "trainer", "memory": "20G", "swap": "512M", "guard_limits": LIMITS,
+            "outer_seconds": LIMITS["MAX_WALL_SECONDS"], "internal_seconds": LIMITS["MODEL_MAX_WALL_SECONDS"]}
+
+
+def build_plan(stage):
+    from gx1.audit import native_m5_price_fact_whole_h1_mechanics_work_v1 as worker
+
+    qualification_ref, qualified = qualification(stage)
+    context = stage.context
+    commit = qualified["source_commit"]
+    post_ref = host.file_ref(context.post_path)
+    post = boot.require_current_boot(post_ref, source_commit=commit, source_qualification=qualification_ref, context=context)
+    runtime_ref = host.file_ref(stage.runtime)
+    runtime = host.read(runtime_ref, stage.runtime)
+    core.future_cuda_require_runtime(runtime)
+    prior = host.read(RUNTIME_REFERENCE)["metadata"]["runtime"]
+    need(context.name == stage.name and context.policy_key == stage.key
+         and runtime["source_commit"] == commit
+         and all(runtime[key] == post["after"][key] for key in ("physical_windows_boot_id", "wsl_boot_id"))
+         and runtime["physical_windows_boot_id"] > post["before"]["physical_windows_boot_id"]
+         and all(runtime[key] == prior[key] for key in ("gpu", "library_versions")), "EXACT_NEW_PHYSICAL_BOOT_RUNTIME")
+    inputs, parents = inputs_for(stage)
+    need(worker.METHOD == METHOD, "EXACT_WHOLE_H1_WORKER")
+    worker.prepare(inputs, role=stage.role)
+    sources = qualified["sources"]
+    return {"schema_version": SCHEMA, "name": stage.name, "role": stage.role, "source_commit": commit,
+            "source_qualification": qualification_ref, "sources": sources,
+            "source_owners": {str(Path(ref["path"]).relative_to(host.REPO)): ref["sha256"] for ref in sources},
+            "reboot": post_ref, "runtime_proof": runtime_ref, "metadata": {"runtime": runtime},
+            "previous_terminal": context.previous_terminal, "parents": parents, "inputs": inputs,
+            "output_root": str(stage.root), "output_names": stage.outputs, "routing": METHOD,
+            "model_function": "native_m5_price_fact_full_day", "training_objective": {"auxiliary_loss_weight": 0.0},
+            "scope": _scope(stage), "execution": _execution(), "maximum_invocations": 1,
+            "scientific_fit_authorized": False, "TEST_authorized": False}
+
+
+def launch_facts(path, digest):
+    """Route only the two exact immutable plan namespaces through the signed cap."""
+    plan = host.read(archived.ref(path, digest))
+    stage = STAGES[plan["role"]]
+    need(Path(path) == stage.plan and plan["name"] == stage.name and plan["output_root"] == str(stage.root)
+         and plan["schema_version"] == SCHEMA and plan["routing"] == METHOD and plan["scope"] == _scope(stage)
+         and plan["output_names"] == stage.outputs and plan["execution"] == _execution()
+         and type(plan["maximum_invocations"]) is int and plan["maximum_invocations"] == 1
+         and plan["scientific_fit_authorized"] is plan["TEST_authorized"] is False,
+         "EXACT_SIGNED_LAUNCHER_PLAN")
+    return stage.role, LIMITS["MAX_WALL_SECONDS"], LIMITS["MODEL_MAX_WALL_SECONDS"]
+
+
+policy_binding = established.policy_binding
+
+
+def execution_proof(stage, binding, preflight):
+    expected = {PREFIX: "true", PREFIX + "_ROLE": stage.role, PREFIX + "_PLAN_JSON": str(stage.plan),
+                PREFIX + "_PLAN_SHA256": binding["sha256"], "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
+                "GX1_POWER_BENCHMARK_SCOPE_JSON": "", "GX1_POWER_BENCHMARK_SCOPE_SHA256": ""}
+    expected.update({"GX1_TRAINER_" + key: str(value) for key, value in LIMITS.items()})
+    args = ["--plan-json", str(stage.plan), "--plan-sha256", binding["sha256"]]
+    if preflight:
+        args.append("--preflight")
+    need(sys.dont_write_bytecode and Path(sys.executable).absolute() == host.REPO / ".venv/bin/python"
+         and Path(sys.argv[0]).resolve() == Path(__file__).resolve() and sys.argv[1:] == args
+         and all(os.environ.get(key) == value for key, value in expected.items())
+         and all(key in expected or value in ("", "false") for key, value in os.environ.items() if key.startswith("GX1_NATIVE_"))
+         and not FIREWALL["denied_attempts"], "EXACT_GUARDED_TRAIN_EXECUTABLE")
+    return guards.require_guarded_cuda_trainer_execution()
+
+
+def _require_measurement(stage, measured):
+    warm = stage == WARM
+    counts, steps = measured["counts"], measured["steps"]
+    expected = {"NN_forwards": 5 if warm else 3, "forward_rows": 406 if warm else 214,
+                "autograd_grad_calls": 7 if warm else 5, "backward_calls": stage.updates,
+                "optimizer_updates": stage.updates, "model_constructions": 1, "optimizer_constructions": 1,
+                "checkpoint_loads": int(not warm), "model_restores": int(not warm)}
+    need(measured["role"] == stage.role and measured["method"] == METHOD
+         and measured["fit_calls"] == 0 and measured["test_data_used"] is False
+         and tuple(row["canonical_batch"] for row in steps) == BATCHES
+         and all(row["optimizer_update_applied"] is True for row in steps)
+         and all(counts[key] == value for key, value in expected.items())
+         and measured["initial_prediction_accessed"] is warm and measured["initial_forward"]["exact_logits"] is True,
+         "EXACT_BOUNDED_STEP_AND_FACTORY_BUDGET")
+    support = host.read(SUPPORT["result"])["whole_h1_support"]
+    h1_updates = 0
+    for logical, (step, witness) in enumerate(zip(steps, _support_witnesses(support), strict=True)):
+        h1_updates += int(step["canonical_batch"] != 228)
+        need(step["logical_index"] == logical
+             and step["price_optimizer_step"] == logical + 1 and step["h1_optimizer_step"] == h1_updates
+             and step["h1_support"] == {name: row["rows"] for name, row in witness["support"].items()}
+             and step["rows"] == witness["train_offset_stop_exclusive"] - witness["train_offset_start"]
+             and all(step[key + "_sha256"] == witness[key + "_sha256"] for key in ("issue_ns", "source_rows"))
+             and step["h1_state_preserved_without_support"] is (True if step["canonical_batch"] == 228 else None),
+             "EXACT_ARCHIVED_STEP_MASK_AND_ZERO_SUPPORT_H1_STATE")
+    parity = {"fresh_process": True, "full10_bitexact": True, "outside_bitexact": True, "step_history_exact": True}
+    need(measured["cold_parity"] == (None if warm else parity), "EXACT_SEPARATE_PROCESS_FULL10_PARITY")
+    return counts
+
+
+def run(stage, binding, preflight):
+    from gx1.audit import native_m5_price_fact_whole_h1_mechanics_work_v1 as worker
+
+    cap = execution_proof(stage, binding, preflight)
+    monitor = capture.monitor_path(os.environ["GX1_TRAINER_GUARD_LOG_PATH"], stage)
+    plan = host.read(binding, stage.plan)
+    guard = capture.frozen._price_fact_dev_payload_guard(plan)
+    need(plan == build_plan(stage) and not stage.root.exists() and not stage.root.is_symlink(), "EXACT_FRESH_PLAN")
+    policy_ref = host.file_ref(host.POLICY)
+    lane = policy_binding(stage, host.read(policy_ref), plan, binding, active=not preflight)
+    ARCHIVE.archive_verified(lane["SOURCE_backup"], binding, "SOURCE", name=stage.name)
+    live = core.collect_future_cuda_runtime_metadata()
+    core.future_cuda_runtime_matches(plan["metadata"]["runtime"], live)
+    power_scope = {"plan_value": plan, "live_runtime": live}
+    before = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
+    cap = {**cap, "guard_log_path": str(monitor), "power_proof_before": before}
+    need(not guard["physical_payload_opens"] and not guard["denied_attempts"] and not FIREWALL["denied_attempts"],
+         "NO_PAYLOAD_PREFLIGHT")
+    if preflight:
+        return host.publish(stage.preflight, {"status": PREFLIGHT_PASS, "plan": binding, "execution": cap})
+    pref = host.read(lane["preflight"], stage.preflight)
+    preflight_power = pref["execution"]["power_proof_before"]
+    need(pref["status"] == PREFLIGHT_PASS and pref["plan"] == binding
+         and preflight_power["exact_power_verified_before_NN"] is True
+         and preflight_power["target_power_limit_w"] == LIMITS["GPU_MAX_POWER_LIMIT_W"]
+         and preflight_power["gpu_uuid"] == live["gpu"]["uuid"], "EXACT_SIGNED_PREFLIGHT")
+    stage.root.mkdir()
+    claim = host.publish(stage.root / "CLAIM.json", {"plan": binding, "policy": policy_ref, "execution": cap,
+                                                      "remaining_invocations": 0, "observed_utc": host.stamp()})
+    terminal = {"plan": binding, "claim": claim, "remaining_invocations": 0, "relaunch_allowed": False,
+                "test_data_used": False}
+    start = time.monotonic()
+
+    def deadline(_signum, _frame):
+        raise TimeoutError("WHOLE_H1_MECHANICS_DEADLINE")
+
+    handler = signal.signal(signal.SIGALRM, deadline)
+    signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
+    try:
+        guard["enabled"] = True
+        measured = worker.run(plan["inputs"], role=stage.role, runtime=live, binding=binding, root=stage.root,
+                              source_owners=plan["source_owners"])
+        counts = _require_measurement(stage, measured)
+        guard["enabled"] = False
+        expected = {ref["path"] for ref in plan["inputs"].values() if Path(ref["path"]).suffix in {".npz", ".pt"}}
+        expected.update(str(stage.root / name) for name in stage.outputs if name.endswith(".pt"))
+        need(set(guard["physical_payload_opens"]) == expected and not guard["denied_attempts"]
+             and not FIREWALL["denied_attempts"] and {path.name for path in stage.root.iterdir()}
+             == set(stage.outputs) - {"RESULT.json", "TERMINAL.json"}, "EXACT_PAYLOAD_AND_OUTPUT_BOUNDARY")
+        after = guards._native_ta_accuracy_bias_evaluation_power_proof(power_scope)
+        need(host.file_ref(host.POLICY) == policy_ref and host.file_ref(stage.plan) == binding
+             and plan == build_plan(stage), "EXACT_RUNTIME_AND_SOURCE_BOOKENDS")
+        result = host.publish(stage.root / "RESULT.json", {
+            "plan": binding, "claim": claim, "role": stage.role, "measured": measured, "runtime": live,
+            "optimizer_updates": counts["optimizer_updates"], "payload_guard": guard, "power_proof_before": before,
+            "power_proof_after": after, "test_data_used": False, "job_seconds": time.monotonic() - start,
+        })
+    except BaseException as error:
+        guard["enabled"] = False
+        host.publish(stage.root / "TERMINAL.json", {
+            **terminal, "exit_code": 1, "status": "FAILED_CONSUMED", "result": None,
+            "error_type": type(error).__name__, "error": str(error), "payload_guard": guard,
+        })
+        raise
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, handler)
+    return host.publish(stage.root / "TERMINAL.json", {
+        **terminal, "exit_code": 0, "status": "COMPLETE", "result": result, "source_unchanged": True,
+    })
+
+
+def archive_phase(stage, label):
+    host.capped()
+    need(label in ("SOURCE", "FINAL"), "EXACT_ARCHIVE_PHASE")
+    binding = host.file_ref(stage.plan)
+    plan = host.read(binding, stage.plan)
+    need(plan == build_plan(stage), "EXACT_ARCHIVE_PLAN")
+    policy_ref = host.file_ref(host.POLICY)
+    lane = policy_binding(stage, host.read(policy_ref), plan, binding, active=label == "FINAL")
+    boot_paths = set()
+    if label == "SOURCE":
+        boot_refs = boot.boot_archive_refs(plan["reboot"], context=stage.context)
+        boot_paths = {Path(ref["path"]) for ref in boot_refs}
+        refs = [binding, plan["source_qualification"], plan["runtime_proof"], *plan["sources"], *plan["parents"], *boot_refs]
+    else:
+        term_ref = host.file_ref(stage.root / "TERMINAL.json")
+        term = host.read(term_ref)
+        claim = host.read(term["claim"])
+        need(term["plan"] == claim["plan"] == binding and claim["policy"] == policy_ref
+             and term["status"] in ("COMPLETE", "FAILED_CONSUMED") and term["test_data_used"] is False,
+             "EXACT_TERMINAL_ARCHIVE")
+        monitor = capture.monitor_path(claim["execution"]["guard_log_path"], stage)
+        capture.guarded.monitor_exit(monitor, term["status"] == "COMPLETE")
+        refs = [binding, term_ref, term["claim"], policy_ref, lane["preflight"], lane["SOURCE_backup"],
+                host.file_ref(stage.log), host.file_ref(monitor)]
+        complete = term["status"] == "COMPLETE"
+        if complete:
+            refs.append(term["result"])
+        capsules = {}
+        for name in stage.outputs:
+            path = stage.root / name
+            if name not in PUBLIC_OUTPUTS and (complete or path.exists() or path.is_symlink()):
+                capsules[name] = host.file_ref(path)
+        origin = binding if stage == WARM else plan["inputs"]["warm_plan"]
+        for name, ref in capsules.items():
+            if name.endswith("_RECEIPT.json"):
+                receipt = host.read(ref, stage.root / name)
+                checkpoint_name = name.removesuffix("_RECEIPT.json") + ".pt"
+                checkpoint = receipt["checkpoint"]
+                need(receipt["plan"] == origin and checkpoint["path"] == str(stage.root / checkpoint_name)
+                     and (checkpoint_name not in capsules or capsules[checkpoint_name] == checkpoint),
+                     "EXACT_PUBLISHED_CAPSULE_RECEIPT")
+        refs.extend(capsules.values())
+    members = {host.typed(ref): ref for ref in refs}
+    need(all(members[Path(ref["path"])] == ref for ref in refs)
+         and all(path.suffix in {".json", ".py", ".sh", ".log"}
+                 or (path.suffix == ".ps1" and path in boot_paths)
+                 or (label == "FINAL" and path.parent == stage.root and path.name in stage.outputs)
+                 for path in members), "EXACT_ARCHIVE_SCOPE")
+    return capture.storage.write_local_archive(stage.name, stage.key, label, binding, members,
+                                                ARCHIVE.archive_paths(label, name=stage.name))
+
+
+def main():
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--plan-json", type=Path, required=True)
+    parser.add_argument("--plan-sha256", required=True)
+    parser.add_argument("--preflight", action="store_true")
+    args = parser.parse_args()
+    need(re.fullmatch("[0-9a-f]{64}", args.plan_sha256) is not None, "PLAN_SHA")
+    role, _, _ = launch_facts(str(args.plan_json), args.plan_sha256)
+    print(run(STAGES[role], archived.ref(args.plan_json, args.plan_sha256), args.preflight), flush=True)
+
+
+if __name__ == "__main__":
+    main()

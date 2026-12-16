@@ -1808,13 +1808,17 @@ def test_frozen_sequence_cuda_probe_exact_matcher(
 
 
 @pytest.mark.parametrize("variant", ["warm", "cold", "scientific", "wrong_scientific_name", "wrong_sha",
-                                      "wrong_module", "wrong_class", "used_output"])
+                                      "wrong_module", "wrong_class", "used_output", "whole_h1_warm", "whole_h1_cold",
+                                      "whole_h1_wrong_name", "whole_h1_wrong_owner", "whole_h1_wrong_deadline"])
 def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
     evidence = tmp_path / "evidence"
     evidence.mkdir()
     scientific = variant in {"scientific", "wrong_scientific_name"}
-    role = "scientific" if scientific else ("cold" if variant == "cold" else "warm")
+    whole_h1 = variant.startswith("whole_h1_")
+    role = "scientific" if scientific else ("cold" if variant in {"cold", "whole_h1_cold"} else "warm")
     name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_{role.upper()}_20261215_002"
+    if whole_h1 and variant != "whole_h1_wrong_name":
+        name = f"M5_PRICE_FACT_AUX0_WHOLE_H1_{role.upper()}_20261216_001"
     if scientific:
         sequence = "001" if variant == "scientific" else "002"
         name = f"M5_PRICE_FACT_AUX0_CENTERED_UP_SCI_20261215_{sequence}"
@@ -1826,9 +1830,12 @@ def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
     if variant == "used_output":
         root.mkdir()
     python = tmp_path / "synthetic-python"
-    python.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' '{role} {wall} {internal}'\n")
+    reported_wall = "901" if variant == "whole_h1_wrong_deadline" else wall
+    python.write_text(f"#!/usr/bin/env bash\nprintf '%s\\n' '{role} {reported_wall} {internal}'\n")
     python.chmod(0o700)
     module = "native_m5_price_fact_centered_up_mechanics_run_v1"
+    if whole_h1 and variant != "whole_h1_wrong_owner":
+        module = "native_m5_price_fact_whole_h1_mechanics_run_v1"
     if scientific or variant == "wrong_module":
         module = "native_m5_first_hit_opportunity_study_v1"
     args = [str(python), "-m", "gx1.audit." + module, "--plan-json", str(plan), "--plan-sha256",
@@ -1849,7 +1856,7 @@ def test_centered_up_exact_training_route(tmp_path: Path, variant: str) -> None:
         '"$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W"',
     ])
     result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=10)
-    if variant in ("warm", "cold", "scientific"):
+    if variant in ("warm", "cold", "scientific", "whole_h1_warm", "whole_h1_cold"):
         assert result.returncode == 0, result.stderr
         assert result.stdout.splitlines() == [role, str(root), wall, internal, power]
     else:
