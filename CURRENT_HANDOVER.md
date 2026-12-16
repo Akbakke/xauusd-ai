@@ -6,12 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-I konsekvensberegningen av ett CPU/F32 AdamW-steg ga
-H1-prioritert konfliktprojeksjon litt lavere H1-tap og høyere
-pristap enn native på alle fire konfliktuttrekk. To uttrekk
-uten konflikt ble identiske. TERMINAL `92d2f7ff`, RESULT
+Native konfliktprojeksjon fullførte 256 matchede prisoppdateringer.
+Innen-måned AUC steg fra 0,500339 til 0,504369 på 787 fysiske
+H1-barer. Begge modeller valgte OPP på alle barene. Kandidaten
+fikk høyere H1 log loss og Brier enn native og frossen prior.
+TERMINAL `ad9624b3`, RESULT `fa9e1e0c` og FINAL `3df824eb`.
+CPU-konsekvensberegningen har TERMINAL `92d2f7ff`, RESULT
 `ffdceb81` og FINAL `981a394c`. Den rå gradientmålingen har
 TERMINAL `c6662008`, RESULT `2da81b40` og FINAL `6b3553db`.
 
@@ -31,10 +33,11 @@ hvert 15.–30. minutt, sjeldnere ved stabil drift.
 
 Begge armer bruker samtidig M5/M15/H1/H4/D1. Det isolerte
 ekstra sidetapet og uttrekket gjelder H1. Nyttig prognosesamspill
-mellom de fem tidsrammene er fortsatt ubekreftet. Den målte
-gradientkonflikten begrunner én matchet kontroll av konflikten
-på delte parametre. Bedre OPP/NED-separasjon må vises med frosne
-prognoser. Nivåskift og gradientlesning er dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
+mellom de fem tidsrammene er fortsatt ubekreftet. Den matchede
+gradientkontrollen ga svak rangendring og ingen NED-valg.
+Før en ny fit, bruk frossen lesning for å skille signal i
+native H1-representasjon fra feilen i sidehodet. Nivåskift og
+gradientlesning er dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
 kvalifisert OANDA-akse. Det separate oktober–november-opptaket
 har 25 av de 252 brukbare D1-barene kilden krever.
 
@@ -360,9 +363,30 @@ med 356 NED og 431 OPP, samt pris over hele den samme
 utstedelsesperioden. Prior og kausal persistens gjenbrukes
 etter eksakt målbar- og støttematch. QUIET og UNKNOWN er egne
 fasitstøtter. Kandidaten må gjennom streng checkpoint-restore
-før frossen skåring. 13 fokuserte kildetester dekker ruting,
-matchet launcher, stengt helepokeport og skåringsgrensen.
-GPU-utfallet gjenstår. TEST og DEV er stengt.
+før frossen skåring. 13 fokuserte kildetester dekket
+ruting, matchet launcher, stengt helepokeport og skåringsgrensen.
+
+Kandidaten fullførte 256 prissteg og 253 støttede H1-steg
+på de 24 576 avtalte TRAIN-utstedelsene, med 6 042 sertifisert
+NED og 6 789 sertifisert OPP. Konfliktkorreksjonen slo inn på
+90 batcher. Streng FULL10-restore ved cursor 512 besto før
+skåring. Kjøringen tok 808,1 sekunder med signert 200 W.
+
+| H1 på de samme 787 målbarene | Samlet AUC | AUC innen måned | NLL | Brier |
+|---|---:|---:|---:|---:|
+| Native SCI002 | 0,492603 | 0,500339 | 0,689536 | 0,248195 |
+| Konfliktprojeksjon | 0,493189 | 0,504369 | 0,690090 | 0,248472 |
+| Frossen TRAIN-prior | 0,500000 | 0,500000 | 0,688857 | 0,247857 |
+| Frossen kausal persistens | | 0,490895 | 0,774040 | 0,284997 |
+
+Begge valgte OPP på alle 787 barer. Pris-NLL på 4 391 304
+kjente utfall steg fra 0,693619 til 0,693784. Pris-Brier
+steg fra 0,498321 til 0,498485. Normalisert pris-MSE var
+1,222667 for begge. De 17 627 utstedelsene omfatter 3 229
+QUIET, 5 299 aktive med ukjent side og 0 med ukjent aktivitet.
+Aktivitets- og sertifiseringshodene ga samme konstante
+sannsynligheter i begge armer. Ingen kvalifisert tosidig
+retning eller grunnlag for skalering. DEV og TEST var stengt.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
