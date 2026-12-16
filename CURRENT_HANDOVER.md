@@ -6,14 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_YEAR_BAR_COMPARISON_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_FROZEN_LEVEL_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
+Siste lesning isolerte sannsynlighetsnivå på frosne TRAIN-prognoser.
+NED-recall ble 0 av 6 219 ved terskel 0,5 etter justering.
+TERMINAL `a1b2ad62`, RESULT `ab8628a8` og FINAL `36fbbc85`.
 Begge årskontrastarmene er forbrukt. Signert live 200 W ble
 gjenopprettet etter Earlier (`2d58d3a3`) og Repeat (`379c55fa`).
-Siste TRAIN-lesning gjenbrukte to frosne prognoser, felles fasit og
-de arkiverte referansene. TERMINAL `e6a906d0`, RESULT `8e05231d`,
-FINAL `9d33269a`. Bruk [årskontrasten](#20192020-med-samme-tekniske-inputs)
-for tall og beslutning.
+Barlesningen har TERMINAL `e6a906d0`, RESULT `8e05231d` og
+FINAL `9d33269a`. Se [årskontrasten](#20192020-med-samme-tekniske-inputs).
 
 Gjenbruk beståtte, hashbundne data-, kilde- og maskinvarebevis
 innen deres målte omfang. Samle uavhengige kontroller og vis
@@ -24,9 +25,9 @@ hvert 15.–30. minutt, sjeldnere ved stabil drift.
 
 Begge armer bruker samtidig M5/M15/H1/H4/D1. Det isolerte
 ekstra sidetapet og uttrekket gjelder H1. Nyttig prognosesamspill
-mellom de fem tidsrammene er fortsatt ubekreftet. Prioriter
-en ny, falsifiserbar årsak til NED-kollaps med frosne bevis
-før en eventuell ny fit. Urørt, TEST-adskilt DEV trenger en
+mellom de fem tidsrammene er fortsatt ubekreftet. Krev en egen mekanisme med bedre separasjon av OPP og NED
+på frossen TRAIN før videre skalering. Nivåskiftet er forbrukt
+og dokumentert nedenfor. Urørt, TEST-adskilt DEV trenger en
 kvalifisert OANDA-akse. Det separate oktober–november-opptaket
 har 25 av de 252 brukbare D1-barene kilden krever.
 
@@ -220,6 +221,35 @@ NLL og Brier enn prioren. Den kontrollerte prefiksrepetisjonen
 målte en delvis ekstrapassering. Effekten av en hel ekstra
 epoke, senere generalisering og økonomisk verdi er umålt.
 Tallene støtter foreløpig ingen kjøring på 30–40 epoker.
+
+### Fast nivåjustering av H1 med frosne TRAIN-prognoser
+
+Sammenligningen skilte sannsynlighetsnivå fra rangering.
+En konstant logitforskyvning per arm fikk gjennomsnittlig
+P(OPP) til å treffe frossen TRAIN-prior på 0,536347.
+Forskyvningen brukte bare prediksjoner på 3 251 modne
+målbarer utstedt i 2021. Den ble låst før skåring av
+13 350 målbarer utstedt i 2022–2025. Begge perioder er
+retrospektiv TRAIN for alle checkpointene.
+
+| H1 etter nivåskift, 2022–2025 | AUC | NLL | Brier | NED-recall |
+|---|---:|---:|---:|---:|
+| SCI002 | 0,492243 | 0,690991 | 0,248923 | 0,000 |
+| Earlier | 0,504451 | 0,690791 | 0,248823 | 0,000 |
+| Repeat | 0,515064 | 0,690718 | 0,248787 | 0,000 |
+| Frossen TRAIN-prior | 0,500000 | 0,690822 | 0,248838 | 0,000 |
+| Frossen kausal persistens | | 0,785369 | 0,289996 | 0,281 |
+
+Alle modellene beholdt eksakt rangering og alle ties. Justert
+minste P(OPP) var 0,520532, 0,528094 og 0,525400. Alle 6 219
+NED-barene ble fortsatt kalt OPP. Før justering forklarte
+middelverdien omtrent hele Brier-tapet mot prior på alle
+16 602 målbarer. Etter justering slo Earlier og Repeat
+prioren marginalt samlet i 2022–2025. Begge tapte i 2025,
+henholdsvis 0,000058 og 0,000086 høyere NLL enn prior.
+Resultatet gir en nivådiagnose, med fortsatt ubekreftet
+tosidig prognose. QUIET og UNKNOWN beholder egne støtter.
+Ingen modellforward, vektoppdatering, DEV eller TEST.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
