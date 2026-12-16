@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,11 +3890,11 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
-        "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/TERMINAL.json",
+        "sha256": "92d2f7ff2a7c1c786ab2affa5a21970dc9a0547a0e4e3ca6b7b8badb5bf7d136"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Separate same-forward price and H1 VJPs on six frozen native TRAIN panels",
+      "latest_terminal_evidence_scope": "Paired stateless CPU F32 AdamW proposals from authentic SCI002 moments",
       "latest_terminal_exit_code": 0,
       "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
@@ -6496,6 +6496,40 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_adamw_conflict_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_FINAL.receipt.json",
+          "sha256": "981a394cc0c5799849be5d4c019b88bdbc4a2f7d0aca98f4407c279ed0daaf75"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_SOURCE.receipt.json",
+          "sha256": "34a7c1dec8c2f795f011d3f188bd38404150e6c675e4e9a04b68cde0e3e63818"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/CLAIM.json",
+          "sha256": "ac78799a58844f2452c52ceeb8f33259e960658fa72b04271ce8749a7ad2af3f"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_PLAN.json",
+          "sha256": "694f43cb2dcc14e0c00dd5af24b9b2deb4846a8f451be07c86bf37573333e541"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/RESULT.json",
+          "sha256": "ffdceb81b44d019f98aa3250093a94c5ffddd8e777755c3a16eb17707b16aa64"
+        },
+        "source_commit": "00b09f443352da8483ddf9777f49f28b4d248cfa",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/TERMINAL.json",
+          "sha256": "92d2f7ff2a7c1c786ab2affa5a21970dc9a0547a0e4e3ca6b7b8badb5bf7d136"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_frozen_level_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -6792,7 +6826,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
+      "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6823,7 +6857,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T15:04:05.430064+00:00",
+      "observed_utc": "2026-12-16T15:11:38.317519+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7282,7 +7316,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7430,15 +7464,15 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SHARED_GRADIENT_20261216_003/TERMINAL.json",
-      "sha256": "c666200824eb8aa24df7cb39cce226f33dff5998b3bbff18a1d12ab99d2bd07b"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/TERMINAL.json",
+      "sha256": "92d2f7ff2a7c1c786ab2affa5a21970dc9a0547a0e4e3ca6b7b8badb5bf7d136"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Separate same-forward price and H1 VJPs on six frozen native TRAIN panels",
+    "latest_terminal_evidence_scope": "Paired stateless CPU F32 AdamW proposals from authentic SCI002 moments",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "TRAIN_frozen_score",
-    "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
-    "observed_utc": "2026-12-16T15:04:05.430060+00:00",
+    "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
+    "observed_utc": "2026-12-16T15:11:38.317515+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7566,7 +7600,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7624,6 +7658,7 @@
     "price_only_genuine_WARM_gradient_qualified": true,
     "separate_QUIET_TRAIN_proper_skill_measured": true,
     "useful_feature_TF_cooperation_proven": false,
+    "whole_H1_PRICE_projected_AdamW_counterfactual_measured": true,
     "whole_H1_PRICE_shared_geometry_measured": true,
     "whole_H1_fixed_prior_level_restores_NED": false,
     "whole_H1_frozen_TRAIN_level_effect_measured": true,
@@ -13698,6 +13733,40 @@
       "sha256": "9d13ddab930d03cd43fcc450d767552769bde54bb4f9afd80a738171b533ee90"
     }
   },
+  "m5_whole_h1_adamw_conflict_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_FINAL.receipt.json",
+      "sha256": "981a394cc0c5799849be5d4c019b88bdbc4a2f7d0aca98f4407c279ed0daaf75"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_SOURCE.receipt.json",
+      "sha256": "34a7c1dec8c2f795f011d3f188bd38404150e6c675e4e9a04b68cde0e3e63818"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/CLAIM.json",
+      "sha256": "ac78799a58844f2452c52ceeb8f33259e960658fa72b04271ce8749a7ad2af3f"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001_PLAN.json",
+      "sha256": "694f43cb2dcc14e0c00dd5af24b9b2deb4846a8f451be07c86bf37573333e541"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/RESULT.json",
+      "sha256": "ffdceb81b44d019f98aa3250093a94c5ffddd8e777755c3a16eb17707b16aa64"
+    },
+    "source_commit": "00b09f443352da8483ddf9777f49f28b4d248cfa",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_ADAMW_CONFLICT_20261216_001/TERMINAL.json",
+      "sha256": "92d2f7ff2a7c1c786ab2affa5a21970dc9a0547a0e4e3ca6b7b8badb5bf7d136"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_frozen_level_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -13994,14 +14063,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the measured shared price/H1 gradient conflict. The six frozen TRAIN subsets give an empty joint-descent interval for a common positive H1 multiplier. Qualify one conflict-aware native contrast and measure actual optimizer behavior before any scaling decision.",
-  "observed_utc": "2026-12-16T15:04:05.430049+00:00",
+  "next_action": "One-step F32 CPU counterfactual: H1 BCE improves versus native on four conflicting panels and price loss is higher on those panels. Qualify a bounded native matched training contrast before scoring frozen direction on original TRAIN. No later DEV source is qualified.",
+  "observed_utc": "2026-12-16T15:11:38.317505+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

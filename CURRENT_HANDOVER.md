@@ -6,13 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_SHARED_GRADIENT_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_ADAMW_CONFLICT_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
-Separat pris- og H1-gradient er målt over to frosne SCI002-checkpoints
-og seks små TRAIN-uttrekk. TERMINAL `c6662008`, RESULT
-`2da81b40` og FINAL `6b3553db`. Fire uttrekk viste negativ
-kryssdot. Samme faste positive H1-vekt ga tomt intervall
-for lokal rå nedstigning av begge tap på alle seks uttrekk.
+I konsekvensberegningen av ett CPU/F32 AdamW-steg ga
+H1-prioritert konfliktprojeksjon litt lavere H1-tap og høyere
+pristap enn native på alle fire konfliktuttrekk. To uttrekk
+uten konflikt ble identiske. TERMINAL `92d2f7ff`, RESULT
+`ffdceb81` og FINAL `981a394c`. Den rå gradientmålingen har
+TERMINAL `c6662008`, RESULT `2da81b40` og FINAL `6b3553db`.
 
 Nivåkontrollen ga fortsatt NED-recall 0 av 6 219 ved terskel 0,5.
 TERMINAL `a1b2ad62`, RESULT `ab8628a8` og FINAL `36fbbc85`.
@@ -302,6 +303,44 @@ kvalifiserte seed og immutable fabrikktest og traff 12 GiB
 på full B96 (`4c1977a5`). Separate plan 003 besto med mindre
 uttrekk innen samme grense. Alle tre admisjoner er forbrukt.
 Ingen DEV eller TEST.
+
+### Konfliktprojeksjon med eksisterende AdamW-momenter
+
+Én kandidat projiserte prisgradienten vekk fra H1 på delte
+parametre ved negativ kryssdot. Kandidaten beholdt samme
+pris- og H1-tap, direkte hodegradienter, fasitmasker, input og
+fem tidsrammer. Baseline var direkte VJP av pris + H1 på
+samme forward. Hver arm brukte egen normklipping over alle
+aktive gradienter og installert funksjonell AdamW på kopier
+av F32-parametre, momenter og stegteller. Begge armers tap ble
+deretter målt med de midlertidige parameterforslagene på
+samme utsnitt. Originale parametre, momenter og RNG ble
+bekreftet uendret. Ingen optimizer ble opprettet.
+
+| Checkpoint | Batch | Endring i H1-BCE (×10⁻⁶) | Endring i skalert pristap (×10⁻⁹) |
+|---|---:|---:|---:|
+| 256 | 3693 | -0,333 | +0,018 |
+| 3694 | 1 | -10,202 | +45,070 |
+| 3694 | 2 | -4,373 | +3,266 |
+| 3694 | 3693 | -0,382 | +0,018 |
+
+Endringene er kandidat minus native. Den målte forskjellen i
+gjennomsnittlig OPP- og NED-logit økte med omtrent 0,000031 og
+0,000014 på de to konfliktuttrekkene med begge sider ved
+cursor 3 694. De to haleuttrekkene har bare sertifisert OPP.
+To uttrekk uten negativ kryssdot var identiske. Resultatet
+viser en liten lokal effekt av mekanismen. Det gjenstår en
+matchet native treningskontroll med frossen retningsskår på
+original TRAIN-akse, begge sider på riktig støtte og rapport
+om prisvirkningen. Følg eksisterende kilde-, maskinvare- og
+resume-porter. 30–40 epoker trenger fortsatt retningsbevis.
+
+Seks uendrede forwards, 18 VJP-er og 12 funksjonelle
+forslagsforwards. CPU/F32, 12 GiB/512 MiB. Ingen persistente
+vektskritt, optimizer-objekter, DEV eller TEST. Første
+lesende preflight fant dekoratørfilen for AdamW i stedet
+for den pinnede implementasjonen. Etter kildeoppslag gjennom
+dekoratøren besto preflight før første CLAIM.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 
