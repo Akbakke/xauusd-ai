@@ -67,9 +67,10 @@ CENTERED_JUNE_SCORE = Stage(centered_june.SCORE, None)
 LEVEL_RANK = Stage(level_rank.NAME, None)
 CROSS_JUNE_SCORE = Stage(cross_june.SCORE, None)
 TRAIN_HEAD_SCORE = Stage(train_head.SCORE, None)
+PAIRWISE_JUNE = Stage("M5_PRICE_FACT_AUX0_PAIRWISE_UP_JUNE_20261216_001", "FORECAST.npz")
 STAGES = {"data": DATA, "score": SCORE, "attribute": ATTRIBUTE, "gradient": GRADIENT, "batch_support": BATCH_SUPPORT,
           "centered_june_score": CENTERED_JUNE_SCORE, "level_rank": LEVEL_RANK, "cross_june_score": CROSS_JUNE_SCORE,
-          "train_head_score": TRAIN_HEAD_SCORE}
+          "train_head_score": TRAIN_HEAD_SCORE, "pairwise_june": PAIRWISE_JUNE}
 FAILED_SCORE_NAME = "M5_PRICE_FACT_AUX0_LATER_READOUT_SCORE_20261215_001"
 CAPTURE_NAME = "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_LATER_20261215_001"
 FIT_REFS = {
@@ -120,6 +121,29 @@ def need(ok, detail):
 
 
 def source_refs(stage):
+    if stage == PAIRWISE_JUNE:
+        leaves = (
+            "gx1/audit/native_m5_price_fact_pairwise_up_june_inputs_v1.py",
+            "gx1/audit/native_m5_price_fact_pairwise_up_june_worker_v1.py",
+            "gx1/audit/native_m5_price_fact_pairwise_up_june_scores_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_june_capture_v1.py",
+            "gx1/audit/native_m5_price_fact_study_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_cross_inputs_v1.py",
+            "gx1/audit/native_m5_price_fact_centered_up_cross_scores_v1.py",
+            "gx1/audit/native_m5_price_fact_frozen_side_readout_run_v1.py",
+            "gx1/audit/native_m5_price_fact_frozen_side_readout_work_v1.py",
+            "gx1/audit/native_m5_price_fact_persistence_v1.py",
+            "gx1/audit/native_m5_low_adverse_data_v1.py",
+            "gx1/audit/native_future_state_accuracy_bias_metrics_v1.py",
+            "gx1/contracts/native_m5_price_fact_targets_v1.py",
+            "gx1/contracts/native_m5_price_fact_frozen_eval_v1.py",
+            "gx1/contracts/native_m5_price_fact_order_execution_v1.py",
+            "gx1/contracts/native_m5_low_adverse_gradient_diagnosis_v1.py",
+            "tests/test_native_m5_price_fact_pairwise_up_june_inputs_v1.py",
+            "tests/test_native_m5_price_fact_pairwise_up_june_worker_v1.py",
+            "tests/test_native_m5_price_fact_pairwise_up_june_scores_v1.py",
+        )
+        return [*source_refs(CENTERED_JUNE_SCORE), *(host.file_ref(host.REPO / leaf) for leaf in leaves)]
     if stage == TRAIN_HEAD_SCORE:
         leaves = (
             "gx1/audit/native_m5_price_fact_centered_up_train_head_inputs_v1.py",
@@ -483,7 +507,16 @@ def plan_document(stage):
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["real_models_or_data_loaded"] is False
          and q["cases_passed"] > 0 and q["sources"] == source_refs(stage), "EXACT_SOURCE_QUALIFICATION")
-    if stage == TRAIN_HEAD_SCORE:
+    if stage == PAIRWISE_JUNE:
+        from gx1.audit import native_m5_price_fact_pairwise_up_june_inputs_v1 as pairwise
+
+        inputs, metadata, parents = pairwise.bindings()
+        predecessor = pairwise.TRAIN_TERMINAL
+        need(inputs == q["exact_inputs"]
+             and set(inputs) == {"june_hidden", "sci005_forecast", "june_truth"}
+             and len({ref["path"] for ref in inputs.values()}) == 3,
+             "QUALIFIED_PAIRWISE_JUNE_ROLES")
+    elif stage == TRAIN_HEAD_SCORE:
         predecessor = q["previous_terminal"]
         inputs, metadata, parents = train_head.score_bindings(predecessor, q["capture_final"])
     elif stage == CROSS_JUNE_SCORE:
@@ -513,14 +546,23 @@ def plan_document(stage):
     elif stage == DATA:
         data.prepare(inputs, metadata)
     need(predecessor == q["previous_terminal"], "EXACT_PREDECESSOR")
-    rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE) else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE)
+    rows = (level_rank.ROWS if stage in (LEVEL_RANK, TRAIN_HEAD_SCORE)
+            else centered_june.ROWS if stage in (CENTERED_JUNE_SCORE, CROSS_JUNE_SCORE, PAIRWISE_JUNE)
             else metadata["fit_statistics"]["rows"] if stage in (GRADIENT, BATCH_SUPPORT) else 28335)
+    evaluation = {} if stage != PAIRWISE_JUNE else {"evaluation": {
+        "primary": "within_UTC_week_pair_weighted_AUC_1440",
+        "primary_baseline": "frozen_causal_persistence",
+        "fixed_controls": ["all_five_leads", "conditional_NLL", "conditional_Brier", "frozen_TRAIN_prior",
+                           "frozen_SCI005", "ordinary_frozen_head", "exclude_first_UTC_week_sensitivity",
+                           "within_week_equal_persistence_score", "separate_EXACT_ZERO_UNKNOWN_QUIET"],
+        "reused_development_only": True,
+    }}
     return {"name": stage.name, "source_commit": q["source_commit"], "source_qualification": qualified,
             "sources": q["sources"], "previous_terminal": predecessor, "parents": list(parents),
             "inputs": inputs, "metadata": metadata, "output_root": str(stage.root), "output_names": [] if stage.output is None else [stage.output],
             "execution": {"class": "audit", "memory": "4G", "swap": "512M", "CUDA_VISIBLE_DEVICES": ""},
             "rows": rows,
-            "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False}
+            "maximum_invocations": 1, "fit_authorized": False, "TEST_authorized": False, **evaluation}
 
 
 def lane_binding(policy, stage, binding, plan, *, active):
@@ -556,14 +598,20 @@ def bundle(stage, label, binding, refs):
 
 
 def freeze_forecast(stage, binding, claim, guard, inputs, metadata):
-    import numpy as np
-    from gx1.audit import native_m5_full_direction_study_v1 as npz
     from gx1.audit import native_m5_price_fact_later_score_work_v1 as compare
 
     early = {key: inputs[key] for key in ("later_capture", "causal_packet")}
     allowed = [ref["path"] for ref in early.values()]
     guard["active_inputs"] = allowed
-    packet = compare.forecast(early, metadata)
+    return publish_forecast(stage, binding, claim, guard, compare.forecast(early, metadata), allowed)
+
+
+def publish_forecast(stage, binding, claim, guard, packet, allowed):
+    import numpy as np
+
+    from gx1.audit import native_m5_full_direction_study_v1 as npz
+
+    guard["active_inputs"] = []
     need(set(guard["physical_payload_opens"]) == set(allowed)
          and not guard["denied_attempts"] and not FIREWALL["denied_attempts"], "ONLY_CAUSAL_FORECAST_INPUTS")
     forecast = npz._publish_direction_path_npz(stage.root, stage.output, packet)
@@ -644,6 +692,37 @@ def train_head_score_work(inputs, metadata, guard):
     return {**report, "archived_sci005_scores_exact": True}
 
 
+def pairwise_june_work(stage, binding, claim, plan, guard):
+    from gx1.audit import native_m5_price_fact_pairwise_up_june_scores_v1 as scores
+    from gx1.audit import native_m5_price_fact_pairwise_up_june_worker_v1 as pairwise
+    from gx1.audit.native_m5_low_adverse_data_v1 import decode_selected
+
+    inputs, metadata = plan["inputs"], plan["metadata"]
+    early = {key: inputs[key] for key in ("june_hidden", "sci005_forecast")}
+    packet, measured = pairwise.forecast(early, metadata, guard)
+    allowed = [ref["path"] for ref in early.values()]
+    seal, output, persisted = publish_forecast(stage, binding, claim, guard, packet, allowed)
+    truth_ref = inputs["june_truth"]
+    guard["active_inputs"] = [truth_ref["path"]]
+    truth = decode_selected(truth_ref, metadata["june_truth_headers"],
+                            ("issue_ns", "source_rows", "net_change_bps", "net_price_known"))
+    guard["active_inputs"] = []
+    reference = host.read(metadata["archived_june"])["score"]
+    equal = host.read(metadata["archived_equal_persistence"])["diagnostic"]["June"]["within_week_equal_persistence_score"]
+    persistence = persisted.pop("persistence")
+    report = scores.score(persisted, truth, persistence, fit_statistics=metadata["fit_statistics"],
+                          archived_june=reference, archived_equal_persistence=equal)
+    need(report["rows"] == measured["rows"] == plan["rows"]
+         and report["historical_reference_replay_exact"] is report["historical_equal_persistence_replay_exact"] is True
+         and report["primary"]["lead_minutes"] == 1440
+         and report["primary"]["metric"] == plan["evaluation"]["primary"].removesuffix("_1440")
+         and measured["head_affine_calls"] == 126 and measured["packets"] == 63 and measured["tail_rows"] == 72
+         and measured["fit_calls"] == measured["NN_forwards"] == measured["optimizer_updates"]
+         == measured["optimizer_constructions"] == measured["june_outcome_arrays_decoded"] == 0
+         and measured["test_data_used"] is report["test_data_used"] is False, "EXACT_PAIRWISE_JUNE_REPLAY")
+    return {"forecast": seal, "prediction": output, "score": report, "measured": measured, "NN_forwards": 0}
+
+
 def execute(stage, binding, plan, policy_ref, cap, guard):
     from gx1.audit import native_m5_full_direction_study_v1 as npz
 
@@ -695,6 +774,8 @@ def execute(stage, binding, plan, policy_ref, cap, guard):
                  and report["fit_calls"] == report["optimizer_updates"] == 0
                  and report["historical_reference_replay_exact"] is True, "EXACT_CENTERED_JUNE_SCORE")
             body = {"score": report, "capture": metadata["candidate_capture"], "NN_forwards": 0}
+        elif stage == PAIRWISE_JUNE:
+            body = pairwise_june_work(stage, binding, claim, plan, guard)
         elif stage == TRAIN_HEAD_SCORE:
             report = train_head_score_work(inputs, metadata, guard)
             need(report["rows"] == plan["rows"] and report["archived_sci005_scores_exact"] is True,
@@ -769,12 +850,16 @@ def finish(stage, binding, policy_ref, lane, guard):
                      and (terminal["status"] != "COMPLETE" or result["diagnostic"][key] == seal),
                      "EXACT_FINAL_LEVEL_RANK_SEAL")
                 refs.append(seal)
-    if stage == SCORE and (stage.root / "FORECAST.json").is_file():
-        seal = host.file_ref(stage.root / "FORECAST.json")
+    seal_path = stage.root / "FORECAST.json"
+    if stage in (SCORE, PAIRWISE_JUNE) and (terminal["status"] == "COMPLETE" or seal_path.is_file()):
+        seal = host.file_ref(seal_path)
         forecast = host.read(seal)
         need(forecast["claim"] == terminal["claim"] and forecast["plan"] == binding
              and (terminal["status"] != "COMPLETE" or result["forecast"] == seal), "EXACT_FINAL_FORECAST")
         refs.extend((seal, forecast["prediction"]["arrays"]))
+    elif stage == PAIRWISE_JUNE and (stage.root / stage.output).is_file():
+        guard.update(enabled=True, active_inputs=[])
+        refs.append(host.file_ref(stage.root / stage.output))
     guard.update(enabled=True, active_inputs=[])
     return bundle(stage, "FINAL", binding, refs)
 
