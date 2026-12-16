@@ -6,8 +6,9 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY`.
-Siste lesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
+Policy `AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY`.
+Siste lesning har TERMINAL `1fd082e9`, RESULT `d3301d6a`, FINAL `83b855c8`.
+Første barlesning har TERMINAL `972d6c27`, RESULT `fce69529`, FINAL `c31683b9`.
 SCI002 har TERMINAL `62b6881c`, RESULT `d8d49bbf`, FINAL `c8c7bde3`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
 Windows-effekteierens live 200 W er verifisert og gjenopprettet.
@@ -64,17 +65,35 @@ på 1 141 944 sammenlignbare par i 60 måneder. Samlet rangering
 og sannsynlighetsskår er fortsatt svakere enn prior.
 SCI002 valgte OPP på samtlige 16 602 barer ved terskel 0,50.
 
-Kilden for neste kontroll binder siste provider-H1 med lukking
-ved eller før utstedelsen og den kausale ATR-skalaen ved samme
-utstedelse. Historikken skal gjenskapes med alle 29 567 H1-rader
-bitidentisk mot frossent provider-sertifikat. TRAIN-fasitarkivet
-dekker 29 566 ulike H1-målbarer. Den ene tidligere raden hentes
-fra et separat arkivert OANDA-svar før TRAIN-cutoff. 21 fokuserte
-tester besto. Før senere skåring trengs et kvalifisert, fysisk
-TEST-adskilt utviklingsutvalg.
+### Kausal H1-persistens på de samme målbarene
+
+Lesningen gjenskapte 29 567 observerte provider-H1-barer
+bitidentisk mot den frosne sertifikaten. TRAIN-fasitarkivet
+bidro med 29 566 ulike barer, og ett bundet OANDA-svar bidro
+med den ene tidligere baren. Referansen bruker kun provider-H1
+lukket ved eller før utstedelsen, med samme tilgjengelige
+ATR-skala. Én sertifisert side og én frossen prior-observasjon
+gir P(OPP) p/2 ved NED og (1+p)/2 ved OPP. Ved QUIET eller
+ukjent side brukes p. Ingen refit, forwards eller DEV-skåring.
+
+| TRAIN, én utstedelse per H1-målbar | SCI002 | Kausal persistens | Frossen prior |
+|---|---:|---:|---:|
+| AUC innen måned | 0,520231 | 0,486470 | 0,500000 |
+| Samlet AUC | 0,494361 | 0,488716 | 0,500000 |
+| NLL | 0,693850 | 0,784915 | 0,690585 |
+| Brier | 0,250326 | 0,289813 | 0,248720 |
+
+Kausal støtte var 4 674 NED, 5 234 OPP, 1 958 QUIET, 4 735
+AKTIV med ukjent side og én utstedelse uten tilgjengelig H1-bar.
+Lukket kildebar var mellom 0 og 73 t 05 min gammel. SCI002
+slo denne faste persistensregelen på de rapporterte skårene.
+Frossen prior hadde fortsatt best samlet rangering og
+sannsynlighetsskår. Urørt DEV er fortsatt ubekreftet.
+
 2019–2020 har 141 725 eldre native M5-kandidater og arkiverte
-providerdata. Egen feature-/målkvalifisering med frossen
-normalisering gjenstår før en matchet årskontrast.
+providerdata. Neste DATA-kontroll må verifisere samme tekniske
+felter og fem tidsrammer på eldre rader og bitparitet på
+fellesrader med original TRAIN, med frossen normalisering.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY",
+    "current_activity": "AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY",
+      "current_activity": "AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,17 +3890,17 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_BAR_READOUT_20261216_001/TERMINAL.json",
-        "sha256": "972d6c2759248540f0f16f9363e479166bb7cd9e6440db26e506e5ce57eab25d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/TERMINAL.json",
+        "sha256": "1fd082e91b6ba62ec118ae31f18090d98e6382eda5d5d663a7fdc5be577f04f4"
       },
       "latest_terminal_evidence_gaps": [
-        "Exact causal whole-provider H1 persistence remains unqualified.",
-        "Untouched development coverage remains insufficient; all measured evidence here is TRAIN.",
-        "Matched additional-year and epoch effects remain unmeasured."
+        "SCI002 still loses to the frozen prior in pooled H1 ranking and proper scores.",
+        "Chronological untouched TEST-disjoint DEV remains unqualified.",
+        "2019–2020 DATA compatibility and independent effects of additional years and epochs remain unmeasured."
       ],
-      "latest_terminal_evidence_scope": "Frozen SCI002 and TRAIN prior on earliest certified issue per whole-provider H1 bar. Original issue-weighted result reproduced. Within-month rank gain persisted at one issue per bar; pooled rank, NLL/Brier and hard DOWN recall did not improve.",
+      "latest_terminal_evidence_scope": "Causal TRAIN-only latest fully closed certified provider H1 persistence versus frozen SCI002 and prior on matched earliest-certified issues for 16602 distinct target bars. Exact replay of earlier matched scores, 29567 certified source bars, no fitting or later rows.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "m5_price_fact_whole_h1_bar_readout_20261216_001",
+      "latest_terminal_role": "m5_price_fact_whole_h1_persistence_20261216_001",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -5944,9 +5944,122 @@
         },
         "training_authorized": false
       },
+      "m5_price_fact_whole_h1_persistence_20261216_001": {
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_FINAL.receipt.json",
+          "sha256": "83b855c8ffb3e6fdb1a5b3418f0b3bf35886fda5331abb39fcad868c587277c6"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_SOURCE.receipt.json",
+          "sha256": "7a1b34b5cf977a71f2183532d42301f6cbeba1e166602abcd1f8ae2673cbe256"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/CLAIM.json",
+          "sha256": "b03a0e543419a897ce2faba9323b0256e156e4ea393a56d125e015213c0edcfe"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_PLAN.json",
+          "sha256": "802b1a4b8c4945075b98165bc22851cdfafc4a08e4b61fb246aec021d440e106"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/RESULT.json",
+          "sha256": "d3301d6a35b0bcbbc8dd15b11f0561e95f20b90923437597ea78ea73f3c62034"
+        },
+        "review": {
+          "complete_provider_H1_rows": 29567,
+          "distinct_H1_bars": 16602,
+          "earlier_provider_seed_rows_used": 1,
+          "past_state_support": {
+            "ACTIVE_SIDE_UNKNOWN": {
+              "future_UP": 2568,
+              "rows": 4735
+            },
+            "ACTIVITY_UNKNOWN": {
+              "future_UP": 0,
+              "rows": 0
+            },
+            "DOWN": {
+              "future_UP": 2554,
+              "rows": 4674
+            },
+            "QUIET": {
+              "future_UP": 1050,
+              "rows": 1958
+            },
+            "STRUCTURAL_UNAVAILABLE": {
+              "future_UP": 1,
+              "rows": 1
+            },
+            "UP": {
+              "future_UP": 2722,
+              "rows": 5234
+            }
+          },
+          "pooled": {
+            "SCI002": {
+              "AUC": 0.49436149130540097,
+              "Brier_mean": 0.25032615083138926,
+              "known_count": 16602,
+              "log_loss_mean": 0.6938503314696977,
+              "mean_probability_positive": 0.5749919203688186,
+              "observed_positive_fraction": 0.5357788218286953,
+              "predicted_positive_count": 16602,
+              "recall_negative": 0.0,
+              "true_negative_count": 7707,
+              "true_positive_count": 8895
+            },
+            "causal_H1_persistence": {
+              "AUC": 0.48871647676827085,
+              "Brier_mean": 0.28981315183080647,
+              "known_count": 16602,
+              "log_loss_mean": 0.7849152870004436,
+              "mean_probability_positive": 0.5339336163002386,
+              "observed_positive_fraction": 0.5357788218286953,
+              "predicted_positive_count": 11928,
+              "recall_negative": 0.2750746074996756,
+              "true_negative_count": 7707,
+              "true_positive_count": 8895
+            },
+            "frozen_TRAIN_prior": {
+              "AUC": 0.5,
+              "Brier_mean": 0.24872019834894754,
+              "known_count": 16602,
+              "log_loss_mean": 0.6905853912035117,
+              "mean_probability_positive": 0.5363466601834272,
+              "observed_positive_fraction": 0.5357788218286953,
+              "predicted_positive_count": 16602,
+              "recall_negative": 0.0,
+              "true_negative_count": 7707,
+              "true_positive_count": 8895
+            }
+          },
+          "prior_rule": "one_fixed_old_TRAIN_prior_pseudo_observation; carry_one_certified_side; otherwise_use_prior",
+          "within_UTC_issue_month": {
+            "AUC": {
+              "SCI002": 0.5202308519507086,
+              "causal_H1_persistence": 0.48647000203162327,
+              "frozen_TRAIN_prior": 0.5
+            },
+            "comparable_pairs": 1141944,
+            "supported_months": 60
+          }
+        },
+        "source_commit": "bc45448ca9533b1228b6764db86e5d8759bce74e",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/TERMINAL.json",
+          "sha256": "1fd082e91b6ba62ec118ae31f18090d98e6382eda5d5d663a7fdc5be577f04f4"
+        },
+        "training_authorized": false
+      },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify causal last-closed-provider-H1 persistence against the exact same whole-H1 target from existing TRAIN provider evidence, then bind the same comparison for a physically TEST-disjoint untouched DEV source. Independently qualify 2019–2020 DATA using the existing cache and direct provider archives before any year contrast. No training, scaling, DEV scoring or TEST admission.",
+      "next_action": "Use the completed causal persistence reference on the same frozen target when a qualified physically TEST-disjoint untouched DEV source exists. Next independently verify the earlier 2019–2020 DATA axis/readiness, technical overlap and frozen normalization. No additional fitting or scaling admitted.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -5977,7 +6090,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T06:08:22.516074+00:00",
+      "observed_utc": "2026-12-16T06:17:44.650084+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -6436,7 +6549,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY",
+      "status": "AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -6584,19 +6697,19 @@
       "sha256": "e94ce2a0342aa372ba5c07b2e7441b743ae6628917e2e588974c17417fdbce62"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_BAR_READOUT_20261216_001/TERMINAL.json",
-      "sha256": "972d6c2759248540f0f16f9363e479166bb7cd9e6440db26e506e5ce57eab25d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/TERMINAL.json",
+      "sha256": "1fd082e91b6ba62ec118ae31f18090d98e6382eda5d5d663a7fdc5be577f04f4"
     },
     "latest_terminal_evidence_gaps": [
-      "Exact causal whole-provider H1 persistence remains unqualified.",
-      "Untouched development coverage remains insufficient; all measured evidence here is TRAIN.",
-      "Matched additional-year and epoch effects remain unmeasured."
+      "SCI002 still loses to the frozen prior in pooled H1 ranking and proper scores.",
+      "Chronological untouched TEST-disjoint DEV remains unqualified.",
+      "2019–2020 DATA compatibility and independent effects of additional years and epochs remain unmeasured."
     ],
-    "latest_terminal_evidence_scope": "Frozen SCI002 and TRAIN prior on earliest certified issue per whole-provider H1 bar. Original issue-weighted result reproduced. Within-month rank gain persisted at one issue per bar; pooled rank, NLL/Brier and hard DOWN recall did not improve.",
+    "latest_terminal_evidence_scope": "Causal TRAIN-only latest fully closed certified provider H1 persistence versus frozen SCI002 and prior on matched earliest-certified issues for 16602 distinct target bars. Exact replay of earlier matched scores, 29567 certified source bars, no fitting or later rows.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "m5_price_fact_whole_h1_bar_readout_20261216_001",
-    "next_action": "Qualify causal last-closed-provider-H1 persistence against the exact same whole-H1 target from existing TRAIN provider evidence, then bind the same comparison for a physically TEST-disjoint untouched DEV source. Independently qualify 2019–2020 DATA using the existing cache and direct provider archives before any year contrast. No training, scaling, DEV scoring or TEST admission.",
-    "observed_utc": "2026-12-16T06:08:22.516070+00:00",
+    "latest_terminal_role": "m5_price_fact_whole_h1_persistence_20261216_001",
+    "next_action": "Use the completed causal persistence reference on the same frozen target when a qualified physically TEST-disjoint untouched DEV source exists. Next independently verify the earlier 2019–2020 DATA axis/readiness, technical overlap and frozen normalization. No additional fitting or scaling admitted.",
+    "observed_utc": "2026-12-16T06:17:44.650080+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -6724,7 +6837,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY",
+    "status": "AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -6748,7 +6861,9 @@
     "genuine_price_fact_WARM_COLD_qualified": true,
     "genuine_price_fact_WARM_qualified": true,
     "isolated_native_whole_H1_COLD_full10_qualified": true,
+    "isolated_native_whole_H1_causal_TRAIN_persistence_measured": true,
     "isolated_native_whole_H1_distinct_bar_TRAIN_readout_measured": true,
+    "isolated_native_whole_H1_distinct_bar_beats_fixed_TRAIN_persistence_measured": true,
     "isolated_native_whole_H1_distinct_bar_pooled_or_proper_gain_qualified": false,
     "isolated_native_whole_H1_distinct_bar_within_month_rank_gain_measured": true,
     "isolated_native_whole_H1_gradient_qualified": true,
@@ -12183,6 +12298,119 @@
     },
     "training_authorized": false
   },
+  "m5_price_fact_whole_h1_persistence_20261216_001": {
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_FINAL.receipt.json",
+      "sha256": "83b855c8ffb3e6fdb1a5b3418f0b3bf35886fda5331abb39fcad868c587277c6"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_SOURCE.receipt.json",
+      "sha256": "7a1b34b5cf977a71f2183532d42301f6cbeba1e166602abcd1f8ae2673cbe256"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/CLAIM.json",
+      "sha256": "b03a0e543419a897ce2faba9323b0256e156e4ea393a56d125e015213c0edcfe"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001_PLAN.json",
+      "sha256": "802b1a4b8c4945075b98165bc22851cdfafc4a08e4b61fb246aec021d440e106"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/RESULT.json",
+      "sha256": "d3301d6a35b0bcbbc8dd15b11f0561e95f20b90923437597ea78ea73f3c62034"
+    },
+    "review": {
+      "complete_provider_H1_rows": 29567,
+      "distinct_H1_bars": 16602,
+      "earlier_provider_seed_rows_used": 1,
+      "past_state_support": {
+        "ACTIVE_SIDE_UNKNOWN": {
+          "future_UP": 2568,
+          "rows": 4735
+        },
+        "ACTIVITY_UNKNOWN": {
+          "future_UP": 0,
+          "rows": 0
+        },
+        "DOWN": {
+          "future_UP": 2554,
+          "rows": 4674
+        },
+        "QUIET": {
+          "future_UP": 1050,
+          "rows": 1958
+        },
+        "STRUCTURAL_UNAVAILABLE": {
+          "future_UP": 1,
+          "rows": 1
+        },
+        "UP": {
+          "future_UP": 2722,
+          "rows": 5234
+        }
+      },
+      "pooled": {
+        "SCI002": {
+          "AUC": 0.49436149130540097,
+          "Brier_mean": 0.25032615083138926,
+          "known_count": 16602,
+          "log_loss_mean": 0.6938503314696977,
+          "mean_probability_positive": 0.5749919203688186,
+          "observed_positive_fraction": 0.5357788218286953,
+          "predicted_positive_count": 16602,
+          "recall_negative": 0.0,
+          "true_negative_count": 7707,
+          "true_positive_count": 8895
+        },
+        "causal_H1_persistence": {
+          "AUC": 0.48871647676827085,
+          "Brier_mean": 0.28981315183080647,
+          "known_count": 16602,
+          "log_loss_mean": 0.7849152870004436,
+          "mean_probability_positive": 0.5339336163002386,
+          "observed_positive_fraction": 0.5357788218286953,
+          "predicted_positive_count": 11928,
+          "recall_negative": 0.2750746074996756,
+          "true_negative_count": 7707,
+          "true_positive_count": 8895
+        },
+        "frozen_TRAIN_prior": {
+          "AUC": 0.5,
+          "Brier_mean": 0.24872019834894754,
+          "known_count": 16602,
+          "log_loss_mean": 0.6905853912035117,
+          "mean_probability_positive": 0.5363466601834272,
+          "observed_positive_fraction": 0.5357788218286953,
+          "predicted_positive_count": 16602,
+          "recall_negative": 0.0,
+          "true_negative_count": 7707,
+          "true_positive_count": 8895
+        }
+      },
+      "prior_rule": "one_fixed_old_TRAIN_prior_pseudo_observation; carry_one_certified_side; otherwise_use_prior",
+      "within_UTC_issue_month": {
+        "AUC": {
+          "SCI002": 0.5202308519507086,
+          "causal_H1_persistence": 0.48647000203162327,
+          "frozen_TRAIN_prior": 0.5
+        },
+        "comparable_pairs": 1141944,
+        "supported_months": 60
+      }
+    },
+    "source_commit": "bc45448ca9533b1228b6764db86e5d8759bce74e",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_WHOLE_H1_PERSISTENCE_20261216_001/TERMINAL.json",
+      "sha256": "1fd082e91b6ba62ec118ae31f18090d98e6382eda5d5d663a7fdc5be577f04f4"
+    },
+    "training_authorized": false
+  },
   "m5_provider_d1_probability_20261214_001": {
     "FINAL_backup": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PROVIDER_D1_PROBABILITY_20261214_001_FINAL.receipt.json",
@@ -12283,14 +12511,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify causal last-closed-provider-H1 persistence against the exact same whole-H1 target from existing TRAIN provider evidence, then bind the same comparison for a physically TEST-disjoint untouched DEV source. Independently qualify 2019–2020 DATA using the existing cache and direct provider archives before any year contrast. No training, scaling, DEV scoring or TEST admission.",
-  "observed_utc": "2026-12-16T06:08:22.516056+00:00",
+  "next_action": "Use the completed causal persistence reference on the same frozen target when a qualified physically TEST-disjoint untouched DEV source exists. Next independently verify the earlier 2019–2020 DATA axis/readiness, technical overlap and frozen normalization. No additional fitting or scaling admitted.",
+  "observed_utc": "2026-12-16T06:17:44.650065+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_BAR_READOUT_COMPLETE_CONSUMED_TRAIN_RANK_ONLY",
+  "status": "AUX0_WHOLE_H1_PERSISTENCE_COMPLETE_CONSUMED_TRAIN_ONLY",
   "tf32_allowed": false,
   "training_enabled": false
 }
