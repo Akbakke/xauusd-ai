@@ -6,9 +6,63 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_PAIRWISE_UP_JUNE_COMPLETE_CONSUMED`.
-Siste TERMINAL `73043f37`, RESULT `25802c8b`, FINAL `d7771f43`.
+Policy `AUX0_WHOLE_H1_SUPPORT_COMPLETE_CONSUMED`.
+Siste TERMINAL `04a0083f`, RESULT `97a391e7`, FINAL `aaa3fb5b`.
 Ingen aktiv eller forberedt plan. Native trening og TEST er stengt.
+
+### Neste hele H1-bar på de opprinnelige TRAIN-radene
+
+Den dynamiske +60-fasiten tar et tilstandsbilde ved nøyaktig M5-endepunkt
+og kan omfatte en H1-bar som pågikk ved utstedelsen. Den nye kontrasten
+bruker det eksisterende joint50-sidemålet med første hele provider-H1
+som starter ved eller etter hver M5-utstedelse. H1-lukkingen må være
+strengt før TRAIN-grensen. Provider-HLC er egen verifisert kildesemantikk.
+Ventetid til første H1-start varierer med utstedelse og markedsstenging.
+Lengste ventetid blant sertifiserte sider var 73 t 55 min.
+
+Audit på alle 354 550 opprinnelige TRAIN-rader gjenskapte de arkiverte
+H1-maskene, TRAIN-prioren og A/C/S-støtte i alle 3 694 batcher.
+
+| Fasittilstand | Utstedelser |
+|---|---:|
+| NED, sertifisert | 89 632 |
+| OPP, sertifisert | 103 685 |
+| QUIET | 60 757 |
+| AKTIV med ukjent side | 100 464 |
+| Ukjent aktivitet | 12 |
+
+193 317 sertifiserte utstedelser peker til 16 602 unike H1-barer. Ingen
+av målbarene hadde begge sertifiserte sider. 193 100 utstedelser har
+også komplett nominell M5-dekning. De øvrige 217, fordelt over 20
+målbarer, har sertifisert provider-HLC. TRAIN-prior for OPP er 53,6347 %.
+Det var 3 238 fulle B96-batcher med begge sider og 14 batcher uten
+sertifisert side. To første blandede batcher var 1 og 2 med henholdsvis
+24/48 og 36/12 NED/OPP. B96 nr. 228 er første uten sertifisert side.
+B22 nr. 3693 har 10 OPP og 12 med ukjent aktivitet. Alle fire aksepar
+matchet den opprinnelige SCI005-stegkvitteringen eksakt.
+
+36 fokuserte tester besto. 1,52 s og 525 090 816 byte cgroup-topp,
+ett fasitarkiv og null modellforwards, fit og oppdateringer. SOURCE
+`a0b35017`. Oppsett 001 stanset før claim ved arkivering av to signerte
+provider-metadatafiler utenfor kampanjemappen. Oppsett 002 innrømmet
+de to eksakte JSON-referansene bare i SOURCE. Avvisning `26fc5fa8`.
+Engangsadgangen for 002 er brukt.
+
+Hele joint50-sidelogittmatrisen på TRAIN var bitidentisk mellom AUX0
+SCI005 og INITIAL. AUX0 WARM målte null hjelpegradient i det genuine
+H1-sidehodet. AUX1 trente H1 sammen med alle hjelpetapene. Isolert
+H1-side med AUX0-pristap er uprøvd.
+
+Neste mekanikkprøve binder egen native INITIAL, B96 1 og 2, tom
+H1-støtte i 228 og B22 3693. Bruk direkte BCE fra det eksisterende
+separate H1-sidehodet med den samme frosne prisskalaen. Den direkte
+H1-vektgradienten kan være aktiv fra første steg. Med fabrikkvekten
+lik null skal hjelpegradienten inn i delt representasjon komme først
+etter at H1-hodet er oppdatert. Mål det med ekte WARM/COLD, eksakt
+admisjon og fersk fysisk oppstart før oppdatering. Alle fem strømmer,
+genuine familier, prisoppgaven, QUIET og UNKNOWN inngår i kontrollen.
+Før senere utviklingsskår trengs samme observasjonsstøtte som TRAIN
+og en egen, frossen kausal persistensreferanse for hele H1-baren.
 
 ### De frosne ordinære og parvise UP-hodene på juni-DEV
 
@@ -43,15 +97,6 @@ P(NED) mot 46,50 % for persistens. QUIET-skårene kommer fra de
 arkiverte, separate aktivitetshodene. D1 har null kjent QUIET og
 1 709 UNKNOWN på sitt native punkt. Juni er gjenbrukt utvikling.
 Utfallet stenger skalering av det parvise hodet.
-
-Neste native kontrast tar utgangspunkt i den målte uenigheten mellom
-netto M5-pris og genuin H1-tilstand på samme støtte. Kontroller
-arkivert fasit, målmodning, referanse og faktisk gradient for
-isolert betinget H1-side. Før en eventuell ny avgrenset kjøring
-må den direkte H1-sideendringen være uprøvd, med nøyaktig én
-forskjell i tapet. Bevar alle fem strømmer, M5-prisoppgaven,
-UNKNOWN, QUIET og TEST-seglet. Opprett ny eksakt admisjon og
-fersk fysisk oppstart før en eventuell oppdatering.
 
 ### Parvis UP-vektgradient på samme frosne SCI005-representasjon
 
