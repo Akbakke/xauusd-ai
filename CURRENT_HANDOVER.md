@@ -6,8 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-Policy `AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED`.
+Policy `AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED`.
 Ingen aktiv kjøring. Trenings-, DEV- og TEST-portene er stengt.
+Det eksakte SCI002-checkpointet ved cursor 512 ga frosne
+fem-TF-token for 799 modne H1 FIT-barer i Q4 2021 og 787
+H1 SCORE-barer i Q1 2022. TERMINAL `1b26afb0`, RESULT
+`ebd22bde` og FINAL `c2f66a14`. To matchede CPU-lesere
+gjenstår under egen eksakt admisjon.
+
 Native konfliktprojeksjon fullførte 256 matchede prisoppdateringer.
 Innen-måned AUC steg fra 0,500339 til 0,504369 på 787 fysiske
 H1-barer. Begge modeller valgte OPP på alle barene. Kandidaten
@@ -387,6 +393,32 @@ QUIET, 5 299 aktive med ukjent side og 0 med ukjent aktivitet.
 Aktivitets- og sertifiseringshodene ga samme konstante
 sannsynligheter i begge armer. Ingen kvalifisert tosidig
 retning eller grunnlag for skalering. DEV og TEST var stengt.
+
+### Frossen SCI002-representasjon til matchet leserkontroll
+
+Cursor 512 ble strengt innlastet på CPU fra det arkiverte
+SCI002-checkpointet med FULL10-kontroll. Passiv observasjon
+bekreftet at H1-tokenet i den ekte `B×5×128`-tensoren er
+bitidentisk med inngangen til det opprinnelige sidehodet.
+På de 787 Q1-barene var største absoluttavvik mellom CPU- og
+arkiverte GPU-sidelogitter 3,43e-7. Ingen modellfit.
+
+Donorens siste kjente måltid var 11. september 2021 kl. 20:50 UTC.
+FIT har 799 modne distinkte målbarer fra oktober–desember 2021,
+352 NED og 447 OPP. Ett utfall modnet etter grensen. SCORE
+har 787 andre distinkte målbarer fra januar–mars 2022,
+356 NED og 431 OPP. Rapporten binder begge klokker, fysisk
+målbar, de genuine vinduene og separate frosne arkiver.
+Leserne skal ha samme FIT-rader, én FIT-bundet standardisering
+og fast L2 med C=1. Sammenlign H1-tokenets 128 koordinater
+med alle fem tokenenes 640 koordinater, mot opprinnelig H1,
+TRAIN-prior og kausal persistens. H1-tokenet inneholder allerede
+felles informasjon fra de fem tidsrammene.
+
+To forbrukte CPU-planer stoppet før uttrekk. Første manglet
+importalias, andre brukte en CUDA-spesifikk tilstandssjekk.
+Plan 003 brukte verifisert CPU-tilstand, RNG og original
+normalisering. Alle 1 586 forward-rader besto. DEV og TEST er stengt.
 
 ### Maskinvarestopp på den vitenskapelige H1-passeringen
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED",
+    "current_activity": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED",
+      "current_activity": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3890,13 +3890,13 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_CONFLICT_SCOUT_20261216_001/TERMINAL.json",
-        "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
+        "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
       },
       "latest_terminal_evidence_gaps": [],
-      "latest_terminal_evidence_scope": "Native 256-update matched H1 projection, frozen original TRAIN Q1 2022",
+      "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "scientific",
+      "latest_terminal_role": "TRAIN_frozen_score",
       "m15_quiet_blend_control": {
         "TEST_authorized": false,
         "boot": {
@@ -6615,6 +6615,100 @@
         },
         "training_authorized": false
       },
+      "m5_whole_h1_sci002_frozen_reader_capture_20261216_001": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_FINAL.receipt.json",
+          "sha256": "8e48f529170d4c02a20b63ec4463b4dc2ed08506772812ec649aedc850262336"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_SOURCE.receipt.json",
+          "sha256": "f169af593a80d31b954ea4be95bbb02b213af8bf49445df772d2f2760e9050b0"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001/CLAIM.json",
+          "sha256": "52aff91eb381f4fb4c2c3aa5abc1cddf1d0df9be7abb7114a6e145bb535b6dab"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_PLAN.json",
+          "sha256": "107ae8f3174297f7fc78d0c43b7e05075d0f6a114d3b5d7477c02ba369c67f6c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001/TERMINAL.json",
+          "sha256": "fca11cd3d49123053438dabff32885d727eaac59a91e4b40e49b2eee9f4c2373"
+        },
+        "training_authorized": false
+      },
+      "m5_whole_h1_sci002_frozen_reader_capture_20261216_002": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_FINAL.receipt.json",
+          "sha256": "1495d56cdc87dd6ed7eae1948e483e5cfc26cd4d960f71ff35c67739f8e2e75f"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_SOURCE.receipt.json",
+          "sha256": "0462aa69bb153d4e9d216427daa4a7e05737b59afa339d878068c7e1d69f4c27"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002/CLAIM.json",
+          "sha256": "bd716f8836d6d2e855141e009372e5b70de4533efa0463365a7f5fefe681cde6"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_PLAN.json",
+          "sha256": "359d5717ab0855e367c9c5ca19af88dc4fc34aa0be3943b52a3599dfc3213df4"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002/TERMINAL.json",
+          "sha256": "1fcb301c58fc4dee06b256c2cb16eb6ee2e633debff09916ce53e5599eddd8f4"
+        },
+        "training_authorized": false
+      },
+      "m5_whole_h1_sci002_frozen_reader_capture_20261216_003": {
+        "DEV_authorized": false,
+        "FINAL_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_FINAL.receipt.json",
+          "sha256": "c2f66a14ec3c4a372ac06c88f46715f80c5033540dfcd3e8c3894fa75c61c546"
+        },
+        "SOURCE_backup": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_SOURCE.receipt.json",
+          "sha256": "3805dd159e9afcb562948b7a376a93e20e762b5ff0ba6b4f38de1ff6aff39a61"
+        },
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/CLAIM.json",
+          "sha256": "b7c4adde911e2b93bfdf24685d625786d02e238a76ccb8e1086e4cbcb6e74057"
+        },
+        "execution_authorized": false,
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_PLAN.json",
+          "sha256": "f9f29e4c9556f097a03990f6b9f2fdba4c547d0c3f4e844093c3f8c5f6314752"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/RESULT.json",
+          "sha256": "ebd22bde22cc6310853953267609b1b105cf8c355c4842f54f9dd87918c44ecf"
+        },
+        "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
+          "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
+        },
+        "training_authorized": false
+      },
       "m5_whole_h1_shared_gradient_20261216_001": {
         "DEV_authorized": false,
         "FINAL_backup": {
@@ -6877,7 +6971,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The matched native projection candidate remains unqualified for scaling. Reuse the signed scout when isolating frozen H1 representation versus readout. Independent TEST-disjoint DEV remains unqualified.",
+      "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -6908,7 +7002,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-16T15:44:57.926914+00:00",
+      "observed_utc": "2026-12-16T15:53:29.131776+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -7367,7 +7461,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED",
+      "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -7515,15 +7609,15 @@
       "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_CONFLICT_SCOUT_20261216_001/TERMINAL.json",
-      "sha256": "ad9624b3f85ceab945e4b241b84e619b32405dd3608861df6f7dd87999de4326"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
+      "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
     },
     "latest_terminal_evidence_gaps": [],
-    "latest_terminal_evidence_scope": "Native 256-update matched H1 projection, frozen original TRAIN Q1 2022",
+    "latest_terminal_evidence_scope": "Frozen five-TF readout inputs, same original SCI002 cursor 512",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "scientific",
-    "next_action": "The matched native projection candidate remains unqualified for scaling. Reuse the signed scout when isolating frozen H1 representation versus readout. Independent TEST-disjoint DEV remains unqualified.",
-    "observed_utc": "2026-12-16T15:44:57.926911+00:00",
+    "latest_terminal_role": "TRAIN_frozen_score",
+    "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
+    "observed_utc": "2026-12-16T15:53:29.131773+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -7651,7 +7745,7 @@
       }
     },
     "source_unchanged_at_terminal": true,
-    "status": "AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED",
+    "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -7679,6 +7773,7 @@
     "fixed_representation_pairwise_UP_later_gain_qualified": false,
     "fixed_representation_pairwise_UP_qualified_for_scaling": false,
     "fixed_representation_pairwise_UP_reused_June_measured": true,
+    "frozen_SCI002_H1_exact_hidden_capture_qualified": true,
     "frozen_checkpoint_TRAIN_progression_measured": true,
     "frozen_session_gate_counterfactual_measured": true,
     "genuine_price_fact_WARM_COLD_qualified": true,
@@ -13905,6 +14000,100 @@
     },
     "training_authorized": false
   },
+  "m5_whole_h1_sci002_frozen_reader_capture_20261216_001": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_FINAL.receipt.json",
+      "sha256": "8e48f529170d4c02a20b63ec4463b4dc2ed08506772812ec649aedc850262336"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_SOURCE.receipt.json",
+      "sha256": "f169af593a80d31b954ea4be95bbb02b213af8bf49445df772d2f2760e9050b0"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001/CLAIM.json",
+      "sha256": "52aff91eb381f4fb4c2c3aa5abc1cddf1d0df9be7abb7114a6e145bb535b6dab"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001_PLAN.json",
+      "sha256": "107ae8f3174297f7fc78d0c43b7e05075d0f6a114d3b5d7477c02ba369c67f6c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_001/TERMINAL.json",
+      "sha256": "fca11cd3d49123053438dabff32885d727eaac59a91e4b40e49b2eee9f4c2373"
+    },
+    "training_authorized": false
+  },
+  "m5_whole_h1_sci002_frozen_reader_capture_20261216_002": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_FINAL.receipt.json",
+      "sha256": "1495d56cdc87dd6ed7eae1948e483e5cfc26cd4d960f71ff35c67739f8e2e75f"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_SOURCE.receipt.json",
+      "sha256": "0462aa69bb153d4e9d216427daa4a7e05737b59afa339d878068c7e1d69f4c27"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002/CLAIM.json",
+      "sha256": "bd716f8836d6d2e855141e009372e5b70de4533efa0463365a7f5fefe681cde6"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002_PLAN.json",
+      "sha256": "359d5717ab0855e367c9c5ca19af88dc4fc34aa0be3943b52a3599dfc3213df4"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_002/TERMINAL.json",
+      "sha256": "1fcb301c58fc4dee06b256c2cb16eb6ee2e633debff09916ce53e5599eddd8f4"
+    },
+    "training_authorized": false
+  },
+  "m5_whole_h1_sci002_frozen_reader_capture_20261216_003": {
+    "DEV_authorized": false,
+    "FINAL_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_FINAL.receipt.json",
+      "sha256": "c2f66a14ec3c4a372ac06c88f46715f80c5033540dfcd3e8c3894fa75c61c546"
+    },
+    "SOURCE_backup": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_SOURCE.receipt.json",
+      "sha256": "3805dd159e9afcb562948b7a376a93e20e762b5ff0ba6b4f38de1ff6aff39a61"
+    },
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/CLAIM.json",
+      "sha256": "b7c4adde911e2b93bfdf24685d625786d02e238a76ccb8e1086e4cbcb6e74057"
+    },
+    "execution_authorized": false,
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003_PLAN.json",
+      "sha256": "f9f29e4c9556f097a03990f6b9f2fdba4c547d0c3f4e844093c3f8c5f6314752"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/RESULT.json",
+      "sha256": "ebd22bde22cc6310853953267609b1b105cf8c355c4842f54f9dd87918c44ecf"
+    },
+    "source_commit": "f539d25228293cf5e976562dd220467274f8a690",
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_20261216_003/TERMINAL.json",
+      "sha256": "1b26afb01a43e30e7c50542c6b16a2ef12da9ee2f50fbe2a3d9d525cd030bd60"
+    },
+    "training_authorized": false
+  },
   "m5_whole_h1_shared_gradient_20261216_001": {
     "DEV_authorized": false,
     "FINAL_backup": {
@@ -14167,14 +14356,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The matched native projection candidate remains unqualified for scaling. Reuse the signed scout when isolating frozen H1 representation versus readout. Independent TEST-disjoint DEV remains unqualified.",
-  "observed_utc": "2026-12-16T15:44:57.926896+00:00",
+  "next_action": "Freeze two matched CPU readouts from the authenticated SCI002 cursor-512 H1 and five-token archives. Apply the existing signed boot and isolated CPU fit admission.",
+  "observed_utc": "2026-12-16T15:53:29.131763+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "AUX0_WHOLE_H1_CONFLICT_SCOUT_COMPLETE_CONSUMED",
+  "status": "AUX0_WHOLE_H1_SCI002_FROZEN_READER_CAPTURE_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }
