@@ -6,35 +6,219 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Kontroll av ekstra gjennomgang på samme FIT-rader
+### Verifisert årskontrast på fem tidsrammer
 
-Neste kontrast skal starte fra den komplette fem-S-kapselen ved
-logisk steg 512. Gjenta de samme fysiske B96-batchene 256–511
-én gang i identisk rekkefølge, med samme frosne pris- og
-sidetap og arvet AdamW- og RNG-tilstand. Den fysiske
-datapopulasjonen er fortsatt 24 576 FIT-rader. Endepunktet ved
-logisk steg 768 har egen avgrenset checkpoint-identitet.
-Forsøket tilfører ekstra oppdateringer med samme data og måler
-dette separat fra en eventuell utvidelse med eldre TRAIN-år.
+Begge armer er forbrukt og FINAL-verifisert. De startet fra
+samme INITIAL. Hver arm tok 1 477 prissteg på sitt prefiks og
+3 694 på identiske fellesbesøk, totalt 5 171 steg og 496 275
+radbesøk per arm. Alle fem S-masker og de 288 prishorisontene
+inngikk. Ingen aktiv eller klargjort plan. Trening og VAL er
+stengt. TEST og V4 er forseglet.
 
-Bruk den første fem-S-kjøringens arkiverte FIT- og Q1-skår som
-null ekstra oppdateringer. Sammenlign AUC innen utstedelsesmåned,
-Brier, log loss og OPP/NED-recall på samme sertifiserte fysiske
-barer per TF. Rapporter alle fem mot sine frosne priorer,
-H1 også mot registrert kausal persistens. Prisoppgaven dekker
-de samme 288 horisontene. QUIET og UNKNOWN har egne støtter.
-Rå prognoser fra den uendrede oppskriften brukes i begge armer.
-Endret rang alene, ensidig recall eller lavere tap alene
-kvalifiserer ikke stabil prognosegevinst. Q1 er original TRAIN
-og brukes kun til den forhåndsbundne diagnosen.
+| TF | Sertifiserte 2025-målbarer | Prefikslog loss 2019–2020 / gjentak | Sluttlog loss 2019–2020 / gjentak | Frossen prior |
+|---|---:|---:|---:|---:|
+| M5 | 46 265 | 0,691684 / 0,692556 | 0,691594 / 0,691306 | 0,692465 |
+| M15 | 14 682 | 0,690318 / 0,691436 | 0,689749 / 0,689425 | 0,691316 |
+| H1 | 3 551 | 0,684824 / 0,687384 | 0,684594 / 0,684459 | 0,687407 |
+| H4 | 976 | 0,675707 / 0,683744 | 0,675158 / 0,674566 | 0,681070 |
+| D1 | 168 | 0,658498 / 0,675046 | 0,655420 / 0,657822 | 0,682409 |
 
-Kildegrunnlag for en senere årskontrast er bevart for 2019–2020.
-Den autentiserte tidligere statskilden dekker 141 725 utstedelser
-og sertifiserte sider på fem TF, med separate maskede H4/D1-utfall
-ved kildeavvik. En matchet kontrast med fem sidetap må binde
-egne eksakte batchvise S-støtter for de fire ekstra hodene.
-Den tidligere H1-årskontrasten kan ikke bevise den effekten.
-Urørt utviklingsdata er fortsatt en egen kildeport.
+2019–2020 ga lavere sidelogg-tap på alle fem ved prefiksslutt.
+Etter den felles delen holdt sidegevinsten bare på D1 med
+168 målbarer. Begge armer endte med 0 % NED-recall ved 0,5
+på alle fem. Prisens ternære NLL var 0,686071 mot 0,689086
+ved prefiksslutt og 0,682957 mot 0,683316 ved slutt. Den
+lavere slutt-NLL holdt på 261 av 288 prishorisonter.
+2025 inngår i normaliseringen og i sluttreningen. Resultatet
+måler en retrospektiv datakontrast. Prospektiv edge er ubevist.
+
+2019–2020 kjørte på boot 86 med TERMINAL `7b5d6c8c`,
+RESULT `6dab6b8b` og FINAL `cfaee519`. Kontrollarmen ble
+stoppet av signert telemetri på boot 87. GUARD_STOP `ee7768a5`
+og stopp-arkivet `d994ccae` bevarer steg 1 477. Første
+fortsettelsesplan på boot 88 ble lukket uten CLAIM etter
+SOURCE-avvisning `4f38215d`. Fortsettelsen på boot 89 bandt
+den opprinnelige policyen via stopp-arkivet, gjenskapte
+prefiksprognosen bit for bit og fullførte de 3 694 besøkene.
+SOURCE `ef179fa0`, TERMINAL `8d64c584`, RESULT `30c72e85`
+og FINAL `dce085c5`. Signert 200 W er gjenopprettet med
+kvittering `e7cd9508`, og de to midlertidig stoppede
+Windows-tjenestene kjører igjen med Auto-oppstart.
+
+Sammenligningen ligger i
+`E/M5_FIVE_SIDE_YEAR_COMPARISON_20261217_001_RESULT.json`
+med SHA `1b83d943`. Den binder begge plan- og arkivkjedene,
+felles batch- og scoreakser og alle 288 prisskårer per fase.
+
+### Urørt OANDA-akse og opprydding
+
+OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert
+urørt DEV-periode er tilgjengelig. Ti manifest matchet.
+Okt–nov-opptaket har 25 brukbare D1-rader. Kravet er 252
+etter oppvarming. Selv optimistisk dekning til 17.12 gir
+høyst 170 UTC-datoer etter V3 eller 108 etter forseglet V4.
+Null råpayload, nye brokerkall eller TEST-tilgang. En fysisk
+adskilt native M5-akse med tilstrekkelig D1-dekning er neste
+kvalifiseringskrav.
+
+Oppryddingen slettet 1 810 regenererbare cachefiler på
+48 100 493 logiske byte. Dette var 1 494 i staging, 164 i
+repoet og 152 i RUNS via retention-eieren. RUNS-kvittering
+`f306bcb1` dokumenterer slettingen. Ni beskyttede kandidater
+ble beholdt sammen med evidens, checkpoint og rådata.
+
+### Matchet fem-S-repetisjon fullført
+
+Engangsruten er forbrukt. På verifisert fysisk boot 84 → 85
+tok modellen **256 ekstra oppdateringer fra steg 512 til 768**
+på de samme 24 576 FIT-radene i samme rekkefølge. Frosset score
+brukte de samme 17 627 utstedelsene i Q1 2022, en senere blokk
+i original TRAIN. 696 forwards og begge strenge restores er
+verifisert. TEST er forseglet. Ingen aktiv eller klargjort plan.
+Trenings- og VAL-portene er stengt.
+
+AUC måles innen utstedelsesmåned. Q1 bruker én sertifisert
+utstedelse per fysisk målbar. OPP/NED-recall måles ved 0,5.
+
+| TF | Q1-målbarer | FIT AUC før → etter | Q1 AUC før → etter | Q1 log loss før → etter | Q1 log loss prior / persistens | Q1 OPP / NED-recall etter |
+|---|---:|---:|---:|---:|---:|---:|
+| M5 | 11,391 | 0.5323 → 0.5350 | 0.5200 → 0.5210 | 0.693012 → 0.693714 | 0.692987 / 0.810479 | 43.45% / 57.83% |
+| M15 | 3,519 | 0.5472 → 0.5482 | 0.5172 → 0.5207 | 0.692061 → 0.693753 | 0.691950 / 0.797646 | 49.81% / 52.34% |
+| H1 | 787 | 0.5381 → 0.5415 | 0.5003 → 0.5039 | 0.689545 → 0.691460 | 0.688857 / 0.774040 | 88.40% / 16.29% |
+| H4 | 216 | 0.4915 → 0.4896 | 0.5453 → 0.5557 | 0.684361 → 0.682951 | 0.684985 / 0.722743 | 100.00% / 0.00% |
+| D1 | 48 | 0.6250 → 0.6190 | 0.6646 → 0.6402 | 0.658863 → 0.659139 | 0.663417 / 0.876830 | 100.00% / 0.00% |
+
+På M5, M15 og H1 steg Q1-AUC litt og recall ble mer tosidig.
+Log loss og Brier ble svakere enn ved steg 512 og frossen
+prior på alle tre. H4 bedret begge sannsynlighetsskårene.
+D1 svekket begge litt og beholdt bedre skår enn prior.
+H4 og D1 valgte fortsatt bare OPP ved 0,5. Kandidaten slo
+frossen kausal persistens på log loss og Brier på alle fem.
+QUIET og UNKNOWN er bevart i støttetellingene.
+
+Over de samme 288 prishorisontene falt FIT-NLL fra
+0.695171 til 0.692937.
+Q1-NLL steg fra 0.693619 til 0.695069
+på de samme 4 391 304 kjente parene. Q1-Brier steg fra
+0.498321 til 0.499769.
+Den ekstra eksponeringen ga ingen stabil samlet Q1-gevinst.
+
+Modellarbeid 597.66 s. Plan `82ac7233`,
+CLAIM `712b8d0c`, TERMINAL `ed01b202`,
+RESULT `e84c2a21`, SOURCE `0e91c2db`
+og FINAL `e2643d08` med 13 verifiserte medlemmer.
+
+Flere TRAIN-år og en hel ekstra epoke er separate spørsmål.
+Den matchede årskontrasten har signert batchstøtte og frosne
+2025-referanser. Urørt DEV krever fortsatt en fysisk adskilt
+OANDA-akse med tilstrekkelig D1-forhistorikk. Økonomisk edge
+er ubevist.
+
+### Batchstøtte og senere akse for årskontrasten
+
+CPU-opptellingen fullførte begge eksisterende DATA003-prefiks
+og den felles originaldelen. Hvert besøk binder eksakt issue-
+og kildeakse og fem signerte S/UP-masker, med OPP/NED-tall og
+oppdateringsflagg. H1 matchet DATA003 per besøk. Alle fem
+matchet originalens forhåndsberegnede S-støtte per batch.
+Hold maskert H4/D1-side adskilt fra kjent aktivitet og QUIET.
+
+Begge prefiks har 141 725 rader og 1 477 prissteg. Antall
+batcher med sertifisert sidestøtte varierer naturlig:
+
+| TF | 2019–2020 | Gjentatt originalprefiks | Fysiske sertifiserte 2025-målbarer |
+|---|---:|---:|---:|
+| M5 | 1 477 | 1 477 | 46 265 |
+| M15 | 1 477 | 1 477 | 14 682 |
+| H1 | 1 474 | 1 470 | 3 551 |
+| H4 | 1 358 | 1 363 | 976 |
+| D1 | 1 039 | 1 123 | 168 |
+
+Alle 17 627 Q1 2022-utstedelsene inngår i det gjentatte
+prefikset. Bruk dem som FIT-diagnose i årskontrasten.
+Begge prefiks har siste målmodning før den frosne 2025-aksens
+første utstedelse, også med konservativ siste D1- og prisgrense.
+2025-aksen har 70 922 utstedelser. Den er senere enn et eventuelt
+fit på bare prefiksene. Full felles originaldel trener også på
+2025, og den felles frosne normaliseringen omfatter 2025. Hold
+den retrospektive kontrasten og urørt DEV-kvalifisering adskilt.
+
+SUPPORT `41a9cdbd`, RESULT `ac6e757b`, TERMINAL `0aa31cdd`
+og FINAL `6b7ec070`. To målarkiver, null prognoser, modellforwards
+og optimizersteg i støttekontrollen. Årseffekten er målt i de
+to armene beskrevet øverst.
+
+### Frossen før-2025-prior og persistens for årskontrasten
+
+CPU-kontrollen frøs én fysisk målbar per TF fra OOF F4 FIT.
+Fysisk separat FIT-arkiv har 283 352 utstedelser med alle fem
+mål modne strengt før 1. januar 2025. For hver TF beregnes fast
+OPP-prior og persistens betinget på siste lukkede OPP-, NED- eller
+QUIET-bar. Betingede rater vektes mot 20 pseudo-observasjoner
+med marginalprioren. Ukjent side, ukjent aktivitet og manglende
+historikk får marginalprioren. Hele prognosepakken for 70 922
+2025-utstedelser ble forseglet før originalt SCORE-målarkiv
+ble åpnet. Rater ble fryst før SCORE og er felles for begge
+årets treningsarmer.
+
+| TF | Fysiske 2025-målbarer | Log loss før-2025-prior / betinget persistens | AUC persistens innen måned |
+|---|---:|---:|---:|
+| M5 | 46 265 | 0,692465 / 0,691905 | 0,5210 |
+| M15 | 14 682 | 0,691316 / 0,691321 | 0,5065 |
+| H1 | 3 551 | 0,687407 / 0,687590 | 0,5164 |
+| H4 | 976 | 0,681070 / 0,680114 | 0,5348 |
+| D1 | 168 | 0,682409 / 0,679484 | 0,5851 |
+
+H1 gjenskapte alle tolv gamle månedsskårer med den tidligere
+full-TRAIN-prioren og den uendrede enkle persistensregelen.
+Arkiverte referanser inneholder både den frosne før-2025-
+marginalen, den betingede persistensen og enkel persistens
+med samme før-2025-prior. D1 har begrenset støtte. Modelldata
+fra 2025 inngår fortsatt i den eksisterende normaliseringen.
+Dette gjør årsarmenes senere skår retrospektiv.
+
+FITS `b030cd27`, FORECAST `a730044e`, NPZ `01eb57a1`,
+RESULT `40229d7b`, TERMINAL `4f333028`, FINAL `536eac61`.
+Ingen native modell eller optimizer ble kjørt.
+`current_work.latest_2025_reference_terminal` binder kontrollen.
+Den reserverte replayens kilde og forgjenger er bevart.
+
+### Kausal persistens på alle fem tidsrammer
+
+CPU-kontrollen ble fullført mens Windows-økten holdt native
+oppstart stengt. Den gjenbrukte fem-S-prognosene på de eksakte
+17 627 Q1-utstedelsene. Persistens brukte siste komplette HLC
+med slutt senest ved utstedelse, opprinnelig issue-ATR og
+frossen full-TRAIN-prior. QUIET og ukjent side i den siste
+baren fikk prioren. M5 brukte native kilde. De øvrige brukte
+bevarte provider-svar. Prognosene ble forseglet før det
+felles målarkivet åpnet. H1 matchet alle tre tidligere
+persistensmåneder eksakt. Ingen modellforward eller fit.
+
+| TF | Distinkte målbarer | Log loss prior / persistens / fem-S | AUC persistens / fem-S innen måned |
+|---|---:|---:|---:|
+| M5 | 11 391 | 0,692987 / 0,810479 / 0,693012 | 0,4787 / 0,5200 |
+| M15 | 3 519 | 0,691950 / 0,797646 / 0,692061 | 0,4828 / 0,5172 |
+| H1 | 787 | 0,688857 / 0,774040 / 0,689545 | 0,4909 / 0,5003 |
+| H4 | 216 | 0,684985 / 0,722743 / 0,684361 | 0,5477 / 0,5453 |
+| D1 | 48 | 0,663417 / 0,876830 / 0,658863 | 0,2774 / 0,6646 |
+
+Fem-S slår denne frosne persistensregelen i log loss og
+Brier for alle fem. Mot den sterkere konstante prioren
+taper rå fem-S på M5, M15 og H1. H4 og D1 velger fortsatt
+bare OPP ved 0,5. Q1 ligger i original TRAIN og prioren
+inneholder Q1-perioden. Dette er en retrospektiv, matchet
+referanse under den frosne oppskriften.
+
+Audit 001 stoppet før CLAIM da request-grensene skiftet
+fra tuple til liste i JSON. Audit 002 stoppet ved kontroll av
+ATR-arkivets medlemsliste før utfallsarkivet åpnet.
+Audit 003 beholdt samme vitenskapelige omfang, rettet
+begge bindingene og fullførte. FORECAST `2f5dfbe5`,
+RESULT `405778e8`, TERMINAL `36f5fe98`, FINAL `7ed50484`.
+Egen terminal er registrert under
+`current_work.latest_causal_reference_terminal`.
+Replayens forseglede forgjenger og kilde-HEAD er bevart.
 
 ### Matchet native sidetrening på fem tidsrammer fullført
 
@@ -4077,6 +4261,9 @@ styrer ingen handel. TEST, live/paper, broker/ordre, spending og promotion
 er stengt.
 
 ## Oppryddingsgrense og drift
+
+16.12 ble 321 regenererbare Python- og pytest-cachefiler fjernet fra
+CURRENT etter prosesskontroll, 10 181 095 logiske byte og 15 tomme mapper.
 
 13.12 verifiserte vi ytterligere 2 153 slettede filer på 59 552 493
 logiske byte og 27 tomme mapper. WSL 2 094 filer (inkludert 2 080
