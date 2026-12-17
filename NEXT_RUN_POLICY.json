@@ -8267,8 +8267,16 @@
         "execution_authorized": false,
         "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
         "focused_fixture_tests_passed": 43,
+        "frozen_reference_fits": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",
+          "sha256": "b030cd27d2831650e85be20d858784e3d7e445c6c5aacd8643bdb1013d883571"
+        },
+        "frozen_reference_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/RESULT.json",
+          "sha256": "40229d7b6304305c04c53d665a987892320f56d95c21ef4ecbf568aa56626607"
+        },
         "purpose": "One held-out retrospective offline score for the frozen 2019\u20132020 year-contrast arm.",
-        "reference_rule": "Bind matched causal prior and persistence on authorized pre-score data before opening score outcomes. Use identical forecast, target and support axes.",
+        "reference_rule": "Apply the pre-2025 frozen prior and state-conditional persistence rates from the year contrast to the current issue-time closed-bar state. No fitting or use of future outcomes.",
         "score_period": null,
         "score_plan": null,
         "side_metrics": [
@@ -8278,11 +8286,19 @@
           "UP_recall_at_0.5",
           "DOWN_recall_at_0.5"
         ],
+        "side_scorer": {
+          "archived_reference_projection_rows_verified": 70922,
+          "entry_point": "score_month",
+          "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_side_score_v1.py",
+          "sha256": "726014a10fd5d202c7f4471c10c4fb20fb7b3f5299773c193859956556738660",
+          "whole_bar_fixture_tests_passed": 9
+        },
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
           "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
         },
         "state": "AWAITING_QUALIFIED_SOURCE",
+        "target_rule": "Next wholly future native TF bar. Authenticate the native DEV observation masks before scoring. Count the earliest certified issue per physical target bar after all forecasts are frozen.",
         "timeframes": [
           "M5",
           "M15",
@@ -8649,8 +8665,16 @@
       "execution_authorized": false,
       "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
       "focused_fixture_tests_passed": 43,
+      "frozen_reference_fits": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",
+        "sha256": "b030cd27d2831650e85be20d858784e3d7e445c6c5aacd8643bdb1013d883571"
+      },
+      "frozen_reference_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/RESULT.json",
+        "sha256": "40229d7b6304305c04c53d665a987892320f56d95c21ef4ecbf568aa56626607"
+      },
       "purpose": "One held-out retrospective offline score for the frozen 2019\u20132020 year-contrast arm.",
-      "reference_rule": "Bind matched causal prior and persistence on authorized pre-score data before opening score outcomes. Use identical forecast, target and support axes.",
+      "reference_rule": "Apply the pre-2025 frozen prior and state-conditional persistence rates from the year contrast to the current issue-time closed-bar state. No fitting or use of future outcomes.",
       "score_period": null,
       "score_plan": null,
       "side_metrics": [
@@ -8660,11 +8684,19 @@
         "UP_recall_at_0.5",
         "DOWN_recall_at_0.5"
       ],
+      "side_scorer": {
+        "archived_reference_projection_rows_verified": 70922,
+        "entry_point": "score_month",
+        "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_side_score_v1.py",
+        "sha256": "726014a10fd5d202c7f4471c10c4fb20fb7b3f5299773c193859956556738660",
+        "whole_bar_fixture_tests_passed": 9
+      },
       "source_qualification": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
         "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
       },
       "state": "AWAITING_QUALIFIED_SOURCE",
+      "target_rule": "Next wholly future native TF bar. Authenticate the native DEV observation masks before scoring. Count the earliest certified issue per physical target bar after all forecasts are frozen.",
       "timeframes": [
         "M5",
         "M15",

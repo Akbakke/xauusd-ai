@@ -56,11 +56,15 @@ Målet for neste bølge er én kort offlineprøve på den første hele
 UTC-måneden der en urørt blokk, inngangshistorikk utenfor TEST og
 modne utfall kan kildekvalifiseres. Som kandidat bindes sluttvektene
 fra 2019–2020-armen ved steg 5 171, med checkpoint `ba0a327d` og
-opprinnelig normalisering. Ny dato og begge kausale referanser
-skal bindes før fasiten åpnes. 43 tester av inngangs- og
-skåringskjernene besto med testfiksturer. Ingen prøvedato eller
-kjøreplan er innrømmet. En ukentlig oppfølging i Codex ser etter
-nye kvalifiserbare kildemetadata og melder vesentlige endringer.
+opprinnelig normalisering. Skåringen bruker neste hele målbar per
+tidsramme og én sertifisert utstedelse per fysisk bar. Den
+frosne prioren og de kausale persistensratene fra før 2025 er
+bundet ved FITS `b030cd27`. Ratene gjenskapte alle 70 922
+arkiverte persistensprognosene på fem tidsrammer. Ni målrettede
+tester besto for målbar, frys før fasit og modningskontroll.
+En ny kilde må først kvalifisere prognoseinnganger og DEV-fasit.
+Ingen prøvedato eller kjøreplan er innrømmet. En ukentlig
+oppfølging i Codex ser etter nye kvalifiserbare kildemetadata.
 
 OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert
 urørt DEV-periode er tilgjengelig. Ti manifest matchet.
