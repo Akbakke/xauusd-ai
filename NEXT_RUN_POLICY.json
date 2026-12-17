@@ -8267,6 +8267,14 @@
         "execution_authorized": false,
         "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
         "focused_fixture_tests_passed": 43,
+        "forecast_capture": {
+          "archive": "FROZEN_OANDA_FORECAST.npz",
+          "batch_rows": 96,
+          "entry_point": "capture_month",
+          "outputs": "Five native state outputs and all 288 price horizons, committed without outcome inputs",
+          "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_forecast_v1.py",
+          "sha256": "62d1732cc1cd9e7cc942235f10ae9dc2a56394be8537f673b6fc47d6812edb08"
+        },
         "frozen_reference_fits": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",
           "sha256": "b030cd27d2831650e85be20d858784e3d7e445c6c5aacd8643bdb1013d883571"
@@ -8288,10 +8296,10 @@
         ],
         "side_scorer": {
           "archived_reference_projection_rows_verified": 70922,
-          "entry_point": "score_month",
+          "entry_point": "score_archive",
           "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_side_score_v1.py",
-          "sha256": "726014a10fd5d202c7f4471c10c4fb20fb7b3f5299773c193859956556738660",
-          "whole_bar_fixture_tests_passed": 9
+          "sha256": "665aec669a09c8a9bc1bae00b2285a1c3b241bfb83a5f7777268f953b4c6af29",
+          "whole_bar_fixture_tests_passed": 14
         },
         "source_qualification": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -8665,6 +8673,14 @@
       "execution_authorized": false,
       "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
       "focused_fixture_tests_passed": 43,
+      "forecast_capture": {
+        "archive": "FROZEN_OANDA_FORECAST.npz",
+        "batch_rows": 96,
+        "entry_point": "capture_month",
+        "outputs": "Five native state outputs and all 288 price horizons, committed without outcome inputs",
+        "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_forecast_v1.py",
+        "sha256": "62d1732cc1cd9e7cc942235f10ae9dc2a56394be8537f673b6fc47d6812edb08"
+      },
       "frozen_reference_fits": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",
         "sha256": "b030cd27d2831650e85be20d858784e3d7e445c6c5aacd8643bdb1013d883571"
@@ -8686,10 +8702,10 @@
       ],
       "side_scorer": {
         "archived_reference_projection_rows_verified": 70922,
-        "entry_point": "score_month",
+        "entry_point": "score_archive",
         "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_side_score_v1.py",
-        "sha256": "726014a10fd5d202c7f4471c10c4fb20fb7b3f5299773c193859956556738660",
-        "whole_bar_fixture_tests_passed": 9
+        "sha256": "665aec669a09c8a9bc1bae00b2285a1c3b241bfb83a5f7777268f953b4c6af29",
+        "whole_bar_fixture_tests_passed": 14
       },
       "source_qualification": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",

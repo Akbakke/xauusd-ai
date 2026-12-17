@@ -26,6 +26,16 @@ def _logit(p):
     return np.log(p) - np.log1p(-p)
 
 
+def validate_past_state(issue, states, available):
+    shape = (len(issue), len(TIMEFRAMES))
+    _need(isinstance(states, np.ndarray) and states.dtype == np.int8 and states.shape == shape
+          and isinstance(available, np.ndarray) and available.dtype == np.int64 and available.shape == shape
+          and np.all((states >= 0) & (states < len(STATE_ORDER))), "PAST_STATE_LAYOUT")
+    observed = states != STRUCTURAL_UNAVAILABLE
+    _need(np.all((available > 0) == observed) and np.all(available <= issue[:, None]),
+          "CAUSAL_FORECAST_INPUTS")
+
+
 def score_month(issued, fits, *, start_ns, end_ns, maturity_cutoff_ns, load_outcomes):
     """Score held logits after freezing all three arms on the same issuance axis.
 
@@ -51,10 +61,8 @@ def score_month(issued, fits, *, start_ns, end_ns, maturity_cutoff_ns, load_outc
     logits = _array(issued, "side_logits", np.float32, shape)
     states = _array(issued, "past_state", np.int8, shape)
     available = _array(issued, "past_state_available_ns", np.int64, shape)
-    observed = states != STRUCTURAL_UNAVAILABLE
-    _need(np.isfinite(logits).all() and np.all((states >= 0) & (states < len(STATE_ORDER)))
-          and np.all((available > 0) == observed)
-          and np.all(available <= issue[:, None]), "CAUSAL_FORECAST_INPUTS")
+    _need(np.isfinite(logits).all(), "FINITE_SIDE_LOGITS")
+    validate_past_state(issue, states, available)
     fit_end = fits["FIT_exclusive_cutoff_ns"]
     _need(type(fit_end) is int and 0 < fit_end <= start_ns
           and set(fits["table"]) == set(TIMEFRAMES), "FROZEN_FITS")
@@ -113,3 +121,14 @@ def score_month(issued, fits, *, start_ns, end_ns, maturity_cutoff_ns, load_outc
     return {"schema_version": SCHEMA, "issue_count": len(issue),
             "interval_ns": [start_ns, end_ns], "maturity_cutoff_ns": maturity_cutoff_ns,
             "per_TF": by_tf}
+
+
+def score_archive(forecast, *, expected_ref, fits, start_ns, end_ns, maturity_cutoff_ns, load_outcomes):
+    """Open a separately registered forecast and verify its bytes before loading labels."""
+    from gx1.audit.native_m5_low_adverse_data_v1 import decode_selected
+
+    _need(forecast["arrays"] == expected_ref, "INDEPENDENT_FORECAST_REFERENCE")
+    keys = ("issue_ns", "source_rows", "side_logits", "past_state", "past_state_available_ns")
+    issued = decode_selected(expected_ref, forecast["array_headers"], keys)
+    return score_month(issued, fits, start_ns=start_ns, end_ns=end_ns,
+                       maturity_cutoff_ns=maturity_cutoff_ns, load_outcomes=load_outcomes)

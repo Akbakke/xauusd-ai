@@ -60,10 +60,14 @@ opprinnelig normalisering. Skåringen bruker neste hele målbar per
 tidsramme og én sertifisert utstedelse per fysisk bar. Den
 frosne prioren og de kausale persistensratene fra før 2025 er
 bundet ved FITS `b030cd27`. Ratene gjenskapte alle 70 922
-arkiverte persistensprognosene på fem tidsrammer. Ni målrettede
-tester besto for målbar, frys før fasit og modningskontroll.
-En ny kilde må først kvalifisere prognoseinnganger og DEV-fasit.
-Ingen prøvedato eller kjøreplan er innrømmet. En ukentlig
+arkiverte persistensprognosene på fem tidsrammer. Den nye
+prognosekjernen bruker bare innganger og forsegler alle fem
+tidsrammene og 288 prishorisontene før skåreren får lese fasit.
+Skåreren verifiserer det uavhengig bundne arkivet før fasitlast.
+14 målrettede tester besto, med B96 og hale, checkpointavvik
+og uavhengig prognosebinding. Modellgjenoppretting og paritet på
+den nye kilden krever en kvalifisert kjøreplan. Ingen prøvedato
+eller kjøreplan er innrømmet. En ukentlig
 oppfølging i Codex ser etter nye kvalifiserbare kildemetadata.
 
 OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert

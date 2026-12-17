@@ -83,3 +83,18 @@ def test_rejects_wrong_axes_immature_or_uncertified_outcomes(failure):
         outcomes["C"] = np.zeros((5, 5), dtype=bool)
     with pytest.raises(ValueError, match=failure):
         score(issued, fits, lambda: outcomes)
+
+
+def test_reads_only_the_registered_forecast_before_loading_labels(tmp_path):
+    from gx1.audit.native_m5_full_direction_study_v1 import _publish_direction_path_npz
+
+    issued, fits, outcomes = packets()
+    forecast = _publish_direction_path_npz(tmp_path, "FROZEN_OANDA_FORECAST.npz", issued)
+    options = dict(fits=fits, start_ns=START, end_ns=END, maturity_cutoff_ns=END + trial.TICK_NS)
+    expected_ref = forecast["arrays"]
+    report = trial.score_archive(forecast, expected_ref=expected_ref, **options, load_outcomes=lambda: outcomes)
+    assert report["per_TF"]["M5"]["scores"]["candidate"]["known_count"] == 2
+    wrong_ref = {**expected_ref, "sha256": "0" * 64}
+    with pytest.raises(ValueError, match="INDEPENDENT_FORECAST_REFERENCE"):
+        trial.score_archive(forecast, expected_ref=wrong_ref, **options,
+                            load_outcomes=lambda: pytest.fail("Outcomes opened after reference mismatch."))
