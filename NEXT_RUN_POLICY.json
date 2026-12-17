@@ -8263,6 +8263,30 @@
             "sha256": "7b5d6c8c835579bec3163741bf1c1d617fc6e6d7d937adecf14ca9143cf672a0"
           }
         },
+        "candidate_restore": {
+          "FINAL": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_FINAL.receipt.json",
+            "sha256": "ac182d7d33a1cb9f3445d07b717dc15d53dd065586c001605dd1edadea790a4e"
+          },
+          "SOURCE": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_SOURCE.receipt.json",
+            "sha256": "3508a8751eb18cc830b725083b5138ba1e43b91ec5e56d5cd71ffcb70ee2b97c"
+          },
+          "device_verified": "cpu",
+          "function": "restore_candidate_weights",
+          "plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_PLAN.json",
+            "sha256": "6031df908fa7398bc4ab20356df19f5bd1496e29ca51fd284c1dbf286859ade0"
+          },
+          "result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001/RESULT.json",
+            "sha256": "4ab071b75d8aa5b4fcfbe6081fe4d1a7550d55ad2364f9b7979224ca188a0408"
+          },
+          "terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001/TERMINAL.json",
+            "sha256": "5e1ba132a6ba8705b6bc90f279ed3da0bc90c6bb4e6859ac2c4cd55de8976422"
+          }
+        },
         "created_utc": "2026-12-17T21:56:08.302467+00:00",
         "execution_authorized": false,
         "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
@@ -8273,7 +8297,7 @@
           "entry_point": "capture_month",
           "outputs": "Five native state outputs and all 288 price horizons, committed without outcome inputs",
           "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_forecast_v1.py",
-          "sha256": "62d1732cc1cd9e7cc942235f10ae9dc2a56394be8537f673b6fc47d6812edb08"
+          "sha256": "3b3d35542456244b23285b556a6d7dcb4617683a140e196980f5810679e2b55b"
         },
         "frozen_reference_fits": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",
@@ -8669,6 +8693,30 @@
           "sha256": "7b5d6c8c835579bec3163741bf1c1d617fc6e6d7d937adecf14ca9143cf672a0"
         }
       },
+      "candidate_restore": {
+        "FINAL": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_FINAL.receipt.json",
+          "sha256": "ac182d7d33a1cb9f3445d07b717dc15d53dd065586c001605dd1edadea790a4e"
+        },
+        "SOURCE": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_SOURCE.receipt.json",
+          "sha256": "3508a8751eb18cc830b725083b5138ba1e43b91ec5e56d5cd71ffcb70ee2b97c"
+        },
+        "device_verified": "cpu",
+        "function": "restore_candidate_weights",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001_PLAN.json",
+          "sha256": "6031df908fa7398bc4ab20356df19f5bd1496e29ca51fd284c1dbf286859ade0"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001/RESULT.json",
+          "sha256": "4ab071b75d8aa5b4fcfbe6081fe4d1a7550d55ad2364f9b7979224ca188a0408"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_OANDA_FROZEN_CPU_RESTORE_20261217_001/TERMINAL.json",
+          "sha256": "5e1ba132a6ba8705b6bc90f279ed3da0bc90c6bb4e6859ac2c4cd55de8976422"
+        }
+      },
       "created_utc": "2026-12-17T21:56:08.302467+00:00",
       "execution_authorized": false,
       "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
@@ -8679,7 +8727,7 @@
         "entry_point": "capture_month",
         "outputs": "Five native state outputs and all 288 price horizons, committed without outcome inputs",
         "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_untouched_oanda_forecast_v1.py",
-        "sha256": "62d1732cc1cd9e7cc942235f10ae9dc2a56394be8537f673b6fc47d6812edb08"
+        "sha256": "3b3d35542456244b23285b556a6d7dcb4617683a140e196980f5810679e2b55b"
       },
       "frozen_reference_fits": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/FROZEN_FITS.json",

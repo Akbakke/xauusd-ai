@@ -65,9 +65,12 @@ prognosekjernen bruker bare innganger og forsegler alle fem
 tidsrammene og 288 prishorisontene før skåreren får lese fasit.
 Skåreren verifiserer det uavhengig bundne arkivet før fasitlast.
 14 målrettede tester besto, med B96 og hale, checkpointavvik
-og uavhengig prognosebinding. Modellgjenoppretting og paritet på
-den nye kilden krever en kvalifisert kjøreplan. Ingen prøvedato
-eller kjøreplan er innrømmet. En ukentlig
+og uavhengig prognosebinding. Det ekte steg 5 171-checkpointet
+er gjenopprettet bitidentisk på CPU med full checkpointkontroll,
+bevarte buffere og null optimizerkonstruksjoner eller forwards.
+RESULT `4ab071b7`, SOURCE `3508a875` og FINAL `ac182d7d`.
+CUDA og fysisk inputparitet på en ny kilde gjenstår.
+Ingen prøvedato eller kjøreplan er innrømmet. En ukentlig
 oppfølging i Codex ser etter nye kvalifiserbare kildemetadata.
 
 OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert
