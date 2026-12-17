@@ -15,9 +15,9 @@ from gx1.audit import native_m5_early_development_model_v1 as model
 
 host, archive, context, targets = data.host, data.archive, data.context, data.targets
 read, ref, need = host.read, host.file_ref, data.need
-BOOT = archive.EARLY_DEV_FIT_BOOT
-NAMES = {"fit": BOOT.name, "score": "M5_EARLY_DEV_SCORE_20261215_001"}
-DATA_TERMINAL = BOOT.previous_terminal
+BOOT = archive.EARLY_DEV_FIT_REQUALIFIED_BOOT
+NAMES = {"fit": BOOT.name, "score": "M5_EARLY_DEV_SCORE_20261218_001"}
+DATA_TERMINAL = archive.EARLY_DEV_FIT_BOOT.previous_terminal
 DATA_FINAL = {"path": str(context.archive_paths("FINAL", name=data.NAME)[2]),
               "sha256": "007d2c517adffdc8883e165399a865e2386175480f5ed41e5aa26d4d2723f77d"}
 
@@ -35,7 +35,13 @@ def fit_parent():
     need(terminal["status"] == "COMPLETE" and terminal["test_data_used"] is False
          and terminal["exit_code"] == 0 and terminal["remaining_invocations"] == 0, "FROZEN_FIT_PARENT")
     fit = read(terminal["result"], root / "FROZEN_FIT.json")
-    need(fit["plan"] == terminal["plan"] and fit["score_outcome_rows_gathered"] == 0, "FIT_BEFORE_SCORE")
+    frozen_fit = fit["frozen"]
+    need(fit["plan"] == terminal["plan"] and fit["claim"] == terminal["claim"]
+         and fit["fit_calls"] == 1 and fit["score_outcome_rows_gathered"] == 0
+         and fit["test_data_used"] is frozen_fit["test_data_used"] is False
+         and frozen_fit["all_supported_heads_converged"] is True
+         and frozen_fit["frozen_sha256"] == model._seal({k: v for k, v in frozen_fit.items() if k != "frozen_sha256"}),
+         "AUTHENTIC_FROZEN_FIT_BEFORE_SCORE")
     return {"terminal": terminal_ref, "frozen_fit": terminal["result"], "final": final}
 
 
@@ -81,6 +87,8 @@ def policy(stage, binding, active):
          and all(p.get(flag) is False for flag in (*host.FLAGS, "tf32_allowed"))
          and work["TEST_authorized"] is lane["TEST_authorized"] is lane["training_authorized"] is False,
          "FIT_SCORE_CLOSED_POLICY")
+    need(lane["research_fit_authorized"] is (active and stage == "fit")
+         and lane["execution_authorized"] is active, "EXACT_STAGE_AUTHORITY")
     if active:
         need(lane["state"] == "ACTIVE" and current["active_plan"] == work["active_plan"] == binding
              and current["active_stage"] == key and lane["preflight"] == ref(path(stage, "_PREFLIGHT.json")),
@@ -198,7 +206,8 @@ def main():
         need(not path(stage).exists() and not guard["denied_attempts"], "FIT_SCORE_FRESH_OUTPUT")
         pre = host.publish(path(stage, "_PREFLIGHT.json"), {"plan": binding, "status": "READY",
                            "physical_payload_opens": guard["physical_payload_opens"], "test_data_used": False})
-        members = [binding, p["qualification"], pre, DATA_TERMINAL, DATA_FINAL]
+        quality = read(p["qualification"])
+        members = [binding, p["qualification"], pre, DATA_TERMINAL, DATA_FINAL, *quality["sources"]]
         members.extend(archive.boot_archive_refs(p["boot"], context=BOOT) if stage == "fit"
                        else p["fit"].values())
         print(pre)
