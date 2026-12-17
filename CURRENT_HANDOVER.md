@@ -14,14 +14,33 @@ Det gir historikk til en tidligere, kronologisk avgrensning.
 Kvalifisering av en faktisk urørt historisk skåringsblokk krever
 egen kontroll av tidligere bruk, ferdige features og moden fasit.
 
-Raskeste tilgjengelige utviklingskontroll er den ferdig
-materialiserte 2019→2020-blokken fra DATA-terminal `b91b957e`.
-Begge arkivhashene er revalidert. 2019 har 5 867 FIT-rader.
-2020 har 5 828 inndatarader uten fasit i samme pakke. FIT-ruten
-står før plan og CLAIM. Fem tidsrammer er bundet. Revalider
-kilde og vert før den separate CPU-fitten og lås prognosen
-før separat skåring på 2020. 2020 ble brukt i tidligere GX1-
-forskning. Denne kontrollen gir historisk utviklingsevidens.
+2019→2020-kontrollen er fullført. CPU-fitten brukte 5 867
+2019-rader og åpnet ingen 2020-utfall. Alle ni støttede hoder
+bestod konvergenskontrollen. D1-aktivitet hadde én kjent
+klasse og beholdt Laplace-prioren. Modell, skalering og
+referanser ble frosset med SHA `5b45c826` før SCORE.
+2020-skåren dekket 5 828 rader i fire kvartaler med null
+refit og forseglet TEST.
+
+| TF | Kjente retningsutfall | Log loss kandidat / prior / persistens | Brier kandidat / prior / persistens |
+|---|---:|---:|---:|
+| M5 | 5 280 | 0,680782 / 0,692955 / 0,627334 | 0,237017 / 0,249904 / 0,217898 |
+| M15 | 5 061 | 0,689177 / 0,691532 / 0,673852 | 0,244840 / 0,249193 / 0,240432 |
+| H1 | 4 898 | 0,706313 / 0,691143 / 0,690465 | 0,254887 / 0,248998 / 0,248663 |
+| H4 | 4 496 | 0,725352 / 0,690137 / 0,690278 | 0,261727 / 0,248495 / 0,248570 |
+| D1 | 2 150 | 0,893264 / 0,689760 / 0,691827 | 0,303851 / 0,248308 / 0,249319 |
+
+Kausal persistens slo kandidaten på log loss og Brier på
+samtlige fem tidsrammer. M15 fikk høyere AP for både OPP
+og NED mot begge referanser i alle fire kvartaler. Gevinsten
+var i rangering. 2020 er gjenbrukt historisk DEV.
+
+FIT TERMINAL `3f69c972`, FROZEN_FIT `343d689e`, SOURCE
+`26f82681` og FINAL `f6e4c265`. SCORE TERMINAL `7ec904f7`,
+RESULT `3ea37fc0`, SOURCE `7c796ac1` og FINAL `3f8fa214`.
+Windows ble restartet fra boot 89 til 90. De to midlertidig
+stoppede tjenestene kjører igjen med Auto-oppstart. Ingen
+aktiv plan. Trening og VAL er stengt.
 
 Den uavhengige bekreftelsen av desember-checkpointet står i
 egen ventende kildekvalifisering. TEST forblir forseglet.
@@ -1675,11 +1694,9 @@ versjonsendringen til samler `36cc58da`, med uendrede driftsvakter.
 FIT 003-scope `b24e36ee`, PRE `c2e5a4f0`, dispatch `1fec5d1e`
 og postboot `210a4ffe` beviser fysisk boot 63 → 64 og ny WSL-boot.
 
-2019-fitten er parkert før plan og claim. Bevar kilde `94a8cae84`,
-kvalifikasjon `2314d984`, host-scope `2d8b656d` og DATA-terminal
-`b91b957e`. Eventuell fortsettelse krever revalidert kilde og scope.
-Frossen 2020-skår trenger egen admisjon etter vellykket 2019-fit og
-verifisert FINAL.
+Det opprinnelige 2019-sporet stoppet før plan og CLAIM. Ny
+vertskvalifisering lot FIT 002 fullføre på boot 90 med samme
+DATA-terminal `b91b957e`. Resultatene ligger øverst.
 
 ## Historisk OANDA-kontroll 15.12.2026
 
@@ -1704,7 +1721,7 @@ Datakontrollen tok 36,82 s og passerte 46 fokuserte tester. RESULT
 `007d2c51` er verifisert lokalt. FIT `b50e8de4` inneholder 2019-fasit.
 DEV_INPUTS `4dba0012` inneholder features og rader. Ingen 2020-fasit
 ble projisert, ingen modell ble tilpasset og TEST ble ikke brukt.
-2020 har tidligere vært brukt i GX1-forskning. De kommende foldskårene
+2020 har tidligere vært brukt i GX1-forskning. Den fullførte 2020-skåren
 behandles som historisk utvikling.
 
 ## Varig mål og tidligere evidens
