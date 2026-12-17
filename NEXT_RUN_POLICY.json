@@ -8226,6 +8226,72 @@
         },
         "training_authorized": false
       },
+      "short_untouched_oanda_offline_study": {
+        "D1_usable_input_bars_per_issue": 252,
+        "TEST_authorized": false,
+        "candidate": {
+          "checkpoint": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/FINAL005171.pt",
+            "sha256": "ba0a327dff322e05a8070ecb461f81c05e525c25721233d510d3f0ea56b569fa"
+          },
+          "checkpoint_receipt": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/FINAL005171_RECEIPT.json",
+            "sha256": "2f356006fb8e17eaf32f1262ef2f49a5f7c08425f16c2a3b2a91b49269ddc2d3"
+          },
+          "input_binding": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json",
+            "sha256": "99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3"
+          },
+          "normalization": {
+            "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json",
+            "sha256": "d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157"
+          },
+          "training_FINAL": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001_FINAL.receipt.json",
+            "sha256": "cfaee51956493ec1d537a18dd53299ee8af209cdb6eaa302f372b49adb80f3cc"
+          },
+          "training_plan": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001_PLAN.json",
+            "sha256": "4486afc79cac3c640a0a505c78a15d65c89d622821630d5ca01f348389ca001a"
+          },
+          "training_result": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/RESULT.json",
+            "sha256": "6dab6b8b5012d6bfd797af3d9a438ece9212aa96856811bc9ee5514360c3073f"
+          },
+          "training_terminal": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/TERMINAL.json",
+            "sha256": "7b5d6c8c835579bec3163741bf1c1d617fc6e6d7d937adecf14ca9143cf672a0"
+          }
+        },
+        "created_utc": "2026-12-17T21:56:08.302467+00:00",
+        "execution_authorized": false,
+        "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
+        "focused_fixture_tests_passed": 43,
+        "purpose": "One held-out retrospective offline score for the frozen 2019\u20132020 year-contrast arm.",
+        "reference_rule": "Bind matched causal prior and persistence on authorized pre-score data before opening score outcomes. Use identical forecast, target and support axes.",
+        "score_period": null,
+        "score_plan": null,
+        "side_metrics": [
+          "log_loss",
+          "Brier",
+          "within_month_AUC",
+          "UP_recall_at_0.5",
+          "DOWN_recall_at_0.5"
+        ],
+        "source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
+          "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
+        },
+        "state": "AWAITING_QUALIFIED_SOURCE",
+        "timeframes": [
+          "M5",
+          "M15",
+          "H1",
+          "H4",
+          "D1"
+        ],
+        "training_authorized": false
+      },
       "source_unchanged_at_terminal": true,
       "status": "AUX0_FIVE_SIDE_YEAR_CONTRAST_VERIFIED_OANDA_SOURCE_BLOCKED",
       "terminal_exit_code": 0,
@@ -8541,6 +8607,72 @@
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_LEARNING_DIAGNOSIS_20261212_002_UPDATED_REPORT.pdf",
         "sha256": "9ee3b1a5c322cf98ad0c22faad12aed633946d7c95f4a869702eab238dd17f8b"
       }
+    },
+    "short_untouched_oanda_offline_study": {
+      "D1_usable_input_bars_per_issue": 252,
+      "TEST_authorized": false,
+      "candidate": {
+        "checkpoint": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/FINAL005171.pt",
+          "sha256": "ba0a327dff322e05a8070ecb461f81c05e525c25721233d510d3f0ea56b569fa"
+        },
+        "checkpoint_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/FINAL005171_RECEIPT.json",
+          "sha256": "2f356006fb8e17eaf32f1262ef2f49a5f7c08425f16c2a3b2a91b49269ddc2d3"
+        },
+        "input_binding": {
+          "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/INPUT_BINDING.json",
+          "sha256": "99f7623880b32ae4f72d99a9309bde1a3b8b9b8562723abe6d825e4f4cbf38a3"
+        },
+        "normalization": {
+          "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/NORMALIZATION.json",
+          "sha256": "d9483e66e2db7575feb237aa2d3479216aa512938a43d242629a333b73f01157"
+        },
+        "training_FINAL": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001_FINAL.receipt.json",
+          "sha256": "cfaee51956493ec1d537a18dd53299ee8af209cdb6eaa302f372b49adb80f3cc"
+        },
+        "training_plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001_PLAN.json",
+          "sha256": "4486afc79cac3c640a0a505c78a15d65c89d622821630d5ca01f348389ca001a"
+        },
+        "training_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/RESULT.json",
+          "sha256": "6dab6b8b5012d6bfd797af3d9a438ece9212aa96856811bc9ee5514360c3073f"
+        },
+        "training_terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001/TERMINAL.json",
+          "sha256": "7b5d6c8c835579bec3163741bf1c1d617fc6e6d7d937adecf14ca9143cf672a0"
+        }
+      },
+      "created_utc": "2026-12-17T21:56:08.302467+00:00",
+      "execution_authorized": false,
+      "first_score_block_rule": "First whole UTC calendar month with untouched post-fit outcomes, complete TEST-excluded input history from the first eligible forecast, and verified target maturity. Bind the month from metadata before opening outcome payloads.",
+      "focused_fixture_tests_passed": 43,
+      "purpose": "One held-out retrospective offline score for the frozen 2019\u20132020 year-contrast arm.",
+      "reference_rule": "Bind matched causal prior and persistence on authorized pre-score data before opening score outcomes. Use identical forecast, target and support axes.",
+      "score_period": null,
+      "score_plan": null,
+      "side_metrics": [
+        "log_loss",
+        "Brier",
+        "within_month_AUC",
+        "UP_recall_at_0.5",
+        "DOWN_recall_at_0.5"
+      ],
+      "source_qualification": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
+        "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
+      },
+      "state": "AWAITING_QUALIFIED_SOURCE",
+      "timeframes": [
+        "M5",
+        "M15",
+        "H1",
+        "H4",
+        "D1"
+      ],
+      "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
     "status": "AUX0_FIVE_SIDE_REPLAY_HOST_INSPECTION_PENDING",

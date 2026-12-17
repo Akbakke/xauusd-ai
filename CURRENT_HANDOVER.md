@@ -52,6 +52,16 @@ felles batch- og scoreakser og alle 288 prisskårer per fase.
 
 ### Urørt OANDA-akse og opprydding
 
+Målet for neste bølge er én kort offlineprøve på den første hele
+UTC-måneden der en urørt blokk, inngangshistorikk utenfor TEST og
+modne utfall kan kildekvalifiseres. Som kandidat bindes sluttvektene
+fra 2019–2020-armen ved steg 5 171, med checkpoint `ba0a327d` og
+opprinnelig normalisering. Ny dato og begge kausale referanser
+skal bindes før fasiten åpnes. 43 tester av inngangs- og
+skåringskjernene besto med testfiksturer. Ingen prøvedato eller
+kjøreplan er innrømmet. En ukentlig oppfølging i Codex ser etter
+nye kvalifiserbare kildemetadata og melder vesentlige endringer.
+
 OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert
 urørt DEV-periode er tilgjengelig. Ti manifest matchet.
 Den aktive V3-serien har 1 215 514 M5-rader fra 1. juni 2009
