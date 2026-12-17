@@ -545,6 +545,19 @@ def whole_five_tf_side_replay_boot():
                        WHOLE_FIVE_TF_SIDE_REPLAY_NAME.lower())
 
 
+FIVE_SIDE_YEAR_EARLIER_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001"
+FIVE_SIDE_YEAR_REPEAT_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_20261217_001"
+FIVE_SIDE_YEAR_ARMS = {FIVE_SIDE_YEAR_EARLIER_NAME: "earlier", FIVE_SIDE_YEAR_REPEAT_NAME: "repeat"}
+FIVE_SIDE_YEAR_PREDECESSOR = {FIVE_SIDE_YEAR_EARLIER_NAME: WHOLE_FIVE_TF_SIDE_REPLAY_NAME,
+                              FIVE_SIDE_YEAR_REPEAT_NAME: FIVE_SIDE_YEAR_EARLIER_NAME}
+
+
+def five_side_year_boot(name):
+    previous = FIVE_SIDE_YEAR_PREDECESSOR[name]
+    return BootContext(name, file_ref(EVIDENCE / previous / "TERMINAL.json"),
+                       file_ref(EVIDENCE / (previous + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"), name.lower())
+
+
 def _whole_h1_context(context):
     return context in (WHOLE_H1_WARM_BOOT, WHOLE_H1_SCI_BOOT, WHOLE_H1_SCI_RECOVERY_BOOT,
                        WHOLE_H1_YEAR_WARM_BOOT, WHOLE_H1_YEAR_EARLIER_BOOT) or (
@@ -556,7 +569,8 @@ def _whole_h1_context(context):
         context.name == WHOLE_H1_SCI002_READER_SPAN_NAME and context == whole_h1_sci002_reader_span_boot()) or (
         context.name == WHOLE_H1_SCI002_READER_SPAN_RETRY_NAME and context == whole_h1_sci002_reader_span_retry_boot()) or (
         context.name == WHOLE_FIVE_TF_SIDE_SCOUT_NAME and context == whole_five_tf_side_scout_boot()) or (
-        context.name == WHOLE_FIVE_TF_SIDE_REPLAY_NAME and context == whole_five_tf_side_replay_boot())
+        context.name == WHOLE_FIVE_TF_SIDE_REPLAY_NAME and context == whole_five_tf_side_replay_boot()) or (
+        context.name in FIVE_SIDE_YEAR_ARMS and context == five_side_year_boot(context.name))
 
 
 def _whole_h1_scientific_recovery(previous_boot):
@@ -698,8 +712,9 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
         need(previous_complete and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
              and previous["plan"]["path"] == str(EVIDENCE / (WHOLE_H1_YEAR_WARM_NAME + "_PLAN.json"))
              and previous_boot["name"] == WHOLE_H1_YEAR_WARM_NAME, "WHOLE_H1_YEAR_COLD_OWN_COMPLETED_WARM")
-    if context.name in WHOLE_H1_YEAR_SCI_PREDECESSOR:
-        prior_name = WHOLE_H1_YEAR_SCI_PREDECESSOR[context.name]
+    year_predecessors = {**WHOLE_H1_YEAR_SCI_PREDECESSOR, **FIVE_SIDE_YEAR_PREDECESSOR}
+    if context.name in year_predecessors:
+        prior_name = year_predecessors[context.name]
         prior_plan = host.read(previous["plan"], EVIDENCE / (prior_name + "_PLAN.json"))
         need(previous_complete and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
              and prior_plan["name"] == previous_boot["name"] == prior_name

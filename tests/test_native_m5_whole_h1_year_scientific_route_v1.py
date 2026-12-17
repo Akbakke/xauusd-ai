@@ -5,11 +5,12 @@ import pytest
 from gx1.audit import native_m5_price_fact_whole_h1_mechanics_run_v1 as route
 
 
-@pytest.mark.parametrize("stage", (route.YEAR_EARLIER, route.YEAR_REPEAT))
+@pytest.mark.parametrize("stage", (route.YEAR_EARLIER, route.YEAR_REPEAT,
+                                   route.FIVE_SIDE_YEAR_EARLIER, route.FIVE_SIDE_YEAR_REPEAT))
 def test_exact_year_scientific_launch_and_power_limits(stage, monkeypatch):
     plan = {
         "schema_version": route.SCHEMA, "name": stage.name, "role": stage.role,
-        "output_root": str(stage.root), "routing": route.METHOD, "scope": route._scope(stage),
+        "output_root": str(stage.root), "routing": route._method(stage), "scope": route._scope(stage),
         "output_names": stage.outputs, "execution": route._execution(stage),
         "maximum_invocations": 1, "scientific_fit_authorized": True, "TEST_authorized": False,
     }
@@ -25,5 +26,14 @@ def test_exact_year_scientific_launch_and_power_limits(stage, monkeypatch):
     for key, value in (("optimizer_updates", 3694), ("year_arm", "wrong"), ("frozen_TRAIN_scoring_rows", 496275)):
         wrong = deepcopy(plan)
         wrong["scope"][key] = value
+        with pytest.raises(RuntimeError, match="YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE"):
+            proof({"plan_value": wrong})
+
+    if stage.five_side_year:
+        assert plan["scope"]["frozen_TRAIN_scoring_rows"] == 70922
+        assert plan["scope"]["prefix_price_optimizer_updates"] == 1477
+        assert "PREFIX_2025.npz" in stage.outputs and "FINAL_2025.npz" in stage.outputs
+        wrong = deepcopy(plan)
+        wrong["scope"]["certified_side_supervision"] = ["H1"]
         with pytest.raises(RuntimeError, match="YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE"):
             proof({"plan_value": wrong})

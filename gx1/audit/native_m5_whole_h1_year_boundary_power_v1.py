@@ -91,8 +91,7 @@ def _need(ok, detail):
 
 
 def _stage(stage):
-    scientific = (stage.name in (boot.WHOLE_H1_YEAR_EARLIER_NAME, boot.WHOLE_H1_YEAR_REPEAT_NAME)
-                  and stage.role == 'scientific' and owner.STAGES.get(stage.name) == stage)
+    scientific = stage.year_scientific and stage.role == "scientific" and owner.STAGES.get(stage.name) == stage
     _need(stage in (owner.YEAR_WARM, owner.YEAR_COLD) or scientific, 'EXACT_YEAR_ROLE')
     host.capped()
     return stage.context

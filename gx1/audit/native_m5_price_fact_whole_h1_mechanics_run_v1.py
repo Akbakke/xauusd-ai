@@ -66,7 +66,12 @@ class Stage(established.Stage):
 
     @property
     def year_arm(self):
-        return {boot.WHOLE_H1_YEAR_EARLIER_NAME: "earlier", boot.WHOLE_H1_YEAR_REPEAT_NAME: "repeat"}.get(self.name)
+        return {boot.WHOLE_H1_YEAR_EARLIER_NAME: "earlier", boot.WHOLE_H1_YEAR_REPEAT_NAME: "repeat",
+                **boot.FIVE_SIDE_YEAR_ARMS}.get(self.name)
+
+    @property
+    def five_side_year(self):
+        return self.name in boot.FIVE_SIDE_YEAR_ARMS
 
     @property
     def year_scientific(self):
@@ -102,6 +107,8 @@ class Stage(established.Stage):
 
     @property
     def context(self):
+        if self.five_side_year:
+            return boot.five_side_year_boot(self.name)
         if self.five_side_replay:
             return boot.whole_five_tf_side_replay_boot()
         if self.five_side_scout:
@@ -120,6 +127,11 @@ class Stage(established.Stage):
 
     @property
     def outputs(self):
+        if self.five_side_year:
+            from gx1.audit import native_m5_five_side_year_work_v1 as year
+
+            return [*PUBLIC_OUTPUTS, *year.FORECASTS,
+                    *(name + suffix for name in year.CAPSULES for suffix in (".pt", "_RECEIPT.json"))]
         if self.five_side_replay:
             from gx1.audit import native_m5_five_side_replay_work_v1 as replay
 
@@ -177,8 +189,10 @@ YEAR_REPEAT = Stage("scientific", boot.WHOLE_H1_YEAR_REPEAT_NAME, boot.WHOLE_H1_
 CONFLICT_SCOUT = Stage("scientific", boot.WHOLE_H1_CONFLICT_SCOUT_NAME, boot.WHOLE_H1_CONFLICT_SCOUT_NAME.lower())
 FIVE_SIDE_SCOUT = Stage("scientific", boot.WHOLE_FIVE_TF_SIDE_SCOUT_NAME, boot.WHOLE_FIVE_TF_SIDE_SCOUT_NAME.lower())
 FIVE_SIDE_REPLAY = Stage("scientific", boot.WHOLE_FIVE_TF_SIDE_REPLAY_NAME, boot.WHOLE_FIVE_TF_SIDE_REPLAY_NAME.lower())
+FIVE_SIDE_YEAR_EARLIER = Stage("scientific", boot.FIVE_SIDE_YEAR_EARLIER_NAME, boot.FIVE_SIDE_YEAR_EARLIER_NAME.lower())
+FIVE_SIDE_YEAR_REPEAT = Stage("scientific", boot.FIVE_SIDE_YEAR_REPEAT_NAME, boot.FIVE_SIDE_YEAR_REPEAT_NAME.lower())
 STAGES = {stage.name: stage for stage in (WARM, COLD, SCI, SCI002, YEAR_WARM, YEAR_COLD, YEAR_EARLIER, YEAR_REPEAT,
-                                        CONFLICT_SCOUT, FIVE_SIDE_SCOUT, FIVE_SIDE_REPLAY)}
+                                        CONFLICT_SCOUT, FIVE_SIDE_SCOUT, FIVE_SIDE_REPLAY, FIVE_SIDE_YEAR_EARLIER, FIVE_SIDE_YEAR_REPEAT)}
 
 
 def need(condition, detail):
@@ -239,7 +253,15 @@ def source_refs(stage=None):
                          "tests/test_native_m5_whole_h1_year_scientific_route_v1.py"):
             ref = host.file_ref(host.REPO / relative)
             sources[ref["path"]] = ref
-    if stage is not None and (stage.five_side_scout or stage.five_side_replay):
+    if stage is not None and stage.five_side_year:
+        for relative in ("gx1/audit/native_m5_five_side_year_work_v1.py",
+                         "gx1/audit/native_m5_price_fact_whole_h1_bar_readout_v1.py",
+                         "gx1/contracts/gx1_capped_execution_v1.py",
+                         "tests/test_native_m5_five_side_year_work_v1.py",
+                         "tests/test_gx1_capped_run_native_year_contract.py"):
+            ref = host.file_ref(host.REPO / relative)
+            sources[ref["path"]] = ref
+    if stage is not None and (stage.five_side_scout or stage.five_side_replay or stage.five_side_year):
         for relative in ("gx1/audit/native_m5_five_side_pair_work_v1.py",
                          "gx1/audit/native_future_state_training_v1.py",
                          "tests/test_native_future_state_training_optimizer_membership_v1.py",
@@ -332,6 +354,26 @@ def _year_inputs(stage):
 
 def inputs_for(stage):
     """Preboot-checkable archived metadata. No runtime collector or payload opens."""
+    if stage.five_side_year:
+        from gx1.audit import native_m5_five_side_year_work_v1 as year
+
+        inputs, parents = year.bindings(stage.year_arm)
+        previous = STAGES[boot.FIVE_SIDE_YEAR_PREDECESSOR[stage.name]]
+        policy = host.read(host.file_ref(host.POLICY), host.POLICY)
+        lane = policy[previous.key]
+        need(lane["state"] == "COMPLETE_CONSUMED" and lane["remaining_invocations"] == 0
+             and lane["terminal"] == stage.context.previous_terminal
+             and all(lane[flag] is False for flag in ("TEST_authorized", "execution_authorized",
+                                                       "training_authorized", "relaunch_allowed")),
+             "EXACT_FIVE_SIDE_YEAR_CONSUMED_PREDECESSOR")
+        result, _, refs = archived.source_receipts(previous.name, lane["terminal"], lane["FINAL_backup"])
+        need(result["optimizer_updates"] == previous.updates and result["test_data_used"] is False,
+             "EXACT_FIVE_SIDE_YEAR_PREDECESSOR_BUDGET")
+        _require_measurement(previous, result["measured"])
+        parents = [*parents, RUNTIME_REFERENCE, *refs]
+        unique = {ref["path"]: ref for ref in parents}
+        need(all(unique[ref["path"]] == ref for ref in parents), "EXACT_FIVE_SIDE_YEAR_PARENT_HASHES")
+        return inputs, list(unique.values())
     if stage.bounded_continuation:
         if stage.five_side_replay:
             from gx1.audit import native_m5_five_side_replay_work_v1 as pair
@@ -428,6 +470,10 @@ def qualification(stage):
 
 
 def _method(stage):
+    if stage.five_side_year:
+        from gx1.audit import native_m5_five_side_year_work_v1 as year
+
+        return year.METHOD
     if stage.five_side_replay:
         from gx1.audit import native_m5_five_side_replay_work_v1 as replay
 
@@ -444,6 +490,10 @@ def _method(stage):
 
 
 def _scope(stage):
+    if stage.five_side_year:
+        return {"year_arm": stage.year_arm, "TRAIN_only": True, "optimizer_updates": YEAR_SCI_VISITS,
+                "frozen_TRAIN_scoring_rows": 70922, "prefix_price_optimizer_updates": 1477,
+                "certified_side_supervision": ["M5", "M15", "H1", "H4", "D1"]}
     if stage.five_side_replay:
         from gx1.audit import native_m5_five_side_pair_work_v1 as five
 
@@ -630,6 +680,22 @@ def execution_proof(stage, binding, preflight):
 
 
 def _require_measurement(stage, measured):
+    if stage.five_side_year:
+        counts = measured["counts"]
+        side_steps = ({"M5": 5171, "M15": 5171, "H1": 5154, "H4": 4757, "D1": 3806} if stage.year_arm == "earlier"
+                      else {"M5": 5171, "M15": 5171, "H1": 5150, "H4": 4762, "D1": 3890})
+        need(measured["year_arm"] == stage.year_arm and measured["method"] == _method(stage)
+             and measured["price_optimizer_steps"] == YEAR_SCI_VISITS
+             and measured["strict_prefix_restore_verified"] is measured["strict_final_restore_verified"] is True
+             and measured["TRAIN_only"] is True and measured["test_data_used"] is False
+             and set(measured["scores"]) == {"prefix_2025", "final_2025"}
+             and measured["side_optimizer_steps"] == side_steps
+             and counts["optimizer_updates"] == counts["backward_calls"] == counts["logical_batches_consumed"] == stage.updates
+             and counts["NN_forwards"] == counts["provider_packet_gathers"] == 6649
+             and counts["forward_rows"] == 638119 and counts["score_calls"] == 2
+             and counts["checkpoint_writes"] == counts["checkpoint_readbacks"] == counts["model_restores"] == 2,
+             "EXACT_FIVE_SIDE_YEAR_NATIVE_BUDGET")
+        return counts
     if stage.five_side_replay:
         from gx1.audit import native_m5_five_side_pair_work_v1 as five
 
@@ -816,7 +882,11 @@ def run(stage, binding, preflight):
     try:
         guard["enabled"] = True
         arguments = {"runtime": live, "binding": binding, "root": stage.root, "source_owners": plan["source_owners"]}
-        if stage.five_side_replay:
+        if stage.five_side_year:
+            from gx1.audit import native_m5_five_side_year_work_v1 as year
+
+            measured = year.run(plan["inputs"], arm=stage.year_arm, **arguments)
+        elif stage.five_side_replay:
             from gx1.audit import native_m5_five_side_replay_work_v1 as replay
 
             measured = replay.run(plan["inputs"], **arguments)

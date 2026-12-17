@@ -681,8 +681,56 @@ def _require_whole_five_tf_side_replay(replay, steps, h1_flags, cursor, updates)
     return h1_steps
 
 
+
+FIVE_SIDE_YEAR_METHOD = 'price_with_all_five_certified_whole_bar_S_year_contrast_v1'
+FIVE_SIDE_YEAR_TIMEFRAMES = ('M5', 'M15', 'H1', 'H4', 'D1')
+FIVE_SIDE_YEAR_VISITS = {
+    'path': '/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/'
+            'M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/FIVE_TF_VISIT_SUPPORT.json',
+    'sha256': '41a9cdbdbf1934018441fe6464893bb5cac29a10fbd4c83aefc8b912f9e2aa0e',
+}
+
+
+def _five_side_year_slots(trajectory, steps, cursor, ids_by_name, support_bytes):
+    declared = trajectory['whole_five_tf_side_year']
+    need(type(support_bytes) is bytes and hashlib.sha256(support_bytes).hexdigest() == FIVE_SIDE_YEAR_VISITS['sha256'],
+         'CHECKPOINT_FIVE_SIDE_YEAR_SIGNED_SUPPORT_BYTES')
+    report = json.loads(support_bytes)
+    need(report['DATA003_visit_map'] == _WHOLE_H1_YEAR_VISIT_SCHEDULE
+         and tuple(report['timeframes']) == FIVE_SIDE_YEAR_TIMEFRAMES and report['test_data_used'] is False,
+         'CHECKPOINT_FIVE_SIDE_YEAR_SIGNED_SUPPORT_SCOPE')
+    grouped = report['segments']
+    schedule = grouped[trajectory['year_contrast_arm']] + grouped['shared_original_suffix']
+    need(declared == {'method': FIVE_SIDE_YEAR_METHOD, 'visit_support': FIVE_SIDE_YEAR_VISITS}
+         and len(schedule) == 5171, 'CHECKPOINT_FIVE_SIDE_YEAR_TRAJECTORY')
+    updates = dict.fromkeys(_WHOLE_FIVE_TF_SIDE_EXTRA, 0)
+    for index, (step, visit) in enumerate(zip(steps, schedule[:cursor], strict=True)):
+        rows = visit['rows']
+        cells = dict(zip(FIVE_SIDE_YEAR_TIMEFRAMES, visit['TF'], strict=True))
+        expected = {tf: {key: cells[tf][key] for key in ('known', 'DOWN', 'UP')} for tf in updates}
+        hashes = {tf: [cell['known_sha256'], cell['up_sha256']] for tf, cell in cells.items()}
+        need(index == step['logical_index'] == visit['global_visit']
+             and rows == step['rows'] and visit['segment_batch'] == step['segment_batch']
+             and step.get('extra_side_support') == expected and step.get('five_side_mask_sha256') == hashes,
+             'CHECKPOINT_FIVE_SIDE_YEAR_MATCHED_VISIT')
+        for tf, counts in expected.items():
+            flag = cells[tf]['update']
+            need(type(flag) is bool and flag is (counts['known'] > 0)
+                 and counts['known'] == counts['DOWN'] + counts['UP']
+                 and all(type(value) is int and 0 <= value <= rows for value in counts.values()),
+                 'CHECKPOINT_FIVE_SIDE_YEAR_SIGNED_CLASS_COUNTS')
+            updates[tf] += int(flag)
+    expected_slots = {}
+    for tf, count in updates.items():
+        names = tuple(f'readout.state.side_heads.{tf}.{key}' for key in ('weight', 'bias'))
+        need(all(name in ids_by_name for name in names), 'CHECKPOINT_FIVE_SIDE_YEAR_HEAD_MEMBERSHIP')
+        if count:
+            expected_slots.update({ids_by_name[name]: count for name in names})
+    return expected_slots
+
+
 def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_ids, state, cursor, updates, steps,
-                                      *, year_contrast_visit_bytes=None):
+                                      *, year_contrast_visit_bytes=None, five_side_year_visit_bytes=None):
     """Authenticate registered whole-H1 trajectories before state copy."""
     method = trajectory.get('whole_h1_side_supervision')
     support = trajectory.get('whole_h1_support_result')
@@ -691,6 +739,10 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
     year_boundary = schedule.get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE
     year_science = schedule.get('scope') == _WHOLE_H1_YEAR_SCIENCE_SCOPE
     replay = 'whole_five_tf_side_replay' in trajectory
+    five_side_year = 'whole_five_tf_side_year' in trajectory
+    need(not five_side_year or (year_science and not replay and 'whole_five_tf_side_continuation' not in trajectory
+                                and 'whole_h1_shared_gradient_projection' not in trajectory),
+         'CHECKPOINT_FIVE_SIDE_YEAR_SCOPE')
     if replay:
         need(scientific and 'whole_five_tf_side_continuation' in trajectory
              and 'whole_h1_shared_gradient_projection' not in trajectory,
@@ -743,12 +795,15 @@ def _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, price_i
         extra = _whole_five_tf_side_slots(trajectory['whole_five_tf_side_continuation'],
                                          steps, continuation_cursor, ids_by_name)
         expected.update({index: count * (2 if replay else 1) for index, count in extra.items()})
+    if five_side_year:
+        ids_by_name = {name: index for (name, _), index in zip(selected, ids, strict=True)}
+        expected.update(_five_side_year_slots(trajectory, steps, cursor, ids_by_name, five_side_year_visit_bytes))
     need(heads & set(state) == set(expected) and (updates > 0 or not state)
          and all(float(state[i]['step']) == steps for i, steps in expected.items()),
          'CHECKPOINT_WHOLE_H1_READOUT_STEP_POSITION')
 
 
-def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None,year_contrast_visit_bytes=None):
+def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,expected_cursor,current_runtime,expected_state_proof,driver_requalification=None,optimizer_parameter_names=None,year_contrast_visit_bytes=None,five_side_year_visit_bytes=None):
     """Validate authentic original trajectory before any parameter copy.
 
     A new execution may have a new boot/policy/plan. Its admission must bind the
@@ -768,6 +823,8 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
         'AUTHENTIC_ORIGINAL_CHECKPOINT_STATE_PROOF_BEFORE_COPY')
     year_science = trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_SCIENCE_SCOPE
     need((year_contrast_visit_bytes is not None) is year_science, 'CHECKPOINT_WHOLE_H1_YEAR_SCIENCE_BYTES_SCOPE')
+    need((five_side_year_visit_bytes is not None) is ('whole_five_tf_side_year' in trajectory),
+         'CHECKPOINT_FIVE_SIDE_YEAR_BYTES_SCOPE')
     runtime_binding=runtime_compatible(trajectory['runtime_compatibility'],current_runtime,driver_requalification=driver_requalification)
     if driver_requalification is not None:
         need(original_plan_ref==runtime_binding['original_plan']and expected_cursor==runtime_binding['expected_cursor']
@@ -803,11 +860,13 @@ def strict_restore(model,optimizer,checkpoint,*,trajectory,original_plan_ref,exp
     aux0_heads = _checkpoint_aux0_readout_ids(trajectory, model, selected, ids)
     if ('whole_h1_side_supervision' in trajectory or 'whole_h1_support_result' in trajectory
             or 'whole_five_tf_side_continuation' in trajectory or 'whole_five_tf_side_replay' in trajectory
+            or 'whole_five_tf_side_year' in trajectory
             or 'year_contrast_visit_schedule' in trajectory or 'year_contrast_arm' in trajectory
             or trajectory['schedule'].get('scope') == _WHOLE_H1_YEAR_BOUNDARY_SCOPE or year_science):
         _require_whole_h1_checkpoint_slots(trajectory, selected, ids, heads, aux0_heads,
                                           opt['state'], expected_cursor, updates, checkpoint['steps'],
-                                          year_contrast_visit_bytes=year_contrast_visit_bytes)
+                                          year_contrast_visit_bytes=year_contrast_visit_bytes,
+                                          five_side_year_visit_bytes=five_side_year_visit_bytes)
     elif aux0_heads is None:
         need((not updates and not opt['state'])or(heads and heads<=set(opt['state'])
             and all(float(opt['state'][i]['step'])==updates for i in heads)),'CHECKPOINT_READOUT_STEP_POSITION')

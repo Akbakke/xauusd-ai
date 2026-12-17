@@ -7316,19 +7316,18 @@ def require_whole_h1_year_boundary_power_proof(bound):
 
 def require_whole_h1_year_scientific_power_proof(bound):
     """Confirm signed 160 W for one exact full year-contrast arm."""
-    from gx1.audit.native_m5_h1_linear_host_v1 import WHOLE_H1_YEAR_EARLIER_NAME, WHOLE_H1_YEAR_REPEAT_NAME
+    from gx1.audit import native_m5_price_fact_whole_h1_mechanics_run_v1 as year_route
 
     require = _native_v3_development_require
     plan = bound['plan_value']
     execution = plan['execution']
     limits = execution['guard_limits']
     scope = plan['scope']
-    arms = {WHOLE_H1_YEAR_EARLIER_NAME: 'earlier', WHOLE_H1_YEAR_REPEAT_NAME: 'repeat'}
-    require(plan['name'] in arms and plan['role'] == 'scientific'
-        and plan['routing'] == 'whole_provider_H1_certified_S_only_v1'
+    stage = year_route.STAGES.get(plan['name'])
+    require(stage is not None and stage.year_scientific and plan['role'] == stage.role == 'scientific'
+        and plan['routing'] == year_route._method(stage)
         and plan['scientific_fit_authorized'] is True and plan['TEST_authorized'] is False
-        and scope == {'year_arm': arms[plan['name']], 'TRAIN_only': True,
-                      'optimizer_updates': 5171, 'frozen_TRAIN_scoring_rows': 354550}
+        and scope == year_route._scope(stage)
         and scope['TRAIN_only'] is True
         and all(type(scope[key]) is int for key in ('optimizer_updates', 'frozen_TRAIN_scoring_rows'))
         and execution['class'] == 'trainer' and execution['memory'] == '20G' and execution['swap'] == '512M'

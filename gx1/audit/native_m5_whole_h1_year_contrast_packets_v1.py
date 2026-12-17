@@ -315,25 +315,32 @@ def _planned_visits(census, arm):
     return result
 
 
-def _read_early_train(inputs, prepared):
+def _read_early_train(inputs, prepared, *, retain_state=False):
     headers = prepared["target_headers"]
     prices = decode_selected(inputs["earlier_price"], headers["earlier_price"], tuple(price.PRICE_FACT_ARRAY_DTYPES))
     earlier_members = ("issue_ns", "target_start_ns", "validity_ns", "target_present", "mature", "activity_known",
                        "activity", "side_known", "side_up", "provider_hlc_observed", "state_hlc_observed")
+    if retain_state:
+        earlier_members += ("state_window_complete",)
     states = decode_selected(inputs["earlier_state"], headers["earlier_state"],
                              (*visits.AXES, *("state__" + key for key in earlier_members)))
     _need(all(np.array_equal(prices[key], states[key]) for key in visits.AXES)
           and np.array_equal(states["state__issue_ns"], prices["issue_ns"]), "EXACT_JOINED_EARLY_TRAIN_AXES")
     state = {key: states["state__" + key] for key in earlier_members}
     known, up = _early_h1_masks(state, prices["issue_ns"])
-    return {key: states[key] for key in visits.AXES}, prices, known, up
+    target = {key: states[key] for key in visits.AXES}
+    if retain_state:
+        target["state_truth"] = state
+    return target, prices, known, up
 
 
-def _scientific_context(inputs, prepared, *, early):
+def _scientific_context(inputs, prepared, *, early, retain_early_state=False):
     group = "early" if early else "original"
     rows, axes = (visits.EARLY_ROWS, visits.EARLY_AXES) if early else (visits.ORIGINAL_ROWS, visits.ORIGINAL_AXES)
-    read_train = _read_early_train if early else science._load_train
-    target, truth, known, up = read_train(inputs, prepared)
+    if early:
+        target, truth, known, up = _read_early_train(inputs, prepared, retain_state=retain_early_state)
+    else:
+        target, truth, known, up = science._load_train(inputs, prepared)
     issue, source = (truth[key] for key in visits.AXES)
     _need(all(truth[key].shape == (rows,) and visits._digest(truth[key]) == axes[key]
               and np.array_equal(truth[key], target[key]) for key in visits.AXES)
@@ -359,7 +366,7 @@ def _scientific_context(inputs, prepared, *, early):
             "price_task": docs["price_fact_task_contract"], "price_statistics": docs["price_fact_fit_statistics"]}
 
 
-def load_scientific(inputs, prepared, *, arm):
+def load_scientific(inputs, prepared, *, arm, retain_early_state=False):
     """Load one arm's segment contexts and signed visits for the frozen objective."""
     _need(inputs == prepared["inputs"] and arm in ARMS, "EXACT_SCIENTIFIC_INPUTS_AND_ARM")
     visit_bytes = prepared["visit_bytes"]
@@ -368,7 +375,7 @@ def load_scientific(inputs, prepared, *, arm):
     all_visits = _planned_visits(census, arm)
     original = _scientific_context(inputs, prepared, early=False)
     earlier = arm == ARMS[0]
-    prefix = _scientific_context(inputs, prepared, early=True) if earlier else original
+    prefix = _scientific_context(inputs, prepared, early=True, retain_early_state=retain_early_state) if earlier else original
     proof = {"arm": arm, "visit_schedule": VISITS, "visit_bytes": visit_bytes,
              "prefix_visits": census["prefix_visits"], "suffix_visits": census["suffix_visits"],
              "archive_roles": list(ARCHIVE_ROLES if earlier else ORIGINAL_ROLES),
