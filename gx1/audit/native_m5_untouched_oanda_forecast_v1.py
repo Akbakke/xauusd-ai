@@ -1,5 +1,7 @@
 """Seal the candidate's native outputs using a qualified provider and no outcomes."""
 
+from pathlib import Path
+
 import numpy as np
 
 from gx1.audit import native_m5_price_fact_study_v1 as price
@@ -15,6 +17,77 @@ STATE_KEYS = ("activity_logits", "certifiability_logits", "side_logits")
 def _need(ok, reason):
     if not ok:
         raise ValueError("UNTOUCHED_OANDA_FORECAST_" + reason)
+
+
+def restore_candidate_weights(model, candidate):
+    """Authenticate the bound TRAIN capsule and restore only its model state."""
+    import random
+
+    import torch
+
+    from gx1.audit import native_future_state_training_v1 as train
+    from gx1.audit import native_m5_price_fact_order_host_v1 as host
+
+    ref = candidate["training_plan"]
+    plan = host.read(ref)
+    terminal = host.read(candidate["training_terminal"])
+    result = host.read(candidate["training_result"])
+    receipt = host.read(candidate["checkpoint_receipt"])
+    checkpoint_ref = candidate["checkpoint"]
+    trajectory = result["measured"]["trajectory"]
+    cursor = receipt["cursor"]
+    _need(plan["TEST_authorized"] is terminal["test_data_used"] is result["test_data_used"] is False
+          and terminal["status"] == "COMPLETE" and terminal["exit_code"] == 0
+          and terminal["source_unchanged"] is True
+          and terminal["remaining_invocations"] == 0 and terminal["relaunch_allowed"] is False
+          and terminal["plan"] == result["plan"] == receipt["plan"] == ref
+          and terminal["result"] == candidate["training_result"]
+          and result["measured"]["strict_final_restore_verified"] is True
+          and result["measured"]["year_arm"] == "earlier"
+          and type(cursor) is int and cursor == result["optimizer_updates"]
+          and result["measured"]["checkpoints"][f"FINAL{cursor:06d}"]["receipt"] == candidate["checkpoint_receipt"]
+          and model.research_objective == trajectory["model_contract"]
+          and candidate["input_binding"] == trajectory["data_refs"]["input_binding"]
+          and candidate["normalization"] == trajectory["data_refs"]["normalization"]
+          and receipt["checkpoint"] == checkpoint_ref, "ACCEPTED_FROZEN_PARENT")
+
+    core = train.core
+
+    def rng_sha():
+        cuda_rng = torch.cuda.get_rng_state_all() if torch.cuda.is_initialized() else []
+        return core.state_sha((random.getstate(), np.random.get_state(), torch.get_rng_state(), cuda_rng))
+
+    rng_before = rng_sha()
+
+    path = host.typed(checkpoint_ref, Path(plan["output_root"]) / f"FINAL{cursor:06d}.pt")
+    _need(host.file_ref(path) == checkpoint_ref, "CHECKPOINT_BEFORE_OPEN")
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    _need(payload["trajectory"] == trajectory and payload["producer"]["original_plan"] == ref
+          and payload["position"] == train.position(trajectory["schedule"], cursor)
+          and payload["optimizer_parameter_names"] == trajectory["optimizer_parameter_names"]
+          and train.checkpoint_proof(payload) == receipt["proof"], "AUTHENTIC_FULL10_BEFORE_COPY")
+
+    old = price._old()
+    expected, state = model.state_dict(), payload["model_state"]
+    _need(set(state) == set(expected)
+          and all(isinstance(v, torch.Tensor) and v.device.type == "cpu" and v.shape == expected[k].shape
+                  and v.dtype == expected[k].dtype and bool(torch.isfinite(v).all()) for k, v in state.items()),
+          "EXACT_MODEL_TENSORS")
+    buffers = dict(model.named_buffers(remove_duplicate=False))
+    addresses = {key: value.data_ptr() for key, value in buffers.items()}
+    _need(all(torch.equal(state[key], value.detach().cpu()) for key, value in buffers.items() if key in state)
+          and old._outside(model) == receipt["outside"], "IMMUTABLE_FACTORY_STATE")
+    model.load_state_dict(state, strict=True)
+    after = dict(model.named_buffers(remove_duplicate=False))
+    _need(after.keys() == buffers.keys() and all(after[key] is value and value.data_ptr() == addresses[key]
+                                                for key, value in buffers.items())
+          and core.state_sha(model.state_dict()) == receipt["proof"]["model_state"]
+          and old._outside(model) == receipt["outside"] and rng_sha() == rng_before
+          and host.file_ref(path) == checkpoint_ref, "STRICT_MODEL_ONLY_RESTORE")
+    return {"checkpoint": checkpoint_ref, "receipt": candidate["checkpoint_receipt"], "cursor": cursor,
+            "model_state_sha256": receipt["proof"]["model_state"],
+            "full_checkpoint_proof_verified": True, "factory_buffers_preserved": True,
+            "process_rng_and_modes_preserved": True}
 
 
 def capture_month(model, provider, input_binding, checkpoint_receipt, *, output_root, axes, past_state,
