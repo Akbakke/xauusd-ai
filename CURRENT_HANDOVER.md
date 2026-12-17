@@ -54,12 +54,14 @@ felles batch- og scoreakser og alle 288 prisskårer per fase.
 
 OANDA-kvittering `d0673b29` dokumenterer at ingen kvalifisert
 urørt DEV-periode er tilgjengelig. Ti manifest matchet.
-Okt–nov-opptaket har 25 brukbare D1-rader. Kravet er 252
-etter oppvarming. Selv optimistisk dekning til 17.12 gir
-høyst 170 UTC-datoer etter V3 eller 108 etter forseglet V4.
-Null råpayload, nye brokerkall eller TEST-tilgang. En fysisk
-adskilt native M5-akse med tilstrekkelig D1-dekning er neste
-kvalifiseringskrav.
+Den aktive V3-serien har 1 215 514 M5-rader fra 1. juni 2009
+til 30. juni 2026. Januar–juni 2026 er brukt i utvikling.
+Det separate opptaket fra 1. oktober til 5. november 2026
+har 6 888 M5-rader og 25 observerte D1 ATR-rader. Kravet
+for en ny periode er 252 brukbare D1-indekser etter oppvarming.
+Selv optimistisk dekning til 17.12 gir høyst 170 UTC-datoer
+etter V3 eller 108 etter forseglet V4. Null råpayload, nye
+brokerkall eller TEST-tilgang i kvalifiseringen.
 
 Oppryddingen slettet 1 810 regenererbare cachefiler på
 48 100 493 logiske byte. Dette var 1 494 i staging, 164 i
