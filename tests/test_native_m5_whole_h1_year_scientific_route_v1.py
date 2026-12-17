@@ -37,3 +37,24 @@ def test_exact_year_scientific_launch_and_power_limits(stage, monkeypatch):
         wrong["scope"]["certified_side_supervision"] = ["H1"]
         with pytest.raises(RuntimeError, match="YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE"):
             proof({"plan_value": wrong})
+
+
+def test_five_side_recovery_uses_only_the_remaining_exact_scope(monkeypatch):
+    stage = route.FIVE_SIDE_YEAR_RESUME
+    scope = route._scope(stage)
+    assert stage.updates == 3694
+    assert scope["restored_logical_cursor"] + scope["optimizer_updates"] == scope["logical_total_optimizer_updates"] == 5171
+    assert "PREFIX001477.pt" not in stage.outputs and "PREFIX_2025.npz" not in stage.outputs
+    plan = {"name": stage.name, "role": stage.role, "routing": route._method(stage),
+            "scope": scope, "execution": route._execution(stage),
+            "scientific_fit_authorized": True, "TEST_authorized": False}
+    for key, value in (("GPU_MAX_POWER_LIMIT_W", 160), ("GPU_MAX_POWER_DRAW_W", 210),
+                       ("MAX_WALL_SECONDS", 45030), ("MODEL_MAX_WALL_SECONDS", 45000)):
+        monkeypatch.setenv("GX1_TRAINER_" + key, str(value))
+    monkeypatch.setattr(route.guards, "_signed_cuda_power_limit_proof", lambda _, target: target)
+    proof = route.guards.require_whole_h1_year_scientific_power_proof
+    assert proof({"plan_value": plan}) == 160
+    wrong = deepcopy(plan)
+    wrong["scope"]["optimizer_updates"] = 5171
+    with pytest.raises(RuntimeError, match="YEAR_SCIENTIFIC_EXACT_SIGNED_RESOURCE_SCOPE"):
+        proof({"plan_value": wrong})

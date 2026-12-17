@@ -547,12 +547,62 @@ def whole_five_tf_side_replay_boot():
 
 FIVE_SIDE_YEAR_EARLIER_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001"
 FIVE_SIDE_YEAR_REPEAT_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_20261217_001"
-FIVE_SIDE_YEAR_ARMS = {FIVE_SIDE_YEAR_EARLIER_NAME: "earlier", FIVE_SIDE_YEAR_REPEAT_NAME: "repeat"}
+FIVE_SIDE_YEAR_RESUME_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_RESUME_20261217_001"
+FIVE_SIDE_YEAR_ARMS = {FIVE_SIDE_YEAR_EARLIER_NAME: "earlier", FIVE_SIDE_YEAR_REPEAT_NAME: "repeat",
+                      FIVE_SIDE_YEAR_RESUME_NAME: "repeat"}
+FIVE_SIDE_YEAR_STOP = {
+    "path": str(EVIDENCE / (FIVE_SIDE_YEAR_REPEAT_NAME + "_GUARD_STOP.json")),
+    "sha256": "ee7768a5d6fb32fab055bcebb1ce57b70d166b431fae6a7f376aebd60421f83a",
+}
+FIVE_SIDE_YEAR_STOP_ARCHIVE = {
+    "path": str(EVIDENCE / (FIVE_SIDE_YEAR_REPEAT_NAME + "_GUARD_STOP_FINAL.receipt.json")),
+    "sha256": "d994ccae31c93f4f70b11b422f307da5a682dc9b783d617d1d949af8ce29224a",
+}
 FIVE_SIDE_YEAR_PREDECESSOR = {FIVE_SIDE_YEAR_EARLIER_NAME: WHOLE_FIVE_TF_SIDE_REPLAY_NAME,
                               FIVE_SIDE_YEAR_REPEAT_NAME: FIVE_SIDE_YEAR_EARLIER_NAME}
 
 
+def five_side_year_recovery_refs():
+    stop = host.read(FIVE_SIDE_YEAR_STOP)
+    archive = host.read(FIVE_SIDE_YEAR_STOP_ARCHIVE)
+    manifest = host.read(archive["manifest"])
+    old = EVIDENCE / FIVE_SIDE_YEAR_REPEAT_NAME
+    plan = host.read(stop["plan"], old.with_name(old.name + "_PLAN.json"))
+    claim = host.read(stop["claim"], old / "CLAIM.json")
+    receipt = host.read(stop["receipt"], old / "PREFIX001477_RECEIPT.json")
+    need(stop["schema_version"] == "gx1_five_side_year_external_guard_stop_v1"
+         and stop["status"] == "FAILED_CONSUMED" and stop["exit_code"] == 75
+         and stop["reason"] == "telemetry_unavailable" and stop["retained_cursor"] == 1477
+         and stop["remaining_invocations"] == claim["remaining_invocations"] == 0
+         and stop["relaunch_allowed"] is stop["test_data_used"] is stop["TEST_authorized"] is False
+         and stop["worker_terminal_present"] is stop["worker_result_present"] is False
+         and plan["name"] == FIVE_SIDE_YEAR_REPEAT_NAME and plan["TEST_authorized"] is False
+         and stop["plan"] == claim["plan"] == receipt["plan"] == manifest["plan"] == archive["plan"]
+         and stop["active_policy"] == claim["policy"] and plan["reboot"] == stop["boot_proof"]
+         and plan["hardware_profile"] == stop["hardware_profile"]
+         and stop["guard_log"]["path"] == claim["execution"]["guard_log_path"]
+         and receipt["cursor"] == 1477 and receipt["checkpoint"] == stop["checkpoint"]
+         and host.typed(stop["checkpoint"]) == old / "PREFIX001477.pt"
+         and host.typed(stop["forecast"]) == old / "PREFIX_2025.npz", "FIVE_SIDE_YEAR_EXACT_STOP_AND_PREFIX")
+    refs = [FIVE_SIDE_YEAR_STOP, stop["plan"], stop["claim"], stop["receipt"], stop["checkpoint"],
+            stop["forecast"], stop["guard_log"], stop["launcher_log"], stop["trainer_stdio_log"],
+            stop["active_policy"], stop["SOURCE"], stop["preflight"], stop["boot_proof"], stop["hardware_profile"]]
+    members = {item["path"]: item["sha256"] for item in manifest["members"]}
+    need(archive["name"] == manifest["name"] == FIVE_SIDE_YEAR_REPEAT_NAME
+         and archive["label"] == manifest["label"] == "GUARD_STOP_FINAL"
+         and archive["independent_member_readback"] is archive["fsync_file_and_parent"] is True
+         and archive["storage_scope"] == "local_3090" and archive["separate_disk"] is False
+         and archive["members_verified"] == len(refs) == len(members)
+         and members == {ref["path"]: ref["sha256"] for ref in refs}, "FIVE_SIDE_YEAR_AUTHENTIC_GUARD_STOP_ARCHIVE")
+    inputs = {key: stop[key] for key in ("plan", "receipt", "checkpoint", "forecast")}
+    parents = [ref for ref in refs if ref not in (inputs["checkpoint"], inputs["forecast"])]
+    return inputs, [*parents, FIVE_SIDE_YEAR_STOP_ARCHIVE, archive["manifest"]]
+
+
 def five_side_year_boot(name):
+    if name == FIVE_SIDE_YEAR_RESUME_NAME:
+        stop = host.read(FIVE_SIDE_YEAR_STOP)
+        return BootContext(name, FIVE_SIDE_YEAR_STOP, stop["boot_proof"], name.lower())
     previous = FIVE_SIDE_YEAR_PREDECESSOR[name]
     return BootContext(name, file_ref(EVIDENCE / previous / "TERMINAL.json"),
                        file_ref(EVIDENCE / (previous + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"), name.lower())
@@ -701,10 +751,14 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
         and "result" not in previous and previous["remaining_invocations"] == 0
         and previous["relaunch_allowed"] is False
     )
+    five_side_recovery = context.name == FIVE_SIDE_YEAR_RESUME_NAME and context == five_side_year_boot(context.name)
+    if five_side_recovery:
+        five_side_year_recovery_refs()
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected)
+         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
+              or five_side_recovery)
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")

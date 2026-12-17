@@ -9,6 +9,8 @@ import numpy as np
 from gx1.audit import native_future_state_training_v1 as train
 from gx1.audit import native_m5_price_fact_order_host_v1 as host
 METHOD = train.FIVE_SIDE_YEAR_METHOD
+RECOVERY_METHOD = "resume_matched_five_side_repeat_from_verified_prefix_1477_v1"
+RECOVERY_PARENT = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_20261217_001"
 TIMEFRAMES = train.FIVE_SIDE_YEAR_TIMEFRAMES
 CAPSULES = ("PREFIX001477", "FINAL005171")
 FORECASTS = ("PREFIX_2025.npz", "FINAL_2025.npz")
@@ -93,6 +95,31 @@ def bindings(arm):
     return inputs, parents
 
 
+def _resume_parent(resume):
+    _need(set(resume) == {"plan", "receipt", "checkpoint", "forecast"}, "EXACT_RESUME_REFERENCES")
+    parent_root = host.EVIDENCE / RECOVERY_PARENT
+    plan = host.read(resume["plan"], parent_root.with_name(RECOVERY_PARENT + "_PLAN.json"))
+    receipt = host.read(resume["receipt"], parent_root / (CAPSULES[0] + "_RECEIPT.json"))
+    host.typed(resume["checkpoint"], parent_root / (CAPSULES[0] + ".pt"))
+    host.typed(resume["forecast"], parent_root / FORECASTS[0])
+    _need(plan["name"] == RECOVERY_PARENT and plan["routing"] == METHOD and plan["TEST_authorized"] is False
+          and receipt["plan"] == resume["plan"] and receipt["checkpoint"] == resume["checkpoint"]
+          and receipt["cursor"] == 1477 and receipt["selected_canonical_batches"] == []
+          and set(receipt["proof"]) == {"trajectory", "position", "model_state", "optimizer_state", "scheduler_state",
+                                        "rng_state", "training", "optimizer_parameter_names", "steps", "scores"},
+          "EXACT_DURABLE_PREFIX_CAPSULE")
+    return plan, receipt
+
+
+def recovery_bindings(resume):
+    """Bind the stopped arm's exact prefix and forecast without opening either payload."""
+    plan, _ = _resume_parent(resume)
+    inputs, parents = bindings("repeat")
+    _need(plan["inputs"] == inputs, "EXACT_PARENT_NUMERICAL_INPUTS")
+    additions = {"prefix_checkpoint": resume["checkpoint"], "prefix_forecast": resume["forecast"]}
+    return {**inputs, **additions}, [*parents, resume["plan"], resume["receipt"]]
+
+
 def score_cohort(target, masks, scope, forecast):
     """Verify the common 2025 forecast and physical bar axes using target data only."""
     from gx1.audit import native_m5_price_fact_whole_h1_bar_readout_v1 as bar
@@ -122,14 +149,14 @@ def score_cohort(target, masks, scope, forecast):
     return selection, choices
 
 
-def _score_context(ctx, masks, scope, forecast, reference, fits, name, model, counts, root):
+def _score_context(ctx, masks, scope, forecast, reference, fits, name, model, counts, root, *, existing_forecast=None):
     from gx1.audit import native_m5_five_side_pair_work_v1 as five
 
     selection, choices = score_cohort(ctx["target"], masks, scope, forecast)
     priors = [fits["table"][tf]["P_UP"] for tf in TIMEFRAMES]
     scored = five.pair._score(model, ctx, (selection, choices["H1"]),
                              {"frozen_TRAIN_prior_P_UP": priors[five.bar.H1]}, counts, root, name,
-                             require_q1_reference=False)
+                             require_q1_reference=False, existing_forecast=existing_forecast)
     by_tf = five._all_side_scores(ctx, name, scored["forecast"], selection, {name: choices}, masks, priors)
     for tf, measured in by_tf.items():
         support = measured["true_issue_support"]
@@ -172,17 +199,17 @@ def _side_masks(prefix, original, observations):
     return known, masks
 
 
-def _restore_endpoint(model, optimizer, trajectory, binding, runtime, live, root, steps, scores, counts,
-                      visits_bytes, side_bytes, name):
+def _strict_restore_endpoint(model, optimizer, trajectory, binding, runtime, live, receipt, counts,
+                             visits_bytes, side_bytes, name):
     import torch
 
     from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as science
 
-    cursor, old = len(steps), science.price._old()
-    saved = old.previous._checkpoint(model, optimizer, trajectory, binding, cursor, steps,
-                                     scores, live, root, name, counts)
-    receipt = saved["receipt_document"]
-    payload = torch.load(receipt["checkpoint"]["path"], map_location="cpu", weights_only=True)
+    old = science.price._old()
+    cursor, checkpoint = receipt["cursor"], receipt["checkpoint"]
+    _need(receipt["plan"] == binding and host.file_ref(Path(checkpoint["path"])) == checkpoint,
+          "EXACT_CHECKPOINT_BEFORE_OPEN:" + name)
+    payload = torch.load(checkpoint["path"], map_location="cpu", weights_only=True)
     counts["checkpoint_loads"] += 1
     position = train.strict_restore(
         model, optimizer, payload, trajectory=trajectory, original_plan_ref=binding, expected_cursor=cursor,
@@ -190,13 +217,27 @@ def _restore_endpoint(model, optimizer, trajectory, binding, runtime, live, root
         optimizer_parameter_names=trajectory["optimizer_parameter_names"],
         year_contrast_visit_bytes=visits_bytes, five_side_year_visit_bytes=side_bytes)
     counts["model_restores"] += 1
+    steps, scores = payload["steps"], payload["scores"]
     live_checkpoint = train.make_checkpoint(
         model, optimizer, trajectory=trajectory, original_plan_ref=binding, lane="scientific", cursor=cursor,
         steps=steps, scores=scores, producer_runtime=live, optimizer_parameter_names=trajectory["optimizer_parameter_names"])
     _need(position == train.position(trajectory["schedule"], cursor)
           and train.checkpoint_proof(live_checkpoint) == receipt["proof"]
           and old._outside(model) == receipt["outside"]
-          and host.file_ref(Path(receipt["checkpoint"]["path"])) == receipt["checkpoint"], "FULL10_RESTORE:" + name)
+          and host.file_ref(Path(checkpoint["path"])) == checkpoint, "FULL10_RESTORE:" + name)
+    return steps, scores
+
+
+def _restore_endpoint(model, optimizer, trajectory, binding, runtime, live, root, steps, scores, counts,
+                      visits_bytes, side_bytes, name):
+    from gx1.audit import native_m5_price_fact_whole_h1_train_work_v1 as science
+
+    old = science.price._old()
+    saved = old.previous._checkpoint(model, optimizer, trajectory, binding, len(steps), steps,
+                                     scores, live, root, name, counts)
+    restored = _strict_restore_endpoint(model, optimizer, trajectory, binding, runtime, live,
+                                        saved["receipt_document"], counts, visits_bytes, side_bytes, name)
+    _need(restored == (steps, scores), "EXACT_PUBLISHED_ENDPOINT_LEDGER")
     return saved
 
 
@@ -218,7 +259,12 @@ def _visit_masks(context, truth, take, visit, signed):
     return known, up, cells, hashes
 
 
-def run(inputs, *, arm, runtime, binding, root, source_owners):
+def resume_repeat(inputs, *, runtime, binding, root, source_owners, resume):
+    return run(inputs, arm="repeat", runtime=runtime, binding=binding, root=root, source_owners=source_owners,
+               resume=resume)
+
+
+def run(inputs, *, arm, runtime, binding, root, source_owners, resume=None):
     import torch
 
     from gx1.audit import native_m5_five_side_pair_work_v1 as five
@@ -230,6 +276,12 @@ def run(inputs, *, arm, runtime, binding, root, source_owners):
     parent_refs = {ref["path"]: ref for ref in parents}
     _need(raw_inputs == data_inputs and all(parent_refs.get(ref["path"]) == ref for ref in data_parents),
           "EXACT_DATA003_INPUT_OWNER_LINEAGE")
+    parent_plan, parent_receipt = (None, None)
+    if resume is not None:
+        _need(arm == "repeat", "RECOVERY_ONLY_FOR_REPEAT")
+        parent_plan, parent_receipt = _resume_parent(resume)
+        _need(parent_plan["inputs"] == expected, "EXACT_PARENT_NUMERICAL_INPUTS")
+        expected = {**expected, "prefix_checkpoint": resume["checkpoint"], "prefix_forecast": resume["forecast"]}
     _need(expected == inputs and not torch.cuda.is_initialized(), "EXACT_ARM_AND_IDLE_CPU")
     arm_name, h1_expected = year.ARMS[arm]
     counts = dict.fromkeys(science.COUNT_KEYS, 0)
@@ -275,7 +327,30 @@ def run(inputs, *, arm, runtime, binding, root, source_owners):
     scores = {"INITIAL": aux0["inputs"]["initial_result"]}
     extra_steps = dict.fromkeys(five.EXTRA, 0)
     h1_steps = 0
-    for index, (visit, side_visit) in enumerate(zip(schedule, cohort, strict=True)):
+    start_cursor = 0
+    recovery = {}
+    if resume is not None:
+        prior_trajectory = {**trajectory, "source_owners": parent_plan["source_owners"]}
+        steps, scores = _strict_restore_endpoint(model, optimizer, prior_trajectory, resume["plan"], runtime, live,
+                                                parent_receipt, counts, visits_bytes, side_bytes, CAPSULES[0])
+        start_cursor = len(steps)
+        _need(start_cursor == year.PREFIX_PACKETS and scores == {"INITIAL": aux0["inputs"]["initial_result"]},
+              "EXACT_PREFIX_CURSOR_AND_FROZEN_SCORES")
+        h1_steps = steps[-1]["h1_optimizer_step"]
+        extra_steps = {tf: sum(step["extra_side_support"][tf]["known"] > 0 for step in steps) for tf in five.EXTRA}
+        restored_state = old._state(model)
+        all_scores["prefix_2025"] = _score_context(
+            original, masks, scope, reference["prediction"], reference, fits, FORECASTS[0], model, counts, root,
+            existing_forecast=resume["forecast"])
+        _need(old._state(model) == restored_state, "PREFIX_PRICE_RECONSTRUCTION_PRESERVES_FULL_RNG_AND_MODES")
+        trajectory["five_side_year_recovery"] = {"method": RECOVERY_METHOD, "origin": resume["plan"],
+                                                 "prefix_receipt": resume["receipt"], "cursor": start_cursor}
+        del prefix, prefix_masks
+        recovery = {"recovery_method": RECOVERY_METHOD, "start_cursor": start_cursor, "resume": resume,
+                    "new_fit_rows": year.ORIGINAL_ROWS, "new_price_optimizer_steps": year.ORIGINAL_PACKETS,
+                    "prefix_forecast_bitexact": True}
+    for index in range(start_cursor, len(schedule)):
+        visit, side_visit = schedule[index], cohort[index]
         early = index < year.PREFIX_PACKETS
         ctx, cert = (prefix, prefix_masks) if early else (original, masks["S"])
         take = data.validate_visit(ctx, visit)
@@ -311,8 +386,10 @@ def run(inputs, *, arm, runtime, binding, root, source_owners):
     per_segment = support["per_segment"]
     _need(all(side_steps[tf] == per_segment[arm_name][tf]["update"] + per_segment["shared_original_suffix"][tf]["update"]
               for tf in TIMEFRAMES)
-          and h1_steps == h1_expected and counts["optimizer_updates"] == counts["backward_calls"] == year.PACKETS
-          and counts["model_restores"] == len(CAPSULES) and tuple(checkpoints) == CAPSULES,
+          and h1_steps == h1_expected
+          and counts["optimizer_updates"] == counts["backward_calls"] == year.PACKETS - start_cursor
+          and counts["model_restores"] == len(CAPSULES)
+          and tuple(checkpoints) == (CAPSULES if resume is None else CAPSULES[1:]),
           "MATCHED_NATIVE_UPDATE_AND_RESTORE_BUDGET")
     return {"year_arm": arm, "method": METHOD, "steps": steps, "trajectory": trajectory,
             "checkpoints": checkpoints, "counts": counts, "scores": all_scores,
@@ -321,4 +398,4 @@ def run(inputs, *, arm, runtime, binding, root, source_owners):
                 "prefix_targets_mature_before_2025": True, "normalization_includes_2025": True,
                 "final_weights_fit_on_2025": True},
             "strict_prefix_restore_verified": True, "strict_final_restore_verified": True,
-            "TRAIN_only": True, "test_data_used": False}
+            "TRAIN_only": True, "test_data_used": False, **recovery}

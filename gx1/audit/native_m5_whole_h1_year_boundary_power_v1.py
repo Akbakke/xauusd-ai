@@ -171,7 +171,8 @@ def stage_for_boot(stage, scope_ref, source_commit):
           'BOUND_READY_PREBOOT')
     host.fresh(pre['observation']['completed_utc'])
     before = _keeper()
-    power_before = _live_power(200)
+    live_before = 160 if stage.five_side_year_recovery else 200
+    power_before = _live_power(live_before)
     raw = _baseline_bytes(CONFIG)
     staged = raw.replace(b'"power_limit_w":200', b'"power_limit_w":160')
     _need(before['disk_sha256'] == BASELINE_SHA and hashlib.sha256(staged).hexdigest() == STAGED_SHA,
@@ -190,7 +191,7 @@ def stage_for_boot(stage, scope_ref, source_commit):
     _need(after['last_start_utc'] == before['last_start_utc'], 'NO_PREBOOT_KEEPER_RESTART')
     return host.publish(stage.sidecar(STAGED), {'status': 'STAGED_FOR_ONE_PHYSICAL_BOOT', 'plan_name': stage.name,
                         'intent': intent, 'staged_config_sha256': STAGED_SHA, 'keeper': after,
-                        'live_after': _live_power(200), 'observed_utc': host.stamp()})
+                        'live_after': _live_power(live_before), 'observed_utc': host.stamp()})
 
 
 def qualify_live_profile(stage, scope_ref, source_commit):

@@ -132,7 +132,8 @@ def _restore(model, optimizer, prepared, runtime, role, counts):
     return payload["steps"], payload["scores"], trajectory
 
 
-def _score(model, ctx, axis, controls, counts, root, filename, *, require_q1_reference=True):
+def _score(model, ctx, axis, controls, counts, root, filename, *, require_q1_reference=True,
+           existing_forecast=None):
     import torch
 
     scored, take = axis
@@ -181,7 +182,16 @@ def _score(model, ctx, axis, controls, counts, root, filename, *, require_q1_ref
                           {"true_QUIET": a & ~activity, "true_ACTIVE": a & activity}),
                          ("P_SIDE_CERTIFIED", np.exp(-np.logaddexp(0.0, -logits["certifiability_logits"][:, h1].astype(np.float64))),
                           {"true_UNKNOWN_given_observed_active": c & ~side, "true_CERTIFIED": side}))}
-    saved = old._publish_direction_path_npz(root, filename, pack)
+    if existing_forecast is None:
+        saved = old._publish_direction_path_npz(root, filename, pack)
+    else:
+        _need(Path(existing_forecast["path"]).name == filename, "EXACT_EXISTING_FORECAST_NAME")
+        headers = {key: {"shape": list(array.shape), "dtype": array.dtype.str, "sha256": bars.digest(array)}
+                   for key, array in pack.items()}
+        # The existing immutable forecast must match every restored state logit bit;
+        # the new forwards recover the unpublished 288-horizon price scores.
+        bars.decode_selected(existing_forecast, headers, tuple(pack))
+        saved = {"arrays": existing_forecast, "array_headers": headers}
     summary = bars._score_selection(pack["side_logits"][chosen, bars.H1], ctx["h1_up"][take], pack["issue_ns"][chosen],
                                     controls["frozen_TRAIN_prior_P_UP"])
     if require_q1_reference:
