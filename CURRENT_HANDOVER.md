@@ -6,6 +6,26 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Historisk OANDA-arbeid på lagrede data
+
+Kilde V3 inneholder 500 435 verifiserte M5-rader fra 2010–2016.
+Klokkekontrollen fant 1 553 D1-vinduer med M5-dekning før 2016.
+Det gir historikk til en tidligere, kronologisk avgrensning.
+Kvalifisering av en faktisk urørt historisk skåringsblokk krever
+egen kontroll av tidligere bruk, ferdige features og moden fasit.
+
+Raskeste tilgjengelige utviklingskontroll er den ferdig
+materialiserte 2019→2020-blokken fra DATA-terminal `b91b957e`.
+Begge arkivhashene er revalidert. 2019 har 5 867 FIT-rader.
+2020 har 5 828 inndatarader uten fasit i samme pakke. FIT-ruten
+står før plan og CLAIM. Fem tidsrammer er bundet. Revalider
+kilde og vert før den separate CPU-fitten og lås prognosen
+før separat skåring på 2020. 2020 ble brukt i tidligere GX1-
+forskning. Denne kontrollen gir historisk utviklingsevidens.
+
+Den uavhengige bekreftelsen av desember-checkpointet står i
+egen ventende kildekvalifisering. TEST forblir forseglet.
+
 ### Verifisert årskontrast på fem tidsrammer
 
 Begge armer er forbrukt og FINAL-verifisert. De startet fra

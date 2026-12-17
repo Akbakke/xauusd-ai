@@ -3879,6 +3879,37 @@
         },
         "training_authorized": false
       },
+      "historical_oanda_development_next": {
+        "TEST_authorized": false,
+        "data_FINAL": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001_FINAL.receipt.json",
+          "sha256": "007d2c517adffdc8883e165399a865e2386175480f5ed41e5aa26d4d2723f77d"
+        },
+        "data_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001/RESULT.json",
+          "sha256": "ab0561c4ccb93b5769cc446a3b3f8a57170113cd5da55ab504ef79e0135efe81"
+        },
+        "data_terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001/TERMINAL.json",
+          "sha256": "b91b957e06dafecc69c919e5f3dd02a83467ad72fda9aa43b3c3e022a6dd2d9d"
+        },
+        "execution_authorized": false,
+        "fit_rows_2019": 5867,
+        "label_free_score_input_rows_2020": 5828,
+        "native_training_authorized": false,
+        "next_action": "Requalify the prepared 2019 CPU research fit on current source and host, then bind its frozen 2020 DEV score separately after successful exact admission. This development route uses local OANDA data.",
+        "only_labeling": "Historical DEV; other GX1 research already used 2020.",
+        "previous_host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_FIT_20261215_001_HOST_SCOPE.json",
+          "sha256": "2d8b656dd4160c4f60712e38c89024844ed4bb3cf87002b6257b333f4d1b30bb"
+        },
+        "research_fit_authorized": false,
+        "source_manifest": {
+          "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+          "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+        },
+        "state": "VERIFIED_PREPARED_DATA_FIT_PENDING"
+      },
       "known_limits": [
         "Full TRAIN primary price NLL/Brier remain worse despite weak within-month TRAIN rank and separate QUIET proper-score gains.",
         "Measured bias drift, selective same-panel regression, auxiliary-gradient dominance/conflict and local post-attention gate concentration are not isolated full causal explanations or useful feature importance.",
@@ -7737,7 +7768,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
+      "next_action": "Requalify the prepared 2019 CPU research fit on current source and host, then bind its frozen 2020 DEV score separately after successful exact admission. This development route uses local OANDA data. Preserve TEST.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -8480,6 +8511,37 @@
       "status": "COMPLETE_CONSUMED_FINAL_MAC_VERIFIED",
       "training_authorized": false
     },
+    "historical_oanda_development_next": {
+      "TEST_authorized": false,
+      "data_FINAL": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001_FINAL.receipt.json",
+        "sha256": "007d2c517adffdc8883e165399a865e2386175480f5ed41e5aa26d4d2723f77d"
+      },
+      "data_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001/RESULT.json",
+        "sha256": "ab0561c4ccb93b5769cc446a3b3f8a57170113cd5da55ab504ef79e0135efe81"
+      },
+      "data_terminal": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_DATA_20261215_001/TERMINAL.json",
+        "sha256": "b91b957e06dafecc69c919e5f3dd02a83467ad72fda9aa43b3c3e022a6dd2d9d"
+      },
+      "execution_authorized": false,
+      "fit_rows_2019": 5867,
+      "label_free_score_input_rows_2020": 5828,
+      "native_training_authorized": false,
+      "next_action": "Requalify the prepared 2019 CPU research fit on current source and host, then bind its frozen 2020 DEV score separately after successful exact admission. This development route uses local OANDA data.",
+      "only_labeling": "Historical DEV; other GX1 research already used 2020.",
+      "previous_host_scope": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_DEV_FIT_20261215_001_HOST_SCOPE.json",
+        "sha256": "2d8b656dd4160c4f60712e38c89024844ed4bb3cf87002b6257b333f4d1b30bb"
+      },
+      "research_fit_authorized": false,
+      "source_manifest": {
+        "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+        "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+      },
+      "state": "VERIFIED_PREPARED_DATA_FIT_PENDING"
+    },
     "latest_2025_reference_terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001/TERMINAL.json",
       "sha256": "4f3330284325548689ee236e44e8d5af1a7c60461ce10c1dcf1ea96488cbdaff"
@@ -8528,7 +8590,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
+    "next_action": "Requalify the prepared 2019 CPU research fit on current source and host, then bind its frozen 2020 DEV score separately after successful exact admission. This development route uses local OANDA data. Preserve TEST.",
     "observed_utc": "2026-12-17T14:37:24.675828+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -16143,7 +16205,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
+  "next_action": "Requalify the prepared 2019 CPU research fit on current source and host, then bind its frozen 2020 DEV score separately after successful exact admission. This development route uses local OANDA data. Preserve TEST.",
   "observed_utc": "2026-12-17T14:37:24.675828+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
