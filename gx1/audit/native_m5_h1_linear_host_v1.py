@@ -342,12 +342,12 @@ EARLY_DEV_FIT_BOOT = BootContext(
 
 
 EARLY_DEV_FIT_REQUALIFIED_BOOT = BootContext(
-    "M5_EARLY_DEV_FIT_20261218_001",
+    "M5_EARLY_DEV_FIT_20261218_002",
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_RESUME_20261217_002/TERMINAL.json"),
      "sha256": "8d64c584103f989c5a0d69f57517aeb680174cf94ce03400713102fde08a6775"},
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_RESUME_20261217_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json"),
      "sha256": "1d8bdddaab01cb7dd8def727df62e4f3893721ee74d551f05d42be3c3ad30da2"},
-    "m5_early_dev_fit_20261218_001",
+    "m5_early_dev_fit_20261218_002",
 )
 
 
@@ -716,7 +716,7 @@ def _centered_up_context(context):
 
 
 def _aux0_defender_context(context):
-    return context in (AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
+    return context in (EARLY_DEV_FIT_REQUALIFIED_BOOT, AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
