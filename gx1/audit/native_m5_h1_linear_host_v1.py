@@ -547,7 +547,7 @@ def whole_five_tf_side_replay_boot():
 
 FIVE_SIDE_YEAR_EARLIER_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_EARLIER_20261217_001"
 FIVE_SIDE_YEAR_REPEAT_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_20261217_001"
-FIVE_SIDE_YEAR_RESUME_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_RESUME_20261217_001"
+FIVE_SIDE_YEAR_RESUME_NAME = "M5_PRICE_FACT_AUX0_FIVE_SIDE_YEAR_REPEAT_RESUME_20261217_002"
 FIVE_SIDE_YEAR_ARMS = {FIVE_SIDE_YEAR_EARLIER_NAME: "earlier", FIVE_SIDE_YEAR_REPEAT_NAME: "repeat",
                       FIVE_SIDE_YEAR_RESUME_NAME: "repeat"}
 FIVE_SIDE_YEAR_STOP = {
@@ -595,7 +595,9 @@ def five_side_year_recovery_refs():
          and archive["members_verified"] == len(refs) == len(members)
          and members == {ref["path"]: ref["sha256"] for ref in refs}, "FIVE_SIDE_YEAR_AUTHENTIC_GUARD_STOP_ARCHIVE")
     inputs = {key: stop[key] for key in ("plan", "receipt", "checkpoint", "forecast")}
-    parents = [ref for ref in refs if ref not in (inputs["checkpoint"], inputs["forecast"])]
+    # The archived policy snapshot is verified above; its working-tree path is mutable.
+    archive_only = (inputs["checkpoint"], inputs["forecast"], stop["active_policy"])
+    parents = [ref for ref in refs if ref not in archive_only]
     return inputs, [*parents, FIVE_SIDE_YEAR_STOP_ARCHIVE, archive["manifest"]]
 
 
