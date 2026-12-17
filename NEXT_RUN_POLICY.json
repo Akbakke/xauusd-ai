@@ -7737,7 +7737,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a physically disjoint native M5 OANDA source with 252 usable D1 indices after warmup before prospective scoring. Preserve TEST.",
+      "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -8414,7 +8414,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a physically disjoint native M5 OANDA source with 252 usable D1 indices after warmup before prospective scoring. Preserve TEST.",
+    "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
     "observed_utc": "2026-12-17T14:37:24.675828+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
@@ -15915,7 +15915,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a physically disjoint native M5 OANDA source with 252 usable D1 indices after warmup before prospective scoring. Preserve TEST.",
+  "next_action": "Qualify a short untouched post-fit OANDA offline score block and contiguous TEST-excluded input history. Each issue requires 252 usable closed D1 indices after indicator warmup. Preserve TEST.",
   "observed_utc": "2026-12-17T14:37:24.675828+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

@@ -57,11 +57,16 @@ urørt DEV-periode er tilgjengelig. Ti manifest matchet.
 Den aktive V3-serien har 1 215 514 M5-rader fra 1. juni 2009
 til 30. juni 2026. Januar–juni 2026 er brukt i utvikling.
 Det separate opptaket fra 1. oktober til 5. november 2026
-har 6 888 M5-rader og 25 observerte D1 ATR-rader. Kravet
-for en ny periode er 252 brukbare D1-indekser etter oppvarming.
-Selv optimistisk dekning til 17.12 gir høyst 170 UTC-datoer
-etter V3 eller 108 etter forseglet V4. Null råpayload, nye
-brokerkall eller TEST-tilgang i kvalifiseringen.
+har 6 888 M5-rader og 25 observerte D1 ATR-rader. Hver
+utstedelse trenger 252 sammenhengende, lukkede og brukbare
+D1-indekser som inngang etter indikatoroppvarming. En kortere
+urørt skåringsblokk kan bruke eldre, kausalt kjent OANDA-historikk
+som kontekst der kilden er sammenhengende og fysisk utenfor TEST.
+V3 slutter 1. juli. Fra V3-slutt til starten på oktoberopptaket
+går det 92 dager og 13 timer 25 minutter, som omfatter den
+forseglede perioden. De to kildene gir derfor ingen kvalifisert
+sammenhengende inngang. Null råpayload, nye brokerkall eller
+TEST-tilgang i kvalifiseringen.
 
 Oppryddingen slettet 1 810 regenererbare cachefiler på
 48 100 493 logiske byte. Dette var 1 494 i staging, 164 i
