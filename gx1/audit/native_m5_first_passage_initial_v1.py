@@ -1,0 +1,711 @@
+"""One pre-TEST first-passage INITIAL and an independent, zero-update restore."""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+from gx1.contracts.native_m5_direction_io_firewall_v1 import (
+    install_native_m5_direction_io_firewall,
+)
+
+if __name__ == "__main__":
+    FIREWALL = install_native_m5_direction_io_firewall()
+
+import numpy as np
+import torch
+from torch import nn
+
+from gx1.audit import native_m5_historical_path_paired_v1 as paired
+from gx1.audit import native_m5_first_hit_opportunity_study_v1 as source
+from gx1.models import native_m5_first_passage_risk_v1 as risk
+from gx1.features import entry_specialist_feature_groups_v1 as profiles
+
+gates, first, base, event = paired.gates, paired.first, paired.learning, paired.event
+diag, host, need, read = gates.diag, gates.host, gates.need, gates.read
+INITIAL = "M5_FIRST_PASSAGE_INITIAL_20261218_001"
+RESTORE = "M5_FIRST_PASSAGE_RESTORE_20261218_001"
+PARENT = dict(
+    path=str(host.EVIDENCE / paired.NAME / "TERMINAL.json"),
+    sha256="679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7",
+)
+TRAIN = base.YEARS[:4]
+DEV = base.YEARS[4:]
+TARGETS = tuple(f"PASSAGE_{y}.npz" for y in TRAIN)
+STATE = "PASSAGE_INITIAL.npz"
+B = base.BATCH
+
+
+def design():
+    return base.path_targets._seal(
+        dict(
+            function=risk.MODEL_FUNCTION,
+            compact="existing technical projection, corrected observed_close_range_v1, linear SiLU",
+            weekly=event.specification()["canonical_source"],
+            timeframes=list(base.TIMEFRAMES),
+            dimensions=[base.WIDTH, base.HIDDEN],
+            seed=base.SEED,
+            batch_rows=B,
+            outcomes=list(risk.CLASSES),
+            reference="exact native M5 close at +5 kept out of features",
+            threshold=first.hit.THRESHOLD,
+            scale="original closed M5 ATR14",
+            delay_bars=1,
+            horizon_minutes=list(base.HORIZONS),
+            exposed_minutes=list(base.HORIZONS[1:]),
+            censor="first missing open interval stops risk, no same-bar order, missing reference means no exposure",
+            prior="TRAIN pooled observed risk counts; float64 -> log -> float32, no smoothing",
+            objective="categorical prefix NLL through event inclusive, sum divided by nominal batch even for tail",
+            training_authorized=False,
+            optimizer_updates=0,
+            TEST_authorized=False,
+        )
+    )
+
+
+def initial_plan():
+    p = gates.session.admission(INITIAL, PARENT, paired.NAME)
+    dt, dr, df, metadata = base.data_parent()
+    plan_ref = read(dt)["plan"]
+    inputs = read(plan_ref)["inputs"]
+    snap = read(p["snapshot"])
+    need(
+        (dt, dr, df) == (p["data_terminal"], p["data_result"], p["data_final"])
+        and inputs["snapshot"] == p["snapshot"]
+        and snap["archive"] == inputs["feature_archive"]
+        and p["horizons"] == list(base.HORIZONS)
+        and p["timeframes"] == list(base.TIMEFRAMES)
+        and read(p["parent_result"])["operational_calendar_changed"] is False,
+        "SAME_INPUT_SCOPE",
+    )
+    fit = {str(y): metadata["years"][str(y)]["archive"]["arrays"] for y in TRAIN}
+    raw = {
+        k: inputs[k] for k in ("raw_plan", "raw_result", "raw_tape", "feature_archive")
+    }
+    profile = snap["surfaces_metadata"]["provider_contract"]["execution_profile"][
+        "contract_sha256"
+    ]
+    gc = json.loads(
+        json.dumps(
+            profiles.native_m5_gc_comparison_projection(ta_profile_sha256=profile)
+        )
+    )
+    need(not gc["eligible"] and not gc["gc_inputs_consumed"], "NO_GC_INPUTS")
+    p.update(
+        inputs={**fit, **raw},
+        years=list(TRAIN),
+        specification=design(),
+        output_names=[*TARGETS, STATE],
+        gc_projection=gc,
+        evidence=[
+            plan_ref,
+            p["snapshot"],
+            inputs["cache_result"],
+            inputs["cache_terminal"],
+            inputs["raw_result"],
+            inputs["raw_plan"],
+        ],
+        question="Can identical compact and five-sequence TRAIN origins support an observable joint first passage after the price reference is available?",
+        resources="CPU 12G/512M. Serialized annual projections, no optimizer. Estimated 120-600s.",
+        stop="Reject any source, axis, support, arithmetic, causality or restore mismatch. Sparse leads not eligible for independent fit. No tuning, DEV scoring or training.",
+    )
+    return p
+
+
+def restore_plan(parent):
+    p = gates.session.admission(RESTORE, parent, INITIAL)
+    warm = read(p["parent_plan"])
+    result = read(p["parent_result"])
+    old = read(warm["parent_plan"])
+    need(
+        warm["parent_terminal"] == PARENT
+        and result["plan"] == p["parent_plan"]
+        and result["specification"] == warm["specification"] == design()
+        and result["model_weights_unchanged"]
+        and not result["test_data_used"]
+        and old["name"] == paired.NAME
+        and old["data_result"] == p["data_result"]
+        and old["epoch1_record"] == p["epoch1_record"],
+        "EXACT_INITIAL",
+    )
+    inputs = {str(y): warm["inputs"][str(y)] for y in TRAIN}
+    inputs.update(
+        {
+            k: old["inputs"][k]
+            for k in ("2025", "2026", "raw_plan", "raw_result", "raw_tape", "epoch1")
+        }
+    )
+    for k in warm["output_names"]:
+        inputs[k] = result["outputs"][k]["arrays"]
+        host.typed(inputs[k], host.EVIDENCE / INITIAL / k)
+    p.update(
+        inputs=inputs,
+        years=list(DEV),
+        specification=design(),
+        frozen_result=old["frozen_result"],
+        evidence=[
+            warm["parent_plan"],
+            warm["parent_terminal"],
+            p["snapshot"],
+            p["origin"],
+            old["frozen_result"],
+            inputs["raw_plan"],
+            inputs["raw_result"],
+        ],
+        question="Can an independent process reconstruct all INITIAL outputs and gradients, then score the fixed prior and old A after reanchoring on every admissible DEV origin?",
+        resources="CPU 12G/512M. Zero updates. Estimated 90-360s.",
+        stop="Exact INITIAL parity before either DEV pack. Old A vs last and always UP on identical known outcomes, all 287 leads and each year. No threshold, architecture or horizon selection.",
+    )
+    return p
+
+
+def batches(n):
+    for i in range(0, n, B):
+        yield slice(i, min(i + B, n))
+
+
+def clock(issue):
+    return torch.tensor(first.hit.declared_open_mask(issue, base.HORIZONS))
+
+
+def tensors(labels):
+    return tuple(
+        torch.tensor(labels[k], dtype=torch.int64) for k in ("risk_end_lead", "outcome")
+    )
+
+
+def bind_pack(p, guard, year):
+    a = base.load_pack(p, year, guard)
+    expected = read(p["data_result"])["years"][str(year)]
+    need(
+        p["inputs"][str(year)] == expected["archive"]["arrays"]
+        and base.previous.model._axis_report(a["issue_ns"], a["source_rows"])
+        == expected["axis"],
+        "ROW_BINDING",
+    )
+    return a
+
+
+def inspect_inputs(provider, layout, pack):
+    issue, rows = pack["issue_ns"], pack["source_rows"]
+    rebuilt = base.previous.genuine._project(provider, layout, issue, rows)
+    need(
+        np.array_equal(rebuilt.view(np.uint32), pack["values"].view(np.uint32)),
+        "COMPACT_SOURCE_BITS",
+    )
+    del rebuilt
+    sizes = {}
+    count = 0
+    for sl in batches(len(issue)):
+        seq = provider.gather(rows[sl], max_rows=B)
+        need(
+            np.array_equal(seq["seq_x"][:, -1], seq["snap_x"])
+            and all("seq_" + tf.lower() in seq for tf in base.TIMEFRAMES),
+            "NATIVE_SEQUENCE",
+        )
+        cur = {k: list(v.shape[1:]) for k, v in seq.items()}
+        need(not sizes or cur == sizes, "SAME_NATIVE_AXES")
+        sizes = cur
+        count += len(seq["snap_x"])
+    need(count == len(rows), "SEQUENCE_COVERAGE")
+    return dict(
+        rows=count,
+        axes=sizes,
+        compact_bit_exact=True,
+        shared_axis=base.previous.model._axis_report(issue, rows),
+        sequence_model_run=False,
+    )
+
+
+def verify_original(tape, pack, cutoff):
+    # Independent canonical parity at the beginning, middle and end of each year.
+    n = len(pack["issue_ns"])
+    i = np.unique(np.r_[0:B, n // 2 : n // 2 + B, n - B : n])
+    x = {k: pack[k][i] for k in ("issue_ns", "source_rows")}
+    z = first.competing_passage(tape, x, cutoff, delay=0)
+    facts = base.path_targets.gather_horizon_path(
+        tape,
+        x["issue_ns"],
+        source_rows=x["source_rows"],
+        horizon_minutes=base.HORIZONS,
+        fold_upper_ns=cutoff,
+    )
+    need(
+        np.array_equal(
+            facts["target_bps"].astype(np.float32),
+            pack["target_bps"][i],
+            equal_nan=True,
+        ),
+        "CANONICAL_YEAR",
+    )
+    _, ledger = event.classify(facts, clock(x["issue_ns"]).numpy())
+    masks, when = first._outcomes(ledger)
+    result = np.select(
+        [masks[k][:, -1] for k in ("up", "down", "same_bar", "neither")],
+        [1, 2, 3, 0],
+        default=-1,
+    )
+    need(
+        np.array_equal(result, z["outcome"])
+        and np.array_equal(np.where(result > 0, when, 0), z["event_lead"])
+        and np.array_equal(facts["atr_asof"], z["atr_asof"], equal_nan=True),
+        "CANONICAL_EVENT",
+    )
+    for j in (0, 1):
+        selected = (result == j + 1) | (result == 3)
+        need(
+            np.array_equal(
+                z["risk_mark_atr"][selected, j], ledger["risk_mark_atr"][selected, j]
+            ),
+            "CANONICAL_ADVERSE",
+        )
+    return len(i)
+
+
+def ledger_report(z):
+    code = z["outcome"]
+    need(
+        np.array_equal(z["event_lead"] > 0, code > 0)
+        and np.all(z["risk_end_lead"][code > 0] == z["event_lead"][code > 0])
+        and not np.any((code > 0) & ~z["anchor_known"]),
+        "EVENT_PARTITION",
+    )
+    return dict(
+        rows=len(code),
+        anchor_missing=int((~z["anchor_known"]).sum()),
+        censored=int((code < 0).sum()),
+        no_hit=int((code == 0).sum()),
+        up=int((code == 1).sum()),
+        down=int((code == 2).sum()),
+        same_bar=int((code == 3).sum()),
+    )
+
+
+class CompactPassage(nn.Module):
+    def __init__(self, norm, counts):
+        super().__init__()
+        for k in ("input_mean", "input_scale", "range_pairs"):
+            self.register_buffer(
+                k,
+                torch.tensor(
+                    norm[k], dtype=torch.int64 if k == "range_pairs" else torch.float32
+                ),
+            )
+        self.shared = nn.Sequential(nn.Linear(base.WIDTH, base.HIDDEN), nn.SiLU())
+        self.readout = risk.FirstPassageReadout(base.HIDDEN, counts)
+
+    def forward(self, x):
+        z = base.normalize_compact(
+            x, self.input_mean, self.input_scale, self.range_pairs
+        )
+        return self.readout(self.shared(z))
+
+
+def state_arrays(model):
+    return {
+        base.state_key(k): v.detach().cpu().numpy().copy()
+        for k, v in model.state_dict().items()
+    }
+
+
+def bookend(model, before):
+    now = state_arrays(model)
+    need(
+        set(now) == set(before)
+        and all(np.array_equal(v, before[k]) for k, v in now.items())
+        and all(x.grad is None for x in model.parameters()),
+        "FROZEN_INITIAL",
+    )
+
+
+def restore_exact(model, saved):
+    bookend(model, saved)
+    model.load_state_dict(
+        {k: torch.from_numpy(saved[base.state_key(k)]) for k in model.state_dict()},
+        strict=True,
+    )
+    bookend(model, saved)
+
+
+def save(p, name, arrays):
+    need(name in p["output_names"], "DECLARED_OUTPUT")
+    return base.data.study._publish_direction_path_npz(
+        Path(p["output_root"]), name, arrays
+    )
+
+
+def reset():
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    torch.manual_seed(base.SEED)
+
+
+def cumulative_scores(logits, end, outcome, opened):
+    """Observed full competing law, distinct from the conditional side accuracy."""
+    prob = risk.cumulative(logits.detach(), opened)[:, 1:]
+    need(
+        torch.allclose(prob.sum(2), torch.ones_like(prob[..., 0]), rtol=0, atol=1e-12),
+        "CUMULATIVE_MASS",
+    )
+    lead = torch.arange(2, base.H + 1)
+    hit = (outcome[:, None] > 0) & (end[:, None] <= lead)
+    valid = hit | (end[:, None] >= lead)
+    label = torch.where(hit, outcome[:, None], 0)
+    realized = torch.gather(prob, 2, label.unsqueeze(-1)).squeeze(-1)
+    need(bool((realized[valid] > 0).all()), "OBSERVED_PROBABILITY_ZERO")
+    nll = -torch.where(valid, realized, 1.0).log()
+    brier = (prob - torch.nn.functional.one_hot(label, num_classes=4)).square().sum(2)
+    return torch.stack([valid.sum(0), nll.sum(0), (valid * brier).sum(0)], 1)
+
+
+def population_score(model, values, labels, opened, *, gradients):
+    """Check the actual forward on every issue and a direct count identity for its log loss."""
+    end, outcome = tensors(labels)
+    digest = hashlib.sha256()
+    support = torch.zeros((risk.H - 1, risk.K), dtype=torch.int64)
+    cumulative = torch.zeros((risk.H - 1, 3), dtype=torch.float64)
+    visits = contacts = 0
+    grad_hash = hashlib.sha256()
+    total = 0.0
+    for sl in batches(len(end)):
+        x = torch.from_numpy(values[sl])
+        with torch.set_grad_enabled(gradients):
+            logits = model(x)
+            loss = risk.prefix_nll(
+                logits, end[sl], outcome[sl], opened[sl], nominal_batch_rows=B
+            )
+            active, observed = risk._observed(end[sl], outcome[sl], opened[sl])
+            for k in range(risk.K):
+                support[:, k] += (active & (observed == k)).sum(0)
+            if gradients:
+                grad = torch.autograd.grad(loss, tuple(model.parameters()))
+                need(
+                    all(torch.isfinite(g).all() for g in grad)
+                    and not any(g.count_nonzero() for g in grad[:2]),
+                    "ZERO_RESIDUAL_BACKBONE",
+                )
+                contacts += int(any(g.count_nonzero() for g in grad[2:]))
+                for g in grad:
+                    grad_hash.update(g.detach().contiguous().numpy().tobytes())
+            need(
+                torch.equal(logits, model.readout.base_logits.expand_as(logits)),
+                "EXACT_FACTORY",
+            )
+            digest.update(logits.detach().contiguous().numpy().tobytes())
+            cumulative += cumulative_scores(logits, end[sl], outcome[sl], opened[sl])
+            total += float(loss.detach()) * B
+            visits += 1
+    expected = -support.sum(0).double() @ torch.log_softmax(
+        model.readout.base_logits.double(), dim=-1
+    )
+    need(
+        np.isclose(total, float(expected), rtol=1e-11, atol=1e-7)
+        and torch.equal(support.sum(0), risk.exposure_counts(end, outcome, opened)),
+        "RISK_COUNT_RECONCILIATION",
+    )
+    result = dict(
+        rows=len(end),
+        batches=visits,
+        tail=len(end) % B,
+        sha256=digest.hexdigest(),
+        prefix_nll_sum=total,
+        prefix_nll_per_issue=total / len(end),
+        counts=support.sum(0).tolist(),
+        by_lead=support.tolist(),
+        cumulative_n_nll_brier_sums=cumulative.tolist(),
+    )
+    if gradients:
+        result.update(
+            head_contact_batches=contacts,
+            shared_contact_batches=0,
+            gradient_sha256=grad_hash.hexdigest(),
+        )
+    return result
+
+
+def norm_inputs(p, packs):
+    # All unchanged columns reuse the exact original full-TRAIN moments.
+    stats = read(p["statistics"])
+    columns = read(p["data_result"])["columns"]
+    pairs = base.range_pairs(columns)
+    mean, scale, support = base.range_moments(
+        [packs[y]["values"] for y in TRAIN], pairs
+    )
+    current = {
+        k: np.array(stats[k], dtype=float) for k in ("input_mean", "input_scale")
+    }
+    need(
+        stats["fit_rows"] == sum(len(x["values"]) for x in packs.values())
+        and all(
+            v.shape == (base.WIDTH,) and np.isfinite(v).all() for v in current.values()
+        ),
+        "FIT_AXES",
+    )
+    at = np.asarray(pairs)[:, 0]
+    current["input_mean"][at] = mean
+    current["input_scale"][at] = scale
+    current["range_pairs"] = np.array(pairs, dtype=np.int64)
+    need(np.all(current["input_scale"] > 0), "FIT_SCALE")
+    return current, support.tolist()
+
+
+def load_named(binding, guard, keys):
+    guard["active_inputs"] = [binding["path"]]
+    x = base.previous.prior.load(binding, keys)
+    guard["active_inputs"] = []
+    return x
+
+
+def verified_initial(packs, labels, opened, norm, counts):
+    model = CompactPassage(norm, counts).eval()
+    state = state_arrays(model)
+    scores = {}
+    for year in TRAIN:
+        report = population_score(
+            model, packs[year]["values"], labels[year], opened[year], gradients=True
+        )
+        need(report["head_contact_batches"] > 0, "NO_HEAD_GRADIENT")
+        scores[str(year)] = report
+        print(
+            "INITIAL", year, report["rows"], report["head_contact_batches"], flush=True
+        )
+    totals = np.sum([r["by_lead"] for r in scores.values()], axis=0)
+    need(np.array_equal(totals.sum(0), counts.numpy()), "TRAIN_SUPPORT")
+    bookend(model, state)
+    return (
+        model,
+        state,
+        dict(
+            years=scores,
+            counts=counts.tolist(),
+            prior_f64=risk.pooled_prior(counts).tolist(),
+            logits_f32=model.readout.base_logits.tolist(),
+            by_lead=totals.tolist(),
+            leads_with_exposure=int((totals.sum(1) > 0).sum()),
+            leads_with_all_classes=int((totals > 0).all(1).sum()),
+            leads_with_both_sides=int((totals[:, 1:3] > 0).all(1).sum()),
+        ),
+    )
+
+
+def initial_measure(p, guard):
+    reset()
+    guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
+    provider = base.previous.cache.load_snapshot(p["snapshot"])
+    guard["active_inputs"] = []
+    layout = base.previous.genuine._layout(provider.surfaces)
+    groups, _ = gates.frozen.prior.feature_map(layout)
+    need(
+        layout["names"] == read(p["data_result"])["columns"]
+        and provider.profile["contract_sha256"]
+        == p["gc_projection"]["ta_profile_sha256"],
+        "SAME_TECHNICAL",
+    )
+    guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
+    tape = source._dynamic_train_prefix(base.raw_owner.load_tape(p), base.FIT_END)
+    guard["active_inputs"] = []
+    packs = {}
+    labels = {}
+    opened = {}
+    reports = {}
+    outputs = {}
+    counts = torch.zeros(4, dtype=torch.int64)
+    for year, name in zip(TRAIN, TARGETS, strict=True):
+        pack = packs[year] = bind_pack(p, guard, year)
+        aligned = inspect_inputs(provider, layout, pack)
+        parity = verify_original(tape, pack, base.FIT_END)
+        del pack["target_bps"]
+        z = labels[year] = first.competing_passage(tape, pack, base.FIT_END, delay=1)
+        valid = opened[year] = clock(pack["issue_ns"])
+        counts += risk.exposure_counts(*tensors(z), valid)
+        reports[str(year)] = dict(
+            **ledger_report(z), original_parity_rows=parity, source=aligned
+        )
+        outputs[name] = save(
+            p,
+            name,
+            {**z, "issue_ns": pack["issue_ns"], "source_rows": pack["source_rows"]},
+        )
+        print("AXIS", year, len(pack["issue_ns"]), parity, flush=True)
+    del provider, tape
+    norm, support = norm_inputs(p, packs)
+    torch.manual_seed(base.SEED)
+    model, state, checks = verified_initial(packs, labels, opened, norm, counts)
+    outputs[STATE] = save(p, STATE, state)
+    saved = base.previous.prior.load(outputs[STATE]["arrays"], tuple(state))
+    restore_exact(model, saved)
+    return dict(
+        outputs=outputs,
+        specification=design(),
+        train=reports,
+        initial=checks,
+        gc_projection=p["gc_projection"],
+        feature_groups={k: len(v) for k, v in groups.items()},
+        corrected_support=support,
+        initial_readback=True,
+        optimizer_updates=0,
+        model_weights_unchanged=True,
+        training_authorized=False,
+        scaling_authorized=False,
+        test_data_used=False,
+        dev_scored=False,
+        economic_edge_proven=False,
+    )
+
+
+def read_targets(p, guard, packs):
+    labels = {}
+    for y, name in zip(TRAIN, TARGETS, strict=True):
+        pack = packs[y] = bind_pack(p, guard, y)
+        del pack["target_bps"]
+        z = load_named(
+            p["inputs"][name],
+            guard,
+            (
+                "issue_ns",
+                "source_rows",
+                "outcome",
+                "event_lead",
+                "risk_end_lead",
+                "anchor_known",
+                "atr_asof",
+                "risk_mark_atr",
+            ),
+        )
+        need(
+            all(np.array_equal(pack[k], z[k]) for k in ("issue_ns", "source_rows")),
+            "COLD_AXIS",
+        )
+        labels[y] = z
+    return labels
+
+
+def restore_train(p, guard):
+    parent = read(p["parent_result"])
+    packs = {}
+    labels = read_targets(p, guard, packs)
+    opened = {y: clock(packs[y]["issue_ns"]) for y in TRAIN}
+    counts = sum(risk.exposure_counts(*tensors(labels[y]), opened[y]) for y in TRAIN)
+    norm, support = norm_inputs(p, packs)
+    need(
+        support == parent["corrected_support"]
+        and counts.tolist() == parent["initial"]["counts"],
+        "COLD_SUPPORT",
+    )
+    torch.manual_seed(base.SEED)
+    model = CompactPassage(norm, counts).eval()
+    saved = load_named(p["inputs"][STATE], guard, tuple(state_arrays(model)))
+    restore_exact(model, saved)
+    for y in TRAIN:
+        result = population_score(
+            model, packs[y]["values"], labels[y], opened[y], gradients=True
+        )
+        need(
+            result == parent["initial"]["years"][str(y)],
+            "EXACT_RESTORED_GRADIENT_AND_FORWARD",
+        )
+    bookend(model, saved)
+    print("COLD_EXACT", counts.tolist(), flush=True)
+    return model, saved
+
+
+def score_first(pack, labels, signals):
+    # At +5 the reference is only being established. Never use the previous target to filter.
+    end = labels["risk_end_lead"]
+    hit = labels["event_lead"]
+    outcome = labels["outcome"]
+    last = pack["current_sign"] - 1
+    rows = []
+    for j in range(1, base.H):
+        observed = (hit > 0) & (hit <= j + 1)
+        up = observed & (outcome == 1)
+        down = observed & (outcome == 2)
+        same = observed & (outcome == 3)
+        no = (~observed) & (end >= j + 1)
+        unknown = (~observed) & ~no
+        truth = up.astype(np.int8) - down
+        axis = (up | down) & (abs(last) == 1)
+        sign = signals[:, j]
+        need(
+            (sum(v.astype(int) for v in (up, down, same, no, unknown)) == 1).all(),
+            "FIRST_PARTITION",
+        )
+        counts = dict(
+            up=up,
+            down=down,
+            same_bar=same,
+            remaining=no,
+            unknown=unknown,
+            known_side=up | down,
+            common=axis,
+            A=(sign == truth) & axis,
+            last=(last == truth) & axis,
+            LONG=up & axis,
+            A_zero=(sign == 0) & axis,
+        )
+        rows.append(
+            dict(
+                minutes=base.HORIZONS[j], **{k: int(v.sum()) for k, v in counts.items()}
+            )
+        )
+    total = {
+        k: sum(r[k] for r in rows) for k in ("common", "A", "last", "LONG", "A_zero")
+    }
+    return dict(
+        by_lead=rows,
+        totals=total,
+        wins_both=sum(r["A"] > max(r["LONG"], r["last"]) for r in rows),
+    )
+
+
+@torch.no_grad()
+def restore_measure(p, guard):
+    reset()
+    model, saved = restore_train(p, guard)
+    guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
+    tape = base.raw_owner.load_tape(p)
+    guard["active_inputs"] = []
+    old = read(p["frozen_result"])["years"]
+    packs = {y: bind_pack(p, guard, y) for y in DEV}
+    results = {}
+    for year, pack, prices, signals, votes in gates.verified_forecasts(
+        p, guard, old, packs
+    ):
+        cutoff = base.year_bounds(year)[2]
+        parity = verify_original(tape, pack, cutoff)
+        z = first.competing_passage(tape, pack, cutoff, delay=1)
+        initial = population_score(
+            model, pack["values"], z, clock(pack["issue_ns"]), gradients=False
+        )
+        compare = score_first(pack, z, signals["A"])
+        results[str(year)] = dict(
+            coverage=ledger_report(z),
+            original_parity_rows=parity,
+            initial=initial,
+            old_A=compare,
+        )
+        print("REANCHORED", year, compare["totals"], flush=True)
+        del prices, votes, signals
+    bookend(model, saved)
+    return dict(
+        years=results,
+        specification=design(),
+        independent_restore_exact=True,
+        model_weights_unchanged=True,
+        optimizer_updates=0,
+        test_data_used=False,
+        scaling_authorized=False,
+        training_authorized=False,
+        economic_edge_proven=False,
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "restore":
+        del sys.argv[1]
+        parent = read(host.file_ref(host.POLICY))[INITIAL.lower()]["terminal"]
+        host.typed(parent, host.EVIDENCE / INITIAL / "TERMINAL.json")
+        diag.execute(
+            RESTORE, parent, lambda: restore_plan(parent), restore_measure, FIREWALL
+        )
+    else:
+        diag.execute(INITIAL, PARENT, initial_plan, initial_measure, FIREWALL)

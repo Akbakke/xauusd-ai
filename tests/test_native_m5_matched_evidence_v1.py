@@ -137,3 +137,54 @@ def test_gc_pair_controls_monthly_clocks_and_coverage():
         assert not r["eligible"] and r["months_unproved"] == ["2026-06"]
     coverage["2026-07"] = coverage["2026-06"]
     assert not event.gc_comparison(a, b)["eligible"]
+
+
+def test_isolated_gc_projection_preserves_technical_prefix_and_shared_masks():
+    tech = owners.compile_technical_only_entry_execution_profile()
+    projection = owners.native_m5_gc_comparison_projection(
+        ta_profile_sha256=tech["contract_sha256"]
+    )
+    assert json.loads(json.dumps(projection, allow_nan=False)) == projection
+    assert projection["technical_widths"] == tech["physical_widths"]
+    assert projection["projected_widths"] == dict(
+        signal=2691, ctx_cont=2505, ctx_cat=1, mtf=256
+    )
+    assert projection["local_gc_value_mask_pairs"] == 1215
+    assert projection["native_d1_fields"] == list(tech["native_xau_d1_context_fields"])
+    assert (
+        projection["shared_support_masks"] == 5
+        and projection["external_macro_added"] == 0
+    )
+    assert projection["months_required"] == 26 and not projection["eligible"]
+    assert projection["gc_inputs_consumed"] is False
+    assert (
+        projection["gc_layout_sha256"]
+        == native_gc_mtf_history_layout()["contract_sha256"]
+    )
+    full = owners.compile_full_ta_entry_execution_profile()
+    with pytest.raises(ValueError, match="TECHNICAL_PROFILE"):
+        owners.native_m5_gc_comparison_projection(
+            ta_profile_sha256=full["contract_sha256"]
+        )
+
+
+def test_gc_comparison_detects_reassigned_shared_gate_even_if_layout_resealed(
+    monkeypatch,
+):
+    from gx1.contracts import entry_gc_mtf_history_v1 as history
+
+    layout = history.native_gc_mtf_history_layout()
+    value, gate = layout["value_mask_pairs"]["M5"][-1]
+    slots = layout["family_indices"]["M5"]
+    assert value in slots["momentum_flow_encoder"]
+    slots["session_regime_encoder"].remove(gate)
+    slots["momentum_flow_encoder"].append(gate)
+    layout.pop("contract_sha256")
+    layout["contract_sha256"] = owners._canonical_sha256(layout)
+    monkeypatch.setattr(history, "native_gc_mtf_history_layout", lambda: layout)
+    with pytest.raises(ValueError, match="HISTORY_MASK_OWNER"):
+        owners.native_m5_gc_comparison_projection(
+            ta_profile_sha256=owners.compile_technical_only_entry_execution_profile()[
+                "contract_sha256"
+            ]
+        )

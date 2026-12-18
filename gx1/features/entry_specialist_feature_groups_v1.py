@@ -2021,3 +2021,129 @@ def compile_native_m5_full_gc_entry_execution_profile(gc_mtf_history):
         'gc_mtf_family_indices':history['layout']['family_indices'],
         'gc_mtf_widths':history['layout']['widths'],'gc_mtf_window_rows':history['layout']['window_rows']}
     return {**payload,'contract_sha256':_canonical_sha256(payload)}
+
+
+def native_m5_gc_comparison_projection(*, ta_profile_sha256: str) -> dict[str, object]:
+    """Bind an isolated GC column contrast to the actual technical snapshot.
+
+    This is metadata, deliberately not an executable profile. No historical
+    full-GC tensor can supply the technical prefix, including the four D1 values.
+    """
+    import numpy as np
+    from gx1.contracts import gc_source_disposition_v1 as timing
+    from gx1.contracts import market_state_native_m5_feature_inputs_v1 as native
+    from gx1.contracts.entry_gc_mtf_history_v1 import native_gc_mtf_history_layout
+    from gx1.features.gc_native_m5_features_v1 import native_m5_field_catalog
+
+    ta = compile_technical_only_entry_execution_profile()
+    if type(ta_profile_sha256) is not str or ta_profile_sha256 != ta["contract_sha256"]:
+        raise ValueError("GC_COMPARISON_TECHNICAL_PROFILE")
+    d1 = native.native_xau_d1_technical_contract()
+    fields = ta["physical_field_names"]
+    families = tuple(ta["local_specialists"])
+    if (
+        families != MODEL_NATIVE_TRAINING_SPECIALISTS
+        or len(families) != 8
+        or ta["external_macro_inputs_consumed"] is not False
+        or ta["macro_context_fields"]
+        or ta["active_field_names"] != fields
+        or tuple(d1["fields"]) != ta["native_xau_d1_context_fields"]
+        or d1["external_source_dependencies"]
+        or any(n not in fields["ctx_cont"] or "ctx_cont." + n not in fields["signal"] for n in d1["fields"])
+    ):
+        raise ValueError("GC_COMPARISON_NATIVE_D1_AND_FAMILIES")
+
+    catalog = native_m5_field_catalog()
+    layout = native_gc_mtf_history_layout()
+    for contract in (ta, catalog, layout):
+        if (
+            _canonical_sha256({k: v for k, v in contract.items() if k != "contract_sha256"})
+            != contract["contract_sha256"]
+        ):
+            raise ValueError("GC_COMPARISON_IDENTITY")
+    if (
+        layout["native_field_catalog_sha256"] != catalog["contract_sha256"]
+        or tuple(layout["timeframes"]) != tuple(native.TIMEFRAMES)
+        or tuple(layout["families"]) != families
+        or layout["source_clock_contract"] != native.CLOCK_CONTRACT
+    ):
+        raise ValueError("GC_COMPARISON_LAYOUT")
+
+    # Exactly the existing local value/mask pairs. Trailing support belongs
+    # only to its native history and uses the existing observed BBO gate.
+    pairs = [
+        (v["name"], v["availability_field"], v["owner"])
+        for v in catalog["fields"]
+        if v["availability_field"] == v["name"] + "_observed"
+    ]
+    local = tuple(name for value, mask, _ in pairs for name in (value, mask))
+    projected = {
+        **fields,
+        "ctx_cont": fields["ctx_cont"] + local,
+        "signal": fields["signal"] + tuple("ctx_cont." + n for n in local),
+    }
+    excluded = set(ta["deferred_external_context_fields"])
+    if (
+        len(pairs) != catalog["base_value_fields"]
+        or any(len(set(names)) != len(names) for names in projected.values())
+        or any(n.removeprefix("ctx_cont.") in excluded for names in projected.values() for n in names)
+        or any(owner not in families for _, _, owner in pairs)
+    ):
+        raise ValueError("GC_COMPARISON_COLUMN_OVERLAP")
+    lookup = {n: i for i, n in enumerate(projected["signal"])}
+    aliases = tuple((lookup["ctx_cont." + n], j) for j, n in enumerate(projected["ctx_cont"]))
+    old = tuple(zip(ta["temporal_alias_signal_indices"], ta["temporal_alias_ctx_cont_indices"], strict=True))
+    if set(aliases[: len(old)]) != set(old) or len(old) != len(fields["ctx_cont"]):
+        raise ValueError("GC_COMPARISON_ALIASES")
+    shared = 0
+    for tf in layout["timeframes"]:
+        names = layout["field_names"][tf]
+        slots = layout["family_indices"][tf]
+        sources = [v for v in catalog["fields"] if v["timeframe"] == tf]
+        structural = {v["name"]: v["owner"] for v in sources if v["structural_mask_value"]}
+        for item, (value, mask) in zip(sources, layout["value_mask_pairs"][tf], strict=True):
+            # Trailing-support fields use a structural mask owned by another
+            # family. Preserve that single owner instead of inventing a duplicate.
+            mask_owner = item["owner"]
+            if item["availability_field"] != item["name"] + "_observed":
+                mask_owner = structural.get(item["availability_field"])
+                shared += 1
+            if (
+                names[value] != item["name"]
+                or names[mask] != item["availability_field"]
+                or names[mask] not in layout["binary_fields"][tf]
+                or value not in slots[item["owner"]]
+                or mask_owner not in slots
+                or mask not in slots[mask_owner]
+            ):
+                raise ValueError("GC_COMPARISON_HISTORY_MASK_OWNER")
+    if shared != catalog["additional_native_support_values"]:
+        raise ValueError("GC_COMPARISON_SHARED_SUPPORT")
+
+    projection = {
+        "technical": ta_profile_sha256,
+        "d1": d1["contract_sha256"],
+        "local_append": pairs,
+        "aliases": aliases,
+        "history": layout["contract_sha256"],
+    }
+    start = np.datetime64(timing.STUDY_START_NS, "ns").astype("datetime64[M]")
+    end = np.datetime64(timing.WINDOW_END_NS, "ns").astype("datetime64[M]")
+    return {
+        "ta_profile_sha256": ta_profile_sha256,
+        "projection_sha256": _canonical_sha256(projection),
+        "native_field_catalog_sha256": catalog["contract_sha256"],
+        "gc_layout_sha256": layout["contract_sha256"],
+        "technical_widths": ta["physical_widths"],
+        "projected_widths": {k: len(v) for k, v in projected.items()},
+        "gc_history_widths": layout["widths"],
+        "local_gc_value_mask_pairs": len(pairs),
+        "shared_support_masks": shared,
+        "native_d1_fields": d1["fields"],
+        "d1_contract_sha256": d1["contract_sha256"],
+        "external_macro_added": 0,
+        "months_required": len(np.arange(start, end)),
+        "eligible": False,
+        "gc_inputs_consumed": False,
+        "blockers": ["metadata_only_no_paired_gc_consumption_or_matched_fit"],
+    }

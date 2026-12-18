@@ -1,0 +1,107 @@
+"""Synthetic integration tests. No launch, dataset, or optimizer access."""
+
+import numpy as np
+import pytest
+import torch
+from gx1.audit import native_m5_first_passage_initial_v1 as audit
+
+
+def components():
+    norm = dict(
+        input_mean=np.zeros(audit.base.WIDTH),
+        input_scale=np.ones(audit.base.WIDTH),
+        range_pairs=np.array([[k, k + 11] for k in range(11)]),
+    )
+    x = np.zeros((audit.B + 1, audit.base.WIDTH), np.float32)
+    x[:, 11:22] = 1
+    x[0, 11] = 0
+    x[-1, :11] = 0.5
+    codes = np.arange(len(x)) % 4
+    end = np.where(codes > 0, 2, 288)
+    labels = dict(risk_end_lead=end, outcome=codes)
+    opened = torch.ones((len(x), 288), dtype=torch.bool)
+    counts = audit.risk.exposure_counts(*audit.tensors(labels), opened)
+    return audit.CompactPassage(norm, counts), x, labels, opened
+
+
+def test_exact_factory_gradients_and_tail_after_restore():
+    model, x, z, o = components()
+    state = audit.state_arrays(model)
+    score = audit.population_score(model, x, z, o, gradients=True)
+    assert score["head_contact_batches"] == 2 and score["shared_contact_batches"] == 0
+    assert score["tail"] == 1 and score["by_lead"][0] == [65, 64, 64, 64]
+    assert score["by_lead"][-1] == [65, 0, 0, 0]
+    with torch.no_grad():
+        audit.restore_exact(model, state)
+        assert audit.population_score(model, x, z, o, gradients=True) == score
+    state["model_readout__weight"][0, 0] = 1
+    with pytest.raises(ValueError, match="FROZEN_INITIAL"):
+        audit.restore_exact(model, state)
+
+
+def test_state_uses_observation_mask_before_forward():
+    model, x, *_ = components()
+    x[0, 0] = 1
+    with pytest.raises(ValueError, match="RANGE_STORAGE"):
+        model(torch.tensor(x))
+
+
+def test_frozen_a_all_rows_reanchored():
+    z = dict(
+        risk_end_lead=np.array([2, 3, 3, 2, 0, 288]),
+        event_lead=np.array([2, 3, 3, 0, 0, 0]),
+        outcome=np.array([1, 2, 3, -1, -1, 0]),
+    )
+    pack = dict(current_sign=np.array([2, 2, 2, 2, 2, 2]))
+    a = np.ones((6, 288), np.int8)
+    a[1, 2:] = -1
+    stats = audit.score_first(pack, z, a)
+    first, last = stats["by_lead"][0], stats["by_lead"][-1]
+    assert (
+        first["minutes"] == 10
+        and first["A"] == 1
+        and first["remaining"] == 4
+        and first["unknown"] == 1
+    )
+    assert last["minutes"] == 1440 and last["LONG"] == 1 and last["A"] == 2
+    assert last["same_bar"] == 1 and last["unknown"] == 2 and last["remaining"] == 1
+    assert stats["wins_both"] == 286
+
+
+def test_original_parity_clock_and_marks():
+    tick = audit.base.BAR
+    grid = (
+        int(np.datetime64("2021-02-01", "ns").astype(np.int64)) + np.arange(940) * tick
+    )
+    px = np.tile([100.0, 100.5, 99.5, 100.0], (len(grid), 1))
+    px[104:110] = [100.0, 101.0, 99.9, 100.0]
+    px[355:366] = [100.0, 100.1, 99.0, 100.0]
+    tape = audit.base.path_targets.native.build_native_m5_targets(
+        grid,
+        px,
+        source_ref={"path": "/synthetic/MANIFEST.json", "sha256": "a" * 64},
+        cutoff_ns=int(grid[-1]) + tick * 2,
+    )
+    pack = dict(issue_ns=tape.issue_ns[25:625], source_rows=tape.source_row[25:625])
+    facts = audit.base.path_targets.gather_horizon_path(
+        tape,
+        pack["issue_ns"],
+        source_rows=pack["source_rows"],
+        horizon_minutes=audit.base.HORIZONS,
+        fold_upper_ns=tape.cutoff_ns,
+    )
+    pack["target_bps"] = facts["target_bps"].astype(np.float32)
+    assert audit.verify_original(tape, pack, tape.cutoff_ns) == 556
+    pack["target_bps"][0, 0, 0] += 1
+    with pytest.raises(ValueError, match="CANONICAL_YEAR"):
+        audit.verify_original(tape, pack, tape.cutoff_ns)
+
+
+def test_reusable_ledger_strict_output_identity(tmp_path):
+    plan = dict(output_names=["Y.npz"], output_root=str(tmp_path))
+    data = dict(outcome=np.array([-1, 0, 1, 2, 3], np.int8))
+    with pytest.raises(ValueError, match="DECLARED_OUTPUT"):
+        audit.save(plan, "X.npz", data)
+    out = audit.save(plan, "Y.npz", data)
+    saved = audit.load_named(out["arrays"], {}, tuple(data))
+    np.testing.assert_equal(saved["outcome"], data["outcome"])

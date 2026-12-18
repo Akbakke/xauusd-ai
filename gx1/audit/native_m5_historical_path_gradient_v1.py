@@ -242,7 +242,22 @@ def execute(name,parent,build,measure_frozen,firewall):
     need(t["plan"]==binding and t["remaining_invocations"]==0 and t["test_data_used"] is False,"CLOSED_TERMINAL")
     refs=[binding,t_ref,t["claim"],ref(root.with_name(name+"_RUN.log"))]
     if t["exit_code"]==0:refs.append(t["result"])
-    print(bundle("FINAL",binding,refs,name=name))
+    if t["exit_code"]==0 and p["output_names"]:
+        # Archive only the exact immutable binary outputs in the completed plan.
+        # No source payload can be opened during finalization.
+        outputs=read(t["result"])["outputs"]
+        need(len(p["output_names"])==len(outputs) and set(outputs)==set(p["output_names"]),"FINAL_OUTPUT_SET")
+        for filename, item in outputs.items():
+            path=host.typed(item["arrays"],root/filename)
+            need(path.parent==root and path.suffix==".npz","FINAL_OUTPUT_PATH")
+            refs.append(item["arrays"])
+        guard.update(active_inputs=[],enabled=True)
+    try:
+        receipt=bundle("FINAL",binding,refs,name=name)
+    finally:
+        guard["enabled"]=False
+    need(not guard["denied_attempts"] and not firewall["denied_attempts"],"FINAL_GUARDS")
+    print(receipt)
 
 
 if __name__=="__main__":
