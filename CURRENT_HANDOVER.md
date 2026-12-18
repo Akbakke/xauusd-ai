@@ -6,12 +6,38 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Start her — fem utviklingskontroller og etterkontroll av sene ekstremer er lukket
+### Start her — daglig pause avklart, hendelsesmål kontrollert, ingen skalering
+
+[Markedskalender, hendelser og sammenligningskrav](docs/PATH_SESSION_EVENTS.md) ·
+[288 horisonter og alle 24 kostnadssammenligninger](docs/PATH_SESSION_EVENT_COUNTS.md).
+
+Siste TERMINAL `8851cfc0`, RESULT `988e482f`, FINAL `304a4b12`, 128,64 s.
+Kalender TERMINAL `9b90a289`, RESULT `b7965989`, FINAL `263c23ea`, 6,56 s.
+Begge planer er forbrukt. Ingen åpen plan. TEST er forseglet. Ingen trening.
+
+Tre arkiverte uttak, 404 svar. Hovedkildens 389 485 barstarter ga 389 484 tillatte
+stengninger på modellens M5-akse. Ingen lokal bortfiltrering. 1 146 av 1 146
+NY-pauser kl. 17–18 var tomme allerede i kilden. 18.00-baren fantes i 1 414
+av 1 433 mulige tilfeller. Ingen automatisk maskering. Ved 24 timer ville
+daglig pause alene gitt 80 915 felles DEV-baner og sluttkurser mot dagens null.
+Dette er kun følsomhet. Behold gjeldende ukestenging og ukjente utfall.
+Ny kalender må bindes til instrument og historisk tilgjengelighet.
+
+Egne etiketter for ekstremrekkefølge, tidspunkt, første 0,5 ATR-treff og intervaller
+for motbevegelse er avstemt på 105 315 utstedelser. Ingen kalibrering. Bruk
+`native_m5_event_probability_v1.require_matched_training` før arkitekturpåstand.
+SCI005 og kompakt har ulike treningsår, rader, mål, batcher og oppdateringer.
+Krev likt budsjett og dokumentert identisk grunnlag. A, sluttretning og enighet
+tapte mot FLAT, første utførbare HOLD og LONG i alle 24 kombinasjoner.
+Vending tapte samlet mot lokal videreføring i 24/24. Ingen ny handelsregel,
+Entry, Exit, tilpasning eller skalering følger av målingen.
+
+### Tidligere fem utviklingskontroller og etterkontroll av sene ekstremer
 
 [Konklusjoner, kostnader og grenser](docs/PATH_CONDITIONAL_AUDIT.md) ·
 [Alle 288 horisonter](docs/PATH_CONDITIONAL_LEADS.md).
 
-Siste TERMINAL `1b101c96`, RESULT `d273d524`, FINAL `2751e3f6`, 28,49 s.
+Daværende TERMINAL `1b101c96`, RESULT `d273d524`, FINAL `2751e3f6`, 28,49 s.
 Foregående TERMINAL `7c0747a2`, RESULT `d3599493`, FINAL `f762e59f`, 170,81 s.
 Første forsøk `34f60ed7` avbrøt ved summering av sidetabeller. Feilen er rettet
 og regresjonstestet. Ny egen plan krevde identiske retningsresultater fra loggen.
