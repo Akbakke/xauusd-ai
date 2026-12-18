@@ -6,6 +6,47 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Verifisert matchet økonomikontroll M5/M15 2021–2025
+
+Samme fire foldpar og 23 372 utstedelser. Fire helårsmodeller med alle
+2 947 kolonner og fem TF samt alle fem SIDE-skalaer ble gjenbrukt.
+M5/M15-enighet og styrke min(p(aktiv) × |2p(UP|side)−1|) ble brukt.
+Median blant enige signaler på FIT-årets Q4 ble fryst per fold.
+Alle SCORE-beslutninger ble fryst før årets native M5 bid/ask-quotes
+ble åpnet. Ingen utfallsarray ble dekodet, ingen ny modell-fit.
+
+Én posisjon på eksisterende timeakse, eksakt M5 open +5 min etter
+utstedelse; posisjon beholdes til endret kvalifisert signal.
+Årsavslutning inkluderer åpen posisjons bid/ask-mark og exitreserve.
+990 utstedelser manglet eksakt forsinket quote. Markert som avvist.
+Sentral kostnad 4 bp per roundtrip og 569/0 bp årlig finansiering
+(eksisterende hypotetisk kostnadsmodell), historisk spread fra MBA.
+
+| Arm | Mid brutto bp | Spread bp | Kostnader og finansiering bp | Netto bp | Innganger |
+|---|---:|---:|---:|---:|---:|
+| combined_confident | 2849.31 | 9967.66 | 24974.13 | -32092.48 | 6161 |
+| M5_confident | -2533.97 | 10034.12 | 25246.36 | -37814.45 | 6233 |
+| M15_confident | 2090.83 | 11775.01 | 29502.00 | -39186.18 | 7264 |
+| combined_all_agreement | 668.64 | 16756.38 | 42158.85 | -58246.58 | 10340 |
+| persistence_confident | 819.00 | 15637.63 | 39270.56 | -54089.19 | 9643 |
+| always_long | 10424.32 | 9.96 | 2277.42 | 8136.95 | 4 |
+
+Kombinert sikkerhetsfilter er bedre enn persistens i alle fire år,
+men har negativt nettoresultat i alle fire år og alle 16 kvartaler.
+Kombinert mid-brutto 2 849,31 bp fordelt på 6 161 innganger (0,46
+bp/inngang) er mindre enn historisk spread alene (9 967,66 bp,
+1,62 bp/inngang). Sentralt netto −32 092,48 bp, ved 2 bp roundtrip
+−19 770,48 bp. Sum av fire uavhengige årsledger på fast
+inngangsnotional, uten kapital-/marginmodell. Historisk slippage-,
+finansierings- og fill-sannhet er ubevist. Ingen økonomisk edge.
+
+Kampanje `M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001` TERMINAL
+`2356a4f7` (COMPLETE, exit 0), RESULT `3118b119`, SOURCE
+`e2b9fdbc`, FINAL `1a6ef19d`. Før plan (ingen payload eller claim)
+ble LastBootUpTime-drift målt og samme boot 94/WSL/event verifisert
+med stabile identitetsfelt. TEST forseglet; ingen aktiv plan,
+trening eller VAL. Ikke velg ny terskel på de målte SCORE-utfallene.
+
 ### Verifisert matchet kalibrering av alle fem SIDE-hoder 2021–2025
 
 Samme fire foldpar 2021→2022, 2022→2023, 2023→2024, 2024→2025.

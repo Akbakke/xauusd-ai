@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "HISTORICAL_ALL_TF_CALIBRATION_FOUR_FOLDS_VERIFIED",
+    "current_activity": "HISTORICAL_M5_M15_ECONOMICS_FOUR_FOLDS_VERIFIED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -4475,20 +4475,196 @@
           }
         }
       },
+      "latest_historical_m5_m15_economics": {
+        "TEST_used": false,
+        "central": "fee4_funding1x",
+        "economic_edge_proven": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_FINAL.receipt.json",
+          "sha256": "1a6ef19d023780460c8964498edb10262d4e6f4d4ce86f26f3a4185a5eaf2a40"
+        },
+        "fit_calls": 0,
+        "folds": {
+          "M15_confident": {
+            "annual_net_bps": {
+              "2022": -8072.633733437699,
+              "2023": -9255.396811827311,
+              "2024": -10800.577707798828,
+              "2025": -11057.569284252755
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": -24658.177537316595,
+              "fee4_funding1x": -39186.177537316595,
+              "fee4_two_sided_funding1x": -39742.96366173671,
+              "fee8_funding1x": -68242.1775373166
+            },
+            "execution_cost_and_exit_reserve_bps": 29056.0,
+            "financing_bps": 445.99577914670317,
+            "mid_gross_bps": 2090.82715706577,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": -39186.177537316595,
+            "nonflat_signals": 11663,
+            "positive_quarters": 0,
+            "quote_gross_bps": -9684.18175816989,
+            "spread_cost_bps": 11775.008915235661,
+            "trades_opened": 7264
+          },
+          "M5_confident": {
+            "annual_net_bps": {
+              "2022": -8813.574714784147,
+              "2023": -8763.145148957208,
+              "2024": -7543.3239226968435,
+              "2025": -12694.40638857359
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": -25348.450175011792,
+              "fee4_funding1x": -37814.450175011785,
+              "fee4_two_sided_funding1x": -38477.66686449388,
+              "fee8_funding1x": -62746.450175011785
+            },
+            "execution_cost_and_exit_reserve_bps": 24932.0,
+            "financing_bps": 314.3585443759982,
+            "mid_gross_bps": -2533.973187090719,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": -37814.450175011785,
+            "nonflat_signals": 10515,
+            "positive_quarters": 0,
+            "quote_gross_bps": -12568.091630635792,
+            "spread_cost_bps": 10034.118443545072,
+            "trades_opened": 6233
+          },
+          "always_long": {
+            "annual_net_bps": {
+              "2022": -590.0022053458467,
+              "2023": 705.8732301085143,
+              "2024": 2136.346718407868,
+              "2025": 5884.729130153035
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": 8144.946873323571,
+              "fee4_funding1x": 8136.946873323571,
+              "fee4_two_sided_funding1x": 8136.946873323571,
+              "fee8_funding1x": 8120.946873323571
+            },
+            "execution_cost_and_exit_reserve_bps": 16.0,
+            "financing_bps": 2261.4169138337516,
+            "mid_gross_bps": 10424.320106748713,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": 8136.946873323571,
+            "nonflat_signals": 23372,
+            "positive_quarters": 11,
+            "quote_gross_bps": 10414.363787157323,
+            "spread_cost_bps": 9.956319591391008,
+            "trades_opened": 4
+          },
+          "combined_all_agreement": {
+            "annual_net_bps": {
+              "2022": -13025.009334166423,
+              "2023": -12378.248738989001,
+              "2024": -15069.332550670533,
+              "2025": -17773.99137138665
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": -37566.58199521261,
+              "fee4_funding1x": -58246.58199521262,
+              "fee4_two_sided_funding1x": -59101.35855616782,
+              "fee8_funding1x": -99606.5819952126
+            },
+            "execution_cost_and_exit_reserve_bps": 41360.0,
+            "financing_bps": 798.8458818161076,
+            "mid_gross_bps": 668.639294420937,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": -58246.58199521262,
+            "nonflat_signals": 17436,
+            "positive_quarters": 0,
+            "quote_gross_bps": -16087.736113396502,
+            "spread_cost_bps": 16756.37540781744,
+            "trades_opened": 10340
+          },
+          "combined_confident": {
+            "annual_net_bps": {
+              "2022": -6754.380159334176,
+              "2023": -7637.316361279976,
+              "2024": -8008.616569026571,
+              "2025": -9692.171035531392
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": -19770.484125172115,
+              "fee4_funding1x": -32092.484125172115,
+              "fee4_two_sided_funding1x": -32502.454921430388,
+              "fee8_funding1x": -56736.484125172115
+            },
+            "execution_cost_and_exit_reserve_bps": 24644.0,
+            "financing_bps": 330.13164499201457,
+            "mid_gross_bps": 2849.3095942709883,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": -32092.484125172115,
+            "nonflat_signals": 8709,
+            "positive_quarters": 0,
+            "quote_gross_bps": -7118.352480180101,
+            "spread_cost_bps": 9967.66207445109,
+            "trades_opened": 6161
+          },
+          "persistence_confident": {
+            "annual_net_bps": {
+              "2022": -12087.221966280105,
+              "2023": -11570.409006486821,
+              "2024": -14015.206626020065,
+              "2025": -16416.349542648186
+            },
+            "cost_sensitivity_bps": {
+              "fee2_funding1x": -34803.187141435184,
+              "fee4_funding1x": -54089.18714143518,
+              "fee4_two_sided_funding1x": -54826.022452105186,
+              "fee8_funding1x": -92661.18714143518
+            },
+            "execution_cost_and_exit_reserve_bps": 38572.0,
+            "financing_bps": 698.5601186402009,
+            "mid_gross_bps": 819.0027017700645,
+            "missing_exact_execution_quotes": 990,
+            "net_total_bps": -54089.18714143518,
+            "nonflat_signals": 15207,
+            "positive_quarters": 0,
+            "quote_gross_bps": -14818.627022794983,
+            "spread_cost_bps": 15637.629724565046,
+            "trades_opened": 9643
+          }
+        },
+        "historical_cost_truth_qualified": false,
+        "interpretation": "Sum of independent annual one-initial-notional ledgers; historical bid/ask with hypothetical execution and financing terms.",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PLAN.json",
+          "sha256": "091bfb3d6c0360cdb7bd8352c072af20bf36bb556140e31bf340ad32d35770a3"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/RESULT.json",
+          "sha256": "3118b119179bfd4211a2f888e9917f27cf5c842abb4321740486c64d6f074025"
+        },
+        "score_rows": 23372,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE.receipt.json",
+          "sha256": "e2b9fdbc09430d8679a4b967f2bcd1fd62b9f3f3223345d459fa9d4938e504ac"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+          "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
+        },
+        "threshold_fits": 4
+      },
       "latest_launch_failure": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_001_GUARD_STOP.json",
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001/TERMINAL.json",
-        "sha256": "27217f2d796286543f64af53fe3bcb52fb875cd11ea978db33c1fc469283026e"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+        "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
       },
       "latest_terminal_evidence_gaps": [
-        "Reused historical development. TEST sealed. Economic edge unproven."
+        "Reused DEV. Historical broker fills, slippage and financing truth unqualified. TEST sealed."
       ],
-      "latest_terminal_evidence_scope": "2021\u20132025 fixed chronological historical DEV; all five side heads",
+      "latest_terminal_evidence_scope": "2021\u20132025 fixed chronological historical DEV; frozen M5/M15 combined M5 quote ledger",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "historical_all_tf_calibration",
+      "latest_terminal_role": "historical_m5_m15_economics",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -5705,6 +5881,55 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002/TERMINAL.json",
           "sha256": "b07e2267baae91906024cfe54d08fdc62f5aa6dad972f95772a78b17c42e41bd"
+        },
+        "training_authorized": false
+      },
+      "m5_historical_m5_m15_economics_20261218_001": {
+        "TEST_authorized": false,
+        "boot": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "2b671a9b78be2be724085b6704a81465c4aa668d2051e95cd77d6e53f75deeb9"
+        },
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/CLAIM.json",
+          "sha256": "38d5f3fdd96c168b22e30aa5a5c1bbfb854811c364e35277ebf462ecb4884f88"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_FINAL.receipt.json",
+          "sha256": "1a6ef19d023780460c8964498edb10262d4e6f4d4ce86f26f3a4185a5eaf2a40"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PLAN.json",
+          "sha256": "091bfb3d6c0360cdb7bd8352c072af20bf36bb556140e31bf340ad32d35770a3"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PREFLIGHT.json",
+          "sha256": "cd78930e1170b8ee6b41d3c29a7b2f2f69acbe7cd2b16426cbfed7709fe07211"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE_QUALIFICATION_002.json",
+          "sha256": "63d4a7d71967a953defb80f55f8d8a0cb69b7b3e9a0be061165fd24ffddbde63"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/RESULT.json",
+          "sha256": "3118b119179bfd4211a2f888e9917f27cf5c842abb4321740486c64d6f074025"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE.receipt.json",
+          "sha256": "e2b9fdbc09430d8679a4b967f2bcd1fd62b9f3f3223345d459fa9d4938e504ac"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "superseded_source_qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c5d8aad50e5abcc5d11a86622a37fb930f615db76c70e6f17e1a44a2e9abe335"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+          "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
         },
         "training_authorized": false
       },
@@ -8739,7 +8964,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "All five matched historical calibration folds verified. Preserve closed training gates and TEST seal.",
+      "next_action": "The frozen combined M5/M15 signal improves gross ranking versus persistence but the matched net economic rule fails all four years. Preserve TEST. No new fit or threshold selection on SCORE.",
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -8770,7 +8995,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-18T08:26:42.668542+00:00",
+      "observed_utc": "2026-12-18T10:14:55.790339+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -9343,7 +9568,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "HISTORICAL_ALL_TF_CALIBRATION_FOUR_FOLDS_VERIFIED",
+      "status": "HISTORICAL_M5_M15_ECONOMICS_FOUR_FOLDS_VERIFIED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -10081,6 +10306,182 @@
         }
       }
     },
+    "latest_historical_m5_m15_economics": {
+      "TEST_used": false,
+      "central": "fee4_funding1x",
+      "economic_edge_proven": false,
+      "final_archive": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_FINAL.receipt.json",
+        "sha256": "1a6ef19d023780460c8964498edb10262d4e6f4d4ce86f26f3a4185a5eaf2a40"
+      },
+      "fit_calls": 0,
+      "folds": {
+        "M15_confident": {
+          "annual_net_bps": {
+            "2022": -8072.633733437699,
+            "2023": -9255.396811827311,
+            "2024": -10800.577707798828,
+            "2025": -11057.569284252755
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": -24658.177537316595,
+            "fee4_funding1x": -39186.177537316595,
+            "fee4_two_sided_funding1x": -39742.96366173671,
+            "fee8_funding1x": -68242.1775373166
+          },
+          "execution_cost_and_exit_reserve_bps": 29056.0,
+          "financing_bps": 445.99577914670317,
+          "mid_gross_bps": 2090.82715706577,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": -39186.177537316595,
+          "nonflat_signals": 11663,
+          "positive_quarters": 0,
+          "quote_gross_bps": -9684.18175816989,
+          "spread_cost_bps": 11775.008915235661,
+          "trades_opened": 7264
+        },
+        "M5_confident": {
+          "annual_net_bps": {
+            "2022": -8813.574714784147,
+            "2023": -8763.145148957208,
+            "2024": -7543.3239226968435,
+            "2025": -12694.40638857359
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": -25348.450175011792,
+            "fee4_funding1x": -37814.450175011785,
+            "fee4_two_sided_funding1x": -38477.66686449388,
+            "fee8_funding1x": -62746.450175011785
+          },
+          "execution_cost_and_exit_reserve_bps": 24932.0,
+          "financing_bps": 314.3585443759982,
+          "mid_gross_bps": -2533.973187090719,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": -37814.450175011785,
+          "nonflat_signals": 10515,
+          "positive_quarters": 0,
+          "quote_gross_bps": -12568.091630635792,
+          "spread_cost_bps": 10034.118443545072,
+          "trades_opened": 6233
+        },
+        "always_long": {
+          "annual_net_bps": {
+            "2022": -590.0022053458467,
+            "2023": 705.8732301085143,
+            "2024": 2136.346718407868,
+            "2025": 5884.729130153035
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": 8144.946873323571,
+            "fee4_funding1x": 8136.946873323571,
+            "fee4_two_sided_funding1x": 8136.946873323571,
+            "fee8_funding1x": 8120.946873323571
+          },
+          "execution_cost_and_exit_reserve_bps": 16.0,
+          "financing_bps": 2261.4169138337516,
+          "mid_gross_bps": 10424.320106748713,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": 8136.946873323571,
+          "nonflat_signals": 23372,
+          "positive_quarters": 11,
+          "quote_gross_bps": 10414.363787157323,
+          "spread_cost_bps": 9.956319591391008,
+          "trades_opened": 4
+        },
+        "combined_all_agreement": {
+          "annual_net_bps": {
+            "2022": -13025.009334166423,
+            "2023": -12378.248738989001,
+            "2024": -15069.332550670533,
+            "2025": -17773.99137138665
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": -37566.58199521261,
+            "fee4_funding1x": -58246.58199521262,
+            "fee4_two_sided_funding1x": -59101.35855616782,
+            "fee8_funding1x": -99606.5819952126
+          },
+          "execution_cost_and_exit_reserve_bps": 41360.0,
+          "financing_bps": 798.8458818161076,
+          "mid_gross_bps": 668.639294420937,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": -58246.58199521262,
+          "nonflat_signals": 17436,
+          "positive_quarters": 0,
+          "quote_gross_bps": -16087.736113396502,
+          "spread_cost_bps": 16756.37540781744,
+          "trades_opened": 10340
+        },
+        "combined_confident": {
+          "annual_net_bps": {
+            "2022": -6754.380159334176,
+            "2023": -7637.316361279976,
+            "2024": -8008.616569026571,
+            "2025": -9692.171035531392
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": -19770.484125172115,
+            "fee4_funding1x": -32092.484125172115,
+            "fee4_two_sided_funding1x": -32502.454921430388,
+            "fee8_funding1x": -56736.484125172115
+          },
+          "execution_cost_and_exit_reserve_bps": 24644.0,
+          "financing_bps": 330.13164499201457,
+          "mid_gross_bps": 2849.3095942709883,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": -32092.484125172115,
+          "nonflat_signals": 8709,
+          "positive_quarters": 0,
+          "quote_gross_bps": -7118.352480180101,
+          "spread_cost_bps": 9967.66207445109,
+          "trades_opened": 6161
+        },
+        "persistence_confident": {
+          "annual_net_bps": {
+            "2022": -12087.221966280105,
+            "2023": -11570.409006486821,
+            "2024": -14015.206626020065,
+            "2025": -16416.349542648186
+          },
+          "cost_sensitivity_bps": {
+            "fee2_funding1x": -34803.187141435184,
+            "fee4_funding1x": -54089.18714143518,
+            "fee4_two_sided_funding1x": -54826.022452105186,
+            "fee8_funding1x": -92661.18714143518
+          },
+          "execution_cost_and_exit_reserve_bps": 38572.0,
+          "financing_bps": 698.5601186402009,
+          "mid_gross_bps": 819.0027017700645,
+          "missing_exact_execution_quotes": 990,
+          "net_total_bps": -54089.18714143518,
+          "nonflat_signals": 15207,
+          "positive_quarters": 0,
+          "quote_gross_bps": -14818.627022794983,
+          "spread_cost_bps": 15637.629724565046,
+          "trades_opened": 9643
+        }
+      },
+      "historical_cost_truth_qualified": false,
+      "interpretation": "Sum of independent annual one-initial-notional ledgers; historical bid/ask with hypothetical execution and financing terms.",
+      "plan": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PLAN.json",
+        "sha256": "091bfb3d6c0360cdb7bd8352c072af20bf36bb556140e31bf340ad32d35770a3"
+      },
+      "result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/RESULT.json",
+        "sha256": "3118b119179bfd4211a2f888e9917f27cf5c842abb4321740486c64d6f074025"
+      },
+      "score_rows": 23372,
+      "source_archive": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE.receipt.json",
+        "sha256": "e2b9fdbc09430d8679a4b967f2bcd1fd62b9f3f3223345d459fa9d4938e504ac"
+      },
+      "terminal": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+        "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
+      },
+      "threshold_fits": 4
+    },
     "latest_launch_failure": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_001_GUARD_STOP.json",
       "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
@@ -10090,15 +10491,15 @@
       "sha256": "8d64c584103f989c5a0d69f57517aeb680174cf94ce03400713102fde08a6775"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001/TERMINAL.json",
-      "sha256": "27217f2d796286543f64af53fe3bcb52fb875cd11ea978db33c1fc469283026e"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+      "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
     },
     "latest_terminal_evidence_gaps": [
-      "Reused historical development. TEST sealed. Economic edge unproven."
+      "Reused DEV. Historical broker fills, slippage and financing truth unqualified. TEST sealed."
     ],
-    "latest_terminal_evidence_scope": "2021\u20132025 fixed chronological historical DEV; all five side heads",
+    "latest_terminal_evidence_scope": "2021\u20132025 fixed chronological historical DEV; frozen M5/M15 combined M5 quote ledger",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "historical_all_tf_calibration",
+    "latest_terminal_role": "historical_m5_m15_economics",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -10111,8 +10512,8 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "All five matched historical calibration folds verified. Preserve closed training gates and TEST seal.",
-    "observed_utc": "2026-12-18T08:26:42.668538+00:00",
+    "next_action": "The frozen combined M5/M15 signal improves gross ranking versus persistence but the matched net economic rule fails all four years. Preserve TEST. No new fit or threshold selection on SCORE.",
+    "observed_utc": "2026-12-18T10:14:55.790334+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -10354,7 +10755,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "HISTORICAL_ALL_TF_CALIBRATION_FOUR_FOLDS_VERIFIED",
+    "status": "HISTORICAL_M5_M15_ECONOMICS_FOUR_FOLDS_VERIFIED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -13231,6 +13632,55 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002/TERMINAL.json",
       "sha256": "b07e2267baae91906024cfe54d08fdc62f5aa6dad972f95772a78b17c42e41bd"
+    },
+    "training_authorized": false
+  },
+  "m5_historical_m5_m15_economics_20261218_001": {
+    "TEST_authorized": false,
+    "boot": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "2b671a9b78be2be724085b6704a81465c4aa668d2051e95cd77d6e53f75deeb9"
+    },
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/CLAIM.json",
+      "sha256": "38d5f3fdd96c168b22e30aa5a5c1bbfb854811c364e35277ebf462ecb4884f88"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_FINAL.receipt.json",
+      "sha256": "1a6ef19d023780460c8964498edb10262d4e6f4d4ce86f26f3a4185a5eaf2a40"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PLAN.json",
+      "sha256": "091bfb3d6c0360cdb7bd8352c072af20bf36bb556140e31bf340ad32d35770a3"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_PREFLIGHT.json",
+      "sha256": "cd78930e1170b8ee6b41d3c29a7b2f2f69acbe7cd2b16426cbfed7709fe07211"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE_QUALIFICATION_002.json",
+      "sha256": "63d4a7d71967a953defb80f55f8d8a0cb69b7b3e9a0be061165fd24ffddbde63"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/RESULT.json",
+      "sha256": "3118b119179bfd4211a2f888e9917f27cf5c842abb4321740486c64d6f074025"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE.receipt.json",
+      "sha256": "e2b9fdbc09430d8679a4b967f2bcd1fd62b9f3f3223345d459fa9d4938e504ac"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "superseded_source_qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c5d8aad50e5abcc5d11a86622a37fb930f615db76c70e6f17e1a44a2e9abe335"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_M5_M15_ECONOMICS_20261218_001/TERMINAL.json",
+      "sha256": "2356a4f79bd89e67d01e8c672d7969bc39bada12b049140d91c36ac2443f53b4"
     },
     "training_authorized": false
   },
@@ -18147,14 +18597,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "All five matched historical calibration folds verified. Preserve closed training gates and TEST seal.",
-  "observed_utc": "2026-12-18T08:26:42.668521+00:00",
+  "next_action": "The frozen combined M5/M15 signal improves gross ranking versus persistence but the matched net economic rule fails all four years. Preserve TEST. No new fit or threshold selection on SCORE.",
+  "observed_utc": "2026-12-18T10:14:55.790311+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "HISTORICAL_ALL_TF_CALIBRATION_FOUR_FOLDS_VERIFIED",
+  "status": "HISTORICAL_M5_M15_ECONOMICS_FOUR_FOLDS_VERIFIED",
   "tf32_allowed": false,
   "training_enabled": false
 }
