@@ -16,6 +16,7 @@ den siste overleveringen. Gamle mål-/veikart-/renselogger finnes i Git.
 - docs/DATA_CONTRACT.md — kilder, kausalitet, lineage og normalisering.
 - docs/LEARNING_GATE.md — læring, generalisering og økonomi.
 - docs/NATIVE_LEARNING.md — gjenværende metode, ikke launchordre/daglig logg.
+- [Prisbanerevisjon](docs/PATH_FORECAST_AUDIT.md) — fryste MFE-bidrag, klokker, økonomi, feltregister og ubeviste grenser.
 - docs/FEATURE_AUDIT.md — individuell featurekontroll, rettelser og grenser (feltregisteret ligger i git-historikken).
 - docs/ENTRY_TARGET_AUDIT.md — uavhengige native/GC Entry-formler, rårekonstruksjon, kost-/klokkegap og GC-maskefrafall.
 - docs/ENTRY_EVALUATION_CORRECTION.md — separate terminal-/kalendervarianter, v3-kostprojeksjon, L1-masker og P0-forberedelse.

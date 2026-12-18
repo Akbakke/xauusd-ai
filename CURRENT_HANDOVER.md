@@ -6,10 +6,32 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Start her — frossen MFE-dekomponering verifisert
+### Start her — fryst prognoserevisjon og separat inputkontroll er fullført
+
+[Samlet rapport, 288 horisonter og 2 947 kolonner](docs/PATH_FORECAST_AUDIT.md).
+
+Siste TERMINAL `087d8a44`, RESULT `3b8ff0f6`, FINAL `012859c8`. 42,55 s
+uten modellforward. Ny, uavhengig D1-kontroll stemte på 389 579 × 4
+float32-verdier og alle kontekstkopier. Kompakt normalisering ved H=L
+er rettet for fremtidige funksjoner med `observed_close_range_v1`.
+Støtte mot kildens historikk er kontrollert på 388 678 rader. 109
+manglende nåverdier, 19 710 gyldige nuller og 12 079 historikkceller
+med delvis støtte ble holdt fra hverandre. Ni fokuserte tester besto.
+Ingen gammel modell er ommerket. Egen INITIAL og mekanikk kreves for
+endret funksjon. Begge nye planer er forbrukt. Ingen aktiv plan
+eller trening. TEST er forseglet.
+
+Første halvår 2026 ga lavere A-MSE men svakere treff på fortegn A
+på alle 288 horisonter. Neste forskningsspørsmål er om det finnes
+asymmetriverdi utover kausal markedstid og volatilitet på felles
+moden støtte. Ingen automatisk fit, horisontvalg eller Entry.
+237 regenererbare repo-cachefiler ble fjernet ved tomgang. Frigjort
+8 519 680 byte ved slettingen på ext4. Ingen DATA/RUNS-filer slettet.
+
+### Frossen MFE-dekomponering verifisert
 
 RESULT `7ee7e76b`, TERMINAL `2bf3a53b`, FINAL `bf91647b`. 263,69 s på
-CPU, ingen oppdateringer. Alle publiserte feil på 288 horisonter er
+CPU, ingen oppdateringer. Alle publiserte MSE- og NLL-tall på 288 horisonter er
 gjenskapt i begge senere perioder. Av reduksjonen i normalisert MFE-MSE
 kommer 96,14 % i 2025 og 90,74 % i januar–juni 2026 fra prisbredde.
 Asymmetri gir 6,07 % og 12,20 %, kryssleddet −2,21 % og −2,93 %.
