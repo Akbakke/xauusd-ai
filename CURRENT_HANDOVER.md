@@ -6,6 +6,48 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Verifisert prisbanetrening M5–24 t på større historikk
+
+DATA gjenbrukte eksisterende OANDA pre-TEST råtape og den kvalifiserte
+genuine tekniske featurecachen. M5/M15/H1/H4/D1, alle åtte familier og
+de fire native D1-feltene inngår i den samme 2 947-kolonners kompakte
+featureprojeksjonen som tidligere kalibrering. Alle 288 M5-horisonter
+har eksakt terminalpris, signert MFE og konservativ preMFE-MAE
+(nedre/øvre, begge sider) i bps med sanne masker. Ternær retning
+bruker fortegn av kjent terminalendring; eksakt null er egen klasse.
+Ingen M1, GC eller TEST. Ukjent bane blir aldri kjent null.
+
+FIT 2021–2024: 283 363 M5-rader. VAL 2025: 70 657.
+Senere frossen DEV januar–juni 2026: 34 658.
+Én CPU-kandidat med delt 128-bredde, residual over kausal
+M5-sidebetinget TRAIN-mean/prior, FIT-only skalaer, AdamW,
+B256 og 1 109 optimizeroppdateringer. Begge gradientkontakter
+er verifisert. Fersk INITIAL samt checkpoint ved epoke 1 ble
+frosset og bitidentisk gjenlest før skåring. Alle 288 leads skåret.
+
+| Mål (lavere er bedre) | 2025 persistens | 2025 epoke 1 | 2026 persistens | 2026 epoke 1 |
+|---|---:|---:|---:|---:|
+| terminal_MSE | 1.714594 | 1.719642 | 5.160585 | 5.225305 |
+| MFE_MSE | 0.822335 | 0.703976 | 3.682520 | 3.017827 |
+| adverse_MSE | 0.945572 | 0.860939 | 3.474053 | 2.984338 |
+| direction_NLL | 0.689544 | 0.690448 | 0.695239 | 0.708981 |
+
+MFE MSE falt 14,39 % i 2025 og 18,05 % i 2026.
+PreMFE-MAE MSE falt 8,95 % og 14,10 %. Terminal MSE og
+ternær retnings-NLL svekket seg i begge perioder. Forhåndsbundet
+budsjett 1→2→4→8→16→30 krevde forbedring på alle fire mål
+mot INITIAL-persistens og foregående godkjente checkpoint.
+Epoke 1 stanset eskaleringen. Ingen ytterligere epoke ble kjørt.
+Frossen 2026-kontroll ble fullført. Dette er gjenbrukt DEV
+og kompakt forskningsmodell; nettoøkonomi er ubevist.
+
+DATA TERMINAL `dc3de65b`, RESULT `bb4fb3c6`, SOURCE `2b7f567b`,
+FINAL `d81cebf1`. FIT TERMINAL `0d045aa2` (COMPLETE, exit 0),
+RESULT `d2c9d0f0`, SOURCE `031f522e`, FINAL `fa30cf4d`.
+Ny fysisk boot 94→95, POSTBOOT `95658cdc`. Begge midlertidig
+stoppede tjenester gjenopprettet Auto/Running. Ingen aktiv eller
+forberedt plan, trening eller VAL. TEST er forseglet.
+
 ### Verifisert matchet økonomikontroll M5/M15 2021–2025
 
 Samme fire foldpar og 23 372 utstedelser. Fire helårsmodeller med alle
