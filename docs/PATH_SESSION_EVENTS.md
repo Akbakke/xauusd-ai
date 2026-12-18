@@ -6,9 +6,73 @@
 
 På hvert ferdig M5-tidspunkt skal GX1 skille forventet størrelse, retning, første side, tid og motbevegelse på alle 288 horisonter. Behold alle åtte fagfamilier og lukket M15/H1/H4/D1 med egen D1-kontekst. Krev verdi på senere, uavhengige observasjoner og positiv merverdi etter kostnader mot FLAT, HOLD, LONG og å fortsette eksisterende posisjon før oppskalering. Bevar muligheten til å avstå. Det finnes ingen fast holdetid eller tapsgrense i dette målet.
 
-**Frossen etterkontroll 18. desember 2026**
+## Første treff fra neste sluttkurs
 
-Å åpne motsatt vei ga mindre enn å lukke i alle 24 kostnadssammenligningene. For første treff senere enn fem minutter var det like bra eller bedre å gjette OPP hver gang. Bredden slo ATR på 251 av 288 horisonter i 2025 og på null i januar–juni 2026. Ingen stabil fordel er påvist.
+**Hva endret seg?** Den gamle analysen valgte ut rader der det første utslaget kom senere enn fem minutter. Den avgjørelsen krevde fasit fra fremtiden. Nå beholder vi alle utstedelser og måler utslaget fra den eksakte M5-sluttkursen fem minutter senere. Den kursen brukes bare i fasiten. Prognosen utstedes på opprinnelig tidspunkt. Dette er en prisreferanse, uten noen antakelse om fyll til den kursen.
+
+Vi beholder den opprinnelige, lukkede M5-ATR14 og terskelen på 0,5 ATR. Første mulige treff er ved +10 minutter. Begge terskler i samme M5 får egen klasse. Avstanden til motsatt ytterpunkt før treffet har en nedre og en øvre grense. Hvis en pris mangler i en planlagt åpen bar, stopper observasjonen der. Tidligere kjente treff står ved lag. Et manglende anker gir ingen eksponering. En deklarert stengt bar gir ingen ekstra risiko. Ved +5 er bare referansen etablert.
+
+### Hva de faktiske radene viser
+
+| Periode | Utstedelser | Opp først | Ned først | Samme M5 | Ingen ved 24 t | Ukjent ved 24 t | Herav uten anker |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TRAIN 2021–2024 | 283 363 | 130 279 | 130 304 | 19 622 | 67 | 3 091 | 1 051 |
+| DEV 2025 | 70 657 | 32 574 | 32 364 | 4 998 | 17 | 704 | 267 |
+| DEV jan–jun 2026 | 34 658 | 15 877 | 16 099 | 2 299 | 11 | 372 | 127 |
+
+På alle TRAIN-radene ga den fysiske kilden identiske bitmønstre for de 2 947 kompakte inndataene. De samme radene ga lukkede sekvenser for M5, M15, H1, H4 og D1 på henholdsvis 16, 64, 96, 96 og 252 barer, samt 96 signalsteg. Alle åtte familier og fire egne D1-felt er bevart. Ved normalisering av elleve felt ble 67 og 8 uobserverte verdier utelatt fra de to berørte feltene. Vi kontrollerte den opprinnelige fasiten uten forskyvning mot separat beregning ved starten, midten og slutten av hvert år, 768 rader per år. En trent sekvensmodell gjenstår.
+
+### Hvorfor dele parametere over tid?
+
+Et kjent første treff blir stående i den kumulative fasiten på senere horisonter. Det gir bare ett observert treff. I TRAIN hadde **29 av 287** mulige tidssteg noen gjenværende observasjoner under risiko. Bare 16 hadde treff i begge retninger, og ni hadde alle fire utfall. For eksempel gjenstod 143 åpne observasjoner under risiko ved +60 minutter og én ved +150. Alle 258 senere tidssteg manglet direkte observasjoner.
+
+| Minutter fra utstedelse | Fortsatt uten treff | Nytt treff opp | Nytt treff ned | Nytt dobbeltreff |
+| --- | ---: | ---: | ---: | ---: |
+| 10 | 78 873 | 92 830 | 92 741 | 16 822 |
+| 15 | 27 119 | 24 562 | 24 495 | 2 229 |
+| 30 | 2 545 | 1 214 | 1 299 | 44 |
+| 60 | 89 | 24 | 30 | 0 |
+| 150 | 0 | 0 | 1 | 0 |
+
+Startfordelingen bygger på 408 248 observerte, åpne risikosteg i TRAIN. I rekkefølgen over var antallene 128 043, 130 279, 130 304 og 19 622. Hvert steg gir en kategorisk logaritmisk feil fram til og med første treff, eventuelt siste observerte steg. Summen deles på 256, også for korte sluttbatcher. Kumulativ logaritmisk feil og Brier-skår rapporteres separat for de kjente utfallene ved hver horisont.
+
+Den første utgaven hadde 287 separate sett med koeffisienter. Uten observasjoner kan 258 av settene aldri få et direkte læringssignal. I `native_m5_first_passage_shared_time_v1` kombineres to sett for hvert utfall. Når j teller femminutterssteg fra referansen, har det første settet vekt 1/j og det andre 1 − 1/j. Denne enkle tidsformen er en designantakelse. Den bevarer de 287 prognosene og reduserer antall parametere i utgangslaget fra 148 092 til 1 032. Modellen lagrer støtte per steg. Sene estimater er ekstrapolering.
+
+Alle 1 032 koeffisienter fikk en gradient ulik null i minst én batch hvert år. Starten gir samme sannsynligheter, tellinger og skårer som den opprinnelige fordelingen. De nye utgangsvektene starter på null, så gradienten videre inn i det felles skjulte laget er null på dette steget. Vi har ikke vist at modellen har lært å bruke indikatorene. En ny prosess gjenskapte modelltilstand, tilfeldig generator, prognoser og gradienter på alle 1 109 batcher. Ingen vekter ble oppdatert.
+
+### Kontroll av det gamle retningssignalet
+
+Her bruker vi fortegnet til den tidligere modellens asymmetri A. Referansene er siste kjente, ikke-null endring mellom tilstøtende M5-sluttkurser og alltid opp. Alle tre skåres på samme rader med kjent første side og tilgjengelig siste retning. Hver celle er ett prognosetidspunkt på én horisont. De samme hendelsene inngår mange ganger. Horisontene er derfor avhengige.
+
+| Gjenbrukt DEV | Sammenlignbare celler | A | Siste retning | Alltid opp | A slo begge |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 18 522 172 | 49,832 % | 49,286 % | 50,164 % | 0 av 287 |
+| Jan–jun 2026 | 9 125 946 | 50,008 % | 49,153 % | 49,680 % | 268 av 287 |
+
+Ved 24 timer alene var A svakere enn alltid opp i begge perioder. På de felles radene traff A 32 250 av 64 635 i 2025 og 15 739 av 31 847 i neste periode. Resultatene gir ingen stabil fordel og ingen måling av nettoprofitt. Den nye, utrente startfordelingen ble skåret separat før tidsdelingen. Ingen DEV-rader ble lest på nytt for den delte modellen.
+
+### Gjenbruk og neste bevis
+
+Kontrollen av GC beskriver hvordan 1 215 par av verdier og observasjonsmasker samt fem delte masker kan legges til uten de 57 eksterne feltene og uten å bytte D1-kilde. Dette er kontroll av feltkartet. Ingen GC-data ble tatt inn. Kun åtte av de planlagte 26 månedene fra mai 2024 til juni 2026 faller i dagens TRAIN. Effekten av GC kan ikke isoleres fra disse forsøkene.
+
+Ved en separat godkjent sammenligning må kompakt og sekvens bruke samme opprinnelige rader, referansetid, risikoforløp, statistikkgrunnlag, budsjett og oppdateringstall. Bind utvalgsregler og referanser før start. Rapportér skår på observerte forløp og per horisont, vis manglende støtte, mål utvikling mot den frosne startfordelingen og hold senere urørt bekreftelse separat. Ingen ny terskel eller tidshorisont skal velges ut fra tabellen.
+
+[Modell og sannsynligheter](../gx1/models/native_m5_first_passage_risk_v1.py) · [Kontroll av startmodell og gjenoppretting](../gx1/audit/native_m5_first_passage_initial_v1.py) · [Prisfasit](../gx1/audit/native_m5_first_side_diagnostic_v1.py)
+
+### Kontroller på 3090
+
+Planene er engangsplaner og er forbrukt. Tabellen viser forkortede SHA-256-verdier. Full binding til kilde, plan, resultat og lokale arkiver ligger i NEXT_RUN_POLICY.json. Alle fire kjøringene brukte én numerisk tråd, 12 GiB minnegrense, 512 MiB vekslingsminne og null oppdateringer. TEST forble forseglet.
+
+| Kontroll | Kilde i Git | TERMINAL | RESULT | FINAL | Sekunder |
+| --- | --- | --- | --- | --- | ---: |
+| Opprinnelig INITIAL | 6467d3188f2c | 1d9f78b8a020 | edbc41d64126 | d0369643d2c1 | 189,39 |
+| Gjenoppretting og DEV | 6467d3188f2c | 3794d1be7f1d | a03f39e272e8 | ff43d7c6684b | 164,49 |
+| Delt INITIAL | d6e34257b4c9 | 9fac966fc3a8 | f40b906a8604 | 5f856cfab8b9 | 106,24 |
+| Delt gjenoppretting | d6e34257b4c9 | 73784b1c73f9 | e742a0997b2f | 9674afbee993 | 106,72 |
+
+## Tidligere parvis kontroll med opprinnelig referansepris
+
+Å åpne motsatt vei ga mindre enn å lukke i alle 24 kostnadssammenligningene. I etterutvalget der det første treffet kom senere enn fem minutter, var det like bra eller bedre å gjette OPP hver gang. Bredden slo ATR på 251 av 288 horisonter i 2025 og på null i januar–juni 2026. Ingen stabil fordel er påvist.
 
 Samme 70 657 prognoser i 2025 og 34 658 i januar–juni 2026 som i forrige kontroll. Disse periodene er gjenbrukte utviklingsdata. Prognosene kommer fra den opprinnelige kompaktmodellen etter én epoke. Modellens tilstand, alle opprinnelige skårer som brukes ved gjenavspilling og alle signalhashene måtte stemme. Vi valgte ingen ny modell, horisont, terskel eller handelsregel.
 

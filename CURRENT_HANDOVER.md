@@ -4,22 +4,40 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 18. desember 2026
+## Status 18. desember 2026 UTC
 
-**Avsluttet uten oppskalering.** Ingen aktiv eller klargjort plan. Trening er
-stengt. Ingen relansering, ny kalibrering, modellutvelgelse eller tilgang til TEST.
-Siste engangsplan `M5_HISTORICAL_PATH_PAIRED_20261218_001` er forbrukt.
-Kilde `3879183638f0`, TERMINAL `679ffa4db63e`, RESULT `7c0f861c65b7`,
-FINAL `e79f739567bc`, 164,25 s, null oppdateringer, uendrede vekter.
-Begge lokale arkiver er verifisert på samme disk. Se `latest_paired_path_audit`
-og `paired_path_goal` under `current_work.direction_low_adverse_work`.
+**Startmodell og gjenoppretting verifisert. Ingen trening.** Alle fire
+engangsplanene er forbrukt. Ingen aktiv eller klargjort plan. Siste plan
+`M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001`, kilde `d6e34257b4c9`,
+TERMINAL `73784b1c73f9`, RESULT `e742a0997b2f`, FINAL `9674afbee993`,
+106,72 s. SOURCE og FINAL er verifisert på samme disk. Se `paired_path_goal`
+og `latest_first_passage_shared_restore` under `current_work.direction_low_adverse_work`.
+Ingen relansering, trening, modellutvelgelse eller tilgang til TEST.
 
 [Mål, kontroll av ti prioriteringer og tall](docs/PATH_SESSION_EVENTS.md) ·
 [Forrige kontroll av 288 horisonter og 24 kostnadsfall](docs/PATH_SESSION_EVENT_COUNTS.md) ·
 [Betinget analyse](docs/PATH_CONDITIONAL_AUDIT.md) ·
 [Prisbaner, indikatorer og feltkart](docs/PATH_FORECAST_AUDIT.md).
 
-## Hva siste kontroll avklarte
+## Første treff fra eksakt M5-sluttkurs ved +5 minutter
+
+- 283 363 TRAIN-rader i 2021–2024. Alle 2 947 kompakte felt var bitidentiske
+  ved rekonstruksjon. Faktiske sekvenser fra alle fem TF ble hentet på samme
+  rader. Dette bekrefter felles inndata. Sekvensmodellen er ikke trent her.
+- Terskelen er fortsatt 0,5 ATR fra den nye referanseprisen. ATR er kjent
+  ved utstedelse. Referanseprisen brukes bare i fasiten. Behold alle rader,
+  dobbeltreff, sensurering, motbevegelsens grenser og ukekalenderen.
+- 29 av 287 tidssteg har åpne observasjoner under risiko. Ni har alle fire
+  utfall. Bruk `native_m5_first_passage_shared_time_v1` for videre kvalifisering.
+  Alle 1 032 parametere i utgangslaget fikk gradient hvert år. Null gradient
+  i det felles skjulte laget ved start er forventet. Alle 1 109 batcher,
+  modelltilstand og RNG ble gjenskapt i en separat prosess. De 258 siste
+  stegene er ekstrapolering. Ingen oppdateringer eller påvist læring.
+- Tidligere A slo både alltid opp og siste retning på 0 av 287 horisonter
+  i 2025 og 268 av 287 i januar–juni 2026. Samlet treff var 49,83 % og
+  50,01 % på overlappende prognoseceller. Ingen stabil merverdi er påvist.
+
+## Tidligere kontroll med opprinnelig referansepris
 
 105 315 gjenbrukte DEV-utstedelser i 2025 og januar–juni 2026. Ingen uavhengig
 bekreftelse. Alle sju prisstørrelser og de ukjente cellene ble reprodusert på
@@ -33,7 +51,7 @@ stemte med forrige kjøring.
 - **Størrelse og retning.** 96,14 % og 90,74 % av tidligere forbedring i
   normalisert MFE-feil skyldtes bredde. På alle observerbare baner slo
   bredden ATR på 251 og 0 av 288 horisonter. Asymmetri er ikke første side.
-  Ved første 0,5 ATR-treff etter fem minutter slo fortegnet til A aldri LONG
+  I etterutvalget med første treff senere enn +5 slo A aldri LONG
   på de 287 mulige horisontene i noen av periodene. Behold treff i samme bar,
   manglende utfall og motbevegelsens to grenser separat.
 - **Vending.** På nøyaktig de samme vendingsradene ga lukking mer enn
@@ -42,8 +60,9 @@ stemte med forrige kjøring.
   rader med faktisk overgang til FLAT. Ingen selvstendig Exit-regel er påvist.
 - **Modellvalg.** SCI005 og kompakt har ulike treningsår, mål, rader, batcher
   og oppdateringer. Bruk `native_m5_event_probability_v1.matched_evidence`
-  med autentiserte kvitteringer. GC-profilen introduserer 57 eksterne felt og
-  bytter D1-kilde. Bruk `gc_comparison` før påstand om separat tilleggsverdi.
+  med autentiserte kvitteringer. Full GC-profil bytter D1-kilde og legger til 57
+  eksterne felt. Ny teknisk projeksjon bevarer D1 og utelater disse feltene.
+  Kun feltkartet er kontrollert. Ingen GC-data ble konsumert.
 
 ## Gjenværende arbeid og grenser
 
@@ -51,10 +70,11 @@ stemte med forrige kjøring.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Hold retning, størrelse, første side, tid og preMAE atskilt. En senere
-   sannsynlighetsmodell trenger egen identitet, INITIAL, ekte gradient og
-   WARM/COLD. Ingen ny fit er innrømmet. Ikke velg horisont eller terskel på
-   disse utviklingsperiodene. Bruk alle genuine familier og alle fem TF.
+2. Neste modellspørsmål er om innlært første side og tid slår den faste
+   startfordelingen og kausale referanser. Krever egen admisjon før trening.
+   Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
+   identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
+   Ingen valg av terskel eller horisont på gjenbrukt DEV. Alle familier og TF.
 3. Krev sammenlignbare treningsarmer og kausal GC-støtte i alle 26 måneder
    uten endret makrogrunnlag. GC og ekstern makro er utsatt. Bevar fire egne
    D1-felt og H=L-maskeringen for nye kompakte funksjoner. Eldre vekter
