@@ -363,6 +363,8 @@ EARLY_DEV_CALIBRATION_BOOT = BootContext(
 
 HISTORICAL_FOLD_DATA_NAME = "M5_HISTORICAL_CALIBRATION_DATA_20261218_001"
 HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002"
+HISTORICAL_PATH_LEARNING_DATA = "M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001"
+HISTORICAL_PATH_LEARNING_NAME = "M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001"
 HISTORICAL_ALL_TF_NAME = "M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001"
 HISTORICAL_FOLD_FAILED = {
     "path": str(EVIDENCE / "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001/TERMINAL.json"),
@@ -392,6 +394,20 @@ def historical_all_tf_boot():
         {"path": str(EVIDENCE / (HISTORICAL_FOLD_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
          "sha256": "6674b127a558c5947b7c2095a43a2c98c03eb0c78e3e651fdc49da9de4567132"},
         HISTORICAL_ALL_TF_NAME.lower(),
+    )
+
+
+def historical_path_learning_boot():
+    terminal = host.file_ref(EVIDENCE / HISTORICAL_PATH_LEARNING_DATA / "TERMINAL.json")
+    record = host.read(terminal)
+    need(record["status"] == "COMPLETE" and record["exit_code"] == 0
+         and record["remaining_invocations"] == 0 and record["test_data_used"] is False,
+         "COMPLETED_HISTORICAL_PATH_LEARNING_DATA")
+    return BootContext(
+        HISTORICAL_PATH_LEARNING_NAME, terminal,
+        {"path": str(EVIDENCE / (HISTORICAL_ALL_TF_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+         "sha256": "2b671a9b78be2be724085b6704a81465c4aa668d2051e95cd77d6e53f75deeb9"},
+        HISTORICAL_PATH_LEARNING_NAME.lower(),
     )
 
 
@@ -760,6 +776,8 @@ def _centered_up_context(context):
 
 
 def _aux0_defender_context(context):
+    if context.name == HISTORICAL_PATH_LEARNING_NAME:
+        return context == historical_path_learning_boot()
     if context.name == HISTORICAL_ALL_TF_NAME:
         return context == historical_all_tf_boot()
     if context.name == HISTORICAL_FOLD_NAME:
@@ -789,7 +807,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
-         or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot()),
+         or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
+         or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot()),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
