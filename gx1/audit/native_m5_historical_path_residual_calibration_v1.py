@@ -26,19 +26,26 @@ PARENT = {"path": str(diagnosis.ROOT / "TERMINAL.json"),
 
 
 CHRONOLOGICAL = False
+RECOVERY = False
 DIAGNOSIS_TERMINAL = PARENT
 ORIGINAL_NAME = NAME
 ORIGINAL_TERMINAL = {"path": str(ROOT/"TERMINAL.json"),
                      "sha256": "ec6dae89c87f1fcc1b946f68489cd13739723d766d1c652518e7301733b5771f"}
 
 
-def select_chronological():
-    global CHRONOLOGICAL,NAME,KEY,ROOT,PARENT
+FAILED_PREFIX_TERMINAL={"path":str(host.EVIDENCE/archive.HISTORICAL_PATH_CHRONO_CALIBRATION_NAME/"TERMINAL.json"),
+                        "sha256":"857c152a09f71271d7464ee43d21c654d87ac7352f3b566390f100f143776c8d"}
+
+
+def select_chronological(*,recover=False):
+    global CHRONOLOGICAL,RECOVERY,NAME,KEY,ROOT,PARENT
     CHRONOLOGICAL=True
-    NAME=archive.HISTORICAL_PATH_CHRONO_CALIBRATION_NAME
+    RECOVERY=recover
+    NAME=(archive.HISTORICAL_PATH_CHRONO_CALIBRATION_NAME.replace("_001","_002") if recover
+          else archive.HISTORICAL_PATH_CHRONO_CALIBRATION_NAME)
     KEY=NAME.lower()
     ROOT=host.EVIDENCE/NAME
-    PARENT=ORIGINAL_TERMINAL
+    PARENT=FAILED_PREFIX_TERMINAL if recover else ORIGINAL_TERMINAL
 
 
 def terminal_scale(cross,energy,baseline):
@@ -165,7 +172,20 @@ def plan():
              "EXACT_FULL_FIT_GENERALIZATION_GAP")
         boot=archive.historical_path_chrono_calibration_boot()
         post=ref(boot.post_path)
-        archive.require_current_boot(post,source_commit=q["source_commit"],source_qualification=qref,context=boot)
+        if RECOVERY:
+            failed=read(FAILED_PREFIX_TERMINAL);failed_plan=read(failed["plan"])
+            failed_final=ref(context.archive_paths("FINAL",name=boot.name)[2])
+            context.archive_verified(failed_final,failed["plan"],"FINAL",name=boot.name)
+            need(failed["status"]=="ABORTED" and failed["failure"]=="EARLY_DEVELOPMENT_DATA_EXACT_24H_PREFIX_PURGE"
+                 and failed["remaining_invocations"]==0 and failed["test_data_used"] is False
+                 and failed_plan["boot"]==post and set(x.name for x in Path(FAILED_PREFIX_TERMINAL["path"]).parent.iterdir())
+                     =={"CLAIM.json","TERMINAL.json"}, "PRE_MODEL_PURGE_FAILURE_ON_UNUSED_BOOT")
+            archive.require_current_boot(post,source_commit=failed_plan["source_commit"],
+                                         source_qualification=failed_plan["qualification"],context=boot)
+            result_plan.update(failed_prefix_terminal=FAILED_PREFIX_TERMINAL,failed_prefix_final=failed_final,
+                               recovery="Prior fresh boot is unused by model construction/optimization; exact pre-fit failed purge receipt.")
+        else:
+            archive.require_current_boot(post,source_commit=q["source_commit"],source_qualification=qref,context=boot)
         result_plan.update(boot=post,prior_calibration_result=original["result"],prior_calibration_final=original_final,
             diagnosis_terminal=DIAGNOSIS_TERMINAL,prefix_fit_years=[2021,2022,2023],calibration_year=2024,
             output_names=["EPOCH_00.npz","EPOCH_01.npz"],fit_calls=3,model_optimizer_updates="one_2021_2023_prefix_pass",
@@ -199,11 +219,14 @@ def fit_prefix(p,guard):
     cutoff=int(np.datetime64("2024-01-01","ns").astype(np.int64))
     pack=packs[-1]
     take=pack["issue_ns"]+learning.HORIZONS[-1]*60_000_000_000<cutoff
-    need(np.any(~take) and np.any(take),"EXACT_24H_PREFIX_PURGE")
-    packs[-1]={k:v[take] for k,v in pack.items()}
+    need(np.any(take),"NONEMPTY_MATURE_PREFIX")
+    purged=int((~take).sum())
+    if purged:
+        packs[-1]={k:v[take] for k,v in pack.items()}
     del pack
+    last_maturity=int(packs[-1]["issue_ns"][-1])+learning.HORIZONS[-1]*60_000_000_000
+    need(last_maturity<cutoff,"PREFIX_MATURE_BEFORE_HELD")
     stats=learning.statistics(packs)
-    need(int(packs[-1]["issue_ns"][-1])+learning.HORIZONS[-1]*60_000_000_000<cutoff,"PREFIX_MATURE_BEFORE_HELD")
     torch.manual_seed(learning.SEED)
     model=learning.PathModel(stats)
     optimizer=torch.optim.AdamW(model.parameters(),lr=1e-4,weight_decay=1e-4)
@@ -227,7 +250,8 @@ def fit_prefix(p,guard):
     checkpoint=learning.checkpoint(model,optimizer,1,output_root=ROOT)
     learning.restore(model,read(checkpoint));model.eval()
     freeze=host.publish(ROOT/"PREFIX_FREEZE.json",{"checkpoint":checkpoint,"initial":initial,"statistics":stats_ref,
-                           "fit_rows":stats["fit_rows"],"optimizer_steps":steps,"frozen_before_2024":True,"test_data_used":False})
+                           "fit_rows":stats["fit_rows"],"optimizer_steps":steps,"purged_2023_rows":purged,
+                           "last_prefix_maturity_ns":last_maturity,"frozen_before_2024":True,"test_data_used":False})
     need(read(freeze)["checkpoint"]==checkpoint,"PREFIX_FREEZE_READBACK")
     del packs,optimizer
     return model,stats,freeze,[stats_ref,initial,checkpoint,freeze],steps
@@ -282,11 +306,14 @@ def bundle(label,binding,refs):
 def main():
     parser=argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("phase",choices=("plan","preflight","run","final","inspect-pre","dispatch","inspect-post"))
-    parser.add_argument("--chronological",action="store_true");args=parser.parse_args();phase=args.phase
-    if args.chronological:select_chronological()
+    parser.add_argument("--chronological",action="store_true")
+    parser.add_argument("--recover-prefix-purge",action="store_true")
+    args=parser.parse_args();phase=args.phase
+    if args.recover_prefix_purge:need(args.chronological,"RECOVERY_CHRONOLOGICAL_ONLY")
+    if args.chronological:select_chronological(recover=args.recover_prefix_purge)
     if phase!="run":cap=host.capped()
     if phase in ("inspect-pre","dispatch","inspect-post"):
-        need(CHRONOLOGICAL,"CHRONOLOGICAL_BOOT_ONLY")
+        need(CHRONOLOGICAL and not RECOVERY,"CHRONOLOGICAL_NEW_BOOT_ONLY")
         boot=archive.historical_path_chrono_calibration_boot();q=read(ref(boot.qual_path))
         print(archive.boot_phase(phase,ref(boot.scope_path),q["source_commit"],cap,context=boot));return
     plan_path=ROOT.with_name(NAME+"_PLAN.json")
@@ -305,6 +332,7 @@ def main():
         if CHRONOLOGICAL:
             refs.extend((p["prior_calibration_result"],p["prior_calibration_final"],p["diagnosis_terminal"],
                          *archive.boot_archive_refs(p["boot"],context=archive.historical_path_chrono_calibration_boot())))
+        if RECOVERY:refs.extend((p["failed_prefix_terminal"],p["failed_prefix_final"]))
         print(bundle("SOURCE",binding,list({v["path"]:v for v in refs}.values())));return
     if phase=="run":
         cap=data.execution_proof();policy_ref,lane=policy(binding,True)
