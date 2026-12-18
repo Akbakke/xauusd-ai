@@ -85,7 +85,7 @@ def plan(stage):
         boot = archive.historical_path_learning_boot()
         post = ref(boot.post_path)
         archive.require_current_boot(post,source_commit=q["source_commit"],source_qualification=qref,context=boot)
-        p.update(boot=post,data_terminal=terminal,data_result=result,data_final=final,
+        p.update(boot=post,normalization="observed_close_range_v1",data_terminal=terminal,data_result=result,data_final=final,
                  inputs={str(y):r["years"][str(y)]["archive"]["arrays"] for y in YEARS},
                  output_names=[f"EPOCH_{n:02d}.npz" for n in (0,*EPOCHS)],
                  seed=SEED,batch_rows=BATCH,hidden=HIDDEN,epoch_rungs=list(EPOCHS),
@@ -171,7 +171,50 @@ def load_pack(p,year,guard):
     return a
 
 
-def statistics(packs):
+def range_pairs(names):
+    """Recover the support for each close-range value from the same lane and window."""
+    suffix = "close_distance_below_high_range_fraction"
+    positions = {name:i for i,name in enumerate(names)}
+    pairs = [[i,positions[name[:-len(suffix)]+"close_range_observed"]]
+             for i,name in enumerate(names) if name.endswith(suffix)]
+    need(len(positions)==len(names)==WIDTH and len(pairs)==11
+         and sum(names[i].startswith("snapshot:") for i,j in pairs)==5, "RANGE_SUPPORT_LAYOUT")
+    return pairs
+
+
+def range_fit_values(x,pairs):
+    """Restore observed-only means before accumulating FIT moments. Missing is never an observed zero."""
+    values,support = np.asarray(pairs,dtype=np.int64).T
+    raw,weight = x[:,values],x[:,support]
+    need(np.isfinite(weight).all() and np.all((weight>=0)&(weight<=1))
+         and np.isfinite(raw).all() and np.all(raw[weight==0]==0),"RANGE_STORAGE")
+    return np.divide(raw,weight,out=np.full_like(raw,np.nan),where=weight>0)
+
+
+def normalize_compact(x,mean,scale,pairs):
+    z = (x-mean)/scale
+    if pairs is None:
+        return z  # Immutable legacy checkpoints have no support binding.
+    values,support = pairs.T
+    raw,weight = x[:,values],x[:,support]
+    need(bool(((weight>=0)&(weight<=1)&torch.isfinite(raw)&((weight>0)|(raw==0))).all()),"RANGE_STORAGE")
+    valid = weight>0
+    observed = raw/torch.where(valid,weight,1.)
+    z[:,values] = torch.where(valid,(observed-mean[values])/scale[values],0.)
+    return z
+
+
+def range_moments(blocks,pairs):
+    selected = np.concatenate([range_fit_values(block,pairs) for block in blocks])
+    observed = np.isfinite(selected).sum(0)
+    need(np.all(observed>0),"RANGE_FIT_SUPPORT")
+    mean = np.nanmean(selected,axis=0,dtype=np.float64)
+    scale = np.nanstd(selected,axis=0,dtype=np.float64)
+    need(np.isfinite(mean).all() and np.all(scale>0),"RANGE_FIT_MOMENTS")
+    return mean,scale,observed
+
+
+def statistics(packs,*,columns):
     scaler=StandardScaler()
     counts=np.zeros((4,H,7),np.int64); total=np.zeros((4,H,7)); squares=np.zeros_like(total)
     classes=np.zeros((4,H,3),np.int64)
@@ -192,7 +235,12 @@ def statistics(packs):
     conditional=np.divide(total,counts,out=np.broadcast_to(mean,total.shape).copy(),where=counts>0)
     prior=(classes.sum(axis=0)+1)/(classes.sum(axis=(0,2))[:,None]+3)
     persistence=(classes+1)/(classes.sum(axis=2,keepdims=True)+3)
-    return {"input_mean":scaler.mean_,"input_scale":scaler.scale_,"known":n,"rms":rms,"mean":mean,
+    pairs=range_pairs(columns)
+    selected=np.asarray(pairs)[:,0]
+    input_mean,input_scale=scaler.mean_.copy(),scaler.scale_.copy()
+    input_mean[selected],input_scale[selected],support=range_moments([p["values"] for p in packs],pairs)
+    return {"input_mean":input_mean,"input_scale":input_scale,"range_pairs":pairs,"range_known":support,
+            "normalization":"observed_close_range_v1","known":n,"rms":rms,"mean":mean,
             "conditional":conditional,"prior":prior,"persistence":persistence,
             "fit_rows":sum(len(a["values"]) for a in packs)}
 
@@ -208,6 +256,13 @@ def latent(mean):
 class PathModel(nn.Module):
     def __init__(self,stats):
         super().__init__()
+        if "normalization" in stats:
+            need(stats["normalization"]=="observed_close_range_v1" and np.shape(stats["range_pairs"])==(11,2)
+                 and np.all(np.asarray(stats["range_known"])>0),"RANGE_IDENTITY")
+            self.register_buffer("range_pairs",torch.tensor(stats["range_pairs"],dtype=torch.long))
+        else:
+            need("range_pairs" not in stats and "range_known" not in stats,"INCOMPLETE_RANGE_IDENTITY")
+            self.register_buffer("range_pairs",None)
         self.shared=nn.Sequential(nn.Linear(WIDTH,HIDDEN),nn.SiLU())
         self.head=nn.Linear(HIDDEN,H*10)
         nn.init.zeros_(self.head.weight); nn.init.zeros_(self.head.bias)
@@ -218,7 +273,7 @@ class PathModel(nn.Module):
             self.register_buffer(name,torch.tensor(value,dtype=torch.float32))
 
     def forward(self,x,state):
-        residual=self.head(self.shared((x-self.input_mean)/self.input_scale)).reshape(-1,H,10)
+        residual=self.head(self.shared(normalize_compact(x,self.input_mean,self.input_scale,self.range_pairs))).reshape(-1,H,10)
         price_latent=self.base[state]+residual[...,:7]*self.latent_scale
         prices=decoder.decode_latents(price_latent.reshape(-1,7)).reshape(-1,H,7)
         return prices,self.base_log[state]+residual[...,7:]
@@ -289,7 +344,12 @@ def restore(model,record):
     binding=record["checkpoint"]["arrays"]
     need(ref(Path(binding["path"]))==binding,"FROZEN_CHECKPOINT_SHA")
     with np.load(binding["path"],allow_pickle=False) as a:
+        need({k for k in a.files if k.startswith("model_")}=={state_key(k) for k in model.state_dict()},
+             "EXACT_MODEL_NORMALIZATION_VERSION")
         state={k:torch.from_numpy(a[state_key(k)].copy()) for k in model.state_dict()}
+        if model.range_pairs is not None:
+            need(torch.equal(model.range_pairs,state["range_pairs"]) and
+                 all(torch.equal(state[k],v) for k,v in model.named_buffers()),"CHECKPOINT_RANGE_IDENTITY")
     model.load_state_dict(state,strict=True)
     need(all(torch.equal(v,state[k]) for k,v in model.state_dict().items()),"FROZEN_CHECKPOINT_READBACK")
 
@@ -297,7 +357,7 @@ def restore(model,record):
 def train(p,guard):
     torch.manual_seed(SEED); torch.set_num_threads(1); torch.use_deterministic_algorithms(True)
     packs=[load_pack(p,year,guard) for year in YEARS[:4]]
-    stats=statistics(packs)
+    stats=statistics(packs,columns=read(p["data_result"])["columns"])
     model=PathModel(stats)
     optimizer=torch.optim.AdamW(model.parameters(),lr=1e-4,weight_decay=1e-4)
     known=torch.tensor(stats["known"],dtype=torch.float32); rms=model.target_rms

@@ -186,7 +186,7 @@ def plan():
                                recovery="Prior fresh boot is unused by model construction/optimization; exact pre-fit failed purge receipt.")
         else:
             archive.require_current_boot(post,source_commit=q["source_commit"],source_qualification=qref,context=boot)
-        result_plan.update(boot=post,prior_calibration_result=original["result"],prior_calibration_final=original_final,
+        result_plan.update(boot=post,prefix_normalization="observed_close_range_v1",prior_calibration_result=original["result"],prior_calibration_final=original_final,
             diagnosis_terminal=DIAGNOSIS_TERMINAL,prefix_fit_years=[2021,2022,2023],calibration_year=2024,
             output_names=["EPOCH_00.npz","EPOCH_01.npz"],fit_calls=3,model_optimizer_updates="one_2021_2023_prefix_pass",
             design="Same two global scalar residual calibrators, learned on held 2024 issues using one frozen 2021–2023 prefix model. Transfer exactly to original full FIT checkpoint. All six path outputs retained.")
@@ -226,7 +226,7 @@ def fit_prefix(p,guard):
     del pack
     last_maturity=int(packs[-1]["issue_ns"][-1])+learning.HORIZONS[-1]*60_000_000_000
     need(last_maturity<cutoff,"PREFIX_MATURE_BEFORE_HELD")
-    stats=learning.statistics(packs)
+    stats=learning.statistics(packs,columns=read(p["data_result"])["columns"])
     torch.manual_seed(learning.SEED)
     model=learning.PathModel(stats)
     optimizer=torch.optim.AdamW(model.parameters(),lr=1e-4,weight_decay=1e-4)

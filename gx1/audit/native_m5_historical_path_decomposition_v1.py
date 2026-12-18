@@ -792,5 +792,232 @@ def measure(p, guard):
     )
 
 
+SUPPORT = "M5_HISTORICAL_PATH_INPUT_SUPPORT_20261218_001"
+VERIFIED = {
+    "path": str(ROOT / "TERMINAL.json"),
+    "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd",
+}
+
+
+def support_plan():
+    dest = host.EVIDENCE / SUPPORT
+    qref = ref(dest.with_name(SUPPORT + "_SOURCE_QUALIFICATION.json"))
+    q = read(qref)
+    host.head_clear(q["source_commit"])
+    need(
+        q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q["cases_passed"] > 0
+        and q["real_models_or_data_loaded"] is False
+        and all(ref(host.typed(v)) == v for v in q["sources"]),
+        "SOURCE_QUALIFICATION",
+    )
+    prior = read(VERIFIED)
+    p = read(prior["plan"])
+    old = read(prior["result"])
+    lane = read(ref(host.POLICY))[NAME.lower()]
+    diag.context.archive_verified(lane["final_archive"], prior["plan"], "FINAL", name=NAME)
+    need(
+        prior["status"] == "COMPLETE"
+        and prior["exit_code"] == 0
+        and not prior["test_data_used"]
+        and prior["remaining_invocations"] == lane["remaining_invocations"] == 0
+        and lane["terminal"] == VERIFIED
+        and prior["result"] == lane["result"]
+        and old["optimizer_updates"] == 0,
+        "FROZEN_PARENT",
+    )
+    metadata(p)
+    inputs = {k: v for k, v in p["inputs"].items() if k not in ("initial", "epoch1")}
+    dataset = read(read(p["data_terminal"])["plan"])
+    inputs["feature_archive"] = dataset["inputs"]["feature_archive"]
+    need(
+        inputs["feature_archive"] == read(p["snapshot"])["archive"]
+        and set(inputs) == {"raw_tape", "raw_result", "raw_plan", "feature_archive", *map(str, learning.YEARS)},
+        "NO_WEIGHTS",
+    )
+    for b in inputs.values():
+        host.typed(b)
+    pairs = learning.range_pairs(old["columns"])
+    need([j for i, j in pairs] == old["groups"]["range_mask"], "BOUND_SUPPORT")
+    return {
+        **{
+            k: p[k]
+            for k in (
+                "data_terminal",
+                "data_result",
+                "data_final",
+                "statistics",
+                "initial_record",
+                "epoch1_record",
+                "snapshot",
+                "years",
+                "timeframes",
+            )
+        },
+        "parent_terminal": VERIFIED,
+        "parent_result": prior["result"],
+        "parent_plan": prior["plan"],
+        "parent_final": lane["final_archive"],
+        "name": SUPPORT,
+        "source_commit": q["source_commit"],
+        "qualification": qref,
+        "evidence": [p["snapshot"], read(p["data_terminal"])["plan"], inputs["raw_plan"], inputs["raw_result"]],
+        "inputs": inputs,
+        "output_root": str(dest),
+        "output_names": [],
+        "range_pairs": pairs,
+        "normalization": "observed_close_range_v1",
+        "training_authorized": False,
+        "TEST_authorized": False,
+        "maximum_invocations": 1,
+        "model_forwards": 0,
+        "optimizer_updates": 0,
+        "question": "Do support-only moments suppress storage zeros without altering observed zeros? "
+        "Verify all D1 fields independently and reconcile compact support to closed source windows.",
+        "resources": "12G/512M CPU 1 thread. Prior six YEAR reads plus controls 264s. Estimate 40-180s.",
+        "stop": "Reject any source, causal, normalization or support mismatch. No fit or forecast.",
+    }
+
+
+def d1_oracle(tape, issues):
+    # Label each close by the end of its 22 UTC day. No provider resampler or rolling implementation.
+    day = 288 * learning.BAR
+    origin = 22 * 12 * learning.BAR
+    end = ((tape.issue_ns - origin - 1) // day + 1) * day + origin
+    last = np.r_[end[:-1] != end[1:], True]
+    clock = end[last]
+    close = tape.ohlc[last, 3]
+    idx = np.searchsorted(clock, issues, "right") - 1
+    need((idx >= 20).all() and np.all(clock[idx] <= issues), "D1_WARMUP")
+    changes = np.log(close[1:] / close[:-1])
+    rv = np.lib.stride_tricks.sliding_window_view(changes, 20).std(1, ddof=1)
+    return np.column_stack([*(np.log(close[idx] / close[idx - k]) for k in (1, 5, 20)), rv[idx - 20]])
+
+
+def source_means(values, masks, tails, window):
+    need(
+        np.all(np.isin(masks, (0, 1))) and np.all(values[masks == 0] == 0) and np.all(tails >= window - 1),
+        "SOURCE_RANGE_STORAGE",
+    )
+
+    def previous(v):
+        prefix = np.r_[0.0, np.cumsum(v, dtype=np.float64)]
+        return prefix[tails] - prefix[tails - window + 1]
+
+    count = previous(masks)
+    return (
+        np.divide(previous(values), count, where=count > 0, out=np.full(len(count), np.nan)),
+        count / (window - 1),
+    )
+
+
+def support_check(p, guard):
+    torch.set_num_threads(1)
+    guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
+    tape = learning.raw_owner.load_tape(p)
+    guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
+    provider = learning.previous.cache.load_snapshot(p["snapshot"])
+    guard["active_inputs"] = []
+    layout = learning.previous.genuine._layout(provider.surfaces)
+    cols = layout["names"]
+    names = list(layout["profile"]["native_xau_d1_context_fields"])
+    need(
+        names == ["XAU_USD_logret_1D", "XAU_USD_logret_5D", "XAU_USD_logret_20D", "XAU_USD_rv_20D"], "D1_ORDER"
+    )
+    signal = provider.surfaces["signal"]
+    context = provider.surfaces["ctx_cont"]
+    rows = provider.retained_source_rows
+    issues = provider.issue_ns[rows]
+    oracle = d1_oracle(tape, issues)
+    raw = signal[:, [layout["fields"]["signal"].index("ctx_cont." + n) for n in names]]
+    twin = context[:, [layout["fields"]["ctx_cont"].index(n) for n in names]]
+    need(np.array_equal(raw, twin) and np.allclose(oracle, raw, rtol=2e-6, atol=1e-10), "D1_INDEPENDENT_PARITY")
+    positions = [cols.index("snapshot:signal:ctx_cont." + n) for n in names]
+    result = dict(
+        d1_rows=len(rows),
+        d1_max_abs_delta=np.max(abs(oracle - raw), axis=0).tolist(),
+        d1_float32_differences=(oracle.astype(np.float32) != raw).sum(0).tolist(),
+        d1_aliases_exact=True,
+        years={},
+        model_forwards=0,
+        optimizer_updates=0,
+        test_data_used=False,
+    )
+    del tape
+    pairs = np.asarray(p["range_pairs"])
+    blocks = []
+    for year in p["years"]:
+        pack = learning.load_pack(p, year, guard)
+        x = pack["values"]
+        where = pack["source_rows"]
+        loc = provider._feature_positions(where)
+        need(
+            np.array_equal(issues[loc], pack["issue_ns"]) and np.array_equal(raw[loc], x[:, positions]),
+            "D1_ROUTING",
+        )
+        corrected = learning.range_fit_values(x, pairs)
+        errors = []
+        for col, (i, j) in enumerate(pairs):
+            kind, lane, field = cols[i].split(":")
+            local = lane == "signal"
+            matrix = signal if local else provider.tf_values[lane]
+            tails = loc if local else provider.tf_tails[lane][where]
+            fields = layout["fields"]["signal" if local else "mtf"]
+            v = matrix[:, fields.index(field)]
+            m = matrix[:, fields.index(cols[j].split(":")[2])]
+            if kind == "history":
+                # Only the union of actual windows is required to be valid.
+                win = layout["windows"][lane]
+                first = int(tails.min()) - win + 1
+                stop = int(tails.max()) + 1
+                need(first >= 0, "HISTORY")
+                value, weight = source_means(v[first:stop], m[first:stop], tails - first, win)
+            else:
+                value, weight = np.where(m[tails] > 0, v[tails], np.nan), m[tails]
+            need(
+                np.array_equal(x[:, j], weight.astype(np.float32))
+                and np.allclose(value, corrected[:, col], rtol=2e-6, atol=2e-7, equal_nan=True),
+                "RANGE_PARITY_" + str(i),
+            )
+            errors.append(float(np.nanmax(abs(value - corrected[:, col]))))
+        blocks.append(x[:, pairs.ravel()].copy())
+        result["years"][str(year)] = dict(
+            rows=len(x),
+            unobserved=np.isnan(corrected).sum(0).tolist(),
+            valid_zeros=(corrected == 0).sum(0).tolist(),
+            maximum_error=errors,
+        )
+        print("SUPPORT", year, len(x), flush=True)
+        del x, pack
+    compact = np.arange(pairs.size).reshape(-1, 2)
+    mean, scale, n = learning.range_moments(blocks[:4], compact)
+    result["fit_known"] = n.tolist()
+    result["fit_mean"] = mean.tolist()
+    result["fit_scale"] = scale.tolist()
+    tensor_mean, tensor_scale = torch.zeros(pairs.size), torch.ones(pairs.size)
+    tensor_mean[::2], tensor_scale[::2] = (
+        torch.tensor(mean, dtype=torch.float32),
+        torch.tensor(scale, dtype=torch.float32),
+    )
+    for year, x in zip(p["years"], blocks, strict=True):
+        observed = learning.range_fit_values(x, compact)
+        normalized = learning.normalize_compact(
+            torch.from_numpy(x), tensor_mean, tensor_scale, torch.from_numpy(compact)
+        ).numpy()[:, ::2]
+        want = np.where(np.isfinite(observed), (observed - mean) / scale, 0.0)
+        need(
+            np.allclose(want, normalized, rtol=2e-6, atol=2e-6) and np.all(normalized[np.isnan(observed)] == 0),
+            "SUPPORTED_NORMALIZATION",
+        )
+        result["years"][str(year)]["normalization_max_abs_error"] = float(np.max(abs(normalized - want)))
+    return result
+
+
 if __name__ == "__main__":
-    diag.execute(NAME, PARENT, plan, measure, FIREWALL)
+    import sys
+
+    if sys.argv[1:2] == ["--input-support"]:
+        del sys.argv[1]
+        diag.execute(SUPPORT, VERIFIED, support_plan, support_check, FIREWALL)
+    else:
+        diag.execute(NAME, PARENT, plan, measure, FIREWALL)
