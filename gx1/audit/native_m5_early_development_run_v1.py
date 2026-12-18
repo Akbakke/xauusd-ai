@@ -17,21 +17,32 @@ host, archive, context, targets = data.host, data.archive, data.context, data.ta
 read, ref, need = host.read, host.file_ref, data.need
 BOOT = archive.EARLY_DEV_FIT_REQUALIFIED_BOOT
 NAMES = {"fit": BOOT.name, "score": "M5_EARLY_DEV_SCORE_20261218_001"}
+CALIBRATION = False
+ORIGINAL_FIT = NAMES["fit"]
+ORIGINAL_SCORE = NAMES["score"]
 DATA_TERMINAL = archive.EARLY_DEV_FIT_BOOT.previous_terminal
 DATA_FINAL = {"path": str(context.archive_paths("FINAL", name=data.NAME)[2]),
               "sha256": "007d2c517adffdc8883e165399a865e2386175480f5ed41e5aa26d4d2723f77d"}
+
+
+def select_calibration():
+    global BOOT, NAMES, CALIBRATION
+    BOOT = archive.EARLY_DEV_CALIBRATION_BOOT
+    NAMES = {"fit": BOOT.name, "score": "M5_EARLY_DEV_CALIBRATION_SCORE_20261218_001"}
+    CALIBRATION = True
 
 
 def path(stage, suffix=""):
     return host.EVIDENCE / (NAMES[stage] + suffix)
 
 
-def fit_parent():
-    root = path("fit")
+def fit_parent(name=None):
+    name = NAMES["fit"] if name is None else name
+    root = host.EVIDENCE / name
     terminal_ref = ref(root / "TERMINAL.json")
     terminal = read(terminal_ref)
-    final = ref(path("fit", "_FINAL.receipt.json"))
-    context.archive_verified(final, terminal["plan"], "FINAL", name=NAMES["fit"])
+    final = ref(root.with_name(name + "_FINAL.receipt.json"))
+    context.archive_verified(final, terminal["plan"], "FINAL", name=name)
     need(terminal["status"] == "COMPLETE" and terminal["test_data_used"] is False
          and terminal["exit_code"] == 0 and terminal["remaining_invocations"] == 0, "FROZEN_FIT_PARENT")
     fit = read(terminal["result"], root / "FROZEN_FIT.json")
@@ -42,6 +53,9 @@ def fit_parent():
          and frozen_fit["all_supported_heads_converged"] is True
          and frozen_fit["frozen_sha256"] == model._seal({k: v for k, v in frozen_fit.items() if k != "frozen_sha256"}),
          "AUTHENTIC_FROZEN_FIT_BEFORE_SCORE")
+    if CALIBRATION and name == NAMES["fit"]:
+        from gx1.audit import native_m5_early_development_calibration_v1 as calibration
+        calibration.verify(fit["calibration"], frozen_fit)
     return {"terminal": terminal_ref, "frozen_fit": terminal["result"], "final": final}
 
 
@@ -73,6 +87,22 @@ def plan(stage):
         fit = fit_parent()
         result.update(fit=fit, inputs={"dev": prepared["dev_input_arrays"]["arrays"], **targets.bindings()})
         targets.inspect(targets.bindings())
+    if CALIBRATION:
+        from gx1.audit import native_m5_early_development_calibration_v1 as calibration
+        former = fit_parent(ORIGINAL_FIT)
+        need(former["terminal"]["sha256"] == "3f69c97277a5fc1be5e65adc295bb0e6b37788ce53fd7bd479d7bbaf63f0beb7",
+             "EXACT_ORIGINAL_FIT_PARENT")
+        result["calibration"] = {"method": calibration.METHOD, "calibration_start_ns": calibration.START,
+                                 "original_fit": former}
+        if stage == "score":
+            old_terminal = ref(host.EVIDENCE / ORIGINAL_SCORE / "TERMINAL.json")
+            old = read(old_terminal)
+            need(old_terminal == BOOT.previous_terminal and old["status"] == "COMPLETE"
+                 and old["test_data_used"] is False, "EXACT_ORIGINAL_SCORE_PARENT")
+            old_final = ref(host.EVIDENCE / (ORIGINAL_SCORE + "_FINAL.receipt.json"))
+            context.archive_verified(old_final, old["plan"], "FINAL", name=ORIGINAL_SCORE)
+            result["calibration"]["original_score"] = {"terminal": old_terminal, "result": old["result"],
+                                                       "final": old_final}
     return result
 
 
@@ -116,11 +146,21 @@ def load(binding, names):
 def fit(p):
     arrays = load(p["inputs"]["fit"], ("values", "partition", *model.LABEL_KEYS))
     need(np.all(arrays.pop("partition") == 0), "FIT_2019_ONLY")
-    return {"frozen": model.fit(arrays.pop("values"), arrays), "score_outcome_rows_gathered": 0, "fit_calls": 1}
+    values = arrays.pop("values")
+    if CALIBRATION:
+        from gx1.audit import native_m5_early_development_calibration_v1 as calibration
+        original = read(p["calibration"]["original_fit"]["frozen_fit"])["frozen"]
+        return {"frozen": original, "calibration": calibration.fit(values, arrays, original),
+                "score_outcome_rows_gathered": 0, "fit_calls": 1, "calibration_fits": 1}
+    return {"frozen": model.fit(values, arrays), "score_outcome_rows_gathered": 0, "fit_calls": 1}
 
 
 def score(p):
-    frozen = read(p["fit"]["frozen_fit"])["frozen"]
+    fit_doc = read(p["fit"]["frozen_fit"])
+    frozen = fit_doc["frozen"]
+    if CALIBRATION:
+        from gx1.audit import native_m5_early_development_calibration_v1 as calibration
+        calibration.verify(fit_doc["calibration"], frozen)
     arrays = load(p["inputs"]["dev"], ("values", "partition", "issue_ns", "source_rows"))
     pointer = np.searchsorted(model.QUARTER_EDGES_NS, arrays["issue_ns"], side="right")
     need(np.array_equal(arrays["partition"], pointer)
@@ -131,7 +171,24 @@ def score(p):
                 for index, upper in enumerate(targets.FOLD_EDGES_NS[2:], start=1)]
     labels = {key: np.concatenate([quarter[key] for quarter in quarters]) for key in model.LABEL_KEYS}
     evidence = model.score(frozen, arrays["values"], labels)
-    return {"readout": evidence, "score_outcome_rows_gathered": len(labels["issue_ns"]), "fit_calls": 0}
+    result = {"readout": evidence, "score_outcome_rows_gathered": len(labels["issue_ns"]), "fit_calls": 0}
+    if CALIBRATION:
+        original = read(p["calibration"]["original_score"]["result"])
+        need(original["readout"] == evidence, "EXACT_ORIGINAL_2020_CONTROL")
+        calibrated = model.score(frozen, arrays["values"], labels, m15_residual_scale=fit_doc["calibration"]["scale"])
+        pairs = [(evidence["pooled"], calibrated["pooled"]), *
+                 zip(evidence["quarters"].values(), calibrated["quarters"].values(), strict=True)]
+        for first, second in pairs:
+            for tf in model.TIMEFRAMES:
+                a, b = first["timeframes"][tf], second["timeframes"][tf]
+                if tf != "M15":
+                    need(a == b, "UNCHANGED_OTHER_TIMEFRAMES")
+                else:
+                    need(a["support"] == b["support"] and all(a["arms"][arm] == b["arms"][arm]
+                         for arm in ("prior", "persistence")), "MATCHED_M15_REFERENCES")
+        result.update(calibrated=calibrated, calibration=fit_doc["calibration"], calibration_fits=0,
+                      exact_original_control_reproduced=True)
+    return result
 
 
 def run(stage, p, binding, guard):
@@ -177,7 +234,10 @@ def main():
     parser.add_argument("stage", choices=("fit", "score"))
     parser.add_argument("phase", choices=("scope", "inspect-pre", "dispatch", "inspect-post",
                                           "plan", "preflight", "run", "final"))
+    parser.add_argument("--calibration", action="store_true")
     args = parser.parse_args()
+    if args.calibration:
+        select_calibration()
     stage, phase = args.stage, args.phase
     binary_guard = data.frozen._price_fact_dev_payload_guard
     if phase != "run":
@@ -210,6 +270,10 @@ def main():
         members = [binding, p["qualification"], pre, DATA_TERMINAL, DATA_FINAL, *quality["sources"]]
         members.extend(archive.boot_archive_refs(p["boot"], context=BOOT) if stage == "fit"
                        else p["fit"].values())
+        if CALIBRATION:
+            members.extend(p["calibration"]["original_fit"].values())
+            if stage == "score":
+                members.extend(p["calibration"]["original_score"].values())
         print(pre)
         print(bundle(stage, "SOURCE", binding, list({item["path"]: item for item in members}.values())))
     elif phase == "run":

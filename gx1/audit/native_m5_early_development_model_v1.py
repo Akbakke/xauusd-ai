@@ -247,7 +247,7 @@ def _summarize(predictions, masks, take):
     return targets
 
 
-def score(fitted, values, labels):
+def score(fitted, values, labels, *, m15_residual_scale=None):
     """Apply one authenticated freeze, pooling only mature 2020 quarter observations."""
     _need(fitted["schema_version"] == SCHEMA and fitted["all_supported_heads_converged"] is True
           and fitted["test_data_used"] is False and fitted["fit_cutoff_ns"] == FIT_CUTOFF_NS
@@ -267,6 +267,14 @@ def score(fitted, values, labels):
         _need(task["coefficients_sha256"] == residual.coefficient_sha256(coefficients), "EXACT_COEFFICIENTS:" + name)
         predictions[name] = {"prior": prior, "persistence": persistence,
                              "candidate": residual.predict_residual(design, persistence, coefficients)}
+    if m15_residual_scale is not None:
+        _need(type(m15_residual_scale) is float and 0. <= m15_residual_scale <= 1.,
+              "FIXED_M15_RESIDUAL_SCALE")
+        i = TIMEFRAMES.index("M15")
+        side = predictions["side"]
+        z = side["candidate"][:, i]
+        base = side["persistence"][:, i]
+        z[:] = base + m15_residual_scale * (z - base)
     pooled = _summarize(predictions, masks, slice(None))
     quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
                        "timeframes": _summarize(predictions, masks, quarter == i)}
