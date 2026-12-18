@@ -114,14 +114,14 @@ class Calibrated(torch.nn.Module):
 
 
 def plan():
-    qref=ref(ROOT.with_name(NAME+"_SOURCE_QUALIFICATION.json"));q=read(qref);host.head_clear(q["source_commit"])
+    qref=ref(ROOT.with_name(NAME+"_SOURCE_QUALIFICATION_002.json"));q=read(qref);host.head_clear(q["source_commit"])
     need(q["status"]=="PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["cases_passed"]>0 and q["real_models_or_data_loaded"] is False,"QUALIFICATION")
     parent=read(PARENT);diag=read(parent["result"]);diag_final=ref(context.archive_paths("FINAL",name=diagnosis.NAME)[2])
     context.archive_verified(diag_final,parent["plan"],"FINAL",name=diagnosis.NAME)
     need(parent["status"]=="COMPLETE" and parent["exit_code"]==0 and parent["test_data_used"] is False
          and diag["optimizer_updates"]==0 and diag["matched_batches"]==32,"VERIFIED_GRADIENT_DIAGNOSIS")
     s=diag["summary"]
-    need(all(s["epoch1"]["shared"]["combined_relative_descent"][key]["negative"]==0
+    need(all(s["epoch1"]["combined_relative_descent"][key]["negative"]==0
              and s["epoch1"]["task_objective_mean"][key]>s["initial"]["task_objective_mean"][key]
              for key in ("terminal","direction")),"MEASURED_PRIMARY_RESIDUAL_DEGRADATION_WITH_SHARED_DESCENT")
     t,fp,result,final,initial,i,f=diagnosis.parent()
