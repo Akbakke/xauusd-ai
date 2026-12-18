@@ -6,31 +6,56 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Start her — gjeldende oppgave og status
+### Start her — matchet gradientdiagnose og kronologisk rettelse verifisert
 
-Verifisert 18.12.2026. DATA og FIT er fullført og forbrukt med exit 0.
-Ingen aktiv/forberedt plan eller Python-jobb. Trenings- og VAL-portene
-står stengt. TEST-seglet ved 2026-07-01 består. Omtrent 629 GiB ledig
-på RUNS-disken. Alle eldre kontrollbeskrivelser nedenfor er evidens.
+Frossen INITIAL og epoke 1, 32 identiske B256-batcher fra FIT
+2021–2024. Eksakt dekomponering av opprinnelig tap og gradient.
+Null optimizeroppdateringer i DIAG. Alle fire hoder har kontakt.
+Ved epoke 1 er terminal/retnings-cosinus 0,7484 i gjennomsnitt;
+primær/aux 0,1253 (10/32 negative). Samlet gradient har positiv
+førsteordens descent for begge primærmål i alle 32 batcher.
+Ingen støtte for å fjerne prisbanetapet eller bruke konfliktprojeksjon.
 
-**Neste arbeidsoppgave:** kvalifiser én frossen, FIT-only diagnose av
-terminal-, MFE-, preMFE-MAE- og retningsgradientene på den delte
-projeksjonen. Bruk eksakt samme genuine 2 947-kolonneflate, 288 leads,
-FIT-statistikk og målmasker som forrige kjøring. Fastlegg et lite,
-kronologisk fordelt sett matchede faktiske FIT-batcher på forhånd.
-Mål separat tap, gradientnorm, parvis gradientcosinus og kontakt inn
-i felles projeksjon og hvert hode ved den frosne INITIAL og epoke 1.
-Null optimizeroppdateringer. Hypotesen om gradientkonflikt er ubevist.
-Hvis konkret årsak påvises, kvalifiser én matchet minste endring med
-ny engangsplan og uendret FIT/VAL/later-DEV-akse. Ingen automatisk
-opptrapping av den avsluttede planen eller ny terskel på SCORE.
+På den lille matchede FIT-prøven svekket begge primæroppgavene seg.
+Full FIT-kontroll korrigerer denne begrensningen: terminal-MSE
+0,999150→0,991458 og NLL 0,694889→0,691584. Den lærte residualen
+har FIT-gevinst; senere generalisering svikter. FIT-bundne faktorer
+0,983349 (terminal) og 0,865298 (retning) reduserte senere feil
+litt, men slo fortsatt ikke persistens.
 
-Gjenbruk DATA, FIT_STATISTICS og sjekkpunktene som er hashbundet i
-`current_work.next_historical_path_diagnosis` i NEXT_RUN_POLICY.json.
-Kodeeier `gx1/audit/native_m5_historical_path_learning_v1.py`.
-Bevar prisbanefordelen og målbar retning/terminalforbedring før større
-budsjett. Dette er en overlevering, ingen ny admisjon. Start med
-`bash scripts/gx1_handover.sh --check` og gjeldende policyfelt.
+En ny prefiksmodell ble trent på 212 420 rader fra 2021–2023,
+831 optimizersteg, fryst før hele 2024 (70 943 rader) ble åpnet.
+Alle 288 leads og fem tidsrammer beholdt. På holdt 2024 svekket
+prefiksresidualen terminal-MSE 1,040587→1,059496 og NLL
+0,694500→0,705483. Begge konvekse skalafaktorene ble 0,0.
+Faktorene ble fryst før 2025/2026 og overført til den originale
+epoke 1-modellen. Alle seks MFE/MAE-prisbanekoordinater,
+masker og skårene på disse er identiske.
+
+| Mål (lavere er bedre) | 2025 persistens | 2025 korrigert | 2026 persistens | 2026 korrigert |
+|---|---:|---:|---:|---:|
+| terminal_MSE | 1.714594 | 1.714594 | 5.160585 | 5.160585 |
+| MFE_MSE | 0.822335 | 0.703976 | 3.682520 | 3.017827 |
+| adverse_MSE | 0.945572 | 0.860939 | 3.474053 | 2.984338 |
+| direction_NLL | 0.689544 | 0.689544 | 0.695239 | 0.695239 |
+
+Primær forverring er fjernet, ved at primærprognosene er identiske
+med kausal persistens på alle 288 leads. MFE/MAE-fordelen består.
+Lært primærgevinst på senere data er fortsatt ubevist.
+Gjenbrukt DEV; ingen økonomisk edge eller TEST-tilgang.
+
+DIAG TERMINAL `d850a630` / RESULT `a2551ad5` / FINAL `a5674717`.
+FIT-kalibrering TERMINAL `ec6dae89` / RESULT `94088a62` /
+FINAL `56404b45`. Første prefiksplan stanset på feil
+krav om minst én purget rad; faktisk siste målmaturity er
+2023-12-30 22:00 UTC, før grensen. Ingen modell eller trening i
+forsøket, TERMINAL `857c152a`. Ny eksakt recoveryplan _002 på
+ubrukt verifisert boot 96, TERMINAL `32305d8a`, RESULT
+`479a881a`, SOURCE `6fd30162`, FINAL `5498d272`.
+Windows fysisk reboot 95→96; begge tjenester Auto/Running.
+Alle planer lukket og TEST forseglet. Ingen ny fit innrømmet.
+Bevar prisbaneresultatet; eventuell ny primærlæring trenger egen
+kvalifisert matchet kontroll. Ingen automatisk flere epoker.
 
 ### Verifisert prisbanetrening M5–24 t på større historikk
 
