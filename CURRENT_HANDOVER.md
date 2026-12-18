@@ -19,6 +19,14 @@ Alle ekstremer er målt mot kanoniske klokker uten antatt intrabarorden.
 Den kompakte modellen ga 7 008 negative bredder i 2025. Ikke tving
 horisontmonotoni på ulike populasjoner. Ingen lønnsom edge er bevist.
 
+GC-sesjonens seks tellere krever nå gyldig øyeblikksprofil i native
+M5-katalogen `915f958c`. Råtelleren og ukomplett, observert profil
+bevares. Historiske GC-artefakter beholdes med sin gamle identitet.
+Ingen GC-aktivering eller fysisk gjenbygging. Åtte historiske studie-
+og resultatmapper er eksplisitt retention-vernet, inkludert YEAR og
+prefikscheckpointene. Flerlenkede filer avvises ved inventar og før
+unlink. 38 fokuserte tester besto. Ingen DATA/RUNS-sletting.
+
 ### Matchet gradientdiagnose og kronologisk rettelse verifisert
 
 Frossen INITIAL og epoke 1, 32 identiske B256-batcher fra FIT

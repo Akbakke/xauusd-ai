@@ -2617,3 +2617,47 @@ def test_retention_cli_help_requires_no_containment_or_target_io(
         cleanup_script.main()
     assert exited.value.code == 0
     assert "usage:" in capsys.readouterr().out
+
+
+def test_historical_path_archives_are_protected_via_data_and_checkpoint_parents():
+    repo = Path(__file__).resolve().parents[1]
+    launch = json.loads((repo / "PROJECT_STATE_xau_direction_launch.json").read_text())
+    policy = json.loads((repo / "NEXT_RUN_POLICY.json").read_text())
+    leaves = set(map(Path, launch[retention_contract.RETENTION_PROTECTED_LEAVES_KEY]["paths"]))
+    for name, member in (("learning_data_20261218_001", "YEAR_2025.npz"),
+                         ("learning_fit_20261218_001", "EPOCH_01.npz"),
+                         ("chrono_calibration_20261218_002", "EPOCH_01.npz")):
+        directory = Path(policy["m5_historical_path_" + name]["terminal"]["path"]).parent
+        assert directory in leaves
+        assert retention_contract._paths_overlap(directory, directory / member)
+
+
+def test_inventory_and_staged_delete_reject_shared_inode(tmp_path: Path):
+    source = tmp_path / "original"
+    sibling = tmp_path / "other"
+    source.write_bytes(b"preserve all names")
+    row = retention_contract._file_inventory_row(source, root=source)
+    sibling.hardlink_to(source)
+    with pytest.raises(EvidenceRetentionError, match="hard link"):
+        retention_contract.inventory_path(source)
+    with pytest.raises(RuntimeError, match="hard link"):
+        cleanup_script._delete_manifest_file(source, row)
+    assert source.samefile(sibling) and source.read_bytes() == b"preserve all names"
+
+
+def test_link_created_during_hash_stops_unlink(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    source = tmp_path / "staged"
+    sibling = tmp_path / "second"
+    source.write_bytes(b"preserve")
+    row = retention_contract._file_inventory_row(source, root=source)
+    digest = cleanup_script._sha256_fd
+
+    def concurrent_link(fd):
+        result = digest(fd)
+        sibling.hardlink_to(source)
+        return result
+
+    monkeypatch.setattr(cleanup_script, "_sha256_fd", concurrent_link)
+    with pytest.raises(RuntimeError, match="hard link"):
+        cleanup_script._delete_manifest_file(source, row)
+    assert source.samefile(sibling)

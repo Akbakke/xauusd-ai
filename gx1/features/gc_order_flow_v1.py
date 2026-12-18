@@ -1195,9 +1195,13 @@ def completion_native_candidates_v1(*, include_trade_size_stats=True, input_inte
     for tf in ('M5','M15','H1','H4','D1'):
         for group in groups:
             for column in group['columns']:
-                records.append({'name': 'gc_' + tf.lower() + '_' + column,
+                field = {'name': 'gc_' + tf.lower() + '_' + column,
                     'table': 'TRADE_FEATURES_' + tf + '.parquet', 'column': column,
-                    **{key: value for key, value in group.items() if key != 'columns'}})
+                    **{key: value for key, value in group.items() if key != 'columns'}}
+                # A missing exact snapshot carries storage zero, not a reset of the session.
+                if interval == 5 * timing.MINUTE_NS and column == 'observed_profile_session_accepted_minutes':
+                    field['validity_column'] = 'observed_profile_session_observed_valid'
+                records.append(field)
     identities = [(row['table'], row['column']) for row in records]
     if len(set(identities)) != len(identities):raise RuntimeError('GC_COMPLETION_CANDIDATE_OWNER_DUPLICATE')
     return {'schema_version':('gc_completion_native_candidates_v1' if interval == timing.MINUTE_NS else 'gc_native_m5_completion_candidates_v1'),'fields':records,
@@ -1386,7 +1390,9 @@ def strict_native_m5_candidates_v1():
             'owner':_STRICT_NATIVE_COLUMN_OWNERS[key],'validity_column':gate,
             'source_clock_column':'available_ns','transform':None,'role':role})
     book=('ofi_valid','bbo_valid','order_count_valid') + tuple(dynamic_profile_arrays_v2(np.array([0],np.int64))) + L1_FIELDS_V2 + L1_ORDER_COUNT_FIELDS_V1 + ('close_usd',)
-    for column in book:add('gc_book_'+column,'m5_book_features','M5',column)
+    for column in book:
+        gate = 'session_observed_valid' if column == 'session_accepted_minutes' else None
+        add('gc_book_'+column,'m5_book_features','M5',column,gate=gate)
     for tf,columns in tf_columns.items():
         for column in columns:add('gc_'+tf.lower()+'_'+column,'timeframes',tf,column)
     for tf in ('M5','M15','H1','H4'):

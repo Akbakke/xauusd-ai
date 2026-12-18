@@ -272,3 +272,28 @@ def test_all_source_units_are_explicit_and_owner_declared_not_fitted_from_values
     assert by_name['gc_d1_observed_event_matching_clock_mean_ns']['unit']=='nanosecond'
     assert by_name['gc_h4_observed_profile_rolling60_vwap_usd']['unit']=='USD'
     assert by_name['gc_m15_observed_proxy_boundary_gap_minutes']['unit']=='minute'
+
+
+@pytest.mark.parametrize("exact", [True, False])
+def test_session_minutes_require_a_published_profile_on_each_clock(exact):
+    from gx1.contracts.market_state_native_m5_gc_feature_inputs_v1 import _field_values
+
+    starts = pd.Timestamp("2024-05-01T22:00Z").value + np.arange(4, dtype=np.int64) * INTERVAL
+    profiles = f.dynamic_profiles_v2(starts, [{100: 1}, None, {110: 1}, {112: 1}],
+                                     [True, False, True, True], [0, 0, 0, 1], [100, 0, 110, 112], 1)
+    np.testing.assert_array_equal(profiles["session_accepted_minutes"], [5, 0, 10, 5])
+    np.testing.assert_array_equal(profiles["session_expected_minutes"], [5, 10, 15, 20])
+    np.testing.assert_array_equal(profiles["session_complete_valid"], [True, False, False, False])
+    clock = starts + INTERVAL
+    outer = {"available_ns": clock}
+    f.add_projected_m5_profiles_v2(outer, clock, profiles, np.array([1., 0., 1., 1.]))
+    profiles["available_ns"] = clock
+    fields = [v for v in native.native_m5_field_catalog()["fields"]
+              if v["column"].endswith("session_accepted_minutes")]
+    assert len(fields) == 6
+    for field in fields:
+        table = profiles if field["packet_group"] == "m5_book_features" else outer
+        values, observed, source = _field_values(field, table, clock, exact=exact, include_source=True)
+        np.testing.assert_array_equal(values, [5, 0, 10, 5])
+        np.testing.assert_array_equal(observed, [True, False, True, True])
+        np.testing.assert_array_equal(source, [clock[0], -1, clock[2], clock[3]])

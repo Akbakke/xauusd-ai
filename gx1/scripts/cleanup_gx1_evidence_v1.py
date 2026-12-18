@@ -586,6 +586,8 @@ def _delete_manifest_file(root: Path, row: dict[str, Any]) -> None:
             raise RuntimeError(f"cleanup manifest file identity changed: {relative}")
         if opened.st_size != row.get("size_bytes") or observed_sha != row.get("sha256"):
             raise RuntimeError(f"cleanup manifest file bytes changed: {relative}")
+        if any(info.st_nlink != 1 for info in (before, opened, after, current)):
+            raise RuntimeError(f"cleanup manifest file requires a single hard link: {relative}")
         os.unlink(name, dir_fd=parent_fd)
     finally:
         if file_fd is not None:

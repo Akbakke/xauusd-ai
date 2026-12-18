@@ -172,8 +172,12 @@ def _file_inventory_row(path: Path, *, root: Path) -> dict[str, Any]:
         raise EvidenceRetentionError(
             f"cleanup inventory contains non-regular filesystem entry: {path}"
         )
+    if before.st_nlink != 1:
+        raise EvidenceRetentionError(f"cleanup inventory requires a single hard link: {path}")
     digest = sha256_file(path)
     after = path.stat(follow_symlinks=False)
+    if after.st_nlink != 1:
+        raise EvidenceRetentionError(f"cleanup inventory hard link count changed: {path}")
     identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
     identity_after = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
     if identity_before != identity_after:
