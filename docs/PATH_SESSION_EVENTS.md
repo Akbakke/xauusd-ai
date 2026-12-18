@@ -1,5 +1,129 @@
 # GX1 XAUUSD · Markedspauser, hendelsesmål og krav til oppskalering
 
+## Ti prioriteringer for neste GX1-modell
+
+**Langsiktig mål**
+
+På hvert ferdig M5-tidspunkt skal GX1 skille forventet størrelse, retning, første side, tid og motbevegelse på alle 288 horisonter. Behold alle åtte fagfamilier og lukket M15/H1/H4/D1 med egen D1-kontekst. Krev verdi på senere, uavhengige observasjoner og positiv merverdi etter kostnader mot FLAT, HOLD, LONG og å fortsette eksisterende posisjon før oppskalering. Bevar muligheten til å avstå. Det finnes ingen fast holdetid eller tapsgrense i dette målet.
+
+**Frossen etterkontroll 18. desember 2026**
+
+Å åpne motsatt vei ga mindre enn å lukke i alle 24 kostnadssammenligningene. For første treff senere enn fem minutter var det like bra eller bedre å gjette OPP hver gang. Bredden slo ATR på 251 av 288 horisonter i 2025 og på null i januar–juni 2026. Ingen stabil fordel er påvist.
+
+Samme 70 657 prognoser i 2025 og 34 658 i januar–juni 2026 som i forrige kontroll. Disse periodene er gjenbrukte utviklingsdata. Prognosene kommer fra den opprinnelige kompaktmodellen etter én epoke. Modellens tilstand, alle opprinnelige skårer som brukes ved gjenavspilling og alle signalhashene måtte stemme. Vi valgte ingen ny modell, horisont, terskel eller handelsregel.
+
+### 1 og 2. Kalender og prisbanefasit
+
+Alle sju prisstørrelser ble rekonstruert på 288 horisonter. Alle kjente float32-verdier og alle ukjente posisjoner stemte med arkivet under gjeldende ukekalender. I en separat følsomhetsberegning regner vi hele femminuttersintervaller mellom kl. 17 og 18 mandag–torsdag i New York som planlagt pause. Vi beholder observerte barer, gjenåpningen og kravet om eksakt sluttkurs. Ingen priser fylles inn. Et døgn følger veggklokken og blir ikke forlenget til 288 observerte barer.
+
+| Periode | Min | Bane uke | Bane med pause | Slutt begge | Felles uke | Felles med pause |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 5 | 70 390 | 70 390 | 70 390 | 70 390 | 70 390 |
+| 2025 | 60 | 68 070 | 70 259 | 67 566 | 67 531 | 67 531 |
+| 2025 | 240 | 60 542 | 70 024 | 65 499 | 58 239 | 65 333 |
+| 2025 | 720 | 40 533 | 68 926 | 60 418 | 33 526 | 59 531 |
+| 2025 | 1 440 | 13 473 | 67 691 | 55 987 | 0 | 54 218 |
+| Jan–jun 2026 | 5 | 34 531 | 34 531 | 34 531 | 34 531 | 34 531 |
+| Jan–jun 2026 | 60 | 33 398 | 34 476 | 33 143 | 33 134 | 33 134 |
+| Jan–jun 2026 | 240 | 29 690 | 34 358 | 32 118 | 28 563 | 32 055 |
+| Jan–jun 2026 | 720 | 19 802 | 33 782 | 29 624 | 16 467 | 29 271 |
+| Jan–jun 2026 | 1 440 | 6 371 | 33 068 | 27 482 | 0 | 26 697 |
+
+Ny kontroll krever en uavhengig fastlåst kildeversjon for XAU_USD, OANDA practice, prisgrunnlag MBA, tidsstempler, tidssone og gyldighetsperiode. Publikasjonen må være mottatt før første utstedelse og gyldig gjennom siste horisont. Ingen slik versjon er bundet. Tidsmasken er derfor uendret. Dagens åpningstider og etterfølgende observasjoner kvalifiserer ikke som historiske bevis.
+
+### 3 og 7. Størrelse, asymmetri og sluttpris mot enkle referanser
+
+W = U + D er bredde. A = U − D er forskjellen mellom største signerte opp- og nedside. Sammenligningene viser gjennomsnittlig kvadratfeil i bp² på hele den observerbare støtten for hvert mål. Hver horisont teller likt. Referansen for W er kjent M5-ATR i bp ganger kvadratroten av antall planlagte åpne M5-intervaller. Nullreferansene gjelder A og sluttendringen. Kolonnen til høyre teller horisonter der modellen slo ATR. Det tidligere utvalget med par på tid, volatilitet og retning har andre rader. Sluttreferansen i denne tabellen antar uendret pris, mens opprinnelig INITIAL brukte betingede middelverdier.
+
+| Periode | W | ATR | A | A lik null | Slutt | Uendret | W vinner av 288 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 3 318,41 | 3 546,12 | 7 651,57 | 7 788,53 | 6 478,14 | 6 503,00 | 251 |
+| Jan–jun 2026 | 21 531,96 | 11 419,57 | 27 641,89 | 29 187,63 | 19 535,02 | 19 202,08 | 0 |
+
+Modellens breddefeil var 6,42 % lavere enn ATR i 2025 og 88,55 % høyere i neste periode. I 2025 hadde modellen 2 209 negative bredder blant 11 681 353 kjente baner. Den tidligere tellingen på 7 008 gjaldt alle utstedte prognoser, også dem som manglet fasit. Vi har ikke klippet bort ugyldige prognoser.
+
+### 4. Første side og tidspunkt
+
+Første treff gjelder et utslag på minst 0,5 ATR fra utstedelsens sluttkurs. Modellen får ingen fremtidig fasit som input. En kjent første side beholdes hvis et senere hull oppstår. To treff i samme M5 gir ukjent intern rekkefølge. «Ingen» krever at hele risikoperioden er kjent. Hver rad viser kumulative antall frem til angitt klokketid.
+
+| Periode | Min | Opp først | Ned først | Samme M5 | Ingen | Ukjent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 5 | 23 725 | 23 716 | 4 080 | 18 869 | 267 |
+| 2025 | 60 | 32 742 | 32 610 | 4 853 | 26 | 426 |
+| 2025 | 240 | 32 745 | 32 617 | 4 853 | 13 | 429 |
+| 2025 | 720 | 32 745 | 32 617 | 4 853 | 13 | 429 |
+| 2025 | 1 440 | 32 745 | 32 617 | 4 853 | 13 | 429 |
+| Jan–jun 2026 | 5 | 11 436 | 11 677 | 1 827 | 9 591 | 127 |
+| Jan–jun 2026 | 60 | 15 989 | 16 207 | 2 220 | 10 | 232 |
+| Jan–jun 2026 | 240 | 15 989 | 16 208 | 2 220 | 9 | 232 |
+| Jan–jun 2026 | 720 | 15 989 | 16 208 | 2 220 | 9 | 232 |
+| Jan–jun 2026 | 1 440 | 15 989 | 16 208 | 2 220 | 9 | 232 |
+
+Treffsikkerheten nedenfor gjelder identifisert rekkefølge med kjent, ikke-null endring i siste to tilstøtende M5-sluttkurser. Alle metoder bruker identiske rader. «Etter 5 min» beskriver tilfeller der første treff kom senere enn første bar. Dette kan bare avgjøres i ettertid. «Alle» i horisontkolonnen summerer overlappende prognoseceller. Radene er avhengige. A er en eksisterende prognose for asymmetri, uten kalibrert sannsynlighet for første side.
+
+| Periode | Horisont | Trefftid | Celler | Fortegn A | Siste retning | LONG |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | Alle | Alle | 18 712 024 | 49,89 % | 49,96 % | 50,10 % |
+| 2025 | 24 t | Alle | 65 067 | 50,00 % | 49,96 % | 50,10 % |
+| 2025 | Alle | Etter 5 min | 5 117 848 | 49,34 % | 48,07 % | 50,32 % |
+| 2025 | 24 t | Etter 5 min | 17 865 | 49,49 % | 48,07 % | 50,32 % |
+| Jan–jun 2026 | Alle | Alle | 9 224 547 | 49,89 % | 49,43 % | 49,68 % |
+| Jan–jun 2026 | 24 t | Alle | 32 077 | 49,57 % | 49,43 % | 49,68 % |
+| Jan–jun 2026 | Alle | Etter 5 min | 2 600 259 | 49,48 % | 47,85 % | 50,14 % |
+| Jan–jun 2026 | 24 t | Etter 5 min | 9 076 | 49,43 % | 47,85 % | 50,14 % |
+
+Av alle entydige førstetreff innen 24 timer kom 72,58 % i 2025 og 71,79 % i første halvår 2026 allerede i første M5. For senere treff slo A referansen som alltid gjetter OPP på 0 av 287 horisonter i begge perioder. For alle trefftidspunkter samlet slo A både siste retning og OPP-referansen på 0 horisonter i 2025 og 214 i neste periode. Dette er ingen stabil forbedring.
+
+### 5. Motbevegelse før treff på siden A peker mot
+
+Hvis vi bare målte siden som traff først, ville motbevegelsen per definisjon være under terskelen. Derfor følger vi også **siden prognosen valgte**, selv når den traff som nummer to eller samtidig. Antall under, overlappende og minst 0,5 ATR samt gjennomsnittlige grenser gjelder de som traff. Ingen treff, sensurering og nullprognose vises separat. Grensene er mulige utfall innenfor en bar og er ikke konfidensintervaller.
+
+| Periode | Min | Traff | Traff ikke | Ukjent | A = 0 | Under | Overlapper | Minst | Snitt i ATR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 60 | 55 505 | 14 011 | 1 141 | 0 | 32 567 | 4 852 | 18 086 | 0,450–0,596 |
+| 2025 | 240 | 61 722 | 6 338 | 2 597 | 0 | 32 597 | 4 853 | 24 272 | 0,728–0,859 |
+| 2025 | 1 440 | 64 141 | 1 153 | 5 363 | 0 | 32 681 | 4 853 | 26 607 | 0,959–1,086 |
+| Jan–jun 2026 | 60 | 27 718 | 6 383 | 557 | 0 | 16 184 | 2 218 | 9 316 | 0,448–0,586 |
+| Jan–jun 2026 | 240 | 30 682 | 2 804 | 1 172 | 0 | 16 211 | 2 218 | 12 253 | 0,693–0,818 |
+| Jan–jun 2026 | 1 440 | 31 435 | 585 | 2 638 | 0 | 15 965 | 2 218 | 13 252 | 0,918–1,040 |
+
+### 6. Holde, lukke eller snu på de samme radene
+
+På hver opprinnelige vending måles de tre valgene fra eksakt utførbar bid/ask etter fem minutter til neste faktiske endring eller sluttmerket. HOLD bruker opprinnelig inngangsgrunnlag. Ved lukking er posisjonen ute av markedet. Tidligere reservert lukking telles én gang. Ny side betaler egen spread, gebyr og finansiering. Kontrollen krever at de to delbidragene summerer til hele forskjellen mellom å snu og å holde. Alle 24 opprinnelige summer er gjenskapt. Faktiske overganger til FLAT er holdt utenfor disse vendingsradene.
+
+Tabellen bruker 4 bp tur-retur og opprinnelig finansiering. A bruker flertallet av de 288 asymmetriprognosene. Terminal bruker sluttretning, og enighet krever samsvar på hver enkelt horisont før stemmene summeres. Summer i basispunkter er lokale differanser og kan ikke leses som kontoavkastning eller en selvstendig strategi. «Lukking vant» gjelder mot videreføring. «Ny side vant» gjelder mot å ha lukket.
+
+| Periode | Signal | Vendinger | Lukke − holde | Snu − lukke | Snu − holde | Lukking vant | Ny side vant |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | A | 2 307 | −1 485,7 | −15 817,4 | −17 303,1 | 40,23 % | 14,43 % |
+| 2025 | Sluttretning | 1 753 | 2 581,7 | −8 568,9 | −5 987,1 | 51,28 % | 26,07 % |
+| 2025 | Enighet | 1 197 | −551,1 | −7 982,1 | −8 533,2 | 44,86 % | 17,96 % |
+| Jan–jun 2026 | A | 1 526 | −401,3 | −9 219,7 | −9 621,0 | 41,61 % | 20,31 % |
+| Jan–jun 2026 | Sluttretning | 974 | −1 361,6 | −7 369,0 | −8 730,6 | 46,61 % | 30,29 % |
+| Jan–jun 2026 | Enighet | 699 | −338,8 | −4 376,5 | −4 715,3 | 41,20 % | 23,61 % |
+
+I de 24 kombinasjonene var samlet lukking bedre enn videreføring i **4/24**, ny side bedre enn lukking i **0/24**, og vending bedre enn videreføring i **0/24**. De fire kostnadsvariantene bruker de samme utgangsradene. De er ikke uavhengige forsøk.
+
+På de seks kombinasjonene av signal og periode tapte den nye siden etter bid/ask allerede før øvrige gebyrer og finansiering. På A sto den nye siden for 91,4 % og 95,8 % av det samlede tapet ved vending relativt til videreføring i sentralt scenario. De tidligere 20 av 24 positive lukkesammenligningene gjelder de separate radene der signalet faktisk gikk til FLAT. De kan ikke brukes som estimat for lukking på vendingsradene.
+
+### 8 og 9. Sammenlignbare modeller og GC
+
+Kompakt og sekvens har fortsatt ulik treningsslutt, ulike rader, mål, batcher og oppdateringstall. Kontrollen krever felles tidsakse, kalender, inndata, støtte, referanser og budsjetter, samt egen INITIAL og mekanikk for hver funksjon. Begge tidsgrenser kontrolleres selv om motparten mangler metadata. Ingen arkitekturvinner er kåret.
+
+Full GC legger 57 eksterne felt oppå den tekniske sammenligningen og endrer kilden for fire D1-felt. Kildekontrollen krever nå samme tekniske grunnlag og arkitektur i begge armer, med bare GC av/på. Den krever også riktig katalog, kontraktsrullering, basis og faktisk tidsriktig modellkonsum på felles rader i alle 26 månedene. Dette er krav til dokumentasjonen. Ingen slik parvis effekt er målt. GC er fortsatt utsatt.
+
+### 10. Git og etterprøvbarhet
+
+Lokal Git-pakking på 3090 reduserte den fysiske objektlagringen på ext4 fra 1 033 912 til 182 004 KiB. Alle 77 963 distinkte objekt-ID-er, alle referanser og de daværende 5 181 commitene i grenens historikk ble bevart. Kun verifiserte løse duplikater ble fjernet. Ingen endring i DATA/RUNS fra oppryddingen. En eldre lokal reflog-peker til 02dcf788 fra omstartsgjenopprettingen 18. november kan ikke løses. GitHub fant heller ingen commit på den adressen. Grenens gjenopprettede a2ee53d6 finnes. Full Git-kontroll uten reflog besto. Den gamle loggen er bevart.
+
+Kilde `3879183638f0`, plan `224478b0ff5d`, SOURCE `af9dea5ab843`, TERMINAL `679ffa4db63e`, RESULT `7c0f861c65b7`, FINAL `e79f739567bc`. Kjøretid 164,25 s. Alle horisonter og kostnadsvarianter er bundet i RESULT på 3090. Kildefil og sluttarkiv ligger på samme fysiske disk.
+
+[Parvis måling](../gx1/audit/native_m5_historical_path_paired_v1.py) · [Første treff](../gx1/audit/native_m5_first_side_diagnostic_v1.py) · [Kalender](../gx1/audit/native_m5_historical_path_session_v1.py) · [Sammenligningskrav](../gx1/contracts/native_m5_event_probability_v1.py)
+
+---
+
+## Tidligere måling av markedspause og separate hendelsesmål
+
 **18. desember 2026. Den faste timen uten M5-barer er en sesjonspause i den undersøkte XAU_USD-strømmen.**
 Den følger New York gjennom sommertid og vintertid. Den mangler allerede i de arkiverte svarene fra OANDA.
 Ingen tidsstempler gikk tapt i GX1 fra mottatt svar til årsfil eller fra hovedklokken til modellens tillatte M5-tidsakse.

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
+    "current_activity": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
-      "current_stage": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
+      "current_activity": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
+      "current_stage": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5110,6 +5110,24 @@
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PRICE_FACT_AUX0_WHOLE_H1_SCI_20261216_001_GUARD_STOP.json",
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
+      "latest_paired_path_audit": {
+        "economic_edge_proven": false,
+        "gc_comparable": false,
+        "matched_architecture": false,
+        "report": "docs/PATH_SESSION_EVENTS.md",
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/RESULT.json",
+          "sha256": "7c0f861c65b74225ff5ef68e0af4c6ad787c53dd3930fd02821cd1485b699db5"
+        },
+        "scaling_authorized": false,
+        "source_commit": "3879183638f0dd36dea9c99a2968b2f53c65bb35",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/TERMINAL.json",
+          "sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
+        },
+        "test_data_used": false,
+        "training_authorized": false
+      },
       "latest_session_audit": {
         "operational_calendar_changed": false,
         "result": {
@@ -5124,19 +5142,19 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_EVENT_GATES_20261218_001/TERMINAL.json",
-        "sha256": "8851cfc085456f7b4be4ed071be58854415c886e9e454cfd4e2d563cb912a477"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/TERMINAL.json",
+        "sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
       },
       "latest_terminal_evidence_gaps": [
-        "as-of historical calendar exceptions and future coverage",
-        "event model calibration",
-        "identical training rights and budget",
-        "untouched generalization",
-        "positive executable net edge"
+        "authenticated past XAU practice schedule",
+        "first passage model and calibration",
+        "comparably trained sequence and compact arms",
+        "isolated GC increment",
+        "untouched generalization and positive executable edge"
       ],
-      "latest_terminal_evidence_scope": "105315 reused DEV origins. Censored event labels supported. Existing arms unmatched on training data, target and budget. All 24 P0 cases below FLAT, first-fill HOLD and LONG. No scaling.",
+      "latest_terminal_evidence_scope": "105315 reused DEV origins, 288 horizons. Paired weekly target reconstruction, sensitivity only, frozen first passage, adverse bounds, same-turn decomposition and causal controls. No new model or generalization claim.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "event_probability_targets_architecture_and_net_gates",
+      "latest_terminal_role": "paired_first_passage_calendar_and_reversal_attribution",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6867,6 +6885,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/TERMINAL.json",
           "sha256": "0d045aa2a583c1dba8a73ea98a3d308d779aa0aad4136cb29591c72db35bb57a"
+        },
+        "training_authorized": false
+      },
+      "m5_historical_path_paired_20261218_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/CLAIM.json",
+          "sha256": "ce0935db5840f826d01f197dc4ce3e9e801809a3ab065cadcfa9f244715abdad"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_FINAL.receipt.json",
+          "sha256": "e79f739567bc4af94af3e215be7e76822d95351abe7af02007619841cbfe9cbd"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_PLAN.json",
+          "sha256": "224478b0ff5d3b68821f86f448ed8c6fe9fa5ca09413ef28df0727ae9bc5f19f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_PREFLIGHT.json",
+          "sha256": "601a2fc04d5f1e8bad0aee27d8a3f551580d2d00eb8b183eac153e7d0f3cd6da"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_SOURCE_QUALIFICATION.json",
+          "sha256": "a33e2172cbb214cf9fd1e2e922a33b95e2345225f183a5e4181ef08b12d1045c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/RESULT.json",
+          "sha256": "7c0f861c65b74225ff5ef68e0af4c6ad787c53dd3930fd02821cd1485b699db5"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_SOURCE.receipt.json",
+          "sha256": "af9dea5ab843a166b89fddba67dca0022a771197b65c12f06d88836f121547d7"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/TERMINAL.json",
+          "sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
         },
         "training_authorized": false
       },
@@ -9987,7 +10046,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "No training, relaunch or scaling. Keep current weekly-only contract. Before any new calendar, require versioned as-of instrument evidence. Before an architecture claim require exact period, rows, targets, resources and controls. Require positive incremental net vs FLAT, HOLD and LONG, including local continuation, prior to scaling. TEST sealed.",
+      "next_action": "Require authenticated calendar vintage before any operational clock change. Carry the new comparison and GC eligibility gates forward. No training, TEST, fit, relaunch or scaling. Separate future first-passage calibration from evidence on these reused periods.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -10069,11 +10128,29 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-18T22:16:29.561156+00:00",
+      "observed_utc": "2026-12-18T22:43:33.736412+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
+      },
+      "paired_path_goal": {
+        "date": "2026-12-18",
+        "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
+        "operator_request": "lag deg et langsiktig m\u00e5l og rett disse 10 prioriteringene n\u00e5",
+        "priorities": [
+          "versioned as-of XAU practice calendar",
+          "market-time target coverage",
+          "separate W, A and timing",
+          "first passage by side",
+          "pre-hit adverse bounds",
+          "close versus reverse on identical rows",
+          "simple causal references on later data",
+          "matched sequence versus compact",
+          "isolated GC/MBP-1 contribution",
+          "repository integrity and local object packing"
+        ],
+        "scope": "Bounded frozen offline evidence. No training, trading, TEST, calendar substitution, GC activation or scaling."
       },
       "prepared_plan": null,
       "price_fact_aux0_cursor_replay": {
@@ -10642,7 +10719,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
+      "status": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -12044,19 +12121,19 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_EVENT_GATES_20261218_001/TERMINAL.json",
-      "sha256": "8851cfc085456f7b4be4ed071be58854415c886e9e454cfd4e2d563cb912a477"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/TERMINAL.json",
+      "sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
     },
     "latest_terminal_evidence_gaps": [
-      "as-of historical calendar exceptions and future coverage",
-      "event model calibration",
-      "identical training rights and budget",
-      "untouched generalization",
-      "positive executable net edge"
+      "authenticated past XAU practice schedule",
+      "first passage model and calibration",
+      "comparably trained sequence and compact arms",
+      "isolated GC increment",
+      "untouched generalization and positive executable edge"
     ],
-    "latest_terminal_evidence_scope": "105315 reused DEV origins. Censored event labels supported. Existing arms unmatched on training data, target and budget. All 24 P0 cases below FLAT, first-fill HOLD and LONG. No scaling.",
+    "latest_terminal_evidence_scope": "105315 reused DEV origins, 288 horizons. Paired weekly target reconstruction, sensitivity only, frozen first passage, adverse bounds, same-turn decomposition and causal controls. No new model or generalization claim.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "event_probability_targets_architecture_and_net_gates",
+    "latest_terminal_role": "paired_first_passage_calendar_and_reversal_attribution",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -12069,7 +12146,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "No training, relaunch or scaling. Keep current weekly-only contract. Before any new calendar, require versioned as-of instrument evidence. Before an architecture claim require exact period, rows, targets, resources and controls. Require positive incremental net vs FLAT, HOLD and LONG, including local continuation, prior to scaling. TEST sealed.",
+    "next_action": "Require authenticated calendar vintage before any operational clock change. Carry the new comparison and GC eligibility gates forward. No training, TEST, fit, relaunch or scaling. Separate future first-passage calibration from evidence on these reused periods.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -12121,7 +12198,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-18T22:16:29.561149+00:00",
+    "observed_utc": "2026-12-18T22:43:33.736412+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -12363,7 +12440,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
+    "status": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -15754,6 +15831,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/TERMINAL.json",
       "sha256": "0d045aa2a583c1dba8a73ea98a3d308d779aa0aad4136cb29591c72db35bb57a"
+    },
+    "training_authorized": false
+  },
+  "m5_historical_path_paired_20261218_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/CLAIM.json",
+      "sha256": "ce0935db5840f826d01f197dc4ce3e9e801809a3ab065cadcfa9f244715abdad"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_FINAL.receipt.json",
+      "sha256": "e79f739567bc4af94af3e215be7e76822d95351abe7af02007619841cbfe9cbd"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_PLAN.json",
+      "sha256": "224478b0ff5d3b68821f86f448ed8c6fe9fa5ca09413ef28df0727ae9bc5f19f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_PREFLIGHT.json",
+      "sha256": "601a2fc04d5f1e8bad0aee27d8a3f551580d2d00eb8b183eac153e7d0f3cd6da"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_SOURCE_QUALIFICATION.json",
+      "sha256": "a33e2172cbb214cf9fd1e2e922a33b95e2345225f183a5e4181ef08b12d1045c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/RESULT.json",
+      "sha256": "7c0f861c65b74225ff5ef68e0af4c6ad787c53dd3930fd02821cd1485b699db5"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001_SOURCE.receipt.json",
+      "sha256": "af9dea5ab843a166b89fddba67dca0022a771197b65c12f06d88836f121547d7"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_PAIRED_20261218_001/TERMINAL.json",
+      "sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
     },
     "training_authorized": false
   },
@@ -20756,14 +20874,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "No training, relaunch or scaling. Keep current weekly-only contract. Before any new calendar, require versioned as-of instrument evidence. Before an architecture claim require exact period, rows, targets, resources and controls. Require positive incremental net vs FLAT, HOLD and LONG, including local continuation, prior to scaling. TEST sealed.",
-  "observed_utc": "2026-12-18T22:16:29.561119+00:00",
+  "next_action": "Require authenticated calendar vintage before any operational clock change. Carry the new comparison and GC eligibility gates forward. No training, TEST, fit, relaunch or scaling. Separate future first-passage calibration from evidence on these reused periods.",
+  "observed_utc": "2026-12-18T22:43:33.736412+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "HISTORICAL_PATH_EVENT_GATES_VERIFIED_NO_SCALING",
+  "status": "HISTORICAL_PATH_PAIRED_VERIFIED_NO_SCALING",
   "tf32_allowed": false,
   "training_enabled": false
 }
