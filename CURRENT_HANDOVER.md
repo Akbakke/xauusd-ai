@@ -64,6 +64,16 @@ stemte med forrige kjøring.
   eksterne felt. Ny teknisk projeksjon bevarer D1 og utelater disse feltene.
   Kun feltkartet er kontrollert. Ingen GC-data ble konsumert.
 
+## Treningsbudsjett
+
+Det finnes ingen godkjent ny treningsplan. Den gamle prisbanemodellen hadde
+kontrollpunkter ved 1, 2, 4, 8, 16 og 30 epoker. Den stoppet etter første
+epoke med 1 109 oppdateringer. SCI005 gjorde 3 694. Delt INITIAL besøkte
+1 109 batcher med **null** oppdateringer. Disse tre resultatene kan ikke brukes
+som en lik treningssammenligning. `matched_evidence` krever nå samsvar mellom
+faktiske epoker, delvinduer, batchbesøk, hopp og oppdateringer, samt egne
+treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
+
 ## Gjenværende arbeid og grenser
 
 1. Fremskaff versjonert dokumentasjon på OANDA practice XAU_USD/M5/MBA

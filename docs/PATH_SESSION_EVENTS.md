@@ -51,6 +51,20 @@ Her bruker vi fortegnet til den tidligere modellens asymmetri A. Referansene er 
 
 Ved 24 timer alene var A svakere enn alltid opp i begge perioder. På de felles radene traff A 32 250 av 64 635 i 2025 og 15 739 av 31 847 i neste periode. Resultatene gir ingen stabil fordel og ingen måling av nettoprofitt. Den nye, utrente startfordelingen ble skåret separat før tidsdelingen. Ingen DEV-rader ble lest på nytt for den delte modellen.
 
+### Hvor mange epoker er gjennomført?
+
+De seks kontrollpunktene 1, 2, 4, 8, 16 og 30 gjaldt den tidligere kompakte prisbanemodellen. Alle fire feilene måtte synke på 2025-data før neste kontrollpunkt. Sluttprisfeilen steg fra 1,714594 til 1,719642 og retningsfeilen fra 0,689544 til 0,690448. Derfor stoppet den etter én epoke. 30 var øvre grense i den forbrukte planen. Ingen epoke er godkjent for den nye funksjonen.
+
+| Kjøring | Rader | Batchstørrelse | Besøkte batcher per gjennomgang | Treningsepoker | Vektoppdateringer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tidligere kompakt prisbane | 283 363 | 256 | 1 109 | 1 | 1 109 |
+| Tidligere sekvensmodell SCI005 | 354 550 | 96 | 3 694 | 1 | 3 694 |
+| Delt startmodell for første treff | 283 363 | 256 | 1 109 | 0 | 0 |
+
+**Kontroll før en sammenligning.** Like budsjettfelt kunne tidligere gi godkjenning av motstridende syntetiske opplysninger. Nå regnes batchene separat for hvert delvindu. De fire TRAIN-årene gir 277 + 277 + 277 + 278 besøk. Én sammenslått opptelling ville gitt 1 107. Sammenligningen krever samme rekkefølge, samme delvinduer og samme utelatte batcher uten observerte utfall. Ved faste gjennomganger gir hver støttet batch én oppdatering. Faktisk antall epoker og oppdateringer må stemme med denne opptellingen. En beregnet gradient alene teller aldri som en oppdatering.
+
+[Kontrollen for sammenlignbarhet](../gx1/contracts/native_m5_event_probability_v1.py) verifiserer konsistens i mottatte opplysninger. Kalleren må autentisere kildene. [Den historiske kontrollen](../gx1/audit/native_m5_historical_path_event_gates_v1.py) leser de bundne kvitteringene. Hver modell krever en egen treningskvittering som er forskjellig fra kontrollene av starttilstand og mekanikk. Dette gir ingen treningsadgang.
+
 ### Gjenbruk og neste bevis
 
 Kontrollen av GC beskriver hvordan 1 215 par av verdier og observasjonsmasker samt fem delte masker kan legges til uten de 57 eksterne feltene og uten å bytte D1-kilde. Dette er kontroll av feltkartet. Ingen GC-data ble tatt inn. Kun åtte av de planlagte 26 månedene fra mai 2024 til juni 2026 faller i dagens TRAIN. Effekten av GC kan ikke isoleres fra disse forsøkene.

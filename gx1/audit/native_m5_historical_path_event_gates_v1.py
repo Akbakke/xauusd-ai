@@ -84,6 +84,16 @@ def training_evidence(p):
         and task["rows"] == sp["metadata"]["batch_support"]["rows"],
         "SEQUENCE_VISITS",
     )
+    support = sp["metadata"]["batch_support"]
+    need(
+        support["all_batches_any_known"] is True
+        and len(support["any_known_by_batch"]) == support["batches"]
+        and all(v is True for v in support["any_known_by_batch"])
+        and support["batch_rows"] == task["nominal_batch_rows"]
+        and support["batches"]
+        == (task["rows"] + support["batch_rows"] - 1) // support["batch_rows"],
+        "SEQUENCE_FULL_PASS",
+    )
     parts = [years[str(y)] for y in cp["fit_years"]]
     need(
         cr["history"][0]["checkpoint"] == p["epoch1_record"]
@@ -106,6 +116,12 @@ def training_evidence(p):
         epochs=sp["recipe"]["passes"],
         batch_rows=task["nominal_batch_rows"],
         updates=receipt["cursor"],
+        epochs_completed=1,  # The authenticated cursor exhausted the single full pass above.
+        optimizer_updates=receipt["cursor"],
+        batch_visits=support["batches"],
+        rows_per_partition=[task["rows"]],
+        skipped_unsupported_batches=[],
+        fit_receipt_sha256=sr["sha256"],
         seed=sp["recipe"]["seed"],
     )
     compact = dict(
@@ -118,6 +134,14 @@ def training_evidence(p):
         epochs=cr["epochs_completed"],
         batch_rows=cp["batch_rows"],
         updates=cr["optimizer_steps"],
+        epochs_completed=cr["epochs_completed"],
+        optimizer_updates=cr["optimizer_steps"],
+        batch_visits=sum(
+            (v["rows"] + cp["batch_rows"] - 1) // cp["batch_rows"] for v in parts
+        ),
+        rows_per_partition=[v["rows"] for v in parts],
+        skipped_unsupported_batches=[],
+        fit_receipt_sha256=c["result"]["sha256"],
         seed=cp["seed"],
     )
     return dict(sequence=sequence, compact=compact), [

@@ -10417,7 +10417,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Shared head and initial state verified. Next gap is learned incremental value against frozen prior and causal controls on matched origins. No selection on reused DEV. Training remains disabled.",
+        "current_milestone": "Executed training schedule checked. Next, qualify a matched compact and sequence comparison for the same first-passage labels and references, keeping training disabled pending separate admission. No selection on reused DEV.",
         "date": "2026-12-18",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -10425,7 +10425,8 @@
           "first_passage": "zero updates, shared head verified on all four TRAIN years",
           "gc": "metadata only, 26-month isolated comparison pending",
           "old_direction": "0/287 then 268/287 wins vs both on reused DEV",
-          "sequence": "same physical TRAIN axes, matched training pending"
+          "sequence": "same physical TRAIN axes, matched training pending",
+          "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. No current training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
         "operator_request": "lag deg et langsiktig m\u00e5l og rett disse 10 prioriteringene n\u00e5",

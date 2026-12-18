@@ -193,6 +193,57 @@ def _sha256(v):
     return type(v) is str and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
 
 
+def _executed_schedule(arm):
+    """Reconcile measured counters for complete chronological TRAIN passes.
+
+    The caller authenticates the source receipts. Each partition keeps its tail.
+    Skips are zero-based indices of batches without support in the fixed visit
+    order of one pass. There is one update per supported batch.
+    """
+    keys = (
+        "epochs",
+        "updates",
+        "fit_rows",
+        "batch_rows",
+        "epochs_completed",
+        "batch_visits",
+        "optimizer_updates",
+    )
+    if any(type(arm.get(k)) is not int or arm[k] <= 0 for k in keys):
+        return None
+    rows = arm.get("rows_per_partition")
+    if (
+        type(rows) is not list
+        or not rows
+        or any(type(n) is not int or n <= 0 for n in rows)
+        or sum(rows) != arm["fit_rows"]
+    ):
+        return None
+    batch = arm["batch_rows"]
+    visits = sum((n + batch - 1) // batch for n in rows)
+    skipped = arm.get("skipped_unsupported_batches")
+    if (
+        type(skipped) is not list
+        or any(type(i) is not int or not 0 <= i < visits for i in skipped)
+        or skipped != sorted(set(skipped))
+    ):
+        return None
+    epochs = arm["epochs_completed"]
+    steps = epochs * (visits - len(skipped))
+    if (
+        epochs != arm["epochs"]
+        or arm["batch_visits"] != epochs * visits
+        or steps != arm["optimizer_updates"]
+        or steps != arm["updates"]
+    ):
+        return None
+    if "optimizer_steps" in arm and (
+        type(arm["optimizer_steps"]) is not int or arm["optimizer_steps"] != steps
+    ):
+        return None
+    return tuple(rows), tuple(skipped)
+
+
 def comparison(a, b):
     """Training equality only. Different arms still need their own controls."""
 
@@ -220,6 +271,11 @@ def comparison(a, b):
                 need(lower < upper, "PRETEST_ONLY")
     missing = [k for k in COMPARABLE if any(not valid(k, x.get(k)) for x in (a, b))]
     mismatch = [k for k in COMPARABLE if k not in missing and a[k] != b[k]]
+    first, second = _executed_schedule(a), _executed_schedule(b)
+    if first is None or second is None:
+        missing.append("executed_schedule")
+    elif first != second:
+        mismatch.append("executed_schedule")
     return dict(eligible=not (missing or mismatch), missing=missing, different=mismatch)
 
 
@@ -233,13 +289,22 @@ def _paired_controls(a, b):
     """Metadata from authenticated receipts. Never equate a common protocol with a shared INITIAL."""
     status = comparison(a, b)
     blockers = [] if status["eligible"] else ["unmatched_training"]
+    seen = set()
     for key in (
         "model_function_sha256",
         "initial_receipt_sha256",
         "mechanics_receipt_sha256",
+        "fit_receipt_sha256",
     ):
-        if not (_sha256(a.get(key)) and _sha256(b.get(key)) and a[key] != b[key]):
+        pair = (a.get(key), b.get(key))
+        if (
+            not all(_sha256(v) for v in pair)
+            or len(set(pair)) != 2
+            or seen.intersection(pair)
+        ):
             blockers.append("missing_or_reused_" + key)
+        else:
+            seen.update(pair)
     return dict(status, eligible=not blockers, blockers=blockers)
 
 

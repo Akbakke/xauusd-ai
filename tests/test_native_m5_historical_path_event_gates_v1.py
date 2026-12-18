@@ -107,6 +107,11 @@ def test_incomplete_or_unmatched_comparison_never_qualifies():
     a = {k: ("a" * 64 if k.endswith("_sha256") else 1) for k in e.COMPARABLE}
     a.update(
         fit_cutoff_ns=20,
+        epochs_completed=1,
+        optimizer_updates=1,
+        batch_visits=1,
+        rows_per_partition=[1],
+        skipped_unsupported_batches=[],
         timeframes=["M5", "M15", "H1", "H4", "D1"],
         horizons=list(e.HORIZONS),
     )

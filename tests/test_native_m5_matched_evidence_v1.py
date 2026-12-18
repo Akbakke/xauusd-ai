@@ -15,6 +15,11 @@ def arms():
     common.update(
         fit_lower_ns=int(np.datetime64("2024-05-01", "ns").astype(np.int64)),
         fit_cutoff_ns=int(np.datetime64("2025-01-01", "ns").astype(np.int64)),
+        epochs_completed=1,
+        optimizer_updates=1,
+        batch_visits=1,
+        rows_per_partition=[1],
+        skipped_unsupported_batches=[],
         timeframes=["M5", "M15", "H1", "H4", "D1"],
         horizons=list(event.HORIZONS),
         ta_profile_sha256=owners.compile_technical_only_entry_execution_profile()[
@@ -29,6 +34,7 @@ def arms():
             model_function_sha256="b" * 64,
             initial_receipt_sha256="c" * 64,
             mechanics_receipt_sha256="d" * 64,
+            fit_receipt_sha256="2" * 64,
         ),
         dict(
             common,
@@ -36,6 +42,7 @@ def arms():
             model_function_sha256="e" * 64,
             initial_receipt_sha256="f" * 64,
             mechanics_receipt_sha256="1" * 64,
+            fit_receipt_sha256="3" * 64,
         ),
     )
 
@@ -69,6 +76,7 @@ def test_own_controls_and_source_macro_confound():
     for field in (
         "initial_receipt_sha256",
         "mechanics_receipt_sha256",
+        "fit_receipt_sha256",
         "model_function_sha256",
         "architecture",
     ):
@@ -188,3 +196,81 @@ def test_gc_comparison_detects_reassigned_shared_gate_even_if_layout_resealed(
                 "contract_sha256"
             ]
         )
+
+
+def test_matching_claims_cannot_turn_initial_or_one_epoch_into_thirty():
+    a, b = arms()
+    for v in (a, b):
+        v.update(
+            fit_rows=283363,
+            batch_rows=256,
+            rows_per_partition=[70855, 70881, 70684, 70943],
+            epochs=1,
+            epochs_completed=1,
+            updates=1109,
+            optimizer_updates=1109,
+            batch_visits=1109,
+        )
+    assert event.matched_evidence(a, b)["architecture"]["eligible"]
+    for bad in (
+        dict(epochs=30, epochs_completed=0, optimizer_updates=0),
+        dict(epochs=30),
+        dict(epochs=30, epochs_completed=30),
+        dict(epochs_completed=True),
+        dict(optimizer_steps=0),
+        dict(optimizer_updates=0, updates=0),
+        dict(rows_per_partition=[283363]),
+        dict(batch_visits=1107, optimizer_updates=1107, updates=1107),
+        dict(batch_visits=1105, optimizer_updates=1105, updates=1105),
+        dict(skipped_unsupported_batches=[True]),
+        dict(skipped_unsupported_batches=[0, 0]),
+        dict(skipped_unsupported_batches=[1109]),
+    ):
+        pair = [{**x, **bad} for x in (a, b)]
+        assert "executed_schedule" in event.comparison(*pair)["missing"]
+        assert not event.matched_evidence(*pair)["architecture"]["eligible"]
+    for x in (a, b):
+        x.update(
+            epochs=30,
+            epochs_completed=30,
+            updates=33270,
+            optimizer_updates=33270,
+            batch_visits=33270,
+        )
+    assert event.matched_evidence(a, b)["architecture"]["eligible"]
+
+
+def test_skips_tail_partitions_and_independent_receipts():
+    a, b = arms()
+    for x in (a, b):
+        x.update(
+            fit_rows=7,
+            batch_rows=3,
+            rows_per_partition=[4, 3],
+            batch_visits=3,
+            skipped_unsupported_batches=[1],
+            updates=2,
+            optimizer_updates=2,
+        )
+    assert event.require_matched_training(a, b)["eligible"]
+    for diff in (
+        dict(skipped_unsupported_batches=[2]),
+        dict(rows_per_partition=[3, 4]),
+    ):
+        assert event.comparison(a, {**b, **diff})["different"] == ["executed_schedule"]
+    for k in (
+        "batch_visits",
+        "optimizer_updates",
+        "epochs_completed",
+        "rows_per_partition",
+        "skipped_unsupported_batches",
+        "fit_receipt_sha256",
+    ):
+        assert not event.matched_evidence(a, {i: v for i, v in b.items() if i != k})[
+            "architecture"
+        ]["eligible"]
+    for value in (a["initial_receipt_sha256"], b["mechanics_receipt_sha256"], [], None):
+        blocked = event.matched_evidence(a, {**b, "fit_receipt_sha256": value})[
+            "architecture"
+        ]
+        assert "missing_or_reused_fit_receipt_sha256" in blocked["blockers"]
