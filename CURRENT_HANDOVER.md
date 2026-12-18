@@ -6,11 +6,38 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Start her — fryst prognoserevisjon og separat inputkontroll er fullført
+### Start her — fem utviklingskontroller og etterkontroll av sene ekstremer er lukket
+
+[Konklusjoner, kostnader og grenser](docs/PATH_CONDITIONAL_AUDIT.md) ·
+[Alle 288 horisonter](docs/PATH_CONDITIONAL_LEADS.md).
+
+Siste TERMINAL `1b101c96`, RESULT `d273d524`, FINAL `2751e3f6`, 28,49 s.
+Foregående TERMINAL `7c0747a2`, RESULT `d3599493`, FINAL `f762e59f`, 170,81 s.
+Første forsøk `34f60ed7` avbrøt ved summering av sidetabeller. Feilen er rettet
+og regresjonstestet. Ny egen plan krevde identiske retningsresultater fra loggen.
+Alle planer er forbrukt. Ingen aktive planer, trening eller endring i vekter.
+TEST er forseglet. Ingen adgang til handel eller relansering.
+
+105 315 utstedelser fra 2025 og januar–juni 2026. Litt bedre A-MSE etter paring
+på klokke, ATR og siste retning. Fortegnsgevinst mot bytte −0,25 / +2,68
+prosentpoeng. Forhåndskravet om gevinst i begge perioder falt. 288 observerte
+M5 tok minst 25 timer. Bare 46/20 unike D1 oppfylte ukekalenderen. Ingen
+24-timersrad hadde både kjent bane og kjent slutt. Sene topper rangerte
+48,37 / 51,39 % innen par, uten stabil merverdi mot forventet bredde.
+Sekvens SCI005 ga alltid LONG på felles 34 083 utstedelser, 8 391 027 kjente
+terminalceller. INITIAL slo begge på loggtap og Brier. A-fortegn var negativt
+netto på 287/287 gjennomførbare horisonter i begge perioder. Ingen dokumentert edge.
+
+Stopp skalering av disse reglene. Avklar årsak og kausal tilgjengelighet for
+daglige kalenderhull før eventuelle nye mål. Krev egen hendelsesprognose,
+samme treningsgrunnlag og budsjett, ny INITIAL og mekanikk ved endret modell.
+Ingen videre tilpasning mot gjenbrukt DEV er godkjent av denne kontrollen.
+
+### Tidligere fryst prognoserevisjon og separat inputkontroll
 
 [Samlet rapport, 288 horisonter og 2 947 kolonner](docs/PATH_FORECAST_AUDIT.md).
 
-Siste TERMINAL `087d8a44`, RESULT `3b8ff0f6`, FINAL `012859c8`. 42,55 s
+Daværende TERMINAL `087d8a44`, RESULT `3b8ff0f6`, FINAL `012859c8`. 42,55 s
 uten modellforward. Ny, uavhengig D1-kontroll stemte på 389 579 × 4
 float32-verdier og alle kontekstkopier. Kompakt normalisering ved H=L
 er rettet for fremtidige funksjoner med `observed_close_range_v1`.
@@ -22,7 +49,7 @@ endret funksjon. Begge nye planer er forbrukt. Ingen aktiv plan
 eller trening. TEST er forseglet.
 
 Første halvår 2026 ga lavere A-MSE men svakere treff på fortegn A
-på alle 288 horisonter. Neste forskningsspørsmål er om det finnes
+på alle 288 horisonter. Oppfølgingen ovenfor undersøkte om det finnes
 asymmetriverdi utover kausal markedstid og volatilitet på felles
 moden støtte. Ingen automatisk fit, horisontvalg eller Entry.
 237 regenererbare repo-cachefiler ble fjernet ved tomgang. Frigjort
