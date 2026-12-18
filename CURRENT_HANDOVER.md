@@ -6,6 +6,37 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Verifisert M15-kalibrering på historisk 2019/2020
+
+Første tre kvartaler av 2019 ga 4 387 FIT-rader, og Q4 ga
+1 457 kalibreringsrader (1 226 kjente M15-sider). 23 rader
+ved grensen ble purget for målmodning. Den konvekse
+kalibreringen skalerte kun M15s tilleggslogit over persistens
+til 0,5344984202. Kalibrator `f2b39dc5` ble frosset før
+2020-fasiten ble åpnet. Opprinnelig helårsmodell, skalering,
+prior og persistens ble gjenbrukt.
+
+| M15, 5 061 kjente sideutfall i 2020 | Log loss | Brier | AUC | AP OPP | AP NED |
+|---|---:|---:|---:|---:|---:|
+| Opprinnelig | 0,689177 | 0,244840 | 0,599668 | 0,611561 | 0,546886 |
+| Kalibrert | 0,675598 | 0,240639 | 0,609200 | 0,619836 | 0,554899 |
+| Persistens | 0,673852 | 0,240432 | 0,597260 | 0,593811 | 0,527066 |
+
+Opprinnelig 2020-kontroll ble gjenskapt eksakt. Alle fem
+tidsrammer inngikk på 5 828 rader. Skårer på de fire andre
+tidsrammene er identiske. M15s kalibrerte Brier og log loss
+slo persistens i to av fire kvartaler og lå litt bak samlet.
+AUC og begge AP slo persistens i alle fire kvartaler.
+Dette er gjenbrukt historisk DEV; en nyere kronologisk
+split kan gi ytterligere regimeevidens. TEST er forseglet.
+
+FIT TERMINAL `5b9a8d58`, RESULT `9483eb80`, SOURCE
+`0a8db0f5`, FINAL `1dbc21d0`. SCORE TERMINAL `a5563dff`,
+RESULT `d84ca326`, SOURCE `6d6ca2cd`, FINAL `67bfc8d1`.
+Windows-boot 90→91 er verifisert. Begge tjenester som ble
+midlertidig stoppet er tilbake med Auto-oppstart. Ingen
+aktiv plan, trening eller VAL.
+
 ### Historisk OANDA-arbeid på lagrede data
 
 Kilde V3 inneholder 500 435 verifiserte M5-rader fra 2010–2016.
