@@ -105,3 +105,24 @@ def test_reusable_ledger_strict_output_identity(tmp_path):
     out = audit.save(plan, "Y.npz", data)
     saved = audit.load_named(out["arrays"], {}, tuple(data))
     np.testing.assert_equal(saved["outcome"], data["outcome"])
+
+
+def test_new_shared_initial_contacts_and_restore_with_nonzero_rows():
+    original, x, z, o = components()
+    norm = {
+        k: getattr(original, k).numpy()
+        for k in ("input_mean", "input_scale", "range_pairs")
+    }
+    model = audit.CompactPassage(norm, original.readout.train_counts, shared_time=True)
+    state = audit.state_arrays(model)
+    result = audit.population_score(model, x, z, o, gradients=True)
+    before = audit.population_score(original, x, z, o, gradients=True)
+    for k, v in before.items():
+        if k != "gradient_sha256":
+            assert v == result[k]
+    assert before["gradient_sha256"] != result["gradient_sha256"]
+    assert result["active_readout_parameters"] == result["readout_parameters"] == 1032
+    audit.restore_exact(model, state)
+    assert audit.population_score(model, x, z, o, gradients=True) == result
+    with pytest.raises(ValueError, match="FROZEN_INITIAL"):
+        audit.restore_exact(model, audit.state_arrays(original))

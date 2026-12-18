@@ -24,6 +24,9 @@ gates, first, base, event = paired.gates, paired.first, paired.learning, paired.
 diag, host, need, read = gates.diag, gates.host, gates.need, gates.read
 INITIAL = "M5_FIRST_PASSAGE_INITIAL_20261218_001"
 RESTORE = "M5_FIRST_PASSAGE_RESTORE_20261218_001"
+SHARED = "M5_FIRST_PASSAGE_SHARED_20261218_001"
+SHARED_COLD = "M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001"
+SHARED_STATE = "PASSAGE_SHARED_INITIAL.npz"
 PARENT = dict(
     path=str(host.EVIDENCE / paired.NAME / "TERMINAL.json"),
     sha256="679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7",
@@ -281,7 +284,7 @@ def ledger_report(z):
 
 
 class CompactPassage(nn.Module):
-    def __init__(self, norm, counts):
+    def __init__(self, norm, counts, *, shared_time=False):
         super().__init__()
         for k in ("input_mean", "input_scale", "range_pairs"):
             self.register_buffer(
@@ -291,7 +294,10 @@ class CompactPassage(nn.Module):
                 ),
             )
         self.shared = nn.Sequential(nn.Linear(base.WIDTH, base.HIDDEN), nn.SiLU())
-        self.readout = risk.FirstPassageReadout(base.HIDDEN, counts)
+        factory = (
+            risk.SharedTimePassageReadout if shared_time else risk.FirstPassageReadout
+        )
+        self.readout = factory(base.HIDDEN, counts)
 
     def forward(self, x):
         z = base.normalize_compact(
@@ -364,6 +370,11 @@ def population_score(model, values, labels, opened, *, gradients):
     support = torch.zeros((risk.H - 1, risk.K), dtype=torch.int64)
     cumulative = torch.zeros((risk.H - 1, 3), dtype=torch.float64)
     visits = contacts = 0
+    active_params = None
+    if gradients and isinstance(model.readout, risk.SharedTimePassageReadout):
+        active_params = [
+            torch.zeros_like(v, dtype=torch.bool) for v in model.readout.parameters()
+        ]
     grad_hash = hashlib.sha256()
     total = 0.0
     for sl in batches(len(end)):
@@ -384,6 +395,9 @@ def population_score(model, values, labels, opened, *, gradients):
                     "ZERO_RESIDUAL_BACKBONE",
                 )
                 contacts += int(any(g.count_nonzero() for g in grad[2:]))
+                if active_params is not None:
+                    for seen, g in zip(active_params, grad[2:], strict=True):
+                        seen.logical_or_(g != 0)
                 for g in grad:
                     grad_hash.update(g.detach().contiguous().numpy().tobytes())
             need(
@@ -418,6 +432,11 @@ def population_score(model, values, labels, opened, *, gradients):
             head_contact_batches=contacts,
             shared_contact_batches=0,
             gradient_sha256=grad_hash.hexdigest(),
+        )
+    if active_params is not None:
+        result.update(
+            readout_parameters=sum(a.numel() for a in active_params),
+            active_readout_parameters=sum(int(a.sum()) for a in active_params),
         )
     return result
 
@@ -699,8 +718,172 @@ def restore_measure(p, guard):
     )
 
 
+def shared_plan(parent, cold):
+    """Inherit the exact TRAIN ledger only. No DEV or legacy weight inputs."""
+    name, prev = (SHARED_COLD, SHARED) if cold else (SHARED, RESTORE)
+    p = gates.session.admission(name, parent, prev)
+    prev_plan = read(p["parent_plan"])
+    previous = read(p["parent_result"])
+    restored = read(prev_plan["parent_plan"]) if cold else prev_plan
+    restored_result = read(prev_plan["parent_result"]) if cold else previous
+    warm_ref = restored["parent_result"]
+    warm = read(warm_ref)
+    warm_plan = read(restored["parent_plan"])
+    need(
+        restored["name"] == RESTORE
+        and restored_result["independent_restore_exact"]
+        and restored_result["plan"]
+        == (prev_plan["parent_plan"] if cold else p["parent_plan"])
+        and warm_plan["name"] == INITIAL
+        and warm_plan["parent_terminal"] == PARENT
+        and warm["plan"] == restored["parent_plan"]
+        and warm["specification"] == design()
+        and p["statistics"] == warm_plan["statistics"]
+        and p["data_result"] == warm_plan["data_result"]
+        and not warm["dev_scored"]
+        and warm["initial"]["leads_with_exposure"] < base.H - 1,
+        "SPARSE_TRAIN_EVIDENCE",
+    )
+    inputs = {str(y): warm_plan["inputs"][str(y)] for y in TRAIN}
+    for key in TARGETS:
+        inputs[key] = warm["outputs"][key]["arrays"]
+        host.typed(inputs[key], host.EVIDENCE / INITIAL / key)
+    need(all(restored["inputs"][k] == b for k, b in inputs.items()), "REUSED_LABELS")
+    spec = {
+        **design(),
+        "function": risk.SHARED_FUNCTION,
+        "time_basis": "[1/j, 1-1/j] at j=1..287 exact five-minute slots since reference",
+        "use": "Unobserved late hazards are extrapolation only. No per-lead parameters or tuning.",
+    }
+    spec.pop("contract_sha256")
+    spec = base.path_targets._seal(spec)
+    if cold:
+        need(
+            prev_plan["name"] == SHARED
+            and prev_plan["specification"] == spec
+            and previous["specification"] == spec
+            and previous["initial_readback"]
+            and previous["plan"] == p["parent_plan"]
+            and prev_plan["inputs"] == inputs,
+            "SHARED_BASELINE",
+        )
+        inputs[SHARED_STATE] = previous["outputs"][SHARED_STATE]["arrays"]
+        host.typed(inputs[SHARED_STATE], host.EVIDENCE / SHARED / SHARED_STATE)
+    p.update(
+        inputs=inputs,
+        years=list(TRAIN),
+        specification=spec,
+        output_names=[] if cold else [SHARED_STATE],
+        original_result=warm_ref,
+        evidence=[
+            restored["parent_plan"],
+            warm_ref,
+            restored["parent_terminal"],
+            restored["parent_final"],
+        ],
+        question="Can two shared residuals receive TRAIN gradient for every coefficient while exactly preserving initial probabilities and losses?",
+        resources="CPU 12G/512M. Reuse protected annual ledgers. Estimate 60-240 seconds.",
+        stop="Stop on any data, contact, closed step, score, RNG or restored state mismatch. No DEV, TEST, optimizer or threshold selection.",
+    )
+    return p
+
+
+def shared_measure(p, guard):
+    reset()
+    cold = p["name"] == SHARED_COLD
+    reference = read(p["original_result"])
+    packs = {}
+    labels = read_targets(p, guard, packs)
+    opened = {y: clock(packs[y]["issue_ns"]) for y in TRAIN}
+    counts = sum(risk.exposure_counts(*tensors(labels[y]), opened[y]) for y in TRAIN)
+    norm, support = norm_inputs(p, packs)
+    old = reference["initial"]
+    need(
+        counts.tolist() == old["counts"] and support == reference["corrected_support"],
+        "SAME_TRAIN",
+    )
+    ledger = torch.tensor(old["by_lead"], dtype=torch.int64)
+    coverage = risk.shared_time_support(ledger)
+    torch.manual_seed(base.SEED)
+    model = CompactPassage(norm, counts, shared_time=True).eval()
+    before = state_arrays(model)
+    rng = torch.get_rng_state().numpy().copy()
+    arrays = {**before, "rng": rng}
+    outputs = {}
+    if cold:
+        stored = load_named(p["inputs"][SHARED_STATE], guard, tuple(arrays))
+        need(np.array_equal(stored.pop("rng"), rng), "FACTORY_RNG")
+        restore_exact(model, stored)
+    reports = {}
+    for y in TRAIN:
+        report = population_score(
+            model, packs[y]["values"], labels[y], opened[y], gradients=True
+        )
+        original = old["years"][str(y)]
+        need(
+            {k: report[k] for k in original if k != "gradient_sha256"}
+            == {k: v for k, v in original.items() if k != "gradient_sha256"},
+            "SAME_INITIAL_FORECAST",
+        )
+        need(
+            report["active_readout_parameters"]
+            == report["readout_parameters"]
+            == 2 * risk.K * (1 + base.HIDDEN),
+            "ALL_SHARED_GRADIENTS",
+        )
+        reports[str(y)] = report
+        print(
+            "SHARED_RESTORE" if cold else "SHARED_INITIAL",
+            y,
+            report["rows"],
+            report["active_readout_parameters"],
+            flush=True,
+        )
+    bookend(model, before)
+    need(np.array_equal(torch.get_rng_state().numpy(), rng), "RNG_UNCHANGED")
+    if cold:
+        old_run = read(p["parent_result"])
+        need(
+            reports == old_run["years"] and coverage == old_run["coverage"],
+            "COLD_GRADIENTS",
+        )
+    else:
+        outputs[SHARED_STATE] = save(p, SHARED_STATE, arrays)
+        saved = base.previous.prior.load(outputs[SHARED_STATE]["arrays"], tuple(arrays))
+        need(np.array_equal(saved.pop("rng"), rng), "SAVED_RNG")
+        restore_exact(model, saved)
+    return dict(
+        outputs=outputs,
+        specification=p["specification"],
+        years=reports,
+        coverage=coverage,
+        initial_readback=True,
+        identical_initial_predictions=True,
+        independent_restore_exact=cold,
+        optimizer_updates=0,
+        model_weights_unchanged=True,
+        training_authorized=False,
+        scaling_authorized=False,
+        test_data_used=False,
+        dev_scored=False,
+        economic_edge_proven=False,
+    )
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "restore":
+    if len(sys.argv) == 3 and sys.argv[1] in ("shared", "shared_restore"):
+        cold = sys.argv.pop(1) == "shared_restore"
+        prev = SHARED if cold else RESTORE
+        parent = read(host.file_ref(host.POLICY))[prev.lower()]["terminal"]
+        host.typed(parent, host.EVIDENCE / prev / "TERMINAL.json")
+        diag.execute(
+            SHARED_COLD if cold else SHARED,
+            parent,
+            lambda: shared_plan(parent, cold),
+            shared_measure,
+            FIREWALL,
+        )
+    elif len(sys.argv) == 3 and sys.argv[1] == "restore":
         del sys.argv[1]
         parent = read(host.file_ref(host.POLICY))[INITIAL.lower()]["terminal"]
         host.typed(parent, host.EVIDENCE / INITIAL / "TERMINAL.json")

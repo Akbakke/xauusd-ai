@@ -139,3 +139,48 @@ def test_false_clocks_invalid_counts_and_tail_denominators_rejected():
         risk.prefix_nll(
             torch.zeros(1, 287, 4), end, label, clock(1), nominal_batch_rows=0
         )
+
+
+def test_shared_interpolation_and_gradient_match_expanded_coefficients():
+    counts = torch.tensor([92, 101, 109, 9])
+    tied = risk.SharedTimePassageReadout(3, counts)
+    separate = risk.FirstPassageReadout(3, counts)
+    x = torch.tensor(
+        [[0.5, 0.75, -1.25], [1.0, 0.25, 0.5], [1.5, 1.0, 0.5], [1.0, 2.0, 3.0]]
+    )
+    assert torch.equal(separate(x), tied(x))
+    times = torch.arange(1, 288, dtype=torch.float32)
+    mix = torch.stack((1 / times, 1 - 1 / times), dim=1)
+    with torch.no_grad():
+        tied.weight.copy_(torch.arange(24).reshape(8, 3) / 40.0)
+        tied.bias.copy_(torch.arange(8) / 50.0)
+        for a, b in zip(tied.parameters(), separate.parameters(), strict=True):
+            b.copy_((mix @ a.view(2, -1)).reshape_as(b))
+    torch.testing.assert_close(tied(x), separate(x))
+    end = torch.tensor([2, 6, 9, 288])
+    event = torch.tensor([1, 3, -1, 2])
+
+    def grad(model):
+        loss = risk.prefix_nll(model(x), end, event, clock(4), nominal_batch_rows=256)
+        return torch.autograd.grad(loss, tuple(model.parameters()))
+
+    for a, b in zip(grad(tied), grad(separate), strict=True):
+        torch.testing.assert_close(
+            a, (mix.T @ b.reshape(287, -1)).reshape_as(a), atol=2e-6, rtol=2e-5
+        )
+    with pytest.raises(RuntimeError, match="size mismatch"):
+        tied.load_state_dict(separate.state_dict(), strict=True)
+
+
+def test_shared_temporal_rank_exposes_unsupported_leads():
+    rows = torch.zeros((287, 4), dtype=torch.int64)
+    rows[0] = torch.tensor([19, 2, 4, 5])
+    rows[7] = torch.tensor([12, 1, 1, 0])
+    with pytest.raises(ValueError, match="TIME_RANK"):
+        risk.shared_time_support(rows)
+    rows[9, 3] = 1
+    s = risk.shared_time_support(rows)
+    assert s["leads_per_class"] == [2] * 4 and sum(s["observed_open_risk"]) == 3
+    assert sum(s["complete_classes"]) == 1 and not s["extrapolation_is_observation"]
+    with pytest.raises(ValueError, match="SUPPORT_SHAPE"):
+        risk.shared_time_support(rows.float())

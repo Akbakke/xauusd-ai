@@ -12,6 +12,7 @@ from gx1.contracts.native_m5_event_probability_v1 import HORIZONS, hit
 
 
 MODEL_FUNCTION = "native_m5_first_passage_risk_v1"
+SHARED_FUNCTION = "native_m5_first_passage_shared_time_v1"
 CLASSES = ("remaining", "up_first", "down_first", "same_M5")
 H = len(HORIZONS)
 K = len(CLASSES)
@@ -38,6 +39,11 @@ def pooled_prior(counts):
 class FirstPassageReadout(nn.Module):
     """One zero-residual head for a precomputed causal hidden vector per issue."""
 
+    blocks = H - 1
+
+    def _steps(self, delta):
+        return delta.reshape(len(delta), H - 1, K)
+
     def __init__(self, hidden_width, counts):
         super().__init__()
         _need(type(hidden_width) is int and hidden_width > 0, "HIDDEN_WIDTH")
@@ -45,8 +51,8 @@ class FirstPassageReadout(nn.Module):
         self.register_buffer("base_logits", base)
         self.register_buffer("train_counts", counts.clone())
         # Avoid consuming any random draws from the backbone factory.
-        self.weight = nn.Parameter(base.new_zeros(((H - 1) * K, hidden_width)))
-        self.bias = nn.Parameter(base.new_zeros((H - 1) * K))
+        self.weight = nn.Parameter(base.new_zeros((self.blocks * K, hidden_width)))
+        self.bias = nn.Parameter(base.new_zeros(self.blocks * K))
 
     def forward(self, hidden):
         _need(
@@ -67,9 +73,48 @@ class FirstPassageReadout(nn.Module):
             "PRIOR_BINDING",
         )
         delta = F.linear(hidden, self.weight, self.bias)
-        logits = self.base_logits + delta.reshape(len(hidden), H - 1, K)
+        logits = self.base_logits + self._steps(delta)
         _need(torch.isfinite(logits).all(), "NONFINITE_LOGITS")
         return logits
+
+
+class SharedTimePassageReadout(FirstPassageReadout):
+    """Share two residuals across all leads, including unobserved late risk.
+
+    j counts wall-clock M5 intervals since the reference. The first residual
+    has weight 1/j and the long-run residual has weight 1 - 1/j. The extrapolation
+    is bounded by those two outputs. No future mask enters this function.
+    """
+
+    blocks = 2
+
+    def _steps(self, delta):
+        first, later = delta.reshape(len(delta), 2, K).unbind(1)
+        age = torch.arange(1, H, dtype=delta.dtype, device=delta.device)
+        weight = age.reciprocal()[None, :, None]
+        return weight * first[:, None] + (1 - weight) * later[:, None]
+
+
+def shared_time_support(by_lead):
+    """Require rank two for each outcome. Positive support at two distinct
+    elapsed indices gives two linearly independent rows [1/j, 1-1/j].
+    """
+    _need(
+        isinstance(by_lead, torch.Tensor)
+        and by_lead.dtype == torch.int64
+        and by_lead.shape == (H - 1, K)
+        and (by_lead >= 0).all(),
+        "SUPPORT_SHAPE",
+    )
+    positive = by_lead > 0
+    n = positive.sum(0)
+    _need((n >= 2).all(), "TIME_RANK")
+    return dict(
+        leads_per_class=n.tolist(),
+        observed_open_risk=positive.any(1).tolist(),
+        complete_classes=positive.all(1).tolist(),
+        extrapolation_is_observation=False,
+    )
 
 
 def _clock(opened):
