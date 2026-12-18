@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "HISTORICAL_PATH_CHRONO_CALIBRATION_VERIFIED",
+    "current_activity": "HISTORICAL_PATH_DECOMPOSITION_VERIFIED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "HISTORICAL_PATH_CHRONO_CALIBRATION_VERIFIED",
+      "current_activity": "HISTORICAL_PATH_DECOMPOSITION_VERIFIED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -4651,6 +4651,50 @@
         },
         "threshold_fits": 4
       },
+      "latest_historical_path_decomposition": {
+        "economic_edge_proven": false,
+        "gain": {
+          "2025": [
+            228.84876536092438,
+            658.377158656326,
+            1636.2276919612386,
+            138.224156073263,
+            0.11378642402569944,
+            0.007188574783721224,
+            -0.002615834504506524,
+            0.11835916430491397
+          ],
+          "2026": [
+            722.6744398333566,
+            3999.1315730628476,
+            7900.267075432508,
+            1543.3449503599138,
+            0.6031241746781503,
+            0.0810730278103854,
+            -0.019504967093242197,
+            0.6646922353952919
+          ]
+        },
+        "gain_order": [
+          "U_bp2",
+          "D_bp2",
+          "W_bp2",
+          "A_bp2",
+          "W_norm",
+          "A_norm",
+          "cross_norm",
+          "total_norm"
+        ],
+        "optimizer_updates": 0,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/RESULT.json",
+          "sha256": "7ee7e76b5bed2a243075b7e63267ba90305cb8edd1c3f14d03f5c05288d09f99"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+          "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
+        }
+      },
       "latest_historical_path_gradient_and_correction": {
         "chronological": {
           "final_archive": {
@@ -4990,15 +5034,15 @@
         "sha256": "289e00e3d4db1473000d3d38746a73a5f0f635b077181b35daf4c7b6ea93c7d6"
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_CHRONO_CALIBRATION_20261218_002/TERMINAL.json",
-        "sha256": "32305d8a2955aada8b31c002daeeed45a82c006e77cc1dd7db0f078da35ac8e2"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+        "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
       },
       "latest_terminal_evidence_gaps": [
-        "Reused DEV; economic edge remains unproven. TEST sealed."
+        "Reused DEV. No proof of profitable direction or independent causal contribution."
       ],
-      "latest_terminal_evidence_scope": "2021\u20132023 prefix, held 2024 calibration, frozen 2025 and 2026 DEV",
+      "latest_terminal_evidence_scope": "Frozen 2025 and H1 2026 predictions, canonical M5 replay, FIT and DEV feature support",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "historical_path_chronological_calibration",
+      "latest_terminal_role": "historical_path_frozen_decomposition",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6355,6 +6399,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_CHRONO_CALIBRATION_20261218_002/TERMINAL.json",
           "sha256": "32305d8a2955aada8b31c002daeeed45a82c006e77cc1dd7db0f078da35ac8e2"
+        },
+        "training_authorized": false
+      },
+      "m5_historical_path_decomposition_20261218_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/CLAIM.json",
+          "sha256": "d1b53ab177b12cf38812533a7bcba522cc4b84eb69495462278a46b9616fe8fe"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_FINAL.receipt.json",
+          "sha256": "bf91647b926fd2502a3e843897c95ca675c8f39fafcd71212f9d244ab1b21a2f"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_PLAN.json",
+          "sha256": "7000ea3e167629c65d3bf45241cbae441489c1ad0937bf92e2b74615c758b259"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_PREFLIGHT.json",
+          "sha256": "9f5baa9ebe5e46d3210a5070c26addcf5777090c3af6a5fb7d917029552eb7ac"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_SOURCE_QUALIFICATION.json",
+          "sha256": "b6b580db0bd3fc74a913a22c9c067acd2208e0fcce0fcbe77fb4d8cfc48790ff"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/RESULT.json",
+          "sha256": "7ee7e76b5bed2a243075b7e63267ba90305cb8edd1c3f14d03f5c05288d09f99"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_SOURCE.receipt.json",
+          "sha256": "05617a02e8edeee20a82ab73f032af3129078c282ff9e5604e83a00879fafc9b"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+          "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
         },
         "training_authorized": false
       },
@@ -9565,7 +9650,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Matched diagnosis and chronological correction verified. Shared gradient conflict is not supported; full FIT primary gains fail later generalization. Keep all six path predictions and causal persistence primary reference; learned primary gain and economic edge remain unproven. No automatic new fit.",
+      "next_action": "Width dominates MFE gain. Check measured range-mask propagation and D1 formulas before any new candidate. No new fit.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -9647,7 +9732,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-18T19:19:17.754659+00:00",
+      "observed_utc": "2026-12-18T21:14:58.348965+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10220,7 +10305,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "HISTORICAL_PATH_CHRONO_CALIBRATION_VERIFIED",
+      "status": "HISTORICAL_PATH_DECOMPOSITION_VERIFIED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -11134,6 +11219,50 @@
       },
       "threshold_fits": 4
     },
+    "latest_historical_path_decomposition": {
+      "economic_edge_proven": false,
+      "gain": {
+        "2025": [
+          228.84876536092438,
+          658.377158656326,
+          1636.2276919612386,
+          138.224156073263,
+          0.11378642402569944,
+          0.007188574783721224,
+          -0.002615834504506524,
+          0.11835916430491397
+        ],
+        "2026": [
+          722.6744398333566,
+          3999.1315730628476,
+          7900.267075432508,
+          1543.3449503599138,
+          0.6031241746781503,
+          0.0810730278103854,
+          -0.019504967093242197,
+          0.6646922353952919
+        ]
+      },
+      "gain_order": [
+        "U_bp2",
+        "D_bp2",
+        "W_bp2",
+        "A_bp2",
+        "W_norm",
+        "A_norm",
+        "cross_norm",
+        "total_norm"
+      ],
+      "optimizer_updates": 0,
+      "result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/RESULT.json",
+        "sha256": "7ee7e76b5bed2a243075b7e63267ba90305cb8edd1c3f14d03f5c05288d09f99"
+      },
+      "terminal": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+        "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
+      }
+    },
     "latest_historical_path_gradient_and_correction": {
       "chronological": {
         "final_archive": {
@@ -11477,15 +11606,15 @@
       "sha256": "8d64c584103f989c5a0d69f57517aeb680174cf94ce03400713102fde08a6775"
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_CHRONO_CALIBRATION_20261218_002/TERMINAL.json",
-      "sha256": "32305d8a2955aada8b31c002daeeed45a82c006e77cc1dd7db0f078da35ac8e2"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+      "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
     },
     "latest_terminal_evidence_gaps": [
-      "Reused DEV; economic edge remains unproven. TEST sealed."
+      "Reused DEV. No proof of profitable direction or independent causal contribution."
     ],
-    "latest_terminal_evidence_scope": "2021\u20132023 prefix, held 2024 calibration, frozen 2025 and 2026 DEV",
+    "latest_terminal_evidence_scope": "Frozen 2025 and H1 2026 predictions, canonical M5 replay, FIT and DEV feature support",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "historical_path_chronological_calibration",
+    "latest_terminal_role": "historical_path_frozen_decomposition",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -11498,7 +11627,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Matched diagnosis and chronological correction verified. Shared gradient conflict is not supported; full FIT primary gains fail later generalization. Keep all six path predictions and causal persistence primary reference; learned primary gain and economic edge remain unproven. No automatic new fit.",
+    "next_action": "Width dominates MFE gain. Check measured range-mask propagation and D1 formulas before any new candidate. No new fit.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -11550,7 +11679,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-18T19:19:17.754656+00:00",
+    "observed_utc": "2026-12-18T21:14:58.348960+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -11792,7 +11921,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "HISTORICAL_PATH_CHRONO_CALIBRATION_VERIFIED",
+    "status": "HISTORICAL_PATH_DECOMPOSITION_VERIFIED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -14809,6 +14938,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_CHRONO_CALIBRATION_20261218_002/TERMINAL.json",
       "sha256": "32305d8a2955aada8b31c002daeeed45a82c006e77cc1dd7db0f078da35ac8e2"
+    },
+    "training_authorized": false
+  },
+  "m5_historical_path_decomposition_20261218_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/CLAIM.json",
+      "sha256": "d1b53ab177b12cf38812533a7bcba522cc4b84eb69495462278a46b9616fe8fe"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_FINAL.receipt.json",
+      "sha256": "bf91647b926fd2502a3e843897c95ca675c8f39fafcd71212f9d244ab1b21a2f"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_PLAN.json",
+      "sha256": "7000ea3e167629c65d3bf45241cbae441489c1ad0937bf92e2b74615c758b259"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_PREFLIGHT.json",
+      "sha256": "9f5baa9ebe5e46d3210a5070c26addcf5777090c3af6a5fb7d917029552eb7ac"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_SOURCE_QUALIFICATION.json",
+      "sha256": "b6b580db0bd3fc74a913a22c9c067acd2208e0fcce0fcbe77fb4d8cfc48790ff"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/RESULT.json",
+      "sha256": "7ee7e76b5bed2a243075b7e63267ba90305cb8edd1c3f14d03f5c05288d09f99"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001_SOURCE.receipt.json",
+      "sha256": "05617a02e8edeee20a82ab73f032af3129078c282ff9e5604e83a00879fafc9b"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_DECOMPOSITION_20261218_001/TERMINAL.json",
+      "sha256": "2bf3a53b687f52f9cb55aad43fd229110968ce6b856fc4720ae0b3365f160dfd"
     },
     "training_authorized": false
   },
@@ -19901,14 +20071,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Matched diagnosis and chronological correction verified. Shared gradient conflict is not supported; full FIT primary gains fail later generalization. Keep all six path predictions and causal persistence primary reference; learned primary gain and economic edge remain unproven. No automatic new fit.",
-  "observed_utc": "2026-12-18T19:19:17.754640+00:00",
+  "next_action": "Width dominates MFE gain. Check measured range-mask propagation and D1 formulas before any new candidate. No new fit.",
+  "observed_utc": "2026-12-18T21:14:58.348935+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "HISTORICAL_PATH_CHRONO_CALIBRATION_VERIFIED",
+  "status": "HISTORICAL_PATH_DECOMPOSITION_VERIFIED",
   "tf32_allowed": false,
   "training_enabled": false
 }

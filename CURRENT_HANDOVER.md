@@ -6,7 +6,20 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
-### Start her — matchet gradientdiagnose og kronologisk rettelse verifisert
+### Start her — frossen MFE-dekomponering verifisert
+
+RESULT `7ee7e76b`, TERMINAL `2bf3a53b`, FINAL `bf91647b`. 263,69 s på
+CPU, ingen oppdateringer. Alle publiserte feil på 288 horisonter er
+gjenskapt i begge senere perioder. Av reduksjonen i normalisert MFE-MSE
+kommer 96,14 % i 2025 og 90,74 % i januar–juni 2026 fra prisbredde.
+Asymmetri gir 6,07 % og 12,20 %, kryssleddet −2,21 % og −2,93 %.
+Utelates én uke om gangen kan asymmetrigevinsten i 2026 bli negativ.
+Ingen 24-timersbane har 288 observasjoner i disse to periodene.
+Alle ekstremer er målt mot kanoniske klokker uten antatt intrabarorden.
+Den kompakte modellen ga 7 008 negative bredder i 2025. Ikke tving
+horisontmonotoni på ulike populasjoner. Ingen lønnsom edge er bevist.
+
+### Matchet gradientdiagnose og kronologisk rettelse verifisert
 
 Frossen INITIAL og epoke 1, 32 identiske B256-batcher fra FIT
 2021–2024. Eksakt dekomponering av opprinnelig tap og gradient.
