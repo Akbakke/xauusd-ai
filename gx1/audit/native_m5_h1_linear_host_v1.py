@@ -362,15 +362,23 @@ EARLY_DEV_CALIBRATION_BOOT = BootContext(
 
 
 HISTORICAL_FOLD_DATA_NAME = "M5_HISTORICAL_CALIBRATION_DATA_20261218_001"
-HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001"
+HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002"
+HISTORICAL_FOLD_FAILED = {
+    "path": str(EVIDENCE / "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001/TERMINAL.json"),
+    "sha256": "d6fda65e7ba1447e2e5ccde942a9c92b7439a39aad8c98a7106e4a552b9015fc",
+}
+HISTORICAL_FOLD_DIAGNOSIS = {
+    "path": str(EVIDENCE / "M5_HISTORICAL_FOLD_2021_PREFIX_SIDE_SOLVER_DIAG_20261218_001.json"),
+    "sha256": "aeb650f81baaab505e81302774b131ba3c42f24dc7a7646f9d85a2d8561a0daa",
+}
 
 
 def historical_fold_boot():
     return BootContext(
         HISTORICAL_FOLD_NAME,
-        file_ref(EVIDENCE / HISTORICAL_FOLD_DATA_NAME / "TERMINAL.json"),
-        {"path": str(EVIDENCE / "M5_EARLY_DEV_CALIBRATION_FIT_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json"),
-         "sha256": "627759cb739c4fff36b3720fdbaf7074047e67cd240e21a28efeabb0dae27830"},
+        HISTORICAL_FOLD_FAILED,
+        {"path": str(EVIDENCE / "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json"),
+         "sha256": "c695e48544fa518a4fdd7f2c78583727297bca475fbee6c9c5e7eabb764e81c4"},
         HISTORICAL_FOLD_NAME.lower(),
     )
 
@@ -790,6 +798,15 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
         and "result" not in previous and previous["remaining_invocations"] == 0
         and previous["relaunch_allowed"] is False
     )
+    historical_recovery = context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot()
+    if historical_recovery:
+        diagnostic = host.read(HISTORICAL_FOLD_DIAGNOSIS)
+        need(previous["status"] == "ABORTED" and previous["exit_code"] == 1
+             and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
+             and previous["failure"] == "EARLY_DEVELOPMENT_EXACT_FIVE_HEAD_F64_CONVERGENCE"
+             and diagnostic["parent_terminal"] == HISTORICAL_FOLD_FAILED
+             and diagnostic["solver"]["optimizer_status"] == 2
+             and diagnostic["TEST_accessed"] is False, "EXACT_HISTORICAL_SOLVER_RECOVERY")
     five_side_recovery = context.name == FIVE_SIDE_YEAR_RESUME_NAME and context == five_side_year_boot(context.name)
     if five_side_recovery:
         five_side_year_recovery_refs()
@@ -797,7 +814,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
-              or five_side_recovery)
+              or five_side_recovery or historical_recovery)
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")

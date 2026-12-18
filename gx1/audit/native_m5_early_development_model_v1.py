@@ -148,6 +148,35 @@ def _offsets(reference, states):
     return np.broadcast_to(logit(prior), states.shape), logit(table)[np.arange(len(TIMEFRAMES)), states]
 
 
+def _resolve_abnormal_f64(design, base, positive, known, coefficients, active, start):
+    """Recheck the unchanged convex problem in F64 after an abnormal F32 line search."""
+    recipe = residual.solver_contract()
+    counts = known.sum(axis=0)
+    shape = coefficients.shape
+
+    def check_time():
+        _need(monotonic() - start < recipe["deadline_seconds"], "F64_RECOVERY_DEADLINE")
+
+    def objective(vector):
+        coef = vector.reshape(shape)
+        nll, _, grad = residual._certificate(design, base, positive, known, counts, coef, check_time)
+        return float(nll.sum() + 0.5 * residual.L2 * np.dot(vector, vector)), grad.ravel()
+
+    result = minimize(objective, coefficients.ravel(), jac=True, method=recipe["method"],
+                      options={"gtol": recipe["working_gradient_tolerance"],
+                               "ftol": recipe["relative_objective_tolerance"],
+                               "maxiter": recipe["max_iterations"], "maxls": recipe["max_line_search"]})
+    coef = result.x.reshape(shape)
+    nll, _, grad = residual._certificate(design, base, positive, known, counts, coef, check_time)
+    norms = np.max(np.abs(grad), axis=0)
+    _need(result.success and np.isfinite(nll).all()
+          and np.all(norms <= recipe["certified_gradient_tolerance"]), "F64_RECOVERY_CONVERGENCE")
+    return coef, {TIMEFRAMES[j]: {"converged": True, "normalized_gradient_inf_norm": float(norm),
+                                "NLL": float(loss), "gradient_certificate_passed": True,
+                                "working_precision_recovery": "F64_AFTER_ABNORMAL_F32_LINE_SEARCH"}
+                  for j, norm, loss in zip(active, norms, nll)}
+
+
 def _fit_supported(design, offset, positive, known, active):
     """Use the same residual objective on supported columns when width is below five."""
     start = monotonic()
@@ -183,6 +212,8 @@ def _fit_supported(design, offset, positive, known, active):
         gradient += block.T @ error
         nll += loss
     norms = np.max(np.abs(gradient / counts + residual.L2 * coef), axis=0)
+    if not result.success and result.status == 2:
+        return _resolve_abnormal_f64(design, base, pos, observed, coef, active, start)
     _need(monotonic() - start < recipe["deadline_seconds"] and np.isfinite(nll).all()
           and result.success and np.all(norms <= recipe["certified_gradient_tolerance"]),
           "SUPPORTED_HEAD_F64_CONVERGENCE")
@@ -200,10 +231,15 @@ def _fit_task(design, state, positive, known):
     coefficients = np.zeros((FEATURE_WIDTH, len(TIMEFRAMES)), dtype=np.float64)
     certificates = {}
     if supported.all():
+        start = monotonic()
         coefficients, proof = residual.fit_residual(design, offset, positive, known)
-        _need(proof["converged"] is True, "EXACT_FIVE_HEAD_F64_CONVERGENCE")
-        keys = ("converged", "normalized_gradient_inf_norm", "NLL", "gradient_certificate_passed")
-        certificates = {tf: {key: cell[key] for key in keys} for tf, cell in proof["heads"].items()}
+        if not proof["optimizer_success"] and proof["optimizer_status"] == 2 and proof["certificate_status"] == "COMPLETE":
+            coefficients, certificates = _resolve_abnormal_f64(
+                design, np.where(known, offset, 0.), positive, known, coefficients, np.arange(len(TIMEFRAMES)), start)
+        else:
+            _need(proof["converged"] is True, "EXACT_FIVE_HEAD_F64_CONVERGENCE")
+            keys = ("converged", "normalized_gradient_inf_norm", "NLL", "gradient_certificate_passed")
+            certificates = {tf: {key: cell[key] for key in keys} for tf, cell in proof["heads"].items()}
     elif supported.any():
         active = np.flatnonzero(supported)
         coef, certificates = _fit_supported(design, offset, positive, known, active)

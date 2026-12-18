@@ -93,7 +93,9 @@ def plan(stage):
         terminal, data_result, final, prepared = data_parent()
         result.update(boot=post, data_terminal=terminal, data_result=data_result, data_final=final,
                       inputs={str(y): prepared["years"][str(y)]["arrays"] for y in YEARS},
-                      output_names=[], fit_calls=8, calibration_fits=4, score_calls=8)
+                      output_names=[], fit_calls=8, calibration_fits=4, score_calls=8,
+                      preceding_failed_terminal=archive.HISTORICAL_FOLD_FAILED,
+                      solver_diagnosis=archive.HISTORICAL_FOLD_DIAGNOSIS)
     return result
 
 
@@ -268,7 +270,7 @@ def main():
         if stage == "data":
             members.extend(item for item in p["inputs"].values() if Path(item["path"]).suffix == ".json")
         else:
-            members.extend((p["data_terminal"],p["data_result"],p["data_final"]))
+            members.extend((p["data_terminal"],p["data_result"],p["data_final"],p["preceding_failed_terminal"],p["solver_diagnosis"]))
             members.extend(archive.boot_archive_refs(p["boot"],context=archive.historical_fold_boot()))
         print(bundle(stage,"SOURCE",binding,list({v["path"]:v for v in members}.values())))
     elif phase == "run":
