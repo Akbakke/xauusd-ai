@@ -139,13 +139,13 @@ def inspect(expected=None):
     }
 
 
-def _selected_rows(provider):
+def _selected_rows(provider, *, partitions=PARTITIONS, bounds=PARTITION_BOUNDS):
     """Select only exact ready closes on the hourly grid and record its denominator."""
     selected = []
     counts = []
     retained = provider.surfaces["retained_issue_rows"]
-    for partition, (name, _) in enumerate(PARTITIONS):
-        lower, upper = PARTITION_BOUNDS[partition:partition + 2]
+    for partition, (name, _) in enumerate(partitions):
+        lower, upper = bounds[partition:partition + 2]
         calendar = np.arange(lower, upper, HOUR_NS, dtype=np.int64)
         scheduled = calendar[~scheduled_weekly_closure_mask(calendar - features.BAR_NS)]
         mature = scheduled[scheduled < upper - LAST_LEAD_NS]
@@ -166,7 +166,7 @@ def _selected_rows(provider):
             "ready_slots": len(rows),
         })
         selected.append(rows)
-    return np.concatenate(selected), np.repeat(np.arange(len(PARTITIONS), dtype=np.int8),
+    return np.concatenate(selected), np.repeat(np.arange(len(partitions), dtype=np.int8),
                                                 [len(rows) for rows in selected]), counts
 
 

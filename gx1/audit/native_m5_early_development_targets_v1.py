@@ -20,7 +20,6 @@ LEAD_MINUTES = (5, 15, 60, 240, 1440)
 FOLD_EDGES_NS = tuple(int(np.datetime64(stamp, 'ns').astype(np.int64)) for stamp in (
     '2019-01-01', '2020-01-01', '2020-04-01', '2020-07-01', '2020-10-01', '2021-01-01',
 ))
-_FOLD_LOWER_NS = dict(zip(FOLD_EDGES_NS[1:], FOLD_EDGES_NS[:-1]))
 _STATE_FIELDS = {
     'activity': np.bool_, 'activity_known': np.bool_,
     'direction': np.int8, 'direction_known': np.bool_,
@@ -97,9 +96,10 @@ def inspect(refs=None):
 @dataclass(frozen=True)
 class _Archive:
     arrays: MappingProxyType
+    fold_edges_ns: tuple = FOLD_EDGES_NS
 
 
-def open_archive(refs=None, metadata=None):
+def open_archive(refs=None, metadata=None, *, fold_edges_ns=FOLD_EDGES_NS):
     """Verify both pre-TEST archives and retain only the bounded early state view.
 
     Run under the caller's admitted payload guard. The shared historical tape
@@ -112,8 +112,13 @@ def open_archive(refs=None, metadata=None):
     refs = checked['refs']
     native = _dynamic_train_prefix(raw_owner.load_tape({'inputs': refs}), _STATE_CUTOFF_NS)
     _need(target._dynamic_source_identity(native) == checked['state_source_identity'], 'EXACT_NATIVE_STATE_IDENTITY')
-    stop = int(np.searchsorted(native.issue_ns, FOLD_EDGES_NS[-1]))
-    _need(0 < stop < len(native.issue_ns) and native.issue_ns[0] < FOLD_EDGES_NS[0], 'EXACT_EARLY_PREFIX')
+    _need(type(fold_edges_ns) is tuple and len(fold_edges_ns) >= 2
+          and all(type(x) is int for x in fold_edges_ns)
+          and all(a < b for a, b in zip(fold_edges_ns, fold_edges_ns[1:]))
+          and native.issue_ns[0] < fold_edges_ns[0] < fold_edges_ns[-1] <= _STATE_CUTOFF_NS,
+          'EXACT_PRETEST_FOLD_INTERVAL')
+    stop = int(np.searchsorted(native.issue_ns, fold_edges_ns[-1]))
+    _need(0 < stop <= len(native.issue_ns), 'EXACT_EARLY_PREFIX')
     binding = refs['state_tape']
     _need(raw_owner.ref(binding['path']) == binding, 'STATE_ARCHIVE_SHA')
     headers = checked['array_headers']
@@ -132,15 +137,16 @@ def open_archive(refs=None, metadata=None):
                 _need(np.array_equal(value, reference), 'RAW_STATE_AXIS:' + key)
             values[key] = target._owned(value[:stop])
             del value
-    return _Archive(MappingProxyType(values))
+    return _Archive(MappingProxyType(values), fold_edges_ns)
 
 
 def _positions(archive, issue_ns, source_rows, fold_upper_ns):
-    _need(isinstance(archive, _Archive) and type(fold_upper_ns) is int
-          and fold_upper_ns in _FOLD_LOWER_NS, 'EXACT_FOLD')
+    _need(isinstance(archive, _Archive) and type(fold_upper_ns) is int, 'EXACT_FOLD')
+    lower_bounds = dict(zip(archive.fold_edges_ns[1:], archive.fold_edges_ns[:-1]))
+    _need(fold_upper_ns in lower_bounds, 'EXACT_FOLD')
     _need(isinstance(issue_ns, np.ndarray) and isinstance(source_rows, np.ndarray)
           and issue_ns.dtype == source_rows.dtype == np.int64 and issue_ns.ndim == 1 and len(issue_ns) > 0
-          and source_rows.shape == issue_ns.shape and issue_ns[0] >= _FOLD_LOWER_NS[fold_upper_ns]
+          and source_rows.shape == issue_ns.shape and issue_ns[0] >= lower_bounds[fold_upper_ns]
           and issue_ns[-1] < fold_upper_ns and np.all(np.diff(issue_ns) > 0)
           and np.all(issue_ns % target.TICK_NS == 0) and source_rows[0] >= 0
           and np.all(np.diff(source_rows) > 0), 'ISSUE_SOURCE_AXIS')

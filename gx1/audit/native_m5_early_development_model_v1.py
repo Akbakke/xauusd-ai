@@ -33,6 +33,15 @@ ARMS = ("prior", "persistence", "candidate")
 SIDE_METRICS = ("NLL", "Brier", "positive_AUC", "negative_AUC", "positive_AP", "negative_AP")
 
 
+def annual_bounds(fit_year):
+    _need(type(fit_year) is int and fit_year in (2019, 2021, 2022, 2023, 2024), "REGISTERED_HISTORICAL_FIT_YEAR")
+    fit_start = int(np.datetime64(f"{fit_year}-01-01", "ns").astype(np.int64))
+    year = fit_year + 1
+    edges = np.array([f"{year}-01-01", f"{year}-04-01", f"{year}-07-01", f"{year}-10-01",
+                      f"{year+1}-01-01"], dtype="datetime64[ns]").astype(np.int64)
+    return fit_start, edges
+
+
 def _need(condition, field):
     if not condition:
         raise ValueError("EARLY_DEVELOPMENT_" + field)
@@ -211,10 +220,12 @@ def _fit_task(design, state, positive, known):
             "coefficients_sha256": residual.coefficient_sha256(coefficients), "heads": certificates}
 
 
-def fit(values, train_arrays):
+def fit(values, train_arrays, *, fit_year=2019):
     """Freeze fit-only scalers, references and converged coefficients on mature 2019."""
     issue, source, state, masks = _inputs(values, train_arrays)
-    _need(int(issue[0]) >= FIT_START_NS and int(issue[-1]) + MATURITY_NS < FIT_CUTOFF_NS, "MATURE_2019_FIT_ONLY")
+    fit_start, edges = annual_bounds(fit_year)
+    fit_cutoff = int(edges[0])
+    _need(int(issue[0]) >= fit_start and int(issue[-1]) + MATURITY_NS < fit_cutoff, "MATURE_ANNUAL_FIT_ONLY")
     active, quiet, side, up = (np.column_stack(series) for series in zip(*masks))
     activity_known = active | quiet
     scaler = _scaler(values, activity_known.any(axis=1))
@@ -225,7 +236,7 @@ def fit(values, train_arrays):
               for cell in task["heads"].values() if cell["converged"]]
     document = {
         "schema_version": SCHEMA, "timeframes": list(TIMEFRAMES), "lead_minutes": list(LEAD_MINUTES),
-        "fit_start_ns": FIT_START_NS, "fit_cutoff_ns": FIT_CUTOFF_NS, "fit_axis": _axis_report(issue, source),
+        "fit_start_ns": fit_start, "fit_cutoff_ns": fit_cutoff, "fit_axis": _axis_report(issue, source),
         "scaler": scaler, "tasks": tasks, "maximum_certified_gradient_inf_norm": max(issued, default=None),
         "all_supported_heads_converged": True, "test_data_used": False,
     }
@@ -247,16 +258,18 @@ def _summarize(predictions, masks, take):
     return targets
 
 
-def score(fitted, values, labels, *, m15_residual_scale=None):
+def score(fitted, values, labels, *, m15_residual_scale=None, fit_year=2019):
     """Apply one authenticated freeze, pooling only mature 2020 quarter observations."""
-    _need(fitted["schema_version"] == SCHEMA and fitted["all_supported_heads_converged"] is True
-          and fitted["test_data_used"] is False and fitted["fit_cutoff_ns"] == FIT_CUTOFF_NS
+    start, edges = annual_bounds(fit_year)
+    quarter_names = tuple(f"{fit_year+1}-Q{i}" for i in range(1,5))
+    _need(fitted["fit_start_ns"] == start and fitted["schema_version"] == SCHEMA and fitted["all_supported_heads_converged"] is True
+          and fitted["test_data_used"] is False and fitted["fit_cutoff_ns"] == int(edges[0])
           and fitted["frozen_sha256"] == _seal({k: v for k, v in fitted.items() if k != "frozen_sha256"}),
           "EXACT_FROZEN_FIT")
     issue, source, state, masks = _inputs(values, labels)
-    quarter = np.searchsorted(QUARTER_EDGES_NS, issue, side="right") - 1
-    _need(np.array_equal(np.unique(quarter), np.arange(len(QUARTERS)))
-          and np.all(issue + MATURITY_NS < QUARTER_EDGES_NS[quarter + 1])
+    quarter = np.searchsorted(edges, issue, side="right") - 1
+    _need(np.array_equal(np.unique(quarter), np.arange(len(quarter_names)))
+          and np.all(issue + MATURITY_NS < edges[quarter + 1])
           and int(source[0]) > fitted["fit_axis"]["last_source_row"], "MATURE_2020_QUARTER_AXES")
     design = _scaled(values, fitted["scaler"])
     predictions = {}
@@ -279,6 +292,6 @@ def score(fitted, values, labels, *, m15_residual_scale=None):
     pooled = _summarize(predictions, masks, slice(None))
     quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
                        "timeframes": _summarize(predictions, masks, quarter == i)}
-                for i, name in enumerate(QUARTERS)}
+                for i, name in enumerate(quarter_names)}
     return {"schema_version": SCHEMA, "frozen_sha256": fitted["frozen_sha256"], "score_axis": _axis_report(issue, source),
             "pooled": {"timeframes": pooled}, "quarters": quarters, "fit_calls": 0, "test_data_used": False}

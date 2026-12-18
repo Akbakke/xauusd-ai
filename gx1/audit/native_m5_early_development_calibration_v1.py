@@ -35,15 +35,19 @@ def scale_factor(base, candidate, up):
             "NLL_before": nll(1.), "NLL_after": nll(scale), "NLL_persistence": nll(0.)}
 
 
-def fit(values, labels, full_fit):
+def fit(values, labels, full_fit, *, fit_year=2019):
     issue, source = (labels[key] for key in model.LABEL_KEYS[:2])
     model._need(full_fit["fit_axis"] == model._axis_report(issue, source)
                 and full_fit["frozen_sha256"] == model._seal({k: v for k, v in full_fit.items() if k != "frozen_sha256"}),
                 "MATCHED_ORIGINAL_2019_FROZEN_FIT")
-    prefix = issue + model.MATURITY_NS < START
-    calibration = (issue >= START) & (issue + model.MATURITY_NS < model.FIT_CUTOFF_NS)
-    prefix_fit = model.fit(values[prefix], {key: value[prefix] for key, value in labels.items()})
-    model._need(prefix_fit["fit_axis"]["last_target_maturity_ns"] < START, "PURGED_FIRST_3_QUARTERS")
+    fit_start, edges = model.annual_bounds(fit_year)
+    start = int(np.datetime64(f"{fit_year}-10-01", "ns").astype(np.int64))
+    model._need(full_fit["fit_start_ns"] == fit_start and full_fit["fit_cutoff_ns"] == int(edges[0]),
+                "EXACT_FIT_YEAR")
+    prefix = issue + model.MATURITY_NS < start
+    calibration = (issue >= start) & (issue + model.MATURITY_NS < int(edges[0]))
+    prefix_fit = model.fit(values[prefix], {key: value[prefix] for key, value in labels.items()}, fit_year=fit_year)
+    model._need(prefix_fit["fit_axis"]["last_target_maturity_ns"] < start, "PURGED_FIRST_3_QUARTERS")
     _, _, states, masks = model._inputs(values[calibration], {key: value[calibration] for key, value in labels.items()})
     observed = masks[M15][2]
     up = masks[M15][3][observed]
@@ -52,7 +56,7 @@ def fit(values, labels, full_fit):
     design = model._scaled(values[calibration], prefix_fit["scaler"])
     candidate = model.residual.predict_residual(design, persistence, np.array(task["coefficients"], dtype=np.float64))
     calibrated = scale_factor(persistence[observed, M15], candidate[observed, M15], up)
-    document = {"method": METHOD, "base_frozen_sha256": full_fit["frozen_sha256"],
+    document = {"method": METHOD.replace("2019", str(fit_year)), "base_frozen_sha256": full_fit["frozen_sha256"],
                 "prefix_frozen_sha256": prefix_fit["frozen_sha256"], "prefix_fit_axis": prefix_fit["fit_axis"],
                 "calibration_axis": model._axis_report(issue[calibration], source[calibration]),
                 "purged_boundary_rows": int((~prefix & ~calibration).sum()),
@@ -61,11 +65,13 @@ def fit(values, labels, full_fit):
     return {**document, "calibration_sha256": model._seal(document)}
 
 
-def verify(calibration, frozen):
-    model._need(calibration["method"] == METHOD and calibration["base_frozen_sha256"] == frozen["frozen_sha256"]
+def verify(calibration, frozen, *, fit_year=2019):
+    _, edges = model.annual_bounds(fit_year)
+    start = int(np.datetime64(f"{fit_year}-10-01", "ns").astype(np.int64))
+    model._need(calibration["method"] == METHOD.replace("2019",str(fit_year)) and calibration["base_frozen_sha256"] == frozen["frozen_sha256"]
                 and calibration["calibration_sha256"] == model._seal({k: v for k, v in calibration.items()
                                                                       if k != "calibration_sha256"})
                 and 0. <= calibration["scale"] <= 1.
-                and calibration["prefix_fit_axis"]["last_target_maturity_ns"] < START
-                and calibration["calibration_axis"]["last_target_maturity_ns"] < model.FIT_CUTOFF_NS
+                and calibration["prefix_fit_axis"]["last_target_maturity_ns"] < start
+                and calibration["calibration_axis"]["last_target_maturity_ns"] < int(edges[0])
                 and calibration["test_data_used"] is False, "FROZEN_2019_CALIBRATION")

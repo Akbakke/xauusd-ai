@@ -361,6 +361,20 @@ EARLY_DEV_CALIBRATION_BOOT = BootContext(
 )
 
 
+HISTORICAL_FOLD_DATA_NAME = "M5_HISTORICAL_CALIBRATION_DATA_20261218_001"
+HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001"
+
+
+def historical_fold_boot():
+    return BootContext(
+        HISTORICAL_FOLD_NAME,
+        file_ref(EVIDENCE / HISTORICAL_FOLD_DATA_NAME / "TERMINAL.json"),
+        {"path": str(EVIDENCE / "M5_EARLY_DEV_CALIBRATION_FIT_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json"),
+         "sha256": "627759cb739c4fff36b3720fdbaf7074047e67cd240e21a28efeabb0dae27830"},
+        HISTORICAL_FOLD_NAME.lower(),
+    )
+
+
 AUX0_SIDE_READOUT_FIT_BOOT = BootContext(
     "M5_PRICE_FACT_AUX0_SIDE_READOUT_FIT_20261215_003",
     {"path": str(EVIDENCE / "M5_PRICE_FACT_AUX0_SIDE_CAPTURE_CUDA_FULL_20261215_001" / "TERMINAL.json"),
@@ -726,6 +740,8 @@ def _centered_up_context(context):
 
 
 def _aux0_defender_context(context):
+    if context.name == HISTORICAL_FOLD_NAME:
+        return context == historical_fold_boot()
     return context in (EARLY_DEV_CALIBRATION_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
@@ -749,7 +765,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       M15_QUIET_FULL_LEAD_BOOT, M15_QUIET_NATIVE_LEAD_BOOT, M15_QUIET_NATIVE_AFFINE_BOOT,
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
-         or _centered_up_context(context) or _whole_h1_context(context),
+         or _centered_up_context(context) or _whole_h1_context(context)
+         or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot()),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)
