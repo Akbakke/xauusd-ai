@@ -363,6 +363,7 @@ EARLY_DEV_CALIBRATION_BOOT = BootContext(
 
 HISTORICAL_FOLD_DATA_NAME = "M5_HISTORICAL_CALIBRATION_DATA_20261218_001"
 HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002"
+HISTORICAL_ALL_TF_NAME = "M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001"
 HISTORICAL_FOLD_FAILED = {
     "path": str(EVIDENCE / "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001/TERMINAL.json"),
     "sha256": "d6fda65e7ba1447e2e5ccde942a9c92b7439a39aad8c98a7106e4a552b9015fc",
@@ -380,6 +381,17 @@ def historical_fold_boot():
         {"path": str(EVIDENCE / "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json"),
          "sha256": "c695e48544fa518a4fdd7f2c78583727297bca475fbee6c9c5e7eabb764e81c4"},
         HISTORICAL_FOLD_NAME.lower(),
+    )
+
+
+def historical_all_tf_boot():
+    return BootContext(
+        HISTORICAL_ALL_TF_NAME,
+        {"path": str(EVIDENCE / HISTORICAL_FOLD_NAME / "TERMINAL.json"),
+         "sha256": "b07e2267baae91906024cfe54d08fdc62f5aa6dad972f95772a78b17c42e41bd"},
+        {"path": str(EVIDENCE / (HISTORICAL_FOLD_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+         "sha256": "6674b127a558c5947b7c2095a43a2c98c03eb0c78e3e651fdc49da9de4567132"},
+        HISTORICAL_ALL_TF_NAME.lower(),
     )
 
 
@@ -748,6 +760,8 @@ def _centered_up_context(context):
 
 
 def _aux0_defender_context(context):
+    if context.name == HISTORICAL_ALL_TF_NAME:
+        return context == historical_all_tf_boot()
     if context.name == HISTORICAL_FOLD_NAME:
         return context == historical_fold_boot()
     return context in (EARLY_DEV_CALIBRATION_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, AUX0_SIDE_READOUT_FIT_BOOT, AUX0_PERSISTENCE_OFFSET_FIT_BOOT,
@@ -774,7 +788,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot()),
+         or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
+         or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot()),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

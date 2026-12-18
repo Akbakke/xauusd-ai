@@ -294,7 +294,7 @@ def _summarize(predictions, masks, take):
     return targets
 
 
-def score(fitted, values, labels, *, m15_residual_scale=None, fit_year=2019):
+def score(fitted, values, labels, *, m15_residual_scale=None, side_residual_scales=None, fit_year=2019):
     """Apply one authenticated freeze, pooling only mature 2020 quarter observations."""
     start, edges = annual_bounds(fit_year)
     quarter_names = tuple(f"{fit_year+1}-Q{i}" for i in range(1,5))
@@ -316,15 +316,19 @@ def score(fitted, values, labels, *, m15_residual_scale=None, fit_year=2019):
         _need(task["coefficients_sha256"] == residual.coefficient_sha256(coefficients), "EXACT_COEFFICIENTS:" + name)
         predictions[name] = {"prior": prior, "persistence": persistence,
                              "candidate": residual.predict_residual(design, persistence, coefficients)}
-    if m15_residual_scale is not None:
-        _need(type(m15_residual_scale) is float and 0. <= m15_residual_scale <= 1.,
-              "FIXED_M15_RESIDUAL_SCALE")
-        i = TIMEFRAMES.index("M15")
+    if side_residual_scales is not None:
+        _need(m15_residual_scale is None and set(side_residual_scales) == set(TIMEFRAMES),
+              "EXACT_FIVE_SIDE_RESIDUAL_SCALES")
+    elif m15_residual_scale is not None:
+        side_residual_scales = {"M15": m15_residual_scale}
+    for tf, scale in (side_residual_scales or {}).items():
+        _need(type(scale) is float and 0. <= scale <= 1., "FIXED_SIDE_RESIDUAL_SCALE")
+        i = TIMEFRAMES.index(tf)
         side = predictions["side"]
         z = side["candidate"][:, i]
         base = side["persistence"][:, i]
-        if m15_residual_scale != 1.:
-            z[:] = base + m15_residual_scale * (z - base)
+        if scale != 1.:
+            z[:] = base + scale * (z - base)
     pooled = _summarize(predictions, masks, slice(None))
     quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
                        "timeframes": _summarize(predictions, masks, quarter == i)}

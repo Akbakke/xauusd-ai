@@ -35,7 +35,7 @@ def scale_factor(base, candidate, up):
             "NLL_before": nll(1.), "NLL_after": nll(scale), "NLL_persistence": nll(0.)}
 
 
-def fit(values, labels, full_fit, *, fit_year=2019):
+def fit(values, labels, full_fit, *, fit_year=2019, all_timeframes=False):
     issue, source = (labels[key] for key in model.LABEL_KEYS[:2])
     model._need(full_fit["fit_axis"] == model._axis_report(issue, source)
                 and full_fit["frozen_sha256"] == model._seal({k: v for k, v in full_fit.items() if k != "frozen_sha256"}),
@@ -49,19 +49,26 @@ def fit(values, labels, full_fit, *, fit_year=2019):
     prefix_fit = model.fit(values[prefix], {key: value[prefix] for key, value in labels.items()}, fit_year=fit_year)
     model._need(prefix_fit["fit_axis"]["last_target_maturity_ns"] < start, "PURGED_FIRST_3_QUARTERS")
     _, _, states, masks = model._inputs(values[calibration], {key: value[calibration] for key, value in labels.items()})
-    observed = masks[M15][2]
-    up = masks[M15][3][observed]
     task = prefix_fit["tasks"]["side"]
     _, persistence = model._offsets(task["reference"], states)
     design = model._scaled(values[calibration], prefix_fit["scaler"])
     candidate = model.residual.predict_residual(design, persistence, np.array(task["coefficients"], dtype=np.float64))
-    calibrated = scale_factor(persistence[observed, M15], candidate[observed, M15], up)
+    def calibrate_head(i):
+        observed = masks[i][2]
+        up = masks[i][3][observed]
+        return {"known": int(observed.sum()), "UP": int(up.sum()),
+                **scale_factor(persistence[observed, i], candidate[observed, i], up)}
+
     document = {"method": METHOD.replace("2019", str(fit_year)), "base_frozen_sha256": full_fit["frozen_sha256"],
                 "prefix_frozen_sha256": prefix_fit["frozen_sha256"], "prefix_fit_axis": prefix_fit["fit_axis"],
                 "calibration_axis": model._axis_report(issue[calibration], source[calibration]),
-                "purged_boundary_rows": int((~prefix & ~calibration).sum()),
-                "calibration_known_M15": int(observed.sum()), "calibration_UP": int(up.sum()), **calibrated,
-                "test_data_used": False}
+                "purged_boundary_rows": int((~prefix & ~calibration).sum()), "test_data_used": False}
+    if all_timeframes:
+        document["method"] = document["method"].replace("M15_", "ALL_FIVE_TF_")
+        document["heads"] = {tf: calibrate_head(i) for i, tf in enumerate(model.TIMEFRAMES)}
+    else:
+        head = calibrate_head(M15)
+        document.update(calibration_known_M15=head.pop("known"), calibration_UP=head.pop("UP"), **head)
     return {**document, "calibration_sha256": model._seal(document)}
 
 
@@ -75,3 +82,20 @@ def verify(calibration, frozen, *, fit_year=2019):
                 and calibration["prefix_fit_axis"]["last_target_maturity_ns"] < start
                 and calibration["calibration_axis"]["last_target_maturity_ns"] < int(edges[0])
                 and calibration["test_data_used"] is False, "FROZEN_2019_CALIBRATION")
+
+def verify_all(cal, frozen, *, fit_year, legacy):
+    model._need(cal["method"] == METHOD.replace("2019", str(fit_year)).replace("M15_", "ALL_FIVE_TF_")
+                and cal["calibration_sha256"] == model._seal({k: v for k, v in cal.items() if k != "calibration_sha256"})
+                and set(cal["heads"]) == set(model.TIMEFRAMES), "ALL_FIVE_CALIBRATION_SEAL")
+    for head in cal["heads"].values():
+        model._need(0 < head["UP"] < head["known"] and 0. <= head["scale"] <= 1.
+                    and head["NLL_after"] <= min(head["NLL_before"], head["NLL_persistence"]) + 1e-12,
+                    "ALL_FIVE_CALIBRATION_OPTIMUM")
+    projected = {k: v for k, v in cal.items() if k not in ("heads", "calibration_sha256")}
+    projected["method"] = legacy["method"]
+    head = dict(cal["heads"]["M15"])
+    projected.update(calibration_known_M15=head.pop("known"), calibration_UP=head.pop("UP"), **head)
+    projected["calibration_sha256"] = model._seal(projected)
+    verify(projected, frozen, fit_year=fit_year)
+    model._need(projected == legacy, "EXACT_PREVIOUS_M15_CALIBRATION")
+    return {tf: head["scale"] for tf, head in cal["heads"].items()}
