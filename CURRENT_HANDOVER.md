@@ -29,8 +29,8 @@ for opprinnelig / kalibrert / persistens. Brier var
 fold var 0,613196 / 0,619461 / 0,611870. Kalibrert M15
 slo persistens på log loss og Brier i tre av fire år
 og ti av 16 kvartaler. Begge AP slo persistens i alle
-16 kvartaler. De øvrige fire tidsrammene er bitlike i
-paret, og deres sannsynlighetsskårer ligger bak persistens
+16 kvartaler. Skårene på de øvrige fire tidsrammene er
+identiske i paret, og sannsynlighetsskårene ligger bak persistens
 samlet. 2021–2025 har tidligere vært brukt i utvikling.
 Økonomisk edge er ubevist og TEST er forseglet.
 
