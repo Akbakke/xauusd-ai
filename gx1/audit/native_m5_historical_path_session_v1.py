@@ -1,6 +1,7 @@
-"""Reconcile archived native M5 clocks only. Diagnostics cannot change target masks."""
+"""Reconcile archived native M5 clocks and offline path support. Diagnostics cannot change target masks."""
 
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -36,7 +37,23 @@ PARENT = {
 }
 BAR, END = learning.BAR, learning.TEST_START
 START = learning.year_bounds(2021)[0]
-NY = "America/New_York"
+NY = source.XAU_WEEKLY_CLOSURE_TIMEZONE
+DAILY_START, DAILY_END = 17 * 60, 18 * 60
+DAILY_SCOPE = dict(
+    schema="xau_daily_break_evidence_v1",
+    provider="OANDA",
+    source_environment="practice",
+    instrument=source.XAU_INSTRUMENT,
+    timeframe="M5",
+    prices="MBA",
+    timestamp_semantics="bar_start_utc",
+    timezone=NY,
+    weekly_contract=source.CANONICAL_NATIVE_WEEKLY_CLOSURE_EXCLUDED_CONTRACT,
+    pause_local_minutes_half_open=[DAILY_START, DAILY_END],
+    weekdays="Monday_through_Thursday",
+    partial_and_reopening_bars="retain",
+    holiday_exceptions="none_applied",
+)
 ALTERNATES = {
     "aug": (
         "XAU_M5_NATIVE_2019_20260701_PRETEST_20260829",
@@ -342,8 +359,8 @@ def calendar(grid):
     minute = np.asarray(ny.hour * 60 + ny.minute)
     day = np.asarray(ny.weekday)
     weekend = source.scheduled_weekly_closure_mask(utc)
-    core = (day < 4) & (minute >= 1020) & (minute < 1080)
-    edge = (~weekend) & (minute == 1080)
+    core = (day < 4) & (minute >= DAILY_START) & (minute < DAILY_END)
+    edge = (~weekend) & (minute == DAILY_END)
     holiday = np.zeros(len(grid), bool)
     for left, r in SPECIAL + [[d + " " + s, d + " 17:00"] for d, s in EARLY.items()]:
         holiday |= (grid >= pd.Timestamp(left, tz=NY).value) & (
@@ -430,6 +447,151 @@ def sensitivity(grid, found, issue):
             complete_D1=int(eligible.sum()),
         )
     return out
+
+
+def require_daily_evidence(
+    *, manifest, trusted_sha256, publication, issue_ns, endpoint_ns
+):
+    """Check an externally pinned daily-only vintage. Does not authorize a new clock."""
+    dates = ("published_ns", "received_ns", "effective_from_ns", "effective_until_ns")
+    need(
+        type(manifest) is dict
+        and set(manifest) == set(DAILY_SCOPE) | set(dates) | {"publication_sha256"}
+        and all(manifest[k] == v for k, v in DAILY_SCOPE.items())
+        and type(publication) is bytes
+        and bool(publication.strip())
+        and hashlib.sha256(publication).hexdigest() == manifest["publication_sha256"]
+        and source.canonical_json_sha256(manifest) == trusted_sha256,
+        "DAILY_BOUND_INSTRUMENT_VERSION",
+    )
+    need(
+        all(
+            type(v) is int
+            for v in (issue_ns, endpoint_ns, *(manifest[k] for k in dates))
+        )
+        and issue_ns % BAR == endpoint_ns % BAR == 0
+        and 0 < manifest["published_ns"] <= manifest["received_ns"] <= issue_ns
+        and 0
+        < manifest["effective_from_ns"]
+        <= issue_ns
+        < endpoint_ns
+        <= manifest["effective_until_ns"]
+        and endpoint_ns < END,
+        "DAILY_ASOF_COVERAGE",
+    )
+    return trusted_sha256
+
+
+def horizon_sensitivity(tape, pack, year, *, daily_evidence=None):
+    """Rebuild all seven coordinates from exact closes. Emit aggregates, never new labels."""
+    issue, target = pack["issue_ns"], pack["target_bps"]
+    owner = learning.path_targets
+    h = len(learning.HORIZONS)
+    lo, _, cutoff = learning.year_bounds(year)
+    need(
+        year in (2025, 2026)
+        and cutoff <= tape.cutoff_ns <= END
+        and issue.ndim == 1
+        and issue.dtype == np.int64
+        and len(issue)
+        and np.all(np.diff(issue) > 0)
+        and np.all(issue % BAR == 0)
+        and lo <= issue[0]
+        and int(issue[-1]) + h * BAR < cutoff
+        and target.shape == (len(issue), h, 7)
+        and target.dtype == np.float32,
+        "MATURE_PRETEST_COHORT",
+    )
+    last = int(issue[-1]) + h * BAR
+    proof = None
+    if daily_evidence is not None:
+        proof = require_daily_evidence(
+            **daily_evidence, issue_ns=int(issue[0]), endpoint_ns=last
+        )
+    clock = tape.issue_ns[: np.searchsorted(tape.issue_ns, last, side="right")]
+    at = np.searchsorted(clock, issue)
+    need(
+        np.all(at < len(clock))
+        and np.array_equal(clock[at], issue)
+        and np.array_equal(tape.source_row[at], pack["source_rows"])
+        and np.all(np.diff(clock) > 0)
+        and np.all(clock % BAR == 0),
+        "SESSION_SOURCE_AXES",
+    )
+    grid = np.arange(issue[0], last, BAR, dtype=np.int64)
+    found = np.isin(grid + BAR, clock)
+    weekend, core, _, _ = calendar(grid)
+    need(not (found & weekend).any(), "WEEKLY_CONFLICT")
+    conflicts = int((found & core).sum())
+    need(proof is None or not conflicts, "DAILY_EVIDENCE_CONFLICT")
+    windows = np.lib.stride_tricks.sliding_window_view
+    observed = windows(found, h)
+    absent = ~(found | weekend)
+    weekly_gaps = windows(absent, h)
+    daily_gaps = windows(absent & ~core, h)
+    counts = {key: np.zeros((3, h), np.int64) for key in ("weekly", "daily")}
+    sums = np.zeros((h, 7), np.float64)
+    for start in range(0, len(issue), 2048):
+        sl = slice(start, start + 2048)
+        loc = (issue[sl] - grid[0]) // BAR
+        terminal = observed[loc]
+        n = terminal.cumsum(1)
+        weekly = (n > 0) & ~np.logical_or.accumulate(weekly_gaps[loc], axis=1)
+        daily = (n > 0) & ~np.logical_or.accumulate(daily_gaps[loc], axis=1)
+        for key, mask in (("weekly", weekly), ("daily", daily)):
+            counts[key] += np.stack((mask, terminal, mask & terminal)).sum(1)
+        price = np.full(target[sl].shape, np.nan)
+        pos = at[sl]
+        refpx = tape.ohlc[pos, 3]
+        moves = tape.ohlc[pos[:, None] + n, 3] - refpx[:, None]
+        price[..., 0] = np.where(terminal, moves, np.nan)
+        for i, row in enumerate(pos):
+            taken = n[i, daily[i]]
+            if not len(taken):
+                continue
+            path = tape.ohlc[row + 1 : row + 1 + taken[-1]]
+            for side, direction in enumerate((1, -1)):
+                facts = owner.native.issue_path_excursion_prefix_bounds(
+                    path, float(refpx[i]), direction=direction
+                )
+                for j, field in enumerate(
+                    ("mfe_price", "pre_mfe_mae_lower_price", "pre_mfe_mae_upper_price")
+                ):
+                    price[i, daily[i], 1 + 3 * side + j] = facts[field][taken - 1]
+        bps = price * (10000.0 / refpx[:, None, None])
+        need(
+            np.array_equal(np.isfinite(bps[..., 0]), terminal)
+            and np.all(np.isfinite(bps[..., 1:]) == daily[..., None]),
+            "DAILY_TARGET_SUPPORT",
+        )
+        added = daily & ~weekly
+        sums += np.where(added[..., None] & np.isfinite(bps), bps, 0.0).sum(0)
+        bps[..., 1:][added] = np.nan
+        need(
+            np.array_equal(bps.astype(np.float32), target[sl], equal_nan=True),
+            "WEEKLY_TARGET_PARITY",
+        )
+    more, _, both = counts["daily"] - counts["weekly"]
+    means = {}
+    for j, name in enumerate(owner.COORDINATE_NAMES):
+        denominator = both if j == 0 else more
+        means[name] = [
+            float(x / n) if n else None
+            for x, n in zip(sums[:, j], denominator, strict=True)
+        ]
+    return dict(
+        horizon_minutes=list(learning.HORIZONS),
+        **{
+            key: dict(zip(("wall", "end", "both"), value.tolist(), strict=True))
+            for key, value in counts.items()
+        },
+        added_path_mean_bps=means,
+        weekly_target_parity=True,
+        daily_evidence_sha256=proof,
+        daily_conflicting_starts=conflicts,
+        sensitivity_only=True,
+        operational_calendar_changed=False,
+    )
 
 
 def measure(p, guard):

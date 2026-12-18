@@ -13,6 +13,12 @@ COMPARABLE = (
     "fit_cutoff_ns",
     "fit_rows",
     "visit_axis_sha256",
+    "issue_ns_sha256",
+    "source_rows_sha256",
+    "calendar_sha256",
+    "technical_inputs_sha256",
+    "target_support_sha256",
+    "reference_scores_sha256",
     "target_sha256",
     "timeframes",
     "horizons",
@@ -183,30 +189,37 @@ def conditional_scores(labels, probabilities):
     return use, log, brier
 
 
+def _sha256(v):
+    return type(v) is str and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+
 def comparison(a, b):
-    """Only affirmative equality on every declared identity can support an architecture claim."""
+    """Training equality only. Different arms still need their own controls."""
 
     def valid(k, v):
         if k.endswith("_sha256"):
-            return (
-                type(v) is str
-                and len(v) == 64
-                and all(c in "0123456789abcdef" for c in v)
-            )
+            return _sha256(v)
         if k == "timeframes":
-            return v == ["M5", "M15", "H1", "H4", "D1"]
+            return type(v) is list and v == ["M5", "M15", "H1", "H4", "D1"]
         if k == "horizons":
-            return v == list(HORIZONS)
+            return (
+                type(v) is list
+                and all(type(t) is int for t in v)
+                and v == list(HORIZONS)
+            )
         return type(v) is int and v > 0
 
+    for x in (a, b):
+        # Missing metadata in the other arm must never suppress this check.
+        lower, upper = x.get("fit_lower_ns"), x.get("fit_cutoff_ns")
+        if type(upper) is int:
+            need(upper <= hit.TEST_START_NS, "PRETEST_ONLY")
+        if type(lower) is int:
+            need(lower < hit.TEST_START_NS, "PRETEST_ONLY")
+            if type(upper) is int:
+                need(lower < upper, "PRETEST_ONLY")
     missing = [k for k in COMPARABLE if any(not valid(k, x.get(k)) for x in (a, b))]
     mismatch = [k for k in COMPARABLE if k not in missing and a[k] != b[k]]
-    for x in (a, b):
-        if "fit_lower_ns" not in missing and "fit_cutoff_ns" not in missing:
-            need(
-                x["fit_lower_ns"] < x["fit_cutoff_ns"] <= hit.TEST_START_NS,
-                "PRETEST_ONLY",
-            )
     return dict(eligible=not (missing or mismatch), missing=missing, different=mismatch)
 
 
@@ -214,6 +227,146 @@ def require_matched_training(a, b):
     status = comparison(a, b)
     need(status["eligible"], "UNMATCHED_TRAINING_OR_BUDGET")
     return status
+
+
+def _paired_controls(a, b):
+    """Metadata from authenticated receipts. Never equate a common protocol with a shared INITIAL."""
+    status = comparison(a, b)
+    blockers = [] if status["eligible"] else ["unmatched_training"]
+    for key in (
+        "model_function_sha256",
+        "initial_receipt_sha256",
+        "mechanics_receipt_sha256",
+    ):
+        if not (_sha256(a.get(key)) and _sha256(b.get(key)) and a[key] != b[key]):
+            blockers.append("missing_or_reused_" + key)
+    return dict(status, eligible=not blockers, blockers=blockers)
+
+
+def gc_comparison(control, augmented):
+    """Check a same-backbone GC pair. Inputs must come from authenticated evidence.
+
+    Monthly summaries refer to observed GC entering the model on the common issue
+    axis, never to source file counts. This checks eligibility, not added value.
+    """
+    from gx1.contracts import gc_source_disposition_v1 as timing
+    from gx1.contracts.entry_gc_mtf_history_v1 import native_gc_mtf_history_layout
+    from gx1.features import entry_specialist_feature_groups_v1 as owners
+
+    tech = owners.compile_technical_only_entry_execution_profile()
+    layout = native_gc_mtf_history_layout()
+    start = np.datetime64(timing.STUDY_START_NS, "ns").astype("datetime64[M]")
+    end = np.datetime64(timing.WINDOW_END_NS, "ns").astype("datetime64[M]")
+    months = [str(m) for m in np.arange(start, end)]
+    status = _paired_controls(control, augmented)
+    blockers = status["blockers"]
+    if not (
+        control.get("architecture") in ("compact", "sequence")
+        and control["architecture"] == augmented.get("architecture")
+        and _sha256(control.get("backbone_sha256"))
+        and control["backbone_sha256"] == augmented.get("backbone_sha256")
+    ):
+        blockers.append("unmatched_backbone")
+    if any(
+        x.get("ta_profile_sha256") != tech["contract_sha256"]
+        for x in (control, augmented)
+    ):
+        blockers.append("different_technical_or_macro_inputs")
+    if (
+        control.get("gc_inputs_consumed") is not False
+        or augmented.get("gc_inputs_consumed") is not True
+    ):
+        blockers.append("unproved_gc_off_on")
+    if (
+        augmented.get("native_field_catalog_sha256")
+        != layout["native_field_catalog_sha256"]
+        or augmented.get("gc_layout_sha256") != layout["contract_sha256"]
+    ):
+        blockers.append("missing_or_stale_gc_catalog_or_layout")
+    for key in ("gc_roll_sha256", "gc_basis_sha256", "gc_consumption_sha256"):
+        if not _sha256(augmented.get(key)):
+            blockers.append("missing_" + key)
+    support = augmented.get("monthly_consumption")
+    missing = []
+    if type(support) is not dict or not set(support) <= set(months):
+        blockers.append("missing_or_out_of_scope_gc_months")
+        support = {}
+    for month in months:
+        counts = support.get(month)
+        if (
+            type(counts) is not dict
+            or type(counts.get("observed_rows")) is not int
+            or counts["observed_rows"] <= 0
+            or type(counts.get("max_available_minus_issue_ns")) is not int
+            or counts["max_available_minus_issue_ns"] > 0
+        ):
+            missing.append(month)
+    if missing:
+        blockers.append("unproved_causal_monthly_gc_consumption")
+    elif augmented.get("gc_consumption_sha256") != hit.source._sha(
+        {
+            k: augmented.get(k)
+            for k in (
+                "monthly_consumption",
+                "native_field_catalog_sha256",
+                "gc_layout_sha256",
+                "gc_roll_sha256",
+                "gc_basis_sha256",
+                "model_function_sha256",
+                "issue_ns_sha256",
+                "common_evaluation_sha256",
+            )
+        }
+    ):
+        blockers.append("gc_consumption_not_bound_to_arm")
+    return dict(
+        status,
+        eligible=not blockers,
+        months_required=len(months),
+        months_unproved=missing,
+        catalog_sha256=layout["native_field_catalog_sha256"],
+        history_widths=layout["widths"],
+    )
+
+
+def matched_evidence(compact, sequence):
+    """Current comparison and static GC confound. No packet, model or dataset access."""
+    from gx1.features import entry_specialist_feature_groups_v1 as owners
+
+    tech = owners.compile_technical_only_entry_execution_profile()
+    # compile_native_m5_full_gc_entry_execution_profile appends GC to full TA.
+    full = owners.compile_full_ta_entry_execution_profile()
+    external = set(full["physical_field_names"]["ctx_cont"]) - set(
+        tech["physical_field_names"]["ctx_cont"]
+    )
+    need(external == set(tech["deferred_external_context_fields"]), "MACRO_INVENTORY")
+    native = list(tech["native_xau_d1_context_fields"])
+    architecture = _paired_controls(compact, sequence)
+    if (
+        compact.get("architecture") != "compact"
+        or sequence.get("architecture") != "sequence"
+    ):
+        architecture["blockers"].append("unproved_compact_sequence_roles")
+        architecture["eligible"] = False
+    if any(
+        x.get("ta_profile_sha256") != tech["contract_sha256"]
+        or x.get("gc_inputs_consumed") is not False
+        for x in (compact, sequence)
+    ):
+        architecture["blockers"].append("unproved_technical_only_pair")
+        architecture["eligible"] = False
+    # Only source-level identities are known. Do not manufacture consumption or fit receipts.
+    gc = gc_comparison(
+        dict(ta_profile_sha256=tech["contract_sha256"]),
+        dict(ta_profile_sha256=full["contract_sha256"]),
+    )
+    gc.update(
+        external_macro_added=len(external),
+        native_d1_fields=native,
+        native_d1_source_preserved=full.get("own_d1_value_authority")
+        == tech["own_d1_value_authority"],
+    )
+    return dict(architecture=architecture, gc=gc)
 
 
 def net_gate(candidate, flat, hold, long):

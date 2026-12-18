@@ -266,7 +266,7 @@ def events(tape, pack, year, old):
     )
 
 
-def transitions(tape, issue, vote, scenarios, seconds):
+def transitions(tape, issue, vote, scenarios, seconds, *, split=False):
     """Executable HOLD comparison over each disjoint interval until next change or final mark."""
     at, valid = frozen.locate(tape.time_ns, issue + frozen.BAR)
     wanted = vote[valid]
@@ -320,6 +320,26 @@ def transitions(tape, issue, vote, scenarios, seconds):
             to_flat=float(delta[side == 0].sum()),
             from_flat=float(traded[previous == 0].sum()),
         )
+        if split:
+            # Original entry and exit reserve are sunk in all three alternatives.
+            # At the same reversal instant, closing leaves zero incremental exposure.
+            turn = previous * side < 0
+            close = -held[turn]
+            reopen = traded[turn]
+            both = delta[turn]
+            need(np.allclose(close + reopen, both, rtol=1e-10, atol=1e-9), "SAME_TURN")
+            out[k]["same_turn"] = dict(
+                rows=int(turn.sum()),
+                close_minus_hold=float(close.sum()),
+                reverse_minus_close=float(reopen.sum()),
+                reverse_minus_hold=float(both.sum()),
+                close_wins=int((close > 0).sum()),
+                reopen_wins=int((reopen > 0).sum()),
+                both_win=int(((close > 0) & (reopen > 0)).sum()),
+                gross_new_side=float(gross[turn].sum()),
+                new_financing=float(cost(side)[turn].sum()),
+                new_fees=float(turn.sum() * c["round_trip_execution_cost_bps"]),
+            )
     return dict(
         changes=len(idx), continuations=int((previous != 0).sum()), scenarios=out
     )
@@ -390,6 +410,44 @@ def evaluate_actions(p, guard, year, pack, votes, old):
     return table
 
 
+def verified_forecasts(p, guard, old, packs):
+    """Exhaust both years under no_grad. Every score and all vote grids must replay."""
+    _, scores, stats, *_ = frozen.prior.metadata(read(p["origin"]))
+    guard["active_inputs"] = [p["inputs"]["epoch1"]["path"]]
+    model = learning.PathModel(stats)
+    buffers = {k: x.clone() for k, x in model.named_buffers()}
+    learning.restore(model, read(p["epoch1_record"]))
+    need(
+        all(torch.equal(x, buffers[k]) for k, x in model.named_buffers()),
+        "UNCHANGED_STATS",
+    )
+    model.eval()
+    before = {k: x.clone() for k, x in model.state_dict().items()}
+    guard["active_inputs"] = []
+    for year, pack in packs.items():
+        key = str(year)
+        preds = frozen.replay(pack, {"epoch1": model}, {"epoch1": scores[key]})
+        signals = frozen.decisions(preds)
+        hashes = {
+            "full_" + k: hashlib.sha256(v.tobytes()).hexdigest()
+            for k, v in signals.items()
+        }
+        need(
+            all(h == old[key]["economics"]["frozen"][k] for k, h in hashes.items()),
+            "FROZEN_SIGNALS",
+        )
+        votes = {k: np.sign(v.sum(1)).astype(np.int8) for k, v in signals.items()}
+        for v in votes.values():
+            v.flags.writeable = False
+        yield year, pack, preds["epoch1"][0], signals, votes
+        del preds, signals
+    need(
+        all(torch.equal(x, before[k]) for k, x in model.state_dict().items())
+        and all(x.grad is None for x in model.parameters()),
+        "FROZEN_BOOKEND",
+    )
+
+
 @torch.no_grad()
 def measure(p, guard):
     torch.set_num_threads(1)
@@ -418,34 +476,8 @@ def measure(p, guard):
         "NO_ARCHITECTURE_CLAIM",
     )
     print("3_COMPARISON", comparison, flush=True)
-    _, scores, stats, *_ = frozen.prior.metadata(read(p["origin"]))
-    guard["active_inputs"] = [p["inputs"]["epoch1"]["path"]]
-    model = learning.PathModel(stats)
-    buffers = {k: x.clone() for k, x in model.named_buffers()}
-    learning.restore(model, read(p["epoch1_record"]))
-    need(
-        all(torch.equal(x, buffers[k]) for k, x in model.named_buffers()),
-        "UNCHANGED_STATS",
-    )
-    model.eval()
-    before = {k: x.clone() for k, x in model.state_dict().items()}
-    guard["active_inputs"] = []
-    for year, pack in packs.items():
+    for year, pack, _, _, votes in verified_forecasts(p, guard, old, packs):
         key = str(year)
-        preds = frozen.replay(pack, {"epoch1": model}, {"epoch1": scores[key]})
-        signals = frozen.decisions(preds)
-        hashes = {
-            "full_" + k: hashlib.sha256(v.tobytes()).hexdigest()
-            for k, v in signals.items()
-        }
-        need(
-            all(h == old[key]["economics"]["frozen"][k] for k, h in hashes.items()),
-            "FROZEN_SIGNALS",
-        )
-        votes = {k: np.sign(v.sum(1)).astype(np.int8) for k, v in signals.items()}
-        for v in votes.values():
-            v.flags.writeable = False
-        del preds, signals
         results[key]["economic"] = evaluate_actions(
             p, guard, year, pack, votes, old[key]
         )
@@ -455,11 +487,6 @@ def measure(p, guard):
             {k: v["passes"] for k, v in results[key]["economic"].items()},
             flush=True,
         )
-    need(
-        all(torch.equal(x, before[k]) for k, x in model.state_dict().items())
-        and all(x.grad is None for x in model.parameters()),
-        "FROZEN_BOOKEND",
-    )
     gate = {a: all(b["economic"][a]["passes"] for b in results.values()) for a in ARMS}
     return dict(
         years=results,

@@ -1,0 +1,139 @@
+"""Synthetic control metadata plus code-owned inventory, no GC input access."""
+
+import json
+
+import numpy as np
+import pytest
+
+from gx1.contracts import native_m5_event_probability_v1 as event
+from gx1.contracts.entry_gc_mtf_history_v1 import native_gc_mtf_history_layout
+from gx1.features import entry_specialist_feature_groups_v1 as owners
+
+
+def arms():
+    common = {k: "a" * 64 if k.endswith("_sha256") else 1 for k in event.COMPARABLE}
+    common.update(
+        fit_lower_ns=int(np.datetime64("2024-05-01", "ns").astype(np.int64)),
+        fit_cutoff_ns=int(np.datetime64("2025-01-01", "ns").astype(np.int64)),
+        timeframes=["M5", "M15", "H1", "H4", "D1"],
+        horizons=list(event.HORIZONS),
+        ta_profile_sha256=owners.compile_technical_only_entry_execution_profile()[
+            "contract_sha256"
+        ],
+        gc_inputs_consumed=False,
+    )
+    return (
+        dict(
+            common,
+            architecture="compact",
+            model_function_sha256="b" * 64,
+            initial_receipt_sha256="c" * 64,
+            mechanics_receipt_sha256="d" * 64,
+        ),
+        dict(
+            common,
+            architecture="sequence",
+            model_function_sha256="e" * 64,
+            initial_receipt_sha256="f" * 64,
+            mechanics_receipt_sha256="1" * 64,
+        ),
+    )
+
+
+def test_peer_missing_metadata_cannot_bypass_pretest_boundary():
+    for x in (
+        dict(fit_cutoff_ns=event.hit.TEST_START_NS + 1),
+        dict(fit_lower_ns=event.hit.TEST_START_NS),
+        dict(fit_lower_ns=2, fit_cutoff_ns=1),
+    ):
+        with pytest.raises(ValueError, match="PRETEST_ONLY"):
+            event.comparison({}, x)
+    a, b = arms()
+    b["horizons"] = [float(t) for t in event.HORIZONS]
+    assert event.comparison(a, b)["missing"] == ["horizons"]
+
+
+def test_own_controls_and_source_macro_confound():
+    a, b = arms()
+    report = event.matched_evidence(a, b)
+    json.dumps(report, allow_nan=False)
+    assert report["architecture"]["eligible"]
+    gc = report["gc"]
+    assert (
+        not gc["eligible"] and "different_technical_or_macro_inputs" in gc["blockers"]
+    )
+    assert gc["external_macro_added"] == 57 and len(gc["native_d1_fields"]) == 4
+    assert not gc["native_d1_source_preserved"]
+    assert gc["months_required"] == len(gc["months_unproved"]) == 26
+    assert sum(gc["history_widths"].values()) == 2435
+    for field in (
+        "initial_receipt_sha256",
+        "mechanics_receipt_sha256",
+        "model_function_sha256",
+        "architecture",
+    ):
+        bad = {**b, field: a[field]}
+        assert not event.matched_evidence(a, bad)["architecture"]["eligible"]
+    for field in (
+        "calendar_sha256",
+        "technical_inputs_sha256",
+        "target_support_sha256",
+        "reference_scores_sha256",
+        "issue_ns_sha256",
+        "source_rows_sha256",
+    ):
+        assert event.comparison(a, {**b, field: "0" * 64})["different"] == [field]
+
+
+def test_gc_pair_controls_monthly_clocks_and_coverage():
+    a, b = arms()
+    a["backbone_sha256"] = b["backbone_sha256"] = "5" * 64
+    layout = native_gc_mtf_history_layout()
+    coverage = {
+        str(m): dict(observed_rows=1, max_available_minus_issue_ns=0)
+        for m in np.arange(np.datetime64("2024-05"), np.datetime64("2026-07"))
+    }
+    b.update(
+        architecture="compact",
+        gc_inputs_consumed=True,
+        gc_roll_sha256="6" * 64,
+        gc_basis_sha256="7" * 64,
+        gc_layout_sha256=layout["contract_sha256"],
+        native_field_catalog_sha256=layout["native_field_catalog_sha256"],
+        monthly_consumption=coverage,
+    )
+    b["gc_consumption_sha256"] = event.hit.source._sha(
+        {
+            key: b[key]
+            for key in (
+                "monthly_consumption",
+                "native_field_catalog_sha256",
+                "gc_layout_sha256",
+                "gc_roll_sha256",
+                "gc_basis_sha256",
+                "model_function_sha256",
+                "issue_ns_sha256",
+                "common_evaluation_sha256",
+            )
+        }
+    )
+    assert event.gc_comparison(a, b)["eligible"]
+    for key, value in (
+        ("architecture", "sequence"),
+        ("gc_layout_sha256", "0" * 64),
+        ("gc_roll_sha256", None),
+        ("gc_inputs_consumed", 1),
+        ("backbone_sha256", "8" * 64),
+        (
+            "ta_profile_sha256",
+            owners.compile_full_ta_entry_execution_profile()["contract_sha256"],
+        ),
+        ("gc_basis_sha256", "9" * 64),
+    ):
+        assert not event.gc_comparison(a, {**b, key: value})["eligible"]
+    for field, value in (("observed_rows", 0), ("max_available_minus_issue_ns", 1)):
+        copy = {**coverage, "2026-06": {**coverage["2026-06"], field: value}}
+        r = event.gc_comparison(a, {**b, "monthly_consumption": copy})
+        assert not r["eligible"] and r["months_unproved"] == ["2026-06"]
+    coverage["2026-07"] = coverage["2026-06"]
+    assert not event.gc_comparison(a, b)["eligible"]
