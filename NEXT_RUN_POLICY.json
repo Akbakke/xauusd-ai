@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "HISTORICAL_2021_2025_CALIBRATION_FOUR_FOLDS_VERIFIED",
+      "current_activity": "HISTORICAL_PATH_FIT_VERIFIED",
       "current_stage": "RAW_INPUT_PREFIX_PARITY_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -9188,7 +9188,46 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The bounded all-288 path learning curve completed one epoch; MFE and adverse excursion improved, terminal mean and direction failed the prebound 2025 escalation gate. Preserve TEST and no automatic epoch extension.",
+      "next_action": "Prepare one FIT-only frozen gradient attribution of terminal, MFE, preMFE-MAE and direction at INITIAL and epoch 1, with the existing four FIT years and exact objective. No optimizer updates. Qualify one matched correction only if a concrete cause is measured; no new fit is admitted.",
+      "next_historical_path_diagnosis": {
+        "TEST_authorized": false,
+        "code_owner": "gx1/audit/native_m5_historical_path_learning_v1.py",
+        "data_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+          "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+        },
+        "epoch_1_checkpoint": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/EPOCH_01.npz",
+          "sha256": "7ea1d4ce69f0129ba1b556202c801963f91dcdc97823b2c1d7fd437e819b47f8"
+        },
+        "execution_authorized": false,
+        "fit_result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/RESULT.json",
+          "sha256": "d2c9d0f049d9c357895dd106e21cd934cc1a13d8f1ef7c7de5352ed1f854b800"
+        },
+        "fit_statistics": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/FIT_STATISTICS.json",
+          "sha256": "8cc388847d2bfd81b09d82cb820321fad750e55555b15b07a773ae3488828d33"
+        },
+        "fit_years": [
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "initial_checkpoint": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/EPOCH_00.npz",
+          "sha256": "4b7fc53425fce0bb0f044d7a4fb0b75d0f1fa977713cf331e4afb7e9024fc967"
+        },
+        "later_development_year": 2026,
+        "proposed_measurement": "Use a fixed, preregistered matched set of chronologically distributed real FIT batches. Compute separately normalized objective values, gradient norms and pairwise gradient cosine on shared projection for terminal, MFE, preMFE-MAE and ternary direction. Report support and task-specific head gradient contact. No optimizer step; do not change loss weights or select a checkpoint using prior scores.",
+        "purpose": "Diagnose why price-path MFE/MAE improved while terminal and direction regressed in both later development periods.",
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "HANDOVER_ONLY_NOT_ADMITTED",
+        "training_authorized": false,
+        "validation_year": 2025
+      },
       "next_price_learning_diagnosis": {
         "TEST_authorized": false,
         "design": {
@@ -9219,7 +9258,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-18T14:25:05.129071+00:00",
+      "observed_utc": "2026-12-18T18:43:52.943952+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10870,8 +10909,47 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The bounded all-288 path learning curve completed one epoch; MFE and adverse excursion improved, terminal mean and direction failed the prebound 2025 escalation gate. Preserve TEST and no automatic epoch extension.",
-    "observed_utc": "2026-12-18T14:25:05.129067+00:00",
+    "next_action": "Prepare one FIT-only frozen gradient attribution of terminal, MFE, preMFE-MAE and direction at INITIAL and epoch 1, with the existing four FIT years and exact objective. No optimizer updates. Qualify one matched correction only if a concrete cause is measured; no new fit is admitted.",
+    "next_historical_path_diagnosis": {
+      "TEST_authorized": false,
+      "code_owner": "gx1/audit/native_m5_historical_path_learning_v1.py",
+      "data_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+        "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+      },
+      "epoch_1_checkpoint": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/EPOCH_01.npz",
+        "sha256": "7ea1d4ce69f0129ba1b556202c801963f91dcdc97823b2c1d7fd437e819b47f8"
+      },
+      "execution_authorized": false,
+      "fit_result": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/RESULT.json",
+        "sha256": "d2c9d0f049d9c357895dd106e21cd934cc1a13d8f1ef7c7de5352ed1f854b800"
+      },
+      "fit_statistics": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/FIT_STATISTICS.json",
+        "sha256": "8cc388847d2bfd81b09d82cb820321fad750e55555b15b07a773ae3488828d33"
+      },
+      "fit_years": [
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "initial_checkpoint": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001/EPOCH_00.npz",
+        "sha256": "4b7fc53425fce0bb0f044d7a4fb0b75d0f1fa977713cf331e4afb7e9024fc967"
+      },
+      "later_development_year": 2026,
+      "proposed_measurement": "Use a fixed, preregistered matched set of chronologically distributed real FIT batches. Compute separately normalized objective values, gradient norms and pairwise gradient cosine on shared projection for terminal, MFE, preMFE-MAE and ternary direction. Report support and task-specific head gradient contact. No optimizer step; do not change loss weights or select a checkpoint using prior scores.",
+      "purpose": "Diagnose why price-path MFE/MAE improved while terminal and direction regressed in both later development periods.",
+      "remaining_invocations": 0,
+      "research_fit_authorized": false,
+      "state": "HANDOVER_ONLY_NOT_ADMITTED",
+      "training_authorized": false,
+      "validation_year": 2025
+    },
+    "observed_utc": "2026-12-18T18:43:52.943947+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -19045,8 +19123,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The bounded all-288 path learning curve completed one epoch; MFE and adverse excursion improved, terminal mean and direction failed the prebound 2025 escalation gate. Preserve TEST and no automatic epoch extension.",
-  "observed_utc": "2026-12-18T14:25:05.129045+00:00",
+  "next_action": "Prepare one FIT-only frozen gradient attribution of terminal, MFE, preMFE-MAE and direction at INITIAL and epoch 1, with the existing four FIT years and exact objective. No optimizer updates. Qualify one matched correction only if a concrete cause is measured; no new fit is admitted.",
+  "observed_utc": "2026-12-18T18:43:52.943926+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

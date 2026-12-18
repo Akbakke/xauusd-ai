@@ -6,6 +6,32 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Start her — gjeldende oppgave og status
+
+Verifisert 18.12.2026. DATA og FIT er fullført og forbrukt med exit 0.
+Ingen aktiv/forberedt plan eller Python-jobb. Trenings- og VAL-portene
+står stengt. TEST-seglet ved 2026-07-01 består. Omtrent 629 GiB ledig
+på RUNS-disken. Alle eldre kontrollbeskrivelser nedenfor er evidens.
+
+**Neste arbeidsoppgave:** kvalifiser én frossen, FIT-only diagnose av
+terminal-, MFE-, preMFE-MAE- og retningsgradientene på den delte
+projeksjonen. Bruk eksakt samme genuine 2 947-kolonneflate, 288 leads,
+FIT-statistikk og målmasker som forrige kjøring. Fastlegg et lite,
+kronologisk fordelt sett matchede faktiske FIT-batcher på forhånd.
+Mål separat tap, gradientnorm, parvis gradientcosinus og kontakt inn
+i felles projeksjon og hvert hode ved den frosne INITIAL og epoke 1.
+Null optimizeroppdateringer. Hypotesen om gradientkonflikt er ubevist.
+Hvis konkret årsak påvises, kvalifiser én matchet minste endring med
+ny engangsplan og uendret FIT/VAL/later-DEV-akse. Ingen automatisk
+opptrapping av den avsluttede planen eller ny terskel på SCORE.
+
+Gjenbruk DATA, FIT_STATISTICS og sjekkpunktene som er hashbundet i
+`current_work.next_historical_path_diagnosis` i NEXT_RUN_POLICY.json.
+Kodeeier `gx1/audit/native_m5_historical_path_learning_v1.py`.
+Bevar prisbanefordelen og målbar retning/terminalforbedring før større
+budsjett. Dette er en overlevering, ingen ny admisjon. Start med
+`bash scripts/gx1_handover.sh --check` og gjeldende policyfelt.
+
 ### Verifisert prisbanetrening M5–24 t på større historikk
 
 DATA gjenbrukte eksisterende OANDA pre-TEST råtape og den kvalifiserte
