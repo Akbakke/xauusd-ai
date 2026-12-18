@@ -274,7 +274,8 @@ def score(fitted, values, labels, *, m15_residual_scale=None):
         side = predictions["side"]
         z = side["candidate"][:, i]
         base = side["persistence"][:, i]
-        z[:] = base + m15_residual_scale * (z - base)
+        if m15_residual_scale != 1.:
+            z[:] = base + m15_residual_scale * (z - base)
     pooled = _summarize(predictions, masks, slice(None))
     quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
                        "timeframes": _summarize(predictions, masks, quarter == i)}
