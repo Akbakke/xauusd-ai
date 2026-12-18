@@ -28,7 +28,7 @@ frozen, diag, learning, host, ref, read, need = (
     late.read,
     late.need,
 )
-NAME = "M5_HISTORICAL_PATH_SESSION_20261218_001"
+NAME = "M5_HISTORICAL_PATH_SESSION_20261218_002"
 ROOT = host.EVIDENCE / NAME
 PARENT = {
     "path": str(late.ROOT / "TERMINAL.json"),
@@ -87,7 +87,7 @@ def source_guard(event, args):
     if event != "open" or not args or isinstance(args[0], int):
         return
     path = os.fsdecode(args[0])
-    if not (path.lower().endswith(".gz") or "/source_chunks/" in path):
+    if not (path.lower().endswith(".json.gz") or "/source_chunks/" in path):
         return
     state = GZ["guard"]
     if not (

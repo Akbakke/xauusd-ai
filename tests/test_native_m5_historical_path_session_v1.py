@@ -87,8 +87,9 @@ def test_only_active_compressed_path(monkeypatch):
         guard=dict(enabled=True, active_inputs=[path]), bound={path}, count=0, denied=0
     )
     monkeypatch.setattr(f, "GZ", g)
+    f.source_guard("open", ("FINAL.tar.gz", "r", 0))
     f.source_guard("open", (path, "r", 0))
-    for name, mode in ((path, "w"), ("unknown.gz", "r")):
+    for name, mode in ((path, "w"), ("unknown.json.gz", "r")):
         with pytest.raises(PermissionError):
             f.source_guard("open", (name, mode, 0))
     g["guard"]["enabled"] = False
