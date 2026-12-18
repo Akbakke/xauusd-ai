@@ -121,7 +121,7 @@ def economics(tape, issue, actions, lower, upper, scenarios, seconds_per_year):
 
 
 def plan():
-    qref = ref(ROOT.with_name(NAME + "_SOURCE_QUALIFICATION.json"))
+    qref = ref(ROOT.with_name(NAME + "_SOURCE_QUALIFICATION_002.json"))
     q = read(qref)
     host.head_clear(q["source_commit"])
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["cases_passed"] > 0
@@ -135,8 +135,12 @@ def plan():
          and parent_result["calibrated_side_heads"] == 20 and parent_result["test_data_used"] is False
          and parent_result["plan"] == terminal["plan"], "VERIFIED_ALL_FIVE_PARENT")
     boot = read(parent_plan["boot"])
-    need(boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" and boot["after"] == host.current_live_boot(),
-         "CURRENT_ALREADY_QUALIFIED_BOOT")
+    live = host.current_live_boot()
+    boot_keys = ("physical_windows_boot_id", "event_record_id", "event_utc", "wsl_boot_id")
+    # This no-fit replay reuses the physical boot. The boot event and WSL
+    # identity are stable; the collector's calculated LastBootUpTime drifts.
+    need(boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"
+         and all(boot["after"][k] == live[k] for k in boot_keys), "CURRENT_ALREADY_QUALIFIED_BOOT")
     data_terminal, data_result, data_final, prepared = folds.data_parent()
     need(parent_plan["data_terminal"] == data_terminal and parent_plan["data_result"] == data_result
          and parent_plan["data_final"] == data_final, "SAME_ANNUAL_DATA")
@@ -160,7 +164,8 @@ def plan():
     return {"name": NAME, "source_commit": q["source_commit"], "qualification": qref,
             "parent_terminal": PARENT_TERMINAL, "parent_plan": terminal["plan"], "parent_result": terminal["result"],
             "parent_final": parent_final, "data_terminal": data_terminal, "data_result": data_result,
-            "data_final": data_final, "boot": parent_plan["boot"], "native_manifest": manifest_ref,
+            "data_final": data_final, "boot": parent_plan["boot"], "current_boot_identity": {k: live[k] for k in boot_keys},
+            "native_manifest": manifest_ref,
             "cost_recipe": cost_ref, "scenarios": scenarios, "seconds_per_year": 31557600.,
             "central": CENTRAL, "inputs": inputs, "output_root": str(ROOT), "output_names": [],
             "folds": parent_result["folds"], "timeframes": list(model.TIMEFRAMES), "feature_width": model.FEATURE_WIDTH,
