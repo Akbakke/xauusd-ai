@@ -6,6 +6,38 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Verifisert matchet kalibrering av alle fem SIDE-hoder 2021–2025
+
+Samme fire foldpar 2021→2022, 2022→2023, 2023→2024, 2024→2025.
+Fire originale helårs-fit ble gjenbrukt hashidentisk. Fire nye Q1–Q3-fit
+med 24 t purge kalibrerte 20 separate SIDE-residualskalaer på FIT-årets Q4.
+Helårsmodellen og alle fem faktorene var fryst før hvert neste års målarkiv
+ble åpnet. Alle opprinnelige skårer og tidligere kalibrerte M15-skårer
+ble reprodusert eksakt. Referansearmer, aktivitet og skåringsakser er
+identiske innen hvert matchet par. 23 372 utstedelser, samme 2 947
+genuine featurekolonner og fem tidsrammer.
+
+| TF | Kjente sider | Log loss original / kal. / persistens | Brier original / kal. / persistens | AUC original / kal. / persistens | Kal. NLL-seire år / kvartal |
+|---|---:|---:|---:|---:|---:|
+| M5 | 21565 | 0.622207 / 0.613465 / 0.613998 | 0.214794 / 0.211338 / 0.211568 | 0.713298 / 0.710992 / 0.704181 | 2/4, 6/16 |
+| M15 | 20501 | 0.678835 / 0.668996 / 0.669533 | 0.242390 / 0.238037 / 0.238296 | 0.613196 / 0.619460 / 0.611870 | 3/4, 10/16 |
+| H1 | 19481 | 0.709338 / 0.688940 / 0.688962 | 0.257514 / 0.247903 / 0.247914 | 0.527607 / 0.543516 / 0.538973 | 2/4, 7/16 |
+| H4 | 18202 | 0.731736 / 0.692184 / 0.690227 | 0.267231 / 0.249515 / 0.248544 | 0.504308 / 0.506163 / 0.511252 | 0/4, 1/16 |
+| D1 | 8578 | 0.913576 / 0.700045 / 0.695099 | 0.324313 / 0.253041 / 0.250717 | 0.517651 / 0.513145 / 0.499757 | 1/4, 4/16 |
+
+Log loss/Brier forbedres fra originalen på alle fem tidsrammer.
+Mot kausal persistens er samlet forbedring målbar for M5 og M15,
+marginal for H1, mens H4 og D1 ligger bak. M15 viser flest år/kvartaler
+med forbedring i proper scores. AUC er parvektet innen fold.
+Historikken er gjenbrukt DEV; økonomisk edge er ubevist.
+
+Kampanje `M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001`.
+TERMINAL `27217f2d` (COMPLETE, exit 0), RESULT `20da2295`,
+SOURCE `78ac0eca`, FINAL `19930f1c`. Boot 93→94
+(POSTBOOT `2b671a9b`), begge midlertidig stoppede tjenester
+gjenopprettet Auto/Running. TEST forseglet; ingen aktiv eller
+forberedt kjøring, trening eller VAL. Bevar eksakte kvitteringer.
+
 ### Verifisert matchet M15-kalibrering 2021–2025
 
 Fem hashverifiserte årsarkiver (29 456 rader) ble produsert
