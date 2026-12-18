@@ -364,6 +364,7 @@ EARLY_DEV_CALIBRATION_BOOT = BootContext(
 HISTORICAL_FOLD_DATA_NAME = "M5_HISTORICAL_CALIBRATION_DATA_20261218_001"
 HISTORICAL_FOLD_NAME = "M5_HISTORICAL_CALIBRATION_FOLDS_20261218_002"
 HISTORICAL_PATH_LEARNING_DATA = "M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001"
+HISTORICAL_PATH_CHRONO_CALIBRATION_NAME = "M5_HISTORICAL_PATH_CHRONO_CALIBRATION_20261218_001"
 HISTORICAL_PATH_LEARNING_NAME = "M5_HISTORICAL_PATH_LEARNING_FIT_20261218_001"
 HISTORICAL_ALL_TF_NAME = "M5_HISTORICAL_CALIBRATION_ALL_TF_20261218_001"
 HISTORICAL_FOLD_FAILED = {
@@ -408,6 +409,17 @@ def historical_path_learning_boot():
         {"path": str(EVIDENCE / (HISTORICAL_ALL_TF_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
          "sha256": "2b671a9b78be2be724085b6704a81465c4aa668d2051e95cd77d6e53f75deeb9"},
         HISTORICAL_PATH_LEARNING_NAME.lower(),
+    )
+
+
+def historical_path_chrono_calibration_boot():
+    return BootContext(
+        HISTORICAL_PATH_CHRONO_CALIBRATION_NAME,
+        {"path": str(EVIDENCE / "M5_HISTORICAL_PATH_RESIDUAL_CALIBRATION_20261218_001/TERMINAL.json"),
+         "sha256": "ec6dae89c87f1fcc1b946f68489cd13739723d766d1c652518e7301733b5771f"},
+        {"path": str(EVIDENCE / (HISTORICAL_PATH_LEARNING_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+         "sha256": "95658cdc8ccb6a0669334449a6dceca07cdcae71ce21be32171a130765a31c7f"},
+        HISTORICAL_PATH_CHRONO_CALIBRATION_NAME.lower(),
     )
 
 
@@ -776,6 +788,8 @@ def _centered_up_context(context):
 
 
 def _aux0_defender_context(context):
+    if context.name == HISTORICAL_PATH_CHRONO_CALIBRATION_NAME:
+        return context == historical_path_chrono_calibration_boot()
     if context.name == HISTORICAL_PATH_LEARNING_NAME:
         return context == historical_path_learning_boot()
     if context.name == HISTORICAL_ALL_TF_NAME:
@@ -808,7 +822,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          or _centered_up_context(context) or _whole_h1_context(context)
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
-         or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot()),
+         or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
+         or (context.name == HISTORICAL_PATH_CHRONO_CALIBRATION_NAME and context == historical_path_chrono_calibration_boot()),
          "REGISTERED_BOOT_CONTEXT")
     qualified = host.read(source_qualification, context.qual_path)
     previous = host.read(context.previous_terminal)

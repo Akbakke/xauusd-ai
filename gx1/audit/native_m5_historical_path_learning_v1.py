@@ -274,14 +274,15 @@ def state_key(name):
     return "model_"+name.replace(".","__")
 
 
-def checkpoint(model,optimizer,epoch):
+def checkpoint(model,optimizer,epoch,*,output_root=None):
     arrays={state_key(k):v.detach().cpu().numpy().copy() for k,v in model.state_dict().items()}
     for i,param in enumerate(model.parameters()):
         for k,v in optimizer.state[param].items():
             if isinstance(v,torch.Tensor): arrays[f"optimizer_{i}_{k}"]=v.detach().cpu().numpy().copy()
     arrays["rng"]=torch.get_rng_state().numpy().copy()
-    saved=data.study._publish_direction_path_npz(root("fit"),f"EPOCH_{epoch:02d}.npz",arrays)
-    return host.publish(root("fit")/f"EPOCH_{epoch:02d}.json",{"epoch":epoch,"checkpoint":saved,"test_data_used":False})
+    dest=root("fit") if output_root is None else output_root
+    saved=data.study._publish_direction_path_npz(dest,f"EPOCH_{epoch:02d}.npz",arrays)
+    return host.publish(dest/f"EPOCH_{epoch:02d}.json",{"epoch":epoch,"checkpoint":saved,"test_data_used":False})
 
 
 def restore(model,record):
