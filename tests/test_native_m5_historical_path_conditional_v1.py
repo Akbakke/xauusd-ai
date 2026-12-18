@@ -205,3 +205,39 @@ def test_partition_clock_excludes_boundary_close(monkeypatch):
     pack["source_rows"] += 1
     with pytest.raises(ValueError, match="EXACT_QUOTES"):
         f.quotes(args, {}, 2026, pack)
+
+
+def test_nested_timing_preserves_orders_and_separate_sides(monkeypatch):
+    import json
+
+    t = MONDAY + np.arange(3) * B
+    y = np.zeros((3, 288, 7), np.float32)
+    y[..., 1] = y[..., 4] = y[..., 3] = y[..., 6] = 3.0
+    y[0, 1:, 3] = 1.0
+    y[1, 1:, 6] = 1.0
+    peak = np.broadcast_to(t[:, None, None] + B, (3, 288, 2)).copy()
+    peak[0, 1:, 1] += B
+    peak[1, 1:, 0] += B
+
+    def facts(tape, axis, source_rows, **kwargs):
+        return dict(
+            target_bps=y,
+            native_source_rows=source_rows,
+            first_peak_available_ns=peak,
+            observed_bars=np.tile(np.arange(1, 289), (3, 1)),
+        )
+
+    monkeypatch.setattr(f.learning.path_targets, "gather_horizon_path", facts)
+    pack = dict(issue_ns=t, target_bps=y, source_rows=np.arange(3))
+    pred = y.copy()
+    pred[..., 3] += 2
+    report = f.timing(
+        pack, {"initial": (y, None), "epoch1": (pred, None)}, None, MONDAY + 400 * B
+    )
+    json.dumps(report, allow_nan=False)
+    r = report["summary"]
+    assert (
+        r["proven"] == 574 and r["unknown"] == 290 and r["initial"]["order_auc"] == 1.0
+    )
+    assert r["epoch1_up"]["adverse_high"] == 4 and r["epoch1_down"]["adverse_high"] == 0
+    assert report["by_lead"][0]["initial"]["order_auc"] is None

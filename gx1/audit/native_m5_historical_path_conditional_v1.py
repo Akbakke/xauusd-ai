@@ -33,9 +33,14 @@ diag, learning, host, need, read, ref = (
     prior.ref,
 )
 H, BAR = learning.H, learning.BAR
-NAME = "M5_HISTORICAL_PATH_CONDITIONAL_20261218_001"
+ABORTED = "M5_HISTORICAL_PATH_CONDITIONAL_20261218_001"
+NAME = "M5_HISTORICAL_PATH_CONDITIONAL_20261218_002"
 ROOT = host.EVIDENCE / NAME
 PARENT = {
+    "path": str(host.EVIDENCE / ABORTED / "TERMINAL.json"),
+    "sha256": "34f60ed737d48108d171ce6c16d6a422e008be6762a5b7d43b5698e6567a1b91",
+}
+SUPPORT = {
     "path": str(host.EVIDENCE / prior.SUPPORT / "TERMINAL.json"),
     "sha256": "087d8a44f6581bba3d68b2c0229cc8c8977b5ece052e5ed1f4694a50b8801794",
 }
@@ -57,7 +62,24 @@ def plan():
         "QUALIFICATION",
     )
     policy = read(ref(host.POLICY))
-    t = read(PARENT)
+    failed = read(PARENT)
+    closed = policy[ABORTED.lower()]
+    need(
+        failed["status"] == "ABORTED"
+        and failed["exit_code"] == 1
+        and not failed["test_data_used"]
+        and closed["terminal"] == PARENT
+        and not closed["execution_authorized"]
+        and not closed["relaunch_allowed"]
+        and failed["remaining_invocations"] == closed["remaining_invocations"] == 0
+        and failed["plan"] == closed["plan"]
+        and failed["failure"] == "unsupported operand type(s) for +: 'dict' and 'dict'",
+        "CLOSED_FAILURE",
+    )
+    diag.context.archive_verified(
+        closed["final_archive"], failed["plan"], "FINAL", name=ABORTED
+    )
+    t = read(SUPPORT)
     lane = policy[prior.SUPPORT.lower()]
     sp = read(t["plan"])
     d = read(prior.VERIFIED)
@@ -71,7 +93,7 @@ def plan():
         and not t["test_data_used"]
         and t["remaining_invocations"] == lane["remaining_invocations"] == 0
         and not lane["execution_authorized"]
-        and lane["terminal"] == PARENT
+        and lane["terminal"] == SUPPORT
         and lane["result"] == t["result"]
         and sp["parent_terminal"] == prior.VERIFIED
         and sp["parent_plan"] == d["plan"]
@@ -151,7 +173,7 @@ def plan():
         )
     for b in inputs.values():
         host.typed(b)
-    return {
+    current = {
         **{
             k: origin[k]
             for k in (
@@ -177,15 +199,20 @@ def plan():
             )
         },
         "parent_terminal": PARENT,
-        "parent_plan": t["plan"],
+        "parent_plan": failed["plan"],
         "parent_result": t["result"],
-        "parent_final": lane["final_archive"],
+        "parent_final": closed["final_archive"],
+        "parent_result_owner": SUPPORT,
         "origin": d["plan"],
         "witness": witness,
         "name": NAME,
         "source_commit": q["source_commit"],
         "qualification": qref,
         "evidence": [
+            SUPPORT,
+            t["plan"],
+            lane["final_archive"],
+            failed["claim"],
             prior.VERIFIED,
             d["plan"],
             origin["parent_result"],
@@ -223,6 +250,37 @@ def plan():
         "stop": "No scaling unless A MSE and sign swap gains positive both years including deleting each week, tight sign agrees, actual MSE beats zero and persistence. No economic claim on reused DEV. Fail closed on identity, score or time mismatch.",
         "resources": "CPU 1 torch thread, 12G/512M. Previous 105315-row replay with 28 interventions plus six packs 264s. Expect 180-600s with two packs, matched scores and one replay.",
     }
+
+    registered = read(failed["plan"])
+    need(
+        all(
+            current[key] == v
+            for key, v in registered.items()
+            if key
+            not in {
+                "name",
+                "source_commit",
+                "qualification",
+                "output_root",
+                "parent_terminal",
+                "parent_plan",
+                "parent_final",
+                "evidence",
+            }
+        ),
+        "UNCHANGED_PREREGISTRATION",
+    )
+    current["repair"] = (
+        "Reduce scalar order metrics separately from each nested side. No saved row outputs survived. Require identical step 1 summaries before completing steps 2-5."
+    )
+    current["partial_log"] = ref(host.EVIDENCE / (ABORTED + "_RUN.log"))
+    need(
+        current["partial_log"]["sha256"]
+        == "1db74ed46484a3867dee25ab72b2d23993e657e3addb53ce24bb5c1ef4494229",
+        "PARTIAL_LOG",
+    )
+    current["evidence"].append(current["partial_log"])
+    return current
 
 
 def weeks(issue):
@@ -682,7 +740,9 @@ def timing(pack, preds, tape, cutoff):
         for side in (None, "up", "down"):
             blocks = [r[name][side] if side else r[name] for r in rows]
             summary[name + ("_" + side if side else "")] = {
-                k: mean([b[k] for b in blocks if b[k] is not None]) for k in blocks[0]
+                k: mean([b[k] for b in blocks if b[k] is not None])
+                for k in blocks[0]
+                if k not in ("up", "down")
             }
     return dict(summary=summary, first=results, by_lead=rows)
 
@@ -1117,7 +1177,12 @@ def measure(p, guard):
         item["conditional"] = conditional(
             pack, pairs, atr, preds, learning.year_bounds(year)[2]
         )
-        print("1_MATCHED", year, item["conditional"]["summary"], flush=True)
+        expected = f"1_MATCHED {year} {item['conditional']['summary']}"
+        need(
+            expected in host.typed(p["partial_log"]).read_text().splitlines(),
+            "RECOVERED_MATCHED_SCORE",
+        )
+        print(expected, flush=True)
     need(
         all(
             torch.equal(x, before[k][name])
