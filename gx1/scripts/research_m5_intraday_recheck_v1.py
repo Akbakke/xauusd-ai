@@ -958,18 +958,19 @@ def p0_equity_summary(net, times, entries, exited, held_seconds, turnover, costs
             'financing_bps':float(funding),'days':len(changes)},daily
 
 
-def p0_position_ledger(decisions, sides, tape, evaluation_start, evaluation_end, scenarios, seconds_per_year):
+def p0_position_ledger(decisions, sides, tape, evaluation_start, evaluation_end, scenarios, seconds_per_year, *, quote_minutes=1):
     """One constant initial-equity notional. Change only on a new qualified signal.
 
     No stop, time exit or forced boundary close. Retain position across missing
     features/quotes and model-fold changes. Final open position is executable
     mark-to-market with reserved exit fee. Financing accrues across closures.
-    All marks are observed M1 OPEN quotes; intraminute paths are unobserved.
+    All marks are observed OPEN quotes at the specified bar resolution.
     """
     scope=(tape.time_ns>=evaluation_start)&(tape.time_ns<evaluation_end)
     tt=tape.time_ns[scope];bid=tape.bid_open[scope];ask=tape.ask_open[scope]
     if len(tt)<2:raise RuntimeError('P0_LEDGER_EMPTY')
-    target=np.asarray(decisions)+MINUTE_NS;idx=np.searchsorted(tt,target)
+    if quote_minutes not in (1, 5): raise ValueError("P0_LEDGER_QUOTE_RESOLUTION")
+    target=np.asarray(decisions)+quote_minutes*MINUTE_NS;idx=np.searchsorted(tt,target)
     good=(idx<len(tt));good &= tt[np.minimum(idx,len(tt)-1)]==target
     if np.any(np.diff(decisions)<=0):raise RuntimeError('P0_LEDGER_DECISION_ORDER')
     orders=[];side=0
@@ -1010,8 +1011,10 @@ def p0_position_ledger(decisions, sides, tape, evaluation_start, evaluation_end,
         funding=(long_time*rates[0]+short_time*rates[1])/seconds_per_year
         net=gross-fee-funding
         summaries[name],daily[name]=p0_equity_summary(net,tt,count,closed,held,turnover,fee[-1],funding[-1])
+        if quote_minutes == 5:
+            summaries[name]["max_drawdown_observed_M5_bps"] = summaries[name].pop("max_drawdown_observed_M1_bps")
     return summaries,daily,trades,{'rejected_missing_exact_execution_quote':int((~good).sum()),'executed_signal_changes':len(orders),
-        'final_mark_ns':int(tt[-1]),'final_open_position':side,'mark_resolution':'observed M1 open; stale through absent quotes',
+        'final_mark_ns':int(tt[-1]),'final_open_position':side,'mark_resolution':f'observed M{quote_minutes} open; stale through absent quotes',
         'fee_treatment':'full round trip reserved at entry including terminal open exit; no spread added twice'}
 
 

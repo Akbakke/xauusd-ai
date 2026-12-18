@@ -52,7 +52,7 @@ def _seal(document):
     return sha256(content).hexdigest()
 
 
-def _inputs(values, labels):
+def _inputs(values, labels, *, current_only=False):
     _need(isinstance(values, np.ndarray) and values.dtype == np.float32 and values.ndim == 2
           and values.shape[1] == FEATURE_WIDTH and values.flags.c_contiguous and len(values) > 0,
           "EXACT_F32_FEATURE_MATRIX")
@@ -63,7 +63,7 @@ def _inputs(values, labels):
           and int(source[0]) >= 0 and np.all(issue % HOUR_NS == 0), "EXACT_ORDERED_UTC_HOURLY_AXIS")
 
     columns = {}
-    for prefix in ("current", "state"):
+    for prefix in (("current",) if current_only else ("current", "state")):
         activity, activity_known, direction, direction_known = (labels[f"{prefix}_{key}"] for key in STATE_FIELDS)
         _need(all(isinstance(a, np.ndarray) and a.shape == (len(values), len(TIMEFRAMES))
                   and a.dtype == dtype for a, dtype in zip(
@@ -78,6 +78,8 @@ def _inputs(values, labels):
         metrics._current_state({key: columns[key][:, i] for key in columns if key.startswith("current_")})
         for i in range(len(TIMEFRAMES))
     ])
+    if current_only:
+        return issue, source, states, None
     masks = [metrics._masks({key: columns[key][:, i] for key in columns if key.startswith("state_")}, slice(None))
              for i in range(len(TIMEFRAMES))]
     return issue, source, states, masks
@@ -294,19 +296,42 @@ def _summarize(predictions, masks, take):
     return targets
 
 
-def score(fitted, values, labels, *, m15_residual_scale=None, side_residual_scales=None, fit_year=2019):
-    """Apply one authenticated freeze, pooling only mature 2020 quarter observations."""
+def _require_frozen(fitted, fit_year):
     start, edges = annual_bounds(fit_year)
-    quarter_names = tuple(f"{fit_year+1}-Q{i}" for i in range(1,5))
     _need(fitted["fit_start_ns"] == start and fitted["schema_version"] == SCHEMA and fitted["all_supported_heads_converged"] is True
           and fitted["test_data_used"] is False and fitted["fit_cutoff_ns"] == int(edges[0])
           and fitted["frozen_sha256"] == _seal({k: v for k, v in fitted.items() if k != "frozen_sha256"}),
           "EXACT_FROZEN_FIT")
+
+
+def predict_current(fitted, values, current_arrays, *, fit_year, side_residual_scales):
+    """Apply the frozen five-TF model without requiring future target arrays."""
+    _require_frozen(fitted, fit_year)
+    _, _, state, _ = _inputs(values, current_arrays, current_only=True)
+    return _predictions(fitted, values, state, side_residual_scales=side_residual_scales)
+
+
+def score(fitted, values, labels, *, m15_residual_scale=None, side_residual_scales=None, fit_year=2019):
+    """Apply one authenticated freeze, pooling only mature 2020 quarter observations."""
+    _, edges = annual_bounds(fit_year)
+    quarter_names = tuple(f"{fit_year+1}-Q{i}" for i in range(1,5))
+    _require_frozen(fitted, fit_year)
     issue, source, state, masks = _inputs(values, labels)
     quarter = np.searchsorted(edges, issue, side="right") - 1
     _need(np.array_equal(np.unique(quarter), np.arange(len(quarter_names)))
           and np.all(issue + MATURITY_NS < edges[quarter + 1])
           and int(source[0]) > fitted["fit_axis"]["last_source_row"], "MATURE_2020_QUARTER_AXES")
+    predictions = _predictions(fitted, values, state, m15_residual_scale=m15_residual_scale,
+                               side_residual_scales=side_residual_scales)
+    pooled = _summarize(predictions, masks, slice(None))
+    quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
+                       "timeframes": _summarize(predictions, masks, quarter == i)}
+                for i, name in enumerate(quarter_names)}
+    return {"schema_version": SCHEMA, "frozen_sha256": fitted["frozen_sha256"], "score_axis": _axis_report(issue, source),
+            "pooled": {"timeframes": pooled}, "quarters": quarters, "fit_calls": 0, "test_data_used": False}
+
+
+def _predictions(fitted, values, state, *, m15_residual_scale=None, side_residual_scales=None):
     design = _scaled(values, fitted["scaler"])
     predictions = {}
     for name in TASKS:
@@ -329,9 +354,4 @@ def score(fitted, values, labels, *, m15_residual_scale=None, side_residual_scal
         base = side["persistence"][:, i]
         if scale != 1.:
             z[:] = base + scale * (z - base)
-    pooled = _summarize(predictions, masks, slice(None))
-    quarters = {name: {"axis": _axis_report(issue[quarter == i], source[quarter == i]),
-                       "timeframes": _summarize(predictions, masks, quarter == i)}
-                for i, name in enumerate(quarter_names)}
-    return {"schema_version": SCHEMA, "frozen_sha256": fitted["frozen_sha256"], "score_axis": _axis_report(issue, source),
-            "pooled": {"timeframes": pooled}, "quarters": quarters, "fit_calls": 0, "test_data_used": False}
+    return predictions
