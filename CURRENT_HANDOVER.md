@@ -6,6 +6,44 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Overtakelse for neste agent
 
+### Verifisert matchet M15-kalibrering 2021–2025
+
+Fem hashverifiserte årsarkiver (29 456 rader) ble produsert
+fra den rå tekniske featurecachen med de samme 2 947
+kolonnene og fem TF. DATA alene materialiserte fasitene.
+Hver av fire FIT-par åpnet bare sitt FIT-år, purget 24 t
+før Q4, kalibrerte M15 på Q4 og frøs helårsmodell og
+kalibrator før neste års målarkiv ble åpnet. SCORE samlet
+omfatter 23 372 utstedelser og 20 501 kjente M15-sider.
+
+| SCORE-år | Kalibreringsfaktor | M15 log loss kal. / persistens | M15 Brier kal. / persistens | M15 AUC kal. / persistens |
+|---|---:|---:|---:|---:|
+| 2022 | 0,285900 | 0,673655 / 0,674951 | 0,240313 / 0,240941 | 0,611120 / 0,601621 |
+| 2023 | 0,259765 | 0,671570 / 0,671919 | 0,239296 / 0,239470 | 0,613550 / 0,606999 |
+| 2024 | 0,141678 | 0,668163 / 0,668864 | 0,237618 / 0,237948 | 0,623400 / 0,615667 |
+| 2025 | 0,173862 | 0,662686 / 0,662492 | 0,234966 / 0,234870 | 0,629522 / 0,622984 |
+
+Samlet M15 log loss var 0,678835 / 0,668996 / 0,669533
+for opprinnelig / kalibrert / persistens. Brier var
+0,242390 / 0,238037 / 0,238296. Parvektet AUC innen
+fold var 0,613196 / 0,619461 / 0,611870. Kalibrert M15
+slo persistens på log loss og Brier i tre av fire år
+og ti av 16 kvartaler. Begge AP slo persistens i alle
+16 kvartaler. De øvrige fire tidsrammene er bitlike i
+paret, og deres sannsynlighetsskårer ligger bak persistens
+samlet. 2021–2025 har tidligere vært brukt i utvikling.
+Økonomisk edge er ubevist og TEST er forseglet.
+
+Første plan stoppet før SCORE med unormalt F32-linjesøk.
+Kvittering `d6fda65e` og diagnose `aeb650f8` er bevart.
+F64-arbeidsobjektivet løste det samme L2-problemet og
+beholdt gradient- og konvergenskravene. DATA TERMINAL
+`3b3fd88f`, FINAL `7821a72c`. Ny eksakt kampanje 002
+TERMINAL `b07e2267`, RESULT `265414b8`, SOURCE
+`703f1222`, FINAL `c71a93af`. To fysiske omstarter
+(91→92→93); de to midlertidig stoppede tjenestene er
+gjenopprettet. Ingen aktiv plan, trening eller VAL.
+
 ### Verifisert M15-kalibrering på historisk 2019/2020
 
 Første tre kvartaler av 2019 ga 4 387 FIT-rader, og Q4 ga
