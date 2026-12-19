@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### Fryst kontroll av tidlig momentum
+
+Bruker har bedt om å isolere lagret AdamW-momentum i de fire første
+vektradene i sekvensens utgangslag ved steg 80. Hold alle andre ledd fast.
+Sammenlign lokal virkning mot uendret AdamW på de samme 8 192 TRAIN-radene.
+Skille, tap, treffsannsynlighet og OPP-skjevhet ved +60 min. Suppler med
+treffsannsynlighet og Brier ved første mulige treff, +10 min.
+Skill 2023 som kilde til forslag fra 2023 som målegrunnlag. Utelat alltid
+egen batch. Ingen vektendring, trening, DEV eller TEST. Status i policy.
+
 ### READOUT 001 er fullført og forbrukt
 
 Ingen aktiv eller klargjort plan. Trening stengt. Se
@@ -64,13 +74,6 @@ etter året som leverte forslaget, 2021–2024, ble snittene +2,417,
 batchene på tvers av år med overlappende vinduer. Kompakt gikk fra
 +4,621 til +2,276. Utforskende lineær beregning med opprinnelig
 avrundingsrest. Andre tap og ny rangering for dette grepet er ubevist.
-
-**Neste steg.** Ved egen plan kan en kontroll kun av lagret momentum
-i de første fire vektradene i sekvensens utgangslag måles mot uendret
-AdamW. Hold resten fast. Kontroller samtidig samlet tap, retningstap,
-treffsannsynlighet, OPP-skjevhet og 2023-forslagene. Ingen endring i
-treneren. Ny læring er stengt og krever separat admisjon, INITIAL og kald
-gjenopptakelse. Ingen fase 5 eller 6.
 
 Kilde `60a2616dd`, plan `8026a33c75c2`, terminal `3ae0d61f9690`, resultat
 `3485647e21d0`, SOURCE `d7b39202fd58`, FINAL `e981d1a1e992`. 121 og 10

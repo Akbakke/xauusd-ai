@@ -100,7 +100,7 @@ def test_only_frozen_diagnosis(dry):
         )
 
 
-@pytest.mark.parametrize("job", [d, grad, primary, run.adam, run.head])
+@pytest.mark.parametrize("job", [d, grad, primary, run.adam, run.head, run.early])
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
     start = script.index("configure_frozen_sequence_cuda_cache()")
@@ -850,3 +850,147 @@ def test_readout_early_report_checks_independent_reconstruction():
     row["locations"]["momentum"]["late_weights"] = -2e-6
     with pytest.raises(ValueError, match="READOUT_EARLY"):
         head.early_effect([row] * 32, [prior] * 32, years)
+
+
+def test_early_first_moment_matches_pytorch_on_only_four_weight_rows():
+    from torch.optim.adamw import _single_tensor_adamw
+
+    job = run.early
+    width = 128
+    size = 8 * width + 8
+    x = torch.linspace(-0.5, 0.5, size)
+    theta, m, v, grad = x.clone(), 0.013 + 0.002 * x, 0.004 + x.square(), x.clone()
+    initial = [z.clone() for z in (theta, m, v, grad)]
+    native, masked = job.masked_vectors((theta, m, v, 80), grad, width)
+    assert torch.equal(native[512:], masked[512:])
+    assert (native[:512] != masked[:512]).all()
+    cfg = job.w.OPT
+    for pred, select in ((native, False), (masked, True)):
+        inputs = [theta[:-8].view(8, -1).clone(), theta[-8:].clone()]
+        mm = [m[:-8].view(8, -1).clone(), m[-8:].clone()]
+        if select:
+            mm[0][:4] = 0
+        _single_tensor_adamw(
+            inputs,
+            [grad[:-8].view(8, -1).clone(), grad[-8:].clone()],
+            mm,
+            [v[:-8].view(8, -1).clone(), v[-8:].clone()],
+            [],
+            [torch.tensor(80.0), torch.tensor(80.0)],
+            None,
+            None,
+            amsgrad=False,
+            beta1=cfg["betas"][0],
+            beta2=cfg["betas"][1],
+            lr=cfg["lr"],
+            weight_decay=cfg["weight_decay"],
+            eps=cfg["eps"],
+            maximize=False,
+            capturable=False,
+            differentiable=False,
+            has_complex=False,
+        )
+        assert torch.equal(
+            pred, (torch.cat([t.flatten() for t in inputs]) - theta).double()
+        )
+    assert all(
+        torch.equal(a, b) for a, b in zip(initial, (theta, m, v, grad), strict=True)
+    )
+    with pytest.raises(ValueError, match="EARLY_LAYOUT"):
+        job.masked_vectors((theta, m, v, 79), grad, width)
+
+
+def test_early_hit_probability_keeps_same_bar_and_excludes_unknown():
+    job = run.early
+    z = torch.zeros(7, 287, 4, dtype=torch.float64, requires_grad=True)
+    clock = torch.ones(7, 288, dtype=torch.bool)
+    clock[-1] = False
+    t = torch.tensor([2, 3, 2, 12, 13, 6, 0]), torch.tensor([1, 2, 3, -1, 1, -1, -1])
+    last = torch.tensor([1, -1, 1, 1, -1, 1, 1])
+    values, n, hits = job.axes(z, t, clock, last)
+    assert n.tolist() == [7, 3, 6, 1, 1, 1, 1, 6, 5, 5, 6, 6]
+    assert hits.tolist() == [3, 2]
+    base = job.baseline(np.array([x.item() * 256 for x in values]), n, hits)
+    assert base["hit60"] == pytest.approx(1 - 0.25**11)
+    assert base["hit10"] == pytest.approx(0.75)
+    assert base["brier10"] == pytest.approx((2 * 0.25**2 + 4 * 0.75**2) / 6)
+    assert base["observed_hit60"] == 0.6 and base["observed_up60"] == 0.5
+    assert (
+        base["p_up60"] == 0.5
+        and base["conditional_separation60"] == base["separation60"] == 0.0
+    )
+    assert base["unique60"] == pytest.approx((1 - 0.25**11) * 2 / 3)
+    gradient = torch.autograd.grad(values[-1], z)[0]
+    assert gradient[2, 0, 0] > 0 and gradient[3, 0, 0] < 0 and not gradient[-1].any()
+
+
+@pytest.mark.parametrize("year", [2022, 2023])
+def test_early_eval_year_always_excludes_source_and_weights_by_support(year):
+    job = run.early
+    n = np.arange(50, 62)
+    m = np.arange(52, 64)
+    p = np.arange(24).reshape(2, 12).astype(float)
+    q = 2 * p + 1
+    counts = dict(eval2023=n * 8, other_years=m * 24)
+    products = dict(eval2023=p * 8, other_years=q * 24)
+    source = (n, p) if year == 2023 else (m, q)
+    view = job.scopes(year, source[0], counts, products, source[1])
+    u, v = (7, 24) if year == 2023 else (8, 23)
+    assert view["eval2023"]["counts"] == (u * n).tolist()
+    assert view["other_years"]["counts"] == (v * m).tolist()
+    assert view["others"]["masked"] == job.rates(p[1] * u + q[1] * v, n * u + m * v)
+    assert view["eval2023"]["native"] == job.rates(p[0], n)
+    assert view["other_years"]["masked"] == job.rates(q[1], m)
+    with pytest.raises(ValueError, match="EARLY_FINITE"):
+        job.rates(p[0], np.zeros_like(n))
+
+
+def test_early_native_and_masked_projections_against_full_vector():
+    job, adam = run.early, run.adam
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(930)
+        model = torch.nn.Module()
+        model.shared = torch.nn.Linear(3, 4)
+        model.readout = d.a.risk.SharedTimePassageReadout(4, torch.tensor([5, 2, 4, 1]))
+        model.eval()
+        with torch.no_grad():
+            model.readout.weight.uniform_(-0.1, 0.1)
+        opt = adam.w.optimizer(model)
+        for k, v in model.named_parameters():
+            opt.state[v] = dict(
+                step=torch.tensor(80.0 if k.startswith("readout.") else 79.0),
+                exp_avg=torch.randn_like(v) * 0.01,
+                exp_avg_sq=torch.rand_like(v) * 0.002,
+            )
+        t = (
+            torch.tensor([2, 3, 4, 5, 6, 2, 12, 13]),
+            torch.tensor([1, 1, 2, 3, 2, 2, 1, 2]),
+        )
+        clock = torch.ones(8, 288, dtype=torch.bool)
+        clock[-1, 4:6] = False
+        z = model.readout(model.shared(torch.randn(8, 3)))
+        values, n, _ = job.axes(z, t, clock, torch.ones(8))
+        named, active = adam.groups(model, opt)
+        matrix = job.gradients(values, named, active)
+        proposals, norm = adam.proposals(active, matrix)
+        state = adam.state_vectors(active, opt)
+        src = adam.projections(
+            state,
+            proposals["native"],
+            matrix[:5],
+            matrix[:5].double() * 4,
+            n[:5],
+            n[:5] * 4,
+        )
+        prev = dict(before_clip=norm, cases=dict(native=src))
+        full, change = job.proposal(active, state, matrix[0], prev)
+        assert not change[16:].any() and change[:16].abs().sum() > 0
+        actual = job.project(matrix.double(), full, change)
+        masked = full.clone()
+        masked[-40:] += change
+        np.testing.assert_allclose(
+            actual[1], (matrix.double() @ masked).numpy() * 256, rtol=1e-10, atol=1e-12
+        )
+        for key, x in src["all"]["own"]["adamw"].items():
+            assert job.rates(actual[0], n)[key] == pytest.approx(x)
+        assert all(v.grad is None for v in model.parameters())
