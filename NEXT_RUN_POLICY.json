@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
-      "current_stage": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/TERMINAL.json",
-        "sha256": "2d40ea93a5ff57a38644241094db372e312f226cab986f6f9456d6dfa04f3f90"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
+        "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5517,9 +5517,9 @@
         "sequence predicts UP on all common direction comparisons",
         "continuous move forecast and later calibration beyond threshold ranking"
       ],
-      "latest_terminal_evidence_scope": "Frozen step 80 on 283363 TRAIN rows. 1557 forwards per arm, 14 substitutions on 8192 unvisited rows, no update, DEV score or TEST. Rank transfer does not calibrate a new ATR threshold.",
+      "latest_terminal_evidence_scope": "Matched frozen 32 and 80 on 8192 TRAIN rows. 512 forwards and 768 component gradients per arm, no state changes, no DEV or TEST. No fit or scale authority.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_diagnosis",
+      "latest_terminal_role": "paired_passage_gradient",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6610,6 +6610,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
           "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_gradient_20261219_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/CLAIM.json",
+          "sha256": "4be8cf768c7fb4ae45aa82b983f330a893e4720917b7607730a32119f98a0f49"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_CUDA_PREFLIGHT.json",
+          "sha256": "6770304b604175ab09949e5d80e08200257062b088300da390fdcdcf2d1364df"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_FINAL.receipt.json",
+          "sha256": "0e26095750ff4643731970850470cd7caf320337bd079f9a1fd73f331efae0ba"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_PLAN.json",
+          "sha256": "e29ad9a89887abd9dd5a6d31a533b3fa6afbda684db4ad13c41393d64b6e29cc"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_PREFLIGHT.json",
+          "sha256": "963fe6021a42bbc67e0dd299142b481a75c1772371a303550424d1273234c006"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c1d87319f7d3da683e37ab8642250c01fc8a264a5631ee3dca186359f2e6a05b"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/RESULT.json",
+          "sha256": "0495185cba2584b8bb8e8c508c92e66ad365bbaf419b6075955f3bd7db83d3a7"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_SOURCE.receipt.json",
+          "sha256": "57a8b8629ded3182af4fd55b106f696b74d573e4af8a29cfae53c3038de534cf"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
+          "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
         },
         "training_authorized": false
       },
@@ -11143,7 +11188,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Step 80 diagnosis consumed. Sequence first UP-minus-DOWN logit gap is positive for all 283363 rows, even without readout bias. On 262883 unvisited TRAIN issues timing improves, side loses vs prior. Block any scale-up. Investigate the first-hit directional objective separately on TRAIN using genuine features. No inference by shifting thresholds, no re-fit, no DEV selection, phase 6 or TEST.",
+      "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11225,7 +11270,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T19:04:16.893891+00:00",
+      "observed_utc": "2026-12-19T19:24:59.210335+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11238,7 +11283,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Step 80 diagnosis consumed. Sequence first UP-minus-DOWN logit gap is positive for all 283363 rows, even without readout bias. On 262883 unvisited TRAIN issues timing improves, side loses vs prior. Block any scale-up. Investigate the first-hit directional objective separately on TRAIN using genuine features. No inference by shifting thresholds, no re-fit, no DEV selection, phase 6 or TEST.",
+        "current_milestone": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11642,9 +11687,17 @@
           "repository integrity and local object packing"
         ],
         "scope": "Offline TRAIN diagnosis and review only. No new model fit, no phase 6, no DEV selection or TEST. No deployment.",
+        "source_binding_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_DEEP_SOURCE_AUDIT_decf5ae64e04.json",
+          "sha256": "aef78c648c881bee0087358f7d98086661f02475c46617d878534e7bb1e9f35a"
+        },
         "source_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_REVIEW_36d768608ffc.json",
           "sha256": "a40e5d7c9c74b9a5f34be5d49e7d845684a9af8d2fc8cdcba9c79d10cc0687bd"
+        },
+        "source_triage": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_TRIAGE_6e210f7b1cf2.json",
+          "sha256": "a476c67ecad59e84b056329c7f88246e3152c60cc8417189cb45d9e785dd6d72"
         }
       },
       "prepared_plan": null,
@@ -12214,7 +12267,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -13616,8 +13669,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/TERMINAL.json",
-      "sha256": "2d40ea93a5ff57a38644241094db372e312f226cab986f6f9456d6dfa04f3f90"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
+      "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -13628,9 +13681,9 @@
       "sequence predicts UP on all common direction comparisons",
       "continuous move forecast and later calibration beyond threshold ranking"
     ],
-    "latest_terminal_evidence_scope": "Frozen step 80 on 283363 TRAIN rows. 1557 forwards per arm, 14 substitutions on 8192 unvisited rows, no update, DEV score or TEST. Rank transfer does not calibrate a new ATR threshold.",
+    "latest_terminal_evidence_scope": "Matched frozen 32 and 80 on 8192 TRAIN rows. 512 forwards and 768 component gradients per arm, no state changes, no DEV or TEST. No fit or scale authority.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_diagnosis",
+    "latest_terminal_role": "paired_passage_gradient",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -13643,7 +13696,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Step 80 diagnosis consumed. Sequence first UP-minus-DOWN logit gap is positive for all 283363 rows, even without readout bias. On 262883 unvisited TRAIN issues timing improves, side loses vs prior. Block any scale-up. Investigate the first-hit directional objective separately on TRAIN using genuine features. No inference by shifting thresholds, no re-fit, no DEV selection, phase 6 or TEST.",
+    "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -13695,7 +13748,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T19:04:16.893891+00:00",
+    "observed_utc": "2026-12-19T19:24:59.210335+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -13937,7 +13990,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -14896,6 +14949,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
       "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_gradient_20261219_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/CLAIM.json",
+      "sha256": "4be8cf768c7fb4ae45aa82b983f330a893e4720917b7607730a32119f98a0f49"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_CUDA_PREFLIGHT.json",
+      "sha256": "6770304b604175ab09949e5d80e08200257062b088300da390fdcdcf2d1364df"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_FINAL.receipt.json",
+      "sha256": "0e26095750ff4643731970850470cd7caf320337bd079f9a1fd73f331efae0ba"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_PLAN.json",
+      "sha256": "e29ad9a89887abd9dd5a6d31a533b3fa6afbda684db4ad13c41393d64b6e29cc"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_PREFLIGHT.json",
+      "sha256": "963fe6021a42bbc67e0dd299142b481a75c1772371a303550424d1273234c006"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c1d87319f7d3da683e37ab8642250c01fc8a264a5631ee3dca186359f2e6a05b"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/RESULT.json",
+      "sha256": "0495185cba2584b8bb8e8c508c92e66ad365bbaf419b6075955f3bd7db83d3a7"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001_SOURCE.receipt.json",
+      "sha256": "57a8b8629ded3182af4fd55b106f696b74d573e4af8a29cfae53c3038de534cf"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
+      "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
     },
     "training_authorized": false
   },
@@ -23103,14 +23201,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Step 80 diagnosis consumed. Sequence first UP-minus-DOWN logit gap is positive for all 283363 rows, even without readout bias. On 262883 unvisited TRAIN issues timing improves, side loses vs prior. Block any scale-up. Investigate the first-hit directional objective separately on TRAIN using genuine features. No inference by shifting thresholds, no re-fit, no DEV selection, phase 6 or TEST.",
-  "observed_utc": "2026-12-19T19:04:16.893891+00:00",
+  "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
+  "observed_utc": "2026-12-19T19:24:59.210335+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_DIAGNOSIS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

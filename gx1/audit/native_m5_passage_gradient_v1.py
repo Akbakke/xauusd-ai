@@ -215,6 +215,49 @@ def gradient_parts(model, logits, target, clock):
     return result
 
 
+def side_primary_gradients(model, logits, target, clock):
+    """Unadmitted TRAIN candidate. Return gradients only, without setting .grad.
+
+    Retain the four-way observed prefix for the readout. The shared parameters
+    see only conditional side at observed unique hits, divided by the same
+    nominal batch size. A group without support gets no gradient contribution.
+    """
+    named = {k: v for k, v in model.named_parameters() if v.requires_grad}
+    head = {k: v for k, v in named.items() if k.startswith("readout.")}
+    shared = {k: v for k, v in named.items() if k not in head}
+    need(
+        set(head) == {"readout.weight", "readout.bias"}
+        and shared
+        and isinstance(model.readout, a.risk.SharedTimePassageReadout)
+        and all(not layer.training for layer in model.modules())
+        and all(w.allowed(k) and v.grad is None for k, v in named.items())
+        and 0 < len(logits) <= a.B
+        and logits.requires_grad,
+        "SIDE_PRIMARY_EVAL",
+    )
+    use, labels = a.risk._observed(*target, clock)
+    actual = labels[use]
+    parts = d.side.components(logits, use, actual, *target, clock)
+    unique = int(((actual == 1) | (actual == 2)).sum())
+    gradients = dict.fromkeys(named)
+    if len(actual):
+        full = torch.autograd.grad(
+            parts[3] / a.B, tuple(head.values()), retain_graph=bool(unique)
+        )
+        gradients.update(zip(head, full, strict=True))
+    if unique:
+        side = torch.autograd.grad(
+            parts[2] / a.B, tuple(shared.values()), allow_unused=True
+        )
+        need(any(x is not None for x in side), "SIDE_PRIMARY_DISCONNECTED")
+        gradients.update(zip(shared, side, strict=True))
+    need(
+        all(v is None or bool(torch.isfinite(v).all()) for v in gradients.values()),
+        "SIDE_PRIMARY_FINITE",
+    )
+    return gradients, dict(cells=len(actual), unique=unique, denominator=a.B)
+
+
 def describe(matrix):
     need(
         matrix.ndim == 2

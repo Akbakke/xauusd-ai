@@ -244,3 +244,56 @@ def test_alignment_distinguishes_zero_from_conflicting_signals():
     assert values["total_side_dot"] == -1 / 256**2
     with pytest.raises(ValueError, match="GRADIENT_AXIS"):
         grad.describe(torch.full((3, 2), float("nan")))
+
+
+@pytest.mark.parametrize("codes", [(1, 2, 3, -1), (3, 3, 3, -1), (-1, -1, -1, -1)])
+def test_side_primary_matches_independent_losses_and_skips_unsupported_groups(codes):
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(72)
+        m = torch.nn.Module()
+        m.shared = torch.nn.Linear(2, 4)
+        m.readout = d.a.risk.SharedTimePassageReadout(4, torch.tensor([4, 2, 3, 1]))
+        m.eval()
+        with torch.no_grad():
+            m.readout.weight.uniform_(-0.1, 0.1)
+        x = torch.randn(4, 2)
+        t = (torch.tensor([2 if k > 0 else 0 for k in codes]), torch.tensor(codes))
+        clock = torch.ones(4, 288, dtype=torch.bool)
+        before = {k: v.clone() for k, v in m.state_dict().items()}
+        z = m.readout(m.shared(x))
+        grads, support = grad.side_primary_gradients(m, z, t, clock)
+        assert support == dict(
+            cells=sum(k > 0 for k in codes),
+            unique=sum(k in (1, 2) for k in codes),
+            denominator=256,
+        )
+        if support["cells"]:
+            expected_z = m.readout(m.shared(x))
+            expected = torch.autograd.grad(
+                d.a.risk.prefix_nll(expected_z, *t, clock, nominal_batch_rows=256),
+                tuple(m.readout.parameters()),
+            )
+            for k, v in zip(("weight", "bias"), expected, strict=True):
+                torch.testing.assert_close(grads["readout." + k], v)
+        else:
+            assert all(v is None for v in grads.values())
+        if support["unique"]:
+            independent = m.readout(m.shared(x))[:2, 0, 1:3].double()
+            direct = (
+                torch.nn.functional.cross_entropy(
+                    independent, torch.tensor([0, 1]), reduction="sum"
+                )
+                / 256
+            )
+            expected = torch.autograd.grad(direct, tuple(m.shared.parameters()))
+            for k, v in zip(("weight", "bias"), expected, strict=True):
+                torch.testing.assert_close(
+                    grads["shared." + k], v, atol=1e-9, rtol=1e-5
+                )
+        else:
+            assert grads["shared.weight"] is grads["shared.bias"] is None
+        assert all(v.grad is None for v in m.parameters())
+        assert all(torch.equal(before[k], x) for k, x in m.state_dict().items())
+        m.train()
+        with pytest.raises(ValueError, match="SIDE_PRIMARY_EVAL"):
+            grad.side_primary_gradients(m, m.readout(m.shared(x)), t, clock)

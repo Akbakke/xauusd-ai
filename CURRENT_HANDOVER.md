@@ -24,13 +24,48 @@ Faglig gjennomgått er de aktive løpene for data, mål, maskering, oppdatering,
 gjenopptak, prognose, rapport og vakter. Utenfor disse gjenstår faglig kontroll.
 Overleveringen viser nå avsluttet førstepassasje foran eldre price-fact-status.
 
-**Avgrenset oppfølging.** Tapsdelingen viste forverret side både på
-besøkte og ubesøkte rader. Sammenlign fryste steg 32 og 80 på nøyaktig de
-8 192 tidligere valgte ubesøkte TRAIN-radene. Ved steg 80 måles gradienter
-for tid, tvetydighet og retning på samme 32 batcher à 256, med 32 i hver
-mikrobatch. Mål norm og innbyrdes retning før klipping på delte parametere
-og utgangslag hver for seg. Rå gradient er ikke en AdamW-oppdatering.
-Målingen endrer ingen vekter. Ingen terskelsøking eller treningsadgang.
+**Siste kontroll 19.12.** Undersøkelsen brukte samme 8 192 tidligere
+utvalgte TRAIN-rader ved fryste steg 32 og 80, uten noen oppdateringer.
+Prognoser ble sammenlignet ved begge steg. Bare steg 80 ble brukt til
+gradienter. Kilde `6e210f7b1`, plan `e29ad9a89887`, terminal `3acffc6f6642`,
+resultat `0495185cba25`, SOURCE `57a8b8629ded`, FINAL `0e26095750ff`.
+Fullført og forbrukt. 115 og 10 medlemmer kontrollert ved ny lesing på
+samme fysiske disk. 512 fremoverpass og 768 gradientberegninger per modell.
+Begge kontrollpunkter, AdamW og RNG uendret. 576,44 s, 365 målinger,
+maks 58 °C GPU-kjerne, 66 °C minne, 158,84 W og 7 134 MiB. Ingen aktiv jobb.
+
+| Sekvens | Steg 32 | Steg 80 |
+| --- | ---: | ---: |
+| Gyldige OPP / NED 10 min | 3 247 / 4 935 | 8 182 / 0 |
+| Gyldige OPP / NED 60 min | 6 216 / 1 966 | 8 182 / 0 |
+| Gjennomsnittlig første logitgap | −0,001076 | +0,085342 |
+| Samlet tap per utstedelse | 1,756504 | 1,707645 |
+| Retningstap per entydig treff | 0,693252 | 0,693747 |
+| AUC 60 min, 7 507 felles rader | 0,493915 | 0,489223 |
+
+**Målt konflikt ved steg 80.** 3 629 åpne celler uten treff, 3 787 OPP,
+3 766 NED og 554 tvetydige. Gradientsummer delt på 256 for hver av
+32 batcher med mikrobatcher på 32. På gjennomsnittsgradienten i delte
+sekvenslag var normen 0,051310 for tid, 0,012416 for tvetydighet og
+0,004728 for retning. Cosinus mellom tid og retning var −0,2241, negativ
+i 19 av 32 batcher. Mellom totaltap og retning var den −0,1807, negativ
+i 14 av 32. For utgangslaget var sistnevnte +0,6421, negativ i 0 av 32.
+Kompakt ga +0,0254 i delte lag og +0,1434 i utgangslaget. Forskjellen
+avgrenser problemet. Én måling før klipping gir ikke AdamWs faktiske
+oppdatering eller sikker årsak til utviklingen mellom kontrollpunktene.
+
+**Neste steg.** Én isolert kandidat i `native_m5_passage_gradient_v1.py`
+beregner kun betinget retningsgradient på de delte parametrene og opprinnelig
+fireveis tap på utgangslaget. Samme nevner 256, ingen kunstig retning ved
+ukjent eller dobbelt treff, ingen gradientbidrag fra grupper uten støtte.
+58 fokuserte tester bestod, inkludert separat utregning for fulle, tvetydige og
+tomme utvalg. Kun syntetisk kontroll av kandidatens mekanikk. Ingen aktiv
+trener bruker den. Neste arbeid er kontroll av kandidat mot ekte frosne
+TRAIN-parametere, uavhengig sammenligning av gradientene og bevaring av
+alle familier, masker, tidsrammer og oppdateringsgrenser. Krev ny eksakt
+admisjon, relevant INITIAL, kald gjenopptakelse og lik sammenligning før
+treningskonklusjon. Ingen ny trening, fase 6, GC, DEV-utvalg eller TEST nå.
+Færre ensidige prognoser alene er ikke et mål på retningskvalitet.
 
 **Fryst diagnose 001 fullført og forbrukt.** Kilde `decf5ae64`, plan
 `61e91e11430a`, terminal `2d40ea93a5ff`, resultat `a5948bb39168`,
@@ -116,6 +151,17 @@ klassifiseres, ikke konstaterte feil. 38 JSON-filer med mulige referanser
 utenfor dagens tre, inkludert historiske bindinger og kommandostrenger.
 De to eldre DIRECTION_PATH-rapportene i policy finnes med riktig hash
 i Git ved `b6f62788655408525c403bfc20bf30161e05226d`. Ingen omskriving.
+
+Videre klassifisering i `E/GX1_SOURCE_TRIAGE_6e210f7b1cf2.json`,
+SHA-256 `a476c67ecad59e84b056329c7f88246e3152c60cc8417189cb45d9e785dd6d72`.
+44 forskjellige filreferanser ble funnet i historikken. 14 øvrige strenger
+var kommandoer eller ikke entydige repo-stier. Ved F811 gjaldt 168 varsler
+testparametre, 10 andre testbindinger og to med initialisering før with-blokk.
+150 B023-varsler hadde direkte kall før neste iterasjon. Resten ble sortert
+som indirekte bruk eller manuell kontroll. Faglig sjekk av de indirekte
+tilfellene under gx1 fant synkrone kall og hooks uten påvist lekkasje til
+neste iterasjon. Noen tilfeller i eldre tester gjenstår. Ingen generell
+garanti for alle unntaksveier eller alle historiske tester.
 
 Etter sluttarkivet ble kontroll av to ulike vaktlogger, forhåndskvittering
 og terminalstatus skjerpet for begge førstepassasjerutene. Begge eldre
@@ -455,7 +501,7 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Avklar ensidig OPP i sekvensmodellen og kalibrering av tid på TRAIN. Krever egen admisjon før trening.
+2. Følg opp målt OPP-skjevhet og gradientkonflikt med den ene isolerte kandidaten ovenfor. Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
    Ingen valg av terskel eller horisont på gjenbrukt DEV. Alle familier og TF.
