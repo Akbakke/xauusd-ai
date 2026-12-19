@@ -244,14 +244,21 @@ def test_cold_wsl_call_fits_real_boot_identity_parameter_range() -> None:
 
 
 def test_task_deadline_preserves_native_guard_and_terminal_margin() -> None:
-    import json
     import re
 
     source = INSTALLER.read_text(encoding="utf-8")
     hours = int(re.search(r"\$taskExecutionLimit = New-TimeSpan -Hours (\d+)", source)[1])
-    policy = json.loads((ROOT / "NEXT_RUN_POLICY.json").read_text())
-    assert policy["native_invocation_seconds"] < policy["outer_guard_seconds"]
-    assert policy["outer_guard_seconds"] + 300 <= hours * 3600 <= 14400
+    # This archived controller has a distinct budget from the current research lane.
+    owner = (ROOT / "gx1/contracts/unified_exit_native_candidate_campaign_v1.py").read_text()
+    native, outer = map(int, re.search(
+        r'policy.get\("native_invocation_seconds"\) != (\d+) or policy.get\("outer_guard_seconds"\) != (\d+)',
+        owner,
+    ).groups())
+    contract = (ROOT / "gx1/contracts/local_random_access_campaign_v2.py").read_text()
+    ceiling = int(re.search(r'wall_ceiling = (\d+) if kind in \{"native_candidate_window"', contract)[1])
+    assert (native, outer) == (12000, 13800)
+    assert native < outer == ceiling
+    assert outer + 300 <= hours * 3600 <= 14400
     assert "-ExecutionTimeLimit $taskExecutionLimit" in source
     assert "registered.Settings.ExecutionTimeLimit" in source
 
@@ -282,6 +289,23 @@ def test_capped_control_wrapper_rejects_other_commands_before_execution() -> Non
         result = subprocess.run([str(wrapper), *args], capture_output=True, text=True, check=False)
         assert result.returncode == 64
         assert result.stdout == ""
+
+
+def test_campaign_entrypoints_require_capped_control_before_any_work() -> None:
+    wrapper = "/home/andre2/src/GX1_CURRENT/scripts/gx1_capped_campaign_control.sh"
+    launcher = ROOT / "scripts/windows/GX1-NativeClockProfileLauncher.ps1"
+    for script in (CONTROLLER, launcher):
+        source = script.read_text(encoding="utf-8")
+        header, separator, body = source.partition("$ErrorActionPreference = 'Stop'")
+        assert separator, script
+        defaults = [line.strip() for line in header.splitlines()]
+        assert f"[string]$Python = '{wrapper}'," in defaults, script
+        guard = f"if ($Python -cne '{wrapper}') {{"
+        body = body.lstrip()
+        assert body.startswith(guard), script
+        assert body[len(guard):].lstrip().startswith("throw "), script
+    controller = CONTROLLER.read_text(encoding="utf-8")
+    assert "'--', $Python, '-m', 'gx1.scripts.local_random_access_campaign_v2'" in controller
 
 
 def test_installer_opt_in_keeps_the_default_and_binds_only_the_capped_wrapper() -> None:

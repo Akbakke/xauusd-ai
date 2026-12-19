@@ -430,7 +430,7 @@ def run(binding, role, dry):
                 base,
                 status="ABORTED",
                 exit_code=1,
-                failure=str(exc),
+                failure=str(exc) or type(exc).__name__,
                 wall_seconds=time.monotonic() - start,
             ),
         )
@@ -448,6 +448,45 @@ def run(binding, role, dry):
             source_unchanged=True,
             wall_seconds=time.monotonic() - start,
         ),
+    )
+
+
+def check_terminal(term, claim, dry, *, binding, policy, lane, preflight_key):
+    """Only a single consumed terminal may associate two distinct guarded calls."""
+    need(
+        term["plan"] == claim["plan"] == dry["plan"] == binding
+        and claim["policy"] == policy
+        and claim["source_archive"] == dry["source_archive"] == lane["source_archive"]
+        and claim[preflight_key] == lane[preflight_key]
+        and dry["status"] == cuda.PREFLIGHT_PASS
+        and claim["execution"]["guard_log_path"] != dry["execution"]["guard_log_path"]
+        and term["test_data_used"]
+        is term["relaunch_allowed"]
+        is claim["TEST_authorized"]
+        is False
+        and all(
+            type(rec["remaining_invocations"]) is int
+            and rec["remaining_invocations"] == 0
+            for rec in (term, claim)
+        )
+        and type(term["exit_code"]) is int
+        and (
+            (
+                term["status"] == "COMPLETE"
+                and term["exit_code"] == 0
+                and term["source_unchanged"] is True
+                and "result" in term
+                and "failure" not in term
+            )
+            or (
+                term["status"] == "ABORTED"
+                and term["exit_code"] == 1
+                and "result" not in term
+                and isinstance(term.get("failure"), str)
+                and term["failure"].strip()
+            )
+        ),
+        "PAIRED_TERMINAL",
     )
 
 
@@ -483,12 +522,17 @@ def archive(role, final):
         term = ref(root / "TERMINAL.json")
         t = read(term)
         claim = read(t["claim"], root / "CLAIM.json")
-        need(
-            t["plan"] == claim["plan"] == binding
-            and t["remaining_invocations"] == 0
-            and t["test_data_used"] is False
-            and claim["policy"] == ref(h.POLICY),
-            "PAIRED_TERMINAL",
+        policy = ref(h.POLICY)
+        lane = gate(read(policy), p, binding, True)
+        pre = read(claim["preflight"], side(name, "PREFLIGHT"))
+        check_terminal(
+            t,
+            claim,
+            pre,
+            binding=binding,
+            policy=policy,
+            lane=lane,
+            preflight_key="preflight",
         )
         refs.extend(
             [
@@ -500,7 +544,7 @@ def archive(role, final):
                 ref(h.EVIDENCE / (name + "_RUN.log")),
             ]
         )
-        for rec in (claim, read(claim["preflight"])):
+        for rec in (claim, pre):
             log = monitor(name, rec["execution"]["guard_log_path"])
             cuda.monitor_exit(log, rec is not claim or t["status"] == "COMPLETE")
             refs.append(ref(log))
@@ -508,6 +552,9 @@ def archive(role, final):
             result = read(t["result"], root / "RESULT.json")
             need(
                 t["exit_code"] == 0
+                and result["plan"] == binding
+                and result["claim"] == t["claim"]
+                and result["source_unchanged"] is True
                 and set(result["outputs"]) == set(p["output_names"])
                 and result["updates_per_arm"] == p["updates_per_arm"],
                 "FINAL_OUTPUTS",

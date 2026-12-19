@@ -184,16 +184,25 @@ def monitor_exit(path, successful):
     records = path.read_text().splitlines()
     need(sum(" event=start " in line for line in records) == 1, "SINGLE_ACTUAL_GUARD_START")
     if successful:
-        exits = [line for line in records if " event=exit child_status=0 " in line]
-        need(len(exits) == 1 and not any(" event=fatal " in line for line in records),
-             "ACTUAL_MONITOR_COMPLETED")
-        summary = dict(x.split("=", 1) for x in exits[0].split()[1:])
+        exits = [line for line in records if " event=exit " in line]
+        need(len(exits) == 1, "HOST_MONITOR")
+        need(" event=exit child_status=0 " in exits[0]
+             and records.index(exits[0]) > next(i for i,line in enumerate(records) if " event=start " in line)
+             and not any(" event=fatal " in line for line in records), "ACTUAL_MONITOR_COMPLETED")
+        fields = [x.split("=", 1) for x in exits[0].split()[1:]]
+        summary = dict(fields)
+        need(len(summary) == len(fields), "ACTUAL_MONITOR_FIELDS")
         need(int(summary["telemetry_samples"]) > 0
-             and float(summary["peak_core_temp_c"]) <= GUARD_LIMITS["GPU_MAX_CORE_TEMP_C"]
-             and float(summary["peak_memory_temp_c"]) <= GUARD_LIMITS["GPU_MAX_MEMORY_TEMP_C"]
-             and float(summary["peak_power_draw_w"]) <= GUARD_LIMITS["GPU_MAX_POWER_DRAW_W"]
-             and int(summary["peak_memory_used_mib"]) <= GUARD_LIMITS["GPU_MAX_MEMORY_USED_MIB"],
+             and 0 <= float(summary["peak_core_temp_c"]) <= GUARD_LIMITS["GPU_MAX_CORE_TEMP_C"]
+             and 0 <= float(summary["peak_memory_temp_c"]) <= GUARD_LIMITS["GPU_MAX_MEMORY_TEMP_C"]
+             and 0 <= float(summary["peak_power_draw_w"]) <= GUARD_LIMITS["GPU_MAX_POWER_DRAW_W"]
+             and 0 <= int(summary["peak_memory_used_mib"]) <= GUARD_LIMITS["GPU_MAX_MEMORY_USED_MIB"],
              "ACTUAL_MONITOR_OBSERVATIONS")
+        need(0 <= float(summary["peak_cpu_temp_c"]) <= GUARD_LIMITS["CPU_MAX_TEMP_C"]
+             and 0 <= float(summary["peak_cpu_package_power_w"]) <= GUARD_LIMITS["CPU_MAX_PACKAGE_POWER_W"]
+             and int(summary["min_host_available_bytes"]) >= GUARD_LIMITS["HOST_MIN_AVAILABLE_MEMORY_BYTES"]
+             and int(summary["min_host_commit_headroom_bytes"]) >= GUARD_LIMITS["HOST_MIN_COMMIT_HEADROOM_BYTES"],
+             "HOST_MONITOR")
         return summary
     return {"successful": False}
 

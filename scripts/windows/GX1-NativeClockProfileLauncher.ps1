@@ -6,11 +6,14 @@ param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{64}$')][string]$ExpectedControllerSha256,
     [string]$Distro = 'Ubuntu-22.04',
     [string]$LinuxUser = 'andre2',
-    [string]$Python = '.venv/bin/python',
+    [string]$Python = '/home/andre2/src/GX1_CURRENT/scripts/gx1_capped_campaign_control.sh',
     [string]$CampaignControlRepo = $SourceRepo
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+if ($Python -cne '/home/andre2/src/GX1_CURRENT/scripts/gx1_capped_campaign_control.sh') {
+    throw 'Campaign bookkeeping requires the canonical capped audit wrapper'
+}
 $ProgressPreference = 'SilentlyContinue'
 $controller = Join-Path $WindowsControllerSourceRoot 'scripts\windows\GX1-RandomAccessCampaignV2Controller.ps1'
 if ((Get-FileHash -LiteralPath $controller -Algorithm SHA256).Hash.ToLowerInvariant() -cne $ExpectedControllerSha256) {

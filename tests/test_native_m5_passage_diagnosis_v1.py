@@ -143,3 +143,61 @@ configure_frozen_sequence_cuda_cache "$@"
         assert status(bad) == 75
     (tmp_path / d.NAME).mkdir()
     assert status(args) == 75
+
+
+@pytest.mark.parametrize("role", ["preflight", "cuda_preflight"])
+def test_final_rejects_duplicate_logs_unpinned_preflight_or_unknown_exit(role):
+    term = dict(
+        plan="plan",
+        status="COMPLETE",
+        exit_code=0,
+        source_unchanged=True,
+        result="r",
+        test_data_used=False,
+        relaunch_allowed=False,
+        remaining_invocations=0,
+    )
+    claim = dict(
+        plan="plan",
+        policy="policy",
+        source_archive="src",
+        execution=dict(guard_log_path="job"),
+        TEST_authorized=False,
+        remaining_invocations=0,
+        **{role: "dry"},
+    )
+    dry = dict(
+        plan="plan",
+        source_archive="src",
+        status=d.cuda.PREFLIGHT_PASS,
+        execution=dict(guard_log_path="dry"),
+    )
+    lane = dict(source_archive="src", **{role: "dry"})
+
+    def check(t, c, pre):
+        d.runner.check_terminal(
+            t, c, pre, binding="plan", policy="policy", lane=lane, preflight_key=role
+        )
+
+    check(term, claim, dry)
+    abort = dict(term, status="ABORTED", exit_code=1, failure="runtime")
+    del abort["result"], abort["source_unchanged"]
+    check(abort, claim, dry)
+    for bad in [
+        dict(term, exit_code=False),
+        dict(term, relaunch_allowed=True),
+        dict(abort, failure=""),
+        dict(abort, status="UNKNOWN"),
+        dict(abort, exit_code=0),
+        dict(abort, result="r"),
+    ]:
+        with pytest.raises(ValueError, match="PAIRED_TERMINAL"):
+            check(bad, claim, dry)
+    for bad in [
+        dict(claim, execution=dry["execution"]),
+        dict(claim, **{role: "other"}),
+        dict(claim, remaining_invocations=False),
+        dict(claim, TEST_authorized=True),
+    ]:
+        with pytest.raises(ValueError, match="PAIRED_TERMINAL"):
+            check(term, bad, dry)

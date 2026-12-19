@@ -198,7 +198,11 @@ def test_dynamic_private_bounded_control_flow_and_fail_closed_evidence(tmp_path,
             raise RuntimeError('synthetic prepare block')
         return {'arrays':{'parent_rows':parents}, 'gc':{'layout':{}}}, {'lead_minutes': np.arange(1, 1441, dtype=np.int64)}, view, None, ordered
     monkeypatch.setattr(prefix,'_prepare',prepare)
-    monkeypatch.setattr(groups,'compile_full_gc_mtf_entry_execution_profile',lambda *args:profile)
+    def compile_profile(history, *, unobserved_units_profile):
+        assert history is context['fitted']['gc_mtf_history']
+        assert unobserved_units_profile is view.get('unobserved_units_profile')
+        return profile
+    monkeypatch.setattr(groups,'compile_full_gc_mtf_entry_execution_profile',compile_profile)
     monkeypatch.setattr(prefix,'_prefix_prior',lambda *args:{'synthetic':True})
     def batch(prepared,targets,view,selected,np):
         return {'witness':{'parent_rows':selected.tolist()}}, {

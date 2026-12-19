@@ -62,22 +62,7 @@ def monitor(name, *, job=f):
     return path
 
 
-def check_monitor(log, successful):
-    summary = cuda.monitor_exit(log, successful)
-    if successful:
-        limits = cuda.GUARD_LIMITS
-        need(
-            sum(" event=exit " in line for line in log.read_text().splitlines()) == 1
-            and float(summary["peak_cpu_temp_c"]) <= limits["CPU_MAX_TEMP_C"]
-            and float(summary["peak_cpu_package_power_w"])
-            <= limits["CPU_MAX_PACKAGE_POWER_W"]
-            and int(summary["min_host_available_bytes"])
-            >= limits["HOST_MIN_AVAILABLE_MEMORY_BYTES"]
-            and int(summary["min_host_commit_headroom_bytes"])
-            >= limits["HOST_MIN_COMMIT_HEADROOM_BYTES"],
-            "HOST_MONITOR",
-        )
-    return summary
+check_monitor = cuda.monitor_exit
 
 
 def check_lane(policy, lane, ref, dry, src, dry_path):
@@ -157,7 +142,8 @@ def run(ref, dry, *, job=f):
     dr = h.file_ref(dry_path)
     checked = h.read(dr)
     need(
-        checked["plan"] == ref
+        (job is f or lane["cuda_preflight"] == dr)
+        and checked["plan"] == ref
         and checked["status"] == cuda.PREFLIGHT_PASS
         and checked["source_archive"] == lane["source_archive"] == src
         and h.read(lane["preflight"])
@@ -229,7 +215,7 @@ def run(ref, dry, *, job=f):
                 base,
                 status="ABORTED",
                 exit_code=1,
-                failure=str(exc),
+                failure=str(exc) or type(exc).__name__,
                 wall_seconds=time.monotonic() - start,
             ),
         )
@@ -256,13 +242,25 @@ def finalize(ref, *, job=f):
     term = h.file_ref(job.ROOT / "TERMINAL.json")
     t = h.read(term)
     claim = h.read(t["claim"], job.ROOT / "CLAIM.json")
-    need(
-        t["plan"] == claim["plan"] == ref
-        and h.read(ref) == job.plan()
-        and t["remaining_invocations"] == 0
-        and t["test_data_used"] is False
-        and claim["policy"] == h.file_ref(h.POLICY),
-        "FORWARD_TERMINAL",
+    plan = h.read(ref)
+    need(plan == job.plan(), "FORWARD_TERMINAL")
+    policy, lane = diag.policy(
+        ref, True, key=job.NAME.lower(), root=job.ROOT, parent=job.PARENT
+    )
+    dry_path = h.EVIDENCE / (job.NAME + "_CUDA_PREFLIGHT.json")
+    dry = h.read(claim["cuda_preflight"], dry_path)
+    if job is d:
+        check_lane(policy, lane, ref, False, claim["source_archive"], dry_path)
+    else:
+        lane = dict(lane, cuda_preflight=h.file_ref(dry_path))
+    d.runner.check_terminal(
+        t,
+        claim,
+        dry,
+        binding=ref,
+        policy=policy,
+        lane=lane,
+        preflight_key="cuda_preflight",
     )
     refs = [
         ref,
@@ -273,7 +271,7 @@ def finalize(ref, *, job=f):
         claim["source_archive"],
         h.file_ref(h.EVIDENCE / (job.NAME + "_RUN.log")),
     ]
-    for record in (claim, h.read(claim["cuda_preflight"])):
+    for record in (claim, dry):
         log = monitor(record["execution"]["guard_log_path"], job=job)
         check_monitor(log, record is not claim or t["status"] == "COMPLETE")
         refs.append(h.file_ref(log))
@@ -291,6 +289,9 @@ def finalize(ref, *, job=f):
                     result["full_train_diagnosis"] is True
                     and result["optimizer_updates"] == 0
                     and result["model_weights_unchanged"] is True
+                    and result["native_forwards"] == plan["maximum_native_forwards"]
+                    and result["checkpoint_sha256"]
+                    == h.read(plan["parent_result"])["final_sha256"]
                     and result["dev_scored"]
                     is result["test_data_used"]
                     is result["training_authorized"]

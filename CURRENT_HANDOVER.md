@@ -24,17 +24,98 @@ Faglig gjennomgått er de aktive løpene for data, mål, maskering, oppdatering,
 gjenopptak, prognose, rapport og vakter. Utenfor disse gjenstår faglig kontroll.
 Overleveringen viser nå avsluttet førstepassasje foran eldre price-fact-status.
 
-**Avgrenset diagnose etter steg 80.** Én fryst måling på TRAIN 2021–2024.
-Gjenopprett begge modeller og AdamW, gjenskap tapet på de 20 480 besøkte
-radene og rapporter resten separat. Felles normalisering og startfordeling.
-Del tapet i tid, treff på begge sider i samme M5 og retning. Kontroller
-fortegn, kalibrering og rangering. M15 og H1 bruker én enhet av hver ATR
-kun til rangering av fryste M5-prognoser. For hver av åtte familier, fem
-tidsrammer og egen D1-kontekst byttes sammenhengende innganger fra 4 096
-tidligere rader på åtte faste batcher per år. Overlappende felt følger
-samme bytte. Positiv tapsendring betyr svekkelse ved bytte i utvalget.
-Ingen ny fasit for trening, modellendring, DEV-skåring eller adgang til TEST.
-Vaktlogg må ha én vellykket avslutning og overholde grenser for CPU og vert.
+**Fryst diagnose 001 fullført og forbrukt.** Kilde `decf5ae64`, plan
+`61e91e11430a`, terminal `2d40ea93a5ff`, resultat `a5948bb39168`,
+SOURCE `47fcfa3a5761` og FINAL `c5d76799a1bb`. 115 og 10 medlemmer lest
+tilbake på samme fysiske disk. Begge modeller gjenskapte besøksrekkefølge og
+tap etter steg 80. Identisk kontrollpunkt inkludert AdamW og RNG. 1 557
+fremoverpass per modell, 932,53 s, 589 målinger. Maks GPU 63 °C, minne
+74 °C, 197,62 W, 1 614 MiB. Ingen oppdateringer, DEV-skåring eller TEST.
+
+**Retning er ikke godkjent.** På alle 283 363 TRAIN-rader var det første
+logitgapet OPP minus NED positivt også uten lært konstantledd. På de 262 883
+ubenyttede radene var startgapet −0,000192, lært konstantledd +0,000720 og
+gjennomsnittlig samlet gap +0,085455. Det skjulte bidraget fra modellen
+dominerte. Laveste første gap var +0,044629. Det sene bidraget kan ha
+begge fortegn. Alle 262 521 rader med gyldig prognose ga kumulativt OPP
+ved hver av 10, 15, 30, 60, 240 og 1 440 min. Ved 60 min var 239 936
+fasiter sammenlignbare. Sekvens traff 49,966 %, lik alltid OPP, mot
+49,502 % for siste bevegelse og 50,314 % for kompakt. Sekvensens årlige
+AUC var 0,4990–0,5020 på samme utvalg. Ingen begrunnelse for et terskelskift.
+
+Tap per utstedelse på de samme 262 883 TRAIN-radene. Alle summer før avrunding.
+Betegnelsen ubesøkt gjelder bare vektoppdateringer. Vinduer kan overlappe.
+
+| Modell | Tid | Begge sider i samme bar | Retning | Sum |
+| --- | ---: | ---: | ---: | ---: |
+| Start | 0,895148 | 0,251296 | 0,637302 | 1,783745 |
+| Kompakt | 0,875113 | 0,250304 | 0,637299 | 1,762716 |
+| Sekvens | 0,845885 | 0,242946 | 0,637999 | 1,726830 |
+
+Sekvensens gevinst fordelte seg på tid 86,56 %, tvetydighet 14,67 % og
+retning −1,23 %. Blant 241 703 entydige treff økte tap per retning fra
+0,693147 til 0,693906. Tilsvarende for de besøkte radene var 0,693148
+til 0,693617 på 18 880 treff. Ingen av armene er kvalifisert for skalering.
+
+**Alternative ATR-enheter.** Ubesøkte rader, 60 min fra utstedelse og
++5 som anker. Årlige AUC-intervaller for sekvens. Treff inkluderer samme
+bar, retning krever kjent side og kjent siste bevegelse. 251 234 komplette
+prisbaner per skala. Fryst M5-rangering, ingen ny kalibrering. Klokke og antall
+åpne steg kan også forklare deler av treffrangeringen.
+
+| ATR | Treff | Felles retning | AUC treff | AUC retning | ρ maksutslag |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 M15 | 172 358 | 171 008 | 0,745–0,783 | 0,493–0,505 | 0,463–0,530 |
+| 1 H1 | 57 066 | 56 646 | 0,693–0,732 | 0,498–0,520 | 0,371–0,464 |
+
+På hele TRAIN ga 0,5 M5, 1 M5, 1 M15 og 1 H1 henholdsvis 19 622,
+2 215, 652 og 802 treff på begge sider i samme bar. Ufullstendige forløp
+uten kjent utfall økte fra 3 091 via 7 601 og 26 281 til 47 247.
+Forskjellen fra kontrollen kombinerer multiplikator og tidsramme.
+
+**Følsomhet på 8 192 rader fordelt på 32 batcher.** Alle 14 bytter
+påvirket begge modeller på alle radene. Endring i logaritmisk tap per
+million utstedelser, positivt når opprinnelig input ga lavere tap.
+De to siste kolonnene er kun retningsdelen. Ingen uavhengig eller kausal
+merverdi er påvist. D1-kontekst alene bytter fire felt, mens dagsserien
+delvis bærer samme informasjon. Bruk D1-raden for det samlede byttet.
+
+| Bytte | Kompakt | Sekvens | K retning | S retning |
+| --- | ---: | ---: | ---: | ---: |
+| Struktur | 604 | 593 | 4,9 | −4,0 |
+| Likviditet | 2 950 | 1 007 | 18,0 | −16,5 |
+| Trend og EMA | 225 | −163 | 14,3 | 9,9 |
+| Volatilitet og kompresjon | 5 829 | 20 165 | −21,3 | −114,3 |
+| Momentum | 3 703 | 17 397 | −24,8 | −90,6 |
+| Sesjon og regime | 1 007 | 6 013 | 5,1 | −46,4 |
+| Geometri | 841 | 194 | −21,4 | −11,2 |
+| Lysestaker | 813 | 59 | −4,2 | −10,0 |
+| M5 | 8 856 | 57 949 | −29,1 | −107,8 |
+| M15 | 4 657 | 1 471 | −11,7 | −19,8 |
+| H1 | 1 124 | 324 | −19,0 | −7,5 |
+| H4 | 1 106 | −402 | 12,4 | −11,6 |
+| D1 | 360 | −294 | 16,6 | −9,6 |
+| D1-kontekst alene | 16 | −352 | −1,6 | −5,8 |
+
+**Kildekontroll.** På `decf5ae64` ble 1 716 Python-filer og 311 JSON-filer
+også kontrollert for navnebruk, lukkede variabler og referanser til andre
+filer. `E/GX1_DEEP_SOURCE_AUDIT_decf5ae64e04.json`, SHA-256
+`aef78c648c881bee0087358f7d98086661f02475c46617d878534e7bb1e9f35a`.
+19 mulige udefinerte navn skyldtes utsatte typer, faste løkkeforløp og
+synkrone hooks. To parservarsler om tildeling til match ble avkreftet ved
+Python-kompilering. 223 B023 og 180 F811 er statiske kandidater som må
+klassifiseres, ikke konstaterte feil. 38 JSON-filer med mulige referanser
+utenfor dagens tre, inkludert historiske bindinger og kommandostrenger.
+De to eldre DIRECTION_PATH-rapportene i policy finnes med riktig hash
+i Git ved `b6f62788655408525c403bfc20bf30161e05226d`. Ingen omskriving.
+
+Etter sluttarkivet ble kontroll av to ulike vaktlogger, forhåndskvittering
+og terminalstatus skjerpet for begge førstepassasjerutene. Begge eldre
+Windows-inngangene for kampanjekontroll binder nå den ressursbegrensede
+kontrollruten. Det er kun kildeendringer. Ingen installasjon eller aktivert
+Windows-oppgave. 74 fokuserte tester bestod. Alle ni PowerShell-filer bestod
+syntakskontroll med Windows PowerShell. Dokumentindeksen og testene for tidsgrenser og
+profilsignatur ble rettet. Ingen endring av modellfunksjon eller datagrunnlag.
 
 **EXTEND 002 fullført og forbrukt.** Kilde `0b96ddb2e`, oppstart 105,
 terminal `baab01edbaf2`, resultat `f7eb4fee1377`, SOURCE `7153d6c80c45`,

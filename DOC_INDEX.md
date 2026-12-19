@@ -19,7 +19,7 @@ den siste overleveringen. Gamle mål-/veikart-/renselogger finnes i Git.
 - [Ti prioriteringer for GX1](docs/PATH_SESSION_EVENTS.md) — markedstid, prisbredde, første treff, motbevegelse, vending og sammenligningsgrunnlag. [Horisont- og kostnadstall](docs/PATH_SESSION_EVENT_COUNTS.md).
 - [Betinget retning og gjennomførbarhet](docs/PATH_CONDITIONAL_AUDIT.md) — tidsmål, sene ekstremer, felles modeller og netto fra første mulige inngang. [Alle horisonter](docs/PATH_CONDITIONAL_LEADS.md).
 - [Prisbanerevisjon](docs/PATH_FORECAST_AUDIT.md) — fryste MFE-bidrag, klokker, økonomi, feltregister og ubeviste grenser.
-- docs/FEATURE_AUDIT.md — individuell featurekontroll, rettelser og grenser (feltregisteret ligger i git-historikken).
+- [Featurekontroll](docs/FEATURE_AUDIT.md) — feltkontrakter i `FIELD_CONTRACTS001` under bevisroten, rettelser og grenser. [Feltregisteret fra 17.10](docs/FEATURE_AUDIT_INVENTORY_20261017.json) er historisk kildebevis.
 - docs/ENTRY_TARGET_AUDIT.md — uavhengige native/GC Entry-formler, rårekonstruksjon, kost-/klokkegap og GC-maskefrafall.
 - docs/ENTRY_EVALUATION_CORRECTION.md — separate terminal-/kalendervarianter, v3-kostprojeksjon, L1-masker og P0-forberedelse.
 - docs/GC_ORDER_FLOW_RESEARCH.md — pauset GC-kildeaudit/A/B/C-protokoll.
@@ -33,9 +33,10 @@ Frosne configs/research/NATIVE_V38_* og GC-protokoller redigeres ikke for
 dokumenthygiene. docs/RISK_OBJECTIVE_20260914.json er hash-bundet av policy.
 V29_EVENT_SURFACE_DESIGN_20260811.md, INDICATOR_FIDELITY_AUDIT_20260813.md og
 PROJECT_DEEP_REVIEW_20260919.md er referert av beholdte kontrakteiere.
-PREREGISTERED_DIRECTION_TEST_20260820.md og de tre
-*BASELINES/MECHANISMS_PREREG_20260927.md-dokumentene binder beholdte offline
-diagnoseinstrumenter. Ingen av dem er en aktuell kjøreordre.
+[Retningstesten](docs/PREREGISTERED_DIRECTION_TEST_20260820.md),
+[makroreferansene](docs/MACRO_EVENT_BASELINES_PREREG_20260927.md) og
+[de modellfrie referansene](docs/MODEL_FREE_BASELINES_PREREG_20260927.md)
+binder beholdte offline diagnoseinstrumenter. Ingen av dem er en aktuell kjøreordre.
 
 Bevis-/retentionregistre, rådata, checkpoints og aktive inputmanifester er
 ikke fylldokumenter. Avsluttede statusoppdateringer beholdes ikke som nye
