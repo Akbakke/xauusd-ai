@@ -45,6 +45,9 @@ def _passage(repo, role, stage):
         ("adamw", "M5_FIRST_PASSAGE_ADAMW_20261219_001"),
         ("readout", "M5_FIRST_PASSAGE_READOUT_20261219_001"),
         ("early", "M5_FIRST_PASSAGE_EARLY_20261219_001"),
+        ("mwarm", "M5_FIRST_PASSAGE_MWARM_20261219_001"),
+        ("mcold", "M5_FIRST_PASSAGE_MCOLD_20261219_001"),
+        ("mfit", "M5_FIRST_PASSAGE_MFIT_20261219_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

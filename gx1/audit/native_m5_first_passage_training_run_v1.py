@@ -1,4 +1,4 @@
-"""Four exact paired campaign roles. Only the protected GPU command may claim."""
+"""Exact paired campaign roles. Only the protected GPU command may claim."""
 
 import os
 from pathlib import Path
@@ -23,6 +23,8 @@ ref, read = h.file_ref, h.read
 ROLES = dict(
     zip(("warm", "cold", "scientific", "extension"), boot.PASSAGE_STAGES, strict=True)
 )
+MOMENTUM = {"mwarm": 4, "mcold": 2, "mfit": 48}
+ROLES.update(zip(MOMENTUM, boot.MOMENTUM_STAGES, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -97,6 +99,11 @@ def qualify_inputs(role):
         masks=full["train_masks"],
         basis=full["basis"],
     )
+    if role in MOMENTUM:
+        from gx1.audit import native_m5_passage_momentum_v1 as momentum
+
+        tr, selected = momentum.inputs(role, policy, trajectory, full, lane)
+        return ctx, full, tr, selected, lane
     if role == "extension":
         parent = read(lane["result"])
         need(
@@ -218,9 +225,11 @@ def make(role):
         scale_result=full["scale_result"],
         data_result=full["data_result"],
         output_root=str(h.EVIDENCE / name),
-        output_names=[] if role == "cold" else [work.CHECKPOINT],
+        output_names=[] if role in ("cold", "mcold") else [work.CHECKPOINT],
         maximum_invocations=1,
-        updates_per_arm=48
+        updates_per_arm=MOMENTUM[role]
+        if role in MOMENTUM
+        else 48
         if role == "extension"
         else work.STEPS[role] - (work.CURSOR if role == "cold" else 0),
         execution=dict(
@@ -241,6 +250,22 @@ def make(role):
             estimate="48 backward batches, 80 TRAIN and 413 later forward batches. Approx 10-13 minutes. Existing 870s internal deadline.",
             stop="All paired guards. Freeze and read back step 80 before DEV. No selection, no TEST, no replay.",
         )
+    if role in MOMENTUM:
+        from gx1.audit import native_m5_passage_momentum_v1 as momentum
+
+        need(
+            q["trajectory"] == trajectory and q["sources"] == momentum.sources(),
+            "MOMENTUM_CONTRACT",
+        )
+        plan.update(
+            blocks=trajectory["blocks"],
+            panel_rows_sha256=trajectory["panel_rows_sha256"],
+            dev_scored=False,
+            selection=False,
+            question="Does resetting only incoming exp_avg for the first four sequence readout weight rows improve +60 separation overall and in 2023 without worsening direction, prefix loss or calibration?",
+            stop="Exact replay through step 36, compact parity every step, one continuation from original step 32, no qualification weights in fit. No DEV or TEST.",
+            estimate="4 or 2 replay steps or 48 matched steps and frozen TRAIN scores. Internal limit 870 seconds.",
+        )
     return plan
 
 
@@ -260,7 +285,7 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension"))
+        is (active and p["role"] in ("scientific", "extension", "mfit"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -397,7 +422,14 @@ def run(binding, role, dry):
     signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        out = work.extend(p, guard) if role == "extension" else work.measure(p, guard)
+        if role in MOMENTUM:
+            from gx1.audit import native_m5_passage_momentum_v1 as momentum
+
+            out = momentum.measure(p, guard)
+        else:
+            out = (
+                work.extend(p, guard) if role == "extension" else work.measure(p, guard)
+            )
         guard["enabled"] = False
         end = power(scope)
         need(
@@ -500,6 +532,11 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
+        if role in MOMENTUM:
+            tr = p["trajectory"]
+            refs.extend([tr["start_result"], tr["control_result"], tr["early_plan"]])
+            if role != "mwarm":
+                refs.append(tr["early_result"])
         if role == "extension":
             tr = p["trajectory"]
             refs.extend([tr["dev_plan"], tr["dev_result"]])

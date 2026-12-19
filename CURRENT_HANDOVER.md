@@ -6,6 +6,26 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### Én avgrenset kontroll av innkommende AdamW-momentum
+
+Bruker åpnet for en liten treningstest ved behov. Den lokale EARLY-målingen
+avgjør ikke effekten over 48 steg. Én kandidat og uendret kompaktkontroll,
+ingen endring av modell, treningsfunksjon, tidsrammer eller tap. Egne
+engangsplaner med fysisk omstart og kontroll av verten for hver jobb.
+De 116 fokuserte testene omfatter tilstand, tap, målegrunnlag og sperrer.
+
+- MWARM skal fortsette fra originalt steg 32 til 36 og lagre steg 34.
+- MCOLD skal gjenskape 35 og 36 eksakt etter ny oppstart fra 34.
+- MFIT skal starte fra originalt steg 32 og gjenskape de fire første stegene
+  før resten av de 48. Kontroller kompaktmodell, rekkefølge og RNG mot
+  originalen. Bare de 512 innkommende verdiene i sekvensens førstemoment
+  nulles før hvert steg. Ingen justering av læringsrate eller momentkorreksjon.
+- På de samme 8 192 TRAIN-radene kreves bedre skille og AUC ved +60
+  samlet og på 2023, uten høyere retnings- eller totaltap, absolutt
+  kalibreringsfeil for OPP, Brier for retning +60 eller treff +10 og +60.
+  Dette er en intern utsiling på gjenbrukte TRAIN-data. Ingen DEV, TEST,
+  full epoke, oppskalering eller økonomisk påstand.
+
 ### EARLY 001 er fullført og forbrukt
 
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_early`.

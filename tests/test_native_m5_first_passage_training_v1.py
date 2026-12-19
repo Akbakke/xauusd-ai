@@ -128,7 +128,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit"),
         TEST_authorized=False,
     )
     x = dict(
