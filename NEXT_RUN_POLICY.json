@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SCALE_COMPLETE_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SCALE_COMPLETE_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -4035,6 +4035,25 @@
         "test_data_used": false,
         "training_authorized": false
       },
+      "latest_first_passage_scale": {
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_FINAL.receipt.json",
+          "sha256": "73d42e44593509fcdab2c57bb2f18131be55be3e5200d9323bf14e120e585409"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_PLAN.json",
+          "sha256": "256feb24b34483af01dcef55bdecdc47fca737bec5472a81d392d85f585d6a70"
+        },
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+          "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+        },
+        "scope": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
+          "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
+        }
+      },
       "latest_first_passage_shared": {
         "all_class_support": 9,
         "batches": 1109,
@@ -5254,8 +5273,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
-        "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
+        "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5264,9 +5283,9 @@
         "isolated GC increment",
         "untouched generalization and positive executable edge"
       ],
-      "latest_terminal_evidence_scope": "Shared first passage independent TRAIN replay exact for forecast, state, RNG and gradient, 283363 rows, 1109 batches, gradient on all 1032 readout parameters in each year. Initial forecasts unchanged, 258/287 risk leads extrapolated. No DEV scoring here or training.",
+      "latest_terminal_evidence_scope": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "first_passage_shared_restore",
+      "latest_terminal_role": "first_passage_scale",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6179,6 +6198,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/TERMINAL.json",
           "sha256": "3794d1be7f1d4ade8a1416ce21faa275b5a8398d7284be23a6f8277686f07857"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_scale_20261219_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/CLAIM.json",
+          "sha256": "c343299efff09684f24164f3ac0b479da46e385abe43b4bc9bf92f0108c6372f"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_FINAL.receipt.json",
+          "sha256": "73d42e44593509fcdab2c57bb2f18131be55be3e5200d9323bf14e120e585409"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_PLAN.json",
+          "sha256": "256feb24b34483af01dcef55bdecdc47fca737bec5472a81d392d85f585d6a70"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_PREFLIGHT.json",
+          "sha256": "f7d2475b89b338d23d2819ab254a8102a21e589c93d8552e7b963bac5752a5d0"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "637e401a985a8d1c5c1b3b39f369edb684a3b80582c35d7fc13bdd7b066d1f47"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+          "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_SOURCE.receipt.json",
+          "sha256": "f5e951d7843575d0e97388606a47435c34b8379115d7b8fea771cbde0d220f7a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
+          "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
         },
         "training_authorized": false
       },
@@ -10322,7 +10382,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Training disabled. Require separately admitted matched TRAIN comparison with later frozen DEV and temporal support reporting. Authentic calendar and isolated GC evidence remain open. TEST sealed.",
+      "next_action": "Single integrator. Qualify native technical sequence INITIAL and mechanics on common TRAIN rows. Phase 6 scaling and GC deferred, TEST sealed.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -10404,7 +10464,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-18T23:13:06.081185+00:00",
+      "observed_utc": "2026-12-19T13:12:08.656580+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10417,20 +10477,21 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Matched TRAIN basis, compact shared INITIAL and fixed reference scores bound to closed reports. Reused DEV has 19 and 17 directly supported risk steps. Next qualify the sequence INITIAL and mechanics on identical TRAIN rows, then verify actual per-row masks for both arms before comparison. No training or selection on reused DEV.",
+        "current_milestone": "Single integrator. Qualify native technical sequence INITIAL and mechanics on common TRAIN rows. Phase 6 scaling and GC deferred, TEST sealed.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
-          "economics": "no edge established",
+          "economics": "Rechecked all 24 frozen historical cases, each net below zero. No economics for untrained passage.",
           "first_passage": "zero updates, shared head verified on all four TRAIN years",
           "gc": "metadata only, 26-month isolated comparison pending",
           "old_direction": "0/287 then 268/287 wins vs both on reused DEV",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
+          "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "same physical TRAIN axes, separate INITIAL, mechanics and matched training pending",
           "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. No current training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
-        "operator_request": "lag deg et langsiktig m\u00e5l og rett disse 10 prioriteringene n\u00e5",
+        "operator_request": "19 Dec: single integrator, phases 1\u20134 and 7. ATR 0.5 is a starting point. No phase 6 until stable and reviewed. No phase 5.",
         "priorities": [
           "versioned as-of XAU practice calendar",
           "market-time target coverage",
@@ -11012,7 +11073,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
+      "status": "FIRST_PASSAGE_SCALE_COMPLETE_NO_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -12414,8 +12475,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
-      "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
+      "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -12424,9 +12485,9 @@
       "isolated GC increment",
       "untouched generalization and positive executable edge"
     ],
-    "latest_terminal_evidence_scope": "Shared first passage independent TRAIN replay exact for forecast, state, RNG and gradient, 283363 rows, 1109 batches, gradient on all 1032 readout parameters in each year. Initial forecasts unchanged, 258/287 risk leads extrapolated. No DEV scoring here or training.",
+    "latest_terminal_evidence_scope": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "first_passage_shared_restore",
+    "latest_terminal_role": "first_passage_scale",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -12439,7 +12500,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Training disabled. Require separately admitted matched TRAIN comparison with later frozen DEV and temporal support reporting. Authentic calendar and isolated GC evidence remain open. TEST sealed.",
+    "next_action": "Single integrator. Qualify native technical sequence INITIAL and mechanics on common TRAIN rows. Phase 6 scaling and GC deferred, TEST sealed.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -12491,7 +12552,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-18T23:13:06.081185+00:00",
+    "observed_utc": "2026-12-19T13:12:08.656580+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -12733,7 +12794,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
+    "status": "FIRST_PASSAGE_SCALE_COMPLETE_NO_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -13514,6 +13575,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/TERMINAL.json",
       "sha256": "3794d1be7f1d4ade8a1416ce21faa275b5a8398d7284be23a6f8277686f07857"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_scale_20261219_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/CLAIM.json",
+      "sha256": "c343299efff09684f24164f3ac0b479da46e385abe43b4bc9bf92f0108c6372f"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_FINAL.receipt.json",
+      "sha256": "73d42e44593509fcdab2c57bb2f18131be55be3e5200d9323bf14e120e585409"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_PLAN.json",
+      "sha256": "256feb24b34483af01dcef55bdecdc47fca737bec5472a81d392d85f585d6a70"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_PREFLIGHT.json",
+      "sha256": "f7d2475b89b338d23d2819ab254a8102a21e589c93d8552e7b963bac5752a5d0"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "637e401a985a8d1c5c1b3b39f369edb684a3b80582c35d7fc13bdd7b066d1f47"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+      "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001_SOURCE.receipt.json",
+      "sha256": "f5e951d7843575d0e97388606a47435c34b8379115d7b8fea771cbde0d220f7a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
+      "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
     },
     "training_authorized": false
   },
@@ -21331,14 +21433,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Training disabled. Require separately admitted matched TRAIN comparison with later frozen DEV and temporal support reporting. Authentic calendar and isolated GC evidence remain open. TEST sealed.",
-  "observed_utc": "2026-12-18T23:13:06.081185+00:00",
+  "next_action": "Single integrator. Qualify native technical sequence INITIAL and mechanics on common TRAIN rows. Phase 6 scaling and GC deferred, TEST sealed.",
+  "observed_utc": "2026-12-19T13:12:08.656580+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
+  "status": "FIRST_PASSAGE_SCALE_COMPLETE_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

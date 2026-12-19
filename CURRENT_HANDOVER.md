@@ -6,6 +6,40 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+**Én integrator.** Operatøren bestilte fase 1–4 og 7. Fase 6 venter på
+stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
+utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
+
+**Siste kjøring på TRAIN.** `M5_FIRST_PASSAGE_SCALE_20261219_001` er fullført
+og forbrukt på 83,59 sekunder. Kilde `a141bc811`, terminal `bd83051c8116`,
+resultat `489074aac619`, FINAL `73d42e445935`. Ingen vektoppdateringer.
+Den opprinnelige fasiten ble gjenskapt radvis for alle 283 363 utstedelser
+i 2021–2024, inkludert grensene for motbevegelse. Ny, separat måling brukte
+én Wilder ATR14 fra siste tilgjengelige bar på hver tidsramme, med samme
+M5-anker ved +5 og uendret ukekalender. Kontrollen lagret sjekksummer for
+ordnede radmasker og fordelte nye treff på seks tidsintervaller.
+
+| Skala | Entydige treff | Etter 60 min | Etter 12 timer | Ukjent ved 24 timer | Steg med risiko av 287 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0,5 M5 | 260 583 | 70 | 0 | 3 091 | 29 |
+| 1 M5 | 272 866 | 10 374 | 0 | 7 601 | 82 |
+| 1 M15 | 251 208 | 65 800 | 1 | 26 281 | 162 |
+| 1 H1 | 224 890 | 163 461 | 1 241 | 47 247 | 257 |
+| 1 H4 | 173 869 | 162 331 | 17 406 | 90 183 | 274 |
+| 1 D1 | 33 705 | 33 299 | 11 425 | 204 290 | 274 |
+
+Et senere kjent treff kan gi informasjon om tid. Økt sensurering begrenser
+tolkningen. Ingen av skalaene hadde et direkte risikosteg ved +24 timer.
+H1 er aktuell for timer, H4 for lengre forløp. Behold kort kontroll og
+egne fem-TF-tilstands- og vendingsmål. Denne målingen rangerer ingen modell.
+
+**Kontroll av eldre fryst modell.** Begge DEV-periodenes gruppetester
+i PATH_FORECAST_AUDIT er avstemt mot lagret resultat. Volatilitet hadde
+størst positiv effekt på MFE-feil i begge perioder. EMA/trend og chart ga
+negativ differanse i begge. Ingen felt fjernes. For A, sluttretning og
+enighet var alle 24 nettoresultater negative mot FLAT. Disse gjelder den
+tidligere modellen. Ingen ny egenkapitalkurve, læring eller handelsadgang.
+
 **Faste referanser for kompakt og sekvens.** `matched_passage_evidence` i
 `native_m5_first_passage_initial_v1` krever autentiserte opplysninger fra
 begge modeller. Lik feil referanse i begge rapporter passerte tidligere.
@@ -35,7 +69,7 @@ Ved senere sammenligning må begge modellrapportene bevise identiske
 radmasker per tidssteg. Felles kildeakser og antall alene beviser ikke
 det. Ingen trening, rangering eller uavhengig bekreftelse.
 
-## Siste kjøring 18. desember 2026 UTC
+## Startmodell 18. desember 2026 UTC
 
 **Startmodell og gjenoppretting verifisert. Ingen trening.** Alle fire
 engangsplanene er forbrukt. Ingen aktiv eller klargjort plan. Siste plan
