@@ -10,13 +10,26 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
-**Drift etter omstart.** Ordinær operatørbestilt Windows-omstart
-13.25.46 UTC på gx1-3090. Ny oppstart, WSL, kilde og 18 sjekksummer ble
-bekreftet. Ingen annen aktiv GX1-jobb observert. Helvertkontrollen 13.27.06
-UTC rapporterte den samme Windows-tjenesten to ganger
-(`codex-windows-sandbox-service.exe`, sesjon 0, ingen barn).
-Tjenesten var signert av OpenAI og ble stående uendret. Oppstarten
-kvalifiserer ikke for trening. Ingen aktiv plan.
+**Vertskontroll 19. desember 2026.** Windows startet 13.40.37 UTC
+(oppstart 98). Signaturen fra OpenAI, sertifikatavtrykket, den eksakte
+filbanen og SHA-256 for Codex 26.1215.5372.0 er kontrollert. Ny kontroll
+kl. 13.49.35 godkjente kun den inaktive tjenesten i sesjon 0 som
+`known_maintenance`. Avledet kontroll endrer egen bane, filbane og
+filhash. Alle krav til tjenestebinding, prosesser, CPU, vinduer, WSL,
+GPU og oppgaver er uendret. Ingen Windows-innstillinger ble endret.
+
+De 85 sperreoppføringene omfattet 35 Windows-prosesser registrert
+to ganger hver, 12 GPU-registreringer og tre kjørende Windows-oppgaver.
+Etter sammenslåing var det 39 ulike prosess-ID-er, alle i sesjon 1.
+Ingen av de 12 GPU-prosessene var GX1. Oppgavene var SystemSoundsService,
+CacheTask og CDSSync. Ingen aktiv installasjon eller annen GX1-jobb.
+
+Bruk `native_m5_first_passage_codex_identity_261215_v1.require_requalification`
+med `current_work.direction_low_adverse_work.first_passage_host_check.identity_receipt`
+i policy. Kvittering `642121551637`, kontroll `14070f64802d`, måling
+`15e2b18cc301`. Hent `qualified_collector` fra verifisert kvittering og
+kjør hele kontrollen på nytt under audit-grensene. Observasjonen er ingen
+admisjon til omstart eller trening. Tidligere planer er forbrukt.
 
 **Første side og økonomi for eldre fryst modell.**
 `M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001` fullført og forbrukt på
@@ -127,9 +140,9 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Avklar vertskontrollens klassifisering av tjenesten
-uten å svekke vaktene. Krev kvalifisert fysisk oppstart, sammenlignbar
-INITIAL, full fremoverberegning og kontroll av oppdateringsmekanikk.
+**Neste steg.** Kontroller verten på nytt etter godkjent utlogging av
+Windows-økten. Behold alle vakter. Krev kvalifisert fysisk oppstart,
+sammenlignbar INITIAL, full fremoverberegning og kontroll av oppdateringsmekanikk.
 Hver fysisk kjøring krever egen engangsplan. Begge treningsrapporter må nå
 vise samme sjekksum som de ordnede kontrollmaskene i SCALE for alle fire
 TRAIN-år (`cfca481dae6a`). To like, men feil maskesett avvises.

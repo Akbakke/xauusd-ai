@@ -3326,6 +3326,35 @@
         },
         "untouched_development_confirmation_proven": false
       },
+      "first_passage_host_check": {
+        "identity_receipt": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PASSAGE_CODEX_IDENTITY_26_1215_5372_0.json",
+          "sha256": "6421215516373ce91197138795bb5070f65721c93412ce5bf300e52641f3299f"
+        },
+        "login_observation": {
+          "blocking_entries": 85,
+          "gpu_pids": 12,
+          "observation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_PASSAGE_HOST_OBSERVATION_20261219T134935695383Z.json",
+            "sha256": "15e2b18cc301ca8f7108fd609fe3b6f5c7beadd2c6eadaf82bd37a1a55d437a4"
+          },
+          "observed_utc": "2026-12-19T13:49:35.625979+00:00",
+          "process_pids": 35,
+          "scheduled_tasks": [
+            "SystemSoundsService",
+            "CacheTask",
+            "CDSSync"
+          ],
+          "service_classification": "known_maintenance",
+          "unique_process_and_gpu_pids": 39
+        },
+        "qualified_collector": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/gx1_passage_host_inventory_codex_26_1215_5372_0.py",
+          "sha256": "14070f64802d907e6cdb5852652f59b73cdad2a11963ca14505fc50a8aa5dcc4"
+        },
+        "reboot_authority": false,
+        "training_authority": false
+      },
       "five_tf_context_interaction_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_TF_CONTEXT_INTERACTION_20261213_001_FINAL.receipt.json",
@@ -10667,7 +10696,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
+      "next_action": "Recheck the whole host with the verified 26.1215.5372.0 service collector after user-approved Windows sign-out. Require a qualified fresh boot, matched full forward and update checks, then separate one-use fit admission. No scaling, GC or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -10749,7 +10778,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T13:32:04.428675+00:00",
+      "observed_utc": "2026-12-19T13:49:35.625979+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10762,10 +10791,11 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
+        "current_milestone": "Recheck the whole host with the verified 26.1215.5372.0 service collector after user-approved Windows sign-out. Require a qualified fresh boot, matched full forward and update checks, then separate one-use fit admission. No scaling, GC or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
+          "codex_host_check": "The exact idle Codex service image passed under the unchanged SCM guard. The logged-in Windows desktop still blocked the whole-host check. No training or reboot admission.",
           "economics": "Rechecked all 24 frozen historical cases, each net below zero. No economics for untrained passage.",
           "first_passage": "zero updates, shared head verified on all four TRAIN years",
           "frozen_sides": "Frozen A on reused DEV at one H1 ATR. Supplementary always-down check exposes direction imbalance. Historical votes lost in all 24 net scenarios. No new model fit, threshold selection or TEST.",
@@ -12786,7 +12816,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
+    "next_action": "Recheck the whole host with the verified 26.1215.5372.0 service collector after user-approved Windows sign-out. Require a qualified fresh boot, matched full forward and update checks, then separate one-use fit admission. No scaling, GC or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -12838,7 +12868,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T13:32:04.428675+00:00",
+    "observed_utc": "2026-12-19T13:49:35.625979+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -21842,8 +21872,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
-  "observed_utc": "2026-12-19T13:32:04.428675+00:00",
+  "next_action": "Recheck the whole host with the verified 26.1215.5372.0 service collector after user-approved Windows sign-out. Require a qualified fresh boot, matched full forward and update checks, then separate one-use fit admission. No scaling, GC or TEST.",
+  "observed_utc": "2026-12-19T13:49:35.625979+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
