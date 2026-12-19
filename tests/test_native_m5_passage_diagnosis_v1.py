@@ -9,6 +9,7 @@ import pytest
 from gx1.audit import native_m5_first_passage_sequence_forward_run_v1 as run
 from gx1.audit import native_m5_passage_diagnosis_v1 as d
 from gx1.audit import native_m5_passage_gradient_v1 as grad
+from gx1.audit import native_m5_passage_side_primary_v1 as primary
 import torch
 
 
@@ -99,7 +100,7 @@ def test_only_frozen_diagnosis(dry):
         )
 
 
-@pytest.mark.parametrize("job", [d, grad])
+@pytest.mark.parametrize("job", [d, grad, primary])
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
     start = script.index("configure_frozen_sequence_cuda_cache()")
@@ -297,3 +298,135 @@ def test_side_primary_matches_independent_losses_and_skips_unsupported_groups(co
         m.train()
         with pytest.raises(ValueError, match="SIDE_PRIMARY_EVAL"):
             grad.side_primary_gradients(m, m.readout(m.shared(x)), t, clock)
+
+
+def test_side_primary_real_route_logic_on_mixed_synthetic_prefixes():
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(72)
+        model = torch.nn.Module()
+        model.shared = torch.nn.Linear(2, 4)
+        model.readout = d.a.risk.SharedTimePassageReadout(4, torch.tensor([4, 2, 3, 1]))
+        model.eval()
+        with torch.no_grad():
+            model.readout.weight.uniform_(-0.1, 0.1)
+        x = torch.randn(7, 2)
+        target = (
+            torch.tensor([2, 7, 4, 0, 6, 288, 2]),
+            torch.tensor([2, 1, 3, -1, -1, 0, 1]),
+        )
+        clock = torch.ones(7, 288, dtype=torch.bool)
+        clock[1, 2:5] = False
+        clock[3] = False
+        logits = model.readout(model.shared(x))
+        candidate = grad.side_primary_gradients(model, logits, target, clock)
+        xr = x.clone().requires_grad_()
+        repeat = model.readout(model.shared(xr))
+        with pytest.raises(ValueError, match="SIDE_OUTPUT"):
+            primary.check_micro(
+                model, candidate, logits, repeat + 1, target, clock, {"x": xr}
+            )
+        actual, contact, rec = primary.check_micro(
+            model, candidate, logits, repeat, target, clock, {"x": xr}
+        )
+        assert contact["x"].all() and xr.grad is None
+        assert (
+            rec["cells"] == 1 + 3 + 3 + 5 + 287 + 1
+            and rec["unique"] == 3
+            and rec["calls"] == 6
+        )
+        assert rec["no_cells"] == 1 and rec["no_unique"] == 3
+        assert rec["comparisons"]["readout"]["max_abs"] == 0
+        assert primary.summarize([rec, rec])["unique"] == 6
+        for key in ("readout.weight", "shared.bias"):
+            with pytest.raises(ValueError, match="SIDE_MISMATCH"):
+                primary.compare({**actual, key: actual[key] + 1}, actual)
+            with pytest.raises(ValueError, match="SIDE_PARAMETER_SUPPORT"):
+                primary.compare({**actual, key: None}, actual)
+        assert all(p.grad is None for p in model.parameters())
+
+
+def test_side_primary_terminal_requires_same_rows_scores_and_full_support(monkeypatch):
+    scores = {
+        k: {
+            "nll": dict(
+                observed_cells=8300,
+                directional_hits=8100,
+                cells_by_class=[150, 4000, 4100, 50],
+            )
+        }
+        for k in d.w.ARMS
+    }
+    parent = dict(
+        panel_rows=8192,
+        panel_rows_sha256="rows",
+        checkpoint_sha256="ck",
+        scores={"80": scores},
+        per_batch=[{k: {"shared": {"norm": {"side": 0.005}}} for k in d.w.ARMS}] * 32,
+    )
+    monkeypatch.setattr(primary, "read", lambda ref: parent)
+    plan = dict(
+        parent_result="p",
+        panel_rows_sha256="rows",
+        maximum_native_forwards=512,
+        maximum_gradient_calls_per_arm=1536,
+    )
+    families = d.a.profiles.compile_technical_only_entry_execution_profile()[
+        "mtf_indices_by_specialist"
+    ]
+    tf = d.a.base.TIMEFRAMES
+    paths = dict(
+        local=list(families),
+        mtf=list(families),
+        sequence_fields={k: dict.fromkeys(families, 1) for k in tf},
+        compact_columns=dict.fromkeys(
+            ["native_D1", *("tf:" + k for k in tf), *("family:" + k for k in families)],
+            1,
+        ),
+    )
+    comparisons = {
+        k: dict(elements=1, different=0, microbatches=256)
+        for k in ("readout", "shared")
+    }
+    rec = dict(
+        cells=8300,
+        unique=8100,
+        no_cells=42,
+        no_unique=50,
+        microbatches=256,
+        calls=1124,
+        no_unique_checks=50,
+        shared_norms=[0.005] * 32,
+        comparisons=comparisons,
+    )
+    out = dict(
+        side_primary_check=True,
+        panel_rows=8192,
+        panel_rows_sha256="rows",
+        checkpoint_sha256="ck",
+        restored_after_sha256="ck",
+        native_forwards=512,
+        optimizer_updates=0,
+        model_weights_unchanged=True,
+        scores=scores,
+        test_data_used=False,
+        training_authorized=False,
+        dev_scored=False,
+        arms=dict.fromkeys(d.w.ARMS, rec),
+        coverage=paths,
+        contact_complete=True,
+        replayed_logits_sha256=dict.fromkeys(d.w.ARMS, "a" * 64),
+    )
+    assert primary.check_result(out, plan)
+    for diff in (
+        dict(panel_rows_sha256="other"),
+        dict(scores={}),
+        dict(coverage=dict(paths, sequence_fields={})),
+        dict(coverage=dict(paths, local=[])),
+        dict(arms=dict.fromkeys(d.w.ARMS, dict(rec, shared_norms=[0.1] * 32))),
+        dict(arms=dict.fromkeys(d.w.ARMS, dict(rec, calls=0))),
+        dict(optimizer_updates=1),
+        dict(restored_after_sha256="bad"),
+        dict(arms=dict.fromkeys(d.w.ARMS, dict(rec, no_unique=49))),
+    ):
+        with pytest.raises(ValueError, match="SIDE_"):
+            primary.check_result(dict(out, **diff), plan)

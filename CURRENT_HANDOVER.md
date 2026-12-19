@@ -6,6 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### SIDE_PRIMARY 001
+
+Operatøren har bestilt én kontroll av `side_primary_gradients` på det
+fryste steg 80 og de samme 8 192 TRAIN-radene. Kontrollkoden er lagt i
+`gx1/audit/native_m5_passage_side_primary_v1.py`. Se aktiv status i policy.
+Kontroller uavhengig gradient, batchsummer, dekning og uendret tilstand.
+Ingen trening, endring av terskler, DEV-utvalg eller TEST.
+
 ### Overtakelse på gx1-3090
 
 Bruk WSL som `andre2`. Start i repoet ovenfor med `git branch --show-current`

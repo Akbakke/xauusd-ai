@@ -1066,12 +1066,13 @@ def paired_passage_observation(policy: dict) -> dict | None:
     binding = work.get("latest_terminal")
     path = Path(str(binding.get("path"))) if isinstance(binding, dict) else None
     match = path and re.fullmatch(
-        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT)_[0-9]{8}_[0-9]{3}", path.parent.name
+        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY)_[0-9]{8}_[0-9]{3}", path.parent.name
     )
     if not match and not str(role).startswith("paired_passage_"):
         return None
     expected = {"WARM": "warm", "COLD": "cold", "FIT": "scientific",
-                "EXTEND": "extension", "DIAGNOSIS": "diagnosis", "GRADIENT": "gradient"}
+                "EXTEND": "extension", "DIAGNOSIS": "diagnosis", "GRADIENT": "gradient",
+                "SIDE_PRIMARY": "side_primary"}
     if (not match or path.name != "TERMINAL.json"
             or role != "paired_passage_" + expected[match[1]]
             or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):

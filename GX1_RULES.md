@@ -15,6 +15,24 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Varig regel for alle GX1-agenter fra 19.12.2026
+
+Vær kritisk til modellen i hver oppgave. Let aktivt etter feil, mangler og
+motstridende resultater i leddene du berører, også hos direkte produsenter
+og forbrukere. Følg de samme radene fra kilde, tidsstempel og normalisering
+gjennom fasit, masker, tap og gradienter til prognose og rapport der det er
+relevant. Dobbeltsjekk resultatet mot en uavhengig beregning eller en
+kvalifisert referanse med samme kilde, kode og omfang. Prøv også tilfeller
+der grunnlaget mangler eller er tvetydig.
+
+Rett påviste avvik ved kilden og legg til en målrettet regresjonstest.
+Når et konkret funn gir en praktisk forbedringsmulighet, beskriv hva som
+skal bli bedre, gjennomfør den minste begrunnede endringen innenfor
+oppdraget og mål den mot samme referanse. Bevar uendrede kontroller og
+negative funn. Oppgi hva som ble undersøkt, hvilke avvik som gjenstår og
+hvilken nytte som fortsatt er ubevist. Fryst kilde, gjeldende fase,
+treningssperrer, TEST-segl og alle kjøringsvakter gjelder fortsatt.
+
 ## Operatørpresisering 14.12.2026 om automatisk omstart
 
 Når en kildekvalifisert GX1-plan krever fersk fysisk Windows-boot, starter

@@ -3,6 +3,9 @@
 Les [GX1_RULES.md](GX1_RULES.md) helt før arbeidet starter. Den er bindende for
 Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt.
 
+- Følg «Varig regel for alle GX1-agenter» i GX1_RULES.md i WSL. Etterprøv
+  modellen kritisk gjennom hele den berørte kjeden. Rett målte avvik,
+  gjennomfør begrunnede forbedringer og dobbeltsjekk resultatet.
 - Bruk bare /home/andre2/src/GX1_CURRENT, branch work/gx1-current.
   Andre worktrees/grener er lagring, aldri arbeidssteder.
 - Flere agenter er vedtatt18.10: avgrens oppgaver og fileierskap.

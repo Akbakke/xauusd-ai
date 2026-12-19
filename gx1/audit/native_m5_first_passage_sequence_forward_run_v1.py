@@ -17,12 +17,13 @@ if __name__ == "__main__":
 from gx1.audit import native_m5_first_passage_sequence_forward_v1 as f
 from gx1.audit import native_m5_passage_diagnosis_v1 as d
 from gx1.audit import native_m5_passage_gradient_v1 as grad
+from gx1.audit import native_m5_passage_side_primary_v1 as primary
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
 
 def validate_route(ref, preflight, env, args, *, job=f):
-    need(job is f or job is d or job is grad, "FROZEN_JOB")
+    need(job is f or job is d or job is grad or job is primary, "FROZEN_JOB")
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
         ["--preflight"] if preflight else []
     )
@@ -238,7 +239,7 @@ def run(ref, dry, *, job=f):
 
 
 def finalize(ref, *, job=f):
-    need(job is f or job is d or job is grad, "FROZEN_JOB")
+    need(job is f or job is d or job is grad or job is primary, "FROZEN_JOB")
     h.capped()
     term = h.file_ref(job.ROOT / "TERMINAL.json")
     t = h.read(term)
@@ -290,6 +291,8 @@ def finalize(ref, *, job=f):
                     (
                         result["full_train_diagnosis"] is True
                         if job is d
+                        else primary.check_result(result, plan)
+                        if job is primary
                         else (
                             result["gradient_panel"] is True
                             and result["panel_rows"] == grad.N
@@ -320,7 +323,12 @@ def finalize(ref, *, job=f):
 
 if __name__ == "__main__":
     job = next(
-        (j for j in (d, grad) if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)), f
+        (
+            j
+            for j in (d, grad, primary)
+            if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
+        ),
+        f,
     )
     binding = h.file_ref(job.PLAN)
     print(run(binding, sys.argv[-1] == "--preflight", job=job), flush=True)
