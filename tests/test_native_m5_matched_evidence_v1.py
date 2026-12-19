@@ -274,3 +274,34 @@ def test_skips_tail_partitions_and_independent_receipts():
             "architecture"
         ]
         assert "missing_or_reused_fit_receipt_sha256" in blocked["blockers"]
+
+
+def test_same_wrong_passage_cohort_is_not_a_match(monkeypatch):
+    from gx1.audit import native_m5_first_passage_initial_v1 as audit
+
+    a, b = arms()
+    basis = {
+        k: a[k]
+        for k in (
+            "fit_rows",
+            "rows_per_partition",
+            "skipped_unsupported_batches",
+            "issue_ns_sha256",
+            "source_rows_sha256",
+            "visit_axis_sha256",
+            "target_sha256",
+            "target_support_sha256",
+        )
+    }
+    monkeypatch.setattr(audit, "matched_train_basis", lambda: basis)
+    assert audit.matched_passage_evidence(a, b)["architecture"]["eligible"]
+    for field in (key for key in basis if key.endswith("_sha256")):
+        left, right = ({**x, field: "0" * 64} for x in (a, b))
+        assert event.matched_evidence(left, right)["architecture"]["eligible"]
+        for pair in ((left, right), (a, right), (left, b)):
+            with pytest.raises(ValueError, match="UNBOUND_PASSAGE_COHORT"):
+                audit.matched_passage_evidence(*pair)
+    # Verified axes cannot promote a zero-update INITIAL to trained evidence.
+    assert not audit.matched_passage_evidence(a, {**b, "updates": 0})["architecture"][
+        "eligible"
+    ]

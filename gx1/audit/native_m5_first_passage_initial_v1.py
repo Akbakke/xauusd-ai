@@ -788,6 +788,116 @@ def shared_plan(parent, cold):
     return p
 
 
+def matched_train_basis():
+    """Reconcile pre-fit evidence from sealed reports without reopening any arrays."""
+    policy = read(gates.ref(host.POLICY))
+    lane = policy[SHARED_COLD.lower()]
+    current = policy["current_work"]["direction_low_adverse_work"][
+        "latest_first_passage_shared_restore"
+    ]
+    terminal = read(lane["terminal"])
+    need(
+        current["result"] == lane["result"]
+        and current["terminal"] == lane["terminal"]
+        and terminal["exit_code"] == 0
+        and terminal["test_data_used"] is False
+        and terminal["result"] == lane["result"]
+        and terminal["plan"] == lane["plan"]
+        and lane["remaining_invocations"] == 0
+        and lane["execution_authorized"] is False,
+        "CLOSED_RESTORE",
+    )
+    p, cold = read(lane["plan"]), read(lane["result"])
+    warm = read(p["parent_result"])
+    need(
+        p["name"] == SHARED_COLD
+        and p["years"] == list(TRAIN)
+        and cold["plan"] == lane["plan"]
+        and warm["plan"] == p["parent_plan"]
+        and set(cold["years"]) == {str(y) for y in TRAIN}
+        and p["timeframes"] == list(base.TIMEFRAMES)
+        and p["horizons"] == list(base.HORIZONS)
+        and p["specification"]["weekly"] == design()["weekly"]
+        and cold["independent_restore_exact"] is True
+        and cold["optimizer_updates"] == 0
+        and cold["test_data_used"] is False
+        and cold["training_authorized"] is False
+        and cold["years"] == warm["years"]
+        and cold["coverage"] == warm["coverage"]
+        and cold["specification"] == warm["specification"] == p["specification"]
+        and p["specification"]["function"] == risk.SHARED_FUNCTION
+        and p["specification"]["batch_rows"] == B,
+        "MATCHED_RESTORE",
+    )
+    data, origin = read(p["data_result"]), read(p["original_result"])
+    axes, counts, targets = [], [], []
+    for year, name in zip(TRAIN, TARGETS, strict=True):
+        key = str(year)
+        cohort = data["years"][key]
+        axis, archive = cohort["axis"], cohort["archive"]
+        label = origin["outputs"][name]
+        source = origin["train"][key]["source"]
+        score = cold["years"][key]
+        rows = axis["rows"]
+        need(
+            cohort["bounds"] == list(base.year_bounds(year))
+            and axis["last_target_maturity_ns"] < base.FIT_END
+            and source["compact_bit_exact"] is True
+            and axis == source["shared_axis"]
+            and archive["arrays"] == p["inputs"][key]
+            and label["arrays"] == p["inputs"][name]
+            and rows == source["rows"] == score["rows"]
+            and score["tail"] == rows % B
+            and score["batches"]
+            == score["head_contact_batches"]
+            == sum(1 for _ in batches(rows)),
+            "MATCHED_PARTITION",
+        )
+        for field in ("issue_ns", "source_rows"):
+            header = label["array_headers"][field]
+            need(
+                header == archive["array_headers"][field]
+                and header["sha256"] == axis[field + "_sha256"]
+                and header["shape"] == [rows],
+                "MATCHED_AXIS",
+            )
+        axes.append(axis)
+        counts.append(score["by_lead"])
+        targets.append(label["arrays"]["sha256"])
+    ledger = torch.tensor(counts, dtype=torch.int64).sum(0)
+    need(
+        ledger.tolist() == origin["initial"]["by_lead"]
+        and risk.shared_time_support(ledger) == cold["coverage"],
+        "MATCHED_RISK",
+    )
+    sha = event.hit.source._sha
+    return dict(
+        fit_lower_ns=base.year_bounds(TRAIN[0])[0],
+        fit_cutoff_ns=base.FIT_END,
+        fit_rows=sum(x["rows"] for x in axes),
+        rows_per_partition=[x["rows"] for x in axes],
+        batch_rows=B,
+        # Every batch had a nonzero head gradient, so none had empty support.
+        skipped_unsupported_batches=[],
+        issue_ns_sha256=sha([x["issue_ns_sha256"] for x in axes]),
+        source_rows_sha256=sha([x["source_rows_sha256"] for x in axes]),
+        visit_axis_sha256=sha(dict(axes=axes, batch_rows=B)),
+        target_sha256=sha(targets),
+        target_support_sha256=sha(counts),
+    )
+
+
+def matched_passage_evidence(compact, sequence):
+    """Check authenticated arm metadata against the restored cohort, then each other."""
+    basis = matched_train_basis()
+    for arm in (compact, sequence):
+        need(
+            all(arm.get(k) == v for k, v in basis.items()),
+            "UNBOUND_PASSAGE_COHORT",
+        )
+    return event.matched_evidence(compact, sequence)
+
+
 def shared_measure(p, guard):
     reset()
     cold = p["name"] == SHARED_COLD

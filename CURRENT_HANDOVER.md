@@ -4,7 +4,18 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 18. desember 2026 UTC
+## Status 19. desember 2026 UTC
+
+**Kontroll av felles TRAIN-grunnlag.** Bruk `matched_passage_evidence` i
+`native_m5_first_passage_initial_v1` med autentiserte opplysninger fra begge
+modeller. To like opplysninger kan avvike fra de opprinnelige kvitteringene.
+`matched_train_basis` kontrollerte tidspunkt, kilderader, fasit og støtte mot
+lagrede rapporter for 2021–2024. Alle 1 109 batcher hadde gradient i utgangslaget.
+Ingen rådata eller vekter ble åpnet på nytt. Neste steg er å binde felles
+kausale referanseskårer og kontrollere sekvensmodellens egen INITIAL og
+mekanikk. Ingen trening eller rangering av modellene er godkjent.
+
+## Siste kjøring 18. desember 2026 UTC
 
 **Startmodell og gjenoppretting verifisert. Ingen trening.** Alle fire
 engangsplanene er forbrukt. Ingen aktiv eller klargjort plan. Siste plan
