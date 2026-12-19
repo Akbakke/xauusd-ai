@@ -10,7 +10,27 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
-**Siste kjøring på TRAIN.** `M5_FIRST_PASSAGE_SCALE_20261219_001` er fullført
+**Transformer, kontroll av start og separat gjenoppretting.** Kilde
+`64ef9f385`. Begge planene er avsluttet og forbrukt. SOURCE og FINAL er
+verifisert lokalt på samme disk. Ingen aktiv plan eller vektoppdatering.
+
+| Kontroll | Sekunder | Terminal | Resultat | FINAL |
+| --- | ---: | --- | --- | --- |
+| SEQUENCE | 96,57 | `3bfaf3f3a658` | `34316e71e514` | `fe65f4b57a6f` |
+| SEQUENCE_RESTORE | 78,43 | `38200bb3f7b8` | `c690c86335fc` | `6ac4e2cefea4` |
+
+På 283 363 TRAIN-rader ble rekkefølge, maskene for risiko, kumulativ
+observasjon, side og felles referanser avstemt mot 0,5 M5-ATR. Egne
+normaliseringsdata for sekvensmodellen er bundet til disse radene
+(`ff96eb6387b6`). De to prosessene ga identiske prognoser, modelltilstand,
+RNG og gradienter for start, midt og slutt i hvert av fire år, 12 rader i alt.
+På hvert års tre prøver ga alle åtte familier utslag i den interne
+M5-representasjonen på alle fem TF. 255 av 256 felt per TF hadde
+differensierbar kontakt. Binære masker og kategorier krever separat
+tolkning. Ingen måling av lært nytte. Prøvene dekker ikke alle TRAIN-forward,
+og ingen av dem kvalifiserer et trent checkpoint.
+
+**Skalakontroll på TRAIN.** `M5_FIRST_PASSAGE_SCALE_20261219_001` er fullført
 og forbrukt på 83,59 sekunder. Kilde `a141bc811`, terminal `bd83051c8116`,
 resultat `489074aac619`, FINAL `73d42e445935`. Ingen vektoppdateringer.
 Den opprinnelige fasiten ble gjenskapt radvis for alle 283 363 utstedelser
@@ -62,9 +82,9 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Kvalifiser sekvensmodellens egen INITIAL og mekanikk på
-samme TRAIN-rader med alle fem tidsrammer og åtte familier. Kilde og
-syntetiske kontroller først. En fysisk kontroll krever egen engangsplan.
+**Neste steg.** Kontroller vertens tomgang før ordinær omstart. Krev
+egen kvalifisering av sammenlignbar INITIAL, full fremoverberegning og
+oppdateringsmekanikk før læring. Fysisk arbeid krever egen engangsplan.
 Ved senere sammenligning må begge modellrapportene bevise identiske
 radmasker per tidssteg. Felles kildeakser og antall alene beviser ikke
 det. Ingen trening, rangering eller uavhengig bekreftelse.
