@@ -221,3 +221,43 @@ def test_native_sequence_probe_replays_only_feature_inputs_and_separates_gradien
         model.readout.bias[0] += 1
     with pytest.raises(ValueError, match="SEQUENCE_PRIOR"):
         seq.probe(model, dict(seq_x=x), z, opened)
+
+
+def test_frozen_sides_include_marked_open_position_and_costs():
+    from gx1.audit import native_m5_first_passage_frozen_sides_v1 as s
+
+    trades = [
+        dict(gross_bps=10.0, side=1, elapsed_seconds=4.0, terminal_open=False),
+        dict(gross_bps=-3.0, side=-1, elapsed_seconds=2.0, terminal_open=True),
+    ]
+    scenario = dict(
+        round_trip_execution_cost_bps=2.0, annual_financing_cost_bps=[5.0, 10.0]
+    )
+    summary = dict(trades_opened=2, open_positions_at_end=1, net_total_bps=-1.0)
+    sides = s.by_side(trades, scenario, 10.0, summary)
+    assert (
+        sides["LONG"]["net_bps"] == 6
+        and sides["SHORT"]["net_bps"] == -7
+        and sides["SHORT"]["open_at_end"] == 1
+    )
+    with pytest.raises(ValueError, match="ALL_SIDE_NET"):
+        s.by_side(trades[:1], scenario, 10.0, summary)
+    with pytest.raises(ValueError, match="TRADE_DIRECTION"):
+        s.by_side([dict(trades[0], side=0)], scenario, 10.0, summary)
+
+
+def test_first_h1_endpoints_exclude_censored_ties_and_unclear_last():
+    from gx1.audit import native_m5_first_passage_frozen_sides_v1 as s
+
+    pack = dict(current_sign=np.array([2, 0, 1, 3, 2, 0, 2], dtype=np.int8))
+    z = dict(
+        outcome=np.array([1, 2, 1, 2, 3, -1, 1]),
+        event_lead=np.array([2, 3, 2, 2, 2, 0, 4]),
+    )
+    sign = np.array([1, 0, 1, 1, 1, 1, -1])
+    assert s.direction(pack, z, sign, 15) == dict(
+        common=2, LONG=1, last=2, hits=1, zero=1
+    )
+    assert s.direction(pack, z, sign, 30)["common"] == 3
+    with pytest.raises(ValueError, match="GROUP_PARTITION"):
+        s.groups_from(dict(groups={}))

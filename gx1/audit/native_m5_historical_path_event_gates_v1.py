@@ -434,7 +434,7 @@ def evaluate_actions(p, guard, year, pack, votes, old):
     return table
 
 
-def verified_forecasts(p, guard, old, packs):
+def verified_forecasts(p, guard, old, packs, *, include_model=False):
     """Exhaust both years under no_grad. Every score and all vote grids must replay."""
     _, scores, stats, *_ = frozen.prior.metadata(read(p["origin"]))
     guard["active_inputs"] = [p["inputs"]["epoch1"]["path"]]
@@ -463,7 +463,10 @@ def verified_forecasts(p, guard, old, packs):
         votes = {k: np.sign(v.sum(1)).astype(np.int8) for k, v in signals.items()}
         for v in votes.values():
             v.flags.writeable = False
-        yield year, pack, preds["epoch1"][0], signals, votes
+        if include_model:
+            yield year, pack, preds["epoch1"][0], signals, votes, model
+        else:
+            yield year, pack, preds["epoch1"][0], signals, votes
         del preds, signals
     need(
         all(torch.equal(x, before[k]) for k, x in model.state_dict().items())
