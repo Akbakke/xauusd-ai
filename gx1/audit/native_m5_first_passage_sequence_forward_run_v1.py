@@ -16,12 +16,13 @@ if __name__ == "__main__":
 
 from gx1.audit import native_m5_first_passage_sequence_forward_v1 as f
 from gx1.audit import native_m5_passage_diagnosis_v1 as d
+from gx1.audit import native_m5_passage_gradient_v1 as grad
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
 
 def validate_route(ref, preflight, env, args, *, job=f):
-    need(job is f or job is d, "FROZEN_JOB")
+    need(job is f or job is d or job is grad, "FROZEN_JOB")
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
         ["--preflight"] if preflight else []
     )
@@ -65,19 +66,19 @@ def monitor(name, *, job=f):
 check_monitor = cuda.monitor_exit
 
 
-def check_lane(policy, lane, ref, dry, src, dry_path):
+def check_lane(policy, lane, ref, dry, src, dry_path, *, job=d):
     work = h.read(policy)["current_work"]
     node = work["direction_low_adverse_work"]
     need(
         lane["source_archive"] == src
         and lane["relaunch_allowed"] is False
-        and lane["qualification"] == h.file_ref(d.QUALIFICATION)
-        and h.read(lane["preflight"], d.runner.side(d.NAME, "PREFLIGHT"))
+        and lane["qualification"] == h.file_ref(job.QUALIFICATION)
+        and h.read(lane["preflight"], d.runner.side(job.NAME, "PREFLIGHT"))
         == dict(
             status="READY", plan=ref, physical_payload_opens={}, test_data_used=False
         )
         and all(
-            obj["latest_terminal"] == d.PARENT
+            obj["latest_terminal"] == job.PARENT
             and (obj["active_stage"] is None if dry else obj["prepared_plan"] is None)
             for obj in (work, node)
         )
@@ -116,8 +117,8 @@ def run(ref, dry, *, job=f):
     )
     src = h.file_ref(diag.context.archive_paths("SOURCE", name=job.NAME)[2])
     diag.context.archive_verified(src, ref, "SOURCE", name=job.NAME)
-    if job is d:
-        check_lane(policy, lane, ref, dry, src, dry_path)
+    if job is not f:
+        check_lane(policy, lane, ref, dry, src, dry_path, job=job)
     live = cuda.core.collect_future_cuda_runtime_metadata()
     cuda.core.future_cuda_runtime_matches(p["metadata"]["runtime"], live)
     scope = {"plan_value": p, "live_runtime": live}
@@ -237,7 +238,7 @@ def run(ref, dry, *, job=f):
 
 
 def finalize(ref, *, job=f):
-    need(job is f or job is d, "FROZEN_JOB")
+    need(job is f or job is d or job is grad, "FROZEN_JOB")
     h.capped()
     term = h.file_ref(job.ROOT / "TERMINAL.json")
     t = h.read(term)
@@ -249,8 +250,8 @@ def finalize(ref, *, job=f):
     )
     dry_path = h.EVIDENCE / (job.NAME + "_CUDA_PREFLIGHT.json")
     dry = h.read(claim["cuda_preflight"], dry_path)
-    if job is d:
-        check_lane(policy, lane, ref, False, claim["source_archive"], dry_path)
+    if job is not f:
+        check_lane(policy, lane, ref, False, claim["source_archive"], dry_path, job=job)
     else:
         lane = dict(lane, cuda_preflight=h.file_ref(dry_path))
     d.runner.check_terminal(
@@ -286,12 +287,25 @@ def finalize(ref, *, job=f):
                 result["full_train_forward"]
                 if job is f
                 else (
-                    result["full_train_diagnosis"] is True
+                    (
+                        result["full_train_diagnosis"] is True
+                        if job is d
+                        else (
+                            result["gradient_panel"] is True
+                            and result["panel_rows"] == grad.N
+                            and result["gradient_calls_per_arm"]
+                            == plan["maximum_gradient_calls_per_arm"]
+                            and result["step32_sha256"]
+                            == h.read(plan["short_result"])["final_sha256"]
+                        )
+                    )
                     and result["optimizer_updates"] == 0
                     and result["model_weights_unchanged"] is True
                     and result["native_forwards"] == plan["maximum_native_forwards"]
                     and result["checkpoint_sha256"]
-                    == h.read(plan["parent_result"])["final_sha256"]
+                    == h.read(plan["parent_result" if job is d else "long_result"])[
+                        "final_sha256"
+                    ]
                     and result["dev_scored"]
                     is result["test_data_used"]
                     is result["training_authorized"]
@@ -305,6 +319,8 @@ def finalize(ref, *, job=f):
 
 
 if __name__ == "__main__":
-    job = d if len(sys.argv) > 2 and sys.argv[2] == str(d.PLAN) else f
+    job = next(
+        (j for j in (d, grad) if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)), f
+    )
     binding = h.file_ref(job.PLAN)
     print(run(binding, sys.argv[-1] == "--preflight", job=job), flush=True)

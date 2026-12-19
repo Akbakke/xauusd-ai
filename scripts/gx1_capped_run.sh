@@ -2358,6 +2358,8 @@ configure_frozen_sequence_cuda_cache() {
     output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001
     if [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_GRADIENT_20261219_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_GRADIENT_20261219_001"
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then

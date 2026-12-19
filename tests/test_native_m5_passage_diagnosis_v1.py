@@ -8,6 +8,8 @@ import numpy as np
 import pytest
 from gx1.audit import native_m5_first_passage_sequence_forward_run_v1 as run
 from gx1.audit import native_m5_passage_diagnosis_v1 as d
+from gx1.audit import native_m5_passage_gradient_v1 as grad
+import torch
 
 
 def test_cohort_replays_all_steps_and_separates_probes():
@@ -97,7 +99,8 @@ def test_only_frozen_diagnosis(dry):
         )
 
 
-def test_protected_shell_only_uses_exact_fresh_output(tmp_path):
+@pytest.mark.parametrize("job", [d, grad])
+def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
     start = script.index("configure_frozen_sequence_cuda_cache()")
     shell = script[
@@ -114,7 +117,7 @@ configure_frozen_sequence_cuda_cache "$@"
 [[ "$TRAINER_OUT_BUNDLE_DIR" == "${5%_PLAN.json}" && "$TRAINER_MAX_WALL_SECONDS" == 2400 && "$TRAINER_MODEL_MAX_WALL_SECONDS" == 2370 ]]
 """
     )
-    plan = tmp_path / d.PLAN.name
+    plan = tmp_path / job.PLAN.name
     plan.write_bytes(b"test")
     digest = hashlib.sha256(plan.read_bytes()).hexdigest()
     args = [
@@ -133,7 +136,7 @@ configure_frozen_sequence_cuda_cache "$@"
         ).returncode
 
     assert status(args) == status(args + ["--preflight"]) == 0
-    other = tmp_path / d.PLAN.name.replace("_001_", "_002_")
+    other = tmp_path / job.PLAN.name.replace("_001_", "_002_")
     other.write_bytes(b"test")
     for bad in (
         args + ["--extra"],
@@ -141,7 +144,7 @@ configure_frozen_sequence_cuda_cache "$@"
         [*args[:2], d.cuda.__name__, *args[3:]],
     ):
         assert status(bad) == 75
-    (tmp_path / d.NAME).mkdir()
+    (tmp_path / job.NAME).mkdir()
     assert status(args) == 75
 
 
@@ -201,3 +204,43 @@ def test_final_rejects_duplicate_logs_unpinned_preflight_or_unknown_exit(role):
     ]:
         with pytest.raises(ValueError, match="PAIRED_TERMINAL"):
             check(term, bad, dry)
+
+
+def test_three_components_reproduce_all_native_gradients_without_mutation():
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(717)
+        model = torch.nn.Module()
+        model.shared = torch.nn.Linear(3, 7)
+        model.readout = d.a.risk.SharedTimePassageReadout(7, torch.tensor([4, 3, 5, 2]))
+        model.eval()
+        with torch.no_grad():
+            model.readout.weight.normal_(std=0.1)
+        before = {k: x.clone() for k, x in model.state_dict().items()}
+        x = torch.randn(6, 3)
+        t = torch.tensor([2, 3, 4, 5, 288, 0]), torch.tensor([1, 2, 3, -1, 0, -1])
+        c = torch.ones(6, 288, dtype=torch.bool)
+        c[-1] = False
+        z = model.readout(model.shared(x))
+        true = torch.autograd.grad(
+            d.a.risk.prefix_nll(z, *t, c, nominal_batch_rows=256),
+            tuple(model.parameters()),
+        )
+        z = model.readout(model.shared(x))
+        parts = grad.gradient_parts(model, z, t, c)
+        for k, actual in (("shared", true[:2]), ("readout", true[2:])):
+            flat = torch.cat([v.flatten() for v in actual])
+            torch.testing.assert_close(
+                parts[k].sum(0) / 256, flat, atol=2e-7, rtol=2e-5
+            )
+            assert grad.describe(parts[k])["norm"]["side"] > 0
+        assert all(p.grad is None for p in model.parameters())
+        assert all(torch.equal(before[k], p) for k, p in model.state_dict().items())
+
+
+def test_alignment_distinguishes_zero_from_conflicting_signals():
+    values = grad.describe(torch.tensor([[2.0, 0.0], [0.0, 0.0], [-1.0, 0.0]]))
+    assert values["timing_side_cos"] == values["total_side_cos"] == -1
+    assert values["ambiguity_side_cos"] is None
+    assert values["total_side_dot"] == -1 / 256**2
+    with pytest.raises(ValueError, match="GRADIENT_AXIS"):
+        grad.describe(torch.full((3, 2), float("nan")))

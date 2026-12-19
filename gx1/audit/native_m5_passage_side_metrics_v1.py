@@ -61,6 +61,10 @@ def _gap(x, base, bias):
 
 
 def _parts(logits, use, y, end, outcome, clock):
+    return components(logits, use, y, end, outcome, clock).numpy()
+
+
+def components(logits, use, y, end, outcome, clock):
     """Factorize each scored risk cell, conserving the native log score."""
     z = logits[use].double()
     hit = y != 0
@@ -80,7 +84,7 @@ def _parts(logits, use, y, end, outcome, clock):
         and torch.isclose(sums[:3].sum(), check, rtol=1e-11, atol=1e-9),
         "NLL_CONSERVATION",
     )
-    return sums.numpy()
+    return sums
 
 
 def _loss(sums, counts, rows):

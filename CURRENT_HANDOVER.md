@@ -24,6 +24,14 @@ Faglig gjennomgått er de aktive løpene for data, mål, maskering, oppdatering,
 gjenopptak, prognose, rapport og vakter. Utenfor disse gjenstår faglig kontroll.
 Overleveringen viser nå avsluttet førstepassasje foran eldre price-fact-status.
 
+**Avgrenset oppfølging.** Tapsdelingen viste forverret side både på
+besøkte og ubesøkte rader. Sammenlign fryste steg 32 og 80 på nøyaktig de
+8 192 tidligere valgte ubesøkte TRAIN-radene. Ved steg 80 måles gradienter
+for tid, tvetydighet og retning på samme 32 batcher à 256, med 32 i hver
+mikrobatch. Mål norm og innbyrdes retning før klipping på delte parametere
+og utgangslag hver for seg. Rå gradient er ikke en AdamW-oppdatering.
+Målingen endrer ingen vekter. Ingen terskelsøking eller treningsadgang.
+
 **Fryst diagnose 001 fullført og forbrukt.** Kilde `decf5ae64`, plan
 `61e91e11430a`, terminal `2d40ea93a5ff`, resultat `a5948bb39168`,
 SOURCE `47fcfa3a5761` og FINAL `c5d76799a1bb`. 115 og 10 medlemmer lest

@@ -39,6 +39,7 @@ def _passage(repo, role, stage):
     [
         ("extension", "M5_FIRST_PASSAGE_EXTEND_20261219_002"),
         ("diagnosis", "M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001"),
+        ("gradient", "M5_FIRST_PASSAGE_GRADIENT_20261219_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
