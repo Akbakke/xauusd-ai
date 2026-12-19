@@ -6,15 +6,61 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### Fryst kontroll av tidlig momentum
+### EARLY 001 er fullført og forbrukt
 
-Bruker har bedt om å isolere lagret AdamW-momentum i de fire første
-vektradene i sekvensens utgangslag ved steg 80. Hold alle andre ledd fast.
-Sammenlign lokal virkning mot uendret AdamW på de samme 8 192 TRAIN-radene.
-Skille, tap, treffsannsynlighet og OPP-skjevhet ved +60 min. Suppler med
-treffsannsynlighet og Brier ved første mulige treff, +10 min.
-Skill 2023 som kilde til forslag fra 2023 som målegrunnlag. Utelat alltid
-egen batch. Ingen vektendring, trening, DEV eller TEST. Status i policy.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_early`.
+Fryst steg 80, 8 192 TRAIN-rader, ingen trening, DEV eller TEST. Bare
+innkommende førstemoment i `sequence.readout.weight[:4]` (512 verdier)
+ble utelatt i kopien. Felles klipping, dagens gradient, andremoment,
+stegtellere, sene rader, konstantledd og delte bidrag var identiske.
+Kontrollpunkt `0102b61a6f5d` med AdamW og RNG samt radrekkefølge
+`a4bbd3dea07b` og logitter uendret. Maks avvik mot ADAMW 001
+1,09 × 10⁻¹⁷ og mot tidlig etterberegning 2,23 × 10⁻¹¹.
+
+**Resultat.** Lokale endringer i milliondeler, vanlig AdamW og maskert
+fra samme punkt. Hvert forslag måles uten egen batch. 32 forslag med
+overlappende vinduer. Positivt skille og lavere tap er ønskelig.
+Treff betyr første passering i en av retningene, inkludert samme bar.
+Brier måler feil i treffsannsynlighet. Ukjente utfall er utelatt.
+
+| Mål | Vanlig | Maskert | Vanlig på 2023 | Maskert på 2023 |
+| --- | ---: | ---: | ---: | ---: |
+| Skille +60 | −4,885 | +3,523 | −8,292 | −25,456 |
+| Retningstap | −67,97 | −42,17 | −91,14 | −37,50 |
+| Samlet tap | +182,15 | +300,14 | +3 122,30 | +2 996,70 |
+| P(OPP først) − P(NED først) +60 | −1 559,85 | −812,09 | −1 643,48 | −781,47 |
+| P(OPP gitt entydig treff) +60 | −807,30 | −414,65 | −856,43 | −398,13 |
+| Treffsannsynlighet +10 | +10 009,4 | +8 608,6 | +9 421,4 | +8 146,8 |
+| Brier +10 | +281,14 | +245,29 | +910,81 | +795,76 |
+| Treffsannsynlighet +60 | +32,78 | +27,98 | +8,83 | +8,04 |
+| Brier +60 | −10,19 | −8,37 | +0,064 | +0,055 |
+
+Samlet positivt skille i 15 mot 24 av 32 forslag, men på de 2 048 radene
+fra 2023 i 11 mot 5. Maskering var svakere på 2023 i 30 av 32 par,
+inkludert 24 av 24 forslag fra øvrige år. Forslag FRA 2023 mot de andre
+31 batchene ga −11,484 og −2,184. Det er en annen sammenligning.
+Gjennomsnittlig fryst OPP-sannsynlighet var 51,88 % mot 50,19 % OPP
+på 7 507 felles rader. I 2023 var den 51,87 % mot 49,95 % på 1 866.
+Treff +10 på 2023 var varslet 74,63 % mot 72,44 % observert. +60 var
+99,995 % mot 99,90 %. Ingen ny prognose, læring eller edge følger av
+disse lokale beregningene. Maskeringen er ikke tatt i vanlig bruk.
+
+Kilde `d8f7adc2a`, plan `80e97d1fe644`, terminal `ee42596a73ec`, resultat
+`822dbab25b33`, SOURCE `94bf48efc359`, FINAL `d4047d72c728`. 123 og 10
+medlemmer kontrollert på samme disk. 101 tester. 256 fremoverpass og
+3 072 gradientberegninger. 1 317,44 s og 824 vaktsmålinger. Maks 59 °C
+GPU, 68 °C minne, 157,95 W og 6 712 MiB. 99 serier etterkontrollert.
+
+**Langsiktig mål.** Bruker har bedt om etterprøvde treningsinnstillinger
+og påvisning av eventuell retningsfordel og netto etter kostnader.
+Bruker åpnet for et lite treningsforsøk ved behov. Fryst diagnose kan
+ikke avgjøre effekten av gjentatte oppdateringer. Avgrens til én matchet
+TRAIN-kontroll fra den opprinnelige starttilstanden ved steg 32. Behold
+rekkefølge, modell og alle 48 ekstra batcher (12 288 rader) uendret.
+Kun sekvensens tidlige førstemoment isoleres. Kvalifiser WARM og COLD
+før liten fit. Fersk fysisk omstart og egen admisjon per treningsjobb.
+Sammenlign de opprinnelige kontrollradene, særlig 2023, før videre
+beslutninger. Ingen ny terskel, full epoke, DEV, TEST eller handel.
 
 ### READOUT 001 er fullført og forbrukt
 
@@ -245,16 +291,17 @@ og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
 betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
-DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001 og READOUT 001
+DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001 og EARLY 001
 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
 **Arbeidsgrense.** Én integrator. Fase 1–4 og 7 innen fryst TRAIN-diagnose
-og faglig gjennomgang. Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
+og faglig gjennomgang, samt liten kvalifisert TRAIN-kontroll etter ny
+brukergodkjenning ovenfor. Ingen fase 5 eller 6, stor trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se READOUT 001 ovenfor.
+står uløst. Se EARLY 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
