@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### CROSS 001 skal skille delte lag fra utgangslag
+
+To fryste tilstander fra den opprinnelige sekvensmodellen. Beregn de
+fire kombinasjonene av representasjon og utgangslag fra steg 32 og 80
+på de samme 8 192 TRAIN-radene. Krev nøyaktige opprinnelige prognoser
+og vis begge rekkefølger og samspill. Undersøk den samlede rangeringen,
+samme år og treffminutt samt +10 i 2023 og 2024. Ingen oppdateringer,
+DEV, TEST eller bruk av blandede tilstander som kandidat. 130 tester.
+
 ### HIT_TIME 001 er fullført. Tid til første treff forklarer ikke hele fallet
 
 Ingen aktiv eller klargjort plan. Trening stengt. Se

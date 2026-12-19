@@ -101,7 +101,7 @@ def test_only_frozen_diagnosis(dry):
 
 
 @pytest.mark.parametrize(
-    "job", [d, grad, primary, run.adam, run.head, run.early, run.hit_time]
+    "job", [d, grad, primary, run.adam, run.head, run.early, run.hit_time, run.cross]
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
