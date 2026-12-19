@@ -6,20 +6,117 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### Fryst AdamW-kontroll på samme TRAIN-panel
+### ADAMW 001 er fullført og forbrukt
 
-Bruker har bedt om en isolert kontroll av hvordan lagrede momenter og
-dagens gradient påvirker retning og OPP-skjevhet ved steg 80. Sammenlign
-dagens tap, deretter bare retning i delte lag, deretter separat klipping.
-Hvert beregnet forslag starter fra samme kontrollpunkt. Mål lokalt tap,
-gjennomsnittlig P(OPP) − P(NED) ved 60 minutter og forskjellen i dette
-målet mellom faktiske OPP- og NED-rader. Skill egen batch fra de 31 andre.
-Ingen vektendring, trening, utvalg, DEV eller TEST. Kun policy angir status.
+Ingen aktiv eller klargjort plan. Trening stengt. Ingen DEV- eller TEST-lesing
+i kontrollen. Treneren, vektene og klippereglene er uendret. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_adamw`.
+
+**Konklusjon.** AdamW peker i snitt mot et mindre OPP-overskudd ved steg 80.
+Skillet mellom faktiske OPP- og NED-utfall blir i snitt litt svakere i
+den lokale beregningen for sekvens. Observasjonen forklarer ikke hvordan
+skjevheten oppsto fra steg 32 til 80. Sekvens valgte fortsatt OPP på
+8 182 av 8 182 gyldige rader ved +60 minutter. Begge modellers logitter
+og skårer var identiske med SIDE_PRIMARY 001.
+
+32 separate regnestykker fra samme fryste AdamW-tilstand i eval-modus.
+Hver gang brukes én batch på 256 rader for forslaget og de øvrige 31
+for målingen nedenfor. Radene er de samme 8 192 fra TRAIN 2021–2024.
+Vinduene overlapper og forslagene er ikke uavhengige forsøk. Tabellen
+teller fortegn i lokale førsteordensberegninger. Ingen vektendring ble
+utført. Ingen ny treffprosent, AUC eller generalisering følger av dette.
+
+| Modell og beregnet variant | Lavere retningstap | Mindre OPP minus NED | Bedre skille | Lavere samlet tap |
+| --- | ---: | ---: | ---: | ---: |
+| Sekvens, dagens tap | 29/32 | 28/32 | 15/32 | 8/32 |
+| Sekvens, bare retning i delte lag | 29/32 | 28/32 | 16/32 | 1/32 |
+| Samme med separat klipping | 28/32 | 28/32 | 16/32 | 1/32 |
+| Kompakt, dagens tap | 23/32 | 29/32 | 24/32 | 32/32 |
+
+Retningstap måles per entydig treff (7 553 totalt), samlet tap per
+utstedelse. OPP minus NED er forskjellen i kumulativ sannsynlighet for
+første treff ved +60 min. Et fall betyr forskyvning mot NED. Skillet er
+gjennomsnittlig forskjell på de 3 768 faktiske OPP-radene minus den på de
+3 739 NED-radene. Dette målet inneholder også tidseffekter. Et positivt
+utslag i skillet beviser ikke bedre rangering.
+
+Med dagens sekvensmodell gikk antall forslag med lavere retningstap fra
+21 med rå klippet gradient til 28 med momentum og 29 etter AdamW-skalering.
+For mindre OPP-overskudd var tallene 22, 28 og 28. For bedre skille ga
+momentum før skalering 6 og ferdig forslag 15. Samlet tap gikk ned i 30
+før skalering og 8 etter. For retningstap og OPP minus NED var snittendringene
+−0,00006797 og −0,00155985. Med samme oppdaterte nevner utgjorde det
+lagrede førstemomentet ca. 81 % og 68 % av disse nettoendringene.
+Bidragene er beregnet med FP32-avrunding i endelig forslag.
+
+Delte lag ga bedre skille i 30 av 32, i snitt +3,51 × 10⁻⁶. Utgangslaget
+ga svakere skille i 19 av 32, i snitt −8,39 × 10⁻⁶. Summen −4,88 × 10⁻⁶
+beholdt negativt fortegn når ett forslag om gangen ble utelatt. Bare
+13 av 32 pekte samtidig mot lavere retningstap, mindre OPP-overskudd
+og bedre skille. Gjennomsnittlig skille endret seg med −5,33 × 10⁻⁶
+og −5,55 × 10⁻⁶ i de to alternativene. Ingen av dem tas i bruk.
+
+**Sporbarhet.** Kilde `f2822a3de`, plan `8afcc5876424`, terminal
+`a23dc11ebb98`, resultat `8260b06c826a`, SOURCE `ad30ad67309d`, FINAL
+`3a2c7db2415a`. 120 og 10 medlemmer lest tilbake på samme disk.
+Radrekkefølge `a4bbd3dea07b`, kontrollpunkt `0102b61a6f5d` før og etter,
+inkludert AdamW og Torch RNG. Stegteller 79 i delte lag og 80 i
+utgangslaget, i tråd med første steg. 256 fremoverpass og 1 280
+gradientberegninger per modell. 679,48 s, 428 målinger, maks 62 °C
+GPU, 66 °C minne, 183,32 W og 5 422 MiB. 86 fokuserte tester besto.
+144 serier ble kontrollert på nytt fra batchresultatene med kontroll
+av fortegn, summer og oppdeling i delte lag og utgangslag.
+
+**Neste steg.** Isoler bidrag fra tid, tvetydighet og side i utgangslaget
+mot lagret momentum ved fryst steg 80. Hold det delte bidraget fast.
+Dette krever en egen avgrenset plan. Ingen terskelendring eller ny trening.
+Ved senere godkjent læringsforsøk kreves egen INITIAL, kald gjenopptakelse
+og sammenlignbar måling med bare én endret mekanisme.
+
+### Prosjektstatus for markedsretning
+
+**To ulike mål.** Sekvensmodellen gir fortsatt ensidige prognoser
+selv om samlet tap faller. Den måler hvilken side som treffes
+først ved 0,5 M5-ATR fra ankeret ved +5 min. Se EXTEND 002 og den fryste
+diagnosen nedenfor. De 20 480 besøkte radene er 7,23 % av TRAIN. På
+gjenbrukt DEV 2025 og januar–juni 2026 ga kompakt 94 og 105 flere riktige
+enn alltid OPP ved +10 min, men −31 og +77 ved +60 min. Sekvens ga
+samme svar som alltid OPP på hele det sammenlignbare utvalget.
+
+En eldre, separat studie målte retningstilstanden ved hver tidsrammes horisont
+mot en referanse betinget på gjeldende tilstand. Fire påfølgende år
+2022–2025, 23 372 utstedelser. AUC ble beregnet innen år og vektet
+etter antall sammenlignbare par. AUC er et rangeringsmål.
+
+| Tidsramme | Kjent side | Kalibrert AUC | Referanse | År med høyere AUC |
+| --- | ---: | ---: | ---: | ---: |
+| M5 | 21 565 | 0,7110 | 0,7042 | 3/4 |
+| M15 | 20 501 | 0,6195 | 0,6119 | 4/4 |
+| H1 | 19 481 | 0,5435 | 0,5390 | 4/4 |
+| H4 | 18 202 | 0,5062 | 0,5113 | 0/4 |
+| D1 | 8 578 | 0,5131 | 0,4998 | 2/4 |
+
+M15 slo referansen på Brier i 3 av 4 år og 10 av 16 kvartaler.
+For D1 var Brier dårligere enn for både referansen og fast sannsynlighet.
+Kilde `latest_historical_all_tf_calibration`, resultat `20da22957121`.
+Ingen uavhengig bekreftelse. Dette er en annen oppgave enn første treff
+eller fortegnet på prisavkastningen fra nå.
+
+**Praktisk avstand.** I den historiske simuleringen `M15_confident`
+ga 7 264 åpnede handler i snitt +0,29 basispunkter ved midtkurs.
+Spread kostet 1,62, slik at det gjensto −1,33 før øvrige kostnader.
+Med `fee4_funding1x` ble snittet −5,39 basispunkter per åpnet handel.
+Alle fire år var negative og ingen av 16 kvartaler var positive.
+Historiske bid/ask, hypotetisk utførelse og finansiering. 990 tilfeller
+manglet eksakt kurs for utførelse. Tallene er summer fra fire separate
+år delt på antall åpnede handler. Kilde `latest_historical_m5_m15_economics`,
+resultat `3118b119179b`. Dagens Transformer har ingen tilsvarende
+økonomisk kvalifisering. Kontroll av de årlige skårene gjenskapte AUC,
+Brier, logaritmisk tap, spread og netto fra lagrede aggregater uten refit.
 
 ### SIDE_PRIMARY 001 er fullført og forbrukt
 
-Ingen aktiv eller klargjort plan. Operatøren har stengt ny trening.
-Kun fryst TRAIN 2021–2024, begge modeller ved steg 80. Null oppdateringer.
+Forrige kontroll brukte kun fryst TRAIN 2021–2024, begge modeller ved steg 80. Null oppdateringer.
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.side_primary`.
 Følg den varige regelen fra 19.12 i GX1_RULES om kritisk etterprøving.
 
@@ -62,9 +159,9 @@ treningen var 46 av 48 sekvenssteg 33–80 over grensen før klipping.
 til gjenværende L2-radius. Den stopper hvis delt norm alene bruker hele
 rammen. Begge modeller beholdt delt norm i 32 av 32 beregnede tilfeller
 innen samme totalgrense. Dette er en rekonstruksjon fra summerte
-gradientkomponenter og separat syntetisk vektortest. Direkte FP32-klipping
-på hele modellen, AdamW-effekt og bedre prognoser er ubevist. Treneren er
-uendret. Etterkontrollen ligger separat i policy under `clip_reconstruction`.
+gradientkomponenter og separat syntetisk vektortest. ADAMW 001 ovenfor målte deretter
+klippingen direkte på kopier av gradientene. Ingen endring i treneren.
+Normberegningen ligger i policy under `clip_reconstruction`.
 
 ### Overtakelse på gx1-3090
 
@@ -75,7 +172,7 @@ og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
 betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
-DIAGNOSIS 001, GRADIENT 001 og SIDE_PRIMARY 001 er forbrukt.
+DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001 og ADAMW 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -83,7 +180,7 @@ forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 og faglig gjennomgang. Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se den separate klippekontrollen ovenfor.
+står uløst. Se AdamW-kontrollen ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
