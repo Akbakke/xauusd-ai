@@ -1097,10 +1097,72 @@ def matched_train_masks(basis):
     return sha(dict(visit_axis=basis["visit_axis_sha256"], yearly_masks=hashes))
 
 
+def sequence_initial_receipt(basis, masks):
+    """The twelve-row probe cannot stand in for the full frozen comparison."""
+    name = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
+    policy = read(host.file_ref(host.POLICY))
+    lane = policy[name.lower()]
+    root = host.EVIDENCE / name
+    need(
+        lane["terminal"]["sha256"]
+        == "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8"
+        and lane["state"] == "COMPLETE_CONSUMED"
+        and lane["remaining_invocations"] == 0
+        and lane["execution_authorized"] is lane["relaunch_allowed"] is False,
+        "FULL_SEQUENCE_CLOSED",
+    )
+    terminal = read(lane["terminal"], root / "TERMINAL.json")
+    plan = read(lane["plan"], host.EVIDENCE / (name + "_PLAN.json"))
+    report = read(lane["result"], root / "RESULT.json")
+    compact = read(plan["compact_result"])
+    need(
+        terminal["status"] == "COMPLETE"
+        and terminal["exit_code"] == 0
+        and terminal["plan"] == report["plan"] == lane["plan"]
+        and terminal["result"] == lane["result"]
+        and terminal["claim"] == report["claim"] == lane["claim"]
+        and terminal["test_data_used"]
+        is report["test_data_used"]
+        is report["dev_scored"]
+        is False
+        and report["optimizer_updates"] == 0
+        and report["model_weights_unchanged"] is True
+        and report["full_train_forward"]
+        is report["identical_initial_predictions"]
+        is True
+        and plan["basis"] == basis
+        and plan["train_masks"] == report["train_row_masks_sha256"] == masks
+        and plan["compact_result"] == policy[SHARED_COLD.lower()]["result"]
+        and set(report["years"]) == set(map(str, TRAIN))
+        and all(
+            all(
+                score[k] == compact["years"][y][k]
+                for k in (
+                    "sha256",
+                    "rows",
+                    "tail",
+                    "batches",
+                    "prefix_nll_sum",
+                    "prefix_nll_per_issue",
+                )
+            )
+            for y, score in report["years"].items()
+        ),
+        "FULL_SEQUENCE_REFERENCE",
+    )
+    return lane["result"]["sha256"]
+
+
 def matched_passage_evidence(compact, sequence):
     """Check authenticated arm metadata against the restored cohort, then each other."""
     basis = matched_train_basis()
-    basis["train_row_masks_sha256"] = matched_train_masks(basis)
+    masks = matched_train_masks(basis)
+    need(
+        sequence.get("initial_receipt_sha256")
+        == sequence_initial_receipt(basis, masks),
+        "UNBOUND_SEQUENCE_INITIAL",
+    )
+    basis["train_row_masks_sha256"] = masks
     need(
         compact.get("initial_receipt_sha256")
         == basis.pop("compact_initial_receipt_sha256"),

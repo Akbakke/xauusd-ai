@@ -277,6 +277,23 @@ def measure(p, guard):
     )
 
 
+def metadata_phase(args, firewall):
+    need(args in (["plan"], ["preflight"], ["final"]), "METADATA_ONLY")
+    if args == ["final"]:
+        from gx1.audit import native_m5_first_passage_sequence_forward_run_v1 as runner
+
+        guard = a.diag.data.frozen._price_fact_dev_payload_guard(
+            dict(inputs={}, output_root=str(ROOT), output_names=[])
+        )
+        receipt = runner.finalize(h.file_ref(PLAN))
+        need(
+            not guard["denied_attempts"] and not firewall["denied_attempts"],
+            "FINAL_READ_ONLY",
+        )
+        print(receipt)
+        return
+    a.diag.execute(NAME, PARENT, plan, None, firewall)
+
+
 if __name__ == "__main__":
-    need(sys.argv[1:] in (["plan"], ["preflight"]), "METADATA_ONLY")
-    a.diag.execute(NAME, PARENT, plan, None, FIREWALL)
+    metadata_phase(sys.argv[1:], FIREWALL)

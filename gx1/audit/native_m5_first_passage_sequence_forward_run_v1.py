@@ -236,7 +236,4 @@ def finalize(ref):
 
 if __name__ == "__main__":
     binding = h.file_ref(f.PLAN)
-    if sys.argv[1:] == ["final"]:
-        print(finalize(binding))
-    else:
-        print(run(binding, sys.argv[-1] == "--preflight"), flush=True)
+    print(run(binding, sys.argv[-1] == "--preflight"), flush=True)

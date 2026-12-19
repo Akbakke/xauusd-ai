@@ -10,6 +10,31 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Full fremoverberegning mot kompakt INITIAL.** Kilde `cf90056f3`,
+`M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001`, terminal `c3d045ba4389`,
+resultat `be258a765175`, SOURCE `ea36bb125157`, FINAL `703473b189a9`.
+Avsluttet og forbrukt på 586,64 sekunder. Begge arkiver lest tilbake.
+Alle 283 363 TRAIN-rader og 1 109 batcher på tvers av fire år ga samme
+startlogitter, logaritmiske tap, risikostøtte og kumulative skårer som
+den kompakte modellen. Alle restbatcher inkludert. Uendret modell og
+tilfeldighetstilstand. Null oppdateringer, ingen DEV eller TEST.
+Likheten følger av nullstilt utgangslag med samme startfordeling og
+sier ingenting om modellens læring. Den tidligere prøven på 12 rader
+gjelder fortsatt for gradienter og følsomhet.
+
+| År | Rader | Batcher | Siste batch | Logaritmisk tap per rad |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | 70 855 | 277 | 199 | 1,832346 |
+| 2022 | 70 881 | 277 | 225 | 1,761131 |
+| 2023 | 70 684 | 277 | 28 | 1,790007 |
+| 2024 | 70 943 | 278 | 31 | 1,754221 |
+
+Første sensorforespørsel fikk tidsavbrudd før CLAIM. Ny uendret kontroll
+bestod. Under kjøringen registrerte vakten 377 målinger, høyeste GPU-kjerne
+62 °C, grafikkminne 74 °C og effekt 197,23 W. Arkivering via GPU-modulen
+ble stoppet av kommandokontrollen. Samme sluttkontroll og arkivering ble
+utført under CPU-audit og er nå skilt fra GPU-kommandoen. Ingen relansering.
+
 **Vertskontroll etter utlogging.** Windows-økt 1 ble logget ut med
 operatørens samtykke. Etter forbigående aktivitet fra Windows Update og
 WSL bestod hele kontrollen kl. 13.53.59 UTC på oppstart 98. Null sperrer,
@@ -76,8 +101,8 @@ RNG og gradienter for start, midt og slutt i hvert av fire år, 12 rader i alt.
 På hvert års tre prøver ga alle åtte familier utslag i den interne
 M5-representasjonen på alle fem TF. 255 av 256 felt per TF hadde
 differensierbar kontakt. Binære masker og kategorier krever separat
-tolkning. Ingen måling av lært nytte. Prøvene dekker ikke alle TRAIN-forward,
-og ingen av dem kvalifiserer et trent checkpoint.
+tolkning. Ingen måling av lært nytte. Hele TRAIN ble senere kontrollert uten gradienter.
+Ingen av kontrollene kvalifiserer et trent checkpoint.
 
 **Skalakontroll på TRAIN.** `M5_FIRST_PASSAGE_SCALE_20261219_001` er fullført
 og forbrukt på 83,59 sekunder. Kilde `a141bc811`, terminal `bd83051c8116`,
@@ -131,9 +156,12 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Sammenlign fryst sekvensmodell mot kompakt INITIAL på
-alle 283 363 TRAIN-rader. Deretter kreves egen kvalifisering av oppdateringer
-og fersk fysisk omstart før trening.
+**Neste steg.** Kvalifiser de første støttede oppdateringene og
+gjenopptakelse fra et kontrollpunkt i egen prosess. Bind kompakt start
+til `f40b906a8604` og sekvensstart til `be258a765175` i
+`matched_passage_evidence`. Begge må få gradient til delte parametere
+etter at utgangslaget har forlatt null. Krev fersk kontroll av tomgang og
+kvalifisert fysisk oppstart før hvert treningsforsøk.
 Hver fysisk kjøring krever egen engangsplan. Begge treningsrapporter må nå
 vise samme sjekksum som de ordnede kontrollmaskene i SCALE for alle fire
 TRAIN-år (`cfca481dae6a`). To like, men feil maskesett avvises.

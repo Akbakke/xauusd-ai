@@ -133,3 +133,18 @@ configure_frozen_sequence_cuda_cache "$@"
     assert status([*args[:2], run.cuda.__name__, *args[3:]]) == 75
     (tmp_path / f.NAME).mkdir()
     assert status(args) == 75
+
+
+def test_metadata_final_has_no_gpu_route(monkeypatch):
+    with pytest.raises(ValueError, match="METADATA_ONLY"):
+        f.metadata_phase(["run"], {})
+    seen = []
+    monkeypatch.setattr(run, "finalize", lambda ref: seen.append(ref))
+    monkeypatch.setattr(f.h, "file_ref", lambda path: str(path))
+    monkeypatch.setattr(
+        f.a.diag.data.frozen,
+        "_price_fact_dev_payload_guard",
+        lambda p: dict(denied_attempts=0),
+    )
+    f.metadata_phase(["final"], dict(denied_attempts=0))
+    assert seen == [str(f.PLAN)]
