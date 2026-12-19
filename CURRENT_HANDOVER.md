@@ -6,17 +6,66 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### HIT_TIME 001 skal måle skille ved samme tid til første treff
+### HIT_TIME 001 er fullført. Tid til første treff forklarer ikke hele fallet
 
-Fryst, ingen nye vekter. Primærmålet er AUC for prognosen ved +60 min,
-bare mellom OPP og NED med samme år og samme observerte treffminutt.
-Alle sammenlignbare par teller likt. Vis 2023 separat. Behold samme
-8 192 TRAIN-rader, siste fortegn og fast TRAIN-prior. Sammenlign
-opprinnelig steg 80 med steg 32, kompakt og forkastet variant.
-Kontroller også samme batch og treffminutt. Bruk første treffminutt
-utelukkende til gruppering og retrospektiv diagnostikk etter at alle
-prognosene er laget. Ingen utvelgelse, oppdatering, DEV eller TEST.
-124 fokuserte tester besto før kontrollen.
+Ingen aktiv eller klargjort plan. Trening stengt. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_hit_time`.
+Samme 8 192 TRAIN-rader og 7 507 sammenlignbare entydige utfall som
+MFIT. Primærmålet bruker en fast +60-prognose. Hvert OPP-utfall
+sammenlignes med NED-utfall fra samme år og samme treffminutt.
+Tidspunktet ble bare brukt etter at prognosene var laget. Samme
+skårer som i GRADIENT og MFIT. Ingen nye vekter eller terskler.
+
+| AUC ved +60 | Alle par | Samme år | Samme år og treffminutt | Samme batch og treffminutt |
+| --- | ---: | ---: | ---: | ---: |
+| Sekvens 32 | 0,49392 | 0,49739 | 0,50417 | 0,51035 |
+| Sekvens 80 | 0,48922 | 0,49316 | 0,49429 | 0,49376 |
+| Kompakt 80 | 0,49974 | 0,49640 | 0,49704 | 0,48167 |
+| Siste fortegn | 0,49723 | 0,49712 | 0,49551 | 0,49430 |
+| Forkastet MFIT 80 | 0,49164 | 0,49380 | 0,50128 | 0,49729 |
+
+1 945 876 par innen samme år og treffminutt. De deler rader og kan
+ikke telles som uavhengige forsøk. 11 rader uten motpart inngår i tap,
+uten par i AUC. Sekvensens Brier ved 80 var 0,250332 mot 0,250000
+for fast TRAIN-prior. Betinget skille gikk fra +20,18 til −68,98
+milliondeler, målt som forskjell i P(OPP gitt entydig treff) på
+OPP og NED, vektet med antall par.
+
+| År | Rader | Par | Sekvens 32 | Sekvens 80 | Siste fortegn | Bidrag til endret AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 1 871 | 446 274 | 0,48518 | 0,48537 | 0,49365 | +0,00004 |
+| 2022 | 1 879 | 505 976 | 0,50904 | 0,50241 | 0,49536 | −0,00172 |
+| 2023 | 1 866 | 481 563 | 0,50944 | 0,51420 | 0,48641 | +0,00118 |
+| 2024 | 1 891 | 512 063 | 0,51094 | 0,47532 | 0,50584 | −0,00937 |
+
+**Hvor rangeringen svekkes.** 5 378 av 7 507 traff allerede ved +10
+minutter, første mulighet etter +5-ankeret. Disse ga 92,93 % av parene.
+På 1 387 slike rader i 2024 falt +60-rangeringen fra 0,51318 til
+0,47866. Denne ene gruppen bidro med −0,00851 av netto −0,00987
+(86,15 %). Direkte +10-prognose på de samme radene falt fra 0,51205 til
+0,48396. Bedre gjennomsnittlig kalibrering kan skjule svak rangering.
+Uten 2024 ble +60-AUC på like treffminutter 0,50174 mot 0,50106.
+Dette er en etterkontroll, ingen år fjernes.
+
+I 2023 endret de tidligste parene seg fra 0,51200 til 0,51246. Par
+med likt, senere treffminutt gikk fra 0,47077 til 0,54037. Bare 29 983
+slike par, mot 451 580 ved første mulighet. Retrospektiv bruk av
+utgangens faktiske treffminutt ga 0,49432 samlet ved like tider ved
+steg 80. Uten gruppering ga den 0,50217. Faktisk trefftid er ukjent når
+prognosen lages. Ingen selvstendig prognose eller økonomisk edge påvist.
+
+Kilde `6fed8d2df`, plan `01d1d2514ccc`, terminal `45a6e0522bb2`, resultat
+`3902403a75dc`, SOURCE `550bd11aa83f`, FINAL `6c13b7eb5950`. 128 og 10
+medlemmer verifisert på samme disk. 124 tester. 4 132 tallkontroller
+av blant annet gruppetall og rangering, maks avvik under 1,14 × 10⁻¹³.
+768 parvise fremoverpass, null gradienter og oppdateringer. Tre
+kontrollpunkter med AdamW og RNG uendret. 333,26 s, 214 vaktsmålinger.
+Maks 52 °C GPU-kjerne, 58 °C minne, 159,53 W og 6 254 MiB.
+
+**Neste faglige kontroll.** Skill endringen i delte lag fra endringen i
+utgangslaget mellom steg 32 og 80 på de samme fryste TRAIN-radene.
+Behold den samlede målingen og kontroller 2024 og 2023 separat.
+Ingen ny trening, DEV, TEST eller handel.
 
 ### MFIT 001 er fullført. Endringen av AdamW er forkastet
 
@@ -107,11 +156,7 @@ og 4 630 MiB. Ingen avviste payloadforsøk.
 | MCOLD | 107 | `c91d3f581c99` | `c20665438784` | `0500b29aef3e` | `8be1b69f0742` | `33b35a1bc11d` |
 | MFIT | 108 | `7f2a39418d83` | `63d9dc981bce` | `437053a14e4e` | `361064432574` | `4305b508b88c` |
 
-**Neste faglige kontroll.** Skill prognose av tid fra prognose av side
-ved å sammenligne retning for samme observerte tid til første treff på
-fryst TRAIN mot enkle referanser, særlig i 2023. Bruk tid til gruppering
-etterpå, aldri som framtidsinformasjon inn i modellen. Behold alle
-tidsrammer og familier. Ingen automatisk ny trening eller terskelserie.
+HIT_TIME 001 ovenfor kontrollerte deretter rangering ved like treffminutter.
 
 ### EARLY 001 er fullført og forbrukt
 
@@ -392,7 +437,7 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
-EARLY 001, MWARM 001, MCOLD 001 og MFIT 001 er forbrukt.
+EARLY 001, MWARM 001, MCOLD 001, MFIT 001 og HIT_TIME 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -401,7 +446,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se MFIT 001 ovenfor.
+står uløst. Se HIT_TIME 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
