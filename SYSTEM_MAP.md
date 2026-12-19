@@ -2,13 +2,13 @@
 
 Gjeldende bindinger eies av NEXT_RUN_POLICY.json; dokumentet er ikke en recipe.
 
-Aktiv funksjon er `native_m5_price_fact_full_day`: native M5-prognoser på
-alle288punkter5–1440minutter, med M15/H1/H4/D1-kontekst og egne fem-TF
-FSM-/QUIET-/førstevendingsmål.7250outputs kombinerer issue-relativt prismiddel,
-rå prisfortegn og de beholdte6386tilstands-/prisbaneoutputs. Dette er
-punktmidler og marginaler, ingen bevist felles prisbanelov. M5 er prognoseklokke.
-EXACT_ZERO, lokalQUIET/FLAT, UNKNOWN og modellusikkerhet er ulike begreper.
-Entry, Entry-Q og Exit kommer senere. Nåstatus og admisjon står bare i policy.
+I første-treff-studien sammenlignes en kompakt modell og en sekvensmodell
+på de samme utstedelsene. Ved lukket M5 varsles første passering opp, ned
+eller på begge sider i samme bar, samt fortsatt fravær av treff. Den eksakte
+sluttkursen ved +5 minutter er anker i fasiten. Første mulige treff er ved
++10 minutter. Det er 287 mulige steg til og med +24 timer. En kjent
+enkelside, en ukjent side og en rolig markedstilstand har ulike betydninger.
+Prognosen gir ingen Entry-, Entry-Q- eller Exit-beslutning.
 
 Profilvalget29.11.2026 beholder åtte genuine XAUUSD-tekniske familier, alle
 fem tidsrammer og fire egne native D1-logret-/volatilitetsfelt. GC og57 eksterne
@@ -19,9 +19,9 @@ makrotilgjengelighet er fortsatt uavklart utenfor den aktive profilen.
 native XAUUSD M5 og kausalt lukkede M15/H1/H4/D1
   → genuine indikatorer/masker, fire native D1-felt og TRAIN-normalisering
   → åtte spesialistfamilier, TF-representasjoner og MTF-kontekst
-  → NativeM5PriceFactDirectionModel på bevart native full-day-representasjon
-  → 288 issue-relative prismidler/fortegn + fem-TF FSM/QUIET/første vending
-  → matchede masker, frossen TRAIN-nevner og separate proper scores/rangering
+  → kompakt representasjon eller sekvensmodellens sammensmeltede M5-representasjon
+  → delt tidsform for fire konkurrerende utfall på hvert steg
+  → observerte risikosteg, betinget retning og egen evaluering av tid og størrelse
   → egen INITIAL, mekanikk/resume, TRAIN-læring og senere DEV er ulike bevis
 ```
 
@@ -48,23 +48,25 @@ faktisk dekning i egen native feature- og modellrute; den er ikke TA-input.
 - Featureformler: gx1/features; HTF beregnes på lukkede native candles, ikke
   ved resampling av ferdige indikatorer. SMC sweep-AVWAP er markedsevidens,
   aldri en separat handelsregel.
-- Normalisering: entry_model_native_input_normalization_v1 og eksisterende
-  unified_exit-native/composite normalization-eiere.
-- Aktiv modell: NativeM5PriceFactDirectionModel i
-  gx1/models/native_m5_price_fact_direction_v1.py; native_m5_low_adverse_mean_v1
-  bevarer full-day-representasjonen. Alle genuine familier og fem TF beholdes.
-- Aktive mål/tap: native_m5_price_fact_targets_v1 og
-  native_m5_price_fact_objective_v1, med eksisterende
-  market_state_native_m5_targets_v1 / market_state_ta_integrated_objective_v1
-  for FSM/QUIET/første vending. Kun kjent fasit skåres; målmasker er ikke inputs.
-- Aktiv DATA/INITIAL/WARM/COLD/SCI-rute: native_m5_price_fact_study_v1,
-  dispatch fra native_m5_first_hit_opportunity_study_v1 og eksakt
-  native_m5_price_fact_execution_v1. Primær prisskår eies av
-  native_m5_price_fact_evidence_v1; frossen senere readout har egen
-  native_m5_price_fact_frozen_eval_v1-identitet og krever egen admisjon.
+- Normalisering på TRAIN for første treff: `native_m5_first_passage_initial_v1`
+  for kompakte felt og `market_state_native_m5_feature_inputs_v1` for den
+  native sekvensmodellen. Opprinnelig populasjon bindes før utvalg.
+- Modeller: `CompactPassage` i `native_m5_first_passage_initial_v1` og
+  `SequencePassage` i `native_m5_first_passage_sequence_v1`. Sistnevnte
+  bruker `market_state_ta_integrated_model_v1` for den felles representasjonen.
+- Fasit: `native_m5_first_side_diagnostic_v1.competing_passage` med forskjøvet
+  anker. `gx1/models/native_m5_first_passage_risk_v1.py` eier
+  `SharedTimePassageReadout`, tap over observert prefiks og kumulative sannsynligheter.
+- Kjøring: `native_m5_first_passage_training_run_v1` binder policy, kilde,
+  plan og maskinvakter. `native_m5_first_passage_training_v1` eier oppdateringer,
+  kontrollpunkt og fryst evaluering. Overlevering gir ingen kjøreautoritet.
+- Separat heldøgnsstudie: `NativeM5PriceFactDirectionModel` med 7 250 utganger
+  for prismidler, fortegn og tilstandsmål. `native_m5_price_fact_targets_v1`,
+  `native_m5_price_fact_objective_v1`, `native_m5_price_fact_study_v1` og
+  `native_m5_price_fact_execution_v1` gjelder den studiens egne bindinger.
 - Beholdte tidligere tilstandskampanjer: NativeFutureStateModel/Readout,
   native_future_state_m5_side_mean_campaign_v1 og tilhørende engine/full/resume.
-  De er referanser og byggeklosser, ikke dagens7250launchautoritet.
+  De beholdes for egne målinger og som byggeklosser.
   scripts/gx1_native_ta_campaign_ops.py/controller.py eier fortsatt avgrenset
   metadata/backup/utførelse for sine eksakte scopes. Kald mekanikkbevaring
   beviser ikke TRAIN-nytte eller senere generalisering.

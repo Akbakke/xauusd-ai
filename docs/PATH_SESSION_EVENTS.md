@@ -20,7 +20,7 @@ Vi beholder den opprinnelige, lukkede M5-ATR14 og terskelen på 0,5 ATR. Første
 | DEV 2025 | 70 657 | 32 574 | 32 364 | 4 998 | 17 | 704 | 267 |
 | DEV jan–jun 2026 | 34 658 | 15 877 | 16 099 | 2 299 | 11 | 372 | 127 |
 
-På alle TRAIN-radene ga den fysiske kilden identiske bitmønstre for de 2 947 kompakte inndataene. De samme radene ga lukkede sekvenser for M5, M15, H1, H4 og D1 på henholdsvis 16, 64, 96, 96 og 252 barer, samt 96 signalsteg. Alle åtte familier og fire egne D1-felt er bevart. Ved normalisering av elleve felt ble 67 og 8 uobserverte verdier utelatt fra de to berørte feltene. Vi kontrollerte den opprinnelige fasiten uten forskyvning mot separat beregning ved starten, midten og slutten av hvert år, 768 rader per år. En trent sekvensmodell gjenstår.
+På alle TRAIN-radene ga den fysiske kilden identiske bitmønstre for de 2 947 kompakte inndataene. De samme radene ga lukkede sekvenser for M5, M15, H1, H4 og D1 på henholdsvis 16, 64, 96, 96 og 252 barer, samt 96 signalsteg. Alle åtte familier og fire egne D1-felt er bevart. Ved normalisering av elleve felt ble 67 og 8 uobserverte verdier utelatt fra de to berørte feltene. Vi kontrollerte den opprinnelige fasiten uten forskyvning mot separat beregning ved starten, midten og slutten av hvert år, 768 rader per år. Disse kontrollene ble gjort før trening. [Gjeldende overlevering](../CURRENT_HANDOVER.md) skiller den senere parvise treningen fra kontrollen av starttilstanden.
 
 ### Hvorfor dele parametere over tid?
 
@@ -49,7 +49,7 @@ Her bruker vi fortegnet til den tidligere modellens asymmetri A. Referansene er 
 | 2025 | 18 522 172 | 49,832 % | 49,286 % | 50,164 % | 0 av 287 |
 | Jan–jun 2026 | 9 125 946 | 50,008 % | 49,153 % | 49,680 % | 268 av 287 |
 
-Ved 24 timer alene var A svakere enn alltid opp i begge perioder. På de felles radene traff A 32 250 av 64 635 i 2025 og 15 739 av 31 847 i neste periode. Resultatene gir ingen stabil fordel og ingen måling av nettoprofitt. Den nye, utrente startfordelingen ble skåret separat før tidsdelingen. Ingen DEV-rader ble lest på nytt for den delte modellen.
+Ved 24 timer alene var A svakere enn alltid opp i begge perioder. På de felles radene traff A 32 250 av 64 635 i 2025 og 15 739 av 31 847 i neste periode. Resultatene gir ingen stabil fordel og ingen måling av nettoprofitt. Den nye, utrente startfordelingen ble skåret separat før tidsdelingen. I denne startkontrollen ble ingen DEV-rader lest på nytt for den delte modellen. Senere fryst evaluering etter trening har egen plan og egne kvitteringer.
 
 ### Hvor mange epoker er gjennomført?
 

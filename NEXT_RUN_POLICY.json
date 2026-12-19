@@ -11193,7 +11193,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Closed at 80 updates per arm. Investigate UP-only decisions via frozen TRAIN-side probabilities before any scaling. No new fit, phase 6, TEST or trading.",
+        "current_milestone": "One frozen post-step-80 TRAIN diagnosis on both arms. Reconcile timing, ambiguity, side and exact visited rows. Check M15/H1 scale transfer and eight families, five timeframes plus native D1. No changes to weights, no new DEV evaluation, no training, no phase 6 or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11596,7 +11596,11 @@
           "isolated GC/MBP-1 contribution",
           "repository integrity and local object packing"
         ],
-        "scope": "Closed at 80 updates per arm. Investigate UP-only decisions via frozen TRAIN-side probabilities before any scaling. No new fit, phase 6, TEST or trading."
+        "scope": "One frozen post-step-80 TRAIN diagnosis on both arms. Reconcile timing, ambiguity, side and exact visited rows. Check M15/H1 scale transfer and eight families, five timeframes plus native D1. No changes to weights, no new DEV evaluation, no training, no phase 6 or TEST.",
+        "source_review": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_REVIEW_36d768608ffc.json",
+          "sha256": "a40e5d7c9c74b9a5f34be5d49e7d845684a9af8d2fc8cdcba9c79d10cc0687bd"
+        }
       },
       "prepared_plan": null,
       "price_fact_aux0_cursor_replay": {

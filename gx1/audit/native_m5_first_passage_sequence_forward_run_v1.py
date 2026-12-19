@@ -1,4 +1,4 @@
-"""Exact monitored, read-only CUDA route for the single first-passage forward."""
+"""Exact monitored, read-only CUDA route for frozen first-passage measurements."""
 
 import os
 from pathlib import Path
@@ -15,21 +15,21 @@ if __name__ == "__main__":
     FIREWALL = install_native_m5_direction_io_firewall()
 
 from gx1.audit import native_m5_first_passage_sequence_forward_v1 as f
+from gx1.audit import native_m5_passage_diagnosis_v1 as d
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
-KEY = f.NAME.lower()
-DRY = h.EVIDENCE / (f.NAME + "_CUDA_PREFLIGHT.json")
 
 
-def validate_route(ref, preflight, env, args):
-    expected = ["--plan-json", str(f.PLAN), "--plan-sha256", ref["sha256"]] + (
+def validate_route(ref, preflight, env, args, *, job=f):
+    need(job is f or job is d, "FROZEN_JOB")
+    expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
         ["--preflight"] if preflight else []
     )
-    need(args == expected and ref["path"] == str(f.PLAN), "FORWARD_ARGS")
+    need(args == expected and ref["path"] == str(job.PLAN), "FORWARD_ARGS")
     prefix = cuda.PREFIX
     required = {
         prefix: "true",
-        prefix + "_PLAN_JSON": str(f.PLAN),
+        prefix + "_PLAN_JSON": str(job.PLAN),
         prefix + "_PLAN_SHA256": ref["sha256"],
         "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
@@ -47,12 +47,12 @@ def validate_route(ref, preflight, env, args):
     )
 
 
-def monitor(name):
+def monitor(name, *, job=f):
     path = Path(name)
     need(
         path.parent == h.EVIDENCE
         and re.fullmatch(
-            r"\." + re.escape(f.NAME) + r"\.guard\.[A-Za-z0-9]+\.log", path.name
+            r"\." + re.escape(job.NAME) + r"\.guard\.[A-Za-z0-9]+\.log", path.name
         )
         and path.is_file()
         and path.resolve() == path
@@ -62,25 +62,77 @@ def monitor(name):
     return path
 
 
-def run(ref, dry):
+def check_monitor(log, successful):
+    summary = cuda.monitor_exit(log, successful)
+    if successful:
+        limits = cuda.GUARD_LIMITS
+        need(
+            sum(" event=exit " in line for line in log.read_text().splitlines()) == 1
+            and float(summary["peak_cpu_temp_c"]) <= limits["CPU_MAX_TEMP_C"]
+            and float(summary["peak_cpu_package_power_w"])
+            <= limits["CPU_MAX_PACKAGE_POWER_W"]
+            and int(summary["min_host_available_bytes"])
+            >= limits["HOST_MIN_AVAILABLE_MEMORY_BYTES"]
+            and int(summary["min_host_commit_headroom_bytes"])
+            >= limits["HOST_MIN_COMMIT_HEADROOM_BYTES"],
+            "HOST_MONITOR",
+        )
+    return summary
+
+
+def check_lane(policy, lane, ref, dry, src, dry_path):
+    work = h.read(policy)["current_work"]
+    node = work["direction_low_adverse_work"]
+    need(
+        lane["source_archive"] == src
+        and lane["relaunch_allowed"] is False
+        and lane["qualification"] == h.file_ref(d.QUALIFICATION)
+        and h.read(lane["preflight"], d.runner.side(d.NAME, "PREFLIGHT"))
+        == dict(
+            status="READY", plan=ref, physical_payload_opens={}, test_data_used=False
+        )
+        and all(
+            obj["latest_terminal"] == d.PARENT
+            and (obj["active_stage"] is None if dry else obj["prepared_plan"] is None)
+            for obj in (work, node)
+        )
+        and (
+            (
+                not dry_path.exists()
+                and not dry_path.is_symlink()
+                and lane.get("cuda_preflight") is None
+            )
+            if dry
+            else lane["cuda_preflight"] == h.file_ref(dry_path)
+        ),
+        "DIAGNOSIS_LANE",
+    )
+
+
+def run(ref, dry, *, job=f):
     need(
         sys.dont_write_bytecode
         and Path(sys.executable).absolute() == h.REPO / ".venv/bin/python"
         and Path(sys.argv[0]).resolve() == Path(__file__).resolve(),
         "FORWARD_CLI",
     )
-    validate_route(ref, dry, os.environ, sys.argv[1:])
+    validate_route(ref, dry, os.environ, sys.argv[1:], job=job)
+    dry_path = h.EVIDENCE / (job.NAME + "_CUDA_PREFLIGHT.json")
     cap = cuda.guards.require_guarded_cuda_trainer_execution()
-    log = monitor(os.environ["GX1_TRAINER_GUARD_LOG_PATH"])
-    p = h.read(ref, f.PLAN)
+    log = monitor(os.environ["GX1_TRAINER_GUARD_LOG_PATH"], job=job)
+    p = h.read(ref, job.PLAN)
     guard = diag.data.frozen._price_fact_dev_payload_guard(p)
     need(
-        p == f.plan() and not f.ROOT.exists() and not f.ROOT.is_symlink(),
+        p == job.plan() and not job.ROOT.exists() and not job.ROOT.is_symlink(),
         "FORWARD_FRESH",
     )
-    policy, lane = diag.policy(ref, not dry, key=KEY, root=f.ROOT, parent=f.PARENT)
-    src = h.file_ref(diag.context.archive_paths("SOURCE", name=f.NAME)[2])
-    diag.context.archive_verified(src, ref, "SOURCE", name=f.NAME)
+    policy, lane = diag.policy(
+        ref, not dry, key=job.NAME.lower(), root=job.ROOT, parent=job.PARENT
+    )
+    src = h.file_ref(diag.context.archive_paths("SOURCE", name=job.NAME)[2])
+    diag.context.archive_verified(src, ref, "SOURCE", name=job.NAME)
+    if job is d:
+        check_lane(policy, lane, ref, dry, src, dry_path)
     live = cuda.core.collect_future_cuda_runtime_metadata()
     cuda.core.future_cuda_runtime_matches(p["metadata"]["runtime"], live)
     scope = {"plan_value": p, "live_runtime": live}
@@ -94,7 +146,7 @@ def run(ref, dry):
     )
     if dry:
         return h.publish(
-            DRY,
+            dry_path,
             dict(
                 status=cuda.PREFLIGHT_PASS,
                 plan=ref,
@@ -102,7 +154,7 @@ def run(ref, dry):
                 source_archive=src,
             ),
         )
-    dr = h.file_ref(DRY)
+    dr = h.file_ref(dry_path)
     checked = h.read(dr)
     need(
         checked["plan"] == ref
@@ -114,10 +166,10 @@ def run(ref, dry):
         ),
         "FORWARD_SOURCE",
     )
-    cuda.monitor_exit(monitor(checked["execution"]["guard_log_path"]), True)
-    f.ROOT.mkdir()
+    check_monitor(monitor(checked["execution"]["guard_log_path"], job=job), True)
+    job.ROOT.mkdir()
     claim = h.publish(
-        f.ROOT / "CLAIM.json",
+        job.ROOT / "CLAIM.json",
         dict(
             plan=ref,
             policy=policy,
@@ -144,7 +196,7 @@ def run(ref, dry):
     signal.alarm(cuda.GUARD_LIMITS["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        out = f.measure(p, guard)
+        out = job.measure(p, guard)
         guard["enabled"] = False
         end = proof(scope)
         need(
@@ -152,7 +204,7 @@ def run(ref, dry):
             and Path("/proc/sys/kernel/random/boot_id").read_text().strip()
             == live["wsl_boot_id"]
             and h.file_ref(h.POLICY) == policy
-            and p == f.plan()
+            and p == job.plan()
             and not guard["denied_attempts"]
             and not FIREWALL["denied_attempts"]
             and set(guard["physical_payload_opens"])
@@ -160,7 +212,7 @@ def run(ref, dry):
             "FORWARD_BOOKEND",
         )
         result = h.publish(
-            f.ROOT / "RESULT.json",
+            job.ROOT / "RESULT.json",
             dict(
                 out,
                 plan=ref,
@@ -172,7 +224,7 @@ def run(ref, dry):
         )
     except BaseException as exc:
         h.publish(
-            f.ROOT / "TERMINAL.json",
+            job.ROOT / "TERMINAL.json",
             dict(
                 base,
                 status="ABORTED",
@@ -186,7 +238,7 @@ def run(ref, dry):
         signal.alarm(0)
         signal.signal(signal.SIGALRM, old)
     return h.publish(
-        f.ROOT / "TERMINAL.json",
+        job.ROOT / "TERMINAL.json",
         dict(
             base,
             status="COMPLETE",
@@ -198,14 +250,15 @@ def run(ref, dry):
     )
 
 
-def finalize(ref):
+def finalize(ref, *, job=f):
+    need(job is f or job is d, "FROZEN_JOB")
     h.capped()
-    term = h.file_ref(f.ROOT / "TERMINAL.json")
+    term = h.file_ref(job.ROOT / "TERMINAL.json")
     t = h.read(term)
-    claim = h.read(t["claim"], f.ROOT / "CLAIM.json")
+    claim = h.read(t["claim"], job.ROOT / "CLAIM.json")
     need(
         t["plan"] == claim["plan"] == ref
-        and h.read(ref) == f.plan()
+        and h.read(ref) == job.plan()
         and t["remaining_invocations"] == 0
         and t["test_data_used"] is False
         and claim["policy"] == h.file_ref(h.POLICY),
@@ -218,22 +271,39 @@ def finalize(ref):
         claim["policy"],
         claim["cuda_preflight"],
         claim["source_archive"],
-        h.file_ref(h.EVIDENCE / (f.NAME + "_RUN.log")),
+        h.file_ref(h.EVIDENCE / (job.NAME + "_RUN.log")),
     ]
     for record in (claim, h.read(claim["cuda_preflight"])):
-        log = monitor(record["execution"]["guard_log_path"])
-        cuda.monitor_exit(log, record is not claim or t["status"] == "COMPLETE")
+        log = monitor(record["execution"]["guard_log_path"], job=job)
+        check_monitor(log, record is not claim or t["status"] == "COMPLETE")
         refs.append(h.file_ref(log))
     if t["status"] == "COMPLETE":
+        result = h.read(t["result"], job.ROOT / "RESULT.json")
         need(
             t["exit_code"] == 0
-            and h.read(t["result"], f.ROOT / "RESULT.json")["full_train_forward"],
+            and t["source_unchanged"] is True
+            and result["claim"] == t["claim"]
+            and result["plan"] == ref
+            and (
+                result["full_train_forward"]
+                if job is f
+                else (
+                    result["full_train_diagnosis"] is True
+                    and result["optimizer_updates"] == 0
+                    and result["model_weights_unchanged"] is True
+                    and result["dev_scored"]
+                    is result["test_data_used"]
+                    is result["training_authorized"]
+                    is False
+                )
+            ),
             "FORWARD_COMPLETE",
         )
         refs.append(t["result"])
-    return diag.bundle("FINAL", ref, refs, name=f.NAME)
+    return diag.bundle("FINAL", ref, refs, name=job.NAME)
 
 
 if __name__ == "__main__":
-    binding = h.file_ref(f.PLAN)
-    print(run(binding, sys.argv[-1] == "--preflight"), flush=True)
+    job = d if len(sys.argv) > 2 and sys.argv[2] == str(d.PLAN) else f
+    binding = h.file_ref(job.PLAN)
+    print(run(binding, sys.argv[-1] == "--preflight", job=job), flush=True)

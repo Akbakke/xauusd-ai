@@ -14,10 +14,15 @@ objektivhash og denominator; prior/proper scoring beholder sine matchede
 referansekontrakter. Ukjent side blir aldri FLAT. Sammenlign
 samme kvalifiserte TRAIN-rader med egen fersk INITIAL og frossen matchet prior;
 mål senere kronologisk generalisering separat. En kald teknisk replay er
-mekanikkbevis. Dagens FULL_RESUME-rute er separat kvalifisert 29.11 med faktisk
+mekanikkbevis. I første-treff-studien skal gjenopptakelse knyttes til
+modellparets eget kontrollpunkt, AdamW-tilstand og tilfeldighetsgeneratorer.
+Alltid OPP på felles retningsrader kan gi bedre samlet sannsynlighetsskår
+uten at modellen skiller begge retninger ved beslutningsgrensen.
+
+Den separate FULL_RESUME-ruten ble kvalifisert 29.11 med faktisk
 SIGTERM, fysisk Windows-/WSL-omstart og identisk neste MAIN-batch på alle ti
-tilstandshasher. Se CURRENT_HANDOVER.md og aktiv policy for beviset. Prøven er
-et prefiks, ikke en full MAIN-kjøring, TRAIN-læringsmåling eller edge.
+tilstandshasher. Dette beviset gjelder et prefiks i den daværende kampanjen.
+Det kvalifiserer verken første-treff-modellen, full MAIN-kjøring eller edge.
 Ingen blind ekstra epoke, TEST-tilpasning, Entry/Exit eller handel følger av
 teknisk klargjøring. Hele20-punktskvalifiseringen beholder sine åpne krav.
 

@@ -2356,6 +2356,9 @@ configure_frozen_sequence_cuda_cache() {
   if [[ "${3:-}" == gx1.audit.native_m5_first_passage_sequence_forward_run_v1 ]]; then
     module=gx1.audit.native_m5_first_passage_sequence_forward_run_v1
     output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001
+    if [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001"
+    fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then
     set -- "${@:1:7}"

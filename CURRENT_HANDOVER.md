@@ -10,6 +10,32 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Pågående mål og kontrollomfang.** Fem agenter har fordelt gjennomgangen
+av retning, skalaer, indikatorer, vaktkjede og fildekning. Én integrator
+eier kilde, plan, kjøring og avslutning. Ved `36d768608` ble alle 2 078
+versjonerte filer lest maskinelt og registrert med fingeravtrykk.
+`E/GX1_SOURCE_REVIEW_36d768608ffc.json`, SHA-256
+`a40e5d7c9c74b9a5f34be5d49e7d845684a9af8d2fc8cdcba9c79d10cc0687bd`.
+1 707 Python-filer ble syntaks- og importkontrollert statisk, 311 JSON-filer
+ble lest og øvrige filer undersøkt etter format. Fire tilfeller med flere
+definisjoner i eldre oppslagskode er bevart med eksisterende aliaser. Ingen
+påstand om manuell linjekontroll, dynamisk dekning eller feilfrihet i hver fil.
+Faglig gjennomgått er de aktive løpene for data, mål, maskering, oppdatering,
+gjenopptak, prognose, rapport og vakter. Utenfor disse gjenstår faglig kontroll.
+Overleveringen viser nå avsluttet førstepassasje foran eldre price-fact-status.
+
+**Avgrenset diagnose etter steg 80.** Én fryst måling på TRAIN 2021–2024.
+Gjenopprett begge modeller og AdamW, gjenskap tapet på de 20 480 besøkte
+radene og rapporter resten separat. Felles normalisering og startfordeling.
+Del tapet i tid, treff på begge sider i samme M5 og retning. Kontroller
+fortegn, kalibrering og rangering. M15 og H1 bruker én enhet av hver ATR
+kun til rangering av fryste M5-prognoser. For hver av åtte familier, fem
+tidsrammer og egen D1-kontekst byttes sammenhengende innganger fra 4 096
+tidligere rader på åtte faste batcher per år. Overlappende felt følger
+samme bytte. Positiv tapsendring betyr svekkelse ved bytte i utvalget.
+Ingen ny fasit for trening, modellendring, DEV-skåring eller adgang til TEST.
+Vaktlogg må ha én vellykket avslutning og overholde grenser for CPU og vert.
+
 **EXTEND 002 fullført og forbrukt.** Kilde `0b96ddb2e`, oppstart 105,
 terminal `baab01edbaf2`, resultat `f7eb4fee1377`, SOURCE `7153d6c80c45`,
 FINAL `81c63d47d793`. Sluttarkivet er kontrollert ved ny lesing.

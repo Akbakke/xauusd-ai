@@ -1056,6 +1056,38 @@ def active_price_fact_observation(policy: dict, *, source_only: bool) -> dict | 
     return out
 
 
+def paired_passage_observation(policy: dict) -> dict | None:
+    """Display the bound passage stage without inferring readiness or opening payloads."""
+    work = policy["current_work"]
+    if work.get("current_research_id") != "GX1_DIRECTION_LOW_ADVERSE_20261203_001":
+        return None
+    node = work.get("direction_low_adverse_work", {})
+    role = work.get("latest_terminal_role")
+    binding = work.get("latest_terminal")
+    path = Path(str(binding.get("path"))) if isinstance(binding, dict) else None
+    match = path and re.fullmatch(
+        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS)_[0-9]{8}_[0-9]{3}", path.parent.name
+    )
+    if not match and not str(role).startswith("paired_passage_"):
+        return None
+    expected = {"WARM": "warm", "COLD": "cold", "FIT": "scientific",
+                "EXTEND": "extension", "DIAGNOSIS": "diagnosis"}
+    if (not match or path.name != "TERMINAL.json"
+            or role != "paired_passage_" + expected[match[1]]
+            or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):
+        raise ValueError("CURRENT_PASSAGE_TERMINAL_SCOPE")
+    key = path.parent.name.lower()
+    lane = node.get(key)
+    if (not isinstance(lane, dict) or lane != policy.get(key) or lane.get("terminal") != binding
+            or lane.get("execution_authorized") is not False or lane.get("TEST_authorized") is not False
+            or type(lane.get("remaining_invocations")) is not int or lane["remaining_invocations"] != 0):
+        raise ValueError("CURRENT_PASSAGE_TERMINAL_BINDING")
+    return {"scope": "native_m5_first_passage", "latest_terminal_role": role,
+            "terminal_stage": key, "recorded_state": lane.get("state"),
+            "active_stage": node.get("active_stage"), "active_plan": node.get("active_plan"),
+            "prepared_plan": node.get("prepared_plan"), "run_authority": False}
+
+
 def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object]:
     """Read the sole current policy; never choose a historical run/checkpoint."""
     repo = _repo(str(repo))
@@ -1095,9 +1127,16 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
         "current_work": work,
     }
     price_fact = active_price_fact_observation(policy, source_only=source_only)
-    if price_fact is not None:
+    passage = paired_passage_observation(policy)
+    if passage is not None:
+        out["active_passage"] = passage
+        if price_fact is not None:
+            out["historical_price_fact"] = {key: price_fact[key] for key in (
+                "model_function", "recorded_status", "initial_acceptance_metadata_verified", "run_authority"
+            )}
+    elif price_fact is not None:
         out["active_price_fact"] = price_fact
-    qualification = None if price_fact is not None else qualification_observation(repo, policy)
+    qualification = None if passage is not None or price_fact is not None else qualification_observation(repo, policy)
     if qualification is not None:
         out["qualification_review"] = qualification
     if source_only:
@@ -1183,8 +1222,9 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     out["latest_terminal_receipt"] = terminal
     out["current_processes"] = _current_processes(repo)
     out["process_observation"] = "RUNNING" if out["current_processes"] else "NO_CURRENT_PYTHON_WORKLOAD_OBSERVED"
-    if price_fact is not None:
-        out["next_run"] = {"decision": "BLOCKED", "scope": "native_m5_price_fact_full_day",
+    if passage is not None or price_fact is not None:
+        scope = passage["scope"] if passage is not None else price_fact["model_function"]
+        out["next_run"] = {"decision": "BLOCKED", "scope": scope,
                            "run_authority": False, "blocked_reasons": ["handover_is_observation_only"]}
     else:
         legacy_readiness = next_run_readiness(repo)
