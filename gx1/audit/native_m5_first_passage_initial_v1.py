@@ -1155,8 +1155,197 @@ def shared_measure(p, guard):
     )
 
 
+SCALE = "M5_FIRST_PASSAGE_SCALE_20261219_001"
+BANDS = (5, 15, 30, 60, 240, 720, 1440)
+
+
+def scale_plan(parent):
+    p = gates.session.admission(SCALE, parent, SHARED_COLD)
+    policy = read(gates.ref(host.POLICY))
+    initial = policy[INITIAL.lower()]["plan"]
+    original, restored = read(initial), read(p["parent_plan"])
+    basis = matched_train_basis()
+    need(
+        original["data_result"] == restored["data_result"] == p["data_result"]
+        and original["specification"] == design()
+        and list(base.TIMEFRAMES) == p["timeframes"]
+        and list(base.HORIZONS) == p["horizons"],
+        "SCALE_LINEAGE",
+    )
+    inputs = {
+        k: restored["inputs"][k]
+        for y, name in zip(TRAIN, TARGETS, strict=True)
+        for k in (str(y), name)
+    }
+    raw = {k: original["inputs"][k] for k in ("raw_tape", "raw_plan", "raw_result")}
+    p.update(
+        inputs={**inputs, **raw},
+        years=list(TRAIN),
+        basis=basis,
+        evidence=[
+            initial,
+            restored["original_result"],
+            raw["raw_plan"],
+            raw["raw_result"],
+        ],
+        specification=dict(
+            control=design(),
+            alternative="One Wilder ATR14 per closed native TF at issue, common +5 anchor",
+            bands_right_inclusive=list(BANDS),
+            cutoff=base.FIT_END,
+            training_authorized=False,
+            TEST_authorized=False,
+        ),
+        question="Can first passage retain late direct support on longer native scales? Count new hits, at-risk rows, censoring and pre-hit adverse bounds. No fitted selection.",
+        stop="Fail closed on baseline mismatch, cutoff, weekly clock or row errors. No DEV payload, model, tuning, threshold selection or trading.",
+        resources="12 GiB CPU producer, 512 MiB swap, one numerical thread. Four annual archives and five TF passes, estimated 60-360 seconds from prior 107 s replay.",
+    )
+    return p
+
+
+def passage_masks(pack, z, opened):
+    """Hash ordered membership, not only counts. Input already bound to both source axes."""
+    end, outcome = tensors(z)
+    side = np.isin(z["outcome"], (1, 2))
+    last = pack["current_sign"] - 1
+    common = side & (np.abs(last) == 1)
+    counts = np.zeros((base.H - 1, risk.K), dtype=np.int64)
+    sha = hashlib.sha256()
+    leads = np.arange(2, base.H + 1)
+    for sl in batches(len(end)):
+        use, truth = risk._observed(end[sl], outcome[sl], opened[sl])
+        mask = use.numpy()
+        for k in range(risk.K):
+            counts[:, k] += np.sum(mask & (truth.numpy() == k), axis=0)
+        occurred = (z["outcome"][sl, None] > 0) & (
+            leads >= z["risk_end_lead"][sl, None]
+        )
+        observed = occurred | (leads <= z["risk_end_lead"][sl, None])
+        for part in (
+            mask,
+            observed,
+            occurred & side[sl, None],
+            occurred & common[sl, None],
+        ):
+            sha.update(np.packbits(part, axis=1, bitorder="little").tobytes())
+    need(counts[:, 1:].sum() == (z["outcome"] > 0).sum(), "EXACT_HITS")
+    return sha.hexdigest(), counts
+
+
+def scale_summary(pack, z, opened):
+    digest, counts = passage_masks(pack, z, opened)
+    report = ledger_report(z)
+    hit = z["event_lead"]
+    code = z["outcome"]
+    unique = (code == 1) | (code == 2)
+    adverse = z["risk_mark_atr"][unique, code[unique] - 1]
+    need(
+        np.isfinite(adverse).all()
+        and np.all(adverse[:, 0] >= 0)
+        and np.all(adverse[:, 1] >= adverse[:, 0]),
+        "ADVERSE_ORDER",
+    )
+    bands = []
+    for lo, hi in zip(BANDS[:-1], BANDS[1:], strict=True):
+        a = counts[lo // 5 - 1 : hi // 5 - 1]
+        take = (hit > lo // 5) & (hit <= hi // 5)
+        lower, upper = adverse[take[unique]].sum(0)
+        bands.append(
+            dict(
+                through_minutes=hi,
+                risk_cells=int(a.sum()),
+                direct_steps=int((a.sum(1) > 0).sum()),
+                up=int(a[:, 1].sum()),
+                down=int(a[:, 2].sum()),
+                same_bar=int(a[:, 3].sum()),
+                pre_adverse_atr_lower_sum=float(lower),
+                pre_adverse_atr_upper_sum=float(upper),
+                cumulative_unknown=int(
+                    ((code < 0) & (z["risk_end_lead"] < hi // 5)).sum()
+                ),
+            )
+        )
+    need(
+        all(sum(b[k] for b in bands) == report[k] for k in ("up", "down", "same_bar"))
+        and bands[-1]["cumulative_unknown"] == report["censored"],
+        "FULL_DOMAIN",
+    )
+    return dict(
+        **report,
+        bands=bands,
+        by_lead=counts.tolist(),
+        row_masks_sha256=digest,
+        unsupported_atr=int((~np.isfinite(z["atr_asof"]) | (z["atr_asof"] <= 0)).sum()),
+    )
+
+
+def scale_measure(p, guard):
+    reset()
+    guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
+    tape = source._dynamic_train_prefix(base.raw_owner.load_tape(p), base.FIT_END)
+    guard["active_inputs"] = []
+    reference = read(p["parent_result"])["years"]
+    reports = {}
+    for year, name in zip(TRAIN, TARGETS, strict=True):
+        key = str(year)
+        pack = bind_pack(p, guard, year)
+        del pack["values"], pack["target_bps"]
+        opened = clock(pack["issue_ns"])
+        old = first.competing_passage(tape, pack, base.FIT_END, delay=1)
+        saved = load_named(p["inputs"][name], guard, ("issue_ns", "source_rows", *old))
+        need(
+            all(
+                np.array_equal(saved[k], v, equal_nan=True)
+                for k, v in {
+                    **old,
+                    "issue_ns": pack["issue_ns"],
+                    "source_rows": pack["source_rows"],
+                }.items()
+            ),
+            "CONTROL_LEDGER",
+        )
+        control = scale_summary(pack, old, opened)
+        need(control["by_lead"] == reference[key]["by_lead"], "CONTROL_SUPPORT")
+        row = {"control": control}
+        for tf in base.TIMEFRAMES:
+            z = first.competing_passage(
+                tape, pack, base.FIT_END, delay=1, unit_atr_tf=tf
+            )
+            need(np.array_equal(z["anchor_known"], old["anchor_known"]), "SAME_ANCHOR")
+            if tf == "M5":
+                need(
+                    np.array_equal(z["atr_asof"], old["atr_asof"], equal_nan=True)
+                    and np.all(
+                        (z["event_lead"] == 0)
+                        | (
+                            (old["event_lead"] > 0)
+                            & (old["event_lead"] <= z["event_lead"])
+                        )
+                    ),
+                    "NESTED_UNIT",
+                )
+            row[tf] = scale_summary(pack, z, opened)
+        reports[key] = row
+        print("SCALE", year, {k: v["censored"] for k, v in row.items()}, flush=True)
+    return dict(
+        years=reports,
+        specification=p["specification"],
+        optimizer_updates=0,
+        training_authorized=False,
+        test_data_used=False,
+        dev_scored=False,
+        economic_edge_proven=False,
+        scaling_authorized=False,
+    )
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] in ("shared", "shared_restore"):
+    if len(sys.argv) == 3 and sys.argv[1] == "scale":
+        del sys.argv[1]
+        parent = read(host.file_ref(host.POLICY))[SHARED_COLD.lower()]["terminal"]
+        host.typed(parent, host.EVIDENCE / SHARED_COLD / "TERMINAL.json")
+        diag.execute(SCALE, parent, lambda: scale_plan(parent), scale_measure, FIREWALL)
+    elif len(sys.argv) == 3 and sys.argv[1] in ("shared", "shared_restore"):
         cold = sys.argv.pop(1) == "shared_restore"
         prev = SHARED if cold else RESTORE
         parent = read(host.file_ref(host.POLICY))[prev.lower()]["terminal"]

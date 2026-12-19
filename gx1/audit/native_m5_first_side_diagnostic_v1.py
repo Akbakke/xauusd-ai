@@ -9,10 +9,10 @@ hit, need = event.hit, event.need
 LEADS = np.arange(1, len(event.HORIZONS) + 1, dtype=np.int16)
 
 
-def _issue_atr(tape, issue):
-    """Same closed M5 prefix, Wilder owner and period as gather_horizon_path."""
+def _issue_atr(tape, issue, timeframe="M5"):
+    """Use only TF bars available by issue, with the canonical Wilder period."""
     native = hit.source.native
-    bars = tape.bars_by_timeframe["M5"]
+    bars = tape.bars_by_timeframe[timeframe]
     need(
         bars.available_ns.dtype == np.int64
         and np.all(np.diff(bars.available_ns) > 0)
@@ -36,7 +36,7 @@ def _issue_atr(tape, issue):
     return scale
 
 
-def competing_passage(tape, pack, cutoff, *, delay):
+def competing_passage(tape, pack, cutoff, *, delay, unit_atr_tf=None):
     """First crossing after an exact close, using the original issue ATR.
 
     delay is 0 (canonical parity) or 1 (reanchor at +5 minutes). Original
@@ -81,7 +81,16 @@ def competing_passage(tape, pack, cutoff, *, delay):
         and prices.shape == (len(clock), 4),
         "PASSAGE_JOIN",
     )
-    atr = _issue_atr(tape, issue)
+    # Separate TRAIN support study. The historical law and parity route stay fixed.
+    if unit_atr_tf is None:
+        atr = _issue_atr(tape, issue)
+        threshold = hit.THRESHOLD
+    else:
+        need(
+            delay == 1 and unit_atr_tf in hit.source.native.TIMEFRAMES, "UNIT_ATR_SCOPE"
+        )
+        atr = _issue_atr(tape, issue, unit_atr_tf)
+        threshold = 1.0
     # One small wall-clock axis per cohort, never a full issue x lead tape.
     grid = np.arange(issue[0], int(issue[-1]) + len(LEADS) * tick, tick, dtype=np.int64)
     closed = hit.source.scheduled_weekly_closure_mask(pd.to_datetime(grid, utc=True))
@@ -122,7 +131,7 @@ def competing_passage(tape, pack, cutoff, *, delay):
             )
             ref = reference[ids]
             move = np.column_stack((high - ref, ref - low))
-            crossed = move / atr[ids, None] >= hit.THRESHOLD
+            crossed = move / atr[ids, None] >= threshold
             upper = np.maximum(before[ids], move[:, ::-1])
             end[ids] = j + 1
             take, side = np.nonzero(crossed)

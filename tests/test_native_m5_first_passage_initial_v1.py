@@ -126,3 +126,57 @@ def test_new_shared_initial_contacts_and_restore_with_nonzero_rows():
     assert audit.population_score(model, x, z, o, gradients=True) == result
     with pytest.raises(ValueError, match="FROZEN_INITIAL"):
         audit.restore_exact(model, audit.state_arrays(original))
+
+
+def test_risk_support_by_time_and_ordered_membership():
+    _, _, z, opened = components()
+    z.update(
+        event_lead=np.where(z["outcome"] > 0, 2, 0),
+        atr_asof=np.ones(len(opened)),
+        anchor_known=np.ones(len(opened), bool),
+        risk_mark_atr=np.zeros((len(opened), 2, 2)),
+    )
+    pack = dict(current_sign=np.full(len(opened), 2))
+    pack["current_sign"][1] = 3
+    a = audit.scale_summary(pack, z, opened)
+    pack["current_sign"][[1, 2]] = [2, 3]
+    b = audit.scale_summary(pack, z, opened)
+    assert (
+        a["by_lead"] == b["by_lead"] and a["row_masks_sha256"] != b["row_masks_sha256"]
+    )
+    assert a["bands"][0]["up"] == 64 and a["bands"][-1]["risk_cells"] == 65 * 144
+    z["risk_mark_atr"][1, 0] = [1, 0]
+    with pytest.raises(ValueError, match="ADVERSE_ORDER"):
+        audit.scale_summary(pack, z, opened)
+
+
+def test_unit_atr_uses_closed_tf_only_and_keeps_control():
+    tick = audit.base.BAR
+    grid = (
+        int(np.datetime64("2021-02-01", "ns").astype(np.int64)) + np.arange(480) * tick
+    )
+    px = np.tile([100.0, 100.5, 99.5, 100.0], (len(grid), 1))
+    px[103, 1] = 101.0
+    tape = audit.base.path_targets.native.build_native_m5_targets(
+        grid,
+        px,
+        source_ref={"path": "/synthetic/MANIFEST.json", "sha256": "a" * 64},
+        cutoff_ns=int(grid[-1]) + tick * 2,
+    )
+    pack = dict(issue_ns=tape.issue_ns[[99]], source_rows=tape.source_row[[99]])
+
+    def read(tf, delay=1):
+        return audit.first.competing_passage(
+            tape, pack, tape.cutoff_ns, delay=delay, unit_atr_tf=tf
+        )
+
+    assert read(None)["outcome"][0] == 3
+    for tf in ("M5", "M15"):
+        y = read(tf)
+        assert (
+            y["atr_asof"][0] == 1 and y["event_lead"][0] == 4 and y["outcome"][0] == 1
+        )
+    assert read("D1")["outcome"][0] == -1
+    for args in (("M1",), ("H1", 0)):
+        with pytest.raises(ValueError, match="UNIT_ATR_SCOPE"):
+            read(*args)
