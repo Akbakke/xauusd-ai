@@ -6400,6 +6400,33 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_extend_20261219_001": {
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_HOST_SCOPE.json",
+          "sha256": "ccf81bc9b54334b5428d70100668b1710a6e17a925da47f3daac56a8a6aea536"
+        },
+        "plan": null,
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "007962dfe989f877cc7391ad4d3c521616b319e134cc773ae7a6935f536f28db"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "69bb36811f89215ce25a8bf0808982df9539b326ad3790f5b74d4f2adc58f798"
+        },
+        "reason": "make() read origins at wrong level before PLAN publication, no claim or training",
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "runtime": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_RUNTIME.json",
+          "sha256": "79f2d7c4095d6c0a41c4b7fe1423729c6ffe34d10419b34f57da6a899a6ee564"
+        },
+        "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
+        "training_authorized": false
+      },
       "m5_first_passage_fit_20261219_001": {
         "TEST_authorized": false,
         "claim": {
@@ -14328,6 +14355,33 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COLD_20261219_001/TERMINAL.json",
       "sha256": "6396f418374cf9cbd2f1f456aa6436788a886b7c7ad9ada6349e8d4c88ca5893"
     },
+    "training_authorized": false
+  },
+  "m5_first_passage_extend_20261219_001": {
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_HOST_SCOPE.json",
+      "sha256": "ccf81bc9b54334b5428d70100668b1710a6e17a925da47f3daac56a8a6aea536"
+    },
+    "plan": null,
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "007962dfe989f877cc7391ad4d3c521616b319e134cc773ae7a6935f536f28db"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "69bb36811f89215ce25a8bf0808982df9539b326ad3790f5b74d4f2adc58f798"
+    },
+    "reason": "make() read origins at wrong level before PLAN publication, no claim or training",
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "runtime": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_001_RUNTIME.json",
+      "sha256": "79f2d7c4095d6c0a41c4b7fe1423729c6ffe34d10419b34f57da6a899a6ee564"
+    },
+    "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
     "training_authorized": false
   },
   "m5_first_passage_fit_20261219_001": {

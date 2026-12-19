@@ -1941,7 +1941,7 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
-    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|EXTEND)_20261219_001)$ ]] || return 1
+    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002)$ ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
@@ -1989,7 +1989,7 @@ configure_m5_first_hit_training() {
       M5_FIRST_PASSAGE_WARM_20261219_004) fact="warm 900 870" ;;
       M5_FIRST_PASSAGE_COLD_20261219_001) fact="cold 900 870" ;;
       M5_FIRST_PASSAGE_FIT_20261219_001) fact="scientific 900 870" ;;
-      M5_FIRST_PASSAGE_EXTEND_20261219_001) fact="extension 900 870" ;;
+      M5_FIRST_PASSAGE_EXTEND_20261219_002) fact="extension 900 870" ;;
       *) exit 75 ;;
     esac
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
@@ -2016,7 +2016,7 @@ configure_m5_first_hit_training() {
     }
   fi
   read -r role outer inner <<< "$fact"
-  [[ ( "$role" =~ ^(warm|cold|scientific)$ || ( "$role" == extension && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_EXTEND_20261219_001 ) ) && "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || {
+  [[ ( "$role" =~ ^(warm|cold|scientific)$ || ( "$role" == extension && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_EXTEND_20261219_002 ) ) && "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || {
     echo 'FATAL: malformed first-hit training role/deadline facts' >&2; exit 75;
   }
   NATIVE_M5_FIRST_HIT_OPPORTUNITY=true

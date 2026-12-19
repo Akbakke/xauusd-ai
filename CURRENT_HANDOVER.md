@@ -10,6 +10,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+EXTEND 001 stoppet ved feil oppslag av INITIAL i den nestede
+fortsettelsesplanen etter oppstart 104. Ingen PLAN, CLAIM eller trening.
+EXTEND 002 bruker opprinnelig INITIAL fra forelderens metadata.
+Windows-loggen viste 6,116–6,163 s i første host_resources på fem
+oppstarter. Les minnetelleren separat før to signerte 2 s-kontroller.
+
 **Godkjent utvidelse 19.12, én kjøring.** Fortsett fra steg 32.
 Kjør 12 på forhånd fordelte hele batcher per TRAIN-år, totalt 48 nye
 oppdateringer per modell. Ingen gjentakelse av tidligere rader. Behold

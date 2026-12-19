@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure one cold transport request separately before two normal signed probes.
+"""Initialize Windows memory performance counters before two signed probes.
 
 No trainer launch, policy mutation, cached measurement, or change to any guard.
 """
@@ -28,7 +28,27 @@ def probe():
         str(ROOT / "scripts/gx1_host_telemetry_bridge_query.sh"),
         *(setting(key) for key in ("URL", "CERT_PATH", "CERT_SHA256", "GPU_UUID")),
     ]
-    for phase, timeout in [("transport", 5), ("normal1", 2), ("normal2", 2)]:
+    start = time.monotonic()
+    subprocess.run(
+        [
+            "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$ErrorActionPreference='Stop'; $watch=[Diagnostics.Stopwatch]::StartNew(); "
+            "$m=Get-CimInstance Win32_PerfRawData_PerfOS_Memory -ErrorAction Stop; "
+            "if ($null -eq $m.AvailableBytes) {throw 'missing memory counter'}; "
+            "Write-Output ('memory_counter_ms=' + $watch.ElapsedMilliseconds)",
+        ],
+        check=True,
+        stdin=subprocess.DEVNULL,
+        timeout=20,
+    )
+    print(
+        f"memory_query_elapsed_ms={round((time.monotonic() - start) * 1000)}",
+        flush=True,
+    )
+    for phase, timeout in [("normal1", 2), ("normal2", 2)]:
         start = time.monotonic()
         subprocess.run(
             [*args, str(timeout), "--host-resources"],

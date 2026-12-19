@@ -316,3 +316,49 @@ def test_excursion_anchor_excludes_gap_and_anchor_bar():
     )
     x = w.peak_move(tape, z, 2)
     assert x[0] == 0.5 and np.isnan(x[1])
+
+
+def test_nested_extension_plan(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    ctx = SimpleNamespace(
+        name=r.ROLES["extension"],
+        post_path=tmp_path / "boot",
+        previous_terminal={"t": 1},
+    )
+    live = dict(
+        source_commit="abc",
+        wsl_boot_id="b",
+        physical_windows_boot_id=104,
+        library_versions={},
+        gpu={},
+    )
+    full = dict(
+        metadata=dict(runtime=dict(live, physical_windows_boot_id=103)),
+        basis={},
+        factory={},
+        snapshot={},
+        sequence_result={},
+        scale_result={},
+        data_result={},
+    )
+    origins = {"sequence": "s", "compact": "c"}
+    tr = dict(parent=dict(origins=origins), continuation={"start": 32})
+    lane = dict(result={"sha256": "p"}, final_archive={})
+    monkeypatch.setattr(r, "qualify_inputs", lambda role: (ctx, full, tr, {}, lane))
+    monkeypatch.setattr(
+        r, "qualified", lambda context: ({}, dict(source_commit="abc", trajectory=tr))
+    )
+    monkeypatch.setattr(r, "ref", lambda path: {"path": str(path)})
+    monkeypatch.setattr(r, "read", lambda ref: live)
+    monkeypatch.setattr(
+        r.boot, "require_current_boot", lambda *args, **kwargs: dict(after=live)
+    )
+    monkeypatch.setattr(r.cuda.core, "future_cuda_require_runtime", lambda m: None)
+    plan = r.make("extension")
+    assert (
+        plan["origins"] == origins
+        and plan["updates_per_arm"] == 48
+        and not plan["TEST_authorized"]
+    )
+    assert plan["previous_result"] == lane["result"]

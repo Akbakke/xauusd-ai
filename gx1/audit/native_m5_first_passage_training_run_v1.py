@@ -207,7 +207,9 @@ def make(role):
         runtime=runtime,
         metadata=dict(runtime=live),
         inputs=files,
-        origins=trajectory["origins"],
+        origins=trajectory["parent"]["origins"]
+        if role == "extension"
+        else trajectory["origins"],
         trajectory=trajectory,
         basis=full["basis"],
         factory=full["factory"],
