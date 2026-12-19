@@ -21,6 +21,7 @@ from gx1.audit import native_m5_passage_side_primary_v1 as primary
 from gx1.audit import native_m5_passage_adamw_v1 as adam
 from gx1.audit import native_m5_passage_readout_v1 as head
 from gx1.audit import native_m5_passage_early_v1 as early
+from gx1.audit import native_m5_passage_hit_time_v1 as hit_time
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -33,7 +34,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is primary
         or job is adam
         or job is head
-        or job is early,
+        or job is early
+        or job is hit_time,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -258,7 +260,8 @@ def finalize(ref, *, job=f):
         or job is primary
         or job is adam
         or job is head
-        or job is early,
+        or job is early
+        or job is hit_time,
         "FROZEN_JOB",
     )
     h.capped()
@@ -313,7 +316,7 @@ def finalize(ref, *, job=f):
                         result["full_train_diagnosis"] is True
                         if job is d
                         else job.check_result(result, plan)
-                        if job is primary or job is adam or job is head or job is early
+                        if job in (primary, adam, head, early, hit_time)
                         else (
                             result["gradient_panel"] is True
                             and result["panel_rows"] == grad.N
@@ -346,7 +349,7 @@ if __name__ == "__main__":
     job = next(
         (
             j
-            for j in (d, grad, primary, adam, head, early)
+            for j in (d, grad, primary, adam, head, early, hit_time)
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
         f,

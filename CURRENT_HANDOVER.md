@@ -6,6 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### HIT_TIME 001 skal måle skille ved samme tid til første treff
+
+Fryst, ingen nye vekter. Primærmålet er AUC for prognosen ved +60 min,
+bare mellom OPP og NED med samme år og samme observerte treffminutt.
+Alle sammenlignbare par teller likt. Vis 2023 separat. Behold samme
+8 192 TRAIN-rader, siste fortegn og fast TRAIN-prior. Sammenlign
+opprinnelig steg 80 med steg 32, kompakt og forkastet variant.
+Kontroller også samme batch og treffminutt. Bruk første treffminutt
+utelukkende til gruppering og retrospektiv diagnostikk etter at alle
+prognosene er laget. Ingen utvelgelse, oppdatering, DEV eller TEST.
+124 fokuserte tester besto før kontrollen.
+
 ### MFIT 001 er fullført. Endringen av AdamW er forkastet
 
 Ingen aktiv eller klargjort plan. Trening stengt. MWARM, MCOLD og MFIT

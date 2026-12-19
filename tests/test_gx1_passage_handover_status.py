@@ -48,6 +48,7 @@ def _passage(repo, role, stage):
         ("mwarm", "M5_FIRST_PASSAGE_MWARM_20261219_001"),
         ("mcold", "M5_FIRST_PASSAGE_MCOLD_20261219_001"),
         ("mfit", "M5_FIRST_PASSAGE_MFIT_20261219_001"),
+        ("hit_time", "M5_FIRST_PASSAGE_HIT_TIME_20261219_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
