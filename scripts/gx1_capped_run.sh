@@ -2339,12 +2339,17 @@ configure_frozen_sequence_cuda_probe() {
 # BEGIN GX1 FROZEN NATIVE SEQUENCE CUDA CACHE MATCHER 20261214
 configure_frozen_sequence_cuda_cache() {
   local output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FROZEN_NATIVE_SEQUENCE_CUDA_CACHE_20261214_002
+  local module=gx1.audit.native_m5_frozen_sequence_cache_run_v1
+  if [[ "${3:-}" == gx1.audit.native_m5_first_passage_sequence_forward_run_v1 ]]; then
+    module=gx1.audit.native_m5_first_passage_sequence_forward_run_v1
+    output=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001
+  fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then
     set -- "${@:1:7}"
   fi
   [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
-    && "$3" == gx1.audit.native_m5_frozen_sequence_cache_run_v1 \
+    && "$3" == "$module" \
     && "$4" == --plan-json && "$5" == "${output}_PLAN.json" && "$6" == --plan-sha256 \
     && "$7" =~ ^[0-9a-f]{64}$ && -f "$5" && ! -L "$5" && "$(readlink -f "$5")" == "$5" \
     && "$(/usr/bin/sha256sum "$5" | /usr/bin/awk '{print $1}')" == "$7" ]] || {
@@ -5266,6 +5271,8 @@ validate_target_command() {
   local frozen_sequence_cache_arg
   for frozen_sequence_cache_arg in "$@"; do
     case "$frozen_sequence_cache_arg" in
+      gx1.audit.native_m5_first_passage_sequence_forward_run_v1|*/gx1/audit/native_m5_first_passage_sequence_forward_run_v1.py|gx1/audit/native_m5_first_passage_sequence_forward_run_v1.py)
+        configure_frozen_sequence_cuda_cache "$@"; return ;;
       gx1.audit.native_m5_frozen_sequence_cache_run_v1|*/gx1/audit/native_m5_frozen_sequence_cache_run_v1.py|gx1/audit/native_m5_frozen_sequence_cache_run_v1.py)
         configure_frozen_sequence_cuda_cache "$@"; return ;;
     esac
