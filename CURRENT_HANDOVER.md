@@ -6,25 +6,100 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### Én avgrenset kontroll av innkommende AdamW-momentum
+### MFIT 001 er fullført. Endringen av AdamW er forkastet
 
-Bruker åpnet for en liten treningstest ved behov. Den lokale EARLY-målingen
-avgjør ikke effekten over 48 steg. Én kandidat og uendret kompaktkontroll,
-ingen endring av modell, treningsfunksjon, tidsrammer eller tap. Egne
-engangsplaner med fysisk omstart og kontroll av verten for hver jobb.
-De 116 fokuserte testene omfatter tilstand, tap, målegrunnlag og sperrer.
+Ingen aktiv eller klargjort plan. Trening stengt. MWARM, MCOLD og MFIT
+er brukt opp. Vanlig AdamW beholdes som referanse. Ingen påvist
+retningsfordel, uavhengig bekreftelse eller økonomisk edge.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_mfit`.
 
-- MWARM skal fortsette fra originalt steg 32 til 36 og lagre steg 34.
-- MCOLD skal gjenskape 35 og 36 eksakt etter ny oppstart fra 34.
-- MFIT skal starte fra originalt steg 32 og gjenskape de fire første stegene
-  før resten av de 48. Kontroller kompaktmodell, rekkefølge og RNG mot
-  originalen. Bare de 512 innkommende verdiene i sekvensens førstemoment
-  nulles før hvert steg. Ingen justering av læringsrate eller momentkorreksjon.
-- På de samme 8 192 TRAIN-radene kreves bedre skille og AUC ved +60
-  samlet og på 2023, uten høyere retnings- eller totaltap, absolutt
-  kalibreringsfeil for OPP, Brier for retning +60 eller treff +10 og +60.
-  Dette er en intern utsiling på gjenbrukte TRAIN-data. Ingen DEV, TEST,
-  full epoke, oppskalering eller økonomisk påstand.
+**Forsøk.** Bruker godkjente en liten treningstest. Både originalen og
+kandidaten fortsatte fra nøyaktig samme tilstand ved steg 32
+(`2bf3805be80e`). 48 nye oppdateringer per modell på 12 288 TRAIN-rader,
+12 batcher per år i 2021–2024. Ved hvert steg 33–80 ble innkommende
+`exp_avg[:4,:]` i sekvensens `readout.weight` satt til null rett før
+AdamW-oppdateringen. 512 verdier. Samme gradientberegning, klipperegel,
+andremomentregel, stegteller, momentkorreksjon og øvrig modell. Etter
+første oppdatering kan alle lærte størrelser i sekvensarmen endres.
+Begge løp klippet sekvensgradienten i 46 av 48 steg.
+
+**Resultat på identiske kontrollrader.** 8 192 rader i TRAIN med
+rekkefølge `a4bbd3dea07b`, hvorav 2 048 fra 2023. Ingen av disse
+radene ble brukt til vektoppdateringer. Vinduene kan overlappe, og
+panelet er gjenbrukt i utviklingen. Samme 7 507 entydige utfall med
+kjent siste fortegn ved +60 min, hvorav 1 866 i 2023. Skillet er
+gjennomsnittlig P(OPP først) minus P(NED først) på faktiske OPP,
+fratrukket samme størrelse på faktiske NED. Tabellen viser skillet i
+milliondeler. AUC rangerer P(OPP gitt entydig treff).
+
+| Mål | Original | Endret | Original 2023 | Endret 2023 |
+| --- | ---: | ---: | ---: | ---: |
+| Retningsskille +60 | −194,63 | −215,93 | +72,11 | +143,01 |
+| AUC +60 | 0,48922 | 0,49164 | 0,51894 | 0,50815 |
+| Gjennomsnittlig P(OPP) +60 | 51,88 % | 50,60 % | 51,87 % | 50,55 % |
+| Faktisk OPP +60 | 50,19 % | 50,19 % | 49,95 % | 49,95 % |
+| Brier retning +60 | 0,250332 | 0,250077 | 0,250355 | 0,250006 |
+| Retningstap per entydig treff | 0,693747 | 0,693399 | 0,693881 | 0,693254 |
+| Samlet tap per utstedelse | 1,707645 | 1,723360 | 1,733168 | 1,748780 |
+| Brier treff +10 | 0,185597 | 0,189522 | 0,181733 | 0,186748 |
+| Brier treff +60 | 0,00050990 | 0,00047559 | 0,00099106 | 0,00099102 |
+
+Begge ga **8 182 OPP og 0 NED** ved alle seks rapporterte horisonter
++10, +15, +30, +60, +240 og +1 440 min. Samme treffprosent som alltid
+OPP og 50 % balansert treffsikkerhet ved +60. Årsvis AUC ved +60 for
+kandidaten var 0,49193, 0,49240, 0,50815 og 0,48301. Vektet med antall
+OPP/NED-par innen samme år ble AUC 0,49316 mot 0,49380 for original
+og kandidat. Det er fortsatt svakt også innen år. Kompakt ga 0,49974
+samlet. Siste bevegelse ga 0,49723. Fast TRAIN-prior ga Brier 0,250000.
+
+**Hvorfor lavere retningsfeil ikke var nok.** Sammenlign Brier med en
+konstant satt til modellens eget gjennomsnitt innen hver gruppe.
+Differansen er Var(p) − 2 Cov(p, y) for betinget OPP-sannsynlighet p
+og faktisk OPP y. Positivt betyr at variasjonen fra rad til rad koster.
+Dette er en etterberegning uten terskelvalg. Samlet steg ekstrakostnaden
+fra 49,42 til 64,77 milliondeler. 2023 var eneste år med gevinst fra
+variasjonen, fra −14,37 til −29,51. Samlet OPP-avvik falt fra +1,69
+til +0,41 prosentpoeng. I 2023 falt det fra +1,92 til +0,60.
+Kandidatens første logitgap var fortsatt positivt på alle 8 192 rader
+selv uten lært konstantledd.
+
+Samlet tap steg i alle fire år. Per utstedelse bidro tid med +0,012422,
+tvetydighet +0,003615 og retning −0,000321. Ved +10 min i 2023 var
+varslet treff 74,63 % mot 72,69 %, observert 72,44 %. Bedre gjennomsnitt
+kom med dårligere Brier. Ved +60 var det 99,995 % mot 99,993 % og
+99,901 % observert. Treff omfatter også begge sider i samme bar.
+Ukjente utfall er utelatt. På de 20 480 besøkte radene
+(`43783a1d06c6`) steg tapet fra 1,732297 til 1,745513. Ingen ny
+DEV- eller TEST-skåring. Første treff ved 0,5 M5-ATR fra +5 min er en
+annen oppgave enn sluttretning eller netto avkastning.
+
+**Kontroll.** MWARM lagret steg 34. MCOLD reproduserte 35–36 fra
+steget etter fysisk omstart. Sluttilstand `ff0f28e5d0c2` inkluderte
+modellene, AdamW og CPU/GPU-RNG. MFIT startet fra originalt steg 32,
+gjenskapte alle fire steg og den samme tilstanden, og nådde
+`52682c3d8e40` ved steg 80. Kompakt var identisk steg for steg og i
+sluttilstand med RNG. Alle åtte lokale og åtte MTF-familier ga utslag.
+Originalens logitter `01149adb4cdd` og skårer ble gjenskapt eksakt.
+Kandidatens logitter `92c15e08f175`. 126 etterberegninger av blant annet
+årssummer og tapsdeler ga maks absolutt avvik 6,67 × 10⁻¹⁶.
+
+Kilde `068563b46`, 116 fokuserte tester. Alle tre kjøringer brukte egne
+kvalifiserte fysiske oppstarter. Ingen vedlikeholdsprosess ble stoppet
+eller unntatt fra vaktene. Arkivene er verifisert på samme disk.
+MFIT tok 632,76 s. 404 målinger. Maks 62 °C GPU, 70 °C minne, 196,79 W
+og 4 630 MiB. Ingen avviste payloadforsøk.
+
+| Jobb | Boot | Plan | Terminal | Resultat | SOURCE | FINAL |
+| --- | ---: | --- | --- | --- | --- | --- |
+| MWARM | 106 | `2ba283516f6b` | `fd1cb0643fd3` | `4db6654a4f4f` | `4241aee1766c` | `68cbc73b64fa` |
+| MCOLD | 107 | `c91d3f581c99` | `c20665438784` | `0500b29aef3e` | `8be1b69f0742` | `33b35a1bc11d` |
+| MFIT | 108 | `7f2a39418d83` | `63d9dc981bce` | `437053a14e4e` | `361064432574` | `4305b508b88c` |
+
+**Neste faglige kontroll.** Skill prognose av tid fra prognose av side
+ved å sammenligne retning for samme observerte tid til første treff på
+fryst TRAIN mot enkle referanser, særlig i 2023. Bruk tid til gruppering
+etterpå, aldri som framtidsinformasjon inn i modellen. Behold alle
+tidsrammer og familier. Ingen automatisk ny trening eller terskelserie.
 
 ### EARLY 001 er fullført og forbrukt
 
@@ -71,16 +146,9 @@ medlemmer kontrollert på samme disk. 101 tester. 256 fremoverpass og
 3 072 gradientberegninger. 1 317,44 s og 824 vaktsmålinger. Maks 59 °C
 GPU, 68 °C minne, 157,95 W og 6 712 MiB. 99 serier etterkontrollert.
 
-**Langsiktig mål.** Bruker har bedt om etterprøvde treningsinnstillinger
-og påvisning av eventuell retningsfordel og netto etter kostnader.
-Bruker åpnet for et lite treningsforsøk ved behov. Fryst diagnose kan
-ikke avgjøre effekten av gjentatte oppdateringer. Avgrens til én matchet
-TRAIN-kontroll fra den opprinnelige starttilstanden ved steg 32. Behold
-rekkefølge, modell og alle 48 ekstra batcher (12 288 rader) uendret.
-Kun sekvensens tidlige førstemoment isoleres. Kvalifiser WARM og COLD
-før liten fit. Fersk fysisk omstart og egen admisjon per treningsjobb.
-Sammenlign de opprinnelige kontrollradene, særlig 2023, før videre
-beslutninger. Ingen ny terskel, full epoke, DEV, TEST eller handel.
+**Langsiktig mål.** Etterprøv treningsinnstillingene og påvis eventuell
+retningsfordel og netto etter kostnader. Den lille kontrollen som ble
+åpnet etter EARLY er fullført og forkastet. Se MFIT 001 ovenfor.
 
 ### READOUT 001 er fullført og forbrukt
 
@@ -311,17 +379,17 @@ og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
 betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
-DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001 og EARLY 001
-er forbrukt.
+DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
+EARLY 001, MWARM 001, MCOLD 001 og MFIT 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
 **Arbeidsgrense.** Én integrator. Fase 1–4 og 7 innen fryst TRAIN-diagnose
-og faglig gjennomgang, samt liten kvalifisert TRAIN-kontroll etter ny
-brukergodkjenning ovenfor. Ingen fase 5 eller 6, stor trening, GC, DEV-utvalg
+og faglig gjennomgang. Den lille treningstesten er forbrukt.
+Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se EARLY 001 ovenfor.
+står uløst. Se MFIT 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
