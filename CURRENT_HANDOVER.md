@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### Fryst AdamW-kontroll på samme TRAIN-panel
+
+Bruker har bedt om en isolert kontroll av hvordan lagrede momenter og
+dagens gradient påvirker retning og OPP-skjevhet ved steg 80. Sammenlign
+dagens tap, deretter bare retning i delte lag, deretter separat klipping.
+Hvert beregnet forslag starter fra samme kontrollpunkt. Mål lokalt tap,
+gjennomsnittlig P(OPP) − P(NED) ved 60 minutter og forskjellen i dette
+målet mellom faktiske OPP- og NED-rader. Skill egen batch fra de 31 andre.
+Ingen vektendring, trening, utvalg, DEV eller TEST. Kun policy angir status.
+
 ### SIDE_PRIMARY 001 er fullført og forbrukt
 
 Ingen aktiv eller klargjort plan. Operatøren har stengt ny trening.
@@ -55,11 +65,6 @@ innen samme totalgrense. Dette er en rekonstruksjon fra summerte
 gradientkomponenter og separat syntetisk vektortest. Direkte FP32-klipping
 på hele modellen, AdamW-effekt og bedre prognoser er ubevist. Treneren er
 uendret. Etterkontrollen ligger separat i policy under `clip_reconstruction`.
-
-**Neste steg.** Gjennomgå hvordan AdamW påvirker den isolerte retningen.
-Hold retningstap og klippeendring som separate kontroller. Ny trening er
-stengt. Ved senere godkjenning kreves egen INITIAL, kald gjenopptakelse
-og sammenlignbar måling med kun én endret mekanisme.
 
 ### Overtakelse på gx1-3090
 

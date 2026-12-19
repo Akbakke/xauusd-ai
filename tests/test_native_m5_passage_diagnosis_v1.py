@@ -100,7 +100,7 @@ def test_only_frozen_diagnosis(dry):
         )
 
 
-@pytest.mark.parametrize("job", [d, grad, primary])
+@pytest.mark.parametrize("job", [d, grad, primary, run.adam])
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
     start = script.index("configure_frozen_sequence_cuda_cache()")
@@ -467,3 +467,201 @@ def test_side_primary_readout_cannot_change_shared_scale_or_exceed_total_norm():
         call(head, torch.tensor([d.w.CLIP]))
     with pytest.raises(RuntimeError, match="non-finite"):
         call(torch.tensor([float("nan")]))
+
+
+@pytest.mark.parametrize("step", [79, 80])
+def test_frozen_adamw_matches_installed_kernel_on_scratch_vectors(step):
+    from torch.optim.adamw import _single_tensor_adamw
+
+    adam = run.adam
+    theta = torch.tensor([1.0, -0.75, 0.0, -0.018])
+    m = torch.tensor([0.04, -0.03, 0.001, 0.0])
+    v = torch.tensor([0.3, 0.11, 0.12, 0.0])
+    grad = torch.tensor([-0.05, -0.03, 0.6, 0.0])
+    originals = [x.clone() for x in (theta, m, v, grad)]
+    raw, blend, old, new, delta = adam.directions(theta, m, v, step, grad)
+    assert all(
+        torch.equal(x, y) for x, y in zip((theta, m, v, grad), originals, strict=True)
+    )
+    # Numeric oracle on four synthetic entries. No model, checkpoint or optimizer.
+    copy = theta.clone()
+    cfg = adam.w.OPT
+    _single_tensor_adamw(
+        [copy],
+        [grad.clone()],
+        [m.clone()],
+        [v.clone()],
+        [],
+        [torch.tensor(float(step))],
+        None,
+        None,
+        amsgrad=False,
+        beta1=cfg["betas"][0],
+        beta2=cfg["betas"][1],
+        lr=cfg["lr"],
+        weight_decay=cfg["weight_decay"],
+        eps=cfg["eps"],
+        maximize=False,
+        capturable=False,
+        differentiable=False,
+        has_complex=False,
+    )
+    assert torch.equal(delta, (copy - theta).double())
+    assert torch.equal(raw, -grad.double())
+    assert old[0] < 0 < new[0] and blend[0] < 0
+    torch.testing.assert_close(
+        theta.double() + old + new,
+        copy.double(),
+        atol=torch.finfo(theta.dtype).eps,
+        rtol=0,
+    )
+    with pytest.raises(RuntimeError, match="NO_UPDATES"):
+        adam.forbid()
+
+
+def test_frozen_adamw_observations_clock_side_and_directional_derivative():
+    adam = run.adam
+    target = torch.tensor([2, 12, 13, 6, 0, 3]), torch.tensor([1, 2, 2, 3, -1, 1])
+    clock = torch.ones(6, 288, dtype=torch.bool)
+    clock[4] = False
+    last = torch.tensor([1, -1, 1, -1, -1, 0])
+    z = torch.zeros((6, 287, 4), requires_grad=True, dtype=torch.float64)
+    values, counts = adam.measurements(z, target, clock, last)
+    assert counts == [6, 4, 5, 1, 1]
+    assert values[1].item() == 4 * np.log(2) / 256
+    # Uniform four-way logits. Gap derivative at first open lead wrt UP is 1/4.
+    jac = torch.autograd.grad(values[2], z, retain_graph=True)[0]
+    torch.testing.assert_close(jac[:, 0, 1], clock[:, 0].double() / 4 / 256)
+    for i, expected in [(3, 0), (4, 1)]:
+        grad = torch.autograd.grad(values[i], z, retain_graph=True)[0]
+        assert torch.where(grad.flatten(1).ne(0).any(1))[0].tolist() == [expected]
+    side = torch.autograd.grad(values[1], z)[0]
+    assert not side[3:5].any() and side[1, 10, 2] < 0 and side[2, 11, 2] < 0
+    assert z.grad is None
+
+
+def test_adamw_frozen_projection_uses_other_rows_and_preserves_state():
+    adam = run.adam
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(70)
+        m = torch.nn.Module()
+        m.shared = torch.nn.Linear(3, 4)
+        m.readout = d.a.risk.SharedTimePassageReadout(4, torch.tensor([5, 2, 4, 1]))
+        m.eval()
+        with torch.no_grad():
+            m.readout.weight.uniform_(-0.1, 0.1)
+        opt = adam.w.optimizer(m)
+        for name, v in m.named_parameters():
+            opt.state[v] = dict(
+                step=torch.tensor(80.0 if name.startswith("readout.") else 79.0),
+                exp_avg=torch.ones_like(v) * 0.01,
+                exp_avg_sq=torch.ones_like(v) * 0.002,
+            )
+        named, active = adam.groups(m, opt)
+        snapshots = {
+            k: {n: v.clone() for n, v in s.items()} for k, s in opt.state.items()
+        }
+        state = adam.state_vectors(active, opt)
+        x = torch.randn(8, 3)
+        t = (
+            torch.tensor([2, 3, 4, 5, 6, 2, 12, 13]),
+            torch.tensor([1, 1, 2, 3, 2, 2, 1, 2]),
+        )
+        c = torch.ones(8, 288, dtype=torch.bool)
+        z = m.readout(m.shared(x))
+        values, counts = adam.measurements(z, t, c, torch.ones(8))
+        rows = adam.batch_gradients(values, named, active)
+        assert len(rows) == 5 and set(active) == set(named)
+        variants, pre = adam.proposals(active, rows)
+        totals = rows.double() * 3
+        for case, grad in variants.items():
+            report = adam.projections(
+                state, grad, rows, totals, np.array(counts), 2 * np.array(counts)
+            )
+            for axis in ("prefix", "side", "gap60", "separation60"):
+                own = report["all"]["own"]["adamw"][axis]
+                assert report["all"]["others"]["adamw"][axis] == pytest.approx(2 * own)
+                assert own == pytest.approx(
+                    sum(report[k]["own"]["adamw"][axis] for k in ("shared", "readout"))
+                )
+        assert all(p.grad is None for p in m.parameters())
+        assert all(
+            torch.equal(y, snapshots[param][key])
+            for param, slot in opt.state.items()
+            for key, y in slot.items()
+        )
+        opt.state[m.shared.bias]["step"].add_(1)
+        with pytest.raises(ValueError, match="ADAMW_COUNTER"):
+            adam.groups(m, opt)
+
+
+def test_frozen_adamw_receipt_rejects_changed_summary_identity_or_updates(monkeypatch):
+    import json
+
+    job = run.adam
+    info = dict(
+        all_valid=dict(rows=8192), common=dict(actual_up=4096, actual_down=4096)
+    )
+    scores = {k: dict(by_minute={"60": info}) for k in job.w.ARMS}
+    prev = dict(
+        arms={k: dict(unique=8192) for k in job.w.ARMS},
+        scores=scores,
+        panel_rows=8192,
+        checkpoint_sha256="fixed",
+        panel_rows_sha256="rows",
+        replayed_logits_sha256="logits",
+    )
+    monkeypatch.setattr(job, "read", lambda _: prev)
+    plan = dict(
+        parent_result="prev",
+        panel_rows_sha256="rows",
+        maximum_native_forwards=256,
+        maximum_gradient_calls_per_arm=1280,
+    )
+    axes = dict(prefix=-0.5, side=-0.2, gap60=-0.1, separation60=0.01)
+    effects = {name: axes for name in job.DIRECTIONS}
+    cases = {
+        case: {
+            group: dict(own=effects, others=effects)
+            for group in ("shared", "readout", "all")
+        }
+        for case in job.CASES
+    }
+    batches = [dict(counts=[256, 256, 256, 128, 128], cases=cases)] * 32
+    rec = dict(
+        counts=[8192] * 3 + [4096, 4096],
+        batches=batches,
+        incoming_steps=dict(shared=79, readout=80),
+        summary=job.summary(batches),
+    )
+    result = dict(
+        frozen_adamw=True,
+        optimizer_updates=0,
+        model_weights_unchanged=True,
+        test_data_used=False,
+        dev_scored=False,
+        training_authorized=False,
+        panel_rows_sha256="rows",
+        checkpoint_sha256="fixed",
+        after_sha256="fixed",
+        panel_rows=8192,
+        scores=scores,
+        logits_sha256="logits",
+        native_forwards=256,
+        gradient_calls_per_arm=1280,
+        arms={k: rec for k in job.w.ARMS},
+    )
+    restored = json.loads(job.h.encoded(result))
+    assert job.check_result(restored, plan)
+    for key, value in [
+        ("optimizer_updates", 1),
+        ("panel_rows_sha256", "changed"),
+        ("after_sha256", "changed"),
+    ]:
+        with pytest.raises(ValueError, match="ADAMW_PARITY"):
+            job.check_result({**restored, key: value}, plan)
+    stats = restored["arms"]["sequence"]["summary"]["native"]["all"]["others"]
+    assert stats["separation60"]["positive"] == stats["side"]["negative"] == 32
+    stats["gap60"]["mean"] = 0
+    with pytest.raises(ValueError, match="ADAMW_SUMMARY"):
+        job.check_result(restored, plan)
