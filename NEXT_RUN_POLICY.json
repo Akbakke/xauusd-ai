@@ -11188,7 +11188,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
+      "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11283,7 +11283,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
+        "current_milestone": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11692,8 +11692,8 @@
           "sha256": "aef78c648c881bee0087358f7d98086661f02475c46617d878534e7bb1e9f35a"
         },
         "source_review": {
-          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_REVIEW_36d768608ffc.json",
-          "sha256": "a40e5d7c9c74b9a5f34be5d49e7d845684a9af8d2fc8cdcba9c79d10cc0687bd"
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_REVIEW_84f87130ee9f.json",
+          "sha256": "bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900"
         },
         "source_triage": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_SOURCE_TRIAGE_6e210f7b1cf2.json",
@@ -13696,7 +13696,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
+    "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -23201,7 +23201,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Side-primary gradient candidate verified synthetically only. Next qualify an exact no-update TRAIN check on frozen weights for numerical gradient routing, including unsupported batches, gradient ownership, all MTF families, optimizer and RNG invariance. Compare the same frozen outputs. No training or threshold changes, no phase 6 or TEST.",
+  "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
   "observed_utc": "2026-12-19T19:24:59.210335+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

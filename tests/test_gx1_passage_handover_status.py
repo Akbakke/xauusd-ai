@@ -1,6 +1,7 @@
 """Synthetic CURRENT observation of the paired route with retained price-fact history."""
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -77,3 +78,38 @@ def test_passage_refuses_unbound_history(fixture, fault):
     path.write_text(json.dumps(policy))
     with pytest.raises(ValueError, match="CURRENT_PASSAGE_TERMINAL_"):
         reader.current_status(fixture, source_only=True)
+
+
+@pytest.mark.parametrize("source_only", [False, True])
+def test_passage_handover_shows_operator_scope_and_review_bindings(fixture, monkeypatch, source_only):
+    reader, path, policy, _ = _passage(fixture, "gradient", "M5_FIRST_PASSAGE_GRADIENT_20261219_001")
+    scope = {
+        "operator_request": "review only",
+        "scope": "frozen TRAIN",
+        "source_review": {"path": "inventory.json", "sha256": "a" * 64},
+        "source_triage": {"path": "triage.json", "sha256": "b" * 64},
+    }
+    node = policy["current_work"]["direction_low_adverse_work"]
+    node["paired_path_goal"] = dict(scope, evidence={"obsolete": "do not expand"})
+    path.write_text(json.dumps(policy))
+    monkeypatch.setattr(reader, "_current_processes", lambda _: [])
+    view = reader.handover_view(reader.current_status(fixture, source_only=source_only))
+    assert view["source_branch"] == "work/gx1-current"
+    assert view["native_launch_authorized"] is False
+    assert view["paired_path_goal"] == scope
+    assert view["next_action"] == policy["next_action"]
+    assert ("current_processes" in view) is not source_only
+    assert view["active_passage"]["run_authority"] is False
+
+
+def test_empty_handover_cannot_look_complete(fixture):
+    script = Path(__file__).resolve().parents[1] / "scripts/gx1_handover.sh"
+    viewer = fixture / "scripts" / script.name
+    viewer.parent.mkdir()
+    viewer.write_bytes(script.read_bytes())
+    (fixture / "NEXT_RUN_POLICY.json").write_text("{}")
+    (fixture / "CURRENT_HANDOVER.md").touch()
+    result = subprocess.run(["bash", str(viewer), "--check"], text=True, capture_output=True)
+    assert result.returncode == 78
+    assert "CURRENT_HANDOVER.md" in result.stderr
+    assert not result.stdout

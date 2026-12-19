@@ -1116,6 +1116,7 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
         "original_project_goal": original,
         "observed_utc": datetime.now(timezone.utc).isoformat(),
         "source_repo": str(repo), "source_commit": _git(repo, "rev-parse", "HEAD"),
+        "source_branch": policy["canonical_branch"],
         "recorded_status": policy["status"],
         "recorded_observed_utc": policy["observed_utc"],
         "next_action": policy["next_action"],
@@ -1130,6 +1131,15 @@ def current_status(repo: Path, *, source_only: bool = False) -> dict[str, object
     passage = paired_passage_observation(policy)
     if passage is not None:
         out["active_passage"] = passage
+        out["native_launch_authorized"] = policy["native_launch_authorized"]
+        goal = work["direction_low_adverse_work"].get("paired_path_goal")
+        if isinstance(goal, dict):
+            # Keep the operator scope and inventory beside the bound passage.
+            # The full history and all launch decisions stay in the policy.
+            out["paired_path_goal"] = {
+                key: goal[key] for key in ("operator_request", "scope", "source_review", "source_triage")
+                if key in goal
+            }
         if price_fact is not None:
             out["historical_price_fact"] = {key: price_fact[key] for key in (
                 "model_function", "recorded_status", "initial_acceptance_metadata_verified", "run_authority"

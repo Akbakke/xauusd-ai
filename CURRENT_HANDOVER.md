@@ -6,23 +6,39 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-**Én integrator.** Operatøren bestilte fase 1–4 og 7. Fase 6 venter på
-stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
-utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
+### Overtakelse på gx1-3090
 
-**Pågående mål og kontrollomfang.** Fem agenter har fordelt gjennomgangen
-av retning, skalaer, indikatorer, vaktkjede og fildekning. Én integrator
-eier kilde, plan, kjøring og avslutning. Ved `36d768608` ble alle 2 078
-versjonerte filer lest maskinelt og registrert med fingeravtrykk.
-`E/GX1_SOURCE_REVIEW_36d768608ffc.json`, SHA-256
-`a40e5d7c9c74b9a5f34be5d49e7d845684a9af8d2fc8cdcba9c79d10cc0687bd`.
-1 707 Python-filer ble syntaks- og importkontrollert statisk, 311 JSON-filer
-ble lest og øvrige filer undersøkt etter format. Fire tilfeller med flere
-definisjoner i eldre oppslagskode er bevart med eksisterende aliaser. Ingen
-påstand om manuell linjekontroll, dynamisk dekning eller feilfrihet i hver fil.
-Faglig gjennomgått er de aktive løpene for data, mål, maskering, oppdatering,
-gjenopptak, prognose, rapport og vakter. Utenfor disse gjenstår faglig kontroll.
-Overleveringen viser nå avsluttet førstepassasje foran eldre price-fact-status.
+Bruk WSL som `andre2`. Start i repoet ovenfor med `git branch --show-current`
+og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
+`bash scripts/gx1_handover.sh --check` og kontroller både returkode,
+`source_identity_gate`, `current_processes` og `active_passage`. Kode 0
+betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
+`--verbose` inkluderer dette dokumentet.
+
+**Avsluttet ved overlevering.** Ved `84f87130e` var DIAGNOSIS 001 og
+GRADIENT 001 fullført og forbrukt. Ingen aktiv eller forberedt plan.
+Ingen observerte CURRENT-jobber ved kontroll 19.12 kl. 20.40 UTC.
+Mac-oppfølgingen stod med `STOPP` etter et tidligere endret arbeidstre.
+Den planlagte ChatGPT-oppgaven var satt på pause etter manglende Mac-tilgang.
+Operatøren ba om overlevering. La begge stå i ro. Bekreft ny status ved
+overtakelse. Ingen automatisk gjenopptakelse eller relansering.
+
+**Arbeidsgrense.** Én integrator. Fase 1–4 og 7 innen fryst TRAIN-diagnose
+og faglig gjennomgang. Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
+eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
+i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
+står uløst. Neste kontroll gjelder gradientene i kandidaten nedenfor.
+
+**Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
+SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
+Inventaret dekker 2 088 versjonerte filer, derav 1 717 Python- og 311 JSON-filer.
+Uendrede statiske funn er gjenbrukt. Fire eldre filer med flere definisjoner
+av samme navn er registrert i inventaret. Kontroller endringer siden da med
+`git diff --name-only 84f87130ee9f HEAD`. Aktiv dataflyt, mål, maskering,
+oppdatering, gjenopptak, prognose, rapport og vakter er faglig gjennomgått.
+Faglig kontroll utenfor disse løpene og enkelte eldre testvarsler gjenstår.
+Bruk `source_triage` for tidligere klassifisering. Maskinell dekning alene
+beviser verken dynamisk bruk eller feilfrihet.
 
 **Siste kontroll 19.12.** Undersøkelsen brukte samme 8 192 tidligere
 utvalgte TRAIN-rader ved fryste steg 32 og 80, uten noen oppdateringer.
@@ -54,18 +70,25 @@ Kompakt ga +0,0254 i delte lag og +0,1434 i utgangslaget. Forskjellen
 avgrenser problemet. Én måling før klipping gir ikke AdamWs faktiske
 oppdatering eller sikker årsak til utviklingen mellom kontrollpunktene.
 
-**Neste steg.** Én isolert kandidat i `native_m5_passage_gradient_v1.py`
-beregner kun betinget retningsgradient på de delte parametrene og opprinnelig
-fireveis tap på utgangslaget. Samme nevner 256, ingen kunstig retning ved
-ukjent eller dobbelt treff, ingen gradientbidrag fra grupper uten støtte.
-58 fokuserte tester bestod, inkludert separat utregning for fulle, tvetydige og
-tomme utvalg. Kun syntetisk kontroll av kandidatens mekanikk. Ingen aktiv
-trener bruker den. Neste arbeid er kontroll av kandidat mot ekte frosne
-TRAIN-parametere, uavhengig sammenligning av gradientene og bevaring av
-alle familier, masker, tidsrammer og oppdateringsgrenser. Krev ny eksakt
-admisjon, relevant INITIAL, kald gjenopptakelse og lik sammenligning før
-treningskonklusjon. Ingen ny trening, fase 6, GC, DEV-utvalg eller TEST nå.
-Færre ensidige prognoser alene er ikke et mål på retningskvalitet.
+**Neste steg.** Kvalifiser én ny kontroll med null oppdateringer av
+`side_primary_gradients` i `gx1/audit/native_m5_passage_gradient_v1.py`.
+Se de syntetiske testene i `tests/test_native_m5_passage_diagnosis_v1.py`.
+Ingen aktiv trener bruker kandidaten. Tidligere GRADIENT 001 målte
+tapets komponenter. 58 fokuserte tester bestod i forrige runde. Kandidaten
+er hittil bare kontrollert syntetisk. Færre ensidige prognoser alene
+dokumenterer ingen forbedring av retningskvaliteten.
+
+1. Bruk fryste parametere fra steg 80 og de samme 8 192 TRAIN-radene.
+   Gjenbruk lagrede målinger. Ny tung kontroll krever egen eksakt
+   engangsadmisjon, alle vakter og `scripts/gx1_capped_run.sh`.
+2. Sammenlign uavhengig beregnede gradienter mot kandidaten. Delte lag
+   skal bare få betinget retning ved entydig treff. Utgangslaget beholder
+   det opprinnelige fireveis tapet. Samme nevner 256. Kontroller også
+   tvetydige treff og grupper uten støtte.
+3. Verifiser alle åtte familier og fem tidsrammer, masker og uendrede
+   prognoser, modellvekter, AdamW og RNG. Bevar avvik. En bestått kontroll
+   sier ingenting om bedre retningsprognoser. Ny INITIAL, kald gjenopptakelse
+   og sammenlignbare målinger kreves før en læringskonklusjon.
 
 **Fryst diagnose 001 fullført og forbrukt.** Kilde `decf5ae64`, plan
 `61e91e11430a`, terminal `2d40ea93a5ff`, resultat `a5948bb39168`,
@@ -420,10 +443,8 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Undersøk fordelingen av P(opp først) minus P(ned først)
-på fryste TRAIN-rader før eventuell oppskalering. Skill skjevhet i
-startfordelingen fra endringer lært i utgangslaget. Ingen ny kjøring
-godkjent. Behold 0,5 ATR som kontroll. Ikke velg terskel fra DEV.
+Fordelingen av OPP minus NED er undersøkt i den avsluttede diagnosen
+ovenfor. Den skal ikke kjøres om igjen.
 
 ## Startmodell 18. desember 2026 UTC
 
