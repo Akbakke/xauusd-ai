@@ -100,7 +100,7 @@ def test_only_frozen_diagnosis(dry):
         )
 
 
-@pytest.mark.parametrize("job", [d, grad, primary, run.adam])
+@pytest.mark.parametrize("job", [d, grad, primary, run.adam, run.head])
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
     script = (d.h.REPO / "scripts/gx1_capped_run.sh").read_text()
     start = script.index("configure_frozen_sequence_cuda_cache()")
@@ -665,3 +665,140 @@ def test_frozen_adamw_receipt_rejects_changed_summary_identity_or_updates(monkey
     stats["gap60"]["mean"] = 0
     with pytest.raises(ValueError, match="ADAMW_SUMMARY"):
         job.check_result(restored, plan)
+
+
+def test_readout_replay_partitions_and_one_at_a_time_omissions():
+    import json
+
+    head, adam = run.head, run.adam
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(815)
+        model = torch.nn.Module()
+        model.shared = torch.nn.Linear(3, 4)
+        model.readout = d.a.risk.SharedTimePassageReadout(4, torch.tensor([5, 2, 4, 1]))
+        model.eval()
+        with torch.no_grad():
+            model.readout.weight.uniform_(-0.12, 0.12)
+        opt = adam.w.optimizer(model)
+        for name, p in model.named_parameters():
+            opt.state[p] = dict(
+                step=torch.tensor(80.0 if name.startswith("readout.") else 79.0),
+                exp_avg=torch.randn_like(p) * 0.01,
+                exp_avg_sq=torch.rand_like(p) * 0.0003,
+            )
+        x = torch.randn(8, 3) * 12
+        target = (
+            torch.tensor([2, 3, 4, 5, 6, 2, 12, 13]),
+            torch.tensor([1, 1, 2, 3, 2, 2, 1, 2]),
+        )
+        c = torch.ones(8, 288, dtype=torch.bool)
+        last = torch.tensor([1, 0, 1, 1, 1, 1, 1, -1])
+        named, active = adam.groups(model, opt)
+        hidden = model.shared(x)
+        values, counts = adam.measurements(model.readout(hidden), target, c, last)
+        rows = adam.batch_gradients(values, named, active)
+        proposals, norm = adam.proposals(active, rows)
+        original = adam.projections(
+            adam.state_vectors(active, opt),
+            proposals["native"],
+            rows,
+            rows.double() * 32,
+            np.array(counts),
+            32 * np.array(counts),
+        )
+        prev = dict(
+            counts=counts,
+            before_clip=norm,
+            readout_norm=float(rows[0, -40:].double().norm()),
+            cases=dict(native=original),
+        )
+        component = grad.describe(
+            grad.gradient_parts(model, model.readout(model.shared(x)), target, c)[
+                "readout"
+            ]
+        )
+        slot = head.state(model, opt)
+        matrix, n = head.gradients(
+            model, model.readout(model.shared(x)), target, c, last
+        )
+        assert counts == n
+        torch.testing.assert_close(matrix[:5], rows[:, -40:], rtol=0, atol=0)
+        rec = head.batch(
+            slot, matrix, matrix.double() * 32, prev, np.array(n) * 32, component
+        )
+        report = head.summarize([rec] * 32, [prev] * 32)
+        assert report["max_replay_error"] < 1e-12
+        assert json.loads(head.h.encoded(report)) == report
+        assert report["max_abs_residual"]["separation60"] < 1e-7
+        assert set(report["without"]) == set(head.PARTS)
+        native, parts, omit, err, scale = head.split_step(slot, matrix, norm["native"])
+        torch.testing.assert_close(sum(parts.values()), native[-1], rtol=0, atol=2e-8)
+        for key, ix in zip(grad.PARTS, [5, 6, 1], strict=True):
+            expected = adam.directions(*slot, (matrix[0] - matrix[ix]) * scale)[-1]
+            assert torch.equal(omit[key], expected)
+        assert torch.equal(
+            omit["momentum"],
+            adam.directions(
+                slot[0], torch.zeros_like(slot[1]), slot[2], slot[3], matrix[0] * scale
+            )[-1],
+        )
+        # Direct finite difference of the unique-hit mass, with balance frozen.
+        z = model.readout(model.shared(x)).detach().double()
+        vec = native[-1]
+        shift = torch.nn.functional.linear(
+            hidden.detach().double(), vec[:-8].view(8, 4), vec[-8:]
+        )
+        delta = model.readout._steps(shift)
+
+        def masses(z):
+            return d.a.risk.cumulative(z, c)[:, adam.INDEX, 1:3]
+
+        mass = masses(z)
+        q = (mass[:, 0] - mass[:, 1]) / mass.sum(1)
+        derivative = (
+            q * (masses(z + delta * 0.01) - masses(z - delta * 0.01)).sum(1) / 0.02
+        )
+        direct = derivative[[0, 6]].mean() - derivative[[2, 4, 5]].mean()
+        assert rec["effects"]["native"]["mass60"] == pytest.approx(
+            float(direct), abs=2e-9
+        )
+        assert all(v.grad is None for v in model.parameters())
+        broken = matrix.clone()
+        broken[5, 0] += 1
+        with pytest.raises(ValueError, match="READOUT_FACTOR"):
+            head.split_step(slot, broken, norm["native"])
+        rec["effects"]["native"]["separation60"] += 1
+        with pytest.raises(ValueError, match="READOUT_BASE"):
+            head.summarize([rec] * 32, [prev] * 32)
+
+
+def test_readout_no_unique_or_missing_observations():
+    head = run.head
+    m = torch.nn.Module()
+    m.readout = d.a.risk.SharedTimePassageReadout(2, torch.tensor([4, 3, 2, 1]))
+    m.eval()
+    clock = torch.zeros(2, 288, dtype=torch.bool)
+    clock[0] = True
+    t = torch.tensor([2, 0]), torch.tensor([3, -1])
+    z = m.readout(torch.ones(2, 2))
+    matrix, n = head.gradients(m, z, t, clock, torch.tensor([1, 1]))
+    assert n == [2, 0, 1, 0, 0]
+    assert not matrix[1].any() and not matrix[3:5].any() and not matrix[7:].any()
+    assert matrix[5].any() and matrix[6].any()
+    torch.testing.assert_close(matrix[0], matrix[5] + matrix[6])
+
+
+def test_readout_clip_is_set_by_complete_model_and_counter_is_unchanged():
+    head = run.head
+    rows = torch.zeros(len(head.AXES), 16)
+    rows[1, 0] = 0.2
+    rows[6, 1] = -0.08
+    rows[5, 2] = 0.12
+    rows[0] = rows[1] + rows[5] + rows[6]
+    slot = torch.ones(16), torch.full((16,), 0.01), torch.full((16,), 0.02), 80
+    snapshots = [x.clone() for x in slot[:3]]
+    native, parts, omit, _, scale = head.split_step(slot, rows, 2.0)
+    assert scale == pytest.approx(1 / (2 + 1e-6))
+    assert torch.equal(native[0], -(rows[0] * scale).double())
+    assert set(omit) == set(parts) == set(head.PARTS)
+    assert all(torch.equal(x, y) for x, y in zip(slot[:3], snapshots, strict=True))

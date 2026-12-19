@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
+### Avgrensning for fryst utgangslag
+
+Bruker har bedt om å isolere tid, tvetydighet, retning og AdamWs lagrede
+førstemoment på samme 8 192 TRAIN-rader ved steg 80. Bruk delte bidrag og
+felles klipping fra ADAMW 001. Kontroller hvert utgangslag mot den lagrede
+beregningen for egen batch og de 31 øvrige. Del opp med felles nevner og
+kontroller deretter hver utelatelse med ny beregning av andremomentet.
+Ingen endring av vekter, trening, DEV, TEST eller terskelvalg. Status i policy.
+
 ### ADAMW 001 er fullført og forbrukt
 
 Ingen aktiv eller klargjort plan. Trening stengt. Ingen DEV- eller TEST-lesing
@@ -66,12 +75,6 @@ gradientberegninger per modell. 679,48 s, 428 målinger, maks 62 °C
 GPU, 66 °C minne, 183,32 W og 5 422 MiB. 86 fokuserte tester besto.
 144 serier ble kontrollert på nytt fra batchresultatene med kontroll
 av fortegn, summer og oppdeling i delte lag og utgangslag.
-
-**Neste steg.** Isoler bidrag fra tid, tvetydighet og side i utgangslaget
-mot lagret momentum ved fryst steg 80. Hold det delte bidraget fast.
-Dette krever en egen avgrenset plan. Ingen terskelendring eller ny trening.
-Ved senere godkjent læringsforsøk kreves egen INITIAL, kald gjenopptakelse
-og sammenlignbar måling med bare én endret mekanisme.
 
 ### Prosjektstatus for markedsretning
 
