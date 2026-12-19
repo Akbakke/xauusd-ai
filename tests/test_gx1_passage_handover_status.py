@@ -116,3 +116,14 @@ def test_empty_handover_cannot_look_complete(fixture):
     assert result.returncode == 78
     assert "CURRENT_HANDOVER.md" in result.stderr
     assert not result.stdout
+
+
+def test_readout_closure_cannot_use_metric_name_as_stage(fixture):
+    name = "M5_FIRST_PASSAGE_READOUT_20261219_001"
+    reader, path, policy, _ = _passage(fixture, "readout", name)
+    for obj in (policy, policy["current_work"]["direction_low_adverse_work"]):
+        obj["side"] = obj[name.lower()]
+        obj[name.lower()] = dict(state="ACTIVE", remaining_invocations=1, execution_authorized=True)
+    path.write_text(json.dumps(policy))
+    with pytest.raises(ValueError, match="CURRENT_PASSAGE_TERMINAL_BINDING"):
+        reader.current_status(fixture, source_only=True)

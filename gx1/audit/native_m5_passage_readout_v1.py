@@ -569,3 +569,83 @@ def frozen(p, guard):
     )
     check_result(out, p)
     return out
+
+
+def early_comparison():
+    """Post-run, linear sensitivity from verified receipts only. No model access."""
+    policy = read(ref(h.POLICY))
+    lane = policy[NAME.lower()]
+    t = read(lane["terminal"], ROOT / "TERMINAL.json")
+    p = read(t["plan"], PLAN)
+    result = read(t["result"], ROOT / "RESULT.json")
+    need(
+        lane == policy["current_work"]["direction_low_adverse_work"][NAME.lower()]
+        and lane["state"] == "COMPLETE_CONSUMED"
+        and t["status"] == "COMPLETE"
+        and t["exit_code"]
+        == lane["remaining_invocations"]
+        == t["remaining_invocations"]
+        == 0
+        and lane["execution_authorized"] is t["relaunch_allowed"] is False
+        and t["result"] == lane["result"]
+        and t["plan"] == lane["plan"] == result["plan"]
+        and t["claim"] == result["claim"] == lane["claim"]
+        and p["parent_terminal"] == PARENT
+        and p["parent_result"] == read(PARENT)["result"]
+        and check_result(result, p),
+        "READOUT_CLOSED",
+    )
+    prev = read(p["parent_result"])
+    years = [y for y in a.TRAIN for _ in p["blocks"][str(y)]["probe"]]
+    return {
+        arm: early_effect(
+            result["arms"][arm]["batches"], prev["arms"][arm]["batches"], years
+        )
+        for arm in w.ARMS
+    }
+
+
+def early_effect(rows, prior, years):
+    """Subtract just the first 4 weight rows' projected incoming term.
+
+    Momentum changes the numerator only. Its removal leaves the denominator
+    unchanged. The original FP32 rounding residual is retained, so this is
+    a post-hoc linear estimate, not an exact masked FP32 step.
+    """
+    need(
+        len(years) == g.BLOCKS and all(years.count(y) == 8 for y in a.TRAIN),
+        "READOUT_YEARS",
+    )
+    original, masked = [], []
+    for row, parent in zip(rows, prior, strict=True):
+        control = parent["cases"]["native"]
+        total = control["all"]["others"]["adamw"]["separation60"]
+        momentum = row["locations"]["momentum"]
+        first = momentum["first_weights"]
+        # Independent reconstruction from the single omission, late and bias.
+        retain = (
+            control["shared"]["others"]["adamw"]["separation60"]
+            + row["omitted"]["momentum"]["separation60"]
+            + momentum["late_weights"]
+            + momentum["bias"]
+        )
+        close(total - first, retain, "READOUT_EARLY")
+        original.append(total)
+        masked.append(total - first)
+
+    def summarize_axis(seq):
+        return dict(
+            **stats(seq),
+            by_proposal_year={
+                str(y): statistics.fmean(
+                    x for x, k in zip(seq, years, strict=True) if k == y
+                )
+                for y in a.TRAIN
+            },
+        )
+
+    return dict(
+        native=summarize_axis(original),
+        without_early=summarize_axis(masked),
+        improved=sum(x > y for x, y in zip(masked, original, strict=True)),
+    )

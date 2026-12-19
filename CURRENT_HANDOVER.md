@@ -6,14 +6,81 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### Avgrensning for fryst utgangslag
+### READOUT 001 er fullført og forbrukt
 
-Bruker har bedt om å isolere tid, tvetydighet, retning og AdamWs lagrede
-førstemoment på samme 8 192 TRAIN-rader ved steg 80. Bruk delte bidrag og
-felles klipping fra ADAMW 001. Kontroller hvert utgangslag mot den lagrede
-beregningen for egen batch og de 31 øvrige. Del opp med felles nevner og
-kontroller deretter hver utelatelse med ny beregning av andremomentet.
-Ingen endring av vekter, trening, DEV, TEST eller terskelvalg. Status i policy.
+Ingen aktiv eller klargjort plan. Trening stengt. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_readout`.
+Uendret steg 80, 8 192 TRAIN-rader i samme rekkefølge, 32 batcher à 256.
+Ingen DEV, TEST, utvalg, endret prognose eller oppdatering. Utgangslaget
+ble beregnet på nytt. Delte bidrag og klippefaktor fra ADAMW 001 ble holdt
+fast. Alle opprinnelige projeksjoner på egen batch og de øvrige 31 ble
+gjenskapt med maks avvik 1,78 × 10⁻¹⁴. Skårer og logitter var identiske.
+
+**Hva svekker skillet ved +60 min?** Målet er gjennomsnittlig P(først OPP)
+minus P(først NED) på 3 768 OPP-utfall, fratrukket samme mål på 3 739
+NED-utfall. Hvert lokalt forslag måles på de øvrige 31 batchene.
+Tabellen viser bidrag til endring i dette skillet, i enheter av 10⁻⁶.
+Positivt betyr bedre skille. Felles nevner fra AdamW etter fullt
+gradientbidrag. Avrundingsrest i summen under 2 × 10⁻¹¹ i opprinnelig skala.
+
+| Utgangslag | Sekvens, snitt | Positivt | Kompakt, snitt | Positivt |
+| --- | ---: | ---: | ---: | ---: |
+| Tid | +0,114 | 21/32 | +0,292 | 26/32 |
+| Tvetydighet | −0,210 | 2/32 | −0,094 | 2/32 |
+| Retning | −2,530 | 20/32 | −0,020 | 17/32 |
+| Lagret førstemoment | −5,765 | 2/32 | +2,843 | 32/32 |
+| Samlet utgangslag | −8,391 | 13/32 | +3,022 | 22/32 |
+
+Lagret førstemoment står for 68,7 % av netto svekkelse i sekvensens
+utgangslag. De 20 positive retningsbidragene var i snitt +4,30, de 12
+negative −13,91. Det forklarer forskjellen mellom antall og gjennomsnitt.
+Produktregelen deler −8,391 i −8,271 fra endret balanse mellom OPP og
+NED gitt entydig treff og −0,120 fra endret sannsynlighet for entydig
+treff. Målet er følgelig mest påvirket av retningsbalansen her.
+
+**Vektenes plassering.** Utgangslaget blander to sett vekter med 1/j og
+1 − 1/j, der j teller M5-intervaller fra ankeret ved +5 min. Momentum i
+det første settet ga −8,408 i snitt og var negativt i 32/32. Det andre
+ga +2,646 og var positivt i 32/32. Konstantleddene ga −0,003.
+Den samme oppdelingen for kompakt ga +2,345, +0,488 og +0,010.
+Dette knytter effekten til den tidlige delen av sekvensens utgangslag.
+Hvilke historiske tap som bygget opp momentet kan ikke leses ut av dette.
+
+**Én utelatelse av gangen.** Med ny beregning av andremomentet, samme
+inngående andremoment og stegteller var hele sekvensmodellens bidrag
+−4,885 som før. Uten tid ble det −5,005, uten tvetydighet −4,667,
+uten retning −2,415 og uten utgangslagets lagrede førstemoment +0,880
+(22/32 positive). Sistnevnte ga høyere lokalt retningstap, samlet tap
+og OPP minus NED enn dagens forslag i alle 32 sammenligninger.
+Ingen generell nullstilling av momentum anbefales.
+
+**Separat etterberegning.** `early_comparison()` i
+`gx1/audit/native_m5_passage_readout_v1.py` trekker kun fra den tidlige
+vektgruppens projiserte momentbidrag. Avstemt med utelatelse av hele
+momentet pluss sene vekter og konstantledd. Ingen nye modellkall.
+Sekvens gikk fra 15/32 til 24/32 positive og +3,523 i snitt. Gruppert
+etter året som leverte forslaget, 2021–2024, ble snittene +2,417,
++6,852, −2,184 og +7,009. Hver måling bruker fortsatt de øvrige 31
+batchene på tvers av år med overlappende vinduer. Kompakt gikk fra
++4,621 til +2,276. Utforskende lineær beregning med opprinnelig
+avrundingsrest. Andre tap og ny rangering for dette grepet er ubevist.
+
+**Neste steg.** Ved egen plan kan en kontroll kun av lagret momentum
+i de første fire vektradene i sekvensens utgangslag måles mot uendret
+AdamW. Hold resten fast. Kontroller samtidig samlet tap, retningstap,
+treffsannsynlighet, OPP-skjevhet og 2023-forslagene. Ingen endring i
+treneren. Ny læring er stengt og krever separat admisjon, INITIAL og kald
+gjenopptakelse. Ingen fase 5 eller 6.
+
+Kilde `60a2616dd`, plan `8026a33c75c2`, terminal `3ae0d61f9690`, resultat
+`3485647e21d0`, SOURCE `d7b39202fd58`, FINAL `e981d1a1e992`. 121 og 10
+medlemmer lest tilbake på samme disk. Radrekkefølge `a4bbd3dea07b` og
+kontrollpunkt `0102b61a6f5d` uendret inkludert AdamW og Torch RNG.
+256 fremoverpass og 2 816 gradientberegninger per modell. 198,66 s,
+130 vaktsmålinger, maks 51 °C GPU, 56 °C minne, 147,26 W og 3 420 MiB.
+91 tester før måling. Etterpå besto 13 fokuserte tester ved tillegg av
+etterberegningen og 14 av overleveringen. Feil feltnavn ved lukking ble
+rettet mot terminalen i begge policykopier. Egen test avviser dette avviket.
 
 ### ADAMW 001 er fullført og forbrukt
 
@@ -175,7 +242,8 @@ og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
 betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
-DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001 og ADAMW 001 er forbrukt.
+DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001 og READOUT 001
+er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -183,7 +251,7 @@ forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 og faglig gjennomgang. Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se AdamW-kontrollen ovenfor.
+står uløst. Se READOUT 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.

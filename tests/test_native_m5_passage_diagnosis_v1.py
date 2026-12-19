@@ -802,3 +802,51 @@ def test_readout_clip_is_set_by_complete_model_and_counter_is_unchanged():
     assert torch.equal(native[0], -(rows[0] * scale).double())
     assert set(omit) == set(parts) == set(head.PARTS)
     assert all(torch.equal(x, y) for x, y in zip(slot[:3], snapshots, strict=True))
+
+
+def test_readout_early_momentum_projection_preserves_late_and_bias():
+    head = run.head
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(83)
+        theta, m, v, grad = [torch.rand(40) * 0.02 for _ in range(4)]
+        copy = m.clone()
+        copy[:16] = 0
+        counts = np.array([256, 228, 255, 110, 109])
+        jac = torch.randn(len(head.AXES), 40, dtype=torch.double) * 0.001
+        base = run.adam.directions(theta, m, v, 80, grad)
+        masked = run.adam.directions(theta, copy, v, 80, grad)
+        assert torch.equal(masked[-1][16:], base[-1][16:])
+
+        def project(vector):
+            return head.evaluate(jac, counts, vector)["separation60"]
+
+        location = head.locate(jac, counts, base[2])
+        assert project(masked[2]) == pytest.approx(
+            project(base[2]) - location["first_weights"], abs=1e-15
+        )
+        assert project(masked[-1]) == pytest.approx(
+            project(base[-1]) - location["first_weights"], abs=1e-10
+        )
+
+
+def test_readout_early_report_checks_independent_reconstruction():
+    head = run.head
+
+    def arm(v):
+        return dict(others=dict(adamw=dict(separation60=v)))
+
+    prior = dict(cases=dict(native=dict(all=arm(-4e-6), shared=arm(3e-6))))
+    row = dict(
+        locations=dict(momentum=dict(first_weights=-8e-6, late_weights=2e-6, bias=0.0)),
+        omitted=dict(momentum=dict(separation60=-1e-6)),
+    )
+    years = [y for y in head.a.TRAIN for _ in range(8)]
+    stats = head.early_effect([row] * 32, [prior] * 32, years)
+    assert stats["improved"] == 32 and stats["without_early"]["mean"] == pytest.approx(
+        4e-6
+    )
+    with pytest.raises(ValueError, match="READOUT_YEARS"):
+        head.early_effect([row] * 32, [prior] * 32, years[1:])
+    row["locations"]["momentum"]["late_weights"] = -2e-6
+    with pytest.raises(ValueError, match="READOUT_EARLY"):
+        head.early_effect([row] * 32, [prior] * 32, years)
