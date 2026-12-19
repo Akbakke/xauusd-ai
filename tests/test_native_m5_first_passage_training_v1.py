@@ -208,3 +208,24 @@ def test_metadata_refresh_requires_exact_idle_identity():
         boot.verify_queued_maintenance(
             targets, [dict(observed, running_including_hidden=1)]
         )
+
+
+def test_two_zero_projections_stagger_gradient_contact():
+    from types import SimpleNamespace
+
+    names = ["family" + str(i) for i in range(8)]
+    backbone = SimpleNamespace(specialist_encoder=names, mtf_family_encoder=names)
+    mtf = {"backbone.mtf_family_encoder." + k + ".weight" for k in names}
+    local = {"backbone.specialist_encoder." + k + ".weight" for k in names}
+    projected = mtf | {"backbone.specialist_out.weight"}
+    assert w.family_contact(backbone, projected, 2) == ([], names)
+    assert w.family_contact(backbone, projected | local, 3) == (names, names)
+    for bad, i in [
+        (mtf, 2),
+        (projected | local, 2),
+        (projected, 3),
+        (projected | set(sorted(local)[1:]), 3),
+        (projected - set(sorted(mtf)[:1]), 2),
+    ]:
+        with pytest.raises(ValueError):
+            w.family_contact(backbone, bad, i)

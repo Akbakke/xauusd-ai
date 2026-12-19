@@ -66,7 +66,10 @@ def qualify_inputs(role):
     lane = policy[name.lower()]
     need(
         lane["terminal"] == ctx.previous_terminal
-        and previous["result"] == lane["result"]
+        and (
+            (role == "warm" and "result" not in previous and "result" not in lane)
+            or (role != "warm" and previous["result"] == lane["result"])
+        )
         and previous["plan"] == lane["plan"]
         and lane["remaining_invocations"] == 0
         and lane["execution_authorized"] is lane["relaunch_allowed"] is False
@@ -163,7 +166,9 @@ def make(role):
         source_commit=q["source_commit"],
         qualification=qref,
         previous_terminal=ctx.previous_terminal,
-        previous_result=lane["result"],
+        previous_result=lane["result"]
+        if role != "warm"
+        else trajectory["initial"]["sequence"],
         parent_final=lane["final_archive"],
         reboot=post,
         runtime=runtime,

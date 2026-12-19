@@ -800,7 +800,7 @@ def _aux0_defender_context(context):
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
-PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_003","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
+PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_004","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
 PASSAGE_BASE = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
 
 
@@ -824,8 +824,14 @@ def passage_boot(name):
              and (index == 1 or result["exact_replay"] is True), "PASSAGE_REQUIRED_REPLAY")
     else:
         need(terminal["sha256"] == "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8", "FULL_PASSAGE_TERMINAL")
-        previous_boot = {"path": str(EVIDENCE / (HISTORICAL_PATH_CHRONO_CALIBRATION_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
-                         "sha256": "e30da5b2c7b919f6f81809938650c76f21e305db1d076ed13c33ad428c869a74"}
+        failed = host.read({"path": str(EVIDENCE / "M5_FIRST_PASSAGE_WARM_20261219_003" / "TERMINAL.json"),
+                            "sha256": "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6"})
+        need(failed["status"] == "ABORTED" and failed["remaining_invocations"] == 0
+             and failed["failure"] == "EARLY_DEVELOPMENT_DATA_ALL_SPECIALISTS", "FIRST_PASSAGE_OBSERVER_FAILURE")
+        previous_boot = host.read(failed["plan"])["reboot"]
+        terminal = host.file_ref(EVIDENCE / "M5_FIRST_PASSAGE_WARM_20261219_003" / "TERMINAL.json")
+        need(terminal["sha256"] == "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6",
+             "EXACT_ABORTED_WARM")
     return BootContext(name, terminal, previous_boot, name.lower())
 
 
@@ -953,10 +959,15 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
     five_side_recovery = context.name == FIVE_SIDE_YEAR_RESUME_NAME and context == five_side_year_boot(context.name)
     if five_side_recovery:
         five_side_year_recovery_refs()
+    passage_observer_stop = (context.name == PASSAGE_STAGES[0] and context == passage_boot(context.name)
+                             and previous["status"] == "ABORTED" and previous["exit_code"] == 1
+                             and previous["failure"] == "EARLY_DEVELOPMENT_DATA_ALL_SPECIALISTS"
+                             and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
+                             and "result" not in previous)
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
+         and (previous_complete or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or five_side_recovery or historical_recovery)
          and previous["test_data_used"] is False
          and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",

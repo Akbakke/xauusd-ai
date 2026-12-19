@@ -280,6 +280,34 @@ def score(models, data, count, initial):
     }
 
 
+def family_contact(backbone, changed, cursor):
+    """The zero output head gates all hidden layers on step 1.
+    Local specialists also feed a second zero projection, unlike the TF tokens.
+    """
+
+    def touched(group):
+        return sorted(
+            name
+            for name in getattr(backbone, group)
+            if any(
+                k.startswith("backbone." + group + "." + name + ".") for k in changed
+            )
+        )
+
+    local = touched("specialist_encoder")
+    mtf = touched("mtf_family_encoder")
+    message = f"step={cursor} local={local} mtf={mtf}"
+    need(
+        "backbone.specialist_out.weight" in changed and len(mtf) == 8,
+        "PROJECTION_AND_MTF " + message,
+    )
+    need(
+        (cursor == 2 and not local) or (cursor >= 3 and len(local) == 8),
+        "LOCAL_AFTER_PROJECTION " + message,
+    )
+    return local, mtf
+
+
 def apply_step(model, opt, cursor):
     pairs = [(n, p) for n, p in model.named_parameters() if p.grad is not None]
     need(
@@ -307,7 +335,6 @@ def apply_step(model, opt, cursor):
         opt.param_groups[0]["params"], CLIP, error_if_nonfinite=True, foreach=False
     )
     opt.step()
-    changed = set()
     delta = torch.stack(
         [(v.detach() - before[k]).abs().max() for k, v in pairs if k in before]
     ).cpu()
@@ -319,16 +346,9 @@ def apply_step(model, opt, cursor):
         and opt.state[model.readout.weight]["step"].item() == cursor,
         "REAL_UPDATE",
     )
-    families = []
+    families, mtf = [], []
     if hasattr(model, "backbone") and cursor > 1:
-        families = sorted(
-            f
-            for f in model.backbone.specialist_encoder
-            if any(
-                n.startswith("backbone.specialist_encoder." + f + ".") for n in changed
-            )
-        )
-        need(len(families) == 8, "ALL_SPECIALISTS")
+        families, mtf = family_contact(model.backbone, changed, cursor)
     opt.zero_grad(set_to_none=True)
     return dict(
         norm_before_clip=float(norm),
@@ -336,6 +356,7 @@ def apply_step(model, opt, cursor):
         changed=len(changed),
         shared_changed=len(changed & shared),
         families=families,
+        mtf_families=mtf,
     )
 
 
@@ -374,6 +395,10 @@ def measure(p, guard):
     role = p["role"]
     count = STEPS[role]
     models, *data = build(p, guard)
+    need(
+        not models["sequence"].backbone.specialist_out.weight.count_nonzero(),
+        "LOCAL_ZERO_PROJECTION",
+    )
     opts = {k: optimizer(m) for k, m in models.items()}
     contract = p["trajectory"]
     before = score(models, data, count, True)

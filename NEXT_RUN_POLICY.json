@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SEQUENCE_FORWARD_COMPLETE_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_WARM_ABORTED_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SEQUENCE_FORWARD_COMPLETE_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_WARM_ABORTED_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001/TERMINAL.json",
-        "sha256": "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/TERMINAL.json",
+        "sha256": "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5515,9 +5515,9 @@
         "isolated GC increment",
         "untouched generalization and positive executable edge"
       ],
-      "latest_terminal_evidence_scope": "All 283363 TRAIN rows, 1109 batches, exact frozen sequence and compact start logits, prefix NLL and cumulative scores. Zero updates, no DEV, no TEST.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "first_passage_sequence_forward",
+      "latest_terminal_evidence_scope": "Paired warm TRAIN only. ABORTED. No DEV, TEST or scaling.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_warm",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6768,6 +6768,51 @@
         "remaining_invocations": 0,
         "research_fit_authorized": false,
         "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
+        "training_authorized": false
+      },
+      "m5_first_passage_warm_20261219_003": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/CLAIM.json",
+          "sha256": "eb824915afe0777b09a17625d1cb244690c185b9ac31299dc23d7ed81ac33d3a"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_FINAL.receipt.json",
+          "sha256": "37231bed82f9f5a469802cf5315f99409d19730765c73e0aefeb9c2e463085f9"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_HOST_SCOPE.json",
+          "sha256": "cd5032deb2c8763f35c050945b2d8c1a5d28de9f8402867bb22231d22d5f6b84"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PLAN.json",
+          "sha256": "48424ff9e6e5da170deb8537585ba71479a4a5ecb85e54236b5b91fec09b22cc"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "51f8126fd492a30d30a36405c0296fac9c511ee87e838f07843d6cd1fdd87d95"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PREFLIGHT.json",
+          "sha256": "98bbb3008e8409d649defcec7f82eb085614b8b77b339c3e9e83692e9d04829b"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_SOURCE_QUALIFICATION.json",
+          "sha256": "09555ee902aed8e71b2952772ef69f61ea13e0d13f116a318badd46a84f91d67"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_SOURCE.receipt.json",
+          "sha256": "09124d91aa4cb3d059ad2a83338bf8722aea19e91d72eec027176f299e2eec4d"
+        },
+        "state": "ABORTED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/TERMINAL.json",
+          "sha256": "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6"
+        },
         "training_authorized": false
       },
       "m5_five_side_2025_causal_reference_20261216_001": {
@@ -10828,7 +10873,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify the first supported updates and checkpoint replay against both full INITIAL receipts. Each physical training run needs its own exact scope, fresh idle check, verified reboot and one-use admission. No scaling, GC or TEST.",
+      "next_action": "Require fresh paired warm proof of staggered gradient flow after two zero projections. No reuse of aborted weights.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -10910,7 +10955,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T14:11:43.607809+00:00",
+      "observed_utc": "2026-12-19T14:43:16.813609+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10923,7 +10968,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify the first supported updates and checkpoint replay against both full INITIAL receipts. Each physical training run needs its own exact scope, fresh idle check, verified reboot and one-use admission. No scaling, GC or TEST.",
+        "current_milestone": "Stop and diagnose the consumed terminal.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11523,7 +11568,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SEQUENCE_FORWARD_COMPLETE_NO_TRAINING",
+      "status": "FIRST_PASSAGE_WARM_ABORTED_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -12925,8 +12970,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001/TERMINAL.json",
-      "sha256": "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/TERMINAL.json",
+      "sha256": "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -12935,9 +12980,9 @@
       "isolated GC increment",
       "untouched generalization and positive executable edge"
     ],
-    "latest_terminal_evidence_scope": "All 283363 TRAIN rows, 1109 batches, exact frozen sequence and compact start logits, prefix NLL and cumulative scores. Zero updates, no DEV, no TEST.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "first_passage_sequence_forward",
+    "latest_terminal_evidence_scope": "Paired warm TRAIN only. ABORTED. No DEV, TEST or scaling.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_warm",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -12950,7 +12995,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify the first supported updates and checkpoint replay against both full INITIAL receipts. Each physical training run needs its own exact scope, fresh idle check, verified reboot and one-use admission. No scaling, GC or TEST.",
+    "next_action": "Require fresh paired warm proof of staggered gradient flow after two zero projections. No reuse of aborted weights.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -13002,7 +13047,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T14:11:43.607809+00:00",
+    "observed_utc": "2026-12-19T14:43:16.813609+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -13244,7 +13289,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SEQUENCE_FORWARD_COMPLETE_NO_TRAINING",
+    "status": "FIRST_PASSAGE_WARM_ABORTED_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -14363,6 +14408,51 @@
     "remaining_invocations": 0,
     "research_fit_authorized": false,
     "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
+    "training_authorized": false
+  },
+  "m5_first_passage_warm_20261219_003": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/CLAIM.json",
+      "sha256": "eb824915afe0777b09a17625d1cb244690c185b9ac31299dc23d7ed81ac33d3a"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_FINAL.receipt.json",
+      "sha256": "37231bed82f9f5a469802cf5315f99409d19730765c73e0aefeb9c2e463085f9"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_HOST_SCOPE.json",
+      "sha256": "cd5032deb2c8763f35c050945b2d8c1a5d28de9f8402867bb22231d22d5f6b84"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PLAN.json",
+      "sha256": "48424ff9e6e5da170deb8537585ba71479a4a5ecb85e54236b5b91fec09b22cc"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "51f8126fd492a30d30a36405c0296fac9c511ee87e838f07843d6cd1fdd87d95"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_PREFLIGHT.json",
+      "sha256": "98bbb3008e8409d649defcec7f82eb085614b8b77b339c3e9e83692e9d04829b"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_SOURCE_QUALIFICATION.json",
+      "sha256": "09555ee902aed8e71b2952772ef69f61ea13e0d13f116a318badd46a84f91d67"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003_SOURCE.receipt.json",
+      "sha256": "09124d91aa4cb3d059ad2a83338bf8722aea19e91d72eec027176f299e2eec4d"
+    },
+    "state": "ABORTED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_003/TERMINAL.json",
+      "sha256": "051813847983786d56a9a22ca3e9f109ab1ded96574ef09945a6c408950883c6"
+    },
     "training_authorized": false
   },
   "m5_five_side_2025_causal_reference_20261216_001": {
@@ -22097,14 +22187,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify the first supported updates and checkpoint replay against both full INITIAL receipts. Each physical training run needs its own exact scope, fresh idle check, verified reboot and one-use admission. No scaling, GC or TEST.",
-  "observed_utc": "2026-12-19T14:11:43.607809+00:00",
+  "next_action": "Require fresh paired warm proof of staggered gradient flow after two zero projections. No reuse of aborted weights.",
+  "observed_utc": "2026-12-19T14:43:16.813609+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SEQUENCE_FORWARD_COMPLETE_NO_TRAINING",
+  "status": "FIRST_PASSAGE_WARM_ABORTED_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

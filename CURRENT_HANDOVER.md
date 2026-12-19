@@ -10,6 +10,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**WARM 003 avbrutt, forbrukt.** Terminal `051813847983`, FINAL
+`37231bed82f9`. Steg 1 fullført, kontrollen av lokal spesialistkontakt
+på steg 2 krevde endring bak to nullstilte lag. Startarkivet bekrefter
+null vekt for både readout og specialist_out. Ny WARM 004 beholder samme
+modell, oppdateringer, data og frø. Krev reell endring i utgangslaget,
+deretter specialist_out og åtte MTF-familier på steg 2. Alle åtte lokale
+spesialister skal endres fra steg 3. Ingen videreføring av avbrutte vekter.
+
 **Prosessidentitet.** WARM 002 stoppet etter omstart uten plan eller
 CLAIM. To kjente Windows-prosesser var eldre enn tjenesten som senere
 fikk deres registrerte forelder-ID. Kvittering `5a0f2fae238d`.
@@ -27,8 +35,7 @@ hvis kontrollene består. Begge modeller bruker de samme kronologiske
 2021-radene, hele TRAIN-periodens forhåndsbundne normalisering og prior,
 0,5 M5-ATR som kontroll og 256 rader per oppdatering. AdamW og klipping
 følger det historiske kompakte forsøket. Mikrobatcher på 32 deler kun
-minnebruken. Ved første steg oppdateres bare utgangslaget. Fra neste
-steg kreves kontakt i delte lag og alle åtte sekvensspesialister.
+minnebruken. Ved første steg oppdateres bare utgangslaget. Fra steg 2 kreves kontakt i delte lag og alle åtte MTF-spesialister.
 Ingen påstand om kronologisk generalisering på et TRAIN-utdrag.
 
 Planen krever fire oppdateringer per modell, lagring etter to og
