@@ -800,7 +800,7 @@ def _aux0_defender_context(context):
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
-PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_002","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
+PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_003","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
 PASSAGE_BASE = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
 
 
@@ -829,12 +829,71 @@ def passage_boot(name):
     return BootContext(name, terminal, previous_boot, name.lower())
 
 
+PASSAGE_CODEX = {"path": str(EVIDENCE / "M5_PASSAGE_CODEX_IDENTITY_26_1215_5372_0.json"),
+                 "sha256": "6421215516373ce91197138795bb5070f65721c93412ce5bf300e52641f3299f"}
+PASSAGE_PID_OBSERVATION = {
+    "path": str(EVIDENCE / "M5_FIRST_PASSAGE_WARM_20261219_002_PHYSICAL_REBOOT" / "BLOCKED_20261219T143220561075Z.json"),
+    "sha256": "5a0f2fae238d1743f2a4ac7c08f99534d12a9acbcefd95068220bea45b6449da",
+}
+PASSAGE_PID_COLLECTOR = EVIDENCE / "gx1_passage_host_inventory_parent_time_20261219.py"
+PASSAGE_PID_RECEIPT = EVIDENCE / "M5_PASSAGE_PARENT_TIME_20261219.json"
+
+# AppXSvc only. Keep the complete raw child list. A stale parent PID must
+# predate the current service in both CIM snapshots. Unknown times block.
+APPX_CHILD_TEST = r"""$appxKids = @($kids | Where-Object {
+    $childId = [int]$_
+    $childA = $first[$childId]
+    $childB = $second[$childId]
+    -not ($null -ne $childA -and $null -ne $childB -and
+          $childA.Name -cin @('csrss.exe','winlogon.exe') -and $childB.Name -ceq $childA.Name -and
+          $childA.ParentProcessId -eq $id -and $childB.ParentProcessId -eq $id -and
+          $childA.CreationDate -is [datetime] -and $childB.CreationDate -eq $childA.CreationDate -and
+          $p.CreationDate -is [datetime] -and $childA.CreationDate -lt $p.CreationDate)
+})"""
+
+
+def passage_time_identity(*, publish=False):
+    from gx1.audit import native_m5_first_passage_codex_identity_261215_v1 as identity
+    from gx1.contracts.immutable_event_authority_v1 import _publish_bytes
+
+    parent = identity.require_requalification(PASSAGE_CODEX)["qualified_collector"]
+    observation = host.read(PASSAGE_PID_OBSERVATION)["observation"]
+    rows = {r["pid"]: r for r in observation["windows"]["processes"]}
+    service = rows[1464]
+    need(observation["source"] == observation["source_bookend"] == parent
+         and service["service_names"] == ["AppXSvc"] and set(service["children"]) == {1480, 1540}
+         and all(rows[k]["classification"] == "known_system" and rows[k]["ppid"] == service["pid"]
+                 and host.utc(rows[k]["creation_utc"]) < host.utc(service["creation_utc"]) for k in service["children"]),
+         "APPX_OBSERVED_STALE_PARENT")
+    source = host.typed(parent)
+    raw = source.read_bytes()
+    need(hashlib.sha256(raw).hexdigest() == parent["sha256"], "PASSAGE_PARENT_SOURCE")
+    marker = b" if($appxServices.Count -eq 1 -and $identity"
+    need(raw.count(marker) == 1 and raw.count(str(source).encode()) == 1, "EXACT_APPX_SITE")
+    line = next(x for x in raw.splitlines() if x.startswith(marker))
+    need(line.count(b"$kids.Count -eq 0") == 1, "EXACT_APPX_CHILD_TEST")
+    raw = raw.replace(str(source).encode(), str(PASSAGE_PID_COLLECTOR).encode())
+    raw = raw.replace(line, b" " + APPX_CHILD_TEST.encode() + b"\n" + line.replace(b"$kids.Count", b"$appxKids.Count"))
+    compile(raw, str(PASSAGE_PID_COLLECTOR), "exec", dont_inherit=True)
+    record = dict(original_collector=parent, blocked_observation=PASSAGE_PID_OBSERVATION,
+                  parent_requalification=PASSAGE_CODEX, training_authority=False,
+                  qualified_collector=dict(path=str(PASSAGE_PID_COLLECTOR), sha256=hashlib.sha256(raw).hexdigest()))
+    if publish:
+        need(all(host.read(host.file_ref(POLICY))[k] is False for k in host.FLAGS), "CLOSED_PASSAGE")
+        if not PASSAGE_PID_COLLECTOR.exists():
+            _publish_bytes(PASSAGE_PID_COLLECTOR, raw)
+        if not PASSAGE_PID_RECEIPT.exists():
+            host.publish(PASSAGE_PID_RECEIPT, record)
+    receipt = host.file_ref(PASSAGE_PID_RECEIPT)
+    need(host.read(receipt) == record and host.file_ref(PASSAGE_PID_COLLECTOR) == record["qualified_collector"],
+         "APPX_CHRONOLOGY_RECEIPT")
+    return receipt, record
+
+
 def collector_identity(context):
     if context.name in PASSAGE_STAGES:
-        from gx1.audit import native_m5_first_passage_codex_identity_261215_v1 as identity
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
-        ref = {"path": str(identity.RECEIPT_PATH), "sha256": "6421215516373ce91197138795bb5070f65721c93412ce5bf300e52641f3299f"}
-        return ref, identity.require_requalification(ref)
+        return passage_time_identity()
     if _aux0_defender_context(context):
         from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
 

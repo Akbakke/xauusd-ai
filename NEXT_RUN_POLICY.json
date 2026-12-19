@@ -6743,6 +6743,33 @@
         "state": "BLOCKED_BEFORE_DISPATCH",
         "training_authorized": false
       },
+      "m5_first_passage_warm_20261219_002": {
+        "TEST_authorized": false,
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "d6921baa4fbd0ff37dd088a962d20ffcbabc5422c79e81b422fdcc5b4c7484bd"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_HOST_SCOPE.json",
+          "sha256": "22eff3fdbd365304c9401de65d9510b75a203bcd3391b344b6b4703e3514eb16"
+        },
+        "latest_host_blocker": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_PHYSICAL_REBOOT/BLOCKED_20261219T143220561075Z.json",
+          "sha256": "5a0f2fae238d1743f2a4ac7c08f99534d12a9acbcefd95068220bea45b6449da"
+        },
+        "plan": null,
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_SOURCE_QUALIFICATION.json",
+          "sha256": "2d68a2eca25005488a46b86ee59e212e613dbe97afdbb00f31818c1191785a3a"
+        },
+        "reboot_dispatched": true,
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
+        "training_authorized": false
+      },
       "m5_five_side_2025_causal_reference_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001_FINAL.receipt.json",
@@ -14309,6 +14336,33 @@
     "remaining_invocations": 0,
     "research_fit_authorized": false,
     "state": "BLOCKED_BEFORE_DISPATCH",
+    "training_authorized": false
+  },
+  "m5_first_passage_warm_20261219_002": {
+    "TEST_authorized": false,
+    "dispatch": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_PHYSICAL_REBOOT/DISPATCH.json",
+      "sha256": "d6921baa4fbd0ff37dd088a962d20ffcbabc5422c79e81b422fdcc5b4c7484bd"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_HOST_SCOPE.json",
+      "sha256": "22eff3fdbd365304c9401de65d9510b75a203bcd3391b344b6b4703e3514eb16"
+    },
+    "latest_host_blocker": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_PHYSICAL_REBOOT/BLOCKED_20261219T143220561075Z.json",
+      "sha256": "5a0f2fae238d1743f2a4ac7c08f99534d12a9acbcefd95068220bea45b6449da"
+    },
+    "plan": null,
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_002_SOURCE_QUALIFICATION.json",
+      "sha256": "2d68a2eca25005488a46b86ee59e212e613dbe97afdbb00f31818c1191785a3a"
+    },
+    "reboot_dispatched": true,
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "BLOCKED_AFTER_DISPATCH_NO_CLAIM",
     "training_authorized": false
   },
   "m5_five_side_2025_causal_reference_20261216_001": {
