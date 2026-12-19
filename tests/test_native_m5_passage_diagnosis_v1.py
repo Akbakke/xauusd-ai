@@ -370,14 +370,17 @@ def test_side_primary_terminal_requires_same_rows_scores_and_full_support(monkey
         maximum_native_forwards=512,
         maximum_gradient_calls_per_arm=1536,
     )
-    families = d.a.profiles.compile_technical_only_entry_execution_profile()[
-        "mtf_indices_by_specialist"
-    ]
+    profile = d.a.profiles.compile_technical_only_entry_execution_profile()
+    families = profile["mtf_indices_by_specialist"]
+    swing_index = profile["physical_field_names"]["mtf"].index("mtf_smc_swing_state")
     tf = d.a.base.TIMEFRAMES
     paths = dict(
         local=list(families),
         mtf=list(families),
-        sequence_fields={k: dict.fromkeys(families, 1) for k in tf},
+        sequence_fields={
+            k: {f: len(v) - int(swing_index in v) for f, v in families.items()}
+            for k in tf
+        },
         compact_columns=dict.fromkeys(
             ["native_D1", *("tf:" + k for k in tf), *("family:" + k for k in families)],
             1,
@@ -422,6 +425,11 @@ def test_side_primary_terminal_requires_same_rows_scores_and_full_support(monkey
         dict(scores={}),
         dict(coverage=dict(paths, sequence_fields={})),
         dict(coverage=dict(paths, local=[])),
+        dict(
+            coverage=dict(
+                paths, sequence_fields={k: dict.fromkeys(families, 1) for k in tf}
+            )
+        ),
         dict(arms=dict.fromkeys(d.w.ARMS, dict(rec, shared_norms=[0.1] * 32))),
         dict(arms=dict.fromkeys(d.w.ARMS, dict(rec, calls=0))),
         dict(optimizer_updates=1),
@@ -430,3 +438,32 @@ def test_side_primary_terminal_requires_same_rows_scores_and_full_support(monkey
     ):
         with pytest.raises(ValueError, match="SIDE_"):
             primary.check_result(dict(out, **diff), plan)
+
+
+def test_side_primary_readout_cannot_change_shared_scale_or_exceed_total_norm():
+    shared = torch.tensor([0.12, -0.16])
+    head = torch.tensor([3.0, -4.0])
+
+    def call(h, s=shared):
+        return primary.side_primary_clip(
+            {"shared.weight": s, "readout.weight": h, "shared.bias": None}
+        )
+
+    clipped = call(head)
+    assert torch.equal(clipped["shared.weight"], shared)
+    assert clipped["shared.bias"] is None
+    assert torch.equal(head, torch.tensor([3.0, -4.0]))
+    assert (
+        float(torch.cat([shared, clipped["readout.weight"]]).double().norm())
+        <= d.w.CLIP
+    )
+    torch.testing.assert_close(
+        clipped["readout.weight"] / clipped["readout.weight"].norm(), head / head.norm()
+    )
+    assert torch.equal(call(head / 100)["readout.weight"], head / 100)
+    assert call(head, None)["shared.weight"] is None
+    assert all(v is None for v in call(None, None).values())
+    with pytest.raises(ValueError, match="SIDE_CLIP_NO_HEAD_ROOM"):
+        call(head, torch.tensor([d.w.CLIP]))
+    with pytest.raises(RuntimeError, match="non-finite"):
+        call(torch.tensor([float("nan")]))

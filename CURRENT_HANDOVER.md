@@ -6,13 +6,60 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### SIDE_PRIMARY 001
+### SIDE_PRIMARY 001 er fullført og forbrukt
 
-Operatøren har bestilt én kontroll av `side_primary_gradients` på det
-fryste steg 80 og de samme 8 192 TRAIN-radene. Kontrollkoden er lagt i
-`gx1/audit/native_m5_passage_side_primary_v1.py`. Se aktiv status i policy.
-Kontroller uavhengig gradient, batchsummer, dekning og uendret tilstand.
-Ingen trening, endring av terskler, DEV-utvalg eller TEST.
+Ingen aktiv eller klargjort plan. Operatøren har stengt ny trening.
+Kun fryst TRAIN 2021–2024, begge modeller ved steg 80. Null oppdateringer.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.side_primary`.
+Følg den varige regelen fra 19.12 i GX1_RULES om kritisk etterprøving.
+
+**Målt på 8 192 rader.** Radrekkefølge `a4bbd3dea07b`, kontrollpunkt
+`0102b61a6f5d`. Alle 256 mikrobatcher per modell ga numerisk identiske
+gradienter mot en uavhengig beregning. Delte lag fikk bare betinget
+retning for 7 553 entydige treff. Utgangslaget fikk hele det observerte
+fireveis tapet på 11 736 celler. Begge brukte nevner 256. De 581 radene
+med observasjoner uten entydig side ga bare gradient til utgangslaget
+ved separat kontroll. Dette omfatter 554 tvetydige treff. De 58 radene
+uten observasjoner ga ingen gradient. Ingen rader ble lagt til skåringen.
+Største avvik i norm mot de 32 lagrede batchene var 1,07 × 10⁻¹⁵ eller mindre.
+
+512 fremoverpass og 1 422 gradientberegninger per modell, inkludert
+referanser og delkontroller. Logittene var bitidentiske ved gjentakelse.
+Alle lagrede skårer fra steg 80 ble gjenskapt. Modell, AdamW og Torch RNG
+på CPU og GPU var uendret. Ved 60 min ga sekvens fortsatt 8 182 OPP og
+0 NED. AUC var 0,489223 på 7 507 sammenlignbare rader. Ingen ny læring.
+
+Alle åtte lokale familier og åtte MTF-familier ga utslag. På M5, M15, H1,
+H4 og D1 hadde alle 255 numeriske felt målbar følsomhet i den uavhengige
+retningsberegningen. Det siste feltet, `mtf_smc_swing_state` på indeks 86,
+velger en rad i en egen tabell per tidsramme. Alle fem tabellene har andre
+sjekksummer ved steg 80 enn ved start. Dette beviser ikke prognosenytte.
+
+Kilde `00fe2fda8`, plan `b09e688804b6`, terminal `f72780c0c34f`, resultat
+`bf1a8fcd7a19`, SOURCE `1b19ab1a47ed`, FINAL `c1b629339110`. Lest tilbake
+116 og 10 medlemmer på samme disk. 504,58 s, 316 vaktsmålinger, maks
+57 °C GPU, 62 °C minne, 162 W og 3 748 MiB. Før start ble tre kjente
+Windows-oppgaver i kø identifisert og verifisert uten aktive instanser.
+
+**Separat etterkontroll av klipping.** `clip_comparison()` i
+`gx1/audit/native_m5_passage_side_primary_v1.py` bruker lagrede normer.
+Med samme felles grense 1,0 ville utgangslaget alene utløst klipping i
+29 av 32 sekvensbatcher og 1 av 32 kompakte. Median gjenværende størrelse
+på sekvensens delte retningsgradient var 60,4 %. I den opprinnelige
+treningen var 46 av 48 sekvenssteg 33–80 over grensen før klipping.
+
+`side_primary_clip` lar den delte gradienten stå og begrenser utgangslaget
+til gjenværende L2-radius. Den stopper hvis delt norm alene bruker hele
+rammen. Begge modeller beholdt delt norm i 32 av 32 beregnede tilfeller
+innen samme totalgrense. Dette er en rekonstruksjon fra summerte
+gradientkomponenter og separat syntetisk vektortest. Direkte FP32-klipping
+på hele modellen, AdamW-effekt og bedre prognoser er ubevist. Treneren er
+uendret. Etterkontrollen ligger separat i policy under `clip_reconstruction`.
+
+**Neste steg.** Gjennomgå hvordan AdamW påvirker den isolerte retningen.
+Hold retningstap og klippeendring som separate kontroller. Ny trening er
+stengt. Ved senere godkjenning kreves egen INITIAL, kald gjenopptakelse
+og sammenlignbar måling med kun én endret mekanisme.
 
 ### Overtakelse på gx1-3090
 
@@ -23,19 +70,15 @@ og `git log -5 --oneline`. Les `AGENTS.md` og hele `GX1_RULES.md`. Kjør
 betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
-**Avsluttet ved overlevering.** Ved `84f87130e` var DIAGNOSIS 001 og
-GRADIENT 001 fullført og forbrukt. Ingen aktiv eller forberedt plan.
-Ingen observerte CURRENT-jobber ved kontroll 19.12 kl. 20.40 UTC.
-Mac-oppfølgingen stod med `STOPP` etter et tidligere endret arbeidstre.
-Den planlagte ChatGPT-oppgaven var satt på pause etter manglende Mac-tilgang.
-Operatøren ba om overlevering. La begge stå i ro. Bekreft ny status ved
-overtakelse. Ingen automatisk gjenopptakelse eller relansering.
+DIAGNOSIS 001, GRADIENT 001 og SIDE_PRIMARY 001 er forbrukt.
+Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
+forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
 **Arbeidsgrense.** Én integrator. Fase 1–4 og 7 innen fryst TRAIN-diagnose
 og faglig gjennomgang. Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Neste kontroll gjelder gradientene i kandidaten nedenfor.
+står uløst. Se den separate klippekontrollen ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -48,7 +91,7 @@ Faglig kontroll utenfor disse løpene og enkelte eldre testvarsler gjenstår.
 Bruk `source_triage` for tidligere klassifisering. Maskinell dekning alene
 beviser verken dynamisk bruk eller feilfrihet.
 
-**Siste kontroll 19.12.** Undersøkelsen brukte samme 8 192 tidligere
+**GRADIENT 001.** Undersøkelsen brukte samme 8 192 tidligere
 utvalgte TRAIN-rader ved fryste steg 32 og 80, uten noen oppdateringer.
 Prognoser ble sammenlignet ved begge steg. Bare steg 80 ble brukt til
 gradienter. Kilde `6e210f7b1`, plan `e29ad9a89887`, terminal `3acffc6f6642`,
@@ -78,25 +121,9 @@ Kompakt ga +0,0254 i delte lag og +0,1434 i utgangslaget. Forskjellen
 avgrenser problemet. Én måling før klipping gir ikke AdamWs faktiske
 oppdatering eller sikker årsak til utviklingen mellom kontrollpunktene.
 
-**Neste steg.** Kvalifiser én ny kontroll med null oppdateringer av
-`side_primary_gradients` i `gx1/audit/native_m5_passage_gradient_v1.py`.
-Se de syntetiske testene i `tests/test_native_m5_passage_diagnosis_v1.py`.
-Ingen aktiv trener bruker kandidaten. Tidligere GRADIENT 001 målte
-tapets komponenter. 58 fokuserte tester bestod i forrige runde. Kandidaten
-er hittil bare kontrollert syntetisk. Færre ensidige prognoser alene
+Den påfølgende uavhengige kontrollen står øverst i dette dokumentet.
+Ingen aktiv trener bruker kandidaten. Færre ensidige prognoser alene
 dokumenterer ingen forbedring av retningskvaliteten.
-
-1. Bruk fryste parametere fra steg 80 og de samme 8 192 TRAIN-radene.
-   Gjenbruk lagrede målinger. Ny tung kontroll krever egen eksakt
-   engangsadmisjon, alle vakter og `scripts/gx1_capped_run.sh`.
-2. Sammenlign uavhengig beregnede gradienter mot kandidaten. Delte lag
-   skal bare få betinget retning ved entydig treff. Utgangslaget beholder
-   det opprinnelige fireveis tapet. Samme nevner 256. Kontroller også
-   tvetydige treff og grupper uten støtte.
-3. Verifiser alle åtte familier og fem tidsrammer, masker og uendrede
-   prognoser, modellvekter, AdamW og RNG. Bevar avvik. En bestått kontroll
-   sier ingenting om bedre retningsprognoser. Ny INITIAL, kald gjenopptakelse
-   og sammenlignbare målinger kreves før en læringskonklusjon.
 
 **Fryst diagnose 001 fullført og forbrukt.** Kilde `decf5ae64`, plan
 `61e91e11430a`, terminal `2d40ea93a5ff`, resultat `a5948bb39168`,
@@ -530,7 +557,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp målt OPP-skjevhet og gradientkonflikt med den ene isolerte kandidaten ovenfor. Krever egen admisjon før trening.
+2. Følg opp OPP-skjevhet og gradientkonflikt som beskrevet øverst.
+   Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
    Ingen valg av terskel eller horisont på gjenbrukt DEV. Alle familier og TF.

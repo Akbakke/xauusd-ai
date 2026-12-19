@@ -1,12 +1,14 @@
 """Independent, frozen side-primary check on the matched step-80 TRAIN panel."""
 
 import hashlib
+import math
 
 import numpy as np
 import torch
 from torch.nn.functional import cross_entropy
 
 from gx1.audit import native_m5_passage_gradient_v1 as g
+from gx1.contracts import entry_model_native_input_normalization_v1 as norm_contract
 
 w, d, a, h, need, read, ref = g.w, g.d, g.a, g.h, g.need, g.read, g.ref
 NAME = "M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001"
@@ -345,12 +347,17 @@ def require_coverage(paths):
     profile = a.profiles.compile_technical_only_entry_execution_profile()
     families = profile["mtf_indices_by_specialist"]
     fields, cols = paths["sequence_fields"], paths["compact_columns"]
+    # Categorical swing-state codes are integer indices into embeddings.
+    domains = norm_contract.MTF_SEMANTIC_CATEGORICAL_DOMAINS
+    names = profile["physical_field_names"]["mtf"]
+    categorical = {names.index(field) for field in domains}
+    widths = {k: len(set(ids) - categorical) for k, ids in families.items()}
     need(
         len(families) == 8
         and set(fields) == set(a.base.TIMEFRAMES)
         and all(
             set(v) == set(families)
-            and all(type(n) is int and 0 <= n <= len(families[k]) for k, n in v.items())
+            and all(type(n) is int and 0 <= n <= widths[k] for k, n in v.items())
             for v in fields.values()
         )
         and set(cols)
@@ -366,7 +373,7 @@ def require_coverage(paths):
     # Preserve a real zero as a finding, separately from a missing measurement.
     return (
         all(set(paths[k]) == set(families) for k in ("local", "mtf"))
-        and all(all(v.values()) for v in fields.values())
+        and all(v == widths for v in fields.values())
         and all(cols.values())
     )
 
@@ -594,3 +601,120 @@ def measure(p, guard):
     )
     check_result(out, p)
     return out
+
+
+@torch.no_grad()
+def side_primary_clip(gradients):
+    """Offline alternative for a summed nominal batch. Never touch model .grad.
+
+    Preserve the shared vector. Limit the four-way readout to the remaining
+    L2 radius. If the shared vector alone consumes the ceiling we cannot keep
+    it intact and leave room for a readout. Do not silently drop either.
+    """
+    out = {k: None if v is None else v.detach().clone() for k, v in gradients.items()}
+    live = {k: v for k, v in out.items() if v is not None}
+    if not live:
+        return out
+    heads = [v for k, v in live.items() if k.startswith("readout.")]
+    shared = [v for k, v in live.items() if not k.startswith("readout.")]
+    need(
+        heads and all(w.allowed(k) and v.is_floating_point() for k, v in live.items()),
+        "SIDE_CLIP_GROUPS",
+    )
+
+    def norm(vectors):
+        if not vectors:
+            return 0.0
+        lengths = torch.stack(
+            [torch.linalg.vector_norm(v, dtype=torch.float64) for v in vectors]
+        )
+        return float(torch.linalg.vector_norm(lengths))
+
+    s = norm(shared)
+    need(s < w.CLIP, "SIDE_CLIP_NO_HEAD_ROOM")
+    # Same native clip operation, only the readout radius changes.
+    scratch = []
+    for v in heads:
+        proxy = torch.empty_like(v)
+        proxy.grad = v
+        scratch.append(proxy)
+    torch.nn.utils.clip_grad_norm_(
+        scratch,
+        math.sqrt((w.CLIP - s) * (w.CLIP + s)),
+        error_if_nonfinite=True,
+        foreach=False,
+    )
+    need(math.hypot(s, norm(heads)) <= w.CLIP, "SIDE_CLIP_CEILING")
+    return out
+
+
+def clip_comparison():
+    """Reconstruct L2 coupling from stored group norms, not an AdamW step.
+
+    The readout total is from GRADIENT 001's component sum. Its rounding can
+    differ from native FP32 accumulation. No claim about a learned change.
+    """
+    lane = read(ref(h.POLICY))[NAME.lower()]
+    terminal = read(lane["terminal"], ROOT / "TERMINAL.json")
+    p = read(terminal["plan"], PLAN)
+    out = read(terminal["result"], ROOT / "RESULT.json")
+    need(
+        lane["state"] == "COMPLETE_CONSUMED"
+        and not lane["remaining_invocations"]
+        and terminal["status"] == "COMPLETE"
+        and terminal["exit_code"] == 0
+        and terminal["result"] == lane["result"]
+        and terminal["plan"] == lane["plan"] == out["plan"]
+        and p["parent_terminal"] == PARENT
+        and p["parent_result"] == read(PARENT)["result"]
+        and terminal["claim"] == out["claim"],
+        "SIDE_CLIP_RECEIPT",
+    )
+    check_result(out, p)
+    prior = read(p["parent_result"])
+    saved = read(p["long_result"])
+    need(
+        saved["trajectory"]["parent"]["recipe"] == w.recipe()
+        and saved["final_sha256"] == out["checkpoint_sha256"],
+        "SIDE_CLIP_RECIPE",
+    )
+    report = {}
+    for arm in w.ARMS:
+        pairs = []
+        for s, row in zip(
+            out["arms"][arm]["shared_norms"], prior["per_batch"], strict=True
+        ):
+            head = row[arm]["readout"]["norm"]["total"]
+            need(
+                math.isfinite(s) and s > 0 and math.isfinite(head) and head >= 0,
+                "SIDE_NORMS",
+            )
+            values = torch.tensor([s, head], dtype=torch.float64)
+            joint = torch.empty_like(values)
+            joint.grad = values.clone()
+            torch.nn.utils.clip_grad_norm_(
+                [joint], w.CLIP, error_if_nonfinite=True, foreach=False
+            )
+            protected = side_primary_clip(
+                {"shared.weight": values[:1], "readout.weight": values[1:]}
+            )
+            need(protected["shared.weight"].item() == s, "SIDE_CLIP_SHARED_CHANGED")
+            pairs.append(
+                (
+                    head > w.CLIP,
+                    joint.grad[0].item() / s,
+                    math.hypot(s, protected["readout.weight"].item()),
+                )
+            )
+        original = [v["arms"][arm]["norm_before_clip"] for v in saved["steps"]]
+        report[arm] = dict(
+            batches=len(pairs),
+            readout_alone_over_clip=sum(x[0] for x in pairs),
+            joint_reduced_shared=sum(x[1] < 1 for x in pairs),
+            joint_median_shared_fraction=float(np.median([x[1] for x in pairs])),
+            protected_shared_exact=len(pairs),
+            max_protected_total=max(x[2] for x in pairs),
+            historical_steps=len(original),
+            historical_above_clip=sum(x > w.CLIP for x in original),
+        )
+    return report

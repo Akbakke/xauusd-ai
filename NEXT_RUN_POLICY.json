@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SIDE_PRIMARY_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SIDE_PRIMARY_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
-        "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/TERMINAL.json",
+        "sha256": "f72780c0c34f3262d697ad2c80278100c04f54572afb1911fe2f1ad3327f016d"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5515,11 +5515,12 @@
         "isolated GC increment",
         "untouched generalization and positive executable edge",
         "sequence predicts UP on all common direction comparisons",
-        "continuous move forecast and later calibration beyond threshold ranking"
+        "continuous move forecast and later calibration beyond threshold ranking",
+        "Effect of changing the shared gradient on learned direction remains untested."
       ],
-      "latest_terminal_evidence_scope": "Matched frozen 32 and 80 on 8192 TRAIN rows. 512 forwards and 768 component gradients per arm, no state changes, no DEV or TEST. No fit or scale authority.",
+      "latest_terminal_evidence_scope": "Side-primary gradients verified independently on both frozen step-80 arms, 8192 matched TRAIN rows, 32 full batches. No updates, no DEV or TEST. No evidence of directional improvement.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_gradient",
+      "latest_terminal_role": "paired_passage_side_primary",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6983,6 +6984,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
           "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_side_primary_20261219_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/CLAIM.json",
+          "sha256": "b00c30cb7f253f84afbc0b09102494def88c8b612deda0dc2f25bf700bfc9ad4"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_CUDA_PREFLIGHT.json",
+          "sha256": "ee246b650391704c8d66d72cdbc561909befecf2dfe6c108232ad554b64424c3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_FINAL.receipt.json",
+          "sha256": "c1b629339110a40d9a6896c9fd025b3e9ddd08a04ca971d1b4a7ae6ff6c512ca"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_PLAN.json",
+          "sha256": "b09e688804b619288b25ef69b42ea21530cf39225dc87ad728e9ea5e0ec0631b"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_PREFLIGHT.json",
+          "sha256": "d0a6f4076c02e8ea4913ed810840f0b8be9dfed4b3e30e0abd76beba18402624"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "1ec17d0584c0fb85d6238216f885291daf80a9c0999de5fe22d6bcbc4e9bc1d9"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/RESULT.json",
+          "sha256": "bf1a8fcd7a1981365e77cc0238d3c72bc35ef8c9f04a0f7362eb43e70a7f33e7"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_SOURCE.receipt.json",
+          "sha256": "1b19ab1a47edae0f2d387726d8f34913e2ec9c5379f1183ac43cb92b8d13b19c"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/TERMINAL.json",
+          "sha256": "f72780c0c34f3262d697ad2c80278100c04f54572afb1911fe2f1ad3327f016d"
         },
         "training_authorized": false
       },
@@ -11188,7 +11234,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
+      "next_action": "SIDE_PRIMARY 001 consumed. No new training per operator. UP bias unresolved. Keep side-only shared loss and alternative readout clipping separate. Next review AdamW effects and design a matched single-change control before separately authorized INITIAL, cold replay or fitting. No phases 5/6, threshold changes, DEV selection, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11270,7 +11316,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T19:24:59.210335+00:00",
+      "observed_utc": "2026-12-19T21:11:15.176786+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11283,7 +11329,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
+        "current_milestone": "SIDE_PRIMARY 001 consumed. No new training per operator. UP bias unresolved. Keep side-only shared loss and alternative readout clipping separate. Next review AdamW effects and design a matched single-change control before separately authorized INITIAL, cold replay or fitting. No phases 5/6, threshold changes, DEV selection, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11670,6 +11716,109 @@
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
           "sequence_forward": "All 283363 TRAIN rows, 1109 batches, exact frozen sequence and compact start logits, prefix NLL and cumulative scores. Zero updates, no DEV, no TEST.",
+          "side_primary": {
+            "categorical_embedding_names": [
+              "mtf_smc_swing_state"
+            ],
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "clip_reconstruction": {
+              "active_trainer_changed": false,
+              "clip": 1.0,
+              "compact": {
+                "batches": 32,
+                "historical_above_clip": 1,
+                "historical_steps": 48,
+                "joint_median_shared_fraction": 1.0,
+                "joint_reduced_shared": 1,
+                "max_protected_total": 0.9999992190852267,
+                "protected_shared_exact": 32,
+                "readout_alone_over_clip": 1
+              },
+              "gradient_panel": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/RESULT.json",
+                "sha256": "0495185cba2584b8bb8e8c508c92e66ad365bbaf419b6075955f3bd7db83d3a7"
+              },
+              "method": "After-run CPU comparison from saved TRAIN norms only. Reconstructed four-way readout from GRADIENT 001 component sums. Not FP32 replay, training, AdamW or performance evidence.",
+              "sequence": {
+                "batches": 32,
+                "historical_above_clip": 46,
+                "historical_steps": 48,
+                "joint_median_shared_fraction": 0.60405359990874,
+                "joint_reduced_shared": 29,
+                "max_protected_total": 0.9999997480964258,
+                "protected_shared_exact": 32,
+                "readout_alone_over_clip": 29
+              },
+              "source": {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_passage_side_primary_v1.py",
+                "sha256": "5c73f2374372b358d30a570c159660e979608cb7d1b1489065e3c82c8ba9f07f"
+              },
+              "step80": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "training_enabled": false
+            },
+            "cursor": 80,
+            "embedding_tables_changed_since_initial": 5,
+            "empty": 58,
+            "exact_gradient_comparisons": {
+              "compact": {
+                "readout": {
+                  "different": 0,
+                  "elements": 264192,
+                  "max_abs": 0.0,
+                  "microbatches": 256,
+                  "tensors": 512
+                },
+                "shared": {
+                  "different": 0,
+                  "elements": 96600064,
+                  "max_abs": 0.0,
+                  "microbatches": 256,
+                  "tensors": 512
+                }
+              },
+              "sequence": {
+                "readout": {
+                  "different": 0,
+                  "elements": 264192,
+                  "max_abs": 0.0,
+                  "microbatches": 256,
+                  "tensors": 512
+                },
+                "shared": {
+                  "different": 0,
+                  "elements": 1769792000,
+                  "max_abs": 0.0,
+                  "microbatches": 256,
+                  "tensors": 143360
+                }
+              }
+            },
+            "improved_direction_proven": false,
+            "input_gradient_contact_all_numeric_slots": true,
+            "matched_logits": true,
+            "max_batch_side_norm_abs_diff": {
+              "compact": 4.787836793695988e-16,
+              "sequence": 1.061650767297806e-15
+            },
+            "mtf_raw_differentiable_fields_per_tf": 255,
+            "observed_without_unique": 581,
+            "panel_rows": 8192,
+            "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/RESULT.json",
+              "sha256": "bf1a8fcd7a1981365e77cc0238d3c72bc35ef8c9f04a0f7362eb43e70a7f33e7"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/TERMINAL.json",
+              "sha256": "f72780c0c34f3262d697ad2c80278100c04f54572afb1911fe2f1ad3327f016d"
+            },
+            "training_authorized": false,
+            "unchanged_AdamW_weights_and_torch_RNG": true,
+            "unique": 7553
+          },
           "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. Paired 32+48 full batches of 256 per arm covering 20,480 rows. No full epoch. No remaining training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
@@ -12267,7 +12416,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_SIDE_PRIMARY_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -13669,8 +13818,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_GRADIENT_20261219_001/TERMINAL.json",
-      "sha256": "3acffc6f66422257834cf4c755f7a39d80f0716b7bee61d5279449c7ebef537f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/TERMINAL.json",
+      "sha256": "f72780c0c34f3262d697ad2c80278100c04f54572afb1911fe2f1ad3327f016d"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -13679,11 +13828,12 @@
       "isolated GC increment",
       "untouched generalization and positive executable edge",
       "sequence predicts UP on all common direction comparisons",
-      "continuous move forecast and later calibration beyond threshold ranking"
+      "continuous move forecast and later calibration beyond threshold ranking",
+      "Effect of changing the shared gradient on learned direction remains untested."
     ],
-    "latest_terminal_evidence_scope": "Matched frozen 32 and 80 on 8192 TRAIN rows. 512 forwards and 768 component gradients per arm, no state changes, no DEV or TEST. No fit or scale authority.",
+    "latest_terminal_evidence_scope": "Side-primary gradients verified independently on both frozen step-80 arms, 8192 matched TRAIN rows, 32 full batches. No updates, no DEV or TEST. No evidence of directional improvement.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_gradient",
+    "latest_terminal_role": "paired_passage_side_primary",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -13696,7 +13846,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
+    "next_action": "SIDE_PRIMARY 001 consumed. No new training per operator. UP bias unresolved. Keep side-only shared loss and alternative readout clipping separate. Next review AdamW effects and design a matched single-change control before separately authorized INITIAL, cold replay or fitting. No phases 5/6, threshold changes, DEV selection, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -13748,7 +13898,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T19:24:59.210335+00:00",
+    "observed_utc": "2026-12-19T21:11:15.176786+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -13990,7 +14140,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_SIDE_PRIMARY_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -15322,6 +15472,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
       "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_side_primary_20261219_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/CLAIM.json",
+      "sha256": "b00c30cb7f253f84afbc0b09102494def88c8b612deda0dc2f25bf700bfc9ad4"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_CUDA_PREFLIGHT.json",
+      "sha256": "ee246b650391704c8d66d72cdbc561909befecf2dfe6c108232ad554b64424c3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_FINAL.receipt.json",
+      "sha256": "c1b629339110a40d9a6896c9fd025b3e9ddd08a04ca971d1b4a7ae6ff6c512ca"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_PLAN.json",
+      "sha256": "b09e688804b619288b25ef69b42ea21530cf39225dc87ad728e9ea5e0ec0631b"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_PREFLIGHT.json",
+      "sha256": "d0a6f4076c02e8ea4913ed810840f0b8be9dfed4b3e30e0abd76beba18402624"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "1ec17d0584c0fb85d6238216f885291daf80a9c0999de5fe22d6bcbc4e9bc1d9"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/RESULT.json",
+      "sha256": "bf1a8fcd7a1981365e77cc0238d3c72bc35ef8c9f04a0f7362eb43e70a7f33e7"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001_SOURCE.receipt.json",
+      "sha256": "1b19ab1a47edae0f2d387726d8f34913e2ec9c5379f1183ac43cb92b8d13b19c"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/TERMINAL.json",
+      "sha256": "f72780c0c34f3262d697ad2c80278100c04f54572afb1911fe2f1ad3327f016d"
     },
     "training_authorized": false
   },
@@ -23201,14 +23396,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "DIAGNOSIS 001 and GRADIENT 001 consumed. Qualify a new zero-update TRAIN check of gx1/audit/native_m5_passage_gradient_v1.py::side_primary_gradients on frozen step 80. Independently compare shared side-only vs readout four-way gradients on the matched 8192 rows. Check unsupported batches, all families and TF, unchanged outputs, weights, AdamW and RNG. Synthetic candidate checks only so far. Continue manual source review from inventory 84f87130ee9f. No relaunch, training, threshold changes, phase 5/6, DEV selection or TEST.",
-  "observed_utc": "2026-12-19T19:24:59.210335+00:00",
+  "next_action": "SIDE_PRIMARY 001 consumed. No new training per operator. UP bias unresolved. Keep side-only shared loss and alternative readout clipping separate. Next review AdamW effects and design a matched single-change control before separately authorized INITIAL, cold replay or fitting. No phases 5/6, threshold changes, DEV selection, TEST or relaunch.",
+  "observed_utc": "2026-12-19T21:11:15.176786+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SIDE_PRIMARY_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
