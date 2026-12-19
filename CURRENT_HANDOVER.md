@@ -10,39 +10,45 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
-**WARM 003 avbrutt, forbrukt.** Terminal `051813847983`, FINAL
-`37231bed82f9`. Steg 1 fullført, kontrollen av lokal spesialistkontakt
-på steg 2 krevde endring bak to nullstilte lag. Startarkivet bekrefter
-null vekt for både readout og specialist_out. Ny WARM 004 beholder samme
-modell, oppdateringer, data og frø. Krev reell endring i utgangslaget,
-deretter specialist_out og åtte MTF-familier på steg 2. Alle åtte lokale
-spesialister skal endres fra steg 3. Ingen videreføring av avbrutte vekter.
+**Begrenset trening fullført og lukket.** Kilde `35fd6b3c0`.
+Ingen aktiv jobb eller gjenstående engangsplan. Fase 6 er utsatt.
+Alle tre sluttarkiver er lest tilbake. En ny kjøring krever ny admisjon.
 
-**Prosessidentitet.** WARM 002 stoppet etter omstart uten plan eller
-CLAIM. To kjente Windows-prosesser var eldre enn tjenesten som senere
-fikk deres registrerte forelder-ID. Kvittering `5a0f2fae238d`.
-WARM 003 krever to stabile målinger av den strenge tidsrekkefølgen,
-øvrige barn og alle prosesser kontrolleres fremdeles.
+| Kjøring 19.12 | Oppstart | Steg per modell | Terminal | Resultat | FINAL |
+| --- | ---: | --- | --- | --- | --- |
+| WARM 004 | 101 | 1–4 | `722aca23e3b5` | `d09b7acd735e` | `56e4f5b1f237` |
+| COLD 001 | 102 | 3–4 | `6396f418374c` | `7a20fda59147` | `b1097204a5dc` |
+| FIT 001 | 103 | 1–32 | `341f515b5e4e` | `102db00b45b2` | `e052134239a4` |
 
-**Før omstart.** WARM 001 stoppet før dispatch, plan og CLAIM.
-Windows-oppgaven Metadata Refresh ble målt i kø uten kjørende instanser.
-Ny kvalifisering krever opprinnelig XML, nøyaktig COM-klasse, signert
-Microsoft-fil med målt hash og ny kontroll av skjulte instanser.
+Steg 1 endret utgangslaget. Steg 2 endret delte lag, specialist_out og
+alle åtte MTF-familier. Fra steg 3 endret også alle åtte lokale familier
+seg. Etter fysisk omstart ga kontrollpunktet fra steg 2 nøyaktig samme
+steg 3–4, sluttilstand `892b7fe6e5a5` og prognoser som uavbrutt kjøring.
 
-**Avgrenset TRAIN-mekanikk.** Operatøren har bestilt en kontroll av
-de første oppdateringene, eksakt gjenopptakelse og deretter en kort fit
-hvis kontrollene består. Begge modeller bruker de samme kronologiske
-2021-radene, hele TRAIN-periodens forhåndsbundne normalisering og prior,
-0,5 M5-ATR som kontroll og 256 rader per oppdatering. AdamW og klipping
-følger det historiske kompakte forsøket. Mikrobatcher på 32 deler kun
-minnebruken. Ved første steg oppdateres bare utgangslaget. Fra steg 2 kreves kontakt i delte lag og alle åtte MTF-spesialister.
-Ingen påstand om kronologisk generalisering på et TRAIN-utdrag.
+FIT startet fra opprinnelig INITIAL for begge modellene. De første fire
+stegene var identiske med WARM. Kontrollpunktet etter 32 steg ble lest
+tilbake og matchet sluttilstanden `2bf3805be80e`. Gjenopptakelse med nye
+oppdateringer er bare prøvd fra steg 2. 8 192 kronologiske rader fra 2021,
+256 per oppdatering, mikrobatcher på 32 og 0,5 M5-ATR som kontroll.
+Normalisering og startfordeling bruker hele TRAIN 2021–2024.
 
-Planen krever fire oppdateringer per modell, lagring etter to og
-gjenopptakelse av de to siste i en separat prosess etter ny oppstart.
-Ved eksakt samsvar kan begge startes fra opprinnelig INITIAL i en
-egen plan på 32 oppdateringer per modell (8 192 rader). Ingen bruk
-av kvalifiseringsvekter i fit. Ingen hel epoke, DEV, TEST eller fase 6.
+| Modell | Logaritmisk tap før | Etter | Reduksjon |
+| --- | ---: | ---: | ---: |
+| Kompakt | 1,788648 | 1,780120 | 0,48 % |
+| Sekvens | 1,788648 | 1,773225 | 0,86 % |
+
+Skårene er på de samme radene som ble brukt til oppdateringene.
+Ingen hel epoke, senere evaluering, modellvalg eller økonomisk konklusjon.
+FIT tok 354,12 sekunder. 231 målinger, maksimalt 56 °C GPU-kjerne,
+62 °C grafikkminne, 169,43 W og 3 708 MiB. Første sensorkall etter
+hver omstart fikk tidsavbrudd før CLAIM. Ny uendret kontroll bestod.
+Oppstartsproblemet er fortsatt åpent.
+
+**Avvik under kvalifisering.** WARM 001 og 002 stanset uten CLAIM
+ved vertskontroll av en Windows-oppgave i kø og en gjenbrukt prosess-ID.
+WARM 003 ble forbrukt med stopp `051813847983` fordi kontrollen krevde
+lokal endring ett steg for tidlig bak to nullstilte lag. WARM 004
+rettet kontrollen. Samme modell og læringsregel, ingen avbrutte vekter.
 
 **Full fremoverberegning mot kompakt INITIAL.** Kilde `cf90056f3`,
 `M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001`, terminal `c3d045ba4389`,
@@ -190,16 +196,12 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Kvalifiser de første støttede oppdateringene og
-gjenopptakelse fra et kontrollpunkt i egen prosess. Bind kompakt start
-til `f40b906a8604` og sekvensstart til `be258a765175` i
-`matched_passage_evidence`. Begge må få gradient til delte parametere
-etter at utgangslaget har forlatt null. Krev fersk kontroll av tomgang og
-kvalifisert fysisk oppstart før hvert treningsforsøk.
-Hver fysisk kjøring krever egen engangsplan. Begge treningsrapporter må nå
-vise samme sjekksum som de ordnede kontrollmaskene i SCALE for alle fire
-TRAIN-år (`cfca481dae6a`). To like, men feil maskesett avvises.
-Ingen trening, rangering eller uavhengig bekreftelse.
+**Neste steg.** Avklar sammenlignbart treningsbudsjett, kausale
+referanser og senere evalueringsvindu før eventuell utvidelse. Behold
+kompakt start `f40b906a8604`, sekvensstart `be258a765175` og kontroll
+av de ordnede SCALE-maskene for alle fire TRAIN-år (`cfca481dae6a`) i
+`matched_passage_evidence`. Ny fysisk kjøring krever egen engangsplan,
+fersk tomgangskontroll og kvalifisert oppstart. Ingen ny trening godkjent.
 
 ## Startmodell 18. desember 2026 UTC
 
