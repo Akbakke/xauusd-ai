@@ -1,4 +1,4 @@
-"""Paired first-passage TRAIN steps and exact tensor-only resume. No DEV or execution authority."""
+"""Paired first-passage TRAIN steps and exact tensor-only resume. Frozen DEV scoring only on the registered continuation."""
 
 import hashlib
 import json
@@ -153,12 +153,12 @@ def restore(models, opts, arrays, cursor, contract, expected):
     need(digest(snapshot(models, opts, cursor, contract)) == expected, "EXACT_RESTORE")
 
 
-def build(p, guard):
-    a.reset()
-    pack = a.bind_pack(p, guard, a.TRAIN[0])
+def partition(p, guard, year):
+    need(year in a.TRAIN, "TRAIN_ONLY")
+    pack = a.bind_pack(p, guard, year)
     del pack["target_bps"]
     z = a.load_named(
-        p["inputs"][a.TARGETS[0]],
+        p["inputs"][a.TARGETS[a.TRAIN.index(year)]],
         guard,
         (
             "issue_ns",
@@ -177,11 +177,17 @@ def build(p, guard):
     )
     opened = a.clock(pack["issue_ns"])
     mask, ledger = a.passage_masks(pack, z, opened)
-    control = read(p["scale_result"])["years"]["2021"]["control"]
+    control = read(p["scale_result"])["years"][str(year)]["control"]
     need(
         control["row_masks_sha256"] == mask and control["by_lead"] == ledger.tolist(),
         "TRAIN_MASKS",
     )
+    return pack, z, opened
+
+
+def build(p, guard):
+    a.reset()
+    pack, z, opened = partition(p, guard, a.TRAIN[0])
     verified = read(p["sequence_result"])
     counts = torch.tensor(verified["train_counts"], dtype=torch.int64)
     guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
@@ -360,12 +366,14 @@ def apply_step(model, opt, cursor):
     )
 
 
-def train_step(models, opts, data, cursor):
+def train_step(models, opts, data, cursor, *, index=None):
     for m in models.values():
         m.train()
     losses = dict.fromkeys(ARMS, 0.0)
     support = 0
-    for x, features, target, clock in batches(*data, cursor - 1, "cuda:0"):
+    for x, features, target, clock in batches(
+        *data, cursor - 1 if index is None else index, "cuda:0"
+    ):
         support += int(a.risk._observed(*target, clock)[0].sum())
         for k, out in forward(models, x, features).items():
             loss = a.risk.prefix_nll(out, *target, clock, nominal_batch_rows=a.B)
@@ -458,3 +466,310 @@ def measure(p, guard):
     if role == "scientific":
         need(final == checkpoint, "FINAL_STATE")
     return result
+
+
+# One continuation of the closed prefix. No selection based on labels or scores.
+LEADS = (2, 3, 4, 5, 6, 9, 12)
+KEYS = ("prior", *ARMS)
+
+
+def schedule(rows):
+    need(len(rows) == 4 and a.B == 256, "FOUR_PARTITIONS")
+    order = {}
+    for y, n in zip(a.TRAIN, rows, strict=True):
+        first = 32 if y == 2021 else 0
+        axis = np.linspace(first, n // a.B - 1, 12, dtype=np.int64).tolist()
+        need(
+            len(set(axis)) == 12
+            and axis == sorted(axis)
+            and axis[0] == first
+            and (axis[-1] + 1) * a.B <= n,
+            "VISIT_BUDGET",
+        )
+        order[str(y)] = axis
+    return dict(
+        start=32,
+        end=80,
+        extra_batches=order,
+        rows_added=48 * a.B,
+        update_count_per_arm=48,
+        horizons_minutes=[5 * j for j in LEADS],
+        dev_years=list(a.DEV),
+        references=[
+            "fixed TRAIN pooled hazard",
+            "always UP",
+            "last nonzero adjacent close change on common axis",
+        ],
+        timing="Brier for any first hit by each horizon including same-bar events; unknown excluded, no ranking on DEV",
+        magnitude="0.5 M5-ATR crossing and rank correlation with peak high/low excursion on complete continuous paths",
+        direction="UP vs DOWN cumulative probability, exact ties counted as no correct call",
+        initial_recipe=recipe(),
+        fit_after_dev=False,
+        selection=False,
+        TEST=False,
+    )
+
+
+def peak_move(tape, z, lead):
+    # Require the anchor and every intervening M5 slot, even after a known first hit.
+    t = z["issue_ns"]
+    idx = np.searchsorted(tape.issue_ns, t)
+    eligible = np.flatnonzero(
+        (idx + lead < len(tape.issue_ns))
+        & z["anchor_known"]
+        & np.isfinite(z["atr_asof"])
+        & (z["atr_asof"] > 0)
+    )
+    eligible = eligible[
+        tape.issue_ns[idx[eligible] + lead] == t[eligible] + lead * a.base.BAR
+    ]
+    prices = tape.ohlc
+    anchor = prices[idx[eligible] + 1, 3]
+    axis = idx[eligible, None] + np.arange(2, lead + 1)
+    peak = (
+        np.maximum(prices[axis, 1].max(1) - anchor, anchor - prices[axis, 2].min(1))
+        / z["atr_asof"][eligible]
+    )
+    result = np.full(len(t), np.nan)
+    result[eligible] = peak
+    return result
+
+
+def diagnostics(z, last, probs, lead, peak, baseline):
+    event = (z["outcome"] > 0) & (z["event_lead"] <= lead)
+    known = event | (z["risk_end_lead"] >= lead)
+    side = event & np.isin(z["outcome"], [1, 2]) & (np.abs(last) == 1)
+    truth = np.where(z["outcome"] == 1, 1, -1)
+    eligible = np.isfinite(peak)
+    need(
+        np.all(known[eligible])
+        and np.array_equal(peak[eligible] >= 0.5, event[eligible]),
+        "EXCURSION_PARITY",
+    )
+    common = int(side.sum())
+    actual = event[known].astype(float)
+    need(common > 0 and len(actual) > 0 and eligible.any(), "OBSERVED_SUPPORT")
+    up = int((truth[side] == 1).sum())
+    persist = int((last[side] == truth[side]).sum())
+    need(
+        (common, up, persist) == tuple(baseline[k] for k in ("common", "LONG", "last"))
+        and baseline["unknown"] == int((~known).sum()),
+        "FIXED_REFERENCE",
+    )
+    import pandas as pd
+
+    rank = pd.Series(peak[eligible]).rank().to_numpy()
+    scores = {}
+    for key, prob in probs.items():
+        need(
+            np.isfinite(prob).all() and np.allclose(prob.sum(1), 1, atol=1e-10, rtol=0),
+            "LAW_MASS",
+        )
+        signal = np.sign(prob[:, 1] - prob[:, 2])
+        chance = 1 - prob[:, 0]
+        ranks = pd.Series(chance[eligible]).rank().to_numpy()
+        rho = (
+            float(np.corrcoef(rank, ranks)[0, 1])
+            if np.ptp(ranks) > 0 and np.ptp(rank) > 0
+            else None
+        )
+        error = chance[known] - actual
+        scores[key] = dict(
+            correct=int((signal[side] == truth[side]).sum()),
+            up_calls=int((signal[side] > 0).sum()),
+            ties=int((signal[side] == 0).sum()),
+            mean_probability=float(chance[known].mean()),
+            brier=float(error @ error / len(error)),
+            peak_spearman=rho,
+        )
+    return dict(
+        common=common,
+        always_up=up,
+        last=persist,
+        known=len(actual),
+        actual_rate=float(actual.mean()),
+        peak_rows=int(eligible.sum()),
+        scores=scores,
+    )
+
+
+@torch.no_grad()
+def frozen_scores(models, provider, pack, target, clock, *, details):
+    rows = pack["source_rows"]
+    need(
+        np.array_equal(provider.issue_ns[rows], pack["issue_ns"])
+        and all(not m.training for m in models.values()),
+        "FROZEN_CLOCK",
+    )
+    losses = dict.fromkeys(KEYS, 0.0)
+    curves = {k: [] for k in KEYS}
+    for sl in a.batches(len(rows)):
+        raw = provider.gather(rows[sl], max_rows=a.B)
+        x = torch.from_numpy(pack["values"][sl]).to("cuda:0")
+        features = {k: torch.from_numpy(v).to("cuda:0") for k, v in raw.items()}
+        values = forward(models, x, features)
+        values["prior"] = models["compact"].readout.base_logits.expand_as(
+            values["compact"]
+        )
+        for k, v in values.items():
+            logits = v.cpu()
+            losses[k] += (
+                float(
+                    a.risk.prefix_nll(
+                        logits,
+                        *(t[sl] for t in target),
+                        clock[sl],
+                        nominal_batch_rows=a.B,
+                    )
+                )
+                * a.B
+            )
+            if details:
+                curves[k].append(
+                    a.risk.cumulative(logits, clock[sl])[
+                        :, [j - 1 for j in LEADS]
+                    ].numpy()
+                )
+    need(all(np.isfinite(v) for v in losses.values()), "FROZEN_NLL")
+    return {k: v / len(rows) for k, v in losses.items()}, (
+        {k: np.concatenate(v) for k, v in curves.items()} if details else {}
+    )
+
+
+def later(p, guard, models, provider):
+    tr = p["trajectory"]
+    ref = read(tr["dev_result"])["years"]
+    raw = read(tr["dev_plan"])
+    guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
+    tape = a.base.raw_owner.load_tape(raw)
+    guard["active_inputs"] = []
+    reports = {}
+    for y in a.DEV:
+        pack = a.bind_pack(p, guard, y)
+        del pack["target_bps"]
+        base = ref[str(y)]
+        z = a.first.competing_passage(tape, pack, a.base.year_bounds(y)[2], delay=1)
+        z["issue_ns"] = pack["issue_ns"]
+        need(a.ledger_report(z) == base["coverage"], "LATER_TARGETS")
+        losses, curves = frozen_scores(
+            models,
+            provider,
+            pack,
+            a.tensors(z),
+            a.clock(pack["issue_ns"]),
+            details=True,
+        )
+        need(
+            abs(losses["prior"] - base["initial"]["prefix_nll_per_issue"]) < 1e-9,
+            "PRIOR_RECONCILIATION",
+        )
+        by_time = {}
+        for i, j in enumerate(LEADS):
+            by_time[str(j * 5)] = diagnostics(
+                z,
+                pack["current_sign"] - 1,
+                {k: v[:, i] for k, v in curves.items()},
+                j,
+                peak_move(tape, z, j),
+                base["old_A"]["by_lead"][j - 2],
+            )
+        reports[str(y)] = dict(
+            rows=len(z["issue_ns"]),
+            coverage=base["coverage"],
+            prefix_nll=losses,
+            by_minute=by_time,
+        )
+        print("FROZEN_DEV", y, len(z["issue_ns"]), flush=True)
+        del pack, curves, z
+    return reports
+
+
+def extend(p, guard):
+    tr = p["trajectory"]
+    spec = schedule(p["basis"]["rows_per_partition"])
+    need(tr["continuation"] == spec and p["inputs"] == tr["files"], "BOUND_EXTENSION")
+    models, provider, pack, target, clock = build(p, guard)
+    opts = {k: optimizer(m) for k, m in models.items()}
+    prior = read(p["previous_result"])
+    rec = prior["outputs"][CHECKPOINT]
+    saved = a.load_named(p["inputs"][CHECKPOINT], guard, tuple(rec["array_headers"]))
+    restore(models, opts, saved, 32, tr["parent"], prior["checkpoint_sha256"])
+    del saved
+    steps = []
+    sample = []
+    for y in a.TRAIN:
+        if y != a.TRAIN[0]:
+            pack, z, clock = partition(p, guard, y)
+            target = a.tensors(z)
+            del z
+        need(
+            np.array_equal(provider.issue_ns[pack["source_rows"]], pack["issue_ns"]),
+            "YEAR_CLOCK",
+        )
+        indices = spec["extra_batches"][str(y)]
+        for index in indices:
+            step = train_step(
+                models,
+                opts,
+                (provider, pack, target, clock),
+                33 + len(steps),
+                index=index,
+            )
+            steps.append(dict(step, year=y, batch_index=index))
+        used = (list(range(32)) if y == 2021 else []) + indices
+        idx = np.concatenate([np.arange(j * a.B, (j + 1) * a.B) for j in used])
+        sample.append(
+            (
+                {k: pack[k][idx] for k in ("issue_ns", "source_rows", "values")},
+                tuple(t[idx] for t in target),
+                clock[idx],
+            )
+        )
+        del pack, target, clock
+        print("TRAIN_ADDED", y, len(steps), flush=True)
+    need(len(steps) == 48 and steps[-1]["cursor"] == 80, "STOP_AT_80")
+    models = {k: m.eval() for k, m in models.items()}
+    saved = snapshot(models, opts, 80, tr)
+    final = digest(saved)
+    out = a.save(p, CHECKPOINT, saved)
+    back = a.load_named(out["arrays"], guard, tuple(saved))
+    need(digest(back) == final, "STEP80_READBACK")
+    del saved, back
+    held = {p["inputs"][key]["path"] for key in ("raw_tape", *map(str, a.DEV))}
+    need(not held.intersection(guard["physical_payload_opens"]), "EARLY_DEV_ACCESS")
+    selected = {k: np.concatenate([x[0][k] for x in sample]) for k in sample[0][0]}
+    target = tuple(torch.cat(col) for col in zip(*(x[1] for x in sample), strict=True))
+    clock = torch.cat([x[2] for x in sample])
+    del sample
+    need(
+        len(clock) == 80 * a.B
+        and all(np.all(np.diff(selected[k]) > 0) for k in ("issue_ns", "source_rows")),
+        "VISIT_ORDER",
+    )
+    fit, _ = frozen_scores(models, provider, selected, target, clock, details=False)
+    visits = hashlib.sha256(selected["source_rows"].tobytes()).hexdigest()
+    del selected, clock, target
+    dev = later(p, guard, models, provider)
+    need(digest(snapshot(models, opts, 80, tr)) == final, "FROZEN_DEV_STATE")
+    return dict(
+        role=p["role"],
+        steps=steps,
+        trajectory=tr,
+        outputs={CHECKPOINT: out},
+        cursor=80,
+        checkpoint_sha256=final,
+        final_sha256=final,
+        updates_per_arm=len(steps),
+        optimizer_updates=2 * len(steps),
+        rows=80 * a.B,
+        rows_added=48 * a.B,
+        visited_rows_sha256=visits,
+        train_prefix_nll=fit,
+        dev=dev,
+        dev_scored=True,
+        dev_fit=False,
+        full_epoch=False,
+        test_data_used=False,
+        scaling_authorized=False,
+        economic_edge_proven=False,
+    )

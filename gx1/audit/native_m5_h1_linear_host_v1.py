@@ -800,7 +800,7 @@ def _aux0_defender_context(context):
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
-PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_004","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
+PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_004","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001","M5_FIRST_PASSAGE_EXTEND_20261219_001"]
 PASSAGE_BASE = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
 
 
@@ -820,8 +820,13 @@ def passage_boot(name):
         post = host.read(previous_boot, EVIDENCE / (prior + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
         result = host.read(record["result"], EVIDENCE / prior / "RESULT.json")
         need(plan["name"] == post["name"] == prior and result["plan"] == record["plan"]
-             and result["cursor"] == 4 and result["updates_per_arm"] == (4 if index == 1 else 2)
-             and (index == 1 or result["exact_replay"] is True), "PASSAGE_REQUIRED_REPLAY")
+             and ((index in (1, 2) and result["cursor"] == 4 and result["updates_per_arm"] == (4 if index == 1 else 2)
+                   and (index == 1 or result["exact_replay"] is True))
+                  or (index == 3 and result["cursor"] == result["updates_per_arm"] == 32
+                      and terminal["sha256"] == "341f515b5e4ed2886cc21786c637d0a1bb54342d4a31f26d513abb1f12a8666b"
+                      and result["final_sha256"] == result["checkpoint_sha256"]
+                      and result["role"] == "scientific" and result["dev_scored"] is False)),
+             "PASSAGE_REQUIRED_REPLAY")
     else:
         need(terminal["sha256"] == "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8", "FULL_PASSAGE_TERMINAL")
         failed = host.read({"path": str(EVIDENCE / "M5_FIRST_PASSAGE_WARM_20261219_003" / "TERMINAL.json"),

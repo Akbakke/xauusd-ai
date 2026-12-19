@@ -10,8 +10,20 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Godkjent utvidelse 19.12, én kjøring.** Fortsett fra steg 32.
+Kjør 12 på forhånd fordelte hele batcher per TRAIN-år, totalt 48 nye
+oppdateringer per modell. Ingen gjentakelse av tidligere rader. Behold
+modell, AdamW, normalisering, prior og 0,5 M5-ATR. Etter steg 80 leses
+tilstanden tilbake før DEV-fasit åpnes. Ingen ny trening etter dette.
+Sammenlign logaritmisk tap med fast TRAIN-fordeling, retning med alltid
+OPP og siste endring. Bruk treff innen 10, 15, 20, 25, 30, 45 og 60 min
+til Brier-skår for tid og rangkorrelasjon med faktisk maksimalbevegelse
+i ATR på sammenhengende prisforløp. Gjenbrukt DEV 2025 og januar–juni
+2026 hver for seg. Ingen direkte prognose i dollar, modellvalg, TEST
+eller fase 6. Delvis utvalg kan ikke bestå full epokesammenligning.
+
 **Begrenset trening fullført og lukket.** Kilde `35fd6b3c0`.
-Ingen aktiv jobb eller gjenstående engangsplan. Fase 6 er utsatt.
+Den forrige engangsplanen er forbrukt. Fase 6 er utsatt.
 Alle tre sluttarkiver er lest tilbake. En ny kjøring krever ny admisjon.
 
 | Kjøring 19.12 | Oppstart | Steg per modell | Terminal | Resultat | FINAL |
@@ -196,12 +208,10 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Avklar sammenlignbart treningsbudsjett, kausale
-referanser og senere evalueringsvindu før eventuell utvidelse. Behold
-kompakt start `f40b906a8604`, sekvensstart `be258a765175` og kontroll
-av de ordnede SCALE-maskene for alle fire TRAIN-år (`cfca481dae6a`) i
-`matched_passage_evidence`. Ny fysisk kjøring krever egen engangsplan,
-fersk tomgangskontroll og kvalifisert oppstart. Ingen ny trening godkjent.
+**Neste steg.** Kvalifiser og utfør kun den godkjente utvidelsen
+etter tomgangskontroll og fysisk omstart. Mål oppstartstid for signert
+sensorforespørsel separat med `scripts/gx1_passage_telemetry_ready.py`.
+Ingen endring i tidsgrenser under preflight eller trening.
 
 ## Startmodell 18. desember 2026 UTC
 
@@ -265,7 +275,7 @@ stemte med forrige kjøring.
 
 ## Treningsbudsjett
 
-Det finnes ingen godkjent ny treningsplan. Den gamle prisbanemodellen hadde
+Kun den avgrensede utvidelsen ovenfor er godkjent. Den gamle prisbanemodellen hadde
 kontrollpunkter ved 1, 2, 4, 8, 16 og 30 epoker. Den stoppet etter første
 epoke med 1 109 oppdateringer. SCI005 gjorde 3 694. Delt INITIAL besøkte
 1 109 batcher med **null** oppdateringer. Disse tre resultatene kan ikke brukes

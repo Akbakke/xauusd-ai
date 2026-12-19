@@ -128,7 +128,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role == "scientific",
+        research_fit_authorized=role in ("scientific", "extension"),
         TEST_authorized=False,
     )
     x = dict(
@@ -229,3 +229,90 @@ def test_two_zero_projections_stagger_gradient_contact():
     ]:
         with pytest.raises(ValueError):
             w.family_contact(backbone, bad, i)
+
+
+def test_fixed_window_blocks_and_no_repeats():
+    sizes = [70855, 70881, 70684, 70943]
+    tr = w.schedule(sizes)
+    assert (
+        tr["dev_years"] == [2025, 2026] and not tr["fit_after_dev"] and not tr["TEST"]
+    )
+    for i, (year, count) in enumerate(zip(w.a.TRAIN, sizes, strict=True)):
+        axis = tr["extra_batches"][str(year)]
+        assert len(set(axis)) == 12 and sorted(axis) == axis
+        assert axis[0] == (32 if i == 0 else 0) and (axis[-1] + 1) * 256 <= count
+    with pytest.raises(ValueError, match="VISIT_BUDGET"):
+        w.schedule([256 * 40] + sizes[1:])
+    with pytest.raises(ValueError, match="TRAIN_ONLY"):
+        w.partition(None, None, 2025)
+
+
+def test_extension_full_state_from_32():
+    torch.manual_seed(911)
+    pair = make()
+    for i in range(1, 33):
+        step(pair, i)
+    saved = w.snapshot(*pair, 32, {"v": "base"})
+    restored = make()
+    w.restore(*restored, saved, 32, {"v": "base"}, w.digest(saved))
+    step(restored, 33)
+    live = w.snapshot(*restored, 33, {"v": "new"})
+    w.restore(*make(), live, 33, {"v": "new"}, w.digest(live))
+
+
+def test_observed_hits_ambiguity_and_censoring():
+    import numpy as np
+
+    z = dict(
+        outcome=np.array([1, 2, 3, -1, 1]),
+        event_lead=np.array([2, 2, 2, 0, 5]),
+        risk_end_lead=np.array([2, 2, 2, 1, 5]),
+    )
+    last = np.array([1, 1, -1, 1, -1])
+    peak = np.array([0.7, 0.8, 1, np.nan, 0.2])
+    ref = dict(common=2, LONG=1, last=1, unknown=1)
+    prob = np.array(
+        [
+            [0.2, 0.6, 0.1, 0.1],
+            [0.1, 0.2, 0.6, 0.1],
+            [0.05, 0.25, 0.1, 0.6],
+            [1, 0, 0, 0],
+            [0.8, 0.1, 0.1, 0],
+        ]
+    )
+    r = w.diagnostics(z, last, {"x": prob}, 2, peak, ref)
+    assert r["common"] == 2 and r["known"] == 4 and r["peak_rows"] == 4
+    assert r["actual_rate"] == 0.75 and r["scores"]["x"]["correct"] == 2
+    assert r["scores"]["x"]["peak_spearman"] == pytest.approx(1)
+    assert r["scores"]["x"]["brier"] == pytest.approx((0.04 + 0.01 + 0.0025 + 0.04) / 4)
+    with pytest.raises(ValueError, match="FIXED_REFERENCE"):
+        w.diagnostics(z, last, {"x": prob}, 2, peak, dict(ref, last=2))
+    peak[0] = 0.4
+    with pytest.raises(ValueError, match="EXCURSION_PARITY"):
+        w.diagnostics(z, last, {"x": prob}, 2, peak, ref)
+
+
+def test_excursion_anchor_excludes_gap_and_anchor_bar():
+    import numpy as np
+    from types import SimpleNamespace
+
+    tape = SimpleNamespace(
+        issue_ns=np.array([1, 2, 3, 5, 6]) * w.a.base.BAR,
+        ohlc=np.array(
+            [
+                [10, 11, 9, 10],
+                [10, 20, 5, 12],
+                [12, 12.4, 11, 11],
+                [12, 14, 10, 13],
+                [13, 15, 10, 14],
+            ],
+            float,
+        ),
+    )
+    z = dict(
+        issue_ns=tape.issue_ns[:2],
+        atr_asof=np.array([2.0, 1.0]),
+        anchor_known=np.array([True, True]),
+    )
+    x = w.peak_move(tape, z, 2)
+    assert x[0] == 0.5 and np.isnan(x[1])

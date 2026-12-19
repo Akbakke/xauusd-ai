@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
-      "current_stage": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
+      "current_stage": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -11020,7 +11020,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "No further fit approved. Before expanding, specify a matched TRAIN budget, causal references and a later evaluation window. Phase 6 deferred. TEST sealed.",
+      "next_action": "One continuation from 32 to 80 per model. Freeze before scoring all reused DEV 2025 and 2026 H1. No further fit, selection, TEST or phase 6.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11115,7 +11115,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "No further fit approved. Before expanding, specify a matched TRAIN budget, causal references and a later evaluation window. Phase 6 deferred. TEST sealed.",
+        "current_milestone": "One continuation from 32 to 80 per model. Freeze before scoring all reused DEV 2025 and 2026 H1. No further fit, selection, TEST or phase 6.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -11143,6 +11143,131 @@
             "rows": 8192,
             "updates_per_arm": 32
           },
+          "passage_extension_design": {
+            "TEST": false,
+            "dev_years": [
+              2025,
+              2026
+            ],
+            "direction": "UP vs DOWN cumulative probability, exact ties counted as no correct call",
+            "end": 80,
+            "extra_batches": {
+              "2021": [
+                32,
+                54,
+                76,
+                98,
+                120,
+                142,
+                164,
+                186,
+                208,
+                230,
+                252,
+                275
+              ],
+              "2022": [
+                0,
+                25,
+                50,
+                75,
+                100,
+                125,
+                150,
+                175,
+                200,
+                225,
+                250,
+                275
+              ],
+              "2023": [
+                0,
+                25,
+                50,
+                75,
+                100,
+                125,
+                150,
+                175,
+                200,
+                225,
+                250,
+                275
+              ],
+              "2024": [
+                0,
+                25,
+                50,
+                75,
+                100,
+                125,
+                150,
+                175,
+                200,
+                225,
+                250,
+                276
+              ]
+            },
+            "fit_after_dev": false,
+            "horizons_minutes": [
+              10,
+              15,
+              20,
+              25,
+              30,
+              45,
+              60
+            ],
+            "initial_recipe": {
+              "DEV": false,
+              "TEST": false,
+              "arms": [
+                "compact",
+                "sequence"
+              ],
+              "batch": 256,
+              "checkpoint_after": 2,
+              "clip": 1.0,
+              "empty_support": "stop: all selected batches previously had support",
+              "full_epoch": false,
+              "initial_backbone": "no decay or momentum for zero residual on update one",
+              "micro": 32,
+              "objective": "prefix_nll, nominal 256, unchanged 0.5 M5 control",
+              "optimizer": "AdamW",
+              "order": "chronological TRAIN prefix 2021 with frozen 2021-24 normalization and prior",
+              "parameters": {
+                "amsgrad": false,
+                "betas": [
+                  0.9,
+                  0.999
+                ],
+                "eps": 1e-08,
+                "foreach": false,
+                "fused": false,
+                "lr": 0.0001,
+                "weight_decay": 0.0001
+              },
+              "seed": 20260911,
+              "selection": false,
+              "steps": {
+                "cold": 4,
+                "scientific": 32,
+                "warm": 4
+              }
+            },
+            "magnitude": "0.5 M5-ATR crossing and rank correlation with peak high/low excursion on complete continuous paths",
+            "references": [
+              "fixed TRAIN pooled hazard",
+              "always UP",
+              "last nonzero adjacent close change on common axis"
+            ],
+            "rows_added": 12288,
+            "selection": false,
+            "start": 32,
+            "timing": "Brier for any first hit by each horizon including same-bar events; unknown excluded, no ranking on DEV",
+            "update_count_per_arm": 48
+          },
           "passage_update_scope": "Complete. Four warm steps, exact replay of steps 3 and 4 after physical reboot from step 2. Separate boot for 32 steps per model from original INITIAL. No DEV, TEST, selection or scaling.",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
@@ -11164,7 +11289,7 @@
           "isolated GC/MBP-1 contribution",
           "repository integrity and local object packing"
         ],
-        "scope": "Paired TRAIN prefix completed and closed. No further fit, trading, TEST, calendar substitution, GC activation, phase 6 or scaling."
+        "scope": "One continuation from 32 to 80 per model. Freeze before scoring all reused DEV 2025 and 2026 H1. No further fit, selection, TEST or phase 6."
       },
       "prepared_plan": null,
       "price_fact_aux0_cursor_replay": {
@@ -11733,7 +11858,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -13160,7 +13285,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "No further fit approved. Before expanding, specify a matched TRAIN budget, causal references and a later evaluation window. Phase 6 deferred. TEST sealed.",
+    "next_action": "One continuation from 32 to 80 per model. Freeze before scoring all reused DEV 2025 and 2026 H1. No further fit, selection, TEST or phase 6.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -13454,7 +13579,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -22499,14 +22624,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "No further fit approved. Before expanding, specify a matched TRAIN budget, causal references and a later evaluation window. Phase 6 deferred. TEST sealed.",
+  "next_action": "One continuation from 32 to 80 per model. Freeze before scoring all reused DEV 2025 and 2026 H1. No further fit, selection, TEST or phase 6.",
   "observed_utc": "2026-12-19T17:45:58.720378+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SCIENTIFIC_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "PASSAGE_EXTENSION_APPROVED_PENDING_GATES",
   "tf32_allowed": false,
   "training_enabled": false
 }

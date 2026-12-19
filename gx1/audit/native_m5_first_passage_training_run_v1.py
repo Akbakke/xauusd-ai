@@ -1,4 +1,4 @@
-"""Three exact paired campaign roles. Only the protected GPU command may claim."""
+"""Four exact paired campaign roles. Only the protected GPU command may claim."""
 
 import os
 from pathlib import Path
@@ -20,7 +20,9 @@ from gx1.audit import native_m5_h1_linear_host_v1 as boot
 f = work.f
 a, h, cuda, need = f.a, f.h, f.cuda, f.need
 ref, read = h.file_ref, h.read
-ROLES = dict(zip(("warm", "cold", "scientific"), boot.PASSAGE_STAGES, strict=True))
+ROLES = dict(
+    zip(("warm", "cold", "scientific", "extension"), boot.PASSAGE_STAGES, strict=True)
+)
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -95,7 +97,38 @@ def qualify_inputs(role):
         masks=full["train_masks"],
         basis=full["basis"],
     )
-    if role != "warm":
+    if role == "extension":
+        parent = read(lane["result"])
+        need(
+            parent["trajectory"] == trajectory
+            and parent["role"] == "scientific"
+            and parent["cursor"] == parent["updates_per_arm"] == 32
+            and parent["rows"] == 8192
+            and parent["final_sha256"] == parent["checkpoint_sha256"]
+            and parent["test_data_used"] is parent["dev_scored"] is False,
+            "EXTEND_PREDECESSOR",
+        )
+        ck = parent["outputs"][work.CHECKPOINT]["arrays"]
+        h.typed(ck, h.EVIDENCE / ROLES["scientific"] / work.CHECKPOINT)
+        files[work.CHECKPOINT] = ck
+        files.update({k: full["inputs"][k] for k in (*map(str, a.TRAIN), *a.TARGETS)})
+        dev = read(policy[a.RESTORE.lower()]["plan"])
+        need(
+            dev["name"] == a.RESTORE
+            and dev["years"] == list(a.DEV)
+            and dev["data_result"] == full["data_result"]
+            and dev["snapshot"] == full["snapshot"],
+            "LATER_PLAN",
+        )
+        files.update({k: dev["inputs"][k] for k in (*map(str, a.DEV), "raw_tape")})
+        trajectory = dict(
+            parent=trajectory,
+            continuation=work.schedule(full["basis"]["rows_per_partition"]),
+            dev_plan=policy[a.RESTORE.lower()]["plan"],
+            dev_result=policy[a.RESTORE.lower()]["result"],
+            files=files.copy(),
+        )
+    elif role != "warm":
         prior = read(lane["result"])
         need(
             prior["trajectory"] == trajectory
@@ -159,7 +192,7 @@ def make(role):
         > full["metadata"]["runtime"]["physical_windows_boot_id"],
         "FRESH_RUNTIME",
     )
-    return dict(
+    plan = dict(
         schema="gx1_paired_first_passage_updates_v1",
         role=role,
         name=name,
@@ -185,7 +218,9 @@ def make(role):
         output_root=str(h.EVIDENCE / name),
         output_names=[] if role == "cold" else [work.CHECKPOINT],
         maximum_invocations=1,
-        updates_per_arm=work.STEPS[role] - (work.CURSOR if role == "cold" else 0),
+        updates_per_arm=48
+        if role == "extension"
+        else work.STEPS[role] - (work.CURSOR if role == "cold" else 0),
         execution=dict(
             guard_limits=LIMITS, memory="20G", swap="512M", job_class="trainer"
         ),
@@ -196,6 +231,15 @@ def make(role):
         stop="Stop on nonfinite state, absent contact, differing replay, changed boot, policy, payload or guard. Never use qualification states for fit.",
         estimate="Full frozen 1109 batches took 587s. Allow 1-6 minutes for load, two score passes and up to 32 backward steps per arm. Hard limit 900s.",
     )
+
+    if role == "extension":
+        need(q["trajectory"] == trajectory, "FROZEN_SCHEDULE")
+        plan.update(
+            question="After 48 additional TRAIN steps per arm, does the frozen first-passage law improve on TRAIN prior, always UP and last sign on both reused DEV windows?",
+            estimate="48 backward batches, 80 TRAIN and 413 later forward batches. Approx 10-13 minutes. Existing 870s internal deadline.",
+            stop="All paired guards. Freeze and read back step 80 before DEV. No selection, no TEST, no replay.",
+        )
+    return plan
 
 
 def gate(policy, p, binding, active):
@@ -213,7 +257,8 @@ def gate(policy, p, binding, active):
         is lane["training_authorized"]
         is policy["training_enabled"]
         is active
-        and lane["research_fit_authorized"] is (active and p["role"] == "scientific")
+        and lane["research_fit_authorized"]
+        is (active and p["role"] in ("scientific", "extension"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -350,7 +395,7 @@ def run(binding, role, dry):
     signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        out = work.measure(p, guard)
+        out = work.extend(p, guard) if role == "extension" else work.measure(p, guard)
         guard["enabled"] = False
         end = power(scope)
         need(
@@ -414,6 +459,9 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
+        if role == "extension":
+            tr = p["trajectory"]
+            refs.extend([tr["dev_plan"], tr["dev_result"]])
         refs.extend(
             [
                 p["qualification"],
