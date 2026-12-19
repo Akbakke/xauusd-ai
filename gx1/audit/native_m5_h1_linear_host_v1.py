@@ -800,7 +800,7 @@ def _aux0_defender_context(context):
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
-PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_001","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
+PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_002","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
 PASSAGE_BASE = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
 
 
@@ -962,6 +962,8 @@ def closed_policy(scope_ref, *, context=DEFAULT_BOOT_CONTEXT):
 # Registered Windows maintenance identities. The XML must match both the
 # inventory and a fresh scheduler query, with no current execution instance.
 QUEUED_WINDOWS_MAINTENANCE = {
+    (r"\Microsoft\Windows\Device Setup" + "\\", "Metadata Refresh"):
+        "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af",
     (r"\Microsoft\Windows\DiskDiagnostic" + "\\", "Microsoft-Windows-DiskDiagnosticDataCollector"):
         "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96",
     (r"\Microsoft\Windows\RecoveryEnvironment" + "\\", "VerifyWinRE"):
@@ -985,6 +987,17 @@ $rows = @(foreach ($target in $targets) {
     try {
         $digest = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($xml))).Replace('-', '').ToLowerInvariant()
     } finally { $sha.Dispose() }
+    if ($target.name -ceq 'Metadata Refresh') {
+        $clsid = '{23C1F3CF-C110-4512-ACA9-7B6174ECE888}'
+        $server = Get-Item "Registry::HKEY_CLASSES_ROOT\CLSID\$clsid\InprocServer32"
+        $dll = [Environment]::ExpandEnvironmentVariables($server.GetValue(''))
+        if ($task.Actions.Count -ne 1 -or $task.Actions[0].ClassId -cne $clsid -or
+            $dll -ine "$env:windir\System32\DeviceSetupManagerAPI.dll" -or
+            (Get-AuthenticodeSignature -LiteralPath $dll).Status -ne 'Valid' -or
+            (Get-FileHash -Algorithm SHA256 -LiteralPath $dll).Hash -cne '76409379A499080D0C4746CC3E54EA59E0A69933A7CD23C06395B2D1813AAA20') {
+            throw 'METADATA_REFRESH_IDENTITY_REQUIRED'
+        }
+    }
     $instances = $reg.GetInstances(0).Count
     $hidden_or_visible = @($scheduler.GetRunningTasks(1) | Where-Object { $_.Path -eq $reg.Path }).Count
     @{

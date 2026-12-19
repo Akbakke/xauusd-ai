@@ -10,6 +10,11 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Før omstart.** WARM 001 stoppet før dispatch, plan og CLAIM.
+Windows-oppgaven Metadata Refresh ble målt i kø uten kjørende instanser.
+Ny kvalifisering krever opprinnelig XML, nøyaktig COM-klasse, signert
+Microsoft-fil med målt hash og ny kontroll av skjulte instanser.
+
 **Avgrenset TRAIN-mekanikk.** Operatøren har bestilt en kontroll av
 de første oppdateringene, eksakt gjenopptakelse og deretter en kort fit
 hvis kontrollene består. Begge modeller bruker de samme kronologiske

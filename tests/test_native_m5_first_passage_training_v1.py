@@ -168,3 +168,43 @@ def test_schedule():
             "entry_decision_token",
         ]
     )
+
+
+def test_metadata_refresh_requires_exact_idle_identity():
+    boot = r.boot
+    path = "\\Microsoft\\Windows\\Device Setup\\"
+    name = "Metadata Refresh"
+    digest = boot.QUEUED_WINDOWS_MAINTENANCE[(path, name)]
+    task = dict(
+        path=path,
+        name=name,
+        xml_sha256=digest,
+        project_reference=False,
+        identity_proven=True,
+        state="Queued",
+        running_instances=[],
+    )
+    o = dict(windows=dict(scheduled_tasks=[task]))
+    row = dict(task, where="windows_scheduled_task")
+    targets = boot.prereboot_queue_targets([row], o)
+    assert len(targets) == 1
+    for k, v in (
+        ("xml_sha256", "x"),
+        ("state", "Running"),
+        ("project_reference", True),
+        ("running_instances", [1]),
+    ):
+        assert not boot.prereboot_queue_targets([{**row, k: v}], o)
+    observed = dict(
+        targets[0],
+        state="Queued",
+        registered_state=2,
+        registered_path=path + name,
+        instances=0,
+        running_including_hidden=0,
+    )
+    boot.verify_queued_maintenance(targets, [observed])
+    with pytest.raises(ValueError):
+        boot.verify_queued_maintenance(
+            targets, [dict(observed, running_including_hidden=1)]
+        )

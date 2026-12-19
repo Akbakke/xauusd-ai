@@ -6720,6 +6720,29 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_warm_20261219_001": {
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_HOST_SCOPE.json",
+          "sha256": "1373f1e304aa3bf87469ef7d0f1e70132be57777a3cfc836ff288cb7d0c0fc0b"
+        },
+        "latest_host_blocker": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_PHYSICAL_REBOOT/BLOCKED_20261219T142654848169Z.json",
+          "sha256": "631f2277993e452f465f0c213686b06c9dc24d1e9cc5a1b6f7fb706c964c1426"
+        },
+        "plan": null,
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2597b84d04a80b23c83305c5a081ecb960f5602ed1446a074cc12d0066e2c193"
+        },
+        "reboot_dispatched": false,
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "BLOCKED_BEFORE_DISPATCH",
+        "training_authorized": false
+      },
       "m5_five_side_2025_causal_reference_20261216_001": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_2025_CAUSAL_REFERENCE_20261216_001_FINAL.receipt.json",
@@ -14263,6 +14286,29 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
       "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
     },
+    "training_authorized": false
+  },
+  "m5_first_passage_warm_20261219_001": {
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_HOST_SCOPE.json",
+      "sha256": "1373f1e304aa3bf87469ef7d0f1e70132be57777a3cfc836ff288cb7d0c0fc0b"
+    },
+    "latest_host_blocker": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_PHYSICAL_REBOOT/BLOCKED_20261219T142654848169Z.json",
+      "sha256": "631f2277993e452f465f0c213686b06c9dc24d1e9cc5a1b6f7fb706c964c1426"
+    },
+    "plan": null,
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_WARM_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2597b84d04a80b23c83305c5a081ecb960f5602ed1446a074cc12d0066e2c193"
+    },
+    "reboot_dispatched": false,
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "BLOCKED_BEFORE_DISPATCH",
     "training_authorized": false
   },
   "m5_five_side_2025_causal_reference_20261216_001": {

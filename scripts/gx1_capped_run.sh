@@ -1941,7 +1941,7 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
-    [[ "$name" =~ ^M5_FIRST_PASSAGE_(WARM|COLD|FIT)_20261219_001$ ]] || return 1
+    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_002|M5_FIRST_PASSAGE_(COLD|FIT)_20261219_001)$ ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
@@ -1986,7 +1986,7 @@ configure_m5_first_hit_training() {
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
     [[ ! -e "$output" && ! -L "$output" ]] || { echo 'FATAL: consumed passage plan' >&2; exit 75; }
     case "${output##*/}" in
-      M5_FIRST_PASSAGE_WARM_20261219_001) fact="warm 900 870" ;;
+      M5_FIRST_PASSAGE_WARM_20261219_002) fact="warm 900 870" ;;
       M5_FIRST_PASSAGE_COLD_20261219_001) fact="cold 900 870" ;;
       M5_FIRST_PASSAGE_FIT_20261219_001) fact="scientific 900 870" ;;
       *) exit 75 ;;
