@@ -180,3 +180,44 @@ def test_unit_atr_uses_closed_tf_only_and_keeps_control():
     for args in (("M1",), ("H1", 0)):
         with pytest.raises(ValueError, match="UNIT_ATR_SCOPE"):
             read(*args)
+
+
+def test_native_sequence_probe_replays_only_feature_inputs_and_separates_gradients():
+    from gx1.audit import native_m5_first_passage_sequence_v1 as seq
+
+    class Body(torch.nn.Module):
+        def forward(
+            self,
+            seq_x,
+            research_representation_only,
+            research_timeframe_representations,
+        ):
+            assert research_representation_only and research_timeframe_representations
+            return {"entry_q_timeframe_hidden": seq_x}
+
+    assert seq.select(101).tolist() == [0, 50, 100]
+    with pytest.raises(ValueError, match="PROBE_ROWS"):
+        seq.select(2)
+    model = seq.SequencePassage(
+        Body(), torch.ones(4, dtype=torch.int64), {"seq_x"}, 2
+    ).eval()
+    x = torch.ones((3, 5, 2), requires_grad=True)
+    z = dict(risk_end_lead=np.array([2, 3, 0]), outcome=np.array([1, 2, -1]))
+    opened = torch.ones((3, 288), dtype=torch.bool)
+    first, c = seq.probe(model, dict(seq_x=x), z, opened)
+    assert (
+        first["head_contact"] > 0
+        and first["sensitivity_fields"] == {"seq_x": 2}
+        and len(c) == 1
+    )
+    before = audit.state_arrays(model)
+    audit.restore_exact(model, before)
+    assert seq.probe(model, dict(seq_x=x), z, opened)[0] == first
+    with pytest.raises(ValueError, match="SEQUENCE_FEATURES"):
+        model(seq_x=x, outcome=z["outcome"])
+    with pytest.raises(ValueError, match="SEQUENCE_HIDDEN"):
+        model(seq_x=x[:, :4])
+    with torch.no_grad():
+        model.readout.bias[0] += 1
+    with pytest.raises(ValueError, match="SEQUENCE_PRIOR"):
+        seq.probe(model, dict(seq_x=x), z, opened)
