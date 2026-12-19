@@ -1934,12 +1934,15 @@ matches_bound_m5_first_hit_training() {
   [[ $# -eq 7 && "$(pwd -P)" == "$REPO_ROOT" \
     && "$1" == "$CANONICAL_TRAINER_PYTHON" && "$2" == -m \
     && ( "$3" == gx1.audit.native_m5_first_hit_opportunity_study_v1 \
+         || "$3" == gx1.audit.native_m5_first_passage_training_run_v1
          || "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1
          || "$3" == gx1.audit.native_m5_price_fact_whole_h1_mechanics_run_v1 ) \
     && "$4" == --plan-json && "$6" == --plan-sha256 && "$7" =~ ^[0-9a-f]{64}$ ]] || return 1
   local name="${5##*/}"
   name="${name%_PLAN.json}"
-  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
+  if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
+    [[ "$name" =~ ^M5_FIRST_PASSAGE_(WARM|COLD|FIT)_20261219_001$ ]] || return 1
+  elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_whole_h1_mechanics_run_v1 ]]; then
@@ -1980,7 +1983,15 @@ configure_m5_first_hit_training() {
       echo 'FATAL: first-hit training requires unchanged canonical trainer resources' >&2; exit 75;
   }
   local fact role outer inner output="${5%_PLAN.json}"
-  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
+  if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
+    [[ ! -e "$output" && ! -L "$output" ]] || { echo 'FATAL: consumed passage plan' >&2; exit 75; }
+    case "${output##*/}" in
+      M5_FIRST_PASSAGE_WARM_20261219_001) fact="warm 900 870" ;;
+      M5_FIRST_PASSAGE_COLD_20261219_001) fact="cold 900 870" ;;
+      M5_FIRST_PASSAGE_FIT_20261219_001) fact="scientific 900 870" ;;
+      *) exit 75 ;;
+    esac
+  elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ ! -e "$output" && ! -L "$output" ]] || {
       echo 'FATAL: centered-UP optimizer mechanics output must be fresh' >&2; exit 75;
     }
@@ -2019,7 +2030,8 @@ configure_m5_first_hit_training() {
   TRAINER_GPU_INDEX=0
   TRAINER_GPU_MAX_POWER_LIMIT_W=250
   TRAINER_GPU_MAX_POWER_DRAW_W=250
-  if [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1
+  if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1
+     || "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1
      || "$3" == gx1.audit.native_m5_price_fact_whole_h1_mechanics_run_v1 ]]; then
     TRAINER_GPU_MAX_POWER_LIMIT_W=200
     TRAINER_GPU_MAX_POWER_DRAW_W=210
@@ -5210,7 +5222,7 @@ validate_target_command() {
   if matches_bound_m5_first_side_data "$@"; then
     configure_m5_first_side_data "$@"; return
   fi
-  if matches_bound_m5_first_hit_training "$@"; then
+  if [[ "${3:-}" == gx1.audit.native_m5_first_passage_training_run_v1 ]] || matches_bound_m5_first_hit_training "$@"; then
     configure_m5_first_hit_training "$@"; return
   fi
 # END GX1 FIRST HIT TRAINING DISPATCH 20261207

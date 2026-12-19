@@ -1,0 +1,170 @@
+"""Synthetic state, update, replay and protected shell tests. No GX1 payloads."""
+
+import copy
+import hashlib
+import subprocess
+import pytest
+import torch
+from gx1.audit import native_m5_first_passage_training_run_v1 as r
+
+w = r.work
+
+
+class Toy(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.shared = torch.nn.Sequential(torch.nn.Linear(3, 3), torch.nn.Dropout(0.1))
+        self.readout = torch.nn.Linear(3, 2)
+        torch.nn.init.zeros_(self.readout.weight)
+        torch.nn.init.zeros_(self.readout.bias)
+        self.exit_x = torch.nn.Linear(3, 3)
+
+
+def make():
+    models = {k: Toy() for k in w.ARMS}
+    return models, {k: w.optimizer(m) for k, m in models.items()}
+
+
+def step(pair, i):
+    models, opts = pair
+    for k, m in models.items():
+        y = m.readout(m.shared(torch.arange(12, dtype=torch.float32).view(4, 3)))
+        (y - 1).square().mean().backward()
+        out = w.apply_step(m, opts[k], i)
+        assert (out["shared_changed"] > 0) == (i > 1)
+
+
+def test_toy_exact_replay_and_exit_exclusion():
+    torch.manual_seed(123)
+    pair = make()
+    old = pair[0]["compact"].exit_x.weight.detach().clone()
+    for i in [1, 2]:
+        step(pair, i)
+    saved = w.snapshot(*pair, 2, {"v": "A"})
+    sha = w.digest(saved)
+    for i in [3, 4]:
+        step(pair, i)
+    expected = w.digest(w.snapshot(*pair, 4, {"v": "A"}))
+    restored = make()
+    w.restore(*restored, saved, 2, {"v": "A"}, sha)
+    for i in [3, 4]:
+        step(restored, i)
+    assert w.digest(w.snapshot(*restored, 4, {"v": "A"})) == expected
+    assert torch.equal(old, restored[0]["compact"].exit_x.weight)
+    for cursor, contract in [(1, {"v": "A"}), (2, {"v": "B"})]:
+        with pytest.raises(ValueError, match="CHECKPOINT_IDENTITY"):
+            w.restore(*make(), saved, cursor, contract, sha)
+    for key in ("rng_cpu", "compact_adam_0_exp_avg", "sequence_model_readout__weight"):
+        bad = copy.deepcopy(saved)
+        bad[key].flat[0] += 1
+        with pytest.raises(ValueError, match="CHECKPOINT_IDENTITY"):
+            w.restore(*make(), bad, 2, {"v": "A"}, sha)
+
+
+@pytest.mark.parametrize("field", ["before", "after", "steps", "final_sha256"])
+def test_reject_partial_match(field):
+    baseline = dict(steps=[1, 2, 3, 4], before=0, after=1, final_sha256="a" * 64)
+    replay = dict(baseline, steps=[3, 4])
+    w.require_replay(replay, baseline)
+    replay[field] = None
+    with pytest.raises(ValueError, match="REPLAY_DIVERGED"):
+        w.require_replay(replay, baseline)
+
+
+def test_nonfinite_gradient():
+    m = Toy()
+    opt = w.optimizer(m)
+    m.readout.bias.grad = torch.full_like(m.readout.bias, float("nan"))
+    with pytest.raises(ValueError, match="NONFINITE_GRADIENT"):
+        w.apply_step(m, opt, 1)
+    assert not opt.state
+
+
+@pytest.mark.parametrize("role", list(r.ROLES))
+def test_shell_pins(role, tmp_path):
+    script = (r.h.REPO / "scripts/gx1_capped_run.sh").read_text()
+    start = script.index("matches_bound_m5_first_hit_training()")
+    text = script[
+        start : script.index("# END GX1 FIRST HIT TRAINING ROUTE", start)
+    ].replace(str(r.h.EVIDENCE), str(tmp_path))
+    fn = tmp_path / (r.ROLES[role] + "_PLAN.json")
+    fn.write_bytes(b"abc")
+    sha = hashlib.sha256(fn.read_bytes()).hexdigest()
+    shell = (
+        text
+        + """
+REPO_ROOT="$PWD"; CANONICAL_TRAINER_PYTHON=python
+JOB_CLASS=trainer; MEM=20G; SWAP=512M; ATTENDED_SMOKE=false; CUDA_PRODUCER_GUARD=false
+configure_m5_first_hit_training "$@"
+echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAINER_MODEL_MAX_WALL_SECONDS" "$TRAINER_GPU_MAX_POWER_LIMIT_W" "$TRAINER_GPU_MAX_POWER_DRAW_W"
+"""
+    )
+    args = ["python", "-m", r.__name__, "--plan-json", str(fn), "--plan-sha256", sha]
+
+    def run(args):
+        return subprocess.run(
+            ["bash", "-c", shell, "bash", *args], capture_output=True, text=True
+        )
+
+    for call in (args, args + ["--preflight"]):
+        ret = run(call)
+        assert ret.returncode == 0 and ret.stdout.strip() == role + " 900 870 200 210"
+    assert run(args + ["--other"]).returncode == 75
+    assert run(args[:-1] + ["a" * 64]).returncode == 75
+    (tmp_path / r.ROLES[role]).mkdir()
+    assert run(args).returncode == 75
+
+
+@pytest.mark.parametrize("role", list(r.ROLES))
+def test_binding(role):
+    name = r.ROLES[role]
+    key = name.lower()
+    b = {"path": str(r.side(name, "PLAN")), "sha256": "a" * 64}
+    plan = dict(name=name, role=role, previous_terminal={"path": "x"})
+    lane = dict(
+        plan=b,
+        state="ACTIVE",
+        remaining_invocations=1,
+        relaunch_allowed=False,
+        execution_authorized=True,
+        training_authorized=True,
+        research_fit_authorized=role == "scientific",
+        TEST_authorized=False,
+    )
+    x = dict(
+        active_stage=key,
+        active_plan=b,
+        prepared_plan=None,
+        latest_terminal=plan["previous_terminal"],
+    )
+    n = dict(x, TEST_authorized=False)
+    n[key] = lane
+    p = dict.fromkeys(r.h.FLAGS, False)
+    p.update(
+        training_enabled=True,
+        tf32_allowed=False,
+        current_work=dict(x, direction_low_adverse_work=n),
+    )
+    p[key] = lane
+    assert r.gate(p, plan, b, True) == lane
+    for k in ["training_enabled", "full_epoch_training_allowed", "tf32_allowed"]:
+        with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
+            r.gate({**p, k: not p[k]}, plan, b, True)
+    lane["remaining_invocations"] = 0
+    with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
+        r.gate(p, plan, b, True)
+
+
+def test_schedule():
+    assert 0 < w.CURSOR < w.STEPS["warm"] == w.STEPS["cold"] < w.STEPS["scientific"]
+    assert w.STEPS["scientific"] * w.a.B == 8192 and w.a.B % w.MICRO == 0
+    assert not any(w.recipe()[k] for k in ["DEV", "TEST", "selection", "full_epoch"])
+    assert all(
+        not w.allowed("backbone." + k + ".weight")
+        for k in [
+            "head_exit_action",
+            "exit_path_proj",
+            "head_side_mae",
+            "entry_decision_token",
+        ]
+    )

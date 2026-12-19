@@ -800,7 +800,41 @@ def _aux0_defender_context(context):
                        PAIRWISE_UP_FIT_BOOT) or _centered_up_context(context) or _whole_h1_context(context)
 
 
+PASSAGE_STAGES = ["M5_FIRST_PASSAGE_WARM_20261219_001","M5_FIRST_PASSAGE_COLD_20261219_001","M5_FIRST_PASSAGE_FIT_20261219_001"]
+PASSAGE_BASE = "M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001"
+
+
+def passage_boot(name):
+    need(name in PASSAGE_STAGES, "EXACT_PASSAGE_STAGE")
+    index = PASSAGE_STAGES.index(name)
+    prior = PASSAGE_STAGES[index-1] if index else PASSAGE_BASE
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    record = host.read(terminal)
+    need(record["status"] == "COMPLETE" and record["exit_code"] == 0
+         and record["remaining_invocations"] == 0 and record["relaunch_allowed"] is False
+         and record["test_data_used"] is False and record["source_unchanged"] is True,
+         "CLOSED_PASSAGE_PREDECESSOR")
+    if index:
+        plan = host.read(record["plan"], EVIDENCE / (prior + "_PLAN.json"))
+        previous_boot = plan["reboot"]
+        post = host.read(previous_boot, EVIDENCE / (prior + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        result = host.read(record["result"], EVIDENCE / prior / "RESULT.json")
+        need(plan["name"] == post["name"] == prior and result["plan"] == record["plan"]
+             and result["cursor"] == 4 and result["updates_per_arm"] == (4 if index == 1 else 2)
+             and (index == 1 or result["exact_replay"] is True), "PASSAGE_REQUIRED_REPLAY")
+    else:
+        need(terminal["sha256"] == "c3d045ba4389fec67435d662be4361c31056800e6e382c41a6bfc1a2665492b8", "FULL_PASSAGE_TERMINAL")
+        previous_boot = {"path": str(EVIDENCE / (HISTORICAL_PATH_CHRONO_CALIBRATION_NAME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json"),
+                         "sha256": "e30da5b2c7b919f6f81809938650c76f21e305db1d076ed13c33ad428c869a74"}
+    return BootContext(name, terminal, previous_boot, name.lower())
+
+
 def collector_identity(context):
+    if context.name in PASSAGE_STAGES:
+        from gx1.audit import native_m5_first_passage_codex_identity_261215_v1 as identity
+        need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
+        ref = {"path": str(identity.RECEIPT_PATH), "sha256": "6421215516373ce91197138795bb5070f65721c93412ce5bf300e52641f3299f"}
+        return ref, identity.require_requalification(ref)
     if _aux0_defender_context(context):
         from gx1.audit import native_m5_aux0_defender_identity_261110_v1 as aux0_defender
 
@@ -820,6 +854,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
+         or (context.name in PASSAGE_STAGES and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

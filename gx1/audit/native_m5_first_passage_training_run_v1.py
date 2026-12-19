@@ -1,0 +1,472 @@
+"""Three exact paired campaign roles. Only the protected GPU command may claim."""
+
+import os
+from pathlib import Path
+import re
+import signal
+import sys
+import time
+from gx1.contracts.native_m5_direction_io_firewall_v1 import (
+    install_native_m5_direction_io_firewall,
+)
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    FIREWALL = install_native_m5_direction_io_firewall()
+
+from gx1.audit import native_m5_first_passage_training_v1 as work
+from gx1.audit import native_m5_h1_linear_host_v1 as boot
+
+f = work.f
+a, h, cuda, need = f.a, f.h, f.cuda, f.need
+ref, read = h.file_ref, h.read
+ROLES = dict(zip(("warm", "cold", "scientific"), boot.PASSAGE_STAGES, strict=True))
+LIMITS = cuda.timing.GUARD_LIMITS
+PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
+
+
+def side(name, suffix):
+    return h.EVIDENCE / (name + "_" + suffix + ".json")
+
+
+def verify_base():
+    policy = read(ref(h.POLICY))
+    lane = policy[f.NAME.lower()]
+    basis = a.matched_train_basis()
+    masks = a.matched_train_masks(basis)
+    initial = a.sequence_initial_receipt(basis, masks)
+    full = read(lane["plan"])
+    compact = policy[a.SHARED.lower()]["result"]
+    need(
+        initial == lane["result"]["sha256"]
+        and compact["sha256"] == basis["compact_initial_receipt_sha256"]
+        and basis["skipped_unsupported_batches"] == []
+        and basis["batch_rows"] == a.B == 256
+        and basis["seed"] == a.base.SEED
+        and full["basis"] == basis
+        and full["train_masks"] == masks
+        and read(full["sequence_result"])["input_binding"]["execution_profile"]
+        == full["factory"]["profile"]
+        and read(full["snapshot"])["archive"] == full["inputs"]["feature_archive"],
+        "PAIRED_BASE",
+    )
+    return (
+        full,
+        dict(sequence=full["warm_result"], compact=compact),
+        dict(compact=compact, sequence=lane["result"]),
+    )
+
+
+def qualify_inputs(role):
+    ctx = boot.passage_boot(ROLES[role])
+    full, origins, initial = verify_base()
+    previous = read(ctx.previous_terminal)
+    policy = read(ref(h.POLICY))
+    name = read(previous["plan"])["name"]
+    lane = policy[name.lower()]
+    need(
+        lane["terminal"] == ctx.previous_terminal
+        and previous["result"] == lane["result"]
+        and previous["plan"] == lane["plan"]
+        and lane["remaining_invocations"] == 0
+        and lane["execution_authorized"] is lane["relaunch_allowed"] is False
+        and policy["current_work"]["latest_terminal"] == ctx.previous_terminal,
+        "CLOSED_PARENT",
+    )
+    a.diag.context.archive_verified(
+        lane["final_archive"], lane["plan"], "FINAL", name=name
+    )
+    files = {
+        k: full["inputs"][k]
+        for k in (str(a.TRAIN[0]), a.TARGETS[0], f.seq.STATE, "feature_archive")
+    }
+    files[a.SHARED_STATE] = read(origins["compact"])["outputs"][a.SHARED_STATE][
+        "arrays"
+    ]
+    trajectory = dict(
+        recipe=work.recipe(),
+        initial=initial,
+        inputs=files.copy(),
+        origins=origins,
+        factory=full["factory"]["contract_sha256"],
+        masks=full["train_masks"],
+        basis=full["basis"],
+    )
+    if role != "warm":
+        prior = read(lane["result"])
+        need(
+            prior["trajectory"] == trajectory
+            and prior["role"] == ("warm" if role == "cold" else "cold")
+            and prior["cursor"] == 4
+            and prior["test_data_used"] is False
+            and prior["dev_scored"] is False,
+            "REQUIRED_PREDECESSOR",
+        )
+        if role == "cold":
+            item = prior["outputs"][work.CHECKPOINT]
+            files[work.CHECKPOINT] = item["arrays"]
+            h.typed(item["arrays"], h.EVIDENCE / ROLES["warm"] / work.CHECKPOINT)
+        else:
+            need(
+                prior["exact_replay"] is True and work.CHECKPOINT not in files,
+                "FRESH_FIT",
+            )
+            work.require_replay(prior, read(read(lane["plan"])["previous_result"]))
+    return ctx, full, trajectory, files, lane
+
+
+def qualified(ctx):
+    qref = ref(ctx.qual_path)
+    q = read(qref)
+    h.head_clear(q["source_commit"])
+    need(
+        q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q["real_models_or_data_loaded"] is False
+        and q["cases_passed"] > 0
+        and q["name"] == ctx.name
+        and q["recipe"] == work.recipe()
+        and all(ref(h.typed(b)) == b for b in q["sources"]),
+        "PAIRED_SOURCES",
+    )
+    return qref, q
+
+
+def make(role):
+    ctx, full, trajectory, files, lane = qualify_inputs(role)
+    qref, q = qualified(ctx)
+    name = ctx.name
+    post = ref(ctx.post_path)
+    proof = boot.require_current_boot(
+        post, source_commit=q["source_commit"], source_qualification=qref, context=ctx
+    )
+    runtime = ref(side(name, "RUNTIME"))
+    live = read(runtime)
+    cuda.core.future_cuda_require_runtime(live)
+    need(
+        live["source_commit"] == q["source_commit"]
+        and all(
+            live[k] == proof["after"][k]
+            for k in ("wsl_boot_id", "physical_windows_boot_id")
+        )
+        and all(
+            live[k] == full["metadata"]["runtime"][k]
+            for k in ("library_versions", "gpu")
+        )
+        and live["physical_windows_boot_id"]
+        > full["metadata"]["runtime"]["physical_windows_boot_id"],
+        "FRESH_RUNTIME",
+    )
+    return dict(
+        schema="gx1_paired_first_passage_updates_v1",
+        role=role,
+        name=name,
+        source_commit=q["source_commit"],
+        qualification=qref,
+        previous_terminal=ctx.previous_terminal,
+        previous_result=lane["result"],
+        parent_final=lane["final_archive"],
+        reboot=post,
+        runtime=runtime,
+        metadata=dict(runtime=live),
+        inputs=files,
+        origins=trajectory["origins"],
+        trajectory=trajectory,
+        basis=full["basis"],
+        factory=full["factory"],
+        snapshot=full["snapshot"],
+        sequence_result=full["sequence_result"],
+        scale_result=full["scale_result"],
+        data_result=full["data_result"],
+        output_root=str(h.EVIDENCE / name),
+        output_names=[] if role == "cold" else [work.CHECKPOINT],
+        maximum_invocations=1,
+        updates_per_arm=work.STEPS[role] - (work.CURSOR if role == "cold" else 0),
+        execution=dict(
+            guard_limits=LIMITS, memory="20G", swap="512M", job_class="trainer"
+        ),
+        full_epoch=False,
+        TEST_authorized=False,
+        scaling_authorized=False,
+        question="Can both restored heads transmit supervised gradients to the shared representation and reduce TRAIN prefix loss after a fresh bounded fit?",
+        stop="Stop on nonfinite state, absent contact, differing replay, changed boot, policy, payload or guard. Never use qualification states for fit.",
+        estimate="Full frozen 1109 batches took 587s. Allow 1-6 minutes for load, two score passes and up to 32 backward steps per arm. Hard limit 900s.",
+    )
+
+
+def gate(policy, p, binding, active):
+    w = policy["current_work"]
+    n = w["direction_low_adverse_work"]
+    key = p["name"].lower()
+    lane = policy[key]
+    need(
+        lane == n[key]
+        and lane["plan"] == binding
+        and lane["state"] == ("ACTIVE" if active else "PREPARED")
+        and lane["remaining_invocations"] == 1
+        and lane["relaunch_allowed"] is False
+        and lane["execution_authorized"]
+        is lane["training_authorized"]
+        is policy["training_enabled"]
+        is active
+        and lane["research_fit_authorized"] is (active and p["role"] == "scientific")
+        and lane["TEST_authorized"]
+        is n["TEST_authorized"]
+        is policy["tf32_allowed"]
+        is False
+        and all(policy[k] is False for k in h.FLAGS if k != "training_enabled")
+        and all(
+            x["latest_terminal"] == p["previous_terminal"]
+            and x["active_stage"] == (key if active else None)
+            and x["active_plan"] == (binding if active else None)
+            and x["prepared_plan"] == (None if active else binding)
+            for x in (w, n)
+        ),
+        "EXACT_PAIRED_ADMISSION",
+    )
+    return lane
+
+
+def route(binding, role, dry, args, env):
+    expect = ["--plan-json", binding["path"], "--plan-sha256", binding["sha256"]] + (
+        ["--preflight"] if dry else []
+    )
+    flags = {
+        PREFIX: "true",
+        PREFIX + "_ROLE": role,
+        PREFIX + "_PLAN_JSON": binding["path"],
+        PREFIX + "_PLAN_SHA256": binding["sha256"],
+        "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
+        "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
+        "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
+    }
+    flags.update({"GX1_TRAINER_" + k: str(v) for k, v in LIMITS.items()})
+    need(
+        args == expect
+        and binding["path"] == str(side(ROLES[role], "PLAN"))
+        and all(env.get(k) == v for k, v in flags.items())
+        and all(
+            k in flags or v in ("", "false")
+            for k, v in env.items()
+            if k.startswith("GX1_NATIVE_")
+        ),
+        "EXACT_ROUTE",
+    )
+
+
+def monitor(name, path):
+    log = Path(path)
+    need(
+        log.parent == h.EVIDENCE
+        and re.fullmatch(
+            r"\." + re.escape(name) + r"\.guard\.[A-Za-z0-9]+\.log", log.name
+        )
+        and log.is_file()
+        and log.resolve() == log
+        and not log.is_symlink(),
+        "SIGNED_MONITOR",
+    )
+    return log
+
+
+def run(binding, role, dry):
+    need(
+        sys.dont_write_bytecode
+        and Path(sys.executable).absolute() == h.REPO / ".venv/bin/python"
+        and Path(sys.argv[0]).resolve() == Path(__file__).resolve(),
+        "PAIRED_EXECUTABLE",
+    )
+    route(binding, role, dry, sys.argv[1:], os.environ)
+    name = ROLES[role]
+    root = h.EVIDENCE / name
+    cap = cuda.guards.require_guarded_cuda_trainer_execution()
+    log = monitor(name, os.environ["GX1_TRAINER_GUARD_LOG_PATH"])
+    p = read(binding, side(name, "PLAN"))
+    guard = a.diag.data.frozen._price_fact_dev_payload_guard(p)
+    need(p == make(role) and not root.exists() and not root.is_symlink(), "FRESH_PLAN")
+    policy = ref(h.POLICY)
+    lane = gate(read(policy), p, binding, not dry)
+    src = lane["source_archive"]
+    a.diag.context.archive_verified(src, binding, "SOURCE", name=name)
+    live = cuda.core.collect_future_cuda_runtime_metadata()
+    cuda.core.future_cuda_runtime_matches(p["metadata"]["runtime"], live)
+    scope = dict(plan_value=p, live_runtime=live)
+    power = cuda.guards._native_ta_accuracy_bias_evaluation_power_proof
+    execution = dict(cap, guard_log_path=str(log), power_proof_before=power(scope))
+    need(
+        not guard["physical_payload_opens"]
+        and not guard["denied_attempts"]
+        and not FIREWALL["denied_attempts"],
+        "DRY_GUARD",
+    )
+    if dry:
+        return h.publish(
+            side(name, "PREFLIGHT"),
+            dict(
+                status=cuda.PREFLIGHT_PASS,
+                plan=binding,
+                execution=execution,
+                source_archive=src,
+            ),
+        )
+    check = read(lane["preflight"], side(name, "PREFLIGHT"))
+    need(
+        check["plan"] == binding
+        and check["status"] == cuda.PREFLIGHT_PASS
+        and check["source_archive"] == src,
+        "VERIFIED_PREFLIGHT",
+    )
+    cuda.monitor_exit(monitor(name, check["execution"]["guard_log_path"]), True)
+    root.mkdir()
+    claim = h.publish(
+        root / "CLAIM.json",
+        dict(
+            plan=binding,
+            policy=policy,
+            execution=execution,
+            source_archive=src,
+            preflight=lane["preflight"],
+            remaining_invocations=0,
+            TEST_authorized=False,
+        ),
+    )
+    start = time.monotonic()
+    base = dict(
+        plan=binding,
+        claim=claim,
+        remaining_invocations=0,
+        relaunch_allowed=False,
+        test_data_used=False,
+    )
+
+    def timeout(*_):
+        raise TimeoutError("PAIRED_DEADLINE")
+
+    old = signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
+    try:
+        guard["enabled"] = True
+        out = work.measure(p, guard)
+        guard["enabled"] = False
+        end = power(scope)
+        need(
+            out["updates_per_arm"] == p["updates_per_arm"]
+            and out["optimizer_updates"] == 2 * p["updates_per_arm"]
+            and ref(h.POLICY) == policy
+            and p == make(role)
+            and not guard["denied_attempts"]
+            and not FIREWALL["denied_attempts"]
+            and set(guard["physical_payload_opens"])
+            == {v["path"] for v in p["inputs"].values()}
+            | {str(root / k) for k in p["output_names"]},
+            "PAIRED_BOOKEND",
+        )
+        result = h.publish(
+            root / "RESULT.json",
+            dict(
+                out,
+                plan=binding,
+                claim=claim,
+                payload=guard,
+                source_unchanged=True,
+                power_proof_after=end,
+            ),
+        )
+    except BaseException as exc:
+        h.publish(
+            root / "TERMINAL.json",
+            dict(
+                base,
+                status="ABORTED",
+                exit_code=1,
+                failure=str(exc),
+                wall_seconds=time.monotonic() - start,
+            ),
+        )
+        raise
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+    return h.publish(
+        root / "TERMINAL.json",
+        dict(
+            base,
+            status="COMPLETE",
+            exit_code=0,
+            result=result,
+            source_unchanged=True,
+            wall_seconds=time.monotonic() - start,
+        ),
+    )
+
+
+def archive(role, final):
+    h.capped()
+    name = ROLES[role]
+    binding = ref(side(name, "PLAN"))
+    p = read(binding)
+    need(p == make(role), "ARCHIVE_PLAN")
+    root = Path(p["output_root"])
+    refs = [binding]
+    if not final:
+        ctx = boot.passage_boot(name)
+        refs.extend(
+            [
+                p["qualification"],
+                *read(p["qualification"])["sources"],
+                p["runtime"],
+                p["previous_result"],
+                p["parent_final"],
+                *p["origins"].values(),
+                p["sequence_result"],
+                p["scale_result"],
+                p["data_result"],
+                p["snapshot"],
+                *boot.boot_archive_refs(p["reboot"], context=ctx),
+            ]
+        )
+    else:
+        term = ref(root / "TERMINAL.json")
+        t = read(term)
+        claim = read(t["claim"], root / "CLAIM.json")
+        need(
+            t["plan"] == claim["plan"] == binding
+            and t["remaining_invocations"] == 0
+            and t["test_data_used"] is False
+            and claim["policy"] == ref(h.POLICY),
+            "PAIRED_TERMINAL",
+        )
+        refs.extend(
+            [
+                term,
+                t["claim"],
+                claim["policy"],
+                claim["preflight"],
+                claim["source_archive"],
+                ref(h.EVIDENCE / (name + "_RUN.log")),
+            ]
+        )
+        for rec in (claim, read(claim["preflight"])):
+            log = monitor(name, rec["execution"]["guard_log_path"])
+            cuda.monitor_exit(log, rec is not claim or t["status"] == "COMPLETE")
+            refs.append(ref(log))
+        if t["status"] == "COMPLETE":
+            result = read(t["result"], root / "RESULT.json")
+            need(
+                t["exit_code"] == 0
+                and set(result["outputs"]) == set(p["output_names"])
+                and result["updates_per_arm"] == p["updates_per_arm"],
+                "FINAL_OUTPUTS",
+            )
+            refs.append(t["result"])
+            for k, v in result["outputs"].items():
+                h.typed(v["arrays"], root / k)
+                refs.append(v["arrays"])
+    return a.diag.bundle("FINAL" if final else "SOURCE", binding, refs, name=name)
+
+
+if __name__ == "__main__":
+    stage = os.environ[PREFIX + "_ROLE"]
+    print(
+        run(ref(side(ROLES[stage], "PLAN")), stage, sys.argv[-1] == "--preflight"),
+        flush=True,
+    )

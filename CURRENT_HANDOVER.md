@@ -10,6 +10,22 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Avgrenset TRAIN-mekanikk.** Operatøren har bestilt en kontroll av
+de første oppdateringene, eksakt gjenopptakelse og deretter en kort fit
+hvis kontrollene består. Begge modeller bruker de samme kronologiske
+2021-radene, hele TRAIN-periodens forhåndsbundne normalisering og prior,
+0,5 M5-ATR som kontroll og 256 rader per oppdatering. AdamW og klipping
+følger det historiske kompakte forsøket. Mikrobatcher på 32 deler kun
+minnebruken. Ved første steg oppdateres bare utgangslaget. Fra neste
+steg kreves kontakt i delte lag og alle åtte sekvensspesialister.
+Ingen påstand om kronologisk generalisering på et TRAIN-utdrag.
+
+Planen krever fire oppdateringer per modell, lagring etter to og
+gjenopptakelse av de to siste i en separat prosess etter ny oppstart.
+Ved eksakt samsvar kan begge startes fra opprinnelig INITIAL i en
+egen plan på 32 oppdateringer per modell (8 192 rader). Ingen bruk
+av kvalifiseringsvekter i fit. Ingen hel epoke, DEV, TEST eller fase 6.
+
 **Full fremoverberegning mot kompakt INITIAL.** Kilde `cf90056f3`,
 `M5_FIRST_PASSAGE_SEQUENCE_FORWARD_20261219_001`, terminal `c3d045ba4389`,
 resultat `be258a765175`, SOURCE `ea36bb125157`, FINAL `703473b189a9`.
