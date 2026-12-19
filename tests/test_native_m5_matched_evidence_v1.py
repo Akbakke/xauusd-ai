@@ -291,9 +291,23 @@ def test_same_wrong_passage_cohort_is_not_a_match(monkeypatch):
             "visit_axis_sha256",
             "target_sha256",
             "target_support_sha256",
+            "calendar_sha256",
+            "seed",
+            "common_evaluation_sha256",
+            "reference_scores_sha256",
         )
     }
-    monkeypatch.setattr(audit, "matched_train_basis", lambda: basis)
+    monkeypatch.setattr(
+        audit,
+        "matched_train_basis",
+        lambda: dict(basis, compact_initial_receipt_sha256=a["initial_receipt_sha256"]),
+    )
+    wrong_initial = dict(a, initial_receipt_sha256="8" * 64)
+    assert event.matched_evidence(wrong_initial, b)["architecture"]["eligible"]
+    with pytest.raises(ValueError, match="UNBOUND_COMPACT_INITIAL"):
+        audit.matched_passage_evidence(wrong_initial, b)
+    with pytest.raises(ValueError, match="UNBOUND_PASSAGE_COHORT"):
+        audit.matched_passage_evidence(dict(a, seed=2), dict(b, seed=2))
     assert audit.matched_passage_evidence(a, b)["architecture"]["eligible"]
     for field in (key for key in basis if key.endswith("_sha256")):
         left, right = ({**x, field: "0" * 64} for x in (a, b))
@@ -305,3 +319,60 @@ def test_same_wrong_passage_cohort_is_not_a_match(monkeypatch):
     assert not audit.matched_passage_evidence(a, {**b, "updates": 0})["architecture"][
         "eligible"
     ]
+
+
+def test_references_keep_closed_steps_censoring_and_ties_separate():
+    import torch
+    from gx1.audit import native_m5_first_passage_initial_v1 as audit
+
+    # One exposure of each class. After +10, the survivor reaches only closed
+    # slots before censoring. Its cumulative label stays known until then.
+    z = dict(
+        risk_end_lead=np.array([3, 2, 2, 2, 0]),
+        event_lead=np.array([0, 2, 2, 2, 0]),
+        outcome=np.array([-1, 1, 2, 3, -1]),
+    )
+    pack = dict(current_sign=np.array([2, 2, 1, 0, 3]))
+    side = audit.score_first(pack, z, np.ones((5, audit.base.H)))["by_lead"]
+    opened = torch.zeros((5, audit.base.H), dtype=torch.bool)
+    opened[:4, :2] = True
+    logits = audit.risk.pooled_prior(torch.ones(4, dtype=torch.int64)).log().float()
+    cumulative = audit.cumulative_scores(
+        logits.expand(5, audit.base.H - 1, 4), *audit.tensors(z), opened
+    ).tolist()
+    loss = float(-torch.log_softmax(logits.double(), -1).sum())
+    steps = [[1] * 4] + [[0] * 4 for _ in range(audit.base.H - 2)]
+    score = dict(
+        rows=5,
+        counts=[1] * 4,
+        by_lead=steps,
+        prefix_nll_sum=loss,
+        prefix_nll_per_issue=loss / 5,
+        cumulative_n_nll_brier_sums=cumulative,
+    )
+    audit._reference_year(score, logits, side)
+    assert [r[0] for r in cumulative[:3]] == [4, 4, 3]
+    assert side[1]["common"] == 1 and side[1]["known_side"] == 2
+    for bad in (
+        dict(minutes=5),
+        dict(LONG=2),
+        dict(last=2),
+        dict(same_bar=0),
+        dict(remaining=0),
+        dict(unknown=0),
+        dict(common=3),
+    ):
+        with pytest.raises(ValueError, match="REFERENCE_SIDE"):
+            audit._reference_year(
+                score, logits, [side[0], dict(side[1], **bad), *side[2:]]
+            )
+    with pytest.raises(ValueError, match="REFERENCE_LEADS"):
+        audit._reference_year(score, logits, side[:-1])
+    with pytest.raises(ValueError, match="REFERENCE_PRIOR"):
+        audit._reference_year(dict(score, prefix_nll_sum=0), logits, side)
+    with pytest.raises(ValueError, match="REFERENCE_SUPPORT"):
+        audit._reference_year(dict(score, by_lead=steps[:-1]), logits, side)
+    with pytest.raises(ValueError, match="REFERENCE_SIDE"):
+        audit._reference_year(
+            dict(score, by_lead=[steps[1], steps[0], *steps[2:]]), logits, side
+        )

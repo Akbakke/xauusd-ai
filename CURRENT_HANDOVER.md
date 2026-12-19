@@ -6,14 +6,34 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-**Kontroll av felles TRAIN-grunnlag.** Bruk `matched_passage_evidence` i
-`native_m5_first_passage_initial_v1` med autentiserte opplysninger fra begge
-modeller. To like opplysninger kan avvike fra de opprinnelige kvitteringene.
-`matched_train_basis` kontrollerte tidspunkt, kilderader, fasit og støtte mot
-lagrede rapporter for 2021–2024. Alle 1 109 batcher hadde gradient i utgangslaget.
-Ingen rådata eller vekter ble åpnet på nytt. Neste steg er å binde felles
-kausale referanseskårer og kontrollere sekvensmodellens egen INITIAL og
-mekanikk. Ingen trening eller rangering av modellene er godkjent.
+**Faste referanser for kompakt og sekvens.** `matched_passage_evidence` i
+`native_m5_first_passage_initial_v1` krever autentiserte opplysninger fra
+begge modeller. Lik feil referanse i begge rapporter passerte tidligere.
+`matched_train_basis` kontrollerer nå også den kompakte startkvitteringen
+(SHARED RESULT `f40b906a8604`), kalender, seed, evalueringsgrunnlag
+(`a93dd58c3382`) og faste referanser (`beaf4d809e0a`) mot de fire avsluttede
+planene. Årsakser, fasit og risikostøtte i TRAIN er uendret. Ingen nye
+modellkjøringer, rådata eller vekter ble brukt i denne kontrollen.
+
+| Periode | Utstedelser | Åpne risikoceller | Steg med støtte av 287 | Siste steg med støtte | Steg med alle fire utfall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TRAIN 2021–2024 | 283 363 | 408 248 | 29 | +150 min | 9 |
+| Gjenbrukt DEV 2025 | 70 657 | 99 723 | 19 | +100 min | 7 |
+| Gjenbrukt DEV januar–juni 2026 | 34 658 | 49 311 | 17 | +90 min | 7 |
+
+Den faste TRAIN-fordelingen ga logaritmisk tap per utstedelse på 1,753175
+og 1,758097 i de to DEV-periodene. Disse skårene kommer fra opprinnelig
+RESTORE med identiske startlogitter. Et tidligere treff forblir kjent ved
+senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
+alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
+første side er kjent og endringen er kjent og ulik null.
+
+**Neste steg.** Kvalifiser sekvensmodellens egen INITIAL og mekanikk på
+samme TRAIN-rader med alle fem tidsrammer og åtte familier. Kilde og
+syntetiske kontroller først. En fysisk kontroll krever egen engangsplan.
+Ved senere sammenligning må begge modellrapportene bevise identiske
+radmasker per tidssteg. Felles kildeakser og antall alene beviser ikke
+det. Ingen trening, rangering eller uavhengig bekreftelse.
 
 ## Siste kjøring 18. desember 2026 UTC
 

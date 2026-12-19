@@ -788,40 +788,195 @@ def shared_plan(parent, cold):
     return p
 
 
+def _closed_passage(policy, name, parent):
+    lane = policy[name.lower()]
+    terminal = read(lane["terminal"], host.EVIDENCE / name / "TERMINAL.json")
+    need(
+        terminal["status"] == "COMPLETE"
+        and terminal["exit_code"] == 0
+        and terminal["test_data_used"] is False
+        and terminal["source_unchanged"] is True
+        and terminal["result"] == lane["result"]
+        and terminal["plan"] == lane["plan"]
+        and terminal["remaining_invocations"] == lane["remaining_invocations"] == 0
+        and lane["execution_authorized"] is lane["relaunch_allowed"] is False,
+        "CLOSED_RESTORE",
+    )
+    plan = read(lane["plan"], host.EVIDENCE / (name + "_PLAN.json"))
+    result = read(lane["result"], host.EVIDENCE / name / "RESULT.json")
+    need(
+        plan["name"] == name
+        and all(
+            plan["parent_" + k] == parent[k] for k in ("plan", "terminal", "result")
+        )
+        and result["plan"] == lane["plan"]
+        and result["specification"] == plan["specification"]
+        and result["optimizer_updates"] == 0
+        and result["model_weights_unchanged"] is True
+        and result["training_authorized"] is result["test_data_used"] is False,
+        "PASSAGE_LINEAGE",
+    )
+    return plan, result
+
+
+def _reference_year(score, logits, side):
+    """Reconcile open risk events with cumulative observations, including closed slots."""
+    steps = np.asarray(score["by_lead"])
+    cumulative = np.asarray(score["cumulative_n_nll_brier_sums"])
+    rows = score["rows"]
+    need(
+        steps.shape == (base.H - 1, risk.K)
+        and steps.dtype.kind in "iu"
+        and (steps >= 0).all()
+        and steps.sum(0).tolist() == score["counts"]
+        and cumulative.shape == (base.H - 1, 3)
+        and np.isfinite(cumulative).all()
+        and (cumulative >= 0).all()
+        and np.all(cumulative[:, 0] == np.floor(cumulative[:, 0]))
+        and np.all(cumulative[:, 0] <= rows)
+        and np.all(np.diff(cumulative[:, 0]) <= 0),
+        "REFERENCE_SUPPORT",
+    )
+    expected = -torch.tensor(score["counts"], dtype=torch.float64) @ torch.log_softmax(
+        logits.double(), -1
+    )
+    need(
+        np.isclose(score["prefix_nll_sum"], float(expected), rtol=1e-11, atol=1e-7)
+        and score["prefix_nll_per_issue"] == score["prefix_nll_sum"] / rows,
+        "REFERENCE_PRIOR",
+    )
+    hits = steps[:, 1:].cumsum(0)
+    remaining = cumulative[:, 0] - hits.sum(1)
+    need(np.all(remaining >= steps[:, 0]), "REFERENCE_REMAINING")
+    if side is None:
+        return
+    need(len(side) == base.H - 1, "REFERENCE_LEADS")
+    for j, r in enumerate(side):
+        up, down, same = hits[j]
+        need(
+            r["minutes"] == base.HORIZONS[j + 1]
+            and [r["up"], r["down"], r["same_bar"]] == [up, down, same]
+            and r["known_side"] == up + down
+            and r["remaining"] == remaining[j]
+            and r["unknown"] == rows - cumulative[j, 0]
+            and 0 <= r["common"] <= r["known_side"]
+            and 0 <= r["LONG"] <= min(up, r["common"])
+            and r["common"] - r["LONG"] <= down
+            and 0 <= r["last"] <= r["common"],
+            "REFERENCE_SIDE",
+        )
+
+
+def _reference_basis(policy, p, data, origin, warm, cold, ledger):
+    # DEV was scored by the original zero-residual head. Only its fixed law
+    # transfers, never its weights or an assertion of a new shared DEV run.
+    plan, restored = _closed_passage(policy, RESTORE, policy[INITIAL.lower()])
+    prior = risk.pooled_prior(ledger.sum(0))
+    logits = prior.log().float()
+    state = warm["outputs"][SHARED_STATE]
+    need(
+        plan["years"] == list(DEV)
+        and set(restored["years"]) == {str(y) for y in DEV}
+        and plan["parent_result"] == p["original_result"]
+        and plan["data_result"] == p["data_result"]
+        and plan["specification"] == origin["specification"] == design()
+        and all(
+            p["specification"][k] == v
+            for k, v in plan["specification"].items()
+            if k not in ("contract_sha256", "function")
+        )
+        and restored["independent_restore_exact"] is True
+        and warm["identical_initial_predictions"] is True
+        and warm["initial_readback"] is True
+        and state["arrays"] == p["inputs"][SHARED_STATE]
+        and prior.tolist() == origin["initial"]["prior_f64"]
+        and logits.tolist() == origin["initial"]["logits_f32"]
+        and hashlib.sha256(logits.numpy().tobytes()).hexdigest()
+        == state["array_headers"]["model_readout__base_logits"]["sha256"],
+        "REFERENCE_INITIAL",
+    )
+    evaluation = {}
+    for year in TRAIN + DEV:
+        key = str(year)
+        cohort = data["years"][key]
+        axis = cohort["axis"]
+        side = None
+        if year in TRAIN:
+            score = cold["years"][key]
+            original = origin["initial"]["years"][key]
+            need(
+                all(
+                    score[k] == v for k, v in original.items() if k != "gradient_sha256"
+                ),
+                "REFERENCE_TRAIN",
+            )
+        else:
+            report = restored["years"][key]
+            score, side = report["initial"], report["old_A"]["by_lead"]
+            lo, hi, cutoff = base.year_bounds(year)
+            need(
+                isinstance(side, list)
+                and cohort["archive"]["arrays"] == plan["inputs"][key]
+                and all(
+                    cohort["archive"]["array_headers"][k]["sha256"]
+                    == axis[k + "_sha256"]
+                    for k in ("issue_ns", "source_rows")
+                )
+                and cohort["bounds"] == [lo, hi, cutoff]
+                and base.FIT_END <= lo <= axis["first_issue_ns"]
+                and axis["last_target_maturity_ns"] < cutoff <= first.hit.TEST_START_NS
+                and score["rows"] == axis["rows"] == report["coverage"]["rows"],
+                "REFERENCE_DEV_AXIS",
+            )
+        _reference_year(score, logits, side)
+        evaluation[key] = dict(
+            axis=axis,
+            risk=score["by_lead"],
+            observed=[r[0] for r in score["cumulative_n_nll_brier_sums"]],
+            common=[r["common"] for r in side] if side is not None else None,
+        )
+    sha = event.hit.source._sha
+    common = sha(
+        dict(
+            years=evaluation, specification=plan["specification"], data=p["data_result"]
+        )
+    )
+    return dict(
+        common_evaluation_sha256=common,
+        # The sealed reports bind every score sum and side count. No averaging across leads.
+        reference_scores_sha256=sha(
+            dict(
+                evaluation=common,
+                shared_initial=p["parent_result"],
+                fixed_prior_and_sides=policy[RESTORE.lower()]["result"],
+            )
+        ),
+    )
+
+
 def matched_train_basis():
-    """Reconcile pre-fit evidence from sealed reports without reopening any arrays."""
+    """Metadata only. Bind the TRAIN cohort and separate frozen evaluation references."""
     policy = read(gates.ref(host.POLICY))
     lane = policy[SHARED_COLD.lower()]
     current = policy["current_work"]["direction_low_adverse_work"][
         "latest_first_passage_shared_restore"
     ]
-    terminal = read(lane["terminal"])
     need(
-        current["result"] == lane["result"]
-        and current["terminal"] == lane["terminal"]
-        and terminal["exit_code"] == 0
-        and terminal["test_data_used"] is False
-        and terminal["result"] == lane["result"]
-        and terminal["plan"] == lane["plan"]
-        and lane["remaining_invocations"] == 0
-        and lane["execution_authorized"] is False,
+        current["result"] == lane["result"] and current["terminal"] == lane["terminal"],
         "CLOSED_RESTORE",
     )
-    p, cold = read(lane["plan"]), read(lane["result"])
-    warm = read(p["parent_result"])
+    p, cold = _closed_passage(policy, SHARED_COLD, policy[SHARED.lower()])
+    shared, warm = _closed_passage(policy, SHARED, policy[RESTORE.lower()])
     need(
-        p["name"] == SHARED_COLD
+        p["original_result"]
+        == shared["original_result"]
+        == policy[INITIAL.lower()]["result"]
         and p["years"] == list(TRAIN)
-        and cold["plan"] == lane["plan"]
-        and warm["plan"] == p["parent_plan"]
         and set(cold["years"]) == {str(y) for y in TRAIN}
         and p["timeframes"] == list(base.TIMEFRAMES)
         and p["horizons"] == list(base.HORIZONS)
         and p["specification"]["weekly"] == design()["weekly"]
         and cold["independent_restore_exact"] is True
-        and cold["optimizer_updates"] == 0
-        and cold["test_data_used"] is False
-        and cold["training_authorized"] is False
         and cold["years"] == warm["years"]
         and cold["coverage"] == warm["coverage"]
         and cold["specification"] == warm["specification"] == p["specification"]
@@ -829,7 +984,18 @@ def matched_train_basis():
         and p["specification"]["batch_rows"] == B,
         "MATCHED_RESTORE",
     )
-    data, origin = read(p["data_result"]), read(p["original_result"])
+    initial_plan_record, origin = _closed_passage(
+        policy, INITIAL, policy[paired.NAME.lower()]
+    )
+    need(
+        initial_plan_record["parent_terminal"] == PARENT
+        and initial_plan_record["data_result"]
+        == shared["data_result"]
+        == p["data_result"]
+        and origin["dev_scored"] is False,
+        "PASSAGE_ORIGIN",
+    )
+    data = read(p["data_result"])
     axes, counts, targets = [], [], []
     for year, name in zip(TRAIN, TARGETS, strict=True):
         key = str(year)
@@ -884,12 +1050,21 @@ def matched_train_basis():
         visit_axis_sha256=sha(dict(axes=axes, batch_rows=B)),
         target_sha256=sha(targets),
         target_support_sha256=sha(counts),
+        calendar_sha256=p["specification"]["weekly"],
+        seed=p["specification"]["seed"],
+        compact_initial_receipt_sha256=p["parent_result"]["sha256"],
+        **_reference_basis(policy, p, data, origin, warm, cold, ledger),
     )
 
 
 def matched_passage_evidence(compact, sequence):
     """Check authenticated arm metadata against the restored cohort, then each other."""
     basis = matched_train_basis()
+    need(
+        compact.get("initial_receipt_sha256")
+        == basis.pop("compact_initial_receipt_sha256"),
+        "UNBOUND_COMPACT_INITIAL",
+    )
     for arm in (compact, sequence):
         need(
             all(arm.get(k) == v for k, v in basis.items()),
