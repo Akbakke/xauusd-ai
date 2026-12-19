@@ -10,6 +10,51 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
+**Drift etter omstart.** Ordinær operatørbestilt Windows-omstart
+13.25.46 UTC på gx1-3090. Ny oppstart, WSL, kilde og 18 sjekksummer ble
+bekreftet. Ingen annen aktiv GX1-jobb observert. Helvertkontrollen 13.27.06
+UTC rapporterte den samme Windows-tjenesten to ganger
+(`codex-windows-sandbox-service.exe`, sesjon 0, ingen barn).
+Tjenesten var signert av OpenAI og ble stående uendret. Oppstarten
+kvalifiserer ikke for trening. Ingen aktiv plan.
+
+**Første side og økonomi for eldre fryst modell.**
+`M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001` fullført og forbrukt på
+118,15 sekunder. Kilde `c95c25b11`, terminal `2129d3ff8684`, resultat
+`455c98da20df`, FINAL `636428d3f6bf`. Ingen oppdateringer.
+Separat diagnose med én H1-ATR på gjenbrukt DEV. A er fortegnet til
+forskjellen mellom prognosene for utslag opp og ned. Ved +60 minutter
+var både første side og siste M5-retning kjent og entydig på rundt en
+femtedel av radene. Første side blir kjent i ettertid og kan ikke brukes
+som inngangsfilter.
+
+| DEV | Felles ved +60 min | A | Alltid opp | Siste retning | Alltid ned |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 15 035 av 70 657 | 7 875 | 7 210 | 7 625 | 7 825 |
+| Januar–juni 2026 | 6 881 av 34 658 | 3 858 | 2 992 | 3 523 | 3 889 |
+
+A slo begge faste referanser på 39 og 287 av 287 horisonter. Med
+alltid ned som ekstra kontroll i etterkant slo A alle tre på 39 og 1.
+Horisontene overlapper. De opprinnelige referansene står fast.
+
+Vi erstattet én av åtte familier eller én av fem tidsrammer om gangen
+med lagrede treningsgjennomsnitt. Med volatilitet intakt fikk A 35 og 23
+flere treff ved +60 minutter, 190 og 153 ved +4 timer, 154 og 870 ved
++12 timer og 123 og 775 ved +24 timer. Fortegnet for EMA skiftet mellom
+periodene på alle seks måletidspunktene. Ingen enkeltindikator er dermed
+kvalifisert for fjerning eller påvist lønnsom.
+
+De opprinnelige posisjonene er avstemt mot den gamle simuleringen med
+bid/ask, finansiering og åpne posisjoner. Tre signaler, fire kostnadsfall
+og to perioder ga 24 negative nettoutfall og 48 negative retningsbidrag.
+Tabellen viser summerte basispunkter for `fee4_funding1x`. Ingen simulering
+av en ny H1-strategi eller av en trent Transformer.
+
+| DEV | A | Sluttretning | Enighet |
+| --- | ---: | ---: | ---: |
+| 2025 | −16 084,8 | −8 816,0 | −27 467,9 |
+| Januar–juni 2026 | −9 635,0 | −7 541,0 | −16 743,6 |
+
 **Transformer, kontroll av start og separat gjenoppretting.** Kilde
 `64ef9f385`. Begge planene er avsluttet og forbrukt. SOURCE og FINAL er
 verifisert lokalt på samme disk. Ingen aktiv plan eller vektoppdatering.
@@ -82,12 +127,13 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Kontroller vertens tomgang før ordinær omstart. Krev
-egen kvalifisering av sammenlignbar INITIAL, full fremoverberegning og
-oppdateringsmekanikk før læring. Fysisk arbeid krever egen engangsplan.
-Ved senere sammenligning må begge modellrapportene bevise identiske
-radmasker per tidssteg. Felles kildeakser og antall alene beviser ikke
-det. Ingen trening, rangering eller uavhengig bekreftelse.
+**Neste steg.** Avklar vertskontrollens klassifisering av tjenesten
+uten å svekke vaktene. Krev kvalifisert fysisk oppstart, sammenlignbar
+INITIAL, full fremoverberegning og kontroll av oppdateringsmekanikk.
+Hver fysisk kjøring krever egen engangsplan. Begge treningsrapporter må nå
+vise samme sjekksum som de ordnede kontrollmaskene i SCALE for alle fire
+TRAIN-år (`cfca481dae6a`). To like, men feil maskesett avvises.
+Ingen trening, rangering eller uavhengig bekreftelse.
 
 ## Startmodell 18. desember 2026 UTC
 

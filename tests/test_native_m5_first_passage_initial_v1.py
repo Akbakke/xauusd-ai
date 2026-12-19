@@ -261,3 +261,29 @@ def test_first_h1_endpoints_exclude_censored_ties_and_unclear_last():
     assert s.direction(pack, z, sign, 30)["common"] == 3
     with pytest.raises(ValueError, match="GROUP_PARTITION"):
         s.groups_from(dict(groups={}))
+
+
+def test_directional_short_check_rejects_one_sided_win_and_invalid_support():
+    from gx1.audit import native_m5_first_passage_frozen_sides_v1 as s
+
+    rows = [
+        dict(
+            minutes=m,
+            common=10,
+            known_side=12,
+            up=3,
+            down=9,
+            LONG=2,
+            A=7,
+            last=5,
+            A_zero=0,
+        )
+        for m in s.base.HORIZONS[1:]
+    ]
+    assert s.side_diagnostic(rows)["wins_over_all_three"] == 0
+    rows[1]["A"] = 9
+    r = s.side_diagnostic(rows)
+    assert r["wins_over_all_three"] == 1 and r["endpoints"]["15"]["always_down"] == 8
+    rows[2]["LONG"] = 0
+    with pytest.raises(ValueError, match="DIRECTION_SUPPORT"):
+        s.side_diagnostic(rows)

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SEQUENCE_RESTORE_COMPLETE_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_FROZEN_SIDES_COMPLETE_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SEQUENCE_RESTORE_COMPLETE_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_FROZEN_SIDES_COMPLETE_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_SHARED_RESTORE_VERIFIED_NO_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -3979,6 +3979,126 @@
         "test_data_used": false,
         "training_authorized": false
       },
+      "latest_first_passage_frozen_sides": {
+        "additional_diagnostic_only": {
+          "2025": {
+            "endpoints": {
+              "1440": {
+                "always_down": 27431,
+                "always_up": 28958,
+                "common": 56389,
+                "last": 28375,
+                "signal": 29104
+              },
+              "15": {
+                "always_down": 727,
+                "always_up": 407,
+                "common": 1134,
+                "last": 617,
+                "signal": 733
+              },
+              "240": {
+                "always_down": 22885,
+                "always_up": 23866,
+                "common": 46751,
+                "last": 23487,
+                "signal": 23178
+              },
+              "30": {
+                "always_down": 3009,
+                "always_up": 2320,
+                "common": 5329,
+                "last": 2830,
+                "signal": 3021
+              },
+              "60": {
+                "always_down": 7825,
+                "always_up": 7210,
+                "common": 15035,
+                "last": 7625,
+                "signal": 7875
+              },
+              "720": {
+                "always_down": 27351,
+                "always_up": 28816,
+                "common": 56167,
+                "last": 28274,
+                "signal": 28158
+              }
+            },
+            "wins_over_all_three": 39
+          },
+          "2026": {
+            "endpoints": {
+              "1440": {
+                "always_down": 15085,
+                "always_up": 12970,
+                "common": 28055,
+                "last": 13963,
+                "signal": 14182
+              },
+              "15": {
+                "always_down": 405,
+                "always_up": 234,
+                "common": 639,
+                "last": 361,
+                "signal": 398
+              },
+              "240": {
+                "always_down": 12048,
+                "always_up": 10050,
+                "common": 22098,
+                "last": 10979,
+                "signal": 11923
+              },
+              "30": {
+                "always_down": 1498,
+                "always_up": 1055,
+                "common": 2553,
+                "last": 1373,
+                "signal": 1482
+              },
+              "60": {
+                "always_down": 3889,
+                "always_up": 2992,
+                "common": 6881,
+                "last": 3523,
+                "signal": 3858
+              },
+              "720": {
+                "always_down": 14922,
+                "always_up": 12764,
+                "common": 27686,
+                "last": 13763,
+                "signal": 14333
+              }
+            },
+            "wins_over_all_three": 1
+          }
+        },
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_FINAL.receipt.json",
+          "sha256": "636428d3f6bfc9da6be2bd8a9f3ad754242dcd927abbd419fe578c58c0f6a3ae"
+        },
+        "host_observation": "13:27:06 UTC. Windows guard reported codex-windows-sandbox-service.exe in Session 0. No bypass or service change.",
+        "negative_legacy_directional_components": 48,
+        "negative_legacy_net_scenarios": 24,
+        "operator_restart_utc": "2026-12-19T13:25:46Z",
+        "ordered_control_train_masks_sha256": "cfca481dae6afd214ae4b5c359c31dcc59f508e7c0cf7ff05f675cd3a859ef10",
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_PLAN.json",
+          "sha256": "47b9748f7be3ef3d13ce2e56decf39c0859c1b8b12272567aa36ccbb8e5ab48e"
+        },
+        "post_restart_training_boot_qualified": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/RESULT.json",
+          "sha256": "455c98da20df824ad3b44b722589b027fe7eb4a63cb775ff2b54ae7b2aaf1ff7"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
+          "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
+        }
+      },
       "latest_first_passage_initial": {
         "batches": 1109,
         "both_sides_leads": 16,
@@ -5315,8 +5435,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_RESTORE_20261219_001/TERMINAL.json",
-        "sha256": "38200bb3f7b85133753723b5157f056becd0696af4d3ed8ba3de180495c4a81a"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
+        "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5325,9 +5445,9 @@
         "isolated GC increment",
         "untouched generalization and positive executable edge"
       ],
-      "latest_terminal_evidence_scope": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
+      "latest_terminal_evidence_scope": "Frozen A on reused DEV at one H1 ATR. Supplementary always-down check exposes direction imbalance. Historical votes lost in all 24 net scenarios. No new model fit, threshold selection or TEST.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "first_passage_sequence_restore",
+      "latest_terminal_role": "first_passage_frozen_sides",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6158,6 +6278,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
           "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_frozen_sides_20261219_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/CLAIM.json",
+          "sha256": "0c6b42548ba85fe8399a95e7ee818d26e4bb8b389d9de8d60ca8aedb8f1f37d3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_FINAL.receipt.json",
+          "sha256": "636428d3f6bfc9da6be2bd8a9f3ad754242dcd927abbd419fe578c58c0f6a3ae"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_PLAN.json",
+          "sha256": "47b9748f7be3ef3d13ce2e56decf39c0859c1b8b12272567aa36ccbb8e5ab48e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_PREFLIGHT.json",
+          "sha256": "1579d9771d210fd9296c1f835017ff916b420d4483aa645cbadfbc20ed47c5a0"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_SOURCE_QUALIFICATION.json",
+          "sha256": "576ceab18a63cf847b3f5b6245a71d251fe265f1330ea0a089386ed9bdbe8799"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/RESULT.json",
+          "sha256": "455c98da20df824ad3b44b722589b027fe7eb4a63cb775ff2b54ae7b2aaf1ff7"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_SOURCE.receipt.json",
+          "sha256": "7beea4bbd99eac5b9ba686286489e2ca9673834c5687e8609d45b3811fbc1a04"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
+          "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
         },
         "training_authorized": false
       },
@@ -10506,7 +10667,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Single integrator. Require verified idle host, qualified physical boot and separately admitted bounded matched mechanics and fit. No scaling, GC or TEST. Recheck latest work before launch.",
+      "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -10588,7 +10749,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T13:20:03.079330+00:00",
+      "observed_utc": "2026-12-19T13:32:04.428675+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -10601,12 +10762,13 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Single integrator. Require verified idle host, qualified physical boot and separately admitted bounded matched mechanics and fit. No scaling, GC or TEST. Recheck latest work before launch.",
+        "current_milestone": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
           "economics": "Rechecked all 24 frozen historical cases, each net below zero. No economics for untrained passage.",
           "first_passage": "zero updates, shared head verified on all four TRAIN years",
+          "frozen_sides": "Frozen A on reused DEV at one H1 ATR. Supplementary always-down check exposes direction imbalance. Historical votes lost in all 24 net scenarios. No new model fit, threshold selection or TEST.",
           "gc": "metadata only, 26-month isolated comparison pending",
           "old_direction": "0/287 then 268/287 wins vs both on reused DEV",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
@@ -11197,7 +11359,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SEQUENCE_RESTORE_COMPLETE_NO_TRAINING",
+      "status": "FIRST_PASSAGE_FROZEN_SIDES_COMPLETE_NO_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -12599,8 +12761,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_RESTORE_20261219_001/TERMINAL.json",
-      "sha256": "38200bb3f7b85133753723b5157f056becd0696af4d3ed8ba3de180495c4a81a"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
+      "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -12609,9 +12771,9 @@
       "isolated GC increment",
       "untouched generalization and positive executable edge"
     ],
-    "latest_terminal_evidence_scope": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
+    "latest_terminal_evidence_scope": "Frozen A on reused DEV at one H1 ATR. Supplementary always-down check exposes direction imbalance. Historical votes lost in all 24 net scenarios. No new model fit, threshold selection or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "first_passage_sequence_restore",
+    "latest_terminal_role": "first_passage_frozen_sides",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -12624,7 +12786,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Single integrator. Require verified idle host, qualified physical boot and separately admitted bounded matched mechanics and fit. No scaling, GC or TEST. Recheck latest work before launch.",
+    "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -12676,7 +12838,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T13:20:03.079330+00:00",
+    "observed_utc": "2026-12-19T13:32:04.428675+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -12918,7 +13080,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SEQUENCE_RESTORE_COMPLETE_NO_TRAINING",
+    "status": "FIRST_PASSAGE_FROZEN_SIDES_COMPLETE_NO_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -13617,6 +13779,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/TERMINAL.json",
       "sha256": "72d809c9c2557877aae6cb79c908f30d4098abbc385f0b5b9df44ba2cacb2873"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_frozen_sides_20261219_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/CLAIM.json",
+      "sha256": "0c6b42548ba85fe8399a95e7ee818d26e4bb8b389d9de8d60ca8aedb8f1f37d3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_FINAL.receipt.json",
+      "sha256": "636428d3f6bfc9da6be2bd8a9f3ad754242dcd927abbd419fe578c58c0f6a3ae"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_PLAN.json",
+      "sha256": "47b9748f7be3ef3d13ce2e56decf39c0859c1b8b12272567aa36ccbb8e5ab48e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_PREFLIGHT.json",
+      "sha256": "1579d9771d210fd9296c1f835017ff916b420d4483aa645cbadfbc20ed47c5a0"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_SOURCE_QUALIFICATION.json",
+      "sha256": "576ceab18a63cf847b3f5b6245a71d251fe265f1330ea0a089386ed9bdbe8799"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/RESULT.json",
+      "sha256": "455c98da20df824ad3b44b722589b027fe7eb4a63cb775ff2b54ae7b2aaf1ff7"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001_SOURCE.receipt.json",
+      "sha256": "7beea4bbd99eac5b9ba686286489e2ca9673834c5687e8609d45b3811fbc1a04"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001/TERMINAL.json",
+      "sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
     },
     "training_authorized": false
   },
@@ -21639,14 +21842,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Single integrator. Require verified idle host, qualified physical boot and separately admitted bounded matched mechanics and fit. No scaling, GC or TEST. Recheck latest work before launch.",
-  "observed_utc": "2026-12-19T13:20:03.079330+00:00",
+  "next_action": "Resolve the Windows sandbox service classification under the existing whole-host guard. Require a qualified fresh boot, matched full forward and update checks, then separate one-use admission for bounded fits. No scaling, GC or TEST.",
+  "observed_utc": "2026-12-19T13:32:04.428675+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SEQUENCE_RESTORE_COMPLETE_NO_TRAINING",
+  "status": "FIRST_PASSAGE_FROZEN_SIDES_COMPLETE_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

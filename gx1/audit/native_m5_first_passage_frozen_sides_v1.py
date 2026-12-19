@@ -138,6 +138,39 @@ def direction(pack, z, signal, minutes):
     )
 
 
+def side_diagnostic(records):
+    """Secondary direction diagnostic on identical known-side cells; never a selector."""
+    need(len(records) == base.H - 1, "DIRECTION_GRID")
+    wins = 0
+    endpoints = {}
+    for minutes, row in zip(base.HORIZONS[1:], records, strict=True):
+        n = row["common"]
+        need(
+            row["minutes"] == minutes
+            and type(n) is int
+            and 0 <= n <= row["known_side"] == row["up"] + row["down"]
+            and all(
+                type(row[k]) is int and 0 <= row[k] <= n
+                for k in ("A", "A_zero", "LONG", "last")
+            )
+            and row["A"] + row["A_zero"] <= n
+            and row["LONG"] <= row["up"]
+            and n - row["LONG"] <= row["down"],
+            "DIRECTION_SUPPORT",
+        )
+        short = n - row["LONG"]
+        wins += int(row["A"] > max(row["LONG"], row["last"], short))
+        if minutes in ENDS:
+            endpoints[str(minutes)] = dict(
+                common=n,
+                signal=row["A"],
+                always_up=row["LONG"],
+                always_down=short,
+                last=row["last"],
+            )
+    return dict(wins_over_all_three=wins, endpoints=endpoints)
+
+
 def interventions(model, pack, labels, groups, original):
     indices = [base.HORIZONS.index(m) for m in ENDS]
     signs = {k: np.empty((len(original), len(ENDS)), dtype=np.int8) for k in groups}

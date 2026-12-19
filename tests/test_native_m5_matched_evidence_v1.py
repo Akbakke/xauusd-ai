@@ -302,6 +302,15 @@ def test_same_wrong_passage_cohort_is_not_a_match(monkeypatch):
         "matched_train_basis",
         lambda: dict(basis, compact_initial_receipt_sha256=a["initial_receipt_sha256"]),
     )
+    monkeypatch.setattr(audit, "matched_train_masks", lambda _: "9" * 64)
+    with pytest.raises(ValueError, match="UNBOUND_PASSAGE_COHORT"):
+        audit.matched_passage_evidence(a, b)
+    for arm in (a, b):
+        arm["train_row_masks_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="UNBOUND_PASSAGE_COHORT"):
+        audit.matched_passage_evidence(a, b)
+    for arm in (a, b):
+        arm["train_row_masks_sha256"] = "9" * 64
     wrong_initial = dict(a, initial_receipt_sha256="8" * 64)
     assert event.matched_evidence(wrong_initial, b)["architecture"]["eligible"]
     with pytest.raises(ValueError, match="UNBOUND_COMPACT_INITIAL"):

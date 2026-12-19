@@ -1057,9 +1057,50 @@ def matched_train_basis():
     )
 
 
+def matched_train_masks(basis):
+    """Bind the ordered control masks, even if both arms quote the same wrong digest."""
+    policy = read(gates.ref(host.POLICY))
+    lane = policy[SCALE.lower()]
+    terminal = read(lane["terminal"], host.EVIDENCE / SCALE / "TERMINAL.json")
+    plan = read(lane["plan"], host.EVIDENCE / (SCALE + "_PLAN.json"))
+    result = read(lane["result"], host.EVIDENCE / SCALE / "RESULT.json")
+    need(
+        terminal["status"] == "COMPLETE"
+        and terminal["exit_code"] == 0
+        and terminal["remaining_invocations"] == lane["remaining_invocations"] == 0
+        and lane["execution_authorized"] is lane["relaunch_allowed"] is False
+        and terminal["source_unchanged"] is result["source_unchanged"] is True
+        and terminal["test_data_used"]
+        is result["test_data_used"]
+        is result["dev_scored"]
+        is False
+        and result["optimizer_updates"] == 0
+        and terminal["result"] == lane["result"]
+        and terminal["plan"] == lane["plan"] == result["plan"]
+        and plan["parent_terminal"] == policy[SHARED_COLD.lower()]["terminal"]
+        and plan["name"] == SCALE
+        and plan["years"] == list(TRAIN)
+        and plan["basis"] == basis
+        and plan["specification"] == result["specification"]
+        and plan["specification"]["control"] == design(),
+        "ORDERED_MASK_SCOPE",
+    )
+    controls = [result["years"][str(y)]["control"] for y in TRAIN]
+    hashes = [v["row_masks_sha256"] for v in controls]
+    sha = event.hit.source._sha
+    need(
+        all(event._sha256(v) for v in hashes)
+        and [v["rows"] for v in controls] == basis["rows_per_partition"]
+        and sha([v["by_lead"] for v in controls]) == basis["target_support_sha256"],
+        "ORDERED_MASK_SUPPORT",
+    )
+    return sha(dict(visit_axis=basis["visit_axis_sha256"], yearly_masks=hashes))
+
+
 def matched_passage_evidence(compact, sequence):
     """Check authenticated arm metadata against the restored cohort, then each other."""
     basis = matched_train_basis()
+    basis["train_row_masks_sha256"] = matched_train_masks(basis)
     need(
         compact.get("initial_receipt_sha256")
         == basis.pop("compact_initial_receipt_sha256"),
