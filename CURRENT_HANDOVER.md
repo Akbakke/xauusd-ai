@@ -10,23 +10,68 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 stabilitet og avklarte feil og mangler. GC er fortsatt utsatt. 0,5 ATR er et
 utgangspunkt. Ingen ny terskel er valgt på DEV. TEST forblir forseglet.
 
-EXTEND 001 stoppet ved feil oppslag av INITIAL i den nestede
-fortsettelsesplanen etter oppstart 104. Ingen PLAN, CLAIM eller trening.
-EXTEND 002 bruker opprinnelig INITIAL fra forelderens metadata.
-Windows-loggen viste 6,116–6,163 s i første host_resources på fem
-oppstarter. Les minnetelleren separat før to signerte 2 s-kontroller.
+**EXTEND 002 fullført og forbrukt.** Kilde `0b96ddb2e`, oppstart 105,
+terminal `baab01edbaf2`, resultat `f7eb4fee1377`, SOURCE `7153d6c80c45`,
+FINAL `81c63d47d793`. Sluttarkivet er kontrollert ved ny lesing.
+Ingen aktiv jobb, trening er stengt. Fase 6 er utsatt.
 
-**Godkjent utvidelse 19.12, én kjøring.** Fortsett fra steg 32.
-Kjør 12 på forhånd fordelte hele batcher per TRAIN-år, totalt 48 nye
-oppdateringer per modell. Ingen gjentakelse av tidligere rader. Behold
-modell, AdamW, normalisering, prior og 0,5 M5-ATR. Etter steg 80 leses
-tilstanden tilbake før DEV-fasit åpnes. Ingen ny trening etter dette.
-Sammenlign logaritmisk tap med fast TRAIN-fordeling, retning med alltid
-OPP og siste endring. Bruk treff innen 10, 15, 20, 25, 30, 45 og 60 min
-til Brier-skår for tid og rangkorrelasjon med faktisk maksimalbevegelse
-i ATR på sammenhengende prisforløp. Gjenbrukt DEV 2025 og januar–juni
-2026 hver for seg. Ingen direkte prognose i dollar, modellvalg, TEST
-eller fase 6. Delvis utvalg kan ikke bestå full epokesammenligning.
+Begge modeller fortsatte fra steg 32 med AdamW og samme tilfeldighetstilstand.
+12 nye batcher à 256 rader fordelt over hvert av årene 2021–2024 ga
+12 288 nye rader og 17 839 risikoceller. Alle åtte lokale og åtte MTF-familier
+endret vekter på hvert nytt steg. Totalt 80 steg per modell på 20 480 ulike
+rader, ingen hel epoke. Kontrollpunkt `0102b61a6f5d` etter steg 80 ble lest
+tilbake før DEV-fasit og var uendret etter evaluering. Ingen refit eller utvalg.
+
+**Logaritmisk tap per utstedelse.** Lavere er bedre. Referansen bruker den
+faste fordelingen fra TRAIN. DEV er tidligere brukt til utvikling.
+
+| Periode | Rader | Referanse | Kompakt | Sekvens |
+| --- | ---: | ---: | ---: | ---: |
+| TRAIN, besøkte rader | 20 480 | 1,792963 | 1,762409 | 1,732297 |
+| DEV 2025 | 70 657 | 1,753175 | 1,739373 | 1,716070 |
+| DEV jan.–jun. 2026 | 34 658 | 1,758097 | 1,744577 | 1,734759 |
+
+**Retning.** Sekvens valgte OPP i alle 14 sammenligninger på samtlige
+rader med kjent første side og tilgjengelig, ikke-null siste M5-endring.
+Kompakt slo begge referanser ved 10–30 minutter i begge perioder, men
+fordelen var liten og forsvant mot alltid OPP ved 45 og 60 minutter i 2025.
+Overlappende horisonter er ikke uavhengige forsøk. Ingen dokumentert
+økonomisk fordel. Samme-bar-treff teller for tid, men har ukjent retning.
+
+**Tid og størrelse.** Treff ved 0,5 M5-ATR fra anker ved +5 min.
+Tid er målt som Brier-skår for treff innen fristen, med ukjente utfall
+utelatt. Lavere er bedre. ρ er Spearmans korrelasjon mellom varslet
+treffsannsynlighet og største absolutte prisutslag i ATR etter ankeret
+på sammenhengende forløp. Den måler rangering, ikke feil i en prisprognose.
+K og S står for kompakt og sekvens. Tider regnes fra utstedelse.
+
+| DEV | Min | Felles | OPP / S % | Siste % | K % | Brier referanse | Brier K | Brier S | ρ K | ρ S |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 10 | 46560 | 50,075 | 49,362 | 50,277 | 0,1998997 | 0,1954239 | 0,1905289 | 0,239 | 0,267 |
+| 2025 | 15 | 58814 | 50,117 | 49,259 | 50,247 | 0,0801852 | 0,0790621 | 0,0787786 | 0,240 | 0,274 |
+| 2025 | 20 | 62377 | 50,132 | 49,233 | 50,243 | 0,0332343 | 0,0330131 | 0,0329830 | 0,234 | 0,274 |
+| 2025 | 25 | 63687 | 50,142 | 49,257 | 50,172 | 0,0145834 | 0,0145371 | 0,0145201 | 0,232 | 0,276 |
+| 2025 | 30 | 64168 | 50,142 | 49,288 | 50,151 | 0,0074803 | 0,0074678 | 0,0074567 | 0,230 | 0,278 |
+| 2025 | 45 | 64569 | 50,174 | 49,284 | 50,132 | 0,0014286 | 0,0014283 | 0,0014568 | 0,230 | 0,279 |
+| 2025 | 60 | 64622 | 50,169 | 49,287 | 50,121 | 0,0004856 | 0,0004855 | 0,0005163 | 0,231 | 0,278 |
+| 2026 | 10 | 22622 | 49,580 | 48,957 | 50,044 | 0,2040087 | 0,2003138 | 0,1980398 | 0,209 | 0,243 |
+| 2026 | 15 | 28918 | 49,609 | 49,059 | 49,976 | 0,0820453 | 0,0812534 | 0,0822069 | 0,208 | 0,243 |
+| 2026 | 20 | 30744 | 49,600 | 49,122 | 49,997 | 0,0332325 | 0,0330820 | 0,0334090 | 0,197 | 0,240 |
+| 2026 | 25 | 31379 | 49,661 | 49,157 | 49,922 | 0,0149495 | 0,0149152 | 0,0149498 | 0,188 | 0,238 |
+| 2026 | 30 | 31635 | 49,660 | 49,196 | 49,894 | 0,0072746 | 0,0072680 | 0,0072651 | 0,182 | 0,237 |
+| 2026 | 45 | 31825 | 49,678 | 49,150 | 49,914 | 0,0011881 | 0,0011942 | 0,0012089 | 0,171 | 0,233 |
+| 2026 | 60 | 31842 | 49,683 | 49,149 | 49,925 | 0,0004594 | 0,0004656 | 0,0004817 | 0,167 | 0,232 |
+
+**Drift.** 657,04 s, 418 vaktsmålinger, maksimalt 62 °C GPU-kjerne,
+72 °C grafikkminne, 196,4 W og 4 614 MiB. EXTEND 001 stoppet før plan
+og CLAIM etter oppstart 104 ved feil oppslag av opprinnelige vekter.
+Rettet i 002 med egen regresjonstest. 22 fokuserte tester bestod.
+
+Første ressursmåling i Windows tok 6,116–6,163 s på fem oppstarter.
+`scripts/gx1_passage_telemetry_ready.py` leste minnetelleren separat
+på 6,442 s. Første ressursmåling i broen falt til 0,171 s. De signerte
+kontrollene tok 1,019 og 0,566 s uten endret 2 s-grense. Verifisert på
+én fysisk oppstart med dette tiltaket. Behold separat sjekk før preflight.
 
 **Begrenset trening fullført og lukket.** Kilde `35fd6b3c0`.
 Den forrige engangsplanen er forbrukt. Fase 6 er utsatt.
@@ -60,7 +105,7 @@ Ingen hel epoke, senere evaluering, modellvalg eller økonomisk konklusjon.
 FIT tok 354,12 sekunder. 231 målinger, maksimalt 56 °C GPU-kjerne,
 62 °C grafikkminne, 169,43 W og 3 708 MiB. Første sensorkall etter
 hver omstart fikk tidsavbrudd før CLAIM. Ny uendret kontroll bestod.
-Oppstartsproblemet er fortsatt åpent.
+Se den senere målingen etter EXTEND 002 ovenfor.
 
 **Avvik under kvalifisering.** WARM 001 og 002 stanset uten CLAIM
 ved vertskontroll av en Windows-oppgave i kø og en gjenbrukt prosess-ID.
@@ -214,10 +259,10 @@ senere horisonter uten å gi ny risikostøtte. For retning sammenlignes
 alltid OPP og siste endring mellom to tilstøtende M5-sluttkurser bare når
 første side er kjent og endringen er kjent og ulik null.
 
-**Neste steg.** Kvalifiser og utfør kun den godkjente utvidelsen
-etter tomgangskontroll og fysisk omstart. Mål oppstartstid for signert
-sensorforespørsel separat med `scripts/gx1_passage_telemetry_ready.py`.
-Ingen endring i tidsgrenser under preflight eller trening.
+**Neste steg.** Undersøk fordelingen av P(opp først) minus P(ned først)
+på fryste TRAIN-rader før eventuell oppskalering. Skill skjevhet i
+startfordelingen fra endringer lært i utgangslaget. Ingen ny kjøring
+godkjent. Behold 0,5 ATR som kontroll. Ikke velg terskel fra DEV.
 
 ## Startmodell 18. desember 2026 UTC
 
@@ -281,7 +326,7 @@ stemte med forrige kjøring.
 
 ## Treningsbudsjett
 
-Kun den avgrensede utvidelsen ovenfor er godkjent. Den gamle prisbanemodellen hadde
+Utvidelsen ovenfor er forbrukt. Den gamle prisbanemodellen hadde
 kontrollpunkter ved 1, 2, 4, 8, 16 og 30 epoker. Den stoppet etter første
 epoke med 1 109 oppdateringer. SCI005 gjorde 3 694. Delt INITIAL besøkte
 1 109 batcher med **null** oppdateringer. Disse tre resultatene kan ikke brukes
@@ -295,8 +340,7 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Neste modellspørsmål er om innlært første side og tid slår den faste
-   startfordelingen og kausale referanser. Krever egen admisjon før trening.
+2. Avklar ensidig OPP i sekvensmodellen og kalibrering av tid på TRAIN. Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
    Ingen valg av terskel eller horisont på gjenbrukt DEV. Alle familier og TF.
