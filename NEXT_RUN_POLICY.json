@@ -13314,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The current scope permits frozen TRAIN diagnosis and synthetic checks only. One frozen monthly reading of reused DEV from 2025 through June 2026 requires a scope extension. The original 2025 and 2026 aggregates cannot identify individual months. On approval qualify a fresh, exact one-shot plan with all nine inputs and the unchanged source trajectory. Bind long_result to the original extension result and restore its step 80 output. Pass original_dev and restored_opts to later. See passage_recent_readout_spec, passage_recent_replay_checks and passage_recent_restore_checks. Never rerun EXTEND. No training, TEST, collection, trading or deployment.",
+      "next_action": "Automatically qualify and run a single frozen step 80 monthly replay on reused 2025 and January-June 2026 DEV. Compare +60 direction on matched observations and reconcile original yearly values first. Zero training for this replay. The integrator independently qualifies and admits subsequent local TRAIN fits and reused DEV evaluations without asking again. Keep TEST sealed.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13396,13 +13396,23 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T13:07:08.055524+00:00",
+      "observed_utc": "2026-12-20T13:33:52.678187+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
         "verbatim": "Ja, fiks alt dette. Lag deg et m\u00e5l"
       },
       "paired_path_goal": {
+        "automatic_offline": {
+          "ask_before_reused_dev": false,
+          "ask_before_training": false,
+          "deploy_or_trade": false,
+          "evaluate_reused_dev": true,
+          "integrator_qualifies_each_plan": true,
+          "test_authorized": false,
+          "train_on_dev": false,
+          "train_on_train": true
+        },
         "bounded_training_control": {
           "active_stage": null,
           "additional_steps_per_arm": 48,
@@ -13430,7 +13440,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The current scope permits frozen TRAIN diagnosis and synthetic checks only. One frozen monthly reading of reused DEV from 2025 through June 2026 requires a scope extension. The original 2025 and 2026 aggregates cannot identify individual months. On approval qualify a fresh, exact one-shot plan with all nine inputs and the unchanged source trajectory. Bind long_result to the original extension result and restore its step 80 output. Pass original_dev and restored_opts to later. See passage_recent_readout_spec, passage_recent_replay_checks and passage_recent_restore_checks. Never rerun EXTEND. No training, TEST, collection, trading or deployment.",
+        "current_milestone": "Automatically qualify and run a single frozen step 80 monthly replay on reused 2025 and January-June 2026 DEV. Compare +60 direction on matched observations and reconcile original yearly values first. Zero training for this replay. The integrator independently qualifies and admits subsequent local TRAIN fits and reused DEV evaluations without asking again. Keep TEST sealed.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -44014,7 +44024,7 @@
           "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. Paired 32+48 full batches of 256 per arm covering 20,480 rows. No full epoch. No remaining training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
-        "operator_request": "19 Dec: continuous goal of qualifying TRAIN settings and demonstrating directional and executable net edge if supported. Operator permits a small offline training experiment if needed. Single integrator, no phase 5 or 6, no full fit.",
+        "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value.",
         "priorities": [
           "versioned as-of XAU practice calendar",
           "market-time target coverage",
@@ -44030,11 +44040,10 @@
         "recent_market": {
           "operator_priority": "NAA. Prioritize performance in the most recent eligible market from 2024 onward. Keep older history for required feature context, historical controls and stress only. No model selection on 2006-08.",
           "qualification": "Record last issue, last maturity and evidence age. Separate TRAIN (including overlap), reused DEV and genuinely untouched post-fit confirmation. Report each recent window, side mix, UP/DOWN recall, balanced accuracy, calibration, ranking and costs separately. Older results cannot offset deterioration in the latest window. No promotion or assertion about present conditions from stale evidence.",
-          "recent_source_admitted": false,
-          "test_authorized": false,
-          "training_authorized": false
+          "reused_dev_evaluation_authorized": true,
+          "test_authorized": false
         },
-        "scope": "Bounded TRAIN fit consumed. Frozen TRAIN diagnosis and focused synthetic checks of the first-passage mechanism only. No fit series, tuning, new DEV use, TEST or deployment.",
+        "scope": "Standing authorization for the integrator to qualify, admit and run new offline TRAIN fits and reused DEV evaluations automatically. Each exact one-shot plan retains all technical gates. Fit on TRAIN only. Reused DEV is development evidence. No TEST, GC, spending, trading or deployment.",
         "source_binding_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_DEEP_SOURCE_AUDIT_decf5ae64e04.json",
           "sha256": "aef78c648c881bee0087358f7d98086661f02475c46617d878534e7bb1e9f35a"
@@ -46070,7 +46079,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The current scope permits frozen TRAIN diagnosis and synthetic checks only. One frozen monthly reading of reused DEV from 2025 through June 2026 requires a scope extension. The original 2025 and 2026 aggregates cannot identify individual months. On approval qualify a fresh, exact one-shot plan with all nine inputs and the unchanged source trajectory. Bind long_result to the original extension result and restore its step 80 output. Pass original_dev and restored_opts to later. See passage_recent_readout_spec, passage_recent_replay_checks and passage_recent_restore_checks. Never rerun EXTEND. No training, TEST, collection, trading or deployment.",
+    "next_action": "Automatically qualify and run a single frozen step 80 monthly replay on reused 2025 and January-June 2026 DEV. Compare +60 direction on matched observations and reconcile original yearly values first. Zero training for this replay. The integrator independently qualifies and admits subsequent local TRAIN fits and reused DEV evaluations without asking again. Keep TEST sealed.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -46122,7 +46131,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T13:07:08.055524+00:00",
+    "observed_utc": "2026-12-20T13:33:52.678187+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57733,8 +57742,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The current scope permits frozen TRAIN diagnosis and synthetic checks only. One frozen monthly reading of reused DEV from 2025 through June 2026 requires a scope extension. The original 2025 and 2026 aggregates cannot identify individual months. On approval qualify a fresh, exact one-shot plan with all nine inputs and the unchanged source trajectory. Bind long_result to the original extension result and restore its step 80 output. Pass original_dev and restored_opts to later. See passage_recent_readout_spec, passage_recent_replay_checks and passage_recent_restore_checks. Never rerun EXTEND. No training, TEST, collection, trading or deployment.",
-  "observed_utc": "2026-12-20T13:07:08.055524+00:00",
+  "next_action": "Automatically qualify and run a single frozen step 80 monthly replay on reused 2025 and January-June 2026 DEV. Compare +60 direction on matched observations and reconcile original yearly values first. Zero training for this replay. The integrator independently qualifies and admits subsequent local TRAIN fits and reused DEV evaluations without asking again. Keep TEST sealed.",
+  "observed_utc": "2026-12-20T13:33:52.678187+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

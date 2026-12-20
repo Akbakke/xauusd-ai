@@ -21,9 +21,11 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
   Ingen daglige historikkvedlegg eller gjentatt gjennomgang av uendrede steg.
   Prosessobservasjon og eksakte terminalkvitteringer overstyrer prosa.
 - Ikke relanser fullførte, claimede eller avbrutte engangsplaner. Hver ny plan
-  trenger egen eksakt integratoradmisjon. Innen allerede autorisert lokalt mål/test
-  kvalifiserer og kjører integrator automatisk uten nytt operatørspørsmål
-  (GX1_RULES, presisering06.12). training_enabled=false stenger trening.
+  trenger egen eksakt integratoradmisjon. Integrator kvalifiserer og starter
+  lokal TRAIN-trening og ny evaluering på gjenbrukt DEV automatisk uten nytt
+  operatørspørsmål (GX1_RULES, fullmakt 20.12.2026). training_enabled=false
+  er lukket kjørestatus. Integrator åpner kun for kvalifisert trening og
+  lukker ved avslutning eller avbrudd. TEST forblir forseglet.
 - Én tung jobb innen CURRENT, alltid gjennom scripts/gx1_capped_run.sh og
   eksisterende maskinvarevakter. Separate prosjekter har separate prosjektlåser;
   dette svekker ingen kapasitets-, minne-, CPU-, effekt- eller temperaturgrense.

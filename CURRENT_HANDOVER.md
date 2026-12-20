@@ -12,8 +12,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 førstepasseringsutstedelse i det kontrollerte grunnlaget er 29. juni 2026
 kl. 23.55 UTC. Siste modning er 30. juni kl. 23.55 UTC, 172 døgn før
 gjennomgangen. Siste utstedelse er 173 døgn gammel. Ingen påstand om
-markedet i desember. Behold TEST forseglet. Ingen ny trening,
-DEV-skåring, innsamling eller handel.
+markedet i desember. Behold TEST forseglet. Lokale TRAIN-forsøk og
+nye målinger på gjenbrukt DEV kvalifiseres og kjøres automatisk.
 
 **Status for det nyeste markedet.** Ved +60 falt kompaktmodellens
 andel OPP-valg fra 70,80 % i 2025 til 41,15 % i første halvår 2026.
@@ -198,7 +198,7 @@ og bekrefter i seg selv ingen observert eller omsettelig pris.
 ble gjenskapt. Største tallavvik var under 4,5 × 10⁻¹⁶. Ingen ny
 markedsmåling. Se `paired_path_goal.evidence.passage_recent_reporting`.
 
-**Månedlig måling av steg 80 er spesifisert, uten kjøretilgang.**
+**Månedlig måling av steg 80.**
 De 2 483 registrerte feltene i EXTEND-kontrollpunktet inneholder ingen
 individuelle DEV-prognoser. Det gamle startpunktet er steg 32.
 Gjenbruk ferdig steg 80 fra resultatet med opprinnelig tilstand og
@@ -236,13 +236,19 @@ EXTEND trente fra steg 32 til 80 og skal ikke kjøres på nytt.
 44 fokuserte tester besto. En syntetisk gjennomgang dekket 42 tabeller
 og 378 kombinasjoner av måned, horisont og modell eller referanse.
 De ni filreferansene stemmer med lagrede metadata. Reell gjenoppretting
-og månedstall fra markedet gjenstår. Ingen ny kjøretilgang.
+og månedstall fra markedet gjenstår.
 Se `paired_path_goal.evidence.passage_recent_restore_checks`.
 
-**Neste steg** krever utvidet omfang for én fryst måling på gjenbrukt
-DEV og egen kvalifisert engangsplan. Aktiv status følger NEXT_RUN_POLICY.
-Ny uavhengig bekreftelse, netto og nytte i dagens marked er uavklart.
-TEST forblir forseglet. Ingen trening, innsamling, handel eller utrulling.
+**Stående fullmakt.** Integrator kvalifiserer og starter lokale
+TRAIN-forsøk og evalueringer på gjenbrukt DEV automatisk. Ikke spør om
+nytt samtykke. Se [GX1-reglene](GX1_RULES.md) og
+`paired_path_goal.automatic_offline`. Når det ikke pågår trening,
+er treningsporten lukket. Fullmakten gjelder fortsatt.
+
+**Neste steg** er å kvalifisere og kjøre én fryst månedsmåling på
+gjenbrukt DEV fra januar 2025 til juni 2026. Bruk steg 80 uten oppdatering
+og kontroller originalrapporten før tolkning. Aktiv status følger
+NEXT_RUN_POLICY. Uavhengig bekreftelse og netto er uavklart.
 
 ### 2024 kvartal for kvartal ved steg 80
 

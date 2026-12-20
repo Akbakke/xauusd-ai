@@ -88,6 +88,7 @@ def _passage(repo, role, stage):
         ("close_sign", "M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001"),
         ("close_activity", "M5_FIRST_PASSAGE_CLOSE_ACTIVITY_20261220_001"),
         ("after_ten", "M5_FIRST_PASSAGE_AFTER_TEN_20261220_001"),
+        ("recent", "M5_FIRST_PASSAGE_RECENT_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
@@ -131,8 +132,9 @@ def test_passage_refuses_unbound_history(fixture, fault):
 def test_passage_handover_shows_operator_scope_and_review_bindings(fixture, monkeypatch, source_only):
     reader, path, policy, _ = _passage(fixture, "gradient", "M5_FIRST_PASSAGE_GRADIENT_20261219_001")
     scope = {
-        "operator_request": "review only",
-        "scope": "frozen TRAIN",
+        "operator_request": "automatic offline",
+        "scope": "TRAIN fits and reused DEV",
+        "automatic_offline": {"train_on_train": True, "evaluate_reused_dev": True},
         "source_review": {"path": "inventory.json", "sha256": "a" * 64},
         "source_triage": {"path": "triage.json", "sha256": "b" * 64},
     }

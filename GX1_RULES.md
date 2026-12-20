@@ -15,6 +15,25 @@ er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
 
+## Stående fullmakt 20.12.2026 for utviklingsdata og trening
+
+Innen GX1-målet kvalifiserer og kjører integrator lokal offline trening
+på TRAIN og nye målinger på gjenbrukt DEV automatisk, uten å be operatøren
+om nytt samtykke. Dette erstatter tidligere krav om nytt ja og begrensning
+til én liten trening eller kun TRAIN-diagnostikk. Fullmakten gjelder også
+etter at en enkeltplan er avsluttet. Registrer hvert nytt forsøk separat.
+En brukt plan og eldre begrensninger i historiske bevis gjelder bare den
+opprinnelige kjøringen.
+
+Bruk én begrunnet endring om gangen og samme start, rader og budsjett for
+sammenligningen. Frys innstillinger og mål før DEV. Tren bare på TRAIN.
+Gjenbrukt DEV forblir utviklingsdata. Reserver urørt bekreftelse separat.
+Integratoren oppdaterer kjørestatus og åpner treningsporten automatisk
+bare for en kvalifisert, eksakt engangsplan. Lukk den igjen ved avslutning
+eller avbrudd. Kontroller fysisk omstart før trening, kilde, datagrunnlag,
+oppstart, ressurser og maskinvare som før. TEST forblir forseglet.
+Ingen nye fullmakter til GC, handel, paper, utrulling eller kostnader.
+
 ## Varig regel for alle GX1-agenter fra 19.12.2026
 
 Vær kritisk til modellen i hver oppgave. Let aktivt etter feil, mangler og
