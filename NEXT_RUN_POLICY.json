@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
-      "current_stage": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_stage": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PCOLD_20261220_001/TERMINAL.json",
-        "sha256": "be4a9707b555438430ec3b9f78a76797da1afc3a4251a5c303e7615a88d0a274"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
+        "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Post-hit paired COLD. Exact cold replay over 2021 tail and 2022 initial batch. No later evaluation or evidence of edge.",
+      "latest_terminal_evidence_scope": "One full TRAIN epoch all four matched variants. Each of 283363 rows used once. Four year states read back exactly. Predictions and recent DEV pending.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_pcold",
+      "latest_terminal_role": "paired_passage_pepoch",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8195,6 +8195,55 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PCOLD_20261220_001/TERMINAL.json",
           "sha256": "be4a9707b555438430ec3b9f78a76797da1afc3a4251a5c303e7615a88d0a274"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_pepoch_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/CLAIM.json",
+          "sha256": "960cae9e98530c6ffa0c0482ca4a2005e304d8593168503c8fa5108b2bec1502"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_FINAL.receipt.json",
+          "sha256": "8bd79cabe8d6703cdd522de71dd1e9628648c6005e870db5014738c8ea6f56e0"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_HOST_SCOPE.json",
+          "sha256": "34bf90a439b44cd0c13b2d3bc019f4a53678dd67c2ea694012e1227c5ae8eb70"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PLAN.json",
+          "sha256": "264045172d6aa93177c0c14e969789e4170d30185b5d1ec75aacef3e847aa2f3"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "757ca1e6b77fd188edf7a67d9bdb98064d8031ffe4a25f8e4ed8673d7b5db791"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PREFLIGHT.json",
+          "sha256": "6db41c473e87a6f2e3adca09081e270215174e275b73e7273dabb00208a4ac87"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "33badd7cb63c9e19ef2ec1959f90cd7eed8d6a1843f74f6adc321969467d18c5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/RESULT.json",
+          "sha256": "ce0e986378a038d7e6e1c2ad188a18bffe720fa3d7c272c48e6cbc215108aed9"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE.receipt.json",
+          "sha256": "9867a73f20c9af501035bab0c2bcbc794ad694ec0712c0003837a42fd44edd75"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
+          "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
         },
         "training_authorized": false
       },
@@ -13547,7 +13596,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bind the verified post-hit training objective and original control to one capped 1109-step TRAIN epoch from fresh identical INITIAL. Use all 283363 rows once, same randomness and independent restarts, preserve all masks and physical checks. Predeclare TRAIN and later reused DEV direction, reversal and calibration metrics before starting. No continuation on qualification weights, no further series, TEST, trading or deployment.",
+      "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13629,7 +13678,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T15:52:42.085051+00:00",
+      "observed_utc": "2026-12-20T20:04:12.801720+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13673,7 +13722,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Bind the verified post-hit training objective and original control to one capped 1109-step TRAIN epoch from fresh identical INITIAL. Use all 283363 rows once, same randomness and independent restarts, preserve all masks and physical checks. Predeclare TRAIN and later reused DEV direction, reversal and calibration metrics before starting. No continuation on qualification weights, no further series, TEST, trading or deployment.",
+        "current_milestone": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -45222,6 +45271,119 @@
             "updates_per_arm": 2,
             "wall_seconds": 141.629504352
           },
+          "post_hit_pepoch": {
+            "arm_count_per_version": 2,
+            "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "clock_minutes": [
+              5,
+              60
+            ],
+            "control_candidate_versions": 2,
+            "decision": "TRAIN_COMPLETE_FROZEN_EVALUATION_PENDING",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "evaluation": {
+              "TEST": false,
+              "comparison": "Direct vs full TRAIN prior. Always UP and last known sign for accuracy. First hit is a proxy only for close. Also report compact.",
+              "decision": "No scaling. Require lower direct Brier and log loss than TRAIN prior, AUC and balanced accuracy above 0.5, both recalls positive and lower reversal Brier vs INITIAL in both DEV years and latest quarter for encouraging evidence. Report first-hit deterioration and bias explicitly. No independent evidence or economic claim.",
+              "first": "Compare unchanged control and candidate on unique first hits at +60. Include first competing NLL, ambiguity, unresolved and missing counts.",
+              "fit": "One final checkpoint only. No selection or refitting.",
+              "later": "Reused DEV by month, 2025, 2026 H1, Q2 and June 2026. Latest first.",
+              "other": "Issue to +5, then +5 to each M5 through +60. Exact equality uses three-way scoring. No local FLAT from equality. No guessing across gaps. All 288 leads trained.",
+              "primary": "Sequence +60 close vs +5 on all known unequal pairs. Conditional up Brier, log loss, AUC, balanced accuracy, up and down recall, call bias and separation.",
+              "reversal": "Both ordered opposite boundary events at +60. Compare issued probabilities with INITIAL. Also score terminal direction on observed reversals and after unique or simultaneous first hit.",
+              "train": "All matched TRAIN rows by year. Report 2024 and Q4 separately."
+            },
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_FINAL.receipt.json",
+              "sha256": "8bd79cabe8d6703cdd522de71dd1e9628648c6005e870db5014738c8ea6f56e0"
+            },
+            "final_files": 14,
+            "final_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "full_epoch": true,
+            "gradient_norm_checks": 34,
+            "matched_rows": 283363,
+            "min_norm": 7.002256552368635e-08,
+            "minimum_support": [
+              44,
+              273,
+              378
+            ],
+            "optimizer_cursor": 1109,
+            "physical_windows_boot_id": 111,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PLAN.json",
+              "sha256": "264045172d6aa93177c0c14e969789e4170d30185b5d1ec75aacef3e847aa2f3"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "757ca1e6b77fd188edf7a67d9bdb98064d8031ffe4a25f8e4ed8673d7b5db791"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PREFLIGHT.json",
+              "sha256": "6db41c473e87a6f2e3adca09081e270215174e275b73e7273dabb00208a4ac87"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE_QUALIFICATION.json",
+              "sha256": "33badd7cb63c9e19ef2ec1959f90cd7eed8d6a1843f74f6adc321969467d18c5"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/RESULT.json",
+              "sha256": "ce0e986378a038d7e6e1c2ad188a18bffe720fa3d7c272c48e6cbc215108aed9"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE.receipt.json",
+              "sha256": "9867a73f20c9af501035bab0c2bcbc794ad694ec0712c0003837a42fd44edd75"
+            },
+            "source_commit": "47174cf804f415447a2281c06c1e2e9bd0f9db3a",
+            "source_files": 284,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
+              "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+            },
+            "test_data_used": false,
+            "total_updates": 4436,
+            "training_authorized": false,
+            "update_seconds": 13942.63015969201,
+            "updates_per_arm": 1109,
+            "wall_seconds": 14205.979829303,
+            "year_ends": [
+              [
+                277,
+                1,
+                2021,
+                276,
+                199
+              ],
+              [
+                554,
+                1,
+                2022,
+                276,
+                225
+              ],
+              [
+                831,
+                1,
+                2023,
+                276,
+                28
+              ],
+              [
+                1109,
+                1,
+                2024,
+                277,
+                31
+              ]
+            ],
+            "year_states": {
+              "2021": "07a1f47366fc269d9a93f17a900ee03e7385065ce799e526a3719d875e6d6d5b",
+              "2022": "907c42f9815e296528b40a0fa076fdc403e3f7c2aa10ee99ac08277e05f27369",
+              "2023": "a952339c11540c53147ad0bec78f3d3ea0e5b67811fe38b4516cb0fe8a3adb14",
+              "2024": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793"
+            }
+          },
           "post_hit_pwarm": {
             "arm_count_per_version": 2,
             "checkpoint_sha256": "dc019b56ffeab6416778cd5ccb6d62a7495790995dcebdc2608ae9ded86a5ce5",
@@ -46057,7 +46219,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -47459,8 +47621,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PCOLD_20261220_001/TERMINAL.json",
-      "sha256": "be4a9707b555438430ec3b9f78a76797da1afc3a4251a5c303e7615a88d0a274"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
+      "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -47468,9 +47630,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Post-hit paired COLD. Exact cold replay over 2021 tail and 2022 initial batch. No later evaluation or evidence of edge.",
+    "latest_terminal_evidence_scope": "One full TRAIN epoch all four matched variants. Each of 283363 rows used once. Four year states read back exactly. Predictions and recent DEV pending.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_pcold",
+    "latest_terminal_role": "paired_passage_pepoch",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -47483,7 +47645,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Bind the verified post-hit training objective and original control to one capped 1109-step TRAIN epoch from fresh identical INITIAL. Use all 283363 rows once, same randomness and independent restarts, preserve all masks and physical checks. Predeclare TRAIN and later reused DEV direction, reversal and calibration metrics before starting. No continuation on qualification weights, no further series, TEST, trading or deployment.",
+    "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -47535,7 +47697,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T15:52:42.085051+00:00",
+    "observed_utc": "2026-12-20T20:04:12.801720+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -47806,7 +47968,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -50353,6 +50515,55 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PCOLD_20261220_001/TERMINAL.json",
       "sha256": "be4a9707b555438430ec3b9f78a76797da1afc3a4251a5c303e7615a88d0a274"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_pepoch_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/CLAIM.json",
+      "sha256": "960cae9e98530c6ffa0c0482ca4a2005e304d8593168503c8fa5108b2bec1502"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_FINAL.receipt.json",
+      "sha256": "8bd79cabe8d6703cdd522de71dd1e9628648c6005e870db5014738c8ea6f56e0"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_HOST_SCOPE.json",
+      "sha256": "34bf90a439b44cd0c13b2d3bc019f4a53678dd67c2ea694012e1227c5ae8eb70"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PLAN.json",
+      "sha256": "264045172d6aa93177c0c14e969789e4170d30185b5d1ec75aacef3e847aa2f3"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "757ca1e6b77fd188edf7a67d9bdb98064d8031ffe4a25f8e4ed8673d7b5db791"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_PREFLIGHT.json",
+      "sha256": "6db41c473e87a6f2e3adca09081e270215174e275b73e7273dabb00208a4ac87"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "33badd7cb63c9e19ef2ec1959f90cd7eed8d6a1843f74f6adc321969467d18c5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/RESULT.json",
+      "sha256": "ce0e986378a038d7e6e1c2ad188a18bffe720fa3d7c272c48e6cbc215108aed9"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001_SOURCE.receipt.json",
+      "sha256": "9867a73f20c9af501035bab0c2bcbc794ad694ec0712c0003837a42fd44edd75"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
+      "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
     },
     "training_authorized": false
   },
@@ -59379,14 +59590,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bind the verified post-hit training objective and original control to one capped 1109-step TRAIN epoch from fresh identical INITIAL. Use all 283363 rows once, same randomness and independent restarts, preserve all masks and physical checks. Predeclare TRAIN and later reused DEV direction, reversal and calibration metrics before starting. No continuation on qualification weights, no further series, TEST, trading or deployment.",
-  "observed_utc": "2026-12-20T15:52:42.085051+00:00",
+  "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
+  "observed_utc": "2026-12-20T20:04:12.801720+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PCOLD_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

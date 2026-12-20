@@ -91,18 +91,21 @@ terminaler `bd8cbff8a483` og `be4a9707b555`. 66 fokuserte tester.
 Kilde og resultater er verifisert på samme disk. Se `post_hit_pwarm` og
 `post_hit_pcold` i `paired_path_goal.evidence`. Prediksjonsnytte gjenstår.
 
-**Én kontrollert TRAIN-epoke.** [Treneren](gx1/audit/native_m5_post_hit_epoch_v1.py)
-binder 1 109 kronologiske steg over 283 363 rader fra 2021–2024 per
-variant. Original og kandidat får identisk INITIAL, rader og tilfeldige
-masker. Før første steg gjennomgås alle år, observerte utfall og støtte
-til hvert tapsledd. Etter hver årsslutt lagres og gjenopprettes tilstanden
-til de fire modellene, AdamW og tilfeldige generatorer. Ingen videreføring
-fra deltestene. Kun steget etter siste rad brukes i vurderingen.
+**[Den første hele epoken](gx1/audit/native_m5_post_hit_epoch_v1.py) er fullført og forbrukt.**
+På Windows-oppstart 111 fikk original og kandidat de samme 283 363
+TRAIN-radene én gang hver, med identisk start og tilfeldige masker.
+Kompaktmodell og sekvensmodell fikk 1 109 steg hver i begge varianter.
+Alle 4 436 oppdateringer og alle fire sluttbatchene er kontrollert.
+Det minste antallet observerte celler i en batch var 44 for første treff,
+273 for motsatt treff og 378 for sluttkurs. Alle fire årssjekkpunkter er
+lest tilbake i trening og uavhengig etterpå. Kun steg 1 109 kan vurderes.
+Sluttilstand `51c90cd4776c`. Ingen videre trening.
 
-126 fokuserte tester besto. Bare `PEPOCH_20261220_001` har 21 600 s
-intern og 21 630 s ytre tidsramme. Maskinvaregrenser og standard
-tidsramme for deltestene er uendret. Admisjon og forbruk følger
-NEXT_RUN_POLICY. Ingen relansering av brukt plan.
+126 tester besto. Kilde `47174cf804`, terminal `1bdf1ebf2773`,
+resultat `ce0e986378a0`. Kjøretid 14 206 s, derav 13 943 s på stegene.
+SOURCE og FINAL har 284 og 14 verifiserte medlemmer på samme disk.
+Se `paired_path_goal.evidence.post_hit_pepoch`. Begge treningsporter
+er stengt. Senere prognoseverdi gjenstår.
 
 **Fastsatt vurdering.** Frys sluttmodellen. Rapportér TRAIN per år og
 nyere gjenbrukt DEV separat for 2025, første halvår 2026, andre kvartal
@@ -4066,10 +4069,10 @@ tilsvarer 33 270 steg og 8 500 890 radbesøk per modell. Ingen nye
 markedsrader ble trent. 71 tester besto. Syntetisk gjenopptakelse før
 en kort batch ga identisk kontrollsum etter neste fulle batch.
 
-Med fire modeller tok de seks målte stegene 12,0–13,5 sekunder hver.
-Ved samme fart gir 1 109 steg ca. 3,7–4,2 timer pluss innlesing,
-lagring og evaluering. Utvalget er lite. Dagens 870 sekunder for
-deltester dekker ikke en hel epoke. Én epoke skal vurderes før videre valg.
+Hele den første kontrollerte epoken tok 3 t 57 min inkludert innlesing
+og sjekkpunkter. Tidsrammen var 21 600 s internt og 21 630 s ytre kun
+for PEPOCH 001, med uendrede maskinvaregrenser. Kjøretiden er målt med
+fire modeller. Den omfatter ingen senere skåring.
 
 **Datadekning.** Tidligste faktiske M5-rad i manifestet som ba om
 2005-historikk er 19. mars 2006. Aktiv ukefiltrert kilde starter
