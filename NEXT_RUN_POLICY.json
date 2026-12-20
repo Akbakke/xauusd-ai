@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_PREHISTORY_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_PREHISTORY_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,24 +5505,19 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
-        "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+        "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
       },
       "latest_terminal_evidence_gaps": [
-        "authenticated past XAU practice schedule",
-        "learned calibration, late first-hit support and later transfer",
-        "matched full TRAIN pass and independent out-of-sample confirmation",
-        "isolated GC increment",
-        "untouched generalization and positive executable edge",
-        "sequence predicts UP on all common direction comparisons",
-        "continuous move forecast and later calibration beyond threshold ranking",
-        "Effect of changing the shared gradient on learned direction remains untested.",
-        "Local projections do not establish ranking or explain the history of the UP bias. The separate MFIT weight update was tested and rejected. No robust replacement.",
-        "No evidence that changing the early readout momentum improves learned direction or generalizes."
+        "prior use clearance for an older post-fit period",
+        "2006\u20132008 v1 source lacks an authenticated weekly closure binding",
+        "finite feature windows and true target support",
+        "authenticated historical practice schedule",
+        "independent direction and executable net of costs"
       ],
-      "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "PREHISTORY 001 complete. Only the time column decoded in three SHA-verified 2006\u20132008 M5 annual files. 223 weekly conflicts. Hypothetical clock capacity only. No prices decoded, no training or scoring.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_swing",
+      "latest_terminal_role": "paired_passage_prehistory",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7882,6 +7877,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
           "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_prehistory_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/CLAIM.json",
+          "sha256": "65af451b4a647493301668433aa12910d817397cf2b22082c41ea34407e1a8ad"
+        },
+        "dry_run": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_DRY_CAP.log",
+          "sha256": "b37da2a99139936d12af47de6bee5bf9a26c3d3ac11a9a44fe883a86c144d659"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_FINAL.receipt.json",
+          "sha256": "251330617fa50cd45394049c787708fd7338858f923952bbe116d88d2097af80"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_PLAN.json",
+          "sha256": "bf4134e41d98eace500dae72298ac3aeb751fa00ffd0449adda556d8627d0269"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_PREFLIGHT.json",
+          "sha256": "5ffd020da40a78a8cdb8594c98ef5aad42a72117794a9f95903a458cecf9b54e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "9e88da9f751bb7cc6d5c3c7a8082fe21e27c5b07752e106527536b64fa409966"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/RESULT.json",
+          "sha256": "2fa7af5bd67e32a95a904f58397d3a8db748bf0c3fc7818228e4bbc6d0450c34"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_SOURCE.receipt.json",
+          "sha256": "259633926d5d94bc82674f8f1a4c759029af03fa6a71e8eaee65a6902e544047"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+          "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
         },
         "training_authorized": false
       },
@@ -12780,7 +12820,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
+      "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12862,7 +12902,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T07:31:14.381406+00:00",
+      "observed_utc": "2026-12-20T07:52:24.295385+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12896,7 +12936,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
+        "current_milestone": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -27645,6 +27685,117 @@
               "minimum_hours": 24
             }
           },
+          "passage_prehistory": {
+            "calendar_changed": false,
+            "clock_only": true,
+            "columns_decoded": [
+              "time"
+            ],
+            "complete_request_ranges_checked": 97,
+            "conflicts_by_year": {
+              "2006": 69,
+              "2007": 49,
+              "2008": 105
+            },
+            "conflicts_with_current_weekly_mask": 223,
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "hypothetical_weekly_only": {
+              "closed_D1": 725,
+              "earliest_month_after_20480_clock_slots": "2008-05",
+              "first_471_D1_possible_issue_ns": 1199916000000000000,
+              "posthoc_first_after_20480_plus_8192_clock_slots": "2008-07",
+              "prior_capacity_24h_purge": {
+                "2008-01": 0,
+                "2008-02": 4276,
+                "2008-03": 10221,
+                "2008-04": 15924,
+                "2008-05": 22141,
+                "2008-06": 28550,
+                "2008-07": 34187,
+                "2008-08": 40571,
+                "2008-09": 46669,
+                "2008-10": 52537,
+                "2008-11": 58955,
+                "2008-12": 64748
+              },
+              "retained_starts": 198771,
+              "scope": "Necessary timestamp counts only. No month selected or reserved. Extra 8192 slots are a separate capacity check. No original checkpoint can score an earlier period."
+            },
+            "model_calls": 0,
+            "prior_use_review": {
+              "active_and_unfiltered_identical_source_chunk_records": 416,
+              "active_manifest": {
+                "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+                "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+              },
+              "binding_history_commit": "4d4794e470759da1275fbcfd2226d91f2464e349",
+              "duplicate_unfiltered_pre_2009_manifest": {
+                "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PAIR_20260927/MANIFEST.json",
+                "sha256": "7b73bc342d15579e3686326cf43dd3efc9752c6f30791c18791da254403b8977"
+              },
+              "first_fold_last_fit_outcome_utc": "2010-12-30T22:00:00+00:00",
+              "historical_proxy_intervals_per_horizon": 4002,
+              "identical_early_canonical_rows": true,
+              "identical_early_source_chunk_records": 524,
+              "intervals_2011_through_2016_per_horizon": 1697,
+              "limit": "Prior use in every year, not a statement about every month. The older 2006\u20132008 version is a lead for chronology review only.",
+              "same_5_and_20_day_hold_positions": true,
+              "scored_years": [
+                2011,
+                2012,
+                2013,
+                2014,
+                2015,
+                2016,
+                2017,
+                2018,
+                2019,
+                2020,
+                2021,
+                2022,
+                2023,
+                2024,
+                2025
+              ],
+              "swing_fit_metadata": {
+                "path": "/home/andre2/GX1_RUNS/TA_RESEARCH_20260929/ENTRY_DIRECTION_SWING_D1_20261011_015/FITS.json",
+                "sha256": "f2f98c13590700faf237c808e3fdd1be4f50a949dec4722b505fe3db3c561686"
+              },
+              "swing_preregistration_sha256": "389d84d4bdab5e2a108e89f20cd912ad36f1b80e5f4913b07c76024ab4d67985",
+              "swing_result": {
+                "path": "/home/andre2/GX1_RUNS/TA_RESEARCH_20260929/ENTRY_DIRECTION_SWING_D1_20261011_015/RESULT.json",
+                "sha256": "50b135b88b0793ae665c90c5900bb1eec1334c1279fc60385a5860b683a4beec"
+              },
+              "swing_terminal": {
+                "path": "/home/andre2/GX1_RUNS/TA_RESEARCH_20260929/ENTRY_DIRECTION_SWING_D1_20261011_015/TERMINAL.json",
+                "sha256": "2cac2e29651424ead046fd24845a6c237bb005b5ea481bd893fd5964cc746080"
+              },
+              "unfiltered_swing_manifest": {
+                "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_20260927/MANIFEST.json",
+                "sha256": "83af4819543c638369eaef4cc23e3805e73d7f853c89fc94e58b5233d8befb4b"
+              },
+              "weekly_filter_difference_M5_rows": 1410,
+              "weekly_only_closed_D1_upper_bound_before_2011": 414
+            },
+            "raw_v1_M5_starts": 198994,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/RESULT.json",
+              "sha256": "2fa7af5bd67e32a95a904f58397d3a8db748bf0c3fc7818228e4bbc6d0450c34"
+            },
+            "source_commit": "2e3eecbb44e0e7e031e044c789f84373121fd526",
+            "source_manifest": {
+              "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PRETEST_20260926/MANIFEST.json",
+              "sha256": "70d7b4f354a80ac89c440852683d9a5b0622b54fc38f2be3cfc18c6e239d3859"
+            },
+            "source_qualified": false,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+              "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_purged_side": {
             "TEST_authorized": false,
             "auc_order": [
@@ -32917,7 +33068,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_PREHISTORY_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -34319,24 +34470,19 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
-      "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+      "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
     },
     "latest_terminal_evidence_gaps": [
-      "authenticated past XAU practice schedule",
-      "learned calibration, late first-hit support and later transfer",
-      "matched full TRAIN pass and independent out-of-sample confirmation",
-      "isolated GC increment",
-      "untouched generalization and positive executable edge",
-      "sequence predicts UP on all common direction comparisons",
-      "continuous move forecast and later calibration beyond threshold ranking",
-      "Effect of changing the shared gradient on learned direction remains untested.",
-      "Local projections do not establish ranking or explain the history of the UP bias. The separate MFIT weight update was tested and rejected. No robust replacement.",
-      "No evidence that changing the early readout momentum improves learned direction or generalizes."
+      "prior use clearance for an older post-fit period",
+      "2006\u20132008 v1 source lacks an authenticated weekly closure binding",
+      "finite feature windows and true target support",
+      "authenticated historical practice schedule",
+      "independent direction and executable net of costs"
     ],
-    "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "PREHISTORY 001 complete. Only the time column decoded in three SHA-verified 2006\u20132008 M5 annual files. 223 weekly conflicts. Hypothetical clock capacity only. No prices decoded, no training or scoring.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_swing",
+    "latest_terminal_role": "paired_passage_prehistory",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -34349,7 +34495,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
+    "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -34401,7 +34547,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T07:31:14.381406+00:00",
+    "observed_utc": "2026-12-20T07:52:24.295385+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -34672,7 +34818,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_PREHISTORY_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -36900,6 +37046,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
       "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_prehistory_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/CLAIM.json",
+      "sha256": "65af451b4a647493301668433aa12910d817397cf2b22082c41ea34407e1a8ad"
+    },
+    "dry_run": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_DRY_CAP.log",
+      "sha256": "b37da2a99139936d12af47de6bee5bf9a26c3d3ac11a9a44fe883a86c144d659"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_FINAL.receipt.json",
+      "sha256": "251330617fa50cd45394049c787708fd7338858f923952bbe116d88d2097af80"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_PLAN.json",
+      "sha256": "bf4134e41d98eace500dae72298ac3aeb751fa00ffd0449adda556d8627d0269"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_PREFLIGHT.json",
+      "sha256": "5ffd020da40a78a8cdb8594c98ef5aad42a72117794a9f95903a458cecf9b54e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "9e88da9f751bb7cc6d5c3c7a8082fe21e27c5b07752e106527536b64fa409966"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/RESULT.json",
+      "sha256": "2fa7af5bd67e32a95a904f58397d3a8db748bf0c3fc7818228e4bbc6d0450c34"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001_SOURCE.receipt.json",
+      "sha256": "259633926d5d94bc82674f8f1a4c759029af03fa6a71e8eaee65a6902e544047"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+      "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
     },
     "training_authorized": false
   },
@@ -45472,14 +45663,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
-  "observed_utc": "2026-12-20T07:31:14.381406+00:00",
+  "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
+  "observed_utc": "2026-12-20T07:52:24.295385+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_PREHISTORY_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

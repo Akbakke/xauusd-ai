@@ -6,19 +6,63 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Førstepassering og eldre historikk
+### Klokke før 2009 – plass til en liten test, ingen godkjent periode
 
-Den aktive ukefiltrerte kilden starter 1. juni 2009. Fram til 2011
-har selv en full ukeklokke bare 414 hele D1-posisjoner etter V4 mot
-minstekravet 471. Swing-studien `50b135b88b07` skåret 2011–2025.
-Første tilpasning brukte utfall fra 2010. Dette er gjenbrukt historikk.
+**PREHISTORY 001 er fullført og forbrukt.** Den tekniske tidsaksen kan
+romme en tidligere modell. Ingen periode er valgt eller bekreftet urørt.
+Ingen ny trening eller påvist edge. Se `paired_path_goal.evidence.passage_prehistory`
+i policy. Terminal `a020afa4007b`, resultat `2fa7af5bd67e`, FINAL `251330617fa5`.
 
-[Klokkekontrollen](gx1/audit/native_m5_passage_prehistory_v1.py)
-undersøker et annet, eldre M5-arkiv. Planen gjelder kun tidskolonnen
-for 2006–2008. Kildebinding, år og tidsgrenser kontrolleres før bruk.
-Ukefilteret er hypotetisk for dette arkivet. Ingen prisdekoding,
-fasit, modellkall, trening, skåring eller ny kildeadgang for modellen.
-Vedtak og faktisk kjørestatus står i NEXT_RUN_POLICY.
+[Kontrollen](gx1/audit/native_m5_passage_prehistory_v1.py) sjekket
+filhashene for 2006–2008 og dekodet kun M5-kolonnen `time` én gang per år.
+Antall og klokkegrenser stemte med manifestet for alle 97 hele forespørselsintervaller.
+Den siste forespørselen over årsskiftet ble ikke sammenlignet som en hel bolk.
+Ingen priser, fasit, modellkall, TEST, ny innsamling eller kalenderendring.
+
+**Kilde.** De to eldste manifestene `70d7b4f3` og `7b73bc34` har identiske
+opplysninger og hasher for alle 524 kildebolker og samme hash for kanoniske
+rader. Disse er én historikk. Begge bruker stengningskontrakt v1.
+Av 198 994 M5-starter ligger 223 i den nåværende ukestengingen i New York
+(69 i 2006, 49 i 2007, 105 i 2008). Tidsstemplene alene avgjør ikke om
+prisene kunne handles. Ingen rad er endret eller fjernet i kilden.
+
+**Hypotetisk ukefilter.** Da gjenstår 198 771 starter og 725 lukkede
+D1-stolper. Tidligste mulige utstedelse med 471 D1 er 9. januar 2008
+kl. 22 UTC. Uavhengig gruppering på kl. 22 ga samme D1-akse som V4.
+Krev at 24 timer utløper strengt før neste grense. Tallene er øvre
+grenser før indikatorer, datagap, utvalg og fasit er kontrollert.
+
+| Måned i 2008 | Tidligere M5-tidspunkter | Innen måneden |
+|---|---:|---:|
+| April | 15 924 | 5 929 |
+| Mai | 22 141 | 6 124 |
+| Juni | 28 550 | 5 637 |
+| Juli | 34 187 | 6 105 |
+
+Et nytt fit må starte tidsriktig fra null. 80 steg à 256 krever
+20 480 ulike TRAIN-rader. Mai er første måned med plass på klokken.
+En separat etterberegning med ytterligere 8 192 egne kontrollrader gir
+28 672 rader. Juni mangler 122. Juli er første mulighet med dette antallet.
+Ingen påstand om fire separate treningsår, 8 192 rader i én måned eller
+tilstrekkelig statistisk styrke. Ingen eksisterende modell kan skåres bakover.
+
+**Tidligere bruk.** Den aktive ukefiltrerte kilden fra 1. juni 2009
+rekker høyst 414 lukkede D1 før 2011. Swing-resultatet `50b135b88b07`
+og tilpasningsloggen `f2f98c135907` viser utfall til 30. desember 2010
+i første fit og skåring i hvert år 2011–2025 på både 5 og 20 dager.
+2011–2016 alene omfatter 1 697 intervaller per horisont. Swing brukte
+de samme 416 underliggende kildebolkene som den aktive kilden, med
+1 410 flere M5-rader før ukefilter. Dette viser tidligere bruk av årene,
+uten å bevise dekning av hver måned.
+
+**Åpent.** I gjennomgåtte historiske forskningskonfigurasjoner fant vi
+ingen bekreftet retningsskåring for 2006–2008. Årslignende tall i
+`cohort_takes` var radindekser. Tidligere bruk til modellvalg og skåring
+må fortsatt avklares. Ukefilter v2 kan ikke tilskrives v1-kilden.
+Krev historisk øktbevis og egen kompatibilitetskontroll før en eventuell
+ny kildebinding. Hele historikken må da gi 252 gyldige D1-rader etter
+oppvarming og korrekte innganger på alle fem tidsrammer. Det må fryses
+egne tidligere statistikker, modell, mål og kontrollperiode før skåring.
 
 ### Kontroll av tidsgrenser for en urørt OANDA-måned
 
@@ -2709,7 +2753,10 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 
 ## Gjenværende arbeid og grenser
 
-1. Fremskaff versjonert dokumentasjon på OANDA practice XAU_USD/M5/MBA
+1. Avklar tidligere modellvalg og skåring for 2006–2008 og faktisk
+   ukestenging for den eldre M5-kilden. PREHISTORY avklarte tidskapasitet.
+   Ingen eldre blokk er godkjent. Fremskaff versjonert dokumentasjon på
+   OANDA practice XAU_USD/M5/MBA
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
