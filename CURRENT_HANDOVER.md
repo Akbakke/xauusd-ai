@@ -6,14 +6,48 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### SOLO_RANK 001 avventer kvalifisering
+### SOLO_RANK 001 er fullført. Bare NED for sekvens besto rangkontrollen på TRAIN
 
-[Den fryste kontrollen](gx1/audit/native_m5_passage_solo_rank_v1.py)
-gjelder de uendrede +60-skårene og alle sammenlignbare TRAIN-utstedelser.
-Sammenlign bare OPP og bare NED hver for seg mot alle kjente alternativer.
-Krev samme måned og siste M5-fortegn, og kontroller også samme dag, alle
-tolv femminuttersposisjoner og konsekvensen av ukjent fasit. Ingen
-modellkall, trening, DEV-skåring eller TEST. Se policy.
+**Fortsatt ingen påvist retningsfordel.** [Kontrollen](gx1/audit/native_m5_passage_solo_rank_v1.py)
+gjelder de opprinnelige skårene ved steg 80 på 235 046 sammenlignbare
+utstedelser fra 2021–2024. Sekvens valgte OPP i alle tilfeller. Svakere
+OPP-skår rangerte likevel baner med bare NED høyere enn de øvrige banene.
+Ingen prognose ble endret. Se `paired_path_goal.evidence.passage_solo_rank`.
+
+**Samme måned og siste M5-retning.** Fra +5 til +60 ved 0,5 M5-ATR.
+Kjent treff på motsatt side utelukker at bare den undersøkte grensen ble nådd, også
+når senere priser mangler. 46 256 av 230 334 kjente utfall ga bare OPP.
+45 890 av 230 538 ga bare NED. Henholdsvis 4 712 og 4 508 var ukjente.
+Begge rekkefølger, treff i samme bar og ingen treff inngår i sammenligningen.
+Lik skår teller et halvt par. Både alltid OPP og siste M5 gir AUC 0,5
+innen samme fortegn. Dagskolonnen krever også samme UTC-dag.
+Siste kolonne teller femminuttersposisjoner i timen med måneds-AUC over 0,5.
+
+| Modell | Mål | Måned | Dag | Posisjoner av 12 |
+|---|---|---:|---:|---:|
+| Sekvens | Bare NED | 0,513900 | 0,508918 | 12 |
+| Sekvens | Bare OPP | 0,493742 | 0,488725 | 2 |
+| Kompakt | Bare NED | 0,477970 | 0,445950 | 0 |
+| Kompakt | Bare OPP | 0,504445 | 0,477024 | 8 |
+
+**Stabilitet.** Sekvens for bare NED slo 0,5 i 35 av 47 måneder og
+14 av 16 kvartaler. Årsvis innen måned var AUC 0,523849, 0,511678,
+0,510076 og 0,511643. Ved 10 000 parede trekk av kvartaler ble
+2,5–97,5-persentilene 0,507438–0,519909 for måned og 0,502851–0,514710
+for dag. Dette er overlappende, gjenbrukte TRAIN-data.
+
+**Hva skiller skåren?** Av 90 914 541 par var det 2 527 359 flere
+riktig enn feil rangerte. 2 133 380 (84,41 %) kom fra sammenligninger
+med begge grenser nådd. Derav 992 405 ved treff i samme bar. Mot bare
+OPP var AUC 0,505947. Hvis alle ukjente får den minst gunstige fasiten
+for rangeringen innen måned og fortegn, gjenstår kun 2 171 par i pluss.
+Dette gjelder mulige utfall, ingen statistisk sikkerhetsmargin.
+
+**Kontroll.** Kilde `cec93e3a8`, plan `6c159c4ca013`, resultat
+`e9b8372acb65`, terminal `957f09cedf3b`, SOURCE `bc6ec364d7d4`,
+FINAL `58b0afef0921`. 184 og 10 medlemmer lest tilbake på samme disk.
+99 tester, 1 663 uavhengige kontroller uten avvik. 13,46 s. Ingen
+modellkall, trening, ny DEV-skåring, TEST eller aktiv kjøring.
 
 ### ORDERED_CHECK 001 er fullført. Kompakt slo alltid OPP i 2023 og tapte i 2024
 
@@ -1865,7 +1899,7 @@ M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
 PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001, LEAD_COVERAGE 001,
-OPPOSITE 001 og ORDERED_CHECK 001 er forbrukt.
+OPPOSITE 001, ORDERED_CHECK 001 og SOLO_RANK 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1874,7 +1908,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se ORDERED_CHECK 001 og OPPOSITE 001 ovenfor.
+står uløst. Se SOLO_RANK 001 og ORDERED_CHECK 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -2353,10 +2387,10 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller om samme +60-skår rangerer bare OPP og bare NED mot alle
-   øvrige avgjørbare forløp, også når begge grenser nås. Bind begge
-   retninger, samme måned og siste M5-retning, alle fire TRAIN-år og
-   alle ukjente utfall før ny fryst admisjon. Ingen valg etter fasit.
+2. Kontroller NED-rangeringen fra SOLO_RANK ved identisk femminutt
+   i New York, UTC-måned og siste M5-retning. Sammenlign med siste
+   M5-bredde delt på kjent ATR14. Skill retning fra aktivitet på samme
+   par. Krev egen fryst admisjon før ny lesing av priser eller prognoser.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

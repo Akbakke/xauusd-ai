@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_ORDERED_CHECK_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SOLO_RANK_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_ORDERED_CHECK_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SOLO_RANK_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001/TERMINAL.json",
-        "sha256": "e7a8037e78a81dda82352946c6fc8fd4a6912d83bc76f566033902476ef84910"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
+        "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "ORDERED_CHECK 001 complete. Step 80 archived choices and observed TRAIN labels. Timing gradients on reference logits only. No model calls, fitting, DEV scoring, TEST or promotion.",
+      "latest_terminal_evidence_scope": "SOLO_RANK 001 complete. Frozen TRAIN issue scores for one-sided outcomes. No model calls, fitting, DEV scoring, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_ordered_check",
+      "latest_terminal_role": "paired_passage_solo_rank",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8349,6 +8349,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/TERMINAL.json",
           "sha256": "af0ac816c8eec9fa22a1eb50838b313625f7dc7ef04914637aaff26b42507072"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_solo_rank_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/CLAIM.json",
+          "sha256": "a72a1df45cd5ace94c2dc6cccc252d2baaf9dc96c93c3a96f6b1696ab3ae6e00"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "4d833322c0be8c1f384cde511be423bb8113caff17becc7260245a30faca044d"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_FINAL.receipt.json",
+          "sha256": "58b0afef092142cace8871eebae14095dcdde5573d9d87677ca57b7d7a3f25e2"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_PLAN.json",
+          "sha256": "6c159c4ca013ed97848bdc2a4037755e884d7be8c04a4b02b3d453d736c3ee2d"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_PREFLIGHT.json",
+          "sha256": "3935646607d13620216d3e8a96a6426c517acdffa69b120331d09c8cd13018b0"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "dd44b4d061f5e0f5187009b7c4ede651109aa419082f5c43a74914449d37fae3"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/RESULT.json",
+          "sha256": "e9b8372acb659a19707909f0315effe36fae9dd0dff54e7b932a22e870099393"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_SOURCE.receipt.json",
+          "sha256": "bc6ec364d7d4a48311fa9042930ac691ed92ca822f13adf574f52f844200e741"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
+          "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
         },
         "training_authorized": false
       },
@@ -12554,7 +12599,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the inverse-age benchmark for conditional timing only. The first-passage sequence always votes UP and the compact one-sided advantage reverses across 2023 and 2024 even under opposite resolutions of missing data. Do not promote either or repeat optimizer ablations. Next test whether the existing continuous +60 scores can rank UP-only and DOWN-only paths at issue against all other decidable outcomes, including two-sided and no-hit outcomes. Prebind identical issue dates, both directions, comparison within calendar month and last M5 sign, explicit unknowns including side-specific censoring, the same four TRAIN years, and full coverage. Keep simultaneous and ordered two-sided events separate. Require a fresh frozen admission before payload reads. No cutoffs, thresholds, new model calls, fitting, DEV scoring, TEST, trading or deployment.",
+      "next_action": "Probe the apparent DOWN-only ranking on all the same archived TRAIN issues. Use one frozen context comparison. Keep the +60 scoring rule and both directions. Reproduce SOLO_RANK within month and last M5 sign. Match additionally on the exact New York five-minute issue slot. Compare to the negative range of the last closed M5 bar divided by its issue ATR14 as a direction-free activity reference. Report on identical pairs and 16 calendar quarters. Isolate one-sided versus two-sided paths from UP-only versus DOWN-only. Separate same-bar, ordered and censored outcomes. Keep year stability, coverage, earlier observation and tie checks explicit. No threshold, score reversal as a strategy, fitting, model calls, DEV scoring, TEST or trading. Require new frozen admission before payload reads.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12636,7 +12681,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:57:41.222942+00:00",
+      "observed_utc": "2026-12-20T06:08:04.207669+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12670,7 +12715,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the inverse-age benchmark for conditional timing only. The first-passage sequence always votes UP and the compact one-sided advantage reverses across 2023 and 2024 even under opposite resolutions of missing data. Do not promote either or repeat optimizer ablations. Next test whether the existing continuous +60 scores can rank UP-only and DOWN-only paths at issue against all other decidable outcomes, including two-sided and no-hit outcomes. Prebind identical issue dates, both directions, comparison within calendar month and last M5 sign, explicit unknowns including side-specific censoring, the same four TRAIN years, and full coverage. Keep simultaneous and ordered two-sided events separate. Require a fresh frozen admission before payload reads. No cutoffs, thresholds, new model calls, fitting, DEV scoring, TEST, trading or deployment.",
+        "current_milestone": "Probe the apparent DOWN-only ranking on all the same archived TRAIN issues. Use one frozen context comparison. Keep the +60 scoring rule and both directions. Reproduce SOLO_RANK within month and last M5 sign. Match additionally on the exact New York five-minute issue slot. Compare to the negative range of the last closed M5 bar divided by its issue ATR14 as a direction-free activity reference. Report on identical pairs and 16 calendar quarters. Isolate one-sided versus two-sided paths from UP-only versus DOWN-only. Separate same-bar, ordered and censored outcomes. Keep year stability, coverage, earlier observation and tie checks explicit. No threshold, score reversal as a strategy, fitting, model calls, DEV scoring, TEST or trading. Require new frozen admission before payload reads.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -30055,6 +30100,359 @@
             },
             "verification": "Reopened verified output locally. Independently reconstructed all 239936 matched observations by UTC time, average ranks including tied predictions and exact pair counts for each sign, month and offset. Quarter multiplicities instead of indexing. Contributions are same sign and opposite sign portions of overall monthly AUC minus half."
           },
+          "passage_solo_rank": {
+            "TEST_authorized": false,
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "comparable_sha256": "61a61b2f0249d3fc6e56691219f98eeabb81e50ecb863f6e07d8d5d8de79131c",
+            "conclusion": "Only sequence DOWN-only passes. The original sequence vote is UP on all comparable issues. Comparisons to two-sided paths explain 2133380 of 2527359 excess wins, 992405 of them from same-bar hits. Check for clock and activity effects. No trading or directional edge proven.",
+            "control_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "decision": "DOWN_ONLY_SEQUENCE_RANK_PASSES_TRAIN_ONLY_NO_EDGE",
+            "definition": "Retain the exact ORDERED_CHECK cohort and nine states. A first UP followed by censoring cannot be DOWN-only and vice versa. Exclude unknown first or unresolved same side from the corresponding ranking. Use unaltered signed scores for UP and their negatives for DOWN. Compare only like dates and signs between scores. Report full issue counts, losses of support, day and month AUC within last sign, negative class contributions, all twelve fixed offsets, annual results and paired calendar-quarter resampling. Bound sign of excess wins under arbitrary completions of the missing labels.",
+            "dev_scored": false,
+            "focused_tests": 99,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_HOST_20261220T060407483030Z.json",
+              "sha256": "e6de70b1318a09f480ec55014daa97df2df9339268eb17e5433195c3ee7a7a5e"
+            },
+            "minimum_separation_ns": 90000000000000,
+            "model_weights_unchanged": true,
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_PLAN.json",
+              "sha256": "6c159c4ca013ed97848bdc2a4037755e884d7be8c04a4b02b3d453d736c3ee2d"
+            },
+            "raw_tape": {
+              "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+              "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/RESULT.json",
+              "sha256": "e9b8372acb659a19707909f0315effe36fae9dd0dff54e7b932a22e870099393"
+            },
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "sequence_forwards": 0,
+            "sides": {
+              "down_only": {
+                "compact": {
+                  "auc": 0.4779704491936004,
+                  "bounds": [
+                    -7710676,
+                    -1640780
+                  ],
+                  "daily": {
+                    "auc": 0.4459504435475168,
+                    "lower": 0.4383963436186249,
+                    "upper": 0.45432364904260036,
+                    "years": [
+                      0.43592984383416195,
+                      0.44240341352459694,
+                      0.4501690567417087,
+                      0.4540484255576195
+                    ]
+                  },
+                  "lower": 0.4714493155368301,
+                  "months_above_half": 6,
+                  "offsets": 0,
+                  "pairs_net": {
+                    "both": [
+                      8035921,
+                      -1039035
+                    ],
+                    "down": [
+                      0,
+                      0
+                    ],
+                    "down_censored": [
+                      0,
+                      0
+                    ],
+                    "down_up": [
+                      29663951,
+                      -1393769
+                    ],
+                    "no_hit": [
+                      63780,
+                      6756
+                    ],
+                    "unknown": [
+                      0,
+                      0
+                    ],
+                    "up": [
+                      22735542,
+                      -659620
+                    ],
+                    "up_censored": [
+                      1226449,
+                      171253
+                    ],
+                    "up_down": [
+                      29188898,
+                      -1091198
+                    ]
+                  },
+                  "passed": false,
+                  "quarters_above_half": 1,
+                  "upper": 0.48443944684945695,
+                  "years": [
+                    0.47168751946916837,
+                    0.48510182229543447,
+                    0.4786988706236797,
+                    0.47526128721124483
+                  ]
+                },
+                "known": 230538,
+                "positive": 45890,
+                "positive_sha256": "d3c6bb580aacd2e012795010db05bf29de1cf4c1a81accd5df12dc9af0094eff",
+                "sequence": {
+                  "auc": 0.5138996412026102,
+                  "bounds": [
+                    2171,
+                    4938711
+                  ],
+                  "daily": {
+                    "auc": 0.5089182189031102,
+                    "lower": 0.5028514756137584,
+                    "upper": 0.5147098284976606,
+                    "years": [
+                      0.5172919650360267,
+                      0.5077501618767745,
+                      0.5055131100565916,
+                      0.5062839942742883
+                    ]
+                  },
+                  "lower": 0.5074378814863144,
+                  "months_above_half": 35,
+                  "offsets": 12,
+                  "pairs_net": {
+                    "both": [
+                      8035921,
+                      992405
+                    ],
+                    "down": [
+                      0,
+                      0
+                    ],
+                    "down_censored": [
+                      0,
+                      0
+                    ],
+                    "down_up": [
+                      29663951,
+                      629711
+                    ],
+                    "no_hit": [
+                      63780,
+                      19342
+                    ],
+                    "unknown": [
+                      0,
+                      0
+                    ],
+                    "up": [
+                      22735542,
+                      270400
+                    ],
+                    "up_censored": [
+                      1226449,
+                      104237
+                    ],
+                    "up_down": [
+                      29188898,
+                      511264
+                    ]
+                  },
+                  "passed": true,
+                  "quarters_above_half": 14,
+                  "upper": 0.5199092538481607,
+                  "years": [
+                    0.5238488113852169,
+                    0.5116778549766334,
+                    0.5100760756840648,
+                    0.511642600054131
+                  ]
+                },
+                "source_sha256": "73ae47defbb3d0d362fa1b5065d55209797b7c3c62c05e4264ee26f4977491c6",
+                "unknown": 4508,
+                "unknown_sha256": "c07e043a15643dbaa1971a6d5fda04d2cbf8e9a9a96021ee3af60a530b931a33"
+              },
+              "up_only": {
+                "compact": {
+                  "auc": 0.5044445072687441,
+                  "bounds": [
+                    -1686575,
+                    4608986
+                  ],
+                  "daily": {
+                    "auc": 0.4770239951040444,
+                    "lower": 0.4690380565507071,
+                    "upper": 0.48448660460114246,
+                    "years": [
+                      0.4827532602451985,
+                      0.45478127368217364,
+                      0.48916354573267223,
+                      0.4813420962054253
+                    ]
+                  },
+                  "lower": 0.4986140345356198,
+                  "months_above_half": 28,
+                  "offsets": 8,
+                  "pairs_net": {
+                    "both": [
+                      8105619,
+                      836951
+                    ],
+                    "down": [
+                      22735542,
+                      -659620
+                    ],
+                    "down_censored": [
+                      1138621,
+                      -177177
+                    ],
+                    "down_up": [
+                      29937833,
+                      562731
+                    ],
+                    "no_hit": [
+                      63547,
+                      -9475
+                    ],
+                    "unknown": [
+                      0,
+                      0
+                    ],
+                    "up": [
+                      0,
+                      0
+                    ],
+                    "up_censored": [
+                      0,
+                      0
+                    ],
+                    "up_down": [
+                      29384759,
+                      258743
+                    ]
+                  },
+                  "passed": false,
+                  "quarters_above_half": 10,
+                  "upper": 0.5105182063618159,
+                  "years": [
+                    0.509220372973086,
+                    0.49632558077748845,
+                    0.5149938176304051,
+                    0.4978231063824956
+                  ]
+                },
+                "known": 230334,
+                "positive": 46256,
+                "positive_sha256": "e64b364d575e87b3bb825f731a5bbf6807af8dfa23b08bdb08f77657a709c4df",
+                "sequence": {
+                  "auc": 0.4937419390759493,
+                  "bounds": [
+                    -3599442,
+                    1541015
+                  ],
+                  "daily": {
+                    "auc": 0.4887250721928767,
+                    "lower": 0.48135071217632625,
+                    "upper": 0.4960371986742827,
+                    "years": [
+                      0.47694083880104116,
+                      0.49217832948451395,
+                      0.49408561029644477,
+                      0.4902489235824734
+                    ]
+                  },
+                  "lower": 0.48659558136044545,
+                  "months_above_half": 13,
+                  "offsets": 2,
+                  "pairs_net": {
+                    "both": [
+                      8105619,
+                      -883241
+                    ],
+                    "down": [
+                      22735542,
+                      270400
+                    ],
+                    "down_censored": [
+                      1138621,
+                      -74939
+                    ],
+                    "down_up": [
+                      29937833,
+                      -278151
+                    ],
+                    "no_hit": [
+                      63547,
+                      -18995
+                    ],
+                    "unknown": [
+                      0,
+                      0
+                    ],
+                    "up": [
+                      0,
+                      0
+                    ],
+                    "up_censored": [
+                      0,
+                      0
+                    ],
+                    "up_down": [
+                      29384759,
+                      -158621
+                    ]
+                  },
+                  "passed": false,
+                  "quarters_above_half": 5,
+                  "upper": 0.5012154175469845,
+                  "years": [
+                    0.48457330459750003,
+                    0.4984004106279825,
+                    0.49698855662411945,
+                    0.493752213054607
+                  ]
+                },
+                "source_sha256": "486c889f79b11e45be618f8a417a81179fe3df8dc1ad346f1db2f5a81daa43d3",
+                "unknown": 4712,
+                "unknown_sha256": "8df85cc03ce53645ac1248858a0420501dfeacc3d11af167a597ce3c78a875ed"
+              }
+            },
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 160,
+            "state_order": [
+              "no_hit",
+              "up",
+              "down",
+              "both",
+              "unknown",
+              "up_down",
+              "down_up",
+              "up_censored",
+              "down_censored"
+            ],
+            "state_sha256": "ed45584964ebc8d727a32a3b3a735408b9b25e08848e19666eff9520b43b3eee",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
+              "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 1663,
+              "description": "Independent exact TRAIN grid, actual visited intervals, scalar ATR and high/low arrival times. All score and label joins and nine states. Distinct sorted score blocks verify the monthly, last-sign, offset and day ledgers and category counts. Alternative median completions verify net win bounds. Quarter multiplicities confirm temporal intervals and annual summaries.",
+              "max_error": 0.0
+            }
+          },
           "passage_update_scope": "Complete. Four warm steps, exact replay of steps 3 and 4 after physical reboot from step 2. Separate boot for 32 steps per model from original INITIAL. No DEV, TEST, selection or scaling.",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
@@ -30760,7 +31158,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_ORDERED_CHECK_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_SOLO_RANK_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -32162,8 +32560,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001/TERMINAL.json",
-      "sha256": "e7a8037e78a81dda82352946c6fc8fd4a6912d83bc76f566033902476ef84910"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
+      "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -32177,9 +32575,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "ORDERED_CHECK 001 complete. Step 80 archived choices and observed TRAIN labels. Timing gradients on reference logits only. No model calls, fitting, DEV scoring, TEST or promotion.",
+    "latest_terminal_evidence_scope": "SOLO_RANK 001 complete. Frozen TRAIN issue scores for one-sided outcomes. No model calls, fitting, DEV scoring, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_ordered_check",
+    "latest_terminal_role": "paired_passage_solo_rank",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -32192,7 +32590,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the inverse-age benchmark for conditional timing only. The first-passage sequence always votes UP and the compact one-sided advantage reverses across 2023 and 2024 even under opposite resolutions of missing data. Do not promote either or repeat optimizer ablations. Next test whether the existing continuous +60 scores can rank UP-only and DOWN-only paths at issue against all other decidable outcomes, including two-sided and no-hit outcomes. Prebind identical issue dates, both directions, comparison within calendar month and last M5 sign, explicit unknowns including side-specific censoring, the same four TRAIN years, and full coverage. Keep simultaneous and ordered two-sided events separate. Require a fresh frozen admission before payload reads. No cutoffs, thresholds, new model calls, fitting, DEV scoring, TEST, trading or deployment.",
+    "next_action": "Probe the apparent DOWN-only ranking on all the same archived TRAIN issues. Use one frozen context comparison. Keep the +60 scoring rule and both directions. Reproduce SOLO_RANK within month and last M5 sign. Match additionally on the exact New York five-minute issue slot. Compare to the negative range of the last closed M5 bar divided by its issue ATR14 as a direction-free activity reference. Report on identical pairs and 16 calendar quarters. Isolate one-sided versus two-sided paths from UP-only versus DOWN-only. Separate same-bar, ordered and censored outcomes. Keep year stability, coverage, earlier observation and tie checks explicit. No threshold, score reversal as a strategy, fitting, model calls, DEV scoring, TEST or trading. Require new frozen admission before payload reads.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -32244,7 +32642,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:57:41.222942+00:00",
+    "observed_utc": "2026-12-20T06:08:04.207669+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -32486,7 +32884,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_ORDERED_CHECK_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_SOLO_RANK_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -35181,6 +35579,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/TERMINAL.json",
       "sha256": "af0ac816c8eec9fa22a1eb50838b313625f7dc7ef04914637aaff26b42507072"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_solo_rank_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/CLAIM.json",
+      "sha256": "a72a1df45cd5ace94c2dc6cccc252d2baaf9dc96c93c3a96f6b1696ab3ae6e00"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "4d833322c0be8c1f384cde511be423bb8113caff17becc7260245a30faca044d"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_FINAL.receipt.json",
+      "sha256": "58b0afef092142cace8871eebae14095dcdde5573d9d87677ca57b7d7a3f25e2"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_PLAN.json",
+      "sha256": "6c159c4ca013ed97848bdc2a4037755e884d7be8c04a4b02b3d453d736c3ee2d"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_PREFLIGHT.json",
+      "sha256": "3935646607d13620216d3e8a96a6426c517acdffa69b120331d09c8cd13018b0"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "dd44b4d061f5e0f5187009b7c4ede651109aa419082f5c43a74914449d37fae3"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/RESULT.json",
+      "sha256": "e9b8372acb659a19707909f0315effe36fae9dd0dff54e7b932a22e870099393"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001_SOURCE.receipt.json",
+      "sha256": "bc6ec364d7d4a48311fa9042930ac691ed92ca822f13adf574f52f844200e741"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
+      "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
     },
     "training_authorized": false
   },
@@ -43060,14 +43503,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the inverse-age benchmark for conditional timing only. The first-passage sequence always votes UP and the compact one-sided advantage reverses across 2023 and 2024 even under opposite resolutions of missing data. Do not promote either or repeat optimizer ablations. Next test whether the existing continuous +60 scores can rank UP-only and DOWN-only paths at issue against all other decidable outcomes, including two-sided and no-hit outcomes. Prebind identical issue dates, both directions, comparison within calendar month and last M5 sign, explicit unknowns including side-specific censoring, the same four TRAIN years, and full coverage. Keep simultaneous and ordered two-sided events separate. Require a fresh frozen admission before payload reads. No cutoffs, thresholds, new model calls, fitting, DEV scoring, TEST, trading or deployment.",
-  "observed_utc": "2026-12-20T05:57:41.222942+00:00",
+  "next_action": "Probe the apparent DOWN-only ranking on all the same archived TRAIN issues. Use one frozen context comparison. Keep the +60 scoring rule and both directions. Reproduce SOLO_RANK within month and last M5 sign. Match additionally on the exact New York five-minute issue slot. Compare to the negative range of the last closed M5 bar divided by its issue ATR14 as a direction-free activity reference. Report on identical pairs and 16 calendar quarters. Isolate one-sided versus two-sided paths from UP-only versus DOWN-only. Separate same-bar, ordered and censored outcomes. Keep year stability, coverage, earlier observation and tie checks explicit. No threshold, score reversal as a strategy, fitting, model calls, DEV scoring, TEST or trading. Require new frozen admission before payload reads.",
+  "observed_utc": "2026-12-20T06:08:04.207669+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_ORDERED_CHECK_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SOLO_RANK_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
