@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
-        "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
+        "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "CLOSE_AGREEMENT 001 complete. Frozen TRAIN step 80 choices with unchanged +5 anchor. Full terminal and paired eligibility separated. No fitting, selection, DEV scoring, TEST or promotion.",
+      "latest_terminal_evidence_scope": "LEAD_COVERAGE 001 complete. TRAIN anchored at +5 across all 288 issue leads. Exact +60 replay. No model call, fitting, DEV scoring, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_close_agreement",
+      "latest_terminal_role": "paired_passage_lead_coverage",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7375,6 +7375,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
           "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_lead_coverage_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/CLAIM.json",
+          "sha256": "ecb8f86d1c73e7cd041e3bd05bd03a42b10a280a57f631506fa044dbde929863"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "90ba78f5b984c954d858f99b18709785d831e64f3a6fc28ad3082447f0e92bf4"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_FINAL.receipt.json",
+          "sha256": "20da2121c641021df5469e099f0dcf7e655904d6008b18dd917fd467d985e3de"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_PLAN.json",
+          "sha256": "e489ff4679109e8933011adf37d582c2bb40c6041617ac95d3defc7b6e4f6cf9"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_PREFLIGHT.json",
+          "sha256": "037763b79c64fbd52066a64dda90f8c933385161ccfd49865a45389a27c1609c"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4576c0aab7dccd6559c91778c18f2bd5b551e705528b72245ece17b5d6fe2ac9"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/RESULT.json",
+          "sha256": "6015a73c7e807f99d184e56f64341369f8704a05734caa99cdd026314026775a"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_SOURCE.receipt.json",
+          "sha256": "4cfbe6dd3fa0a4e4d3d37d6e7b2e2a1b5ef6fa838a8b8b959a7b7d5e18a50c61"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
+          "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
         },
         "training_authorized": false
       },
@@ -12419,7 +12464,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
+      "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12501,7 +12546,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:16:18.276289+00:00",
+      "observed_utc": "2026-12-20T05:28:51.794005+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12535,7 +12580,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
+        "current_milestone": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -21513,6 +21558,1137 @@
             },
             "training_authorized": false
           },
+          "passage_lead_coverage": {
+            "TEST_authorized": false,
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "clock_fields": [
+              "observed",
+              "scheduled_closed",
+              "missing_open",
+              "issued",
+              "at_risk"
+            ],
+            "close_order": [
+              "no_anchor",
+              "up",
+              "down",
+              "zero",
+              "open_gap",
+              "no_terminal",
+              "up_after_gap",
+              "down_after_gap",
+              "zero_after_gap"
+            ],
+            "conclusion": "At +60 the same 78728 of 208612 disagree. On 150195 identical paired cases, agreement falls from 137395 at +10 to 92342 at +60. Only 126 issues contribute at-risk observations at +60 and none after +150. At +1440 all 188412 observable anchored endpoints cross a missing expected open. 181823 first gaps start at 17:00 New York. The repeated pattern does not authorize a historical calendar change. No prediction or economic evidence.",
+            "control_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "decision": "PRESERVE_WEEKLY_CLOCK_AND_SEPARATE_PATH_SUPPORT_NO_EDGE",
+            "definition": "All 288 issue-relative leads. The +5 close anchors the other 287. Per year and lead record observed endpoints, scheduled closures, missing open bars, exposure, first side including ambiguity and censoring, and exact anchored changes with and without intervening gaps. Full retained axis and common last-sign support on the known issue clock. Replay all +60 controls. Do not infer a side across an unknown first path or assign FLAT from a zero.",
+            "dev_scored": false,
+            "first_order": [
+              "no_hit",
+              "up",
+              "down",
+              "both",
+              "unknown"
+            ],
+            "focused_tests": 78,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_HOST_20261220T052348338766Z.json",
+              "sha256": "e3df9c3b79ab3ce99303fb53d42b12b85c95fd2dad6974c7abeee42c388b389d"
+            },
+            "minimum_separation_ns": 90000000000000,
+            "model_weights_unchanged": true,
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_PLAN.json",
+              "sha256": "e489ff4679109e8933011adf37d582c2bb40c6041617ac95d3defc7b6e4f6cf9"
+            },
+            "raw_tape": {
+              "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+              "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/RESULT.json",
+              "sha256": "6015a73c7e807f99d184e56f64341369f8704a05734caa99cdd026314026775a"
+            },
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 152,
+            "summary": {
+              "2021": {
+                "anchor": {
+                  "at_risk": 0,
+                  "issued": 0,
+                  "missing_open": 166,
+                  "observed": 52854,
+                  "scheduled_closed": 36
+                },
+                "last_at_risk": 90,
+                "last_continuous_lead": 1375,
+                "samples": {
+                  "10": {
+                    "clock": {
+                      "at_risk": 52652,
+                      "issued": 52984,
+                      "missing_open": 325,
+                      "observed": 52659,
+                      "scheduled_closed": 72
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 3359,
+                      "continuous": 52294,
+                      "endpoints": 52294,
+                      "exact_zero": 154,
+                      "first_unique": 33652,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 52626,
+                      "no_hit": 15283,
+                      "nonzero": 52140,
+                      "opposite": 2739,
+                      "pairs": 33595,
+                      "same": 30856,
+                      "unknown": 332
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 3373,
+                      "continuous": 52652,
+                      "endpoints": 52652,
+                      "exact_zero": 156,
+                      "first_unique": 33859,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 53056,
+                      "no_hit": 15420,
+                      "nonzero": 52496,
+                      "opposite": 2759,
+                      "pairs": 33801,
+                      "same": 31042,
+                      "unknown": 404
+                    }
+                  },
+                  "1440": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 52984,
+                      "missing_open": 611,
+                      "observed": 42401,
+                      "scheduled_closed": 10044
+                    },
+                    "comparable": {
+                      "after_gap": 41955,
+                      "ambiguous": 3941,
+                      "continuous": 0,
+                      "endpoints": 41955,
+                      "exact_zero": 0,
+                      "first_unique": 48206,
+                      "gap_pairs": 38561,
+                      "gap_same": 20108,
+                      "n": 52626,
+                      "no_hit": 3,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 476
+                    },
+                    "retained": {
+                      "after_gap": 42238,
+                      "ambiguous": 3957,
+                      "continuous": 0,
+                      "endpoints": 42238,
+                      "exact_zero": 0,
+                      "first_unique": 48548,
+                      "gap_pairs": 38833,
+                      "gap_same": 20242,
+                      "n": 53056,
+                      "no_hit": 3,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 548
+                    }
+                  },
+                  "60": {
+                    "clock": {
+                      "at_risk": 34,
+                      "issued": 52984,
+                      "missing_open": 1886,
+                      "observed": 50738,
+                      "scheduled_closed": 432
+                    },
+                    "comparable": {
+                      "after_gap": 81,
+                      "ambiguous": 3941,
+                      "continuous": 50300,
+                      "endpoints": 50381,
+                      "exact_zero": 36,
+                      "first_unique": 48190,
+                      "gap_pairs": 66,
+                      "gap_same": 36,
+                      "n": 52626,
+                      "no_hit": 24,
+                      "nonzero": 50264,
+                      "opposite": 17486,
+                      "pairs": 46394,
+                      "same": 28908,
+                      "unknown": 471
+                    },
+                    "retained": {
+                      "after_gap": 84,
+                      "ambiguous": 3957,
+                      "continuous": 50646,
+                      "endpoints": 50730,
+                      "exact_zero": 36,
+                      "first_unique": 48530,
+                      "gap_pairs": 69,
+                      "gap_same": 37,
+                      "n": 53056,
+                      "no_hit": 26,
+                      "nonzero": 50610,
+                      "opposite": 17628,
+                      "pairs": 46722,
+                      "same": 29094,
+                      "unknown": 543
+                    }
+                  }
+                }
+              },
+              "2022": {
+                "anchor": {
+                  "at_risk": 0,
+                  "issued": 0,
+                  "missing_open": 188,
+                  "observed": 61017,
+                  "scheduled_closed": 43
+                },
+                "last_at_risk": 95,
+                "last_continuous_lead": 1375,
+                "samples": {
+                  "10": {
+                    "clock": {
+                      "at_risk": 60791,
+                      "issued": 61162,
+                      "missing_open": 368,
+                      "observed": 60794,
+                      "scheduled_closed": 86
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 3431,
+                      "continuous": 60356,
+                      "endpoints": 60356,
+                      "exact_zero": 212,
+                      "first_unique": 40253,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 60717,
+                      "no_hit": 16672,
+                      "nonzero": 60144,
+                      "opposite": 3454,
+                      "pairs": 40180,
+                      "same": 36726,
+                      "unknown": 361
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 3459,
+                      "continuous": 60791,
+                      "endpoints": 60791,
+                      "exact_zero": 214,
+                      "first_unique": 40512,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61248,
+                      "no_hit": 16820,
+                      "nonzero": 60577,
+                      "opposite": 3471,
+                      "pairs": 40439,
+                      "same": 36968,
+                      "unknown": 457
+                    }
+                  },
+                  "1440": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 61162,
+                      "missing_open": 338,
+                      "observed": 48886,
+                      "scheduled_closed": 12024
+                    },
+                    "comparable": {
+                      "after_gap": 48347,
+                      "ambiguous": 4060,
+                      "continuous": 0,
+                      "endpoints": 48347,
+                      "exact_zero": 0,
+                      "first_unique": 56032,
+                      "gap_pairs": 44681,
+                      "gap_same": 23277,
+                      "n": 60717,
+                      "no_hit": 9,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 616
+                    },
+                    "retained": {
+                      "after_gap": 48701,
+                      "ambiguous": 4098,
+                      "continuous": 0,
+                      "endpoints": 48701,
+                      "exact_zero": 0,
+                      "first_unique": 56429,
+                      "gap_pairs": 44997,
+                      "gap_same": 23431,
+                      "n": 61248,
+                      "no_hit": 9,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 712
+                    }
+                  },
+                  "60": {
+                    "clock": {
+                      "at_risk": 28,
+                      "issued": 61162,
+                      "missing_open": 2161,
+                      "observed": 58571,
+                      "scheduled_closed": 516
+                    },
+                    "comparable": {
+                      "after_gap": 23,
+                      "ambiguous": 4060,
+                      "continuous": 58127,
+                      "endpoints": 58150,
+                      "exact_zero": 43,
+                      "first_unique": 56019,
+                      "gap_pairs": 16,
+                      "gap_same": 11,
+                      "n": 60717,
+                      "no_hit": 24,
+                      "nonzero": 58084,
+                      "opposite": 20631,
+                      "pairs": 54057,
+                      "same": 33426,
+                      "unknown": 614
+                    },
+                    "retained": {
+                      "after_gap": 24,
+                      "ambiguous": 4098,
+                      "continuous": 58543,
+                      "endpoints": 58567,
+                      "exact_zero": 43,
+                      "first_unique": 56414,
+                      "gap_pairs": 17,
+                      "gap_same": 12,
+                      "n": 61248,
+                      "no_hit": 26,
+                      "nonzero": 58500,
+                      "opposite": 20760,
+                      "pairs": 54434,
+                      "same": 33674,
+                      "unknown": 710
+                    }
+                  }
+                }
+              },
+              "2023": {
+                "anchor": {
+                  "at_risk": 0,
+                  "issued": 0,
+                  "missing_open": 179,
+                  "observed": 61025,
+                  "scheduled_closed": 44
+                },
+                "last_at_risk": 150,
+                "last_continuous_lead": 1375,
+                "samples": {
+                  "10": {
+                    "clock": {
+                      "at_risk": 60802,
+                      "issued": 61160,
+                      "missing_open": 358,
+                      "observed": 60802,
+                      "scheduled_closed": 88
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 3499,
+                      "continuous": 60347,
+                      "endpoints": 60347,
+                      "exact_zero": 232,
+                      "first_unique": 39865,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 60700,
+                      "no_hit": 16983,
+                      "nonzero": 60115,
+                      "opposite": 3396,
+                      "pairs": 39781,
+                      "same": 36385,
+                      "unknown": 353
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 3527,
+                      "continuous": 60802,
+                      "endpoints": 60802,
+                      "exact_zero": 233,
+                      "first_unique": 40148,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61248,
+                      "no_hit": 17127,
+                      "nonzero": 60569,
+                      "opposite": 3422,
+                      "pairs": 40063,
+                      "same": 36641,
+                      "unknown": 446
+                    }
+                  },
+                  "1440": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 61160,
+                      "missing_open": 336,
+                      "observed": 48922,
+                      "scheduled_closed": 11990
+                    },
+                    "comparable": {
+                      "after_gap": 48377,
+                      "ambiguous": 4058,
+                      "continuous": 0,
+                      "endpoints": 48377,
+                      "exact_zero": 0,
+                      "first_unique": 55981,
+                      "gap_pairs": 44685,
+                      "gap_same": 23304,
+                      "n": 60700,
+                      "no_hit": 28,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 633
+                    },
+                    "retained": {
+                      "after_gap": 48746,
+                      "ambiguous": 4090,
+                      "continuous": 0,
+                      "endpoints": 48746,
+                      "exact_zero": 0,
+                      "first_unique": 56400,
+                      "gap_pairs": 45022,
+                      "gap_same": 23458,
+                      "n": 61248,
+                      "no_hit": 28,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 730
+                    }
+                  },
+                  "60": {
+                    "clock": {
+                      "at_risk": 35,
+                      "issued": 61160,
+                      "missing_open": 2144,
+                      "observed": 58576,
+                      "scheduled_closed": 528
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 4058,
+                      "continuous": 58137,
+                      "endpoints": 58137,
+                      "exact_zero": 67,
+                      "first_unique": 55966,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 60700,
+                      "no_hit": 51,
+                      "nonzero": 58070,
+                      "opposite": 20146,
+                      "pairs": 54019,
+                      "same": 33873,
+                      "unknown": 625
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 4090,
+                      "continuous": 58576,
+                      "endpoints": 58576,
+                      "exact_zero": 68,
+                      "first_unique": 56385,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61248,
+                      "no_hit": 51,
+                      "nonzero": 58508,
+                      "opposite": 20306,
+                      "pairs": 54425,
+                      "same": 34119,
+                      "unknown": 722
+                    }
+                  }
+                }
+              },
+              "2024": {
+                "anchor": {
+                  "at_risk": 0,
+                  "issued": 0,
+                  "missing_open": 181,
+                  "observed": 61280,
+                  "scheduled_closed": 43
+                },
+                "last_at_risk": 85,
+                "last_continuous_lead": 1375,
+                "samples": {
+                  "10": {
+                    "clock": {
+                      "at_risk": 61056,
+                      "issued": 61418,
+                      "missing_open": 362,
+                      "observed": 61056,
+                      "scheduled_closed": 86
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 3714,
+                      "continuous": 60644,
+                      "endpoints": 60644,
+                      "exact_zero": 191,
+                      "first_unique": 40486,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61003,
+                      "no_hit": 16444,
+                      "nonzero": 60453,
+                      "opposite": 3434,
+                      "pairs": 40410,
+                      "same": 36976,
+                      "unknown": 359
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 3737,
+                      "continuous": 61056,
+                      "endpoints": 61056,
+                      "exact_zero": 192,
+                      "first_unique": 40741,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61504,
+                      "no_hit": 16578,
+                      "nonzero": 60864,
+                      "opposite": 3461,
+                      "pairs": 40665,
+                      "same": 37204,
+                      "unknown": 448
+                    }
+                  },
+                  "1440": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 61418,
+                      "missing_open": 642,
+                      "observed": 48901,
+                      "scheduled_closed": 11961
+                    },
+                    "comparable": {
+                      "after_gap": 48398,
+                      "ambiguous": 4270,
+                      "continuous": 0,
+                      "endpoints": 48398,
+                      "exact_zero": 0,
+                      "first_unique": 56205,
+                      "gap_pairs": 44701,
+                      "gap_same": 23403,
+                      "n": 61003,
+                      "no_hit": 17,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 511
+                    },
+                    "retained": {
+                      "after_gap": 48727,
+                      "ambiguous": 4295,
+                      "continuous": 0,
+                      "endpoints": 48727,
+                      "exact_zero": 0,
+                      "first_unique": 56592,
+                      "gap_pairs": 45007,
+                      "gap_same": 23560,
+                      "n": 61504,
+                      "no_hit": 17,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 600
+                    }
+                  },
+                  "60": {
+                    "clock": {
+                      "at_risk": 29,
+                      "issued": 61418,
+                      "missing_open": 2168,
+                      "observed": 58820,
+                      "scheduled_closed": 516
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 4270,
+                      "continuous": 58419,
+                      "endpoints": 58419,
+                      "exact_zero": 45,
+                      "first_unique": 56194,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61003,
+                      "no_hit": 28,
+                      "nonzero": 58374,
+                      "opposite": 20465,
+                      "pairs": 54142,
+                      "same": 33677,
+                      "unknown": 511
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 4295,
+                      "continuous": 58820,
+                      "endpoints": 58820,
+                      "exact_zero": 46,
+                      "first_unique": 56579,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 61504,
+                      "no_hit": 30,
+                      "nonzero": 58774,
+                      "opposite": 20599,
+                      "pairs": 54516,
+                      "same": 33917,
+                      "unknown": 600
+                    }
+                  }
+                }
+              },
+              "all": {
+                "anchor": {
+                  "at_risk": 0,
+                  "issued": 0,
+                  "missing_open": 714,
+                  "observed": 236176,
+                  "scheduled_closed": 166
+                },
+                "last_at_risk": 150,
+                "last_continuous_lead": 1375,
+                "samples": {
+                  "10": {
+                    "clock": {
+                      "at_risk": 235301,
+                      "issued": 236724,
+                      "missing_open": 1413,
+                      "observed": 235311,
+                      "scheduled_closed": 332
+                    },
+                    "comparable": {
+                      "after_gap": 0,
+                      "ambiguous": 14003,
+                      "continuous": 233641,
+                      "endpoints": 233641,
+                      "exact_zero": 789,
+                      "first_unique": 154256,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 235046,
+                      "no_hit": 65382,
+                      "nonzero": 232852,
+                      "opposite": 13023,
+                      "pairs": 153966,
+                      "same": 140943,
+                      "unknown": 1405
+                    },
+                    "retained": {
+                      "after_gap": 0,
+                      "ambiguous": 14096,
+                      "continuous": 235301,
+                      "endpoints": 235301,
+                      "exact_zero": 795,
+                      "first_unique": 155260,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 237056,
+                      "no_hit": 65945,
+                      "nonzero": 234506,
+                      "opposite": 13113,
+                      "pairs": 154968,
+                      "same": 141855,
+                      "unknown": 1755
+                    }
+                  },
+                  "1440": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 236724,
+                      "missing_open": 1927,
+                      "observed": 189110,
+                      "scheduled_closed": 46019
+                    },
+                    "comparable": {
+                      "after_gap": 187077,
+                      "ambiguous": 16329,
+                      "continuous": 0,
+                      "endpoints": 187077,
+                      "exact_zero": 0,
+                      "first_unique": 216424,
+                      "gap_pairs": 172628,
+                      "gap_same": 90092,
+                      "n": 235046,
+                      "no_hit": 57,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 2236
+                    },
+                    "retained": {
+                      "after_gap": 188412,
+                      "ambiguous": 16440,
+                      "continuous": 0,
+                      "endpoints": 188412,
+                      "exact_zero": 0,
+                      "first_unique": 217969,
+                      "gap_pairs": 173859,
+                      "gap_same": 90691,
+                      "n": 237056,
+                      "no_hit": 57,
+                      "nonzero": 0,
+                      "opposite": 0,
+                      "pairs": 0,
+                      "same": 0,
+                      "unknown": 2590
+                    }
+                  },
+                  "15": {
+                    "clock": {
+                      "at_risk": 65548,
+                      "issued": 236724,
+                      "missing_open": 2112,
+                      "observed": 234446,
+                      "scheduled_closed": 498
+                    },
+                    "comparable": {
+                      "after_gap": 8,
+                      "ambiguous": 15854,
+                      "continuous": 232770,
+                      "endpoints": 232778,
+                      "exact_zero": 517,
+                      "first_unique": 195034,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 235046,
+                      "no_hit": 22397,
+                      "nonzero": 232253,
+                      "opposite": 37036,
+                      "pairs": 194249,
+                      "same": 157213,
+                      "unknown": 1761
+                    },
+                    "retained": {
+                      "after_gap": 8,
+                      "ambiguous": 15962,
+                      "continuous": 234426,
+                      "endpoints": 234434,
+                      "exact_zero": 519,
+                      "first_unique": 196347,
+                      "gap_pairs": 0,
+                      "gap_same": 0,
+                      "n": 237056,
+                      "no_hit": 22635,
+                      "nonzero": 233907,
+                      "opposite": 37262,
+                      "pairs": 195558,
+                      "same": 158296,
+                      "unknown": 2112
+                    }
+                  },
+                  "20": {
+                    "clock": {
+                      "at_risk": 22451,
+                      "issued": 236724,
+                      "missing_open": 2808,
+                      "observed": 233584,
+                      "scheduled_closed": 664
+                    },
+                    "comparable": {
+                      "after_gap": 19,
+                      "ambiguous": 16179,
+                      "continuous": 231905,
+                      "endpoints": 231924,
+                      "exact_zero": 420,
+                      "first_unique": 207888,
+                      "gap_pairs": 5,
+                      "gap_same": 4,
+                      "n": 235046,
+                      "no_hit": 9079,
+                      "nonzero": 231485,
+                      "opposite": 51344,
+                      "pairs": 206436,
+                      "same": 155092,
+                      "unknown": 1900
+                    },
+                    "retained": {
+                      "after_gap": 19,
+                      "ambiguous": 16289,
+                      "continuous": 233552,
+                      "endpoints": 233571,
+                      "exact_zero": 423,
+                      "first_unique": 209314,
+                      "gap_pairs": 5,
+                      "gap_same": 4,
+                      "n": 237056,
+                      "no_hit": 9200,
+                      "nonzero": 233129,
+                      "opposite": 51641,
+                      "pairs": 207851,
+                      "same": 156210,
+                      "unknown": 2253
+                    }
+                  },
+                  "240": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 236724,
+                      "missing_open": 9310,
+                      "observed": 219743,
+                      "scheduled_closed": 8003
+                    },
+                    "comparable": {
+                      "after_gap": 23546,
+                      "ambiguous": 16329,
+                      "continuous": 193885,
+                      "endpoints": 217431,
+                      "exact_zero": 66,
+                      "first_unique": 216424,
+                      "gap_pairs": 21426,
+                      "gap_same": 12639,
+                      "n": 235046,
+                      "no_hit": 57,
+                      "nonzero": 193819,
+                      "opposite": 79313,
+                      "pairs": 178597,
+                      "same": 99284,
+                      "unknown": 2236
+                    },
+                    "retained": {
+                      "after_gap": 23658,
+                      "ambiguous": 16440,
+                      "continuous": 195381,
+                      "endpoints": 219039,
+                      "exact_zero": 67,
+                      "first_unique": 217969,
+                      "gap_pairs": 21526,
+                      "gap_same": 12695,
+                      "n": 237056,
+                      "no_hit": 57,
+                      "nonzero": 195314,
+                      "opposite": 79931,
+                      "pairs": 179988,
+                      "same": 100057,
+                      "unknown": 2590
+                    }
+                  },
+                  "25": {
+                    "clock": {
+                      "at_risk": 9063,
+                      "issued": 236724,
+                      "missing_open": 3503,
+                      "observed": 232723,
+                      "scheduled_closed": 830
+                    },
+                    "comparable": {
+                      "after_gap": 31,
+                      "ambiguous": 16277,
+                      "continuous": 231037,
+                      "endpoints": 231068,
+                      "exact_zero": 354,
+                      "first_unique": 212505,
+                      "gap_pairs": 14,
+                      "gap_same": 10,
+                      "n": 235046,
+                      "no_hit": 4273,
+                      "nonzero": 230683,
+                      "opposite": 59887,
+                      "pairs": 210318,
+                      "same": 150431,
+                      "unknown": 1991
+                    },
+                    "retained": {
+                      "after_gap": 31,
+                      "ambiguous": 16388,
+                      "continuous": 232679,
+                      "endpoints": 232710,
+                      "exact_zero": 361,
+                      "first_unique": 213983,
+                      "gap_pairs": 14,
+                      "gap_same": 10,
+                      "n": 237056,
+                      "no_hit": 4341,
+                      "nonzero": 232318,
+                      "opposite": 60257,
+                      "pairs": 211775,
+                      "same": 151518,
+                      "unknown": 2344
+                    }
+                  },
+                  "30": {
+                    "clock": {
+                      "at_risk": 4228,
+                      "issued": 236724,
+                      "missing_open": 4198,
+                      "observed": 231862,
+                      "scheduled_closed": 996
+                    },
+                    "comparable": {
+                      "after_gap": 43,
+                      "ambiguous": 16311,
+                      "continuous": 230166,
+                      "endpoints": 230209,
+                      "exact_zero": 302,
+                      "first_unique": 214567,
+                      "gap_pairs": 21,
+                      "gap_same": 15,
+                      "n": 235046,
+                      "no_hit": 2113,
+                      "nonzero": 229864,
+                      "opposite": 65442,
+                      "pairs": 211639,
+                      "same": 146197,
+                      "unknown": 2055
+                    },
+                    "retained": {
+                      "after_gap": 43,
+                      "ambiguous": 16422,
+                      "continuous": 231806,
+                      "endpoints": 231849,
+                      "exact_zero": 304,
+                      "first_unique": 216078,
+                      "gap_pairs": 21,
+                      "gap_same": 15,
+                      "n": 237056,
+                      "no_hit": 2148,
+                      "nonzero": 231502,
+                      "opposite": 65875,
+                      "pairs": 213132,
+                      "same": 147257,
+                      "unknown": 2408
+                    }
+                  },
+                  "60": {
+                    "clock": {
+                      "at_risk": 126,
+                      "issued": 236724,
+                      "missing_open": 8359,
+                      "observed": 226705,
+                      "scheduled_closed": 1992
+                    },
+                    "comparable": {
+                      "after_gap": 104,
+                      "ambiguous": 16329,
+                      "continuous": 224983,
+                      "endpoints": 225087,
+                      "exact_zero": 191,
+                      "first_unique": 216369,
+                      "gap_pairs": 82,
+                      "gap_same": 47,
+                      "n": 235046,
+                      "no_hit": 127,
+                      "nonzero": 224792,
+                      "opposite": 78728,
+                      "pairs": 208612,
+                      "same": 129884,
+                      "unknown": 2221
+                    },
+                    "retained": {
+                      "after_gap": 108,
+                      "ambiguous": 16440,
+                      "continuous": 226585,
+                      "endpoints": 226693,
+                      "exact_zero": 193,
+                      "first_unique": 217908,
+                      "gap_pairs": 86,
+                      "gap_same": 49,
+                      "n": 237056,
+                      "no_hit": 133,
+                      "nonzero": 226392,
+                      "opposite": 79293,
+                      "pairs": 210097,
+                      "same": 130804,
+                      "unknown": 2575
+                    }
+                  },
+                  "720": {
+                    "clock": {
+                      "at_risk": 0,
+                      "issued": 236724,
+                      "missing_open": 10010,
+                      "observed": 202926,
+                      "scheduled_closed": 24120
+                    },
+                    "comparable": {
+                      "after_gap": 89462,
+                      "ambiguous": 16329,
+                      "continuous": 111191,
+                      "endpoints": 200653,
+                      "exact_zero": 21,
+                      "first_unique": 216424,
+                      "gap_pairs": 82551,
+                      "gap_same": 45188,
+                      "n": 235046,
+                      "no_hit": 57,
+                      "nonzero": 111170,
+                      "opposite": 48854,
+                      "pairs": 102125,
+                      "same": 53271,
+                      "unknown": 2236
+                    },
+                    "retained": {
+                      "after_gap": 89730,
+                      "ambiguous": 16440,
+                      "continuous": 112489,
+                      "endpoints": 202219,
+                      "exact_zero": 21,
+                      "first_unique": 217969,
+                      "gap_pairs": 82799,
+                      "gap_same": 45322,
+                      "n": 237056,
+                      "no_hit": 57,
+                      "nonzero": 112468,
+                      "opposite": 49449,
+                      "pairs": 103331,
+                      "same": 53882,
+                      "unknown": 2590
+                    }
+                  }
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
+              "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 296,
+              "clock_cells": 5760,
+              "crosscheck": {
+                "2021": [
+                  42238,
+                  172,
+                  40811,
+                  [
+                    [
+                      1400,
+                      1264
+                    ],
+                    [
+                      11167,
+                      18855
+                    ]
+                  ]
+                ],
+                "2022": [
+                  48701,
+                  190,
+                  46797,
+                  [
+                    [
+                      1821,
+                      1595
+                    ],
+                    [
+                      13404,
+                      22430
+                    ]
+                  ]
+                ],
+                "2023": [
+                  48746,
+                  189,
+                  47203,
+                  [
+                    [
+                      1770,
+                      1583
+                    ],
+                    [
+                      13100,
+                      22479
+                    ]
+                  ]
+                ],
+                "2024": [
+                  48727,
+                  189,
+                  47012,
+                  [
+                    [
+                      1808,
+                      1559
+                    ],
+                    [
+                      13383,
+                      22577
+                    ]
+                  ]
+                ],
+                "all": [
+                  188412,
+                  740,
+                  181823,
+                  [
+                    [
+                      6799,
+                      6001
+                    ],
+                    [
+                      51054,
+                      86341
+                    ]
+                  ]
+                ]
+              },
+              "crosscheck_fields": [
+                "observed_at_5_and_1440",
+                "distinct_first_missing_open_slots_within_year",
+                "first_missing_open_bar_starts_at_1700_New_York",
+                "same_pairs_agreement_10_by_60_rows_and_columns_false_then_true"
+              ],
+              "description": "Independent replay with actual visited intervals, scalar Wilder ATR and exact TRAIN close lookup up to exclusive cutoff. Last 23 slots have no observation. Compared all +60 labels and terminal digest for 262883 unvisited rows, then all annual counts for 237056 retained. No model scoring.",
+              "grid_cells": 103320,
+              "mismatches": 0,
+              "retained_slots": 68272128
+            }
+          },
           "passage_m5_distance": {
             "TEST_authorized": false,
             "auc_decomposition": {
@@ -28212,7 +29388,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -29614,8 +30790,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
-      "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
+      "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -29629,9 +30805,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "CLOSE_AGREEMENT 001 complete. Frozen TRAIN step 80 choices with unchanged +5 anchor. Full terminal and paired eligibility separated. No fitting, selection, DEV scoring, TEST or promotion.",
+    "latest_terminal_evidence_scope": "LEAD_COVERAGE 001 complete. TRAIN anchored at +5 across all 288 issue leads. Exact +60 replay. No model call, fitting, DEV scoring, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_close_agreement",
+    "latest_terminal_role": "paired_passage_lead_coverage",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -29644,7 +30820,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
+    "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -29696,7 +30872,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:16:18.276289+00:00",
+    "observed_utc": "2026-12-20T05:28:51.794005+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -29938,7 +31114,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -31659,6 +32835,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
       "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_lead_coverage_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/CLAIM.json",
+      "sha256": "ecb8f86d1c73e7cd041e3bd05bd03a42b10a280a57f631506fa044dbde929863"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "90ba78f5b984c954d858f99b18709785d831e64f3a6fc28ad3082447f0e92bf4"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_FINAL.receipt.json",
+      "sha256": "20da2121c641021df5469e099f0dcf7e655904d6008b18dd917fd467d985e3de"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_PLAN.json",
+      "sha256": "e489ff4679109e8933011adf37d582c2bb40c6041617ac95d3defc7b6e4f6cf9"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_PREFLIGHT.json",
+      "sha256": "037763b79c64fbd52066a64dda90f8c933385161ccfd49865a45389a27c1609c"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "4576c0aab7dccd6559c91778c18f2bd5b551e705528b72245ece17b5d6fe2ac9"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/RESULT.json",
+      "sha256": "6015a73c7e807f99d184e56f64341369f8704a05734caa99cdd026314026775a"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001_SOURCE.receipt.json",
+      "sha256": "4cfbe6dd3fa0a4e4d3d37d6e7b2e2a1b5ef6fa838a8b8b959a7b7d5e18a50c61"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
+      "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
     },
     "training_authorized": false
   },
@@ -40377,14 +41598,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
-  "observed_utc": "2026-12-20T05:16:18.276289+00:00",
+  "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
+  "observed_utc": "2026-12-20T05:28:51.794005+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

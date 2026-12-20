@@ -6,14 +6,56 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### LEAD_COVERAGE 001 avventer kvalifisering
+### LEAD_COVERAGE 001 er fullført. Første treff sier stadig mindre om senere sluttretning
 
-[Kontrollen](gx1/audit/native_m5_passage_lead_coverage_v1.py) bruker
-samme prisgrunnlag og TRAIN-rader som CLOSE_AGREEMENT. Første M5-slutt
-ved +5 er anker. For alle 287 senere tidspunkt skilles kjent sluttkurs,
-sammenhengende forløp, observasjon under risiko og kjent første side.
-Krev uendret +60-resultat samlet og per år. Ingen modellkall, valg av
-horisont, trening, DEV-skåring eller TEST. Se policy for status.
+**Ingen retningsfordel påvist.** [Målingen](gx1/audit/native_m5_passage_lead_coverage_v1.py)
+skiller fasitene over de 288 femminuttspunktene på samme TRAIN-grunnlag.
+De lagrede prognosene fra steg 80 (`cc6ca46532a9`) er bare brukt ved
++60 for å bekrefte CLOSE_AGREEMENT. Ingen trening eller modellkall.
+Se `paired_path_goal.evidence.passage_lead_coverage` i NEXT_RUN_POLICY.
+
+**Tid i minutter fra utstedelse.** 237 056 rader etter avstandskrav til
+treningsbatchene. Anker er observert M5-slutt ved +5 på 236 176 rader.
+166 var planlagt stengt og 714 manglet. De tre første tallkolonnene
+gjelder alle beholdte rader. Begge priser krever anker og eksakt slutt.
+Hel bane krever også alle forventede åpne barer. Under risiko teller åpne
+observasjoner som fortsatt bidrar til første treff, inkludert treffbaren.
+Par krever dessuten at kalenderen tillater prognose, siste M5-endring er
+kjent og ulik null, første side entydig og sluttendringen ulik null.
+Samsvar gjelder to observerte utfall. Det måler ikke modelltreff.
+
+| Min | Begge priser | Hel bane | Under risiko | Par | Enige | Samsvar % |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 235301 | 235301 | 235301 | 153966 | 140943 | 91,542 |
+| 30 | 231849 | 231806 | 4228 | 211639 | 146197 | 69,078 |
+| 60 | 226693 | 226585 | 126 | 208612 | 129884 | 62,261 |
+| 240 | 219039 | 195381 | 0 | 178597 | 99284 | 55,591 |
+| 720 | 202219 | 112489 | 0 | 102125 | 53271 | 52,163 |
+| 1440 | 188412 | 0 | 0 | 0 | 0 | — |
+
+**Samme rader ved +10 og +60.** Blant 150 195 par på begge tidspunkt
+falt samsvar fra 137 395 (91,478 %) til 92 342 (61,481 %). 51 054 gikk fra
+samsvar til avvik, 6 001 motsatt vei. I 2023 falt samsvar fra 35 579 til
+24 062 av 38 932. Treff ved begge tidspunkt er kjent først i ettertid.
+Ved +150 gjensto bare én observasjon under risiko. Ingen senere bidrag
+til førstetreffstapet på disse radene. Ved +60 stemte også de 78 728
+avvikene og alle opprinnelige mål med CLOSE_AGREEMENT.
+
+**Døgndekning.** Siste sammenhengende slutt var ved +1375 i hvert år.
+Av 188 412 rader med begge døgnprisene mistet 181 823 (96,503 %) den
+første forventede baren kl. 17 i New York. I 2023 var det 47 203 av
+48 746. Dette er overlappende rader. Ingen endring av ukekalenderen
+uten versjonert historisk bevis. Etter et hull kan et tidligere treff
+være kjent selv om resten av banen er ukjent.
+
+**Kontroll.** Kilde `4775f6fae`, plan `e489ff467910`, resultat
+`6015a73c7e80`, terminal `199bdfb85d56`, SOURCE `4cfbe6dd3fa0`, FINAL
+`20da2121c641`. 175 og 10 medlemmer lest tilbake på samme disk.
+78 tester, 7,22 s kjøretid. Uavhengig beregning fra OHLC med lokal
+helgeklokke, skalar ATR14 og de faktiske 80 batchene ga null avvik på
+5 760 klokketall og 103 320 utfallstall. Siste TRAIN-kurs 31.12.2024
+kl. 22 UTC. De neste 23 M5-sluttene før årsskiftet forblir ukjent.
+Ingen ny DEV-skåring eller TEST.
 
 ### CLOSE_AGREEMENT 001 er fullført. Første treff og sluttretning skilte lag i 37,74 %
 
@@ -1632,7 +1674,8 @@ RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
-PAST_RANK 001, HIDDEN_CENTER 001 og CLOSE_AGREEMENT 001 er forbrukt.
+PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001 og LEAD_COVERAGE 001
+er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1641,7 +1684,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se CLOSE_AGREEMENT 001 og HIDDEN_CENTER 001 ovenfor.
+står uløst. Se LEAD_COVERAGE 001 og CLOSE_AGREEMENT 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -2120,9 +2163,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Mål dekningen ved alle 288 M5-tidspunkt med +5 som anker og eksakt
-   +60-kontroll. Kontrollerte mål- og tapsdefinisjoner står under
-   CLOSE_AGREEMENT 001. Ingen valg av horisont eller nytt treningsmål.
+2. Mål passering av motsatt 0,5 M5-ATR-grense etter første treff fra +5.
+   Behold LEAD_COVERAGE som kontroll. Skill samme bar, kjent rekkefølge,
+   manglende pris og ingen passering. Ingen valg av horisont eller terskel.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
