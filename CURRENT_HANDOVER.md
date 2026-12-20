@@ -6,13 +6,75 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### ORDERED_CHECK 001 avventer kvalifisering
+### ORDERED_CHECK 001 er fullført. Kompakt slo alltid OPP i 2023 og tapte i 2024
 
-[Kontrollen](gx1/audit/native_m5_passage_ordered_check_v1.py) skal
-bekrefte alle risikobarer og treff mot OPPOSITE på TRAIN, kontrollere
-tap og gradienter på den faste referansen og telle de opprinnelige
-+60-valgene på alle sammenlignbare rader. Ingen modellkall, gradient
-på modellvekter, trening, DEV eller TEST. Status står i policy.
+**Ingen stabil retningsfordel eller påvist netto.** Steg 80 ga OPP på
+alle 235 046 sammenlignbare utstedelser for sekvensmodellen. Kompakt
+valgte OPP på 100 559 og NED på 134 487. Alle valg er de opprinnelige
+fra SIGN_OFFSETS `cc6ca46532a9`. Ingen modellkall, vektoppdateringer,
+DEV-skåring, TEST eller handel. Ingen klargjort eller aktiv jobb.
+Se `paired_path_goal.evidence.passage_ordered_check` i NEXT_RUN_POLICY.
+
+**Hele utvalget ved +60.** [Kontrollen](gx1/audit/native_m5_passage_ordered_check_v1.py)
+bruker de samme 237 056 TRAIN-radene fra 2021–2024 og samme +5-anker.
+Et sammenlignbart valg krever tilgjengelig prognose og kjent, ulik siste
+M5-slutt. Vi teller hvor ofte kun grensen i valgt retning ble nådd innen
++60 ved uendret 0,5 M5-ATR. 46 256 fikk bare OPP og 45 890 bare NED.
+Begge grenser ble nådd i samme første bar på 16 329 rader, OPP før NED
+på 59 202 og NED før OPP på 60 243. 127 hadde ingen treff.
+2 221 manglet første utfall og 4 778 hadde ukjent andre utfall.
+
+**Kompakt mot alltid OPP.** Tabellen viser antall ekstra tilfeller der
+utelukkende valgt grense ble nådd. Bare ulike valg kan endre differansen.
+Ved ukjent andre treff kan bare den kjente første siden ende alene.
+Vi summerte minst og mest gunstige bidrag per år. Dette er yttergrenser
+for manglende fasit. De sier ingenting om statistisk usikkerhet.
+
+| År | Valg | Uavklart | Nedre | Kjent bidrag | Øvre |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 52626 | 1551 | −944 | −160 | +690 |
+| 2022 | 60717 | 1859 | −335 | +518 | +1243 |
+| 2023 | 60700 | 1852 | +22 | +306 | +667 |
+| 2024 | 61003 | 1737 | −702 | −372 | −92 |
+| Samlet | 235046 | 6999 | −1959 | +292 | +2508 |
+
+I 2023 ga NED-valgene 4 727 tilfeller med bare NED mot 4 421 med
+bare OPP. Selv om 146 ukjente første treff og 138 ukjente etter OPP
+alle gikk imot, gjensto 22. I 2024 ga NED-valgene 3 982 mot 4 354.
+Selv om 136 ukjente og 144 ukjente etter NED alle gikk i favør, manglet
+92. Mot siste M5 var samlet nedre og øvre grense −2 128 og +5 024.
+270 små kontrolltilfeller og direkte opptelling av NED-valgene bekreftet
+regnestykket. Årsforskjellen kan ikke forklares av ukjent fasit alene.
+
+**Etterkontroll av de 92 146 entydig ensidige banene.** Utvalget er
+kjent først i ettertid. Bruk det aldri til å velge prognoser. Kolonnene
+viser antall tilfeller, treff og rangering innen år. Samlet AUC i siste
+rad inkluderer par fra ulike år. Balansert treff for sekvens var 50 %.
+
+| År | Kun én side | Alltid OPP | Kompakt | Balansert kompakt % | AUC kompakt | AUC sekvens |
+|---|---:|---:|---:|---:|---:|---:|
+| 2021 | 20703 | 10440 | 10280 | 49,968 | 0,493809 | 0,504668 |
+| 2022 | 23475 | 11490 | 12008 | 50,733 | 0,503059 | 0,502065 |
+| 2023 | 24266 | 12040 | 12346 | 50,972 | 0,504618 | 0,503037 |
+| 2024 | 23702 | 12286 | 11914 | 49,721 | 0,490321 | 0,496045 |
+| Samlet | 92146 | 46256 | 46548 | 50,540 | 0,501660 | 0,500988 |
+
+Vektet etter antall OPP/NED-par innen hvert år fikk kompakt AUC
+0,498272 og sekvens 0,501272. Ingen av modellene viste stabilt skille.
+
+**Tap og verifikasjon.** Alle 5 383 427 eksponeringer og 178 027 treff
+på motsatt side ble gjenskapt fra OHLC. 2021 ga bare tidligere grunnlag.
+721 grupper i 2022–2024 ga riktig gradienttegn og nøyaktig null utenfor
+observert risiko på tidsreferansens logitter. Ingen gradient på modellvekter.
+Uavhengig opptelling og rangering ga null avvik. Maksimalt avvik i
+skår mot separat beregning på samme logitter var 1,67 × 10⁻¹⁶.
+Dette bekrefter tapsberegningen. Ingen ny prediksjonsevne er påvist.
+
+Kilde `2b5975ac8`, plan `cbda8eddb92d`, resultat `57d103fecf5e`,
+terminal `e7a8037e78a8`, SOURCE `3c0b6f4a25d6`, FINAL `dfc35ae29c67`.
+182 og 10 medlemmer lest tilbake på samme disk. 114 målrettede tester
+bestått, 390 uavhengige kontroller, 20,81 s kjøring. Ingen omstart
+eller relansering. Den lille MFIT-testen er forbrukt.
 
 ### Tidsreferanse for andre passering er kontrollert på aggregerte TRAIN-tall
 
@@ -52,7 +114,7 @@ OPPOSITE-kvitteringen og tilhørende metadata ble brukt. Ingen nye prisfiler
 åpnet. Uavhengig tapsberegning ga maksimalt avvik 6,94 × 10⁻¹⁷.
 54 tester bestått. Etter konvertering til utgangslagets format var største
 skåravvik 6,42 × 10⁻¹⁰. Ingen av de seks sammenligningene endret fortegn.
-Ingen radvis kontroll av den nye tapsfunksjonen på markedsdata ennå.
+Radvis kontroll er fullført i ORDERED_CHECK 001 ovenfor.
 
 ### Andre passering er kontrollert syntetisk. Ingen aktiv trening
 
@@ -1793,8 +1855,8 @@ RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
-PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001, LEAD_COVERAGE 001
-og OPPOSITE 001 er forbrukt.
+PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001, LEAD_COVERAGE 001,
+OPPOSITE 001 og ORDERED_CHECK 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1803,7 +1865,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se OPPOSITE 001 og LEAD_COVERAGE 001 ovenfor.
+står uløst. Se ORDERED_CHECK 001 og OPPOSITE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -2282,10 +2344,10 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Bind den isolerte tapsfunksjonen til faktiske TRAIN-rader etter ny
-   engangsadmisjon. Krev nøyaktig OPPOSITE-dekning og samme referansetap.
-   Undersøk også om de opprinnelige valgene ved +60 skiller baner med
-   bare OPP eller bare NED. Ingen valg etter fremtidige treff eller priser.
+2. Kontroller om samme +60-skår rangerer bare OPP og bare NED mot alle
+   øvrige avgjørbare forløp, også når begge grenser nås. Bind begge
+   retninger, samme måned og siste M5-retning, alle fire TRAIN-år og
+   alle ukjente utfall før ny fryst admisjon. Ingen valg etter fasit.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
