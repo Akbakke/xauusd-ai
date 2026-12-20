@@ -6,14 +6,73 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### COMPACT_D1 001 er klar for kildekvalifikasjon
+### COMPACT_D1 001 er fullført. Behold opprinnelige inndata
 
-[Kontrollen](gx1/audit/native_m5_passage_compact_d1_v1.py) bruker
-samme oppsett som COMPACT_M5 001 og bytter bare de 548 D1-kolonnene.
-Behold alle øvrige inndata. Krev samme utgangspunkt, opprinnelige
-månedstall, 32 D1-bytter fra DIAGNOSIS og uendret steg 80.
-97 fokuserte tester besto. Siste terminal er COMPACT_M5 001.
-Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+Ingen aktiv eller klargjort plan. Ingen påvist edge. Trening, DEV og
+TEST er stengt. Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_compact_d1`.
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_d1_v1.py) byttet kun
+de 548 D1-kolonnene med verdier fra 4 096 TRAIN-rader tidligere.
+Samme kompaktmodell ved fryst steg 80, +60 og 0,5 M5-ATR. Alle
+32 D1-bytter fra DIAGNOSIS, originaltallene for hver måned og bidragene
+til nivåvariasjon fra alle 2 947 kolonner stemte med tidligere målinger.
+
+Av 262 521 gyldige prognoser endret 19 667 retning. Gjennomsnittlig
+absolutt endring i P(OPP) var 0,03794 prosentpoeng. Korrelasjonen
+mellom månedenes gjennomsnittlige P(OPP) før og etter var 0,990475.
+Standardavviket mellom månedenes OPP-andeler gikk fra 27,76 til 27,51
+prosentpoeng. Det kunstige byttet bevarer mye av den langsomme variasjonen.
+
+| Ved entydig treff og kjent siste M5-retning | Original | D1-bytte |
+| --- | ---: | ---: |
+| Riktige av 239 936 | 120 722 | 120 587 |
+| Brier | 0,24999590 | 0,24999430 |
+| AUC innen måned | 0,497859 | 0,498601 |
+| Riktige av 61 766 i 2023 | 31 091 | 31 021 |
+| Brier i 2023 | 0,24999220 | 0,24999598 |
+| AUC innen måned i 2023 | 0,501133 | 0,500397 |
+
+Blant de vurderte radene byttet 17 969 retning, hvorav 6 486 i 2023.
+Spennet for endret AUC innen måned var −0,000157 til +0,001797.
+Brier-bedringen spente fra −0,871 til +4,019 milliondeler. Begge er
+2,5–97,5-persentiler fra 10 000 parede trekk av 16 kalenderkvartaler.
+
+**Hva gir lavere Brier enn fast 0,5?** Ved å bruke den opprinnelige
+modellens gjennomsnittlige prognose på vurderte rader i hver måned
+ble gevinsten 12,774 milliondeler. Variasjonen innen måned kostet
+8,673 milliondeler, så netto gevinst ble 4,101. Variasjonen kostet
+i alle fire år, også i 2023 (1,061). Dette er en etterberegning.
+Gjennomsnittet krever informasjon fra resten av måneden.
+
+**Kontroll med forrige måned.** Fra mars 2021 til desember 2024 var
+det 237 655 vurderte rader. Bruk alle gyldige prognoser fra foregående
+UTC-måned før utfallsfiltrering. Februar 2021 gir første referanse.
+Ved lavere tap for modellen er fortegnet positivt. Tall i milliondeler.
+
+| Referanse | Brier-gevinst | Gevinst i logaritmisk tap | Måneder med bedring |
+| --- | ---: | ---: | ---: |
+| Forrige måned | −0,349 | −0,698 | 21 av 46 |
+| Fast 0,5 | +3,000 | +6,000 | 28 av 46 |
+| TRAIN-prior | +2,976 | +5,951 | 29 av 46 |
+
+Bare 2023 slo foregående måned på årsbasis (+10,109 og +20,218).
+Alle seks kvartalsspenn omfattet null. Første kvartal inneholdt
+bare mars. Ingen referanse ble slått stabilt. Felles TRAIN-vekter,
+overlappende vinduer og normalisering utelukker uavhengig bekreftelse.
+
+Kilde `1325119aa`, plan `20f2218026c2`, terminal `fff4396cb2ba`, resultat
+`6e0ab4e922b2`, SOURCE `a8db7e180005`, FINAL `c0624c4ffc19`. 152 og 10
+medlemmer kontrollert på samme disk. 97 tester, 1 601 tallkontroller og
+595 kontroller mot referansene. 2 058 fremoverpass med kompakt. Ingen
+gradienter eller oppdateringer. 137,69 s og 90 vaktsmålinger.
+Maks 49 °C GPU, 50 °C minne, 135,22 W og 600 MiB.
+
+**Neste kontroll.** Fordel tapet innen måned ved fast +60 på første
+mulige treff (+10) og senere treff. Ingen flere inndatabytter. De lagrede
+månedstallene mangler kombinasjonen av trefftid og +60-prognose.
+HIT_TIME dekker bare panelet på 8 192 rader. Kvalifiser egen fryst
+kontroll. Krev samme 239 936 utfall, 171 030 ved første mulighet og
+uendrede månedsresultater. Bruk trefftid kun i etterkontrollen.
 
 ### COMPACT_M5 001 er fullført. M5-bytte forklarer ikke svingningene
 
@@ -983,9 +1042,9 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
-RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001
-M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002 og COMPACT_M5 001
-er forbrukt.
+RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
+M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001
+og COMPACT_D1 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -994,7 +1053,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se COMPACT_M5 001 og COMPACT_BLOCKS 002 ovenfor.
+står uløst. Se COMPACT_D1 001 og COMPACT_M5 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
