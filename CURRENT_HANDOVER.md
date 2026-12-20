@@ -6,19 +6,76 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### To M5-avstander ved fryst steg 80
+### M5_DISTANCE 001 er fullført. Behold opprinnelig mål
 
-[Kjøreplanen](gx1/audit/native_m5_passage_distance_v1.py) og
-[målingene](gx1/audit/native_m5_passage_distance_metrics_v1.py)
-er klare for kildekvalifikasjon. Siste terminal er INTERLEAVE 001.
-Ingen aktiv plan. 127 fokuserte tester besto.
+Ingen aktiv eller klargjort plan. Den lille treningstesten MFIT er brukt
+og forkastet. Trening, DEV og TEST er stengt. Ingen påvist edge.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_m5_distance`.
 
-Sammenlign 0,5 og 1 M5-ATR fra samme anker ved +5. Primærkontroll
-ved +60 på felles entydige utfall med kjent siste M5-retning blant
-TRAIN-radene uten vektoppdateringer. Oppgi utfall utenfor snittet,
-retningsbytter, trefftid og motbevegelse. Kontroller mot prisbarene,
-DIAGNOSIS i batcher på 256 og RANK på 8 192 rader i grupper på 32.
-Ingen terskel velges. Ingen trening, DEV eller TEST.
+[Kontrollen](gx1/audit/native_m5_passage_distance_v1.py) frøs begge
+modeller ved steg 80. [Målingene](gx1/audit/native_m5_passage_distance_metrics_v1.py)
+bruker samme prognose for 0,5 M5-ATR mot to utfall fra samme anker ved +5.
+Hele TRAIN har 283 363 rader, hvorav 20 480 brukt i vektoppdateringer.
+De øvrige 262 883 deler normalisering, priorer og overlappende tidsvinduer.
+
+**Hovedresultat ved +60 minutter på de øvrige radene.** 226 708 hadde
+entydige treff ved begge avstander. Siste M5-retning var uendret i 737
+tilfeller og manglet i 794. Da gjensto 225 177 felles rader. Med kjent
+siste retning hadde bare 0,5 et entydig treff på 14 759 rader og bare 1
+på 16 602. 6 345 falt utenfor begge utvalgene.
+
+| Modell og utvalg av par | AUC 0,5 ATR | AUC 1 ATR |
+| --- | ---: | ---: |
+| Sekvens, alle | 0,500590 | 0,499687 |
+| Kompakt, alle | 0,502718 | 0,503956 |
+| Siste M5, alle | 0,494953 | 0,497944 |
+| Kompakt, samme år | 0,501813 | 0,501953 |
+| Kompakt, samme år og begge trefftider | 0,501166 | 0,500819 |
+| Sekvens, 2023 | 0,502723 | 0,499399 |
+| Kompakt, 2023 | 0,504512 | 0,503846 |
+
+Sekvensen valgte OPP på alle felles rader. Balansert treffsikkerhet
+50 % ved begge avstander. Kompakt traff 113 251 mot 113 659 ganger,
+balansert 50,28 % mot 50,47 %. Brier endret seg fra 0,24999542 til
+0,24999400 for kompakt og fra 0,25039533 til 0,25037414 for sekvensen.
+I 2023 ga 1 ATR kompakt 28 936 treff på 57 412 rader, 141 færre enn
+alltid NED. I 2024 var det 296 færre enn alltid OPP.
+
+**Stabilitet.** Par på tvers av år står for 97,17 % av økningen i
+samlet AUC for kompakt. Det er en oppdeling av parbidragene. De felles
+trefftidene brukes kun til etterkontroll. Uten 2022 går AUC innen år fra
+0,502190 til 0,501663. Kompakt valgte OPP på 12,45 % av radene i 2021
+og 65,47 % i 2024. Etter fratrekk for forventet samsvar gitt andelene
+av OPP-valg og OPP-utfall i hvert år var merverdien i treff 0,196 og
+0,346 prosentpoeng. Dette er beskrivende tall på TRAIN.
+
+**Hva endret seg i fasiten?** 76 420 traff samtidig, 104 959 traff
+senere i samme retning. 43 798 byttet side, 21 831 fra OPP til NED og
+21 967 motsatt. Hele økningen på 408 treff for kompakt ligger her.
+På disse radene ved 1 ATR traff siste M5-retning 22 236 ganger mot
+22 103 for kompakt. Alle måtte gå minst 0,5 ATR motsatt før treff.
+På alle felles rader økte gjennomsnittlig tid til treff med 8,85
+minutter. Grensene for gjennomsnittlig motbevegelse før treff steg fra
+0,085–0,191 til 0,294–0,330 M5-ATR. Ingen fremtidig hendelse brukes til valg.
+
+**Reproduksjon.** Prisbarene bekreftet utfall, tid, manglende observasjoner
+og grenser for motbevegelse. DIAGNOSIS og RANK stemte med opprinnelige
+beregninger. Samme panel på 8 192 rader ga ingen endrede fortegn i to
+beregningsoppsett med ulik batchstørrelse og gradientmodus. Maksimalt
+AUC-avvik var 0,00000429. Opprinnelig panel ved +60 ga 7 507 rader og
+sekvens-AUC 0,489223 ved 0,5. Krav om treff ved begge avstander ga
+7 056 rader og sekvens-AUC 0,491788 mot 0,475431. Panelet er en delmengde.
+
+Kilde `239142fbb`, plan `a41c6b7fe541`, terminal `64d98a2a1d33`, resultat
+`0c24022512c0`, SOURCE `b62c860aab7f`, FINAL `5e6b2af0cb8c`. 148 og 10
+medlemmer kontrollert på samme disk. 127 tester, 5 390 tallkontroller,
+1 365 fremoverpass per modell og null gradienter eller oppdateringer.
+750,52 s, 472 vaktsmålinger, maks 63 °C GPU, 72 °C minne, 198,39 W og 6 184 MiB.
+
+**Neste kontroll.** Undersøk om kompaktmodellens svake utslag i treff
+holder innen måneder og sammenhengende tidsblokker mot alltid OPP,
+alltid NED og siste M5-retning. Bind samme TRAIN-rader og begge avstander
+ved +60 på forhånd. Ta høyde for overlapp. Ingen terskelvalg eller ny trening.
 
 ### INTERLEAVE 001 er fullført. Ny batchfordeling forkastes
 
@@ -83,8 +140,8 @@ Antall entydige treff ved +10 var 185 571 mot 69 890.
 | 1 | 262 492 | 2 204 | 6 217 | 12 450 |
 
 1 051 manglende ankere inngår i ufullstendige forløp i begge rader.
-DIAGNOSIS skåret alternativ M15 og H1. Den isolerte sammenligningen
-0,5 mot 1 M5-ATR mangler på felles kjente utfall.
+DIAGNOSIS skåret alternativ M15 og H1. Sammenligningen av 0,5 mot 1
+M5-ATR på felles kjente utfall er fullført i M5_DISTANCE 001.
 
 ### CONDITIONAL_BATCHES 001 er fullført. Nytt utgangslag forkastes før trening
 
@@ -808,8 +865,8 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
-RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001 og INTERLEAVE 001
-er forbrukt.
+RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001
+og M5_DISTANCE 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -818,7 +875,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se INTERLEAVE 001 ovenfor.
+står uløst. Se M5_DISTANCE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
