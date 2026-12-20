@@ -6,10 +6,21 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Betinget retning, kontroll før trening
+
+Kilde til [CONDITIONAL_INITIAL](gx1/audit/native_m5_passage_conditional_initial_v1.py)
+er klar for kvalifikasjon. Siste terminal er RANK 001. Ingen aktiv plan.
+Den lille treningen MFIT er forbrukt og forkastet. Trening, DEV og TEST er stengt.
+
+Samme startvekter, normalisering, klokke og masker. Reproduser første
+gradient på de opprinnelige 256 TRAIN-radene og kontroller gradient og
+startfordeling på de 8 192 andre TRAIN-radene. Mål lokalt utslag av den
+første AdamW-retningen på +60, inkludert 2023 og 2024. Ingen oppdatering
+av vekter. Kun ny starttilstand lagres. 118 fokuserte tester besto.
+Egen WARM/COLD og eksakt godkjent plan kreves før eventuell ny trening.
+
 ### Betinget retning er testet gjennom begge modeller på syntetiske innganger
 
-Ingen aktiv eller klargjort plan. RANK er siste terminal. Den lille treningen
-MFIT er forbrukt og forkastet. Trening, DEV og TEST er stengt.
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_paths`.
 
 **Kontroll av innganger og utgangslag.** [Integrasjonstesten](tests/test_native_m5_passage_conditional_paths_v1.py)
@@ -35,15 +46,8 @@ felt per tidsramme, alle fem kategoritabellene og de fire egne D1-feltene
 utslag. Tre fokuserte tester besto. Ingen vekter ble trent. Ingen påvist
 prognosegevinst for den nye varianten.
 
-**Neste kontroll.** Egen identitet og engangsplan for INITIAL og gradienter
-på TRAIN med samme opprinnelige delte vekter, prior, rader, klokke og masker.
-Bruk direkte tap og samme retningsverdi i skåringen. Ingen optimalisering.
-Egen WARM/COLD og særskilt godkjent plan kreves før ny sammenlignende
-trening. Ingen tilpasning på DEV, ingen TEST eller handel.
-
 ### RANK 001 er fullført. Ingen par endret rang ved +60
 
-Ingen aktiv eller klargjort plan. Trening stengt. RANK er siste terminal.
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_rank`.
 Samme 8 192 TRAIN-rader og samme fire kombinasjoner som i CROSS. Alle
 fire logittsjekksummer, fasitgrunnlag, fortegnstall, tap og kontrollpunkter
@@ -158,8 +162,6 @@ overkorreksjon mot OPP. Null direkte gradient fjerner heller ikke eldre
 momentum eller virkninger via delte lag. Ingen påvist gevinst i rangering.
 
 43 tester besto med [de nye kontrollene](tests/test_native_m5_first_passage_conditional_v1.py).
-Seks utganger og FP64-loggsannsynligheter krever egen modellidentitet,
-INITIAL, ekte gradient og WARM/COLD før eventuell særskilt godkjent trening.
 Den aktive treneren er uendret.
 
 Rangeringen er korrigert og kontrollert i RANK 001.

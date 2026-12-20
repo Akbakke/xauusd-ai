@@ -112,6 +112,7 @@ def test_only_frozen_diagnosis(dry):
         run.hit_time,
         run.cross,
         run.rank,
+        run.conditional,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):

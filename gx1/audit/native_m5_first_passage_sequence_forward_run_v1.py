@@ -24,6 +24,7 @@ from gx1.audit import native_m5_passage_early_v1 as early
 from gx1.audit import native_m5_passage_hit_time_v1 as hit_time
 from gx1.audit import native_m5_passage_cross_v1 as cross
 from gx1.audit import native_m5_passage_rank_v1 as rank
+from gx1.audit import native_m5_passage_conditional_initial_v1 as conditional
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -39,7 +40,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is early
         or job is hit_time
         or job is cross
-        or job is rank,
+        or job is rank
+        or job is conditional,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -214,7 +216,8 @@ def run(ref, dry, *, job=f):
             and not guard["denied_attempts"]
             and not FIREWALL["denied_attempts"]
             and set(guard["physical_payload_opens"])
-            == {v["path"] for v in p["inputs"].values()},
+            == {v["path"] for v in p["inputs"].values()}
+            | ({str(job.ROOT / conditional.STATE)} if job is conditional else set()),
             "FORWARD_BOOKEND",
         )
         result = h.publish(
@@ -267,7 +270,8 @@ def finalize(ref, *, job=f):
         or job is early
         or job is hit_time
         or job is cross
-        or job is rank,
+        or job is rank
+        or job is conditional,
         "FROZEN_JOB",
     )
     h.capped()
@@ -322,7 +326,17 @@ def finalize(ref, *, job=f):
                         result["full_train_diagnosis"] is True
                         if job is d
                         else job.check_result(result, plan)
-                        if job in (primary, adam, head, early, hit_time, cross, rank)
+                        if job
+                        in (
+                            primary,
+                            adam,
+                            head,
+                            early,
+                            hit_time,
+                            cross,
+                            rank,
+                            conditional,
+                        )
                         else (
                             result["gradient_panel"] is True
                             and result["panel_rows"] == grad.N
@@ -335,10 +349,14 @@ def finalize(ref, *, job=f):
                     and result["optimizer_updates"] == 0
                     and result["model_weights_unchanged"] is True
                     and result["native_forwards"] == plan["maximum_native_forwards"]
-                    and result["checkpoint_sha256"]
-                    == h.read(plan["parent_result" if job is d else "long_result"])[
-                        "final_sha256"
-                    ]
+                    and (
+                        result["checkpoint_sha256"] == result["initial_sha256"]
+                        if job is conditional
+                        else result["checkpoint_sha256"]
+                        == h.read(plan["parent_result" if job is d else "long_result"])[
+                            "final_sha256"
+                        ]
+                    )
                     and result["dev_scored"]
                     is result["test_data_used"]
                     is result["training_authorized"]
@@ -348,6 +366,10 @@ def finalize(ref, *, job=f):
             "FORWARD_COMPLETE",
         )
         refs.append(t["result"])
+        if job is conditional:
+            initial = result["outputs"][conditional.STATE]["arrays"]
+            h.typed(initial, job.ROOT / conditional.STATE)
+            refs.append(initial)
     return diag.bundle("FINAL", ref, refs, name=job.NAME)
 
 
@@ -355,7 +377,18 @@ if __name__ == "__main__":
     job = next(
         (
             j
-            for j in (d, grad, primary, adam, head, early, hit_time, cross, rank)
+            for j in (
+                d,
+                grad,
+                primary,
+                adam,
+                head,
+                early,
+                hit_time,
+                cross,
+                rank,
+                conditional,
+            )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
         f,
