@@ -12,6 +12,155 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+### Første hele epoke og fryst resultat
+
+**Stopp etter én epoke. Retningsfordel er ikke påvist.** Alle 283 363
+TRAIN-rader ble brukt én gang per variant. De fire modellene er fryst
+ved steg 1 109. Evaluering 002 er fullført og forbrukt på alle seks
+årsperioder. Treningsportene er stengt. Ingen videre skalering, TEST,
+handel, utrulling eller kostnader. De nyere periodene er gjenbrukt DEV.
+Siste utstedelse var 29. juni 2026 kl. 23.55 UTC, siste modne 24-timersutfall
+30. juni kl. 23.55 UTC. På måledagen 20. desember var dette henholdsvis
+omtrent 174 og 173 dager gammelt. Resultatet beskriver ikke desembermarkedet.
+
+**Den nyttige forskjellen.** Sekvensmodellen ble bedre til å anslå om
+en entydig første grensepassering ville bli fulgt av motsatt grense innen
++60. På 33 630 observerbare utfall i første halvår 2026 falt Brier fra
+0,248586 til 0,247722. AUC steg fra 0,5048 til 0,5450. På de 17 435
+radene der begge hendelsene faktisk inntraff og sluttretningen var kjent
+og ulik, traff den sluttretningen 8 590 ganger (49,27 %). Undergruppen er
+kjent først i ettertid og kan ikke brukes som inngangssignal.
+
+På første side alene falt AUC fra 0,5086 i originalen til 0,4999 i
+kandidaten i første halvår 2026. Samlet tap for første treff per utstedelse
+falt samtidig fra 1,7362 til 1,7268. Bedre samlet sannsynlighet for
+prisforløpet kan dermed skjule svakere retningsskille. Kompaktmodellen
+ga heller ingen stabil løsning. Dens direkte AUC var 0,4989 i 2025 og
+0,5027 første halvår 2026. Brier var svakere enn TRAIN-prior i begge.
+
+**Forhåndsvalgt hovedmål.** Prognosen lages ved utstedelse på M5.
+Fasit er fortegnet fra sluttkurs ved +5 til sluttkurs ved +60.
+Treff, andel OPP-valg og AUC gjelder observerte ulike kurser. Alltid
+OPP viser også faktisk OPP-andel. Balansert treff er gjennomsnitt av
+treff på reelle OPP og NED. Δ viser tap minus fryst TRAIN-prior i
+milliondeler. Negative tall er bedre. Vending i tabellene betyr et
+ordnet motsatt grensetreff. Dynamiske pivotvendinger er et eget mål.
+Begge grenser i
+første treffbar er en egen kategori uten gjettet rekkefølge.
+
+| Data | Periode | Ulik kurs | Treff % | Alltid OPP % | Valgt OPP % | Balansert % | AUC | Δ Brier | Δ loggtap | Δ Brier vending |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TRAIN | 2021 | 67693 | 50,73 | 50,21 | 75,53 | 50,62 | 0,51176 | 88 | 177 | −1809 |
+| TRAIN | 2022 | 67713 | 49,78 | 49,15 | 76,31 | 50,23 | 0,50977 | 427 | 857 | −2048 |
+| TRAIN | 2023 | 67525 | 50,19 | 49,65 | 79,22 | 50,40 | 0,51298 | 262 | 525 | −934 |
+| TRAIN | 2024 | 67788 | 52,08 | 52,24 | 70,75 | 51,15 | 0,51753 | −456 | −913 | −1170 |
+| TRAIN | Q4 2024 | 16772 | 52,74 | 51,61 | 72,02 | 52,04 | 0,52556 | −575 | −1151 | −782 |
+| DEV | 2025 | 67523 | 50,26 | 52,95 | 55,60 | 49,93 | 0,50268 | 41 | 81 | −880 |
+| DEV | H1 2026 | 33132 | 49,38 | 50,06 | 45,67 | 49,39 | 0,49453 | 295 | 590 | −864 |
+| DEV | Q2 2026 | 16550 | 49,88 | 47,65 | 55,76 | 50,15 | 0,50837 | 33 | 67 | −1560 |
+| DEV | Juni 2026 | 5493 | 49,17 | 45,99 | 60,80 | 50,04 | 0,50748 | 354 | 710 | −1902 |
+
+I de tre forhåndsvalgte DEV-vinduene (2025, H1 2026 og Q2 2026)
+tapte direkte sluttretning på både Brier og loggtap mot TRAIN-prior.
+Brier for motsatt treff ble bedre i alle tre. Ingen av periodene
+innfridde alle kravene til retningslæring. Mot
+siste observerte M5-fortegn på felles rader i H1 2026 var resultatet
+16 289 mot 16 275 riktige av 32 979. Juni ga 2 690 mot 2 724 av 5 467.
+Femminuttsutstedelser overlapper. Små utslag er ikke uavhengige bevis.
+
+**Første treff, vending og rå sluttkurs.** Gruppene nedenfor overlapper.
+Årsaken til en endring kan ikke avgjøres ved å velge på realisert bane.
+Begge betyr at én side kom først og den motsatte ble observert senere.
+
+| DEV | Utstedt | Ukjent kurspar | Lik kurs | Kjent ulik | Treff etter entydig første % | Treff etter samme bar % | Treff etter begge % | Første side AUC kontroll → kandidat |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2025 | 70657 | 3098 | 36 | 67523 | 50,22 | 50,68 | 50,07 | 0,4998 → 0,4995 |
+| H1 2026 | 34658 | 1516 | 10 | 33132 | 49,33 | 50,00 | 49,27 | 0,5086 → 0,4999 |
+| Q2 2026 | 17310 | 756 | 4 | 16550 | 49,89 | 49,63 | 50,16 | 0,5045 → 0,4969 |
+| Juni 2026 | 5748 | 252 | 3 | 5493 | 49,29 | 47,26 | 49,83 | 0,5058 → 0,4834 |
+
+Ved +60 i første halvår 2026 var 2 127 lokale M5-vinduer FLAT,
+31 016 aktive og 1 515 ukjente. Ni av ti like sluttkurser var aktive.
+I H1 2026 hadde åtte rader uavklart rekkefølge og kjent ulik
+sluttkurs. Alle åtte endte NED. Balansert treff og AUC er da udefinert.
+M5/M15/H1/H4/D1 har separate lokale tellinger i resultatet. Prognosene
+er gitt ved utstedelsen. Modellen får ingen nye markedsdata ved treffet.
+
+**Månedsvis stabilitet.** Sluttretning vant på Brier i 6 av 18 måneder,
+vending i 15 av 18. 2023 på TRAIN ga 79,22 % OPP-valg mot 49,65 % faktisk.
+I januar 2026 valgte modellen OPP for sjelden. I juni valgte den OPP
+for ofte. Gjennomsnittlig anslått P(OPP gitt ulik) gikk bare fra
+49,66 % til 50,62 %. Mange valg ligger nær grensen på 50 %.
+
+| DEV | Ulik kurs | Faktisk OPP % | Valgt OPP % | Treff OPP % | Treff NED % | Treff % | Δ Brier | Δ Brier vending |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2025-01 | 5774 | 54,64 | 67,56 | 65,80 | 30,32 | 49,71 | −303 | −469 |
+| 2025-02 | 5245 | 53,90 | 57,31 | 55,93 | 41,07 | 49,08 | 294 | −1091 |
+| 2025-03 | 5566 | 55,44 | 60,33 | 64,32 | 44,64 | 55,55 | −1506 | 118 |
+| 2025-04 | 5540 | 52,31 | 41,59 | 41,44 | 58,25 | 49,46 | 81 | −1171 |
+| 2025-05 | 5750 | 53,01 | 48,94 | 47,24 | 49,15 | 48,14 | 1103 | −2095 |
+| 2025-06 | 5536 | 50,13 | 58,36 | 57,77 | 41,04 | 49,42 | 337 | −1359 |
+| 2025-07 | 6018 | 50,20 | 78,28 | 78,81 | 22,26 | 50,65 | 149 | −904 |
+| 2025-08 | 5539 | 49,50 | 73,89 | 74,22 | 26,42 | 50,08 | 126 | −1791 |
+| 2025-09 | 5774 | 55,61 | 52,29 | 52,69 | 48,22 | 50,71 | 2 | −468 |
+| 2025-10 | 6046 | 54,27 | 35,15 | 34,07 | 63,58 | 47,57 | 865 | −366 |
+| 2025-11 | 5237 | 53,27 | 46,13 | 48,82 | 56,93 | 52,61 | −678 | −485 |
+| 2025-12 | 5498 | 53,07 | 46,62 | 47,22 | 54,07 | 50,44 | −108 | −490 |
+| 2026-01 | 5511 | 55,53 | 32,03 | 32,61 | 68,71 | 48,67 | 531 | −1711 |
+| 2026-02 | 5250 | 53,98 | 34,10 | 34,12 | 65,94 | 48,76 | 563 | 604 |
+| 2026-03 | 5821 | 48,22 | 40,32 | 39,15 | 58,59 | 49,22 | 573 | 597 |
+| 2026-04 | 5543 | 48,37 | 47,84 | 48,23 | 52,52 | 50,44 | −30 | −1099 |
+| 2026-05 | 5514 | 48,59 | 58,71 | 58,98 | 41,55 | 50,02 | −224 | −1682 |
+| 2026-06 | 5493 | 45,99 | 60,80 | 60,85 | 39,23 | 49,17 | 354 | −1902 |
+
+**Etterkontroll av nivå mot retningsskille.** Dette er en forklaring
+av de samme tallene i etterkant. Ingen ny terskel, tilpasning eller nytt
+utvalg. Innen samme måned var AUC for sluttretning 0,5063 i 2025 og
+0,5035 i H1 2026, vektet med antall OPP–NED-par. I H1 2026 bidro
+skillet innen måned med +258 milliondeler og nivåforskjeller mellom
+måneder med −443. Samlet forskjell i gjennomsnittlig P(OPP) mellom
+faktiske OPP og NED var −185 milliondeler. Beregnet ved å dele total
+kovarians i bidrag innen og mellom måneder, begge delt på variansen
+til fasiten. Årsaken til nivåendringene er uavklart.
+
+**Neste forskningsspørsmål.** Undersøk på TRAIN om det er mulig å
+skille endringer i modellens felles OPP-nivå fra reell rangering
+innen korte perioder. Bruk kun opplysninger som var kjent ved utstedelse.
+Hele månedens fasit er uegnet som korreksjon. Ingen ny epoke i dette målet.
+
+<details>
+<summary>Retning gjennom første time på gjenbrukt DEV</summary>
+
+| Fra | Til | AUC 2025 | Δ Brier 2025 | AUC H1 2026 | Δ Brier H1 2026 |
+|---|---|---:|---:|---:|---:|
+| Utstedelse | +5 | 0,50568 | 127 | 0,50859 | −93 |
+| +5 | +10 | 0,50120 | 112 | 0,50284 | 4 |
+| +5 | +15 | 0,50039 | 85 | 0,50383 | −4 |
+| +5 | +20 | 0,49794 | 172 | 0,50177 | 37 |
+| +5 | +25 | 0,49893 | 87 | 0,49928 | 21 |
+| +5 | +30 | 0,50023 | 36 | 0,50100 | −22 |
+| +5 | +35 | 0,50067 | −78 | 0,49791 | 62 |
+| +5 | +40 | 0,50104 | −107 | 0,49915 | 73 |
+| +5 | +45 | 0,50207 | −23 | 0,49786 | 113 |
+| +5 | +50 | 0,50088 | 147 | 0,49932 | 165 |
+| +5 | +55 | 0,50190 | −208 | 0,49534 | 243 |
+| +5 | +60 | 0,50268 | 41 | 0,49453 | 295 |
+
+</details>
+
+**Sporbarhet.** [Skåringskode](gx1/audit/native_m5_post_hit_score_v1.py)
+og [regresjonstester](tests/test_native_m5_post_hit_score_v1.py).
+Kilde `21fc52e0e2`, terminal `0a5cc87aef9c`, resultat
+`ccb462088f58`, 1 773,5 s. Alle 3 044 sekvenskall er gjennomført.
+Ingen vektoppdatering. Sluttilstanden `51c90cd4776c` med AdamW og
+tilfeldige generatorer stemte før og etter. 90 tester før første
+forsøk og 70 fokuserte etter rettelsen, med overlapp. 1 116 numeriske
+etterkontroller. SOURCE og FINAL verifisert med 286 og 10 medlemmer
+på samme disk. Se `paired_path_goal.evidence.post_hit_score_002`.
+Første avbrudd og treningskontroller er beskrevet nedenfor.
+
+### Tidligere kontroll av parvis rangering
+
 **PAIR_RANK 001 er fullført og forbrukt.** Forkast det parvise
 tilleggstapet. De tolv utvalgene fra 2023 ga 2 790 rader med motpart
 av 2 818 sammenlignbare. Vi fant 93 032 OPP–NED-par med samme treffminutt
@@ -39,7 +188,7 @@ DEV-rader eller TEST. Kilde `6720126e4`, terminal `5cae69db0daf`,
 resultat `b8983d5da2e2`, SOURCE og FINAL verifisert med 270 og 10
 medlemmer på samme disk. Se `paired_path_goal.evidence.passage_pair_rank`.
 
-### Før første hele epoke
+### Kvalifisering og gjennomføring av første epoke
 
 **Kandidat for læring etter første treff.** [Utgangslaget](gx1/models/native_m5_post_hit_v1.py)
 beholder tapsleddet for første treff. Kandidaten lærer i tillegg tidspunkt
@@ -105,9 +254,9 @@ Sluttilstand `51c90cd4776c`. Ingen videre trening.
 resultat `ce0e986378a0`. Kjøretid 14 206 s, derav 13 943 s på stegene.
 SOURCE og FINAL har 284 og 14 verifiserte medlemmer på samme disk.
 Se `paired_path_goal.evidence.post_hit_pepoch`. Begge treningsporter
-er stengt. Senere prognoseverdi gjenstår.
+er stengt. Fryst resultat står øverst i overleveringen.
 
-**Fastsatt vurdering.** Frys sluttmodellen. Rapportér TRAIN per år og
+**Vurdering fastsatt før trening.** Bruk sluttmodellen. Vis TRAIN per år og
 nyere gjenbrukt DEV separat for 2025, første halvår 2026, andre kvartal
 og juni samt måned for måned. Primærmålet er sekvensmodellens retning
 fra +5 til +60 ved kjent ulik sluttkurs. Sammenlign Brier, loggtap,
@@ -121,7 +270,7 @@ oppskalering eller tilgang til TEST.
 Kun siste sjekkpunkt. Én gjennomgang av 283 363 TRAIN og 105 315
 gjenbrukte DEV-rader per variant. Ingen tilpasning. 3 044 sekvenskall,
 én kontroll og én kandidat per batch. Modell, AdamW og tilfeldig tilstand
-må være bitlike før og etter. Sammenlign samme utfall med INITIAL.
+var bitlike før og etter. Sammenlign samme utfall med INITIAL.
 Lokalt aktivitetsmål ved +60 beregnes separat fra sluttretning på alle
 fem tidsrammer etter den eksisterende native måldefinisjonen. Et kjent
 motsatt treff bevares ved senere hull. Uavklart rekkefølge sensureres.
@@ -129,9 +278,10 @@ Målingene kan ikke bekrefte netto etter handelskostnader.
 
 **Evaluering 001 avbrutt før innlasting.** Første plan manglet
 `first_later_issue_ns`. Terminal `51d04e84eeb6`, ingen modellprognoser.
-Kilde og avbrudd er arkivert. Plan 002 binder samme steg 1 109, samme
-utfall og samme vurdering. Planbyggeren skal gjenskape referansen
-fra TRAIN og kontrollere skillet mot 2025 før admisjon.
+Kilde og avbrudd er arkivert. Avbruddskvitteringen manglet felt for
+uendret kilde. Status er rettet fra sann til ukjent for dette forsøket.
+Plan 002 bandt samme steg 1 109, utfall og vurdering. Planbyggeren
+gjenskapte TRAIN-referansen og kontrollerte skillet mot 2025 før admisjon.
 
 **Hva modellen får tilbakemelding på.** Første treff innen +60 var
 entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628
