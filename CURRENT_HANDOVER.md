@@ -20,7 +20,9 @@ AUC 0,49752 og sekvens 0,47999 for sluttretning innen samme måned
 og siste M5-retning. Oppdeling etter siste M5-spenn holdt ikke i
 desember. [Endringen fra oktober til desember](#markedsskiftet-fra-oktober-til-desember-2024)
 viser hvorfor andelen første treff og andelen ved slutt må følges
-separat. Begge avspillingene er forbrukt. Ingen aktiv jobb.
+separat. Begge avspillingene er forbrukt.
+[Oppdateringen ved +10](#after_ten-001-fullført--forkast-tillegg-fra-første-treffbar)
+ga høyere tap for den gjenstående bevegelsen. Ingen aktiv jobb.
 
 **Samme steg 80, første side ved +60 minutter.** Terskel 0,5 M5-ATR fra
 ankeret ved +5. Kun entydige treff med kjent, ikke-null siste M5-bevegelse.
@@ -586,17 +588,44 @@ CLOSE_WINDOWS. Vi kontrollerte 182 andeler og bidrag med 45 sifres
 presisjon, alle måneder med heltallsbrøker og begge rekkefølger.
 Se `paired_path_goal.evidence.passage_recent_mix`.
 
-**Neste kontroll er avgrenset til [AFTER_TEN](gx1/audit/native_m5_passage_after_ten_v1.py).**
-Ved +10 er endringen fra +5 kjent. Sammenlign denne retningen alene
-med samme retning pluss observert utfall i første mulige treffbar.
-Bruk 2024 TRAIN gjennom måned t−2. Mål bare framtidig bevegelse fra
-+15 til opprinnelig +60 etter samme forsinkelse. Opprinnelig +5 til
-+60 er en regnskapskontroll. Behold mangler, lik pris og begge treff.
-Krev lavere Brier og loggtap samt AUC over 0,5 innen måned og kjent
-retning for begge retninger i mars–desember, Q4 og desember.
-Eksisterende tabeller mangler felles tidsakse for denne kontrollen.
-Egen kvalifisert engangsplan kreves før fysisk avspilling. Se aktiv
-status i NEXT_RUN_POLICY.json. Ingen trening, DEV, TEST eller handel.
+### AFTER_TEN 001 fullført – forkast tillegg fra første treffbar
+
+[Kontrollen](gx1/audit/native_m5_passage_after_ten_v1.py) brukte 61 003
+sammenlignbare TRAIN-rader fra 2024. Fra +10 kjenner vi endringen siden
++5. Vi sammenlignet den retningen alene med samme retning og første bars
+terskeltreff ved 0,5 ATR. Ingen, øvre, nedre og begge treff var egne
+grupper. Begge anslo OPP-andelen fra januar gjennom måned t−2 og målte
+framtidig retning fra +15 til +60. AUC er vektet etter antall par innen
+samme oppdateringsmåned og kjent retning. Positiv gevinst betyr lavere tap.
+
+| 2024 | Rader | AUC | Brier-gevinst × 10⁶ | Logggevinst × 10⁶ | Balansert treff |
+|---|---:|---:|---:|---:|---:|
+| Mars–desember | 48 367 | 0,50216 | −57,0 | −114,3 | 49,78 % |
+| Q4 | 14 530 | 0,50247 | −44,1 | −88,4 | 50,00 % |
+| Desember | 4 670 | 0,51189 | −35,4 | −71,4 | 50,00 % |
+
+På de samme 48 329 radene i mars–desember var AUC 0,53972 for hele
++5 til +60 med en allerede kjent bevegelse og 0,50214 for +15 til +60.
+Begge tap ble bedre på den første og svakere på den siste. I Q4 valgte
+begge regler OPP hver gang. I desember var 2 296 av 4 670 faktisk OPP.
+Bare september oppfylte alle krav i begge retninger for framtidig bevegelse.
+Ingen endring i vekter, terskel eller indikatorer.
+
+Av 50 667 oppdateringer i mars–desember manglet 295 en kjent pris
+og 140 hadde lik pris. 356 falt utenfor kildens ukekalender. Av 49 876
+utstedelser manglet 1 474 en komplett prisbane og 35 endte likt.
+177 like sannsynligheter i mai ga ingen retningsuttelling. Alle 16
+radene som krysset et månedsskifte fikk riktig måned ved +10. Tidligere tellinger ved
++10 og +60 stemte. 183 fokuserte tester og 1 100 alternative beregninger
+med største avvik under 2,1 × 10⁻¹⁶. SOURCE og FINAL ble lest tilbake
+på samme disk. Se `paired_path_goal.evidence.passage_after_ten`.
+Avspillingen er forbrukt. Ingen aktiv jobb.
+
+**Neste kontroll** bruker bare de allerede rapporterte tellingene for
+2025 og første halvår 2026. Mål hvor mye av fallet i kompaktmodellens
+OPP-valg som maksimalt kan skyldes endret fordeling av første side og
+trefftid. Kontroller de opprinnelige utvalgsmaskene. Ingen ny skåring
+på DEV, trening, åpning av TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

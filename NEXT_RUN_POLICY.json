@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CLOSE_ACTIVITY_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_AFTER_TEN_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CLOSE_ACTIVITY_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_AFTER_TEN_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_ACTIVITY_20261220_001/TERMINAL.json",
-        "sha256": "6e2cc46c6f048009bc63360848fa9afbeb392307ead0882fa35d3535e5fed1c0"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/TERMINAL.json",
+        "sha256": "049fc8283b4fecd08011c0f1313ef1142bf07485c09778295e8415138618fafd"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "CLOSE_ACTIVITY 001. Last closed M5 high-low split did not improve retained 2024 TRAIN direction consistently. No checkpoint opened, training, DEV scoring, TEST or trading.",
+      "latest_terminal_evidence_scope": "AFTER_TEN 001. No reliable gain on remaining +15 to +60 movement at the +10 update. No checkpoint opened, training, DEV scoring, TEST or trading.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_close_activity",
+      "latest_terminal_role": "paired_passage_after_ten",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6392,6 +6392,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
           "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_after_ten_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/CLAIM.json",
+          "sha256": "7186a7089c7b4d737cba3fd2d5ffeaffb6598f0107d934fd14badb9ced987515"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "ae97183521770068d9759c14ab355c3d5c576277b14e5ccb9c2d2941167581a5"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_FINAL.receipt.json",
+          "sha256": "0119aa34db147167adf3f365f821e91625343eba5179c6879865bbe5387d3417"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_PLAN.json",
+          "sha256": "e4b6c8559cdd9e01b632701a6b1b81de05605547d63eddda71f116024d368847"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_PREFLIGHT.json",
+          "sha256": "78b9f2547e6f58ebbde9b6a8367a6524c7297492c0b5187d967645e7d6178b62"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "127ae4b05ed246fcb58ad7ec956f1d2d2281d803997f0985020e07d0af4cb30f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/RESULT.json",
+          "sha256": "d1538b9dbc898d9345ff15bc74c55ee71ce1151fc522b2e94d64f40246325c7f"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_SOURCE.receipt.json",
+          "sha256": "f34698671bafbb96066cf13de0bec7217d2375e68b6e053daa12ac535e1ffc13"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/TERMINAL.json",
+          "sha256": "049fc8283b4fecd08011c0f1313ef1142bf07485c09778295e8415138618fafd"
         },
         "training_authorized": false
       },
@@ -13269,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
+      "next_action": "Return to the latest eligible market. Use only already verified step-80 aggregate counts from 2025 and Jan-Jun 2026 in passage_recent_direction and passage_recent_windows. Verify cumulative unambiguous first-side sets and unchanged last-sign eligibility from the original scoring code before differencing outcome counts. At each reported horizon bound the compact UP-call shift that could be explained solely by the mix of actual side and first-hit reporting interval, allowing arbitrary fixed call probabilities per stratum. Check both total variation and the sharp feasible range at the recorded first-period UP share, including tie accounting. Never difference forecast calls as if unchanged across horizons. Report residual change and limits. No new DEV scoring, data access, fitting, candidate, TEST, orders or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13351,7 +13396,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:10:10.275123+00:00",
+      "observed_utc": "2026-12-20T12:25:00.756304+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13385,7 +13430,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
+        "current_milestone": "Return to the latest eligible market. Use only already verified step-80 aggregate counts from 2025 and Jan-Jun 2026 in passage_recent_direction and passage_recent_windows. Verify cumulative unambiguous first-side sets and unchanged last-sign eligibility from the original scoring code before differencing outcome counts. At each reported horizon bound the compact UP-call shift that could be explained solely by the mix of actual side and first-hit reporting interval, allowing arbitrary fixed call probabilities per stratum. Check both total variation and the sharp feasible range at the recorded first-period UP share, including tie accounting. Never difference forecast calls as if unchanged across horizons. Report residual change and limits. No new DEV scoring, data access, fitting, candidate, TEST, orders or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -13909,6 +13954,863 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_after_ten": {
+            "brier_components": {
+              "Dec": [
+                -4.064296273294368e-06,
+                -8.284560357000312e-06,
+                2.3087492199099245e-05
+              ],
+              "Mar_Dec": [
+                -1.4614604498576525e-06,
+                -1.825071840857511e-06,
+                5.375240966435937e-05
+              ],
+              "Q2": [
+                3.243210203886255e-06,
+                7.783752591597834e-05,
+                5.33200257115643e-05
+              ],
+              "Q3": [
+                -3.3607980649980846e-06,
+                -9.431018582580919e-06,
+                4.278144666474053e-05
+              ],
+              "Q4": [
+                2.546959812649213e-07,
+                -1.7718010235355002e-05,
+                2.6601298263484567e-05
+              ]
+            },
+            "brier_identity": "Mean-level gain + twice within-group covariance of probability with outcome minus within-group variance of probability. Remaining only, grouped by UTC update month and known sign. Retrospective accounting.",
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "checks": 1100,
+              "exact_replay": true,
+              "final_members": 10,
+              "focused_tests": 183,
+              "host": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_HOST_20261220T121957807955Z.json",
+                "sha256": "55464bb94173929d5f345c94309325f0f88d7139c2e8d7fb603e5156b93f4ac4"
+              },
+              "max_error": 2.0191910209826913e-16,
+              "minimum_historical_outcome_count": 57,
+              "separate_disk": false,
+              "source_members": 270,
+              "telemetry": {
+                "child_status": "0",
+                "event": "exit",
+                "min_host_available_bytes": "60516589568",
+                "min_host_commit_headroom_bytes": "64484290560",
+                "peak_core_temp_c": "35",
+                "peak_cpu_package_power_w": "30.042303",
+                "peak_cpu_temp_c": "40",
+                "peak_memory_temp_c": "42",
+                "peak_memory_used_mib": "79",
+                "peak_power_draw_w": "24.73",
+                "stage": "canonical",
+                "telemetry_samples": "12"
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/CLAIM.json",
+              "sha256": "7186a7089c7b4d737cba3fd2d5ffeaffb6598f0107d934fd14badb9ced987515"
+            },
+            "common": {
+              "Dec": {
+                "accounting": [
+                  4664,
+                  2271,
+                  0.5297789083127152,
+                  0.0006082078938707547,
+                  0.001251922337956346,
+                  2326,
+                  2326,
+                  0,
+                  1386,
+                  1453,
+                  0.6087457307503557,
+                  0.036291091911434446
+                ],
+                "remaining": [
+                  4664,
+                  2292,
+                  0.5117175651759079,
+                  -3.5759957565884015e-05,
+                  -7.208806364433773e-05,
+                  4664,
+                  4664,
+                  0,
+                  2292,
+                  0,
+                  0.5,
+                  0.031775834153812584
+                ]
+              },
+              "Mar_Dec": {
+                "accounting": [
+                  48329,
+                  25145,
+                  0.5397209527994401,
+                  0.0013351311177183245,
+                  0.0027731225717860797,
+                  24502,
+                  24502,
+                  0,
+                  15134,
+                  13816,
+                  0.5988986926207569,
+                  -0.002793353905800396
+                ],
+                "remaining": [
+                  48329,
+                  25085,
+                  0.5021372284633638,
+                  -5.7199828819382015e-05,
+                  -0.00011460880957681052,
+                  48329,
+                  47404,
+                  177,
+                  24599,
+                  349,
+                  0.4978202497329077,
+                  -0.00015916230502175324
+                ]
+              },
+              "Q2": {
+                "accounting": [
+                  14561,
+                  7415,
+                  0.5375546242335533,
+                  0.0012903886565592826,
+                  0.002686996480907533,
+                  7315,
+                  7315,
+                  0,
+                  4475,
+                  4306,
+                  0.603040636496206,
+                  0.00794048653613157
+                ],
+                "remaining": [
+                  14561,
+                  7438,
+                  0.5051099383809013,
+                  2.518457298228416e-05,
+                  5.031201066063584e-05,
+                  14561,
+                  14228,
+                  177,
+                  7272,
+                  77,
+                  0.49424611228572785,
+                  0.009423078829428314
+                ]
+              },
+              "Q3": {
+                "accounting": [
+                  14806,
+                  7933,
+                  0.5495024815679668,
+                  0.002171603817194001,
+                  0.004504405862092664,
+                  7600,
+                  7600,
+                  0,
+                  4791,
+                  4064,
+                  0.5976161127120414,
+                  -0.01913055108156305
+                ],
+                "remaining": [
+                  14806,
+                  7855,
+                  0.5021611031478408,
+                  -5.45097148370588e-05,
+                  -0.00010904468562611402,
+                  14806,
+                  14477,
+                  0,
+                  7680,
+                  154,
+                  0.49993814114460033,
+                  -0.013511916105285016
+                ]
+              },
+              "Q4": {
+                "accounting": [
+                  14516,
+                  7441,
+                  0.531047292098254,
+                  0.0007020249255489663,
+                  0.0014518172946953456,
+                  7320,
+                  7320,
+                  0,
+                  4459,
+                  4214,
+                  0.5974328937702149,
+                  0.0088274639273361
+                ],
+                "remaining": [
+                  14516,
+                  7433,
+                  0.5024415849950711,
+                  -4.424647423864614e-05,
+                  -8.874951512716223e-05,
+                  14516,
+                  14516,
+                  0,
+                  7433,
+                  0,
+                  0.5,
+                  0.00936250902034211
+                ]
+              }
+            },
+            "comparable_sha256": "61a61b2f0249d3fc6e56691219f98eeabb81e50ecb863f6e07d8d5d8de79131c",
+            "conclusion": "Both proper losses worse in Mar-Dec, Q4 and December even on common rows. Both sign-only and split call only UP in Q4. Only September passes for both signs at once on the delayed label. The apparent advantage on the partially observed move cannot justify use on future returns. No threshold changes.",
+            "control_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "coverage": {
+              "Dec": {
+                "accounting": [
+                  0,
+                  2273,
+                  2394,
+                  6,
+                  125,
+                  44
+                ],
+                "changed_month": 0,
+                "issued": 4812,
+                "n": 4882,
+                "prefix": [
+                  14,
+                  2421,
+                  2421,
+                  12,
+                  0,
+                  14
+                ],
+                "remaining": [
+                  17,
+                  2296,
+                  2374,
+                  3,
+                  111,
+                  41
+                ],
+                "scheduled_out": 30,
+                "state": [
+                  1219,
+                  1698,
+                  1648,
+                  289,
+                  28
+                ]
+              },
+              "Mar_Dec": {
+                "accounting": [
+                  0,
+                  25162,
+                  23202,
+                  38,
+                  1327,
+                  503
+                ],
+                "changed_month": 14,
+                "issued": 49876,
+                "n": 50667,
+                "prefix": [
+                  146,
+                  25477,
+                  24755,
+                  140,
+                  0,
+                  149
+                ],
+                "remaining": [
+                  181,
+                  25102,
+                  23265,
+                  35,
+                  1182,
+                  467
+                ],
+                "scheduled_out": 356,
+                "state": [
+                  13620,
+                  16937,
+                  16679,
+                  3136,
+                  295
+                ]
+              },
+              "Q4": {
+                "accounting": [
+                  0,
+                  7447,
+                  7079,
+                  14,
+                  399,
+                  143
+                ],
+                "changed_month": 4,
+                "issued": 14984,
+                "n": 15208,
+                "prefix": [
+                  44,
+                  7609,
+                  7473,
+                  37,
+                  0,
+                  45
+                ],
+                "remaining": [
+                  54,
+                  7442,
+                  7088,
+                  10,
+                  355,
+                  133
+                ],
+                "scheduled_out": 98,
+                "state": [
+                  3982,
+                  5125,
+                  5046,
+                  966,
+                  89
+                ]
+              },
+              "year": {
+                "accounting": [
+                  0,
+                  30232,
+                  27963,
+                  45,
+                  1609,
+                  604
+                ],
+                "changed_month": 16,
+                "issued": 60027,
+                "n": 61003,
+                "prefix": [
+                  178,
+                  30675,
+                  29778,
+                  191,
+                  0,
+                  181
+                ],
+                "remaining": [
+                  220,
+                  30212,
+                  27981,
+                  47,
+                  1432,
+                  561
+                ],
+                "scheduled_out": 426,
+                "state": [
+                  16444,
+                  20331,
+                  20155,
+                  3714,
+                  359
+                ]
+              }
+            },
+            "coverage_order": "Prefix, remaining and accounting in result labels order. Prefix and state on all, later outcome counts conditional on known nonzero early sign including scheduled out. State in no-hit, UP, DOWN, both, unknown order.",
+            "decision": "REJECT_FIRST_BAR_STATE_AS_ADDITION_TO_SIGN_FOR_REMAINING_DIRECTION",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "fields": "Scored rows, actual UP, matched AUC, Brier gain, log gain (sign-only minus split), prior UP calls, trial UP calls, trial ties, UP correct, DOWN correct, balanced accuracy, mean forecast minus actual UP. Ties have no directional credit. The accounting outcome is ineligible for forecasting.",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_FINAL.receipt.json",
+              "sha256": "0119aa34db147167adf3f365f821e91625343eba5179c6879865bbe5387d3417"
+            },
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "passed": {
+              "accounting": true,
+              "remaining": false
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_PLAN.json",
+              "sha256": "e4b6c8559cdd9e01b632701a6b1b81de05605547d63eddda71f116024d368847"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/RESULT.json",
+              "sha256": "d1538b9dbc898d9345ff15bc74c55ee71ce1151fc522b2e94d64f40246325c7f"
+            },
+            "scope": "Frozen 2024 TRAIN, all original +60 comparable rows. At +10 compare the known +5 to +10 sign alone against sign plus observed M5 first state (none, upper, lower, both). Both use 2024 history through month t-2. Remaining = +15 to +60 after one new bar of delay. Accounting = +5 to +60, partly known. Matched AUC within month and observed sign. Older step-80 selectors only. No new model call.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_SOURCE.receipt.json",
+              "sha256": "f34698671bafbb96066cf13de0bec7217d2375e68b6e053daa12ac535e1ffc13"
+            },
+            "source_commit": "959a7158cab975283fda60eaa1e034b22c4784dd",
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "state_sha256": "ed45584964ebc8d727a32a3b3a735408b9b25e08848e19666eff9520b43b3eee",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/TERMINAL.json",
+              "sha256": "049fc8283b4fecd08011c0f1313ef1142bf07485c09778295e8415138618fafd"
+            },
+            "test_data_used": false,
+            "training_authorized": false,
+            "windows": {
+              "Dec": {
+                "accounting": {
+                  "both": [
+                    4667,
+                    2273,
+                    0.5294830041172907,
+                    0.0005852503511381002,
+                    0.0012047095604234004,
+                    2328,
+                    2328,
+                    0,
+                    1388,
+                    1454,
+                    0.6089992175040917,
+                    0.03619257648475337
+                  ],
+                  "down": [
+                    2339,
+                    885,
+                    0.5351895025606354,
+                    0.0009520531714824476,
+                    0.0020245564553118545,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1454,
+                    0.5,
+                    0.04461239448678591
+                  ],
+                  "up": [
+                    2328,
+                    1388,
+                    0.5238549267275737,
+                    0.00021671435595541078,
+                    0.0003809888185231092,
+                    2328,
+                    2328,
+                    0,
+                    1388,
+                    0,
+                    0.5,
+                    0.02773297411930907
+                  ]
+                },
+                "remaining": {
+                  "both": [
+                    4670,
+                    2296,
+                    0.5118921042390243,
+                    -3.543634882935409e-05,
+                    -7.142890188416295e-05,
+                    4670,
+                    4670,
+                    0,
+                    2296,
+                    0,
+                    0.5,
+                    0.031554392879496115
+                  ],
+                  "down": [
+                    2340,
+                    1122,
+                    0.5032818770141285,
+                    -0.00014942421744562617,
+                    -0.0003001614242720274,
+                    2340,
+                    2340,
+                    0,
+                    1122,
+                    0,
+                    0.5,
+                    0.047734946333574425
+                  ],
+                  "up": [
+                    2330,
+                    1174,
+                    0.5205622984738539,
+                    7.904073810710566e-05,
+                    0.0001582853051489419,
+                    2330,
+                    2330,
+                    0,
+                    1174,
+                    0,
+                    0.5,
+                    0.015304394989992583
+                  ]
+                }
+              },
+              "Mar_Dec": {
+                "accounting": {
+                  "both": [
+                    48364,
+                    25162,
+                    0.5397320442969703,
+                    0.0013344114456771416,
+                    0.0027718006939394524,
+                    24518,
+                    24518,
+                    0,
+                    15146,
+                    13830,
+                    0.5990043684239292,
+                    -0.002785989227383171
+                  ],
+                  "down": [
+                    23846,
+                    10016,
+                    0.539383603852975,
+                    0.0013554937117178922,
+                    0.002773657464454793,
+                    0,
+                    0,
+                    0,
+                    0,
+                    13830,
+                    0.5,
+                    -0.004237228544413924
+                  ],
+                  "up": [
+                    24518,
+                    15146,
+                    0.5400716300134055,
+                    0.001313907011546822,
+                    0.0027699948145973874,
+                    24518,
+                    24518,
+                    0,
+                    15146,
+                    0,
+                    0.5,
+                    -0.0013745261082904498
+                  ]
+                },
+                "remaining": {
+                  "both": [
+                    48367,
+                    25102,
+                    0.5021590873774671,
+                    -5.703894195507875e-05,
+                    -0.000114286775828365,
+                    48367,
+                    47440,
+                    177,
+                    24615,
+                    350,
+                    0.4978216065215152,
+                    -0.00010357770210215925
+                  ],
+                  "down": [
+                    23843,
+                    12454,
+                    0.5036111956670578,
+                    -4.420904912150192e-05,
+                    -8.861256372516557e-05,
+                    23843,
+                    23047,
+                    177,
+                    12044,
+                    296,
+                    0.4965344202550891,
+                    0.00011722065731937991
+                  ],
+                  "up": [
+                    24524,
+                    12648,
+                    0.5007896469877484,
+                    -6.951256513362813e-05,
+                    -0.0001392480480179037,
+                    24524,
+                    24393,
+                    0,
+                    12571,
+                    54,
+                    0.49922953323921293,
+                    -0.00031824477450828213
+                  ]
+                }
+              },
+              "Q2": {
+                "accounting": {
+                  "both": [
+                    14572,
+                    7419,
+                    0.5376584761526028,
+                    0.0012983231771290238,
+                    0.0027034691514062903,
+                    7319,
+                    7319,
+                    0,
+                    4477,
+                    4311,
+                    0.6030673941318465,
+                    0.008029875138487947
+                  ],
+                  "down": [
+                    7253,
+                    2942,
+                    0.5337250873760332,
+                    0.0010724824068754635,
+                    0.002212947074480498,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4311,
+                    0.5,
+                    0.010740319542606827
+                  ],
+                  "up": [
+                    7319,
+                    4477,
+                    0.5415776980268211,
+                    0.0015221273999256602,
+                    0.0031895678840121455,
+                    7319,
+                    7319,
+                    0,
+                    4477,
+                    0,
+                    0.5,
+                    0.005343872506560753
+                  ]
+                },
+                "remaining": {
+                  "both": [
+                    14569,
+                    7440,
+                    0.505198534787308,
+                    2.7760710408331057e-05,
+                    5.5465791096831474e-05,
+                    14569,
+                    14235,
+                    177,
+                    7274,
+                    78,
+                    0.4943146990107044,
+                    0.009563963095184494
+                  ],
+                  "down": [
+                    7249,
+                    3710,
+                    0.5038031605010195,
+                    8.415180845433579e-06,
+                    1.6696688992734465e-05,
+                    7249,
+                    6915,
+                    177,
+                    3544,
+                    78,
+                    0.4886480945094667,
+                    0.011162274014621415
+                  ],
+                  "up": [
+                    7320,
+                    3730,
+                    0.5065670827626967,
+                    4.691859890570971e-05,
+                    9.385885409618488e-05,
+                    7320,
+                    7320,
+                    0,
+                    3730,
+                    0,
+                    0.5,
+                    0.007981154918272105
+                  ]
+                }
+              },
+              "Q3": {
+                "accounting": {
+                  "both": [
+                    14818,
+                    7939,
+                    0.5494672433849154,
+                    0.0021673215228724674,
+                    0.004495862626249014,
+                    7608,
+                    7608,
+                    0,
+                    4797,
+                    4068,
+                    0.5977986475264647,
+                    -0.019100553884427485
+                  ],
+                  "down": [
+                    7210,
+                    3142,
+                    0.5481553910759286,
+                    0.0022619363175508667,
+                    0.004594013746348824,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4068,
+                    0.5,
+                    -0.023112994122740472
+                  ],
+                  "up": [
+                    7608,
+                    4797,
+                    0.5507112351989386,
+                    0.002077656345476131,
+                    0.004402846120476034,
+                    7608,
+                    7608,
+                    0,
+                    4797,
+                    0,
+                    0.5,
+                    -0.015298017854165109
+                  ]
+                },
+                "remaining": {
+                  "both": [
+                    14819,
+                    7860,
+                    0.5022030590739238,
+                    -5.557326331229184e-05,
+                    -0.00011117227976942257,
+                    14819,
+                    14489,
+                    0,
+                    7684,
+                    154,
+                    0.4998688794089116,
+                    -0.013385242287888465
+                  ],
+                  "down": [
+                    7213,
+                    3870,
+                    0.502013127442074,
+                    -4.464533796080805e-05,
+                    -8.919506357363272e-05,
+                    7213,
+                    6883,
+                    0,
+                    3694,
+                    154,
+                    0.5002941856213879,
+                    -0.01659220661912489
+                  ],
+                  "up": [
+                    7606,
+                    3990,
+                    0.5023735623397406,
+                    -6.593654566319773e-05,
+                    -0.00013201393904127556,
+                    7606,
+                    7606,
+                    0,
+                    3990,
+                    0,
+                    0.5,
+                    -0.010343980951942068
+                  ]
+                }
+              },
+              "Q4": {
+                "accounting": {
+                  "both": [
+                    14526,
+                    7447,
+                    0.5309436102821508,
+                    0.0006932432857982007,
+                    0.0014338623073437695,
+                    7324,
+                    7324,
+                    0,
+                    4463,
+                    4218,
+                    0.597574301634076,
+                    0.008740214634554818
+                  ],
+                  "down": [
+                    7202,
+                    2984,
+                    0.5302630916724171,
+                    0.0006273028990678997,
+                    0.0012956727127779732,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4218,
+                    0.5,
+                    0.0060089158063049986
+                  ],
+                  "up": [
+                    7324,
+                    4463,
+                    0.5316123956831379,
+                    0.0007580852663048865,
+                    0.0015697499998701403,
+                    7324,
+                    7324,
+                    0,
+                    4463,
+                    0,
+                    0.5,
+                    0.011426016677298563
+                  ]
+                },
+                "remaining": {
+                  "both": [
+                    14530,
+                    7442,
+                    0.5024701362183673,
+                    -4.406461251754701e-05,
+                    -8.838226872931454e-05,
+                    14530,
+                    14530,
+                    0,
+                    7442,
+                    0,
+                    0.5,
+                    0.009237041007911086
+                  ],
+                  "down": [
+                    7200,
+                    3702,
+                    0.5050957831487319,
+                    -7.595153311285019e-05,
+                    -0.00015243077696702745,
+                    7200,
+                    7200,
+                    0,
+                    3702,
+                    0,
+                    0.5,
+                    0.01123170207163778
+                  ],
+                  "up": [
+                    7330,
+                    3740,
+                    0.49994901939133163,
+                    -1.274321711700055e-05,
+                    -2.5469682192857945e-05,
+                    7330,
+                    7330,
+                    0,
+                    3740,
+                    0,
+                    0.5,
+                    0.007277755924850759
+                  ]
+                }
+              }
+            }
           },
           "passage_calendar_exclusions": {
             "basis": [
@@ -42339,7 +43241,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CLOSE_ACTIVITY_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_AFTER_TEN_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -43741,8 +44643,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_ACTIVITY_20261220_001/TERMINAL.json",
-      "sha256": "6e2cc46c6f048009bc63360848fa9afbeb392307ead0882fa35d3535e5fed1c0"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/TERMINAL.json",
+      "sha256": "049fc8283b4fecd08011c0f1313ef1142bf07485c09778295e8415138618fafd"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -43750,9 +44652,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "CLOSE_ACTIVITY 001. Last closed M5 high-low split did not improve retained 2024 TRAIN direction consistently. No checkpoint opened, training, DEV scoring, TEST or trading.",
+    "latest_terminal_evidence_scope": "AFTER_TEN 001. No reliable gain on remaining +15 to +60 movement at the +10 update. No checkpoint opened, training, DEV scoring, TEST or trading.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_close_activity",
+    "latest_terminal_role": "paired_passage_after_ten",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -43765,7 +44667,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
+    "next_action": "Return to the latest eligible market. Use only already verified step-80 aggregate counts from 2025 and Jan-Jun 2026 in passage_recent_direction and passage_recent_windows. Verify cumulative unambiguous first-side sets and unchanged last-sign eligibility from the original scoring code before differencing outcome counts. At each reported horizon bound the compact UP-call shift that could be explained solely by the mix of actual side and first-hit reporting interval, allowing arbitrary fixed call probabilities per stratum. Check both total variation and the sharp feasible range at the recorded first-period UP share, including tie accounting. Never difference forecast calls as if unchanged across horizons. Report residual change and limits. No new DEV scoring, data access, fitting, candidate, TEST, orders or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -43817,7 +44719,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:10:10.275123+00:00",
+    "observed_utc": "2026-12-20T12:25:00.756304+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -44088,7 +44990,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CLOSE_ACTIVITY_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_AFTER_TEN_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -44832,6 +45734,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
       "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_after_ten_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/CLAIM.json",
+      "sha256": "7186a7089c7b4d737cba3fd2d5ffeaffb6598f0107d934fd14badb9ced987515"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "ae97183521770068d9759c14ab355c3d5c576277b14e5ccb9c2d2941167581a5"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_FINAL.receipt.json",
+      "sha256": "0119aa34db147167adf3f365f821e91625343eba5179c6879865bbe5387d3417"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_PLAN.json",
+      "sha256": "e4b6c8559cdd9e01b632701a6b1b81de05605547d63eddda71f116024d368847"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_PREFLIGHT.json",
+      "sha256": "78b9f2547e6f58ebbde9b6a8367a6524c7297492c0b5187d967645e7d6178b62"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "127ae4b05ed246fcb58ad7ec956f1d2d2281d803997f0985020e07d0af4cb30f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/RESULT.json",
+      "sha256": "d1538b9dbc898d9345ff15bc74c55ee71ce1151fc522b2e94d64f40246325c7f"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001_SOURCE.receipt.json",
+      "sha256": "f34698671bafbb96066cf13de0bec7217d2375e68b6e053daa12ac535e1ffc13"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_AFTER_TEN_20261220_001/TERMINAL.json",
+      "sha256": "049fc8283b4fecd08011c0f1313ef1142bf07485c09778295e8415138618fafd"
     },
     "training_authorized": false
   },
@@ -55383,14 +56330,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
-  "observed_utc": "2026-12-20T12:10:10.275123+00:00",
+  "next_action": "Return to the latest eligible market. Use only already verified step-80 aggregate counts from 2025 and Jan-Jun 2026 in passage_recent_direction and passage_recent_windows. Verify cumulative unambiguous first-side sets and unchanged last-sign eligibility from the original scoring code before differencing outcome counts. At each reported horizon bound the compact UP-call shift that could be explained solely by the mix of actual side and first-hit reporting interval, allowing arbitrary fixed call probabilities per stratum. Check both total variation and the sharp feasible range at the recorded first-period UP share, including tie accounting. Never difference forecast calls as if unchanged across horizons. Report residual change and limits. No new DEV scoring, data access, fitting, candidate, TEST, orders or trading.",
+  "observed_utc": "2026-12-20T12:25:00.756304+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CLOSE_ACTIVITY_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_AFTER_TEN_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
