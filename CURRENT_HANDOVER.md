@@ -79,24 +79,41 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### Første kontroll av modellstart før 2024
+### PREFIX_INITIAL og PREFIX_RESTORE 001 fullført – start før 2024
 
-[Det nye oppsettet](gx1/audit/native_m5_passage_prefix_initial_v1.py)
-binder startfordelingen og normaliseringen til PREFIX 001.
-To egne CPU-planer krever hver sin kildekvalifisering og engangsadmisjon.
-INITIAL lager to nye starttilstander uten opplæring. RESTORE skal gjenta
-kontrollen i en ny prosess fra de lagrede tilstandene.
-Kompakt må dekke alle 212 420 radene i 2021–2023. Sekvensprøven bruker
-første, midtre og siste rad hvert år. En påstand om likhet på alle rader
-krever i tillegg gjennomkjøring av sekvensmodellen på hele utvalget.
-Ingen løpende adgang til modelltrening eller skåring av senere år.
+[CPU-kontrollen](gx1/audit/native_m5_passage_prefix_initial_v1.py)
+brukte kun 2021–2023. Begge lagrede starttilstander ble gjenopprettet i
+en egen prosess. Alle sammenlignede verdier, gradienter og masker stemte.
+Kompakt dekket 212 420 rader i 831 batcher. Gjennomsnittlig negativ
+loggsannsynlighet per utstedelse var 1,831951, 1,761403 og 1,789913
+per år i rekkefølge. Uavhengig kontroll gjenskapte alle kompaktskårene
+og fant høyst 7,3 × 10⁻¹¹ i avvik i summerte tap.
+
+Sekvensmodellen ga samme utgang og tap som kompakt på første, midtre
+og siste rad hvert år. De interne representasjonene reagerte på alle
+åtte familier i hver av fem tidsrammer i alle tre år og på fire D1-felt.
+Dette viser følsomhet i disse gruppene, ingen påvist prognoseverdi.
+
+**Prøvenes begrensning.** Kun 516 av 1 032 parametere i utgangslaget
+fikk gradient på de tre radene per år. Kompakt hadde 1 032 aktive per
+helt år. Vi gjenskapte de tre sekvenstapene fra fryste starttellere.
+Bare to observerte treff per år, uten forutgående åpne risikosteg,
+passet hvert tap. Antakelsen om kun første steg gjenskapte de tre
+kontrollsummene for gradienten til alle åtte konstantleddene nøyaktig.
+Dette verifiserer ingen læring for senere treff.
+
+130 fokuserte tester besto. Kilde `fabe05127`, CPU 97,27 og 94,98 s.
+Terminaler `9d8f258e7747` og `448882d68dda`, resultater `961b85725cad`
+og `423c6d40d845`. SOURCE og FINAL verifisert på samme disk, 183 + 7 og
+187 + 5 medlemmer. Se `paired_path_goal.evidence.passage_prefix_initial`
+og `passage_prefix_restore`. Begge planer er brukt opp. Ingen oppdatering
+eller bruk av 2024, DEV eller TEST i kjøringene.
 
 ### PREFIX 001 fullført – felles startgrunnlag før 2024
 
 **Bruk det nye grunnlaget ved en egen kronologisk TRAIN-kontroll.**
 [Kontrollen](gx1/audit/native_m5_passage_prefix_v1.py) frøs
 normaliseringen for begge modeller og tellingene til startfordelingen.
-Modellene er ennå ikke initialisert med dette grunnlaget.
 Ingen nye prognoser, vektoppdateringer eller DEV-skårer. 2024 er gjenbrukt
 TRAIN og kan ikke gi uavhengig bekreftelse.
 
@@ -143,8 +160,8 @@ En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
 
-**Neste kontroll** er felles INITIAL uten oppdateringer og uavhengig
-gjenoppretting på det nye grunnlaget. Krev nye bindinger før bruk.
+**Neste kontroll** er å sammenligne sekvens mot kompakt på hele
+grunnlaget før 2024 med fryste vekter, identiske masker og rekkefølge.
 Skill full startfordeling fra en referanse for utvalgte oppdateringsrader.
 Behold opprinnelig AdamW. Ingen trening, innsamling eller åpning av TEST.
 
@@ -2986,7 +3003,7 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 
 1. Prioriter fersk, uavhengig historikk etter tilpasningsgrensen.
    For en kronologisk TRAIN-kontroll er PREFIX 001 fryst før 2024.
-   Verifiser ny felles INITIAL og gjenoppretting på begge modellene
+   Kontroller hele sekvensens start mot kompakt etter gjenoppretting
    uten vektoppdateringer. Skill oppvarming, normalisering og rader brukt
    til oppdatering. Kvalifiser endret rapportering og målkode før bruk.
    Ingen ny søking etter modellvalg i 2006–2008. Ved endret kalender
