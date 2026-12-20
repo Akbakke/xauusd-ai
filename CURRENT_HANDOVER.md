@@ -15,6 +15,12 @@ gjennomgangen. Siste utstedelse er 173 døgn gammel. Ingen påstand om
 markedet i desember. Behold TEST forseglet. Ingen ny trening,
 DEV-skåring, innsamling eller handel.
 
+**Status for det nyeste markedet.** Ved +60 falt kompaktmodellens
+andel OPP-valg fra 70,80 % i 2025 til 41,15 % i første halvår 2026.
+Andelen faktisk OPP falt fra 50,17 % til 49,68 %. Balansert treff i
+siste vindu var 49,87 %. Hverken årsaken til endringen eller en
+fordel etter kostnader er påvist. Se [månedlig rapportering og neste steg](#månedlig-retningsrapport-er-klar-for-neste-godkjente-evaluering).
+
 **CLOSE_SIGN og CLOSE_ACTIVITY er fullført.** I Q4 hadde kompakt
 AUC 0,49752 og sekvens 0,47999 for sluttretning innen samme måned
 og siste M5-retning. Oppdeling etter siste M5-spenn holdt ikke i
@@ -175,11 +181,36 @@ I desember gikk riktige OPP fra 787 til 808 og riktige NED fra
 den siste måneden. Behold opprinnelig D1. 122 tallkontroller innen
 1,6 × 10⁻¹⁶. Se `paired_path_goal.evidence.passage_recent_d1`.
 
-**Neste kontroll** skal vise månedsresultatene separat ved kommende
-godkjente evalueringer. Årstallene fra 2025 og halvårstallene fra 2026
-mangler dette. Test bare med syntetiske data uten ny DEV-skåring.
+### Månedlig retningsrapport er klar for neste godkjente evaluering
 
-**2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
+[Rapporteringen](gx1/audit/native_m5_first_passage_training_v1.py)
+gjenbruker samme prognoser ved 10, 15, 20, 25, 30, 45 og 60 minutter.
+`by_issue_month` følger UTC-måneden ved utstedelse. Den skiller alle
+gyldige prognoser fra entydige første treff med kjent siste M5-retning.
+Rapporten viser OPP- og NED-treff, balansert treff, Brier, loggtap,
+gjennomsnittlig sannsynlighet, nivåavvik, AUC og retningsskille.
+Tomme måneder vises. Når én side mangler, står balansert treff og
+AUC som ukjent. Siste horisont angir beregnet sluttid for prognosen
+og bekrefter i seg selv ingen observert eller omsettelig pris.
+
+35 fokuserte tester besto. I 126 syntetiske månedsvinduer stemte
+3 276 verdier mot en separat beregning. Alle 861 tidligere rapportfelt
+ble gjenskapt. Største tallavvik var under 4,5 × 10⁻¹⁶. Ingen ny
+markedsmåling. Se `paired_path_goal.evidence.passage_recent_reporting`.
+
+**Neste steg** er å klargjøre måling av de fryste modellene ved steg 80
+måned for måned i 2025 og januar–juni 2026. Først kontrolleres gjenopptakelse,
+utvalg og samsvar med tidligere årstall med metadata og syntetiske data.
+EXTEND-arkivet inneholder samlede målinger og modelltilstand. De 2 483
+registrerte feltene i kontrollpunktet inneholder ingen individuelle
+DEV-prognoser. Ny fysisk DEV-skåring ligger utenfor nåværende omfang
+og krever egen admisjon. Dette er gjenbrukt utvikling. Ny uavhengig
+bekreftelse, netto og nytte i dagens marked er fortsatt uavklart.
+Ingen trening, åpning av TEST, handel eller utrulling.
+
+### 2024 kvartal for kvartal ved steg 80
+
+De to første AUC-kolonnene
 sammenligner innen samme måned på felles rader uten direkte oppdatering.
 De to siste krever også avstand på mer enn 288 kildeposisjoner fra
 oppdateringsradene og sammenligner innen samme UTC-dag og med samme

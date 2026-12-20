@@ -13314,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
+      "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13396,7 +13396,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:42:00.856474+00:00",
+      "observed_utc": "2026-12-20T12:46:13.122151+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13430,7 +13430,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
+        "current_milestone": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -38181,6 +38181,69 @@
               }
             }
           },
+          "passage_recent_reporting": {
+            "base_commit": "d9a2e4c19ffef021c487fbc3e0d5dcef7be50ed1",
+            "changed_files": [
+              {
+                "base_sha256": "2f701a93eace1dfea7f9f4d116797058312f0542e774f244a9c6196fe07461d8",
+                "path": "gx1/audit/native_m5_first_passage_training_v1.py",
+                "sha256": "79be777cb4740a468bc8a1ad26c117f000284197639734d6d7e994ae9476dfcd"
+              },
+              {
+                "base_sha256": "c014f147d22b001c16a2e8f9fb3225499ed87f43bc6320c3672c5ab9bc076e4f",
+                "path": "tests/test_native_m5_first_passage_training_v1.py",
+                "sha256": "9344dd09df242ce2500606d3e8d3d01ffa360968c6a3d583004672bc87e11485"
+              }
+            ],
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "checkpoint_headers": 2483,
+              "focused_tests": 35,
+              "manifest_members": 11,
+              "maximum_error": 4.440892098500626e-16,
+              "monthly_fields_checked": 3276,
+              "old_scores_checked": 42,
+              "prior_fields_identical": 861,
+              "synthetic_issue_months": 126,
+              "synthetic_shapes": "exact ties, constant and varying ratios, missing clocks, one class, empty month, wrap across month boundary, worse last month despite better pooled results"
+            },
+            "decision": "Use the new fields in a future eligible frozen evaluation. Reused development periods remain separate from independent confirmation. Do not change the model from the observed drift alone.",
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "existing_gap": "The registered EXTEND result has only 7 horizon summaries per year, no monthly forecasts. Its only binary is the state checkpoint. The archival Brier and mean fields are for either barrier. No historical conditional probabilities, AUC or monthly calls inferred.",
+            "extension": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/TERMINAL.json",
+              "sha256": "baab01edbaf22cf0fded92c779abe214f54a09baacf5a5e07a650bf7222e2d1f"
+            },
+            "final_manifest": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002_FINAL.manifest.json",
+              "sha256": "909eafeff7f1b26b1ad6712add637ba9327adf5962c8b366408811f0e80aeaeb"
+            },
+            "last_issue_ns": 1782777300000000000,
+            "latest_maturity_ns": 1782863700000000000,
+            "market_rows_read": 0,
+            "method": "Within each declared window split the same predictions by issue UTC month. Preserve empty months and undefined two-sided metrics. Report all available forecasts before labels, then comparable outcomes including balanced accuracy, recalls, calibration and ranking. End of nominal horizon is separate from actual price availability.",
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T12:46:13.122151+00:00",
+            "optimizer_updates": 0,
+            "question_policy_sha256": "17210d97ea669435b1e6d0b1a82964230ba78aa28c6b40a0c4575235b9a6c9c4",
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+              "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+            },
+            "scope": "Only synthetic checks of issue-month reporting in the existing later evaluation. No change to optimization, annual metrics, weights or selection. No new market inputs or later-window inference.",
+            "state_header_categories": {
+              "compact_adam": 12,
+              "compact_model": 9,
+              "manifest": 1,
+              "rng_cpu": 1,
+              "rng_cuda": 1,
+              "sequence_adam": 1686,
+              "sequence_model": 773
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_timeframes": {
             "base_commit": "763f6f5f2bb59e65dc1bd08e8dce103a13b7fe2b",
             "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
@@ -45729,7 +45792,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
+    "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -45781,7 +45844,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:42:00.856474+00:00",
+    "observed_utc": "2026-12-20T12:46:13.122151+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57392,8 +57455,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
-  "observed_utc": "2026-12-20T12:42:00.856474+00:00",
+  "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
+  "observed_utc": "2026-12-20T12:46:13.122151+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

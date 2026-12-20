@@ -512,7 +512,18 @@ def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
     clock[3, 1:11] = False
     clock[4, 0] = False
     data = dict(
-        issue_ns=np.arange(5), current_sign=np.array([2, 0, 2, 1, 0]), target_bps=None
+        issue_ns=np.array(
+            [
+                "2025-01-31T23:55",
+                "2025-02-01",
+                "2025-02-02",
+                "2025-04-03",
+                "2025-04-04",
+            ],
+            dtype="datetime64[ns]",
+        ).view(np.int64),
+        current_sign=np.array([2, 0, 2, 1, 0]),
+        target_bps=None,
     )
     z = dict(
         outcome=np.array([1, 2, -1, -1, -1]),
@@ -558,6 +569,92 @@ def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
         assert (
             issued["rows"] == 2 + (j > 2) + (j == 12) == 5 - issued["ineligible_clock"]
         )
+
+        months = score["by_issue_month"]
+        assert len(months) == 12
+        jan, feb, mar, apr = list(months.values())[:4]
+        assert jan["last_issue_ns"] == data["issue_ns"][0]
+        assert jan["last_horizon_ns"] > feb["first_issue_ns"]
+        assert (
+            jan["conditional_side"]["recall_up"]
+            == feb["conditional_side"]["recall_down"]
+            == 1
+        )
+        assert (
+            jan["conditional_side"]["recall_down"]
+            is feb["conditional_side"]["auc"]
+            is None
+        )
+        assert (
+            mar["rows"] == 0
+            and mar["last_issue_ns"] is mar["conditional_side"]["brier"] is None
+        )
+        assert apr["conditional_side"]["rows"] == 0 and apr["issued_side"][
+            "rows"
+        ] == int(j == 12)
+        assert apr["issued_side"]["ineligible_clock"] == 2 - int(j == 12)
+
+
+def test_monthly_direction_exposes_late_failure_hidden_by_pooled_accuracy():
+    import numpy as np
+
+    # The same probabilities are evaluated once on their original issue months.
+    axis = np.array(
+        [
+            "2026-05-01",
+            "2026-05-02",
+            "2026-05-03",
+            "2026-05-04",
+            "2026-06-01",
+            "2026-06-02",
+        ],
+        dtype="datetime64[ns]",
+    ).view(np.int64)
+    y = np.array([1, 2, 1, 2, 1, 2])
+    z = dict(
+        issue_ns=axis, outcome=y, event_lead=np.full(6, 2), risk_end_lead=np.full(6, 2)
+    )
+    p = np.array([0.8, 0.2, 0.8, 0.2, 0.2, 0.8])
+    prob = np.column_stack((np.zeros(6), p, 1 - p, np.zeros(6)))
+    score = w.diagnostics(
+        z,
+        np.ones(6),
+        {"x": prob},
+        12,
+        np.ones(6),
+        dict(common=6, LONG=3, last=3, unknown=0),
+        issued=np.ones(6, bool),
+        issue_months=w._issue_months(axis, 2026),
+    )["scores"]["x"]
+    assert score["balanced_accuracy"] == pytest.approx(2 / 3)
+    may, june = (
+        score["by_issue_month"][month]["conditional_side"]
+        for month in ["2026-05", "2026-06"]
+    )
+    assert may["auc"] == may["balanced_accuracy"] == 1
+    assert june["auc"] == june["balanced_accuracy"] == 0
+    assert june["recall_up"] == june["recall_down"] == 0
+    assert june["brier"] == pytest.approx(0.64)
+    assert june["log_loss"] == pytest.approx(-np.log(0.2))
+    assert june["separation"] == pytest.approx(-0.6)
+    assert june["up_gap"] == pytest.approx(0.0)
+
+
+def test_issue_months_reject_duplicate_and_outside_period():
+    import numpy as np
+
+    t = np.datetime64("2026-06-29T23:55", "ns").astype(np.int64)
+    assert list(w._issue_months(np.array([t]), 2026)) == [
+        f"2026-{m:02}" for m in range(1, 7)
+    ]
+    for invalid in (
+        [t, t],
+        [t, t - 1],
+        [0],
+        [np.datetime64("2026-07-01", "ns").astype(np.int64)],
+    ):
+        with pytest.raises(ValueError, match="MONTHLY_ISSUE_AXIS"):
+            w._issue_months(np.array(invalid), 2026)
 
 
 def test_excursion_anchor_excludes_gap_and_anchor_bar():

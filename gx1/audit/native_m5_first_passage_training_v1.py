@@ -567,8 +567,72 @@ def _issued_calls(prob, fixed, valid):
     )
 
 
+def _issue_months(issue, year):
+    """UTC issue time assigns the month. Include months with no issues explicitly."""
+    lo, hi, _ = a.base.year_bounds(year)
+    need(
+        issue.dtype == np.int64
+        and issue.ndim == 1
+        and len(issue) > 0
+        and lo <= issue[0]
+        and issue[-1] < hi
+        and (issue[1:] > issue[:-1]).all(),
+        "MONTHLY_ISSUE_AXIS",
+    )
+    start, end = np.asarray([lo, hi - 1], dtype="datetime64[ns]").astype(
+        "datetime64[M]"
+    )
+    months = np.arange(start, end + 1)
+    at = np.searchsorted(issue, months.astype("datetime64[ns]").view(np.int64))
+    return {
+        str(m): slice(int(i), int(j))
+        for m, i, j in zip(months, at, [*at[1:], len(issue)], strict=True)
+    }
+
+
+def _monthly_direction(slices, issue, lead, prob, fixed, issued, side, truth, last):
+    """Reuse the annual predictions and masks. No new inference or fitting."""
+    result = {}
+    for month, sl in slices.items():
+        times = issue[sl]
+        take = np.flatnonzero(side[sl]) + sl.start
+        stats = side_metrics._side_metrics(
+            prob[take, 1],
+            prob[take, 2],
+            truth[take] == 1,
+            last[take],
+            fixed[take],
+            include_separation=True,
+        )
+        for label in ("up", "down"):
+            stats["recall_" + label] = side_metrics._ratio(
+                stats["correct_" + label], stats["actual_" + label]
+            )
+        stats["up_gap"] = (
+            (stats["mean_p_up"] - stats["actual_up"] / len(take)) if len(take) else None
+        )
+        result[month] = dict(
+            rows=len(times),
+            first_issue_ns=int(times[0]) if len(times) else None,
+            last_issue_ns=int(times[-1]) if len(times) else None,
+            last_horizon_ns=int(times[-1]) + lead * a.base.BAR if len(times) else None,
+            issued_side=_issued_calls(prob[sl], fixed[sl], issued[sl]),
+            conditional_side=stats,
+        )
+    return result
+
+
 def diagnostics(
-    z, last, probs, lead, peak, baseline, *, constant_gaps=None, issued=None
+    z,
+    last,
+    probs,
+    lead,
+    peak,
+    baseline,
+    *,
+    constant_gaps=None,
+    issued=None,
+    issue_months=None,
 ):
     """Score any barrier on known rows and conditional UP on unambiguous common rows."""
     if constant_gaps is not None:
@@ -682,6 +746,18 @@ def diagnostics(
             calls = _issued_calls(prob, fixed, issued)
             need(not (side & ~issued).any(), "ISSUE_SUPPORT")
             scores[key]["issued_side"] = calls
+            if issue_months is not None:
+                scores[key]["by_issue_month"] = _monthly_direction(
+                    issue_months,
+                    z["issue_ns"],
+                    lead,
+                    prob,
+                    fixed,
+                    issued,
+                    side,
+                    truth,
+                    last,
+                )
     return dict(
         common=common,
         always_up=up,
@@ -754,6 +830,7 @@ def later(p, guard, models, provider):
         z = a.first.competing_passage(tape, pack, a.base.year_bounds(y)[2], delay=1)
         z["issue_ns"] = pack["issue_ns"]
         need(a.ledger_report(z) == base["coverage"], "LATER_TARGETS")
+        issue_months = _issue_months(pack["issue_ns"], y)
         clock = a.clock(pack["issue_ns"])
         losses, curves = frozen_scores(
             models,
@@ -779,6 +856,7 @@ def later(p, guard, models, provider):
                 base["old_A"]["by_lead"][j - 2],
                 constant_gaps={k: g[:, i] for k, (_, g) in curves.items()},
                 issued=opened[:, : j - 1].any(1),
+                issue_months=issue_months,
             )
         reports[str(y)] = dict(
             rows=len(z["issue_ns"]),
