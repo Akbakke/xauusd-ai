@@ -12,16 +12,26 @@ from torch.nn.functional import cross_entropy
 from gx1.audit import native_m5_passage_adamw_v1 as adam
 from gx1.audit import native_m5_passage_momentum_v1 as matched
 from gx1.audit import native_m5_passage_path_history_v1 as path_history
+from gx1.audit import native_m5_passage_rank_v1 as rank
 from gx1.audit import native_m5_passage_side_primary_v1 as primary
 
 g, d, a, w = primary.g, primary.d, primary.a, primary.w
 h, need, read, ref = primary.h, primary.need, primary.read, primary.ref
-NAME = "M5_FIRST_PASSAGE_SWING_20261220_001"
+ABORTED = "M5_FIRST_PASSAGE_SWING_20261220_001"
+NAME = "M5_FIRST_PASSAGE_SWING_20261220_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = g.runner.side(NAME, "PLAN")
 RUNTIME = g.runner.side(NAME, "RUNTIME")
 QUALIFICATION = g.runner.side(NAME, "SOURCE_QUALIFICATION")
 PARENT = dict(
+    path=str(h.EVIDENCE / ABORTED / "TERMINAL.json"),
+    sha256="497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217",
+)
+RANK = dict(
+    path=str(rank.ROOT / "TERMINAL.json"),
+    sha256="58fa4acf66d4631081af186a059421054ce67bffd9520bb41f00c85b0b0148d0",
+)
+REFERENCE = dict(
     path=str(path_history.ROOT / "TERMINAL.json"),
     sha256="7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7",
 )
@@ -57,11 +67,53 @@ def plan():
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     lane = policy[path_history.NAME.lower()]
     prev = read(lane["plan"], path_history.PLAN)
-    past = matched.closed(policy, path_history.NAME, PARENT)
+    past = matched.closed(policy, path_history.NAME, REFERENCE)
     proof = goal["evidence"]["side_primary"]
     old = matched.closed(policy, primary.NAME, SIDE)
     source = policy[primary.NAME.lower()]
     base = read(source["plan"], primary.PLAN)
+    failed = policy[ABORTED.lower()]
+    terminal = read(PARENT)
+    need(
+        failed == policy["current_work"]["direction_low_adverse_work"][ABORTED.lower()]
+        and failed["terminal"] == PARENT
+        and failed["plan"] == terminal["plan"]
+        and failed["claim"] == terminal["claim"]
+        and failed["state"] == "ABORTED_CONSUMED"
+        and terminal["status"] == "ABORTED"
+        and failed["failure"]
+        == terminal["failure"]
+        == "EARLY_DEVELOPMENT_DATA_SWING_STATE"
+        and failed["execution_authorized"]
+        is failed["relaunch_allowed"]
+        is terminal["relaunch_allowed"]
+        is terminal["test_data_used"]
+        is False
+        and terminal["exit_code"] == 1
+        and failed["remaining_invocations"] == terminal["remaining_invocations"] == 0,
+        "SWING_ABORT_BINDING",
+    )
+    a.diag.context.archive_verified(
+        failed["final_archive"], failed["plan"], "FINAL", name=ABORTED
+    )
+    prior = read(failed["plan"])
+    ranked = matched.closed(policy, rank.NAME, RANK)
+    current = ranked["cases"]["80_80"]
+    ranked_plan = read(ranked["plan"], rank.PLAN)
+    need(
+        rank.check_result(ranked, ranked_plan)
+        and ranked_plan["long_result"] == base["long_result"] == prior["long_result"]
+        and ranked["panel_rows_sha256"]
+        == prior["panel_rows_sha256"]
+        == old["panel_rows_sha256"]
+        and prior["inputs"] == base["inputs"]
+        and prior["side_result"] == source["result"]
+        and current["logits_sha256"] == old["replayed_logits_sha256"]["sequence"]
+        and current["scores"] != old["scores"]["sequence"]
+        and current["scores"]["by_minute"]["60"]
+        == old["scores"]["sequence"]["by_minute"]["60"],
+        "SWING_RANK_REFERENCE",
+    )
     need(
         q["source_commit"] == live["source_commit"] == head
         and q["name"] == NAME
@@ -75,7 +127,7 @@ def plan():
         )
         and base["execution"] == prev["execution"]
         and base["execution"]["guard_limits"] == g.cuda.GUARD_LIMITS
-        and goal["evidence"]["passage_path_history"]["terminal"] == PARENT
+        and goal["evidence"]["passage_path_history"]["terminal"] == REFERENCE
         and path_history.check_result(past, prev)
         and proof["terminal"] == SIDE
         and proof["result"] == source["result"]
@@ -105,6 +157,21 @@ def plan():
         )
     }
     pinned = {v["path"]: v for v in q["sources"]}
+    before = {v["path"]: v for v in read(prior["qualification"])["sources"]}
+    need(
+        before.keys() == pinned.keys()
+        and {k for k, v in before.items() if v != pinned[k]}
+        == {
+            str(h.REPO / s)
+            for s in (
+                "gx1/audit/native_m5_passage_swing_v1.py",
+                "tests/test_native_m5_passage_swing_v1.py",
+                "scripts/gx1_capped_run.sh",
+                "tests/test_gx1_passage_handover_status.py",
+            )
+        },
+        "SWING_FIX_ONLY",
+    )
     need(
         {
             v["path"]
@@ -114,7 +181,11 @@ def plan():
         == changed,
         "SWING_SOURCE",
     )
-    for receipt, name in ((lane, path_history.NAME), (source, primary.NAME)):
+    for receipt, name in (
+        (lane, path_history.NAME),
+        (source, primary.NAME),
+        (policy[rank.NAME.lower()], rank.NAME),
+    ):
         a.diag.context.archive_verified(
             receipt["final_archive"], receipt["plan"], "FINAL", name=name
         )
@@ -172,6 +243,13 @@ def plan():
         qualification=qref,
         metadata=dict(runtime=live),
         parent_terminal=PARENT,
+        abort_plan=failed["plan"],
+        abort_final=failed["final_archive"],
+        reference_terminal=REFERENCE,
+        rank_terminal=RANK,
+        rank_result=policy[rank.NAME.lower()]["result"],
+        rank_plan=ranked["plan"],
+        rank_final=policy[rank.NAME.lower()]["final_archive"],
         parent_plan=lane["plan"],
         parent_result=lane["result"],
         parent_final=lane["final_archive"],
@@ -185,7 +263,7 @@ def plan():
         maximum_gradient_calls_per_arm=g.N // w.MICRO,
         question="Do all five swing codes reach both frozen models and the observed direction loss, and is distinguishing expansion from contraction useful on the same 8192 issues?",
         metrics="Check implicit M5 duplicate, all local and TF lookup indices, compact current and history values. Count support by code and nonzero conditional side gradients on used embedding outputs or occupied compact columns. Compare original with equal pooling of 1 and 2 for this field only, in every occurrence in both arms. All years, 2023 and aggregate. Check first-side NLL, full NLL, +60 direction Brier, AUC, UP bias and hit calibration.",
-        criterion="Require exact unaltered replay. Report zeros and missing codes separately. Only consistent improvement of original side NLL and +60 side Brier in all years would support retaining the distinction for predictive reasons on this panel. No model change or selection regardless of result.",
+        criterion="Require original logits and historical scores exactly for both arms, and current sequence scores exactly as in RANK 80_80. Only use current scores to compare. Report zeros and missing codes separately. Only consistent improvement of original side NLL and +60 side Brier in all years would support retaining the distinction for predictive reasons on this panel. No model change or selection regardless of result.",
         stop="No optimizer or model changes, training, DEV scoring, TEST or trading. Never overwrite the archive.",
         estimate="About 4 to 9 minutes. Two paired forwards per microbatch, one joint call for the observed side derivatives.",
     )
@@ -429,13 +507,44 @@ def metrics(model, z, target, clock, last):
     )
 
 
+def historical_scores(model, z, target, clock, last):
+    """Reproduce SIDE_PRIMARY before 7a728151e. Never use it to rank the arms."""
+    # NaN selects the original mass-ratio calculation, including for the prior.
+    calculate = d.side._side_metrics
+
+    def original(up, down, positive, previous, constant):
+        return calculate(up, down, positive, previous, np.full_like(constant, np.nan))
+
+    with (
+        patch.object(
+            d.side, "constant_gap", lambda gap, c, k: np.full(len(gap), np.nan)
+        ),
+        patch.object(d.side, "_side_metrics", original),
+    ):
+        return d.summarize(model, z, target, clock, last)
+
+
 def check_result(out, p):
     old = read(p["side_result"])
+    current = read(p["rank_result"])["cases"]["80_80"]
+    need(out["replayed_logits_sha256"] == old["replayed_logits_sha256"], "SWING_LOGITS")
+    need(out["historical_scores"] == old["scores"], "SWING_HISTORICAL")
+    need(
+        out["scores"]["sequence"] == current["scores"]
+        and current["logits_sha256"] == out["replayed_logits_sha256"]["sequence"],
+        "SWING_CURRENT",
+    )
+    need(
+        all(
+            out["scores"][arm][key] == old["scores"][arm][key]
+            for arm in w.ARMS
+            for key in ("nll", "gaps", "rows")
+        ),
+        "SWING_NLL",
+    )
     need(
         p["parent_terminal"] == PARENT
         and p["side_terminal"] == SIDE
-        and out["scores"] == old["scores"]
-        and out["replayed_logits_sha256"] == old["replayed_logits_sha256"]
         and out["checkpoint_sha256"]
         == old["checkpoint_sha256"]
         == out["restored_after_sha256"]
@@ -574,7 +683,7 @@ def frozen(p, guard):
         if (block + 1) % d.PROBES == 0:
             print("SWING", block + 1, calls, flush=True)
     last = torch.tensor(pack["current_sign"], dtype=torch.long) - 1
-    scores, hashes, reports = {}, {}, {}
+    scores, hashes, reports, historical = {}, {}, {}, {}
     for case in CASES:
         for arm in w.ARMS:
             laws[case][arm] = torch.cat(laws[case][arm])
@@ -598,6 +707,9 @@ def frozen(p, guard):
                 item[case][arm] = metrics0
                 if year == "all" and case == "original":
                     scores[arm] = base
+                    historical[arm] = historical_scores(
+                        models[arm], z, target, clock, last
+                    )
                     hashes[arm] = hashlib.sha256(z.numpy().tobytes()).hexdigest()
         for arm in w.ARMS:
             item["changed"][arm] = int(
@@ -623,6 +735,7 @@ def frozen(p, guard):
         checkpoint_sha256=saved["final_sha256"],
         restored_after_sha256=after,
         scores=scores,
+        historical_scores=historical,
         replayed_logits_sha256=hashes,
         reports=reports,
         columns=indices,

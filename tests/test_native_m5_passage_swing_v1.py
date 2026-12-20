@@ -200,25 +200,53 @@ def test_lookup_and_pooled_forward_match_equal_table_rows_and_original_survives(
                 seq.backbone._normalize_input_surface(v, surface=name)
 
 
+def test_replay_separates_historical_ties_from_corrected_scores():
+    clock = torch.arange(288)[None, :] <= torch.arange(1, 12)[:, None]
+    code = torch.tensor([1] * 5 + [2] * 6)
+    target = (torch.full_like(code, 2), code)
+    last = torch.ones_like(code)
+    head = sw.a.risk.SharedTimePassageReadout(
+        2, torch.tensor([128043, 130279, 130304, 19622])
+    )
+    model = SimpleNamespace(readout=head)
+    z = head(torch.zeros(11, 2)).detach()
+    expected = sw.rank.compare(z, target, clock, last, np.full(11, 2023))["60"]
+    current = sw.d.summarize(model, z, target, clock, last)
+    history = sw.historical_scores(model, z, target, clock, last)
+    for summary, key in [(history, "before"), (current, "after")]:
+        assert summary["by_minute"]["60"]["common"]["auc"] == expected[key] / (
+            2 * expected["pairs"]
+        )
+    assert history != current and current == sw.d.summarize(
+        model, z, target, clock, last
+    )
+    assert current["nll"] == history["nll"] and current["gaps"] == history["gaps"]
+
+
 def test_coverage_receipt_fails_on_missing_and_inconsistent_contact(monkeypatch):
+    base = dict(nll=1, gaps=2, rows=8192)
     scores = {
-        "scores": {},
-        "replayed_logits_sha256": {},
+        "scores": dict.fromkeys(sw.w.ARMS, base),
+        "replayed_logits_sha256": dict.fromkeys(sw.w.ARMS, "original"),
         "panel_rows": 8192,
         "panel_rows_sha256": "panel",
         "checkpoint_sha256": "state",
     }
-    monkeypatch.setattr(sw, "read", lambda _: scores)
+    fixed = dict(base, by_minute="corrected")
+    ranked = {"cases": {"80_80": {"scores": fixed, "logits_sha256": "original"}}}
+    monkeypatch.setattr(sw, "read", lambda k: {"original": scores, "ranked": ranked}[k])
     p = dict(
         parent_terminal=sw.PARENT,
         side_terminal=sw.SIDE,
         side_result="original",
+        rank_result="ranked",
         panel_rows_sha256="panel",
         maximum_native_forwards=512,
         maximum_gradient_calls_per_arm=256,
     )
     out = dict(
         **scores,
+        historical_scores=scores["scores"],
         restored_after_sha256="state",
         reference_replay=True,
         model_weights_unchanged=True,
@@ -231,6 +259,7 @@ def test_coverage_receipt_fails_on_missing_and_inconsistent_contact(monkeypatch)
         selection=False,
         test_data_used=False,
     )
+    out["scores"] = dict(compact=base, sequence=fixed)
     reports = {}
     for year in (*map(str, sw.a.TRAIN), "all"):
         n = 8192 if year == "all" else 2048
@@ -261,6 +290,14 @@ def test_coverage_receipt_fails_on_missing_and_inconsistent_contact(monkeypatch)
         )
     out["reports"] = reports
     assert sw.check_result(out, p)
+    for change, tag in [
+        (dict(replayed_logits_sha256={}), "LOGITS"),
+        (dict(historical_scores=out["scores"]), "HISTORICAL"),
+        (dict(scores=scores["scores"]), "CURRENT"),
+        (dict(scores=dict(compact=dict(base, nll=2), sequence=fixed)), "NLL"),
+    ]:
+        with pytest.raises(ValueError, match="SWING_" + tag):
+            sw.check_result(dict(out, **change), p)
     bad = copy.deepcopy(out)
     bad["reports"]["2023"]["support"]["sequence:history:D1"][2][1] = 1
     with pytest.raises(ValueError, match="SWING_SUPPORT"):
