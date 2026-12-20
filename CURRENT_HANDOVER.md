@@ -68,6 +68,44 @@ Fortegnet snudde på alle sju overlappende horisonter. I første halvår
 ingen hjemmel for å velge referanse i ettertid eller snu signalet.
 Tallene omfatter entydige første treff. De måler ikke sluttkurs eller netto.
 
+### Fallet i OPP-valg fra 2025 til første halvår 2026
+
+Kompakt ved steg 80 ga 70,80 % OPP i 2025 og 41,15 % i første halvår
+2026 på entydige treff ved +60 med kjent siste M5-retning. Andelen
+faktisk OPP var 50,17 % og 49,68 %. Endringen i sammensetning etter
+første trefftid og side kan forklare lite av fallet på 29,65 prosentpoeng.
+
+Vi delte utfallene i 11 trefftidspunkter med to sider. Ved faste
+OPP-valgrater i gruppene og kjent samlet valgrate i 2025 kunne første
+halvår 2026 ligge mellom 69,68 og 71,59 %. Det gjenstår minst 28,53
+prosentpoeng. Vi lot den ene nye OPP-observasjonen ved nøyaktig +60
+få vilkårlig valg siden 2025 manglet slike treff. Modelltallene gjelder
+hver horisont for seg. Bare kumulative utfall ble differensiert.
+Beregningen bruker fasit i ettertid og sier ingenting om årsak eller
+statistisk sikkerhet.
+
+**Selv med alle utelatte rader** ville det gjenstå minst 18,82
+prosentpoeng ved +60. Laveste mulige andel på hele 2025 er
+45 755 / 70 657. Høyeste mulige i første halvår 2026 er
+(13 103 + 2 816) / 34 658. Dette er yttergrenser som til og med
+tillater tenkte valg der kalenderen stengte for prognoser.
+Grensene er adskilt ved +15 til +60, men overlapper ved +10.
+Gjenbrukte DEV-tellinger, ingen ny skåring eller uavhengig bekreftelse.
+
+[Rapporteringen](gx1/audit/native_m5_first_passage_training_v1.py)
+teller nå valg, likhet, gjennomsnitt og spredning i betinget P(OPP)
+på alle rader med gyldig utstedelsesklokke før utfallsfilteret.
+`issued_side` skiller ukjent framtid fra stengt kalender og inkluderer
+rader med lik siste pris. Gamle rapporter mangler denne målingen.
+109 tester besto, 693 tidligere felt ble gjenskapt og 168 nye
+ble kontrollert på syntetiske data innen 1,2 × 10⁻¹⁶.
+Se `paired_path_goal.evidence.passage_recent_vote_mix`.
+
+**Neste kontroll** bruker eksisterende månedstall i 2024 TRAIN ved
+steg 80. Mål hvor mye faste OPP-valg svinger i forhold til selve
+sannsynligheten. Skill alle utstedelser fra utvalget med fasit. Behold
+terskel og vekter uendret. Ingen ny skåring, trening, TEST eller handel.
+
 **2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
 sammenligner innen samme måned på felles rader uten direkte oppdatering.
 De to siste krever også avstand på mer enn 288 kildeposisjoner fra
@@ -621,11 +659,6 @@ med største avvik under 2,1 × 10⁻¹⁶. SOURCE og FINAL ble lest tilbake
 på samme disk. Se `paired_path_goal.evidence.passage_after_ten`.
 Avspillingen er forbrukt. Ingen aktiv jobb.
 
-**Neste kontroll** bruker bare de allerede rapporterte tellingene for
-2025 og første halvår 2026. Mål hvor mye av fallet i kompaktmodellens
-OPP-valg som maksimalt kan skyldes endret fordeling av første side og
-trefftid. Kontroller de opprinnelige utvalgsmaskene. Ingen ny skåring
-på DEV, trening, åpning av TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

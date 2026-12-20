@@ -144,13 +144,19 @@ def side_log_odds(up, down, constant):
     return np.where(np.isnan(constant), np.log(up) - np.log(down), constant)
 
 
-def _side_metrics(up, down, positive, last, constant, *, include_separation=False):
-    """Rank conditional UP odds, separating the occurrence probability."""
+def _side_values(up, down, constant):
+    """Use the same conditional UP odds before and after the outcome is known."""
     log_odds = side_log_odds(up, down, constant)
     probability = np.where(
         np.isnan(constant), up / (up + down), np.exp(-np.logaddexp(0.0, -log_odds))
     )
     signal = np.where(np.isnan(constant), up - down, constant)
+    return log_odds, probability, signal
+
+
+def _side_metrics(up, down, positive, last, constant, *, include_separation=False):
+    """Rank conditional UP odds, separating the occurrence probability."""
+    log_odds, probability, signal = _side_values(up, down, constant)
     n = len(positive)
     tp = int(((signal > 0) & positive).sum())
     tn = int(((signal < 0) & ~positive).sum())

@@ -436,6 +436,130 @@ def test_ordered_details_preserve_constant_odds_and_missing_opportunities():
     assert gaps[0, 1] == 0.25 and np.isnan(gaps[0, 2]) and gaps[2, 2] == 0.25
 
 
+def test_issued_side_survives_unknown_future_tie_and_unchanged_last():
+    import numpy as np
+
+    z = dict(
+        outcome=np.array([1, 2, 3, -1, 1, -1]),
+        event_lead=np.array([2, 2, 2, 0, 2, 0]),
+        risk_end_lead=np.array([2, 2, 2, 1, 2, 0]),
+    )
+    last = np.array([1, 1, 1, -1, 0, 1])
+    peak = np.array([1.0, 1.0, 1.0, np.nan, 1.0, np.nan])
+    prob = np.array(
+        [
+            [0.2, 0.6, 0.1, 0.1],
+            [0.2, 0.1, 0.6, 0.1],
+            [0.2, 0.3, 0.3, 0.2],
+            [0.2, 0.2, 0.4, 0.2],
+            [0.2, 0.5, 0.2, 0.1],
+            [1.0, 0.0, 0.0, 0.0],
+        ]
+    )
+    prob[2, 1] = np.nextafter(0.3, 1.0)
+    fixed = np.array([np.nan, np.nan, 0.0, np.nan, np.nan, np.nan])
+    mask = np.arange(6) < 5
+
+    def report():
+        return w.diagnostics(
+            z,
+            last,
+            {"x": prob},
+            2,
+            peak,
+            dict(common=2, LONG=1, last=1, unknown=2),
+            constant_gaps={"x": fixed},
+            issued=mask,
+        )["scores"]["x"]
+
+    score = report()
+    issued = score["issued_side"]
+    expect = np.array([6 / 7, 1 / 7, 1 / 2, 1 / 3, 5 / 7])
+    assert issued == dict(
+        rows=5,
+        up=2,
+        down=2,
+        ties=1,
+        ineligible_clock=1,
+        up_share=0.4,
+        mean_p_up=pytest.approx(expect.mean()),
+        std_p_up=pytest.approx(expect.std()),
+    )
+    assert (score["correct"], score["ties"]) == (2, 0)
+    z["outcome"][:2] = [2, 1]
+    newer = report()
+    assert newer["issued_side"] == issued and newer["correct"] == 0
+    fixed[3] = 1.0
+    with pytest.raises(ValueError, match="SIDE_GAP_MASS"):
+        report()
+    fixed[3] = np.nan
+    mask[3] = False
+    with pytest.raises(ValueError, match="ISSUE_CLOCK"):
+        report()
+    empty = w._issued_calls(prob[-1:], fixed[-1:], mask[-1:])
+    assert (
+        empty["rows"] == 0
+        and empty["up_share"] is empty["mean_p_up"] is empty["std_p_up"] is None
+    )
+
+
+def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
+    import numpy as np
+
+    # Known calendar. First two rows have outcomes, fifth cannot start.
+    clock = torch.ones((5, 288), dtype=torch.bool)
+    clock[2, 1] = False
+    clock[3, 1:11] = False
+    clock[4, 0] = False
+    data = dict(
+        issue_ns=np.arange(5), current_sign=np.array([2, 0, 2, 1, 0]), target_bps=None
+    )
+    z = dict(
+        outcome=np.array([1, 2, -1, -1, -1]),
+        event_lead=np.array([2, 2, 0, 0, 0]),
+        risk_end_lead=np.array([2, 2, 0, 0, 0]),
+    )
+    mock = dict(
+        coverage={},
+        initial=dict(prefix_nll_per_issue=0),
+        old_A=dict(by_lead=[dict(common=2, LONG=1, last=2, unknown=3)] * 11),
+    )
+    plan = dict(
+        trajectory=dict(dev_result=dict(years={"2025": mock}), dev_plan={}),
+        inputs=dict(raw_tape=dict(path="fake")),
+    )
+    monkeypatch.setattr(w, "read", lambda x: x)
+    monkeypatch.setattr(w.a.base.raw_owner, "load_tape", lambda x: None)
+    monkeypatch.setattr(w.a, "DEV", (2025,))
+    monkeypatch.setattr(w.a, "bind_pack", lambda *args: data)
+    monkeypatch.setattr(w.a, "clock", lambda x: clock)
+    monkeypatch.setattr(w.a.first, "competing_passage", lambda *a, **kw: z)
+    monkeypatch.setattr(w.a, "ledger_report", lambda x: {})
+    monkeypatch.setattr(
+        w, "peak_move", lambda *a: np.array([1.0, 1.0, np.nan, np.nan, np.nan])
+    )
+    logits = torch.zeros(5, 287, 4)
+    logits[:, :, 1] = torch.tensor([1.0, -1.0, 0.0, 1.0, -1.0])[:, None]
+    monkeypatch.setattr(
+        w,
+        "frozen_scores",
+        lambda *a, **kw: ({"prior": 0.0}, {"x": w._forecast_details(logits, a[-1])}),
+    )
+    report = w.later(plan, {}, None, None)["2025"]["by_minute"]
+    for j in w.LEADS:
+        score = report[str(5 * j)]["scores"]["x"]
+        issued = score["issued_side"]
+        assert score["conditional_side"]["rows"] == score["correct"] == 2
+        assert (issued["up"], issued["down"], issued["ties"]) == (
+            1 + (j == 12),
+            1,
+            int(j > 2),
+        )
+        assert (
+            issued["rows"] == 2 + (j > 2) + (j == 12) == 5 - issued["ineligible_clock"]
+        )
+
+
 def test_excursion_anchor_excludes_gap_and_anchor_bar():
     import numpy as np
     from types import SimpleNamespace

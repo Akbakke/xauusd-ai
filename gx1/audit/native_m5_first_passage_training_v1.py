@@ -545,7 +545,31 @@ def _forecast_details(logits, clock):
     return masses, fixed
 
 
-def diagnostics(z, last, probs, lead, peak, baseline, *, constant_gaps=None):
+def _issued_calls(prob, fixed, valid):
+    """Count all forecasts admitted by the issue clock, including future gaps."""
+    need(
+        valid.dtype == np.bool_
+        and valid.shape == fixed.shape == (len(prob),)
+        and not prob[~valid, 1:].any()
+        and np.isnan(fixed[~valid]).all(),
+        "ISSUE_CLOCK",
+    )
+    _, probability, signal = side_metrics._side_values(
+        prob[valid, 1], prob[valid, 2], fixed[valid]
+    )
+    calls = side_metrics._signs(signal)
+    return dict(
+        **calls,
+        ineligible_clock=int((~valid).sum()),
+        up_share=calls["up"] / len(signal) if len(signal) else None,
+        mean_p_up=float(probability.mean()) if len(signal) else None,
+        std_p_up=float(probability.std()) if len(signal) else None,
+    )
+
+
+def diagnostics(
+    z, last, probs, lead, peak, baseline, *, constant_gaps=None, issued=None
+):
     """Score any barrier on known rows and conditional UP on unambiguous common rows."""
     if constant_gaps is not None:
         need(set(constant_gaps) == set(probs), "SIDE_GAP_KEYS")
@@ -584,18 +608,16 @@ def diagnostics(z, last, probs, lead, peak, baseline, *, constant_gaps=None):
             "LAW_MASS",
         )
         # Exact logit ties can be lost to roundoff in cumulative masses.
-        fixed = np.full(common, np.nan)
+        fixed = np.full(len(side), np.nan)
         if constant_gaps is not None:
-            values = constant_gaps[key]
-            need(values.shape == side.shape, "SIDE_GAP_AXIS")
-            fixed = values[side]
+            fixed = constant_gaps[key]
+            need(fixed.shape == side.shape, "SIDE_GAP_AXIS")
             exact = np.isfinite(fixed)
             need(
                 not np.isinf(fixed).any()
                 and np.allclose(
-                    prob[side, 1][exact],
-                    prob[side, 1:3].sum(1)[exact]
-                    * np.exp(-np.logaddexp(0.0, -fixed[exact])),
+                    prob[exact, 1],
+                    prob[exact, 1:3].sum(1) * np.exp(-np.logaddexp(0.0, -fixed[exact])),
                     atol=0.0,
                     rtol=1e-11,
                 ),
@@ -606,7 +628,7 @@ def diagnostics(z, last, probs, lead, peak, baseline, *, constant_gaps=None):
             prob[side, 2],
             positive,
             last[side],
-            fixed,
+            fixed[side],
             include_separation=True,
         )
         up_calls, down_calls = direction["up"], direction["down"]
@@ -656,6 +678,10 @@ def diagnostics(z, last, probs, lead, peak, baseline, *, constant_gaps=None):
             brier=hit["brier"],
             peak_spearman=rho,
         )
+        if issued is not None:
+            calls = _issued_calls(prob, fixed, issued)
+            need(not (side & ~issued).any(), "ISSUE_SUPPORT")
+            scores[key]["issued_side"] = calls
     return dict(
         common=common,
         always_up=up,
@@ -728,18 +754,20 @@ def later(p, guard, models, provider):
         z = a.first.competing_passage(tape, pack, a.base.year_bounds(y)[2], delay=1)
         z["issue_ns"] = pack["issue_ns"]
         need(a.ledger_report(z) == base["coverage"], "LATER_TARGETS")
+        clock = a.clock(pack["issue_ns"])
         losses, curves = frozen_scores(
             models,
             provider,
             pack,
             a.tensors(z),
-            a.clock(pack["issue_ns"]),
+            clock,
             details=True,
         )
         need(
             abs(losses["prior"] - base["initial"]["prefix_nll_per_issue"]) < 1e-9,
             "PRIOR_RECONCILIATION",
         )
+        opened = a.risk._clock(clock).numpy()
         by_time = {}
         for i, j in enumerate(LEADS):
             by_time[str(j * 5)] = diagnostics(
@@ -750,6 +778,7 @@ def later(p, guard, models, provider):
                 peak_move(tape, z, j),
                 base["old_A"]["by_lead"][j - 2],
                 constant_gaps={k: g[:, i] for k, (_, g) in curves.items()},
+                issued=opened[:, : j - 1].any(1),
             )
         reports[str(y)] = dict(
             rows=len(z["issue_ns"]),
