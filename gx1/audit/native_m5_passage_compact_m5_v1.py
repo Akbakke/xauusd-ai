@@ -1,4 +1,4 @@
-"""Diagnose frozen compact +60 drift. Only the M5 input history is exchanged."""
+"""Frozen compact +60 drift. Exchange one predeclared clock, originally M5."""
 
 from pathlib import Path
 from unittest.mock import patch
@@ -458,7 +458,20 @@ def column_summary(months, sums, groups, columns, summary):
     return dict(columns=len(columns), covariance=cov.tolist(), route_indices=groups)
 
 
-def yearly(model, pack, target, clock, visit, history, offset, groups, sums, device):
+def yearly(
+    model,
+    pack,
+    target,
+    clock,
+    visit,
+    history,
+    offset,
+    groups,
+    sums,
+    device,
+    *,
+    exchanged_tf="M5",
+):
     rows = []
     records = []
     cached = []
@@ -471,7 +484,7 @@ def yearly(model, pack, target, clock, visit, history, offset, groups, sums, dev
         if i in visit["visited"]:
             continue
         x0 = torch.from_numpy(pack["values"][sl]).to(device)
-        alt = exchanged(pack, sl, groups["M5"], history, offset)
+        alt = exchanged(pack, sl, groups[exchanged_tf], history, offset)
         hook = input_layer.register_forward_hook(capture)
         try:
             z = model(x0).cpu()
@@ -514,7 +527,7 @@ def yearly(model, pack, target, clock, visit, history, offset, groups, sums, dev
 
 
 def check_result(out, p):
-    previous = read(p["parent_result"])
+    previous = read(p.get("blocks_result", p["parent_result"]))
     history = read(p["distance_result"])["unvisited"]
     diag = read(p["diagnosis_result"])
     anchors = previous["sections"]["control"]["available"]
@@ -592,11 +605,14 @@ def frozen(p, guard):
     opts = x.m.restore(p, guard, models, source, w.CHECKPOINT, 80)
     for m in models.values():
         m.eval()
-    previous = read(p["parent_result"])
+    previous = read(p.get("blocks_result", p["parent_result"]))
     distance = read(p["distance_result"])
     diag = read(p["diagnosis_result"])
     columns = read(p["data_result"])["columns"]
     groups = routes(provider.profile, columns, diag["columns"])
+    route = p["route"]
+    need(route in (ROUTE, "tf:D1") and p["lag"] == LAG, "DRIFT_ONE_CLOCK")
+    exchanged_tf = route.removeprefix("tf:")
     sums = {}
     parts = []
     probes = []
@@ -616,7 +632,7 @@ def frozen(p, guard):
             np.array_equal(provider.issue_ns[pack["source_rows"]], pack["issue_ns"]),
             "DRIFT_SOURCE_ROWS",
         )
-        history, offset, tail = donor_history(pack, groups["M5"], tail)
+        history, offset, tail = donor_history(pack, groups[exchanged_tf], tail)
         part, records, count = yearly(
             models["compact"],
             pack,
@@ -628,6 +644,7 @@ def frozen(p, guard):
             groups,
             sums,
             "cuda:0",
+            exchanged_tf=exchanged_tf,
         )
         calls += count
         cmp = distance["years"][key]["unvisited"]
@@ -642,12 +659,12 @@ def frozen(p, guard):
         )
         b.eligible(part, "control", False, cmp["by_minute"]["60"])
         annual[key] = measure_month(part, active)
-        reconcile(records, diag["years"][key]["routes"][ROUTE]["compact"])
+        reconcile(records, diag["years"][key]["routes"][route]["compact"])
         parts.append(part)
         probes.extend(records)
         print("DRIFT", key, len(part["score"]), calls, flush=True)
         del pack, history, target, clock
-    reconcile(probes, diag["interventions"][ROUTE]["compact"])
+    reconcile(probes, diag["interventions"][route]["compact"])
     axis = dx.join(parts)
     counts = b.supported_months(axis["issue"])
     need(
@@ -701,7 +718,7 @@ def frozen(p, guard):
         dev_scored=False,
         test_data_used=False,
         economic_edge_proven=False,
-        limitation="TRAIN only. Earlier M5 and current higher clocks need not form a physically observed path. Signed allocations hold observed timing and gates fixed. No removal, independent effect, fit or economic proof.",
+        limitation="TRAIN only. One earlier input clock and the four current clocks need not form a physically observed path. Signed allocations hold observed timing and gates fixed. No removal, independent effect, fit or economic proof.",
     )
     check_result(out, p)
     return out

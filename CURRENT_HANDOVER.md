@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### COMPACT_D1 001 er klar for kildekvalifikasjon
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_d1_v1.py) bruker
+samme oppsett som COMPACT_M5 001 og bytter bare de 548 D1-kolonnene.
+Behold alle øvrige inndata. Krev samme utgangspunkt, opprinnelige
+månedstall, 32 D1-bytter fra DIAGNOSIS og uendret steg 80.
+97 fokuserte tester besto. Siste terminal er COMPACT_M5 001.
+Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+
 ### COMPACT_M5 001 er fullført. M5-bytte forklarer ikke svingningene
 
 Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
@@ -56,10 +65,6 @@ Kilde `c5356604b`, plan `2a7ee079ec19`, terminal `c3449840b5b0`, resultat
 medlemmer kontrollert på samme disk. 99 tester, 1 087 tallkontroller,
 2 058 fremoverpass med kompakt. Ingen gradienter eller oppdateringer.
 136,93 s, 90 vaktsmålinger. Maks 48 °C GPU, 50 °C minne, 135,26 W og 600 MiB.
-
-**Neste kontroll.** Bytt bare D1-inndata med samme forskyvning og
-utgangspunkt. Skill mellom årlig nivå, månedlig variasjon og rangering
-innen måned.
 
 ### COMPACT_BLOCKS 002 er fullført. Retningsskillet holder ikke innen måned
 
