@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_COMPACT_M5_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_COMPACT_M5_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
-        "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
+        "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "COMPACT_BLOCKS 002 complete. Fixed TRAIN +60 compact on the same 225177 pairs. Both distances fail within-month stability. No optimizer updates, new DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "COMPACT_M5 001 complete. Exact step-80 replay with lagged M5 TRAIN inputs only. No selection, optimizer update, new DEV, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_compact_blocks",
+      "latest_terminal_role": "paired_passage_compact_m5",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6538,6 +6538,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
           "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_compact_m5_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/CLAIM.json",
+          "sha256": "9ce4f4bcdf695332d36130478d9cb4cb0eb610e822ae691c3806a1fab0ffe8d1"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "5136552940e18dc9f76574f5dbb1318eacd6047e733a6fa902013161a39e27ec"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_FINAL.receipt.json",
+          "sha256": "dc9b354e1351272e14cf2a5a63aefbaba2808bb5f561b0a1746f56aac115836a"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_PLAN.json",
+          "sha256": "2a7ee079ec19588fa8353aa62a7b656d549d54a9bfb52968c96cce8ab202b72e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_PREFLIGHT.json",
+          "sha256": "bbad6d377b64d4c0d35e55dae0dfa0a4871c6cf054826397a7ee1bc0f796b516"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "7027e1f2058d5b53f389fd5da7bfb9c8dc246b8a74a6dfb6028bc12e51b5ed91"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/RESULT.json",
+          "sha256": "35902bed3d4f30ff226506a46529822ffd25a2583dab46d1b39c12af86f5be55"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_SOURCE.receipt.json",
+          "sha256": "6f2acd8b495838f0aa2a2b30007e2e9d86ff805d27df4cb689b84031af51eada"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
+          "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
         },
         "training_authorized": false
       },
@@ -11924,7 +11969,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
+      "next_action": "Check the signed D1 contribution directly using the existing full tf:D1 DIAGNOSIS intervention, identical lag and original control, 0.5 M5 ATR at +60. Separate shifts between years from movements within years and test within-month rank including 2023. Preserve all families and clocks. No fitting, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12006,7 +12051,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T02:18:44.601432+00:00",
+      "observed_utc": "2026-12-20T02:33:42.460954+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12040,7 +12085,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
+        "current_milestone": "Check the signed D1 contribution directly using the existing full tf:D1 DIAGNOSIS intervention, identical lag and original control, 0.5 M5 ATR at +60. Separate shifts between years from movements within years and test within-month rank including 2023. Preserve all families and clocks. No fitting, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12837,6 +12882,158 @@
             "training_authorized": false,
             "unvisited": 262883,
             "unvisited_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a"
+          },
+          "passage_compact_m5": {
+            "TEST_authorized": false,
+            "between_year_share": 0.6081374964374004,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 1087,
+            "clocks": {
+              "D1": {
+                "annual": {
+                  "2021": 0.32386349051873525,
+                  "2022": 0.32453908330464426,
+                  "2023": 0.2112675405185416,
+                  "2024": 0.28713181055280196
+                },
+                "between_year_part_of_total": 0.46345471833785995,
+                "between_year_share": 0.7620887069994481,
+                "history": 0.4263236215709656,
+                "omit_quarter": [
+                  0.5495079001015407,
+                  0.5947369326763838
+                ],
+                "share": 0.5779888132469834,
+                "snapshot": 0.1516651916760118,
+                "within_year_share": 0.29228133303859655
+              },
+              "H1": {
+                "annual": {
+                  "2021": 0.21875575045921053,
+                  "2022": 0.12810300883288744,
+                  "2023": 0.21131325234814155,
+                  "2024": 0.20134765095559387
+                },
+                "between_year_part_of_total": 0.05581298220952578,
+                "between_year_share": 0.09177691317586922,
+                "history": 0.08607034160683265,
+                "omit_quarter": [
+                  0.12082594981653037,
+                  0.1394838775100329
+                ],
+                "share": 0.12766184506295933,
+                "snapshot": 0.041591503456129136,
+                "within_year_share": 0.18335222737624549
+              },
+              "H4": {
+                "annual": {
+                  "2021": 0.3111573265174829,
+                  "2022": 0.30005284129572707,
+                  "2023": 0.2831396669020749,
+                  "2024": 0.3985953275924119
+                },
+                "between_year_part_of_total": 0.05257771046789008,
+                "between_year_share": 0.08645694563466579,
+                "history": 0.0958464510674464,
+                "omit_quarter": [
+                  0.17178230777210432,
+                  0.1940781126290769
+                ],
+                "share": 0.1802477173384957,
+                "snapshot": 0.08440126627105506,
+                "within_year_share": 0.3258030704900446
+              },
+              "M15": {
+                "annual": {
+                  "2021": 0.11265297382174912,
+                  "2022": 0.16235532652774498,
+                  "2023": 0.18963772971293721,
+                  "2024": 0.09893254572235761
+                },
+                "between_year_part_of_total": 0.029390447525572273,
+                "between_year_share": 0.048328622552873,
+                "history": 0.06700169194092072,
+                "omit_quarter": [
+                  0.07799587066535194,
+                  0.09205926610743227
+                ],
+                "share": 0.08421950650028369,
+                "snapshot": 0.017217814559366735,
+                "within_year_share": 0.13991912590828812
+              },
+              "M5": {
+                "annual": {
+                  "2021": 0.03621725682144742,
+                  "2022": 0.08503929805620739,
+                  "2023": 0.10601780085639176,
+                  "2024": 0.01348909248024815
+                },
+                "between_year_part_of_total": 0.0067594222260106175,
+                "between_year_share": 0.01111495716940455,
+                "history": 0.022663836513573357,
+                "omit_quarter": [
+                  0.026920644930746602,
+                  0.03466849190150865
+                ],
+                "share": 0.03002296272312711,
+                "snapshot": 0.007359126209562581,
+                "within_year_share": 0.05936658977477807
+              }
+            },
+            "conclusion": "Changing M5 does not resolve UP drift or improve rank consistently. Signed D1 contribution largest across years. H4 and D1 are closer within years. Direct D1 control needed before changing anything. No edge or new fit.",
+            "decision": "KEEP_M5_CHECK_D1_DRIFT",
+            "definition": "Step 80 compact at +60 on original TRAIN rows outside optimizer batches. Only 795 M5 columns from 4096 earlier rows. All issued probabilities before outcome filtering, ranks on unique 0.5 ATR outcomes with a known last sign. Full replay of 32 pre-existing DIAGNOSIS probes and COMPACT_BLOCKS control.",
+            "dev_scored": false,
+            "donor_lag": 4096,
+            "focused_tests": 99,
+            "gradient_calls": 0,
+            "interpretation": "Signed covariance allocations for variation in monthly average conditional UP probability, using actual forecast timing and SiLU gates. Between-year and within-year shares each refer to that component of variance. Separate held-out-quarter calculations remove one of 16 quarters from the descriptive decomposition. No individual feature intervention, independence or causal attribution.",
+            "issued": 262521,
+            "monthly_ranges": {
+              "lagged": {
+                "mean_p_up": [
+                  0.49569362758004754,
+                  0.5019811572792858
+                ],
+                "up_rate": [
+                  0.0054133858267716535,
+                  0.9686061801446417
+                ]
+              },
+              "original": {
+                "mean_p_up": [
+                  0.4958348373066688,
+                  0.5018032299598548
+                ],
+                "up_rate": [
+                  0.016786570743405275,
+                  0.9477317554240631
+                ]
+              }
+            },
+            "native_forwards": 2058,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_PLAN.json",
+              "sha256": "2a7ee079ec19588fa8353aa62a7b656d549d54a9bfb52968c96cce8ab202b72e"
+            },
+            "probe_replay": true,
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/RESULT.json",
+              "sha256": "35902bed3d4f30ff226506a46529822ffd25a2583dab46d1b39c12af86f5be55"
+            },
+            "route": "tf:M5",
+            "scored": 239936,
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 130,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
+              "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
+            },
+            "training_authorized": false,
+            "unvisited": 262883
           },
           "passage_conditional_batches": {
             "TEST_authorized": false,
@@ -18515,7 +18712,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_COMPACT_M5_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -19917,8 +20114,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
-      "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
+      "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -19932,9 +20129,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "COMPACT_BLOCKS 002 complete. Fixed TRAIN +60 compact on the same 225177 pairs. Both distances fail within-month stability. No optimizer updates, new DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "COMPACT_M5 001 complete. Exact step-80 replay with lagged M5 TRAIN inputs only. No selection, optimizer update, new DEV, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_compact_blocks",
+    "latest_terminal_role": "paired_passage_compact_m5",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -19947,7 +20144,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
+    "next_action": "Check the signed D1 contribution directly using the existing full tf:D1 DIAGNOSIS intervention, identical lag and original control, 0.5 M5 ATR at +60. Separate shifts between years from movements within years and test within-month rank including 2023. Preserve all families and clocks. No fitting, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -19999,7 +20196,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T02:18:44.601432+00:00",
+    "observed_utc": "2026-12-20T02:33:42.460954+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -20241,7 +20438,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_COMPACT_M5_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -21125,6 +21322,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
       "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_compact_m5_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/CLAIM.json",
+      "sha256": "9ce4f4bcdf695332d36130478d9cb4cb0eb610e822ae691c3806a1fab0ffe8d1"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "5136552940e18dc9f76574f5dbb1318eacd6047e733a6fa902013161a39e27ec"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_FINAL.receipt.json",
+      "sha256": "dc9b354e1351272e14cf2a5a63aefbaba2808bb5f561b0a1746f56aac115836a"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_PLAN.json",
+      "sha256": "2a7ee079ec19588fa8353aa62a7b656d549d54a9bfb52968c96cce8ab202b72e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_PREFLIGHT.json",
+      "sha256": "bbad6d377b64d4c0d35e55dae0dfa0a4871c6cf054826397a7ee1bc0f796b516"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "7027e1f2058d5b53f389fd5da7bfb9c8dc246b8a74a6dfb6028bc12e51b5ed91"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/RESULT.json",
+      "sha256": "35902bed3d4f30ff226506a46529822ffd25a2583dab46d1b39c12af86f5be55"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001_SOURCE.receipt.json",
+      "sha256": "6f2acd8b495838f0aa2a2b30007e2e9d86ff805d27df4cb689b84031af51eada"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
+      "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
     },
     "training_authorized": false
   },
@@ -30185,14 +30427,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T02:18:44.601432+00:00",
+  "next_action": "Check the signed D1 contribution directly using the existing full tf:D1 DIAGNOSIS intervention, identical lag and original control, 0.5 M5 ATR at +60. Separate shifts between years from movements within years and test within-month rank including 2023. Preserve all families and clocks. No fitting, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T02:33:42.460954+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_COMPACT_M5_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

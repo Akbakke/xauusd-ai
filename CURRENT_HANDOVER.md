@@ -6,17 +6,60 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### COMPACT_M5 001 er klar for kildekvalifikasjon
+### COMPACT_M5 001 er fullført. M5-bytte forklarer ikke svingningene
 
-[Fryst M5-kontroll](gx1/audit/native_m5_passage_compact_m5_v1.py).
-COMPACT_BLOCKS 002 er siste terminal. Ingen aktiv eller klargjort plan.
-99 fokuserte tester besto. Ingen ny trening, DEV eller TEST.
+Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_compact_m5`.
 
-Ved steg 80 gjenskapes de 32 byttene fra DIAGNOSIS med M5-inndata fra
-4 096 tidligere TRAIN-rader. Bare M5 byttes. Mål nivå og andel OPP ved
-+60 på alle gyldige prognoser før utfall, deretter rangering på opprinnelig
-0,5 M5-ATR innen måned. Kontroller at bidrag fra de fem tidsrammene,
-grunnnivå og avrunding summerer til prognosen.
+[Kontrollen](gx1/audit/native_m5_passage_compact_m5_v1.py) byttet bare
+795 M5-kolonner mot verdiene 4 096 TRAIN-rader tidligere. Samme
+kompaktmodell ved steg 80, originalt mål 0,5 M5-ATR ved +60. Alle 32
+tidligere bytter fra DIAGNOSIS og utgangstallene fra COMPACT_BLOCKS er
+gjenskapt. Det kunstige byttet er kun en følsomhetsmåling.
+
+Av 262 883 rader uten vektoppdatering ga 262 521 en gyldig prognose.
+Før utfall ble brukt varierte månedens gjennomsnittlige P(OPP) fra
+49,58 til 50,18 %. Ved grensen 50 % ga det 1,68 til 94,77 % OPP-valg.
+M5-bytte endret 39 428 valg. Standardavviket mellom månedenes OPP-andeler
+økte fra 27,76 til 29,85 prosentpoeng. For gjennomsnittlig P(OPP) var
+endringen fra 0,1329 til 0,1339 prosentpoeng.
+
+På 239 936 entydige utfall med kjent siste retning gikk antall treff
+fra 120 722 til 120 349. Brier gikk fra 0,24999590 til 0,24999493.
+AUC innen måned gikk fra 0,497859 til 0,497497. Endringen spente
+fra −0,002480 til +0,001734 ved 10 000 trekk av 16 hele kvartaler.
+I 2023 økte tilsvarende AUC fra 0,501133 til 0,503253. 11 346 valg
+endret seg, med 31 091 riktige både før og etter.
+
+**Hvor varierer nivået?** Tabellen fordeler variasjonen i månedlig
+gjennomsnittlig P(OPP) ved hjelp av hvert bidrags kovarians med summen.
+Faktiske beregnede sannsynligheter for trefftid og SiLU-aktiveringer
+holdes fast i oppdelingen. Det er en regnskapsmessig sammenheng.
+60,81 % av variasjonen er mellom år. Resten er mellom måneder innen år.
+
+| Tidsramme | Samlet | Mellom år | Innen år |
+| --- | ---: | ---: | ---: |
+| M5 | 3,00 % | 1,11 % | 5,94 % |
+| M15 | 8,42 % | 4,83 % | 13,99 % |
+| H1 | 12,77 % | 9,18 % | 18,34 % |
+| H4 | 18,02 % | 8,65 % | 32,58 % |
+| D1 | 57,80 % | 76,21 % | 29,23 % |
+
+Konstantledd og avrunding er med i kontrollsummene. Største rest ved
+tilbakeberegning av sannsynlighet var 3,05 × 10⁻⁸ eller mindre. D1-historikk
+bidro med 42,63 % av samlet variasjon og siste D1-verdier med 15,17 %.
+Ved å utelate ett kvartal om gangen lå samlet D1-andel på 54,95–59,47 %.
+Det gir ingen uavhengig bekreftelse av retningsverdi.
+
+Kilde `c5356604b`, plan `2a7ee079ec19`, terminal `c3449840b5b0`, resultat
+`35902bed3d4f`, SOURCE `6f2acd8b4958`, FINAL `dc9b354e1351`. 149 og 10
+medlemmer kontrollert på samme disk. 99 tester, 1 087 tallkontroller,
+2 058 fremoverpass med kompakt. Ingen gradienter eller oppdateringer.
+136,93 s, 90 vaktsmålinger. Maks 48 °C GPU, 50 °C minne, 135,26 W og 600 MiB.
+
+**Neste kontroll.** Bytt bare D1-inndata med samme forskyvning og
+utgangspunkt. Skill mellom årlig nivå, månedlig variasjon og rangering
+innen måned.
 
 ### COMPACT_BLOCKS 002 er fullført. Retningsskillet holder ikke innen måned
 
@@ -936,7 +979,8 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001
-M5_DISTANCE 001, COMPACT_BLOCKS 001 og COMPACT_BLOCKS 002 er forbrukt.
+M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002 og COMPACT_M5 001
+er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -945,7 +989,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se M5_DISTANCE 001 og COMPACT_BLOCKS 002 ovenfor.
+står uløst. Se COMPACT_M5 001 og COMPACT_BLOCKS 002 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
