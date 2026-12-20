@@ -413,17 +413,56 @@ samme entydige tabeller for alle tolv måneder, fire kvartaler og året.
 `paired_path_goal.evidence.passage_recent_close_last`. Gjenbrukt TRAIN
 med overlappende forløp. Ingen modellendring eller påvist edge.
 
-**Neste kontroll er CLOSE_SIGN 001.** Kildene er klargjort. De gamle
-tabellene viser samlet rangering per måned for sluttretning. PURGED_SIDE
-deler etter siste M5-retning for første passering, som er en annen fasit.
-[Den nye kontrollen](gx1/audit/native_m5_passage_close_sign_v1.py)
-skal først gjenskape hele CLOSE_WINDOWS. Del så de samme 58 374
-sluttretningene ved +60 etter både UTC-måned og siste kjente M5-retning.
-Behold alle typer forløp. Sammenlign alle OPP/NED-par og sjekk separat
-minst 60 minutters avstand. Vis begge siste retninger i 2024, Q4 og
-desember. Krev AUC over 0,5 i alle disse tilfellene før videre vurdering.
-Én separat kvalifisert engangsplan før avspilling. Ingen terskelvalg,
-vektlasting, oppdatering, DEV-skåring, TEST eller handel.
+### CLOSE_SIGN 001 fullført – verken kompakt eller sekvens besto
+
+[Avspillingen](gx1/audit/native_m5_passage_close_sign_v1.py) gjenskapte
+CLOSE_WINDOWS med de samme radene, fasitene og skårene. Vi sammenlignet
+OPP/NED-par innen samme UTC-måned og samme siste kjente M5-retning.
+Hvert par veier likt. Alle 58 374 målbare, ikke-flate sluttretninger
+fra +5 til +60 er med, også når begge eller ingen grenser ble nådd.
+Vi brukte uendrede skårer for første treff ved steg 80. Disse er ikke
+kalibrerte sannsynligheter for sluttretning.
+
+| 2024 | Rader | Kompakt AUC | Minst 60 min | Sekvens AUC | Minst 60 min |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 14 345 | 0,46928 | 0,46940 | 0,50844 | 0,50848 |
+| Q2 | 14 610 | 0,49149 | 0,49172 | 0,50473 | 0,50472 |
+| Q3 | 14 862 | 0,46019 | 0,46023 | 0,50514 | 0,50517 |
+| Q4 | 14 557 | 0,49752 | 0,49769 | 0,47999 | 0,48003 |
+| Desember | 4 679 | 0,49746 | 0,49767 | 0,48302 | 0,48306 |
+| Året | 58 374 | 0,47953 | 0,47967 | 0,49959 | 0,49961 |
+
+I Q4 gikk 8 828 225 par til 8 800 564 ved minst én times avstand.
+Vinduer i samme par overlapper da ikke. Par kan fortsatt dele rader.
+Ingen uavhengig test. Etter siste oppgang og siste nedgang var AUC
+henholdsvis 0,49689 og 0,49818 for kompakt og 0,48059 og 0,47936 for
+sekvens i Q4. I desember var tilsvarende tall 0,50116 og 0,49376 for
+kompakt og 0,47975 og 0,48629 for sekvens.
+
+**Påvirkning fra hver måned.** Sekvens fikk AUC 0,49325 i oktober,
+0,46005 i november og 0,48302 i desember. November bidro med 60,69 %
+av underskuddet i antall riktig rangerte par mot AUC 0,5 i Q4. Uten
+november var AUC 0,48870. For kompakt ga utelatelse av oktober 0,50475.
+Verken en fast fordel eller grunnlag for å snu signalet ble påvist.
+
+**Faktiske valg.** Kompakt valgte OPP 9 353 ganger i Q4 og traff
+4 851 av 7 466 OPP og 2 589 av 7 091 NED. Balansert treff var 50,74 %
+i Q4 og 48,93 % i desember. Sekvens valgte alltid OPP.
+
+**Kontroll.** 163 tester. 276 etterkontroller med største avvik under
+5,56 × 10⁻¹⁷. Kilde `cbe2c24df`, terminal `0b7a76b2b247`, resultat
+`7774688632b9`. 11,51 sekunder og 12 telemetrimålinger. SOURCE og
+FINAL med 259 og 10 medlemmer lest tilbake på samme disk. To tidligere
+vertsobservasjoner stanset før plan. Windows-tjenesten avsluttet selv,
+og tre kølagte oppgaver hadde ingen aktive instanser ved kvalifisering.
+Én fullført og forbrukt avspilling. Ingen modellkall, vektlasting,
+trening, DEV-skåring eller TEST. Se `paired_path_goal.evidence.passage_close_sign`.
+
+**Neste kontroll** sammenligner rangering av første side og
+sluttretning på identiske rader i hver måned i 2024. Bruk de lagrede
+CLOSE_WINDOWS-tallene til å isolere bidrag fra like og ulike utfall.
+Kontroller Q4 og desember separat. Ingen utvelgelse etter senere
+forløp, snuing av signal eller nye prognoser.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CLOSE_WINDOWS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CLOSE_SIGN_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CLOSE_WINDOWS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CLOSE_SIGN_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/TERMINAL.json",
-        "sha256": "5ca426b2b435ffe703cef2a61324600185418070b7c2642ddb07a19770c9672a"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/TERMINAL.json",
+        "sha256": "0b7a76b2b2474aed638f8a6acbc73ec2c503feaede6b69d56dd2484ba02bd5e0"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "CLOSE_WINDOWS 001. 2024 label disagreement by month and quarter on exact step-80 TRAIN axes. Apparent Q4 compact terminal strength absent within months. No checkpoint opened, training, DEV scoring, TEST or trading.",
+      "latest_terminal_evidence_scope": "CLOSE_SIGN 001. Step 80 +60 terminal rank within 2024 issue month and last M5 sign, two fixed clocks. Both models fail in Q4. No checkpoint opened, training, DEV scoring, TEST or trading.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_close_windows",
+      "latest_terminal_role": "paired_passage_close_sign",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6437,6 +6437,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
           "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_close_sign_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/CLAIM.json",
+          "sha256": "5d45cb4c3226b57433af5f3b679c2748a8686fbb935c173a7746c91c3050488f"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "63ca7c5fb5686eae8a202a785a5b71f4eae2196abae0b3601d518bc589c5decc"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_FINAL.receipt.json",
+          "sha256": "694d40158d93f663cc92b2468a8e445f23b1105be133eb169ae2ba3564b16e9f"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_PLAN.json",
+          "sha256": "75c673c55a78cd1c58d7e153124c9b7db326112392fba4725075eefd2ce20333"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_PREFLIGHT.json",
+          "sha256": "79434f85fd839a968342eb05cf1f9dbf6a6c0aecd1f5c3540f4764b05c10c356"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "924f1b97b6ed14e120632ae9656bf0d8b8a071c210eb276ce7d6c572dbb60adc"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/RESULT.json",
+          "sha256": "7774688632b9dd94bbeb5a78ace3c711f5bc4aa3bfd56fe6623fca654c2ef7d5"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_SOURCE.receipt.json",
+          "sha256": "821df247ef8130ee1e0eb3b6b636dac0465a06285380c28e8d508d9341bbab37"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/TERMINAL.json",
+          "sha256": "0b7a76b2b2474aed638f8a6acbc73ec2c503feaede6b69d56dd2484ba02bd5e0"
         },
         "training_authorized": false
       },
@@ -13179,7 +13224,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop level-only adjustments. Test whether either original frozen step-80 score ranks the +60 close within the same UTC issue month and same known last M5 sign on the 58,374 eligible nonzero 2024 TRAIN closes. Preserve every first-path state and the prior purge. Use archived CLOSE_WINDOWS and PURGED_SIDE evidence first. Marginal ranks alone do not identify within-sign ranks. If required, qualify one separately admitted zero-update CPU replay on the same two frozen TRAIN inputs. Require exact terminal and marginal counts, ranking by sign and within both month and sign, and report Q4 and December separately. Do not claim direction utility without improvement on both sides in the latest windows. No reversal, threshold selection, DEV, TEST, training, collection or trading.",
+      "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13261,7 +13306,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:40:52.475602+00:00",
+      "observed_utc": "2026-12-20T11:53:42.112831+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13295,7 +13340,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop level-only adjustments. Test whether either original frozen step-80 score ranks the +60 close within the same UTC issue month and same known last M5 sign on the 58,374 eligible nonzero 2024 TRAIN closes. Preserve every first-path state and the prior purge. Use archived CLOSE_WINDOWS and PURGED_SIDE evidence first. Marginal ranks alone do not identify within-sign ranks. If required, qualify one separately admitted zero-update CPU replay on the same two frozen TRAIN inputs. Require exact terminal and marginal counts, ranking by sign and within both month and sign, and report Q4 and December separately. Do not claim direction utility without improvement on both sides in the latest windows. No reversal, threshold selection, DEV, TEST, training, collection or trading.",
+        "current_milestone": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -14211,6 +14256,398 @@
               "description": "Physically verified both inputs. Rebuilt the full unvisited TRAIN axis from visited intervals and exact stamps. Scalar Wilder ATR, local New York weekend closure clock, separate first crossings and endpoint path with no later fill. Matched all unvisited labels, terminal direction digest, annual and pooled masks, counts and ranks via sorted negative forecasts. Also verified the excluded 16180 terminal rows, of which 16108 had a same-bar first hit.",
               "first_discrepancies": 0,
               "max_error": 0.0
+            }
+          },
+          "passage_close_sign": {
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "checks": 276,
+              "exact_replay": true,
+              "final_members": 10,
+              "focused_tests": 163,
+              "host": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_HOST_20261220T114915791990Z.json",
+                "sha256": "e9a2d1a10941ee00e1259f248c313f3e2a0e7d1244b5579f986e0237a7da6464"
+              },
+              "max_error": 5.551115123125783e-17,
+              "separate_disk": false,
+              "source_members": 259,
+              "telemetry": {
+                "child_status": "0",
+                "event": "exit",
+                "min_host_available_bytes": "60600004608",
+                "min_host_commit_headroom_bytes": "64566181888",
+                "peak_core_temp_c": "36",
+                "peak_cpu_package_power_w": "30.441475",
+                "peak_cpu_temp_c": "39",
+                "peak_memory_temp_c": "42",
+                "peak_memory_used_mib": "79",
+                "peak_power_draw_w": "25.1",
+                "stage": "canonical",
+                "telemetry_samples": "12"
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/CLAIM.json",
+              "sha256": "5d45cb4c3226b57433af5f3b679c2748a8686fbb935c173a7746c91c3050488f"
+            },
+            "conclusion": "Neither scores above half consistently within month and sign. Spacing does not rescue either. Sequence fails in every Q4 month and with each month omitted. Reused TRAIN, overlapping samples.",
+            "control_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "decision": "REJECT_BOTH_AS_STABLE_DIRECTION_SIGNALS",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "fields": "Rows, all pairs, AUC, pairs >=60 minutes apart, spaced AUC. Both means pooling the two within-sign sets of pairs, never comparing across signs. Ties half credit. Signed excess_wins2 = twice correct pair count minus pair count.",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_FINAL.receipt.json",
+              "sha256": "694d40158d93f663cc92b2468a8e445f23b1105be133eb169ae2ba3564b16e9f"
+            },
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "passed": {
+              "compact": false,
+              "sequence": false
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_PLAN.json",
+              "sha256": "75c673c55a78cd1c58d7e153124c9b7db326112392fba4725075eefd2ce20333"
+            },
+            "q4_diagnostic": {
+              "compact": {
+                "cross_sign": 0.4970248579007457,
+                "excess_wins2": {
+                  "2024-10": -95314,
+                  "2024-11": 65416,
+                  "2024-12": -13909
+                },
+                "omitting_month": {
+                  "2024-10": 0.5047530967984722,
+                  "2024-11": 0.491112513208402,
+                  "2024-12": 0.4975467019396301
+                },
+                "within_month": 0.49727184247434186
+              },
+              "sequence": {
+                "cross_sign": 0.47958819608366654,
+                "excess_wins2": {
+                  "2024-10": -46018,
+                  "2024-11": -214390,
+                  "2024-12": -92859
+                },
+                "omitting_month": {
+                  "2024-10": 0.4716468783226783,
+                  "2024-11": 0.48869956416545274,
+                  "2024-12": 0.47863206765319366
+                },
+                "within_month": 0.47979015061463526
+              }
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/RESULT.json",
+              "sha256": "7774688632b9dd94bbeb5a78ace3c711f5bc4aa3bfd56fe6623fca654c2ef7d5"
+            },
+            "scope": "2024 TRAIN after purge. Same 58374 continuous nonzero +5 to +60 closes. Ranks compare rows in the same issue month and last M5 sign. Original step-80 first-hit scores and choices. No conditional close probabilities.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_SOURCE.receipt.json",
+              "sha256": "821df247ef8130ee1e0eb3b6b636dac0465a06285380c28e8d508d9341bbab37"
+            },
+            "source_commit": "cbe2c24dfe2b8579ec052c7540723c30fdba664f",
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "state_sha256": "ed45584964ebc8d727a32a3b3a735408b9b25e08848e19666eff9520b43b3eee",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/TERMINAL.json",
+              "sha256": "0b7a76b2b2474aed638f8a6acbc73ec2c503feaede6b69d56dd2484ba02bd5e0"
+            },
+            "test_data_used": false,
+            "training_authorized": false,
+            "windows": {
+              "2024": {
+                "compact": {
+                  "both": [
+                    58374,
+                    35528548,
+                    0.47952939140659506,
+                    35420363,
+                    0.479667811422486
+                  ],
+                  "down": [
+                    28756,
+                    17225873,
+                    0.47893311415914885,
+                    17173134,
+                    0.47918405574660977
+                  ],
+                  "up": [
+                    29618,
+                    18302675,
+                    0.4800905878512294,
+                    18247229,
+                    0.4801230915663962
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    58374,
+                    35528548,
+                    0.499585882316384,
+                    35420363,
+                    0.4996127227719264
+                  ],
+                  "down": [
+                    28756,
+                    17225873,
+                    0.49852416768659563,
+                    17173134,
+                    0.49854738220758077
+                  ],
+                  "up": [
+                    29618,
+                    18302675,
+                    0.5005851330474916,
+                    18247229,
+                    0.500615353706582
+                  ]
+                }
+              },
+              "December": {
+                "compact": {
+                  "both": [
+                    4679,
+                    2734795,
+                    0.4974570306000998,
+                    2725962,
+                    0.49766761238784696
+                  ],
+                  "down": [
+                    2341,
+                    1368810,
+                    0.4937573512759258,
+                    1364472,
+                    0.4940504458867606
+                  ],
+                  "up": [
+                    2338,
+                    1365985,
+                    0.5011643612484764,
+                    1361490,
+                    0.5012927013786367
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    4679,
+                    2734795,
+                    0.48302267628835066,
+                    2725962,
+                    0.48305955842377846
+                  ],
+                  "down": [
+                    2341,
+                    1368810,
+                    0.4862888202161001,
+                    1364472,
+                    0.4863361065672289
+                  ],
+                  "up": [
+                    2338,
+                    1365985,
+                    0.4797497776329901,
+                    1361490,
+                    0.4797758338291137
+                  ]
+                }
+              },
+              "Q1": {
+                "compact": {
+                  "both": [
+                    14345,
+                    8597190,
+                    0.4692751934062176,
+                    8571015,
+                    0.46939808179077974
+                  ],
+                  "down": [
+                    7055,
+                    4159413,
+                    0.46754073231006393,
+                    4146659,
+                    0.46776501274881777
+                  ],
+                  "up": [
+                    7290,
+                    4437777,
+                    0.4709008586956938,
+                    4424356,
+                    0.47092865040697446
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    14345,
+                    8597190,
+                    0.5084436891588996,
+                    8571015,
+                    0.5084779340603184
+                  ],
+                  "down": [
+                    7055,
+                    4159413,
+                    0.5014068090858013,
+                    4146659,
+                    0.5014029366774553
+                  ],
+                  "up": [
+                    7290,
+                    4437777,
+                    0.5150391738926945,
+                    4424356,
+                    0.5151088655614512
+                  ]
+                }
+              },
+              "Q2": {
+                "compact": {
+                  "both": [
+                    14610,
+                    8927301,
+                    0.4914914373336353,
+                    8900441,
+                    0.49171934289548125
+                  ],
+                  "down": [
+                    7271,
+                    4420267,
+                    0.49039639460693213,
+                    4406811,
+                    0.49072288328226465
+                  ],
+                  "up": [
+                    7339,
+                    4507034,
+                    0.4925653988853867,
+                    4493630,
+                    0.4926965504503041
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    14610,
+                    8927301,
+                    0.5047279127252459,
+                    8900441,
+                    0.5047190358320447
+                  ],
+                  "down": [
+                    7271,
+                    4420267,
+                    0.5039865238909776,
+                    4406811,
+                    0.5039598929929149
+                  ],
+                  "up": [
+                    7339,
+                    4507034,
+                    0.5054550287395214,
+                    4493630,
+                    0.5054635116820922
+                  ]
+                }
+              },
+              "Q3": {
+                "compact": {
+                  "both": [
+                    14862,
+                    9175832,
+                    0.46019085789713676,
+                    9148343,
+                    0.46022859002991034
+                  ],
+                  "down": [
+                    7224,
+                    4333557,
+                    0.4590196921374289,
+                    4320478,
+                    0.45919409843077547
+                  ],
+                  "up": [
+                    7638,
+                    4842275,
+                    0.461238983742146,
+                    4827865,
+                    0.46115436119278397
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    14862,
+                    9175832,
+                    0.5051353381360949,
+                    9148343,
+                    0.5051727946798672
+                  ],
+                  "down": [
+                    7224,
+                    4333557,
+                    0.5092537146736503,
+                    4320478,
+                    0.5093274401582417
+                  ],
+                  "up": [
+                    7638,
+                    4842275,
+                    0.5014496285320433,
+                    4827865,
+                    0.5014547838433759
+                  ]
+                }
+              },
+              "Q4": {
+                "compact": {
+                  "both": [
+                    14557,
+                    8828225,
+                    0.4975189236794486,
+                    8800564,
+                    0.4976887844915394
+                  ],
+                  "down": [
+                    7206,
+                    4312636,
+                    0.4981813906854184,
+                    4299186,
+                    0.49845924321487833
+                  ],
+                  "up": [
+                    7351,
+                    4515589,
+                    0.49688623123140746,
+                    4501378,
+                    0.49695293307960364
+                  ]
+                },
+                "sequence": {
+                  "both": [
+                    14557,
+                    8828225,
+                    0.47999218415932987,
+                    8800564,
+                    0.4800346886858615
+                  ],
+                  "down": [
+                    7206,
+                    4312636,
+                    0.4793636652849904,
+                    4299186,
+                    0.47941168397924633
+                  ],
+                  "up": [
+                    7351,
+                    4515589,
+                    0.4805924542734071,
+                    4501378,
+                    0.4806297093912131
+                  ]
+                }
+              }
             }
           },
           "passage_close_windows": {
@@ -40715,7 +41152,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CLOSE_WINDOWS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_CLOSE_SIGN_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -42117,8 +42554,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/TERMINAL.json",
-      "sha256": "5ca426b2b435ffe703cef2a61324600185418070b7c2642ddb07a19770c9672a"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/TERMINAL.json",
+      "sha256": "0b7a76b2b2474aed638f8a6acbc73ec2c503feaede6b69d56dd2484ba02bd5e0"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -42126,9 +42563,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "CLOSE_WINDOWS 001. 2024 label disagreement by month and quarter on exact step-80 TRAIN axes. Apparent Q4 compact terminal strength absent within months. No checkpoint opened, training, DEV scoring, TEST or trading.",
+    "latest_terminal_evidence_scope": "CLOSE_SIGN 001. Step 80 +60 terminal rank within 2024 issue month and last M5 sign, two fixed clocks. Both models fail in Q4. No checkpoint opened, training, DEV scoring, TEST or trading.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_close_windows",
+    "latest_terminal_role": "paired_passage_close_sign",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -42141,7 +42578,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop level-only adjustments. Test whether either original frozen step-80 score ranks the +60 close within the same UTC issue month and same known last M5 sign on the 58,374 eligible nonzero 2024 TRAIN closes. Preserve every first-path state and the prior purge. Use archived CLOSE_WINDOWS and PURGED_SIDE evidence first. Marginal ranks alone do not identify within-sign ranks. If required, qualify one separately admitted zero-update CPU replay on the same two frozen TRAIN inputs. Require exact terminal and marginal counts, ranking by sign and within both month and sign, and report Q4 and December separately. Do not claim direction utility without improvement on both sides in the latest windows. No reversal, threshold selection, DEV, TEST, training, collection or trading.",
+    "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -42193,7 +42630,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:40:52.475602+00:00",
+    "observed_utc": "2026-12-20T11:53:42.112831+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -42464,7 +42901,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CLOSE_WINDOWS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_CLOSE_SIGN_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -43253,6 +43690,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
       "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_close_sign_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/CLAIM.json",
+      "sha256": "5d45cb4c3226b57433af5f3b679c2748a8686fbb935c173a7746c91c3050488f"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "63ca7c5fb5686eae8a202a785a5b71f4eae2196abae0b3601d518bc589c5decc"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_FINAL.receipt.json",
+      "sha256": "694d40158d93f663cc92b2468a8e445f23b1105be133eb169ae2ba3564b16e9f"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_PLAN.json",
+      "sha256": "75c673c55a78cd1c58d7e153124c9b7db326112392fba4725075eefd2ce20333"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_PREFLIGHT.json",
+      "sha256": "79434f85fd839a968342eb05cf1f9dbf6a6c0aecd1f5c3540f4764b05c10c356"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "924f1b97b6ed14e120632ae9656bf0d8b8a071c210eb276ce7d6c572dbb60adc"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/RESULT.json",
+      "sha256": "7774688632b9dd94bbeb5a78ace3c711f5bc4aa3bfd56fe6623fca654c2ef7d5"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001_SOURCE.receipt.json",
+      "sha256": "821df247ef8130ee1e0eb3b6b636dac0465a06285380c28e8d508d9341bbab37"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001/TERMINAL.json",
+      "sha256": "0b7a76b2b2474aed638f8a6acbc73ec2c503feaede6b69d56dd2484ba02bd5e0"
     },
     "training_authorized": false
   },
@@ -53669,14 +54151,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop level-only adjustments. Test whether either original frozen step-80 score ranks the +60 close within the same UTC issue month and same known last M5 sign on the 58,374 eligible nonzero 2024 TRAIN closes. Preserve every first-path state and the prior purge. Use archived CLOSE_WINDOWS and PURGED_SIDE evidence first. Marginal ranks alone do not identify within-sign ranks. If required, qualify one separately admitted zero-update CPU replay on the same two frozen TRAIN inputs. Require exact terminal and marginal counts, ranking by sign and within both month and sign, and report Q4 and December separately. Do not claim direction utility without improvement on both sides in the latest windows. No reversal, threshold selection, DEV, TEST, training, collection or trading.",
-  "observed_utc": "2026-12-20T11:40:52.475602+00:00",
+  "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
+  "observed_utc": "2026-12-20T11:53:42.112831+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CLOSE_WINDOWS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_CLOSE_SIGN_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
