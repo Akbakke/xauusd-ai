@@ -56,17 +56,36 @@ er egne oppgaver. En motsatt grensepassering beskriver én type vending.
 [Tilbakeføring av signal](tests/test_native_m5_post_hit_v1.py) er kontrollert
 med syntetiske forløp gjennom begge modeller og alle fem tidsrammer.
 
-**Neste verifikasjon** er [POST_HIT_INITIAL 001](gx1/audit/native_m5_post_hit_run_v1.py).
-Avstem råpriser, fasit og risikostøtte, alle 1 109 batcher mot opprinnelig
-INITIAL, skjulte tilstander, tap og separate gradienter. Ingen oppdatering
-av vekter. Avvent terminal og verifisert arkiv før fysisk treningskontroll.
+**[POST_HIT_INITIAL 001](gx1/audit/native_m5_post_hit_run_v1.py) er fullført og forbrukt.**
+Begge modeller gjenga første prognose gjennom 1 109 batcher og 283 363
+TRAIN-rader hver. Alle fire kontroller av skjulte sekvenstilstander stemte.
+48 separate gradientnormer på de to utgangslagene var positive og endelige
+i første og siste batch hvert år, tre tapsledd per modell. Alle 12 årssummer
+stemte med uavhengig regning innen 1,17 × 10⁻¹⁰. Ingen vektoppdatering.
+
+Fra +5 til +60 var 136 211 sluttkurser høyere, 134 508 lavere og 232 like.
+12 412 manglet én eller begge priser. På samme TRAIN-grunnlag ble OPP
+etterfulgt av NED innen +60 på 71 315 rader og NED etterfulgt av OPP på
+72 180 rader. Dette er grensepasseringer. Ved +1380 til +1440 gjensto
+ingen observerte risikoceller for det andre treffet. Sluttpriser over et
+hull kan gi retning. De kan ikke dokumentere rekkefølgen på veien.
+
+Kilde `ff7fd302a`, terminal `fdc10b590da6`, resultat `ac9ca25ded56`.
+112 fokuserte tester. Kjøretid 686,2 s. SOURCE og FINAL verifisert
+med 281 og 10 medlemmer på samme disk. Se `paired_path_goal.evidence.post_hit_initial`.
+Ingen DEV-skåring, TEST eller dokumentert økonomisk merverdi.
+
+**Neste steg** er fysisk øvelse med kandidat og kontroll, avbrudd før
+199-radershalen i 2021 og identisk gjenopptakelse inn i 2022. Kontroller
+vekter, AdamW, tilfeldig tilstand, faktiske familieoppdateringer og tidsbruk.
+En reell epoke starter på nytt fra godkjent INITIAL etter kvalifisering.
 
 **Ikke klar for full trening.** Grunnlaget dekker 283 363 TRAIN-rader
-fra 2021–2024. Planen har 1 109 steg. To forhold gjenstår før oppstart.
+fra 2021–2024. Planen har 1 109 steg. Fysisk trening og gjenopptakelse gjenstår.
 Se `paired_path_goal.evidence.full_epoch_readiness`.
 
-1. **Læringsmål.** Behold første treff som kontroll. Kvalifiser læring
-   av retningen også etter første treff. Begynn med en kontroll fra
+1. **Læringsmål.** Behold første treff som kontroll. Bekreft reell læring
+   av retningen også etter første treff. Bruk samme måling fra
    +5 til +60 minutter. Bruk observerte sluttutfall også ved tvetydig
    første side. Skill første bevegelse, vending, sluttretning, lik kurs,
    lokal FLAT og manglende observasjoner. Hold framtidig pris og masker
@@ -96,11 +115,11 @@ ble begge grensene truffet. Dette er observerte prisforløp.
 På det bredere utvalget etter avstandskravet i 2024 hadde 58 774
 en kjent sluttretning ulik null, derav 4 258 uten entydig første treff.
 
-**Beslutning.** Vis at motsatte sluttretninger gir ulike gradienter i kandidaten.
+**Beslutning.** Motsatte sluttretninger gir ulike gradienter i kandidaten.
 Endre én mekanisme om gangen. Frys mål og sammenligningsgrunnlag
 før trening. Start fra sammenlignbar INITIAL når kvalifiseringen er
 bestått. Steg 80 er en separat kontroll. Vurder én hel epoke før
-videre trening. Ingen modellendring eller ny trening i denne kontrollen.
+videre trening. Ingen trening startet ved den fryste kvalifiseringen.
 
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
-      "current_stage": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAIR_RANK_20261220_001/TERMINAL.json",
-        "sha256": "5cae69db0daff99e395db4c354ef15535833b2846cb367b402ebbf762bb84cf2"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
+        "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "PAIR_RANK 001. Same-lead rank term failed full 2024 TRAIN and Q4 on exact original controls. Frozen gradients only. Reject. Original step 80 covered 20480 of 283363 TRAIN rows. No claim about full-fit learning or edge.",
+      "latest_terminal_evidence_scope": "Matched TRAIN INITIAL passed on 283363 rows for compact and sequence. Independent loss check, original first law, frozen hidden values and all 48 head probes verified. No parameter update, proof of shared learning on market data, DEV evaluation, TEST or claim of edge.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_pair_rank",
+      "latest_terminal_role": "paired_passage_post_hit_initial",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8146,6 +8146,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
           "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_initial_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/CLAIM.json",
+          "sha256": "c09eefff84f08a4f61e80df3bfb52157a1032fe155794d91f4f86743cba2c7ad"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "566cc5defea222332379c2279a027e751c558d4146d8eb878251d1baea41849b"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_FINAL.receipt.json",
+          "sha256": "677b0979cb509b0089fd6314a317068914f6f2838882e171ab2567aa84094d80"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_PLAN.json",
+          "sha256": "fe81b7f998de0606d0baff221f35dd1340286227e27e05e04b7aa709ae225563"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_PREFLIGHT.json",
+          "sha256": "0ea46d4d55028a7b753eaf36bec37e9e13c86f1246d120dd4a9c46ff93d7cb53"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4a20bbc0c7d5b4cecadac8f48dea17e62974419fb13c49544e0da0a7458f2ec0"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/RESULT.json",
+          "sha256": "ac9ca25ded56184c5011340e72cd5cf388f954894de91bb0f89c63177bfea55c"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE.receipt.json",
+          "sha256": "981d0b7f4e5d8f867113cd29ec5d3d397e8d0faaf49b5bc835b552e2375af5dc"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
+          "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
         },
         "training_authorized": false
       },
@@ -13404,7 +13449,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Before a full TRAIN epoch, qualify the learning target and physical trainer. Keep the current first-passage law as the matched control. Use the existing TRAIN labels and clocks to verify a candidate that learns direction through and after reversals. Start with the +5 anchor to +60 diagnostic. Check all rows with known outcomes without requiring an eventual unique first hit. Keep the first move, later direction, opposite touches, known zero, local FLAT, same-bar ambiguity and gaps distinct. Preserve the complete M5 to 24h goal, five timeframes, eight genuine families and D1. Demonstrate target alignment and a real gradient that distinguishes opposite endings of otherwise identical paths. Change one mechanism at a time. Bind the full visit order to the capped trainer, qualify physical tail and year-boundary WARM/COLD recovery, source, timing, reboot and a fresh one-shot plan. From matched INITIAL, evaluate one complete TRAIN pass before considering more. Step 80 is a separate reference. Predeclare paired TRAIN and later reused DEV measures before fit. No DEV fit, TEST, trading or spending. Integrator continues local qualification and launches qualified experiments automatically.",
+      "next_action": "Qualify a bounded physical TRAIN WARM then separate COLD rehearsal for the post-hit candidate and original control. Require exact post-hit INITIAL, fixed objective and axis digests, actual gradients into all families, preserved control, deterministic full-order cursor, 199-row tail and cross-year replay, AdamW, RNG and guarded timings. Use existing caps and a fresh verified physical restart before each training. Keep mechanism qualification separate from fit. From new matched INITIAL, use a fresh exact plan for one complete 2021 through 2024 TRAIN epoch only after checks pass. Predeclare matched TRAIN and later reused DEV metrics. Endpoints with gaps are not complete paths. No first-hit filter on the close outcome and no direct opposite hazard support at +1380 to +1440. No further scaling, DEV fit, TEST, trading or spending.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13486,7 +13531,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T14:48:26.400267+00:00",
+      "observed_utc": "2026-12-20T15:22:05.596364+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13530,7 +13575,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Before a full TRAIN epoch, qualify the learning target and physical trainer. Keep the current first-passage law as the matched control. Use the existing TRAIN labels and clocks to verify a candidate that learns direction through and after reversals. Start with the +5 anchor to +60 diagnostic. Check all rows with known outcomes without requiring an eventual unique first hit. Keep the first move, later direction, opposite touches, known zero, local FLAT, same-bar ambiguity and gaps distinct. Preserve the complete M5 to 24h goal, five timeframes, eight genuine families and D1. Demonstrate target alignment and a real gradient that distinguishes opposite endings of otherwise identical paths. Change one mechanism at a time. Bind the full visit order to the capped trainer, qualify physical tail and year-boundary WARM/COLD recovery, source, timing, reboot and a fresh one-shot plan. From matched INITIAL, evaluate one complete TRAIN pass before considering more. Step 80 is a separate reference. Predeclare paired TRAIN and later reused DEV measures before fit. No DEV fit, TEST, trading or spending. Integrator continues local qualification and launches qualified experiments automatically.",
+        "current_milestone": "Qualify a bounded physical TRAIN WARM then separate COLD rehearsal for the post-hit candidate and original control. Require exact post-hit INITIAL, fixed objective and axis digests, actual gradients into all families, preserved control, deterministic full-order cursor, 199-row tail and cross-year replay, AdamW, RNG and guarded timings. Use existing caps and a fresh verified physical restart before each training. Keep mechanism qualification separate from fit. From new matched INITIAL, use a fresh exact plan for one complete 2021 through 2024 TRAIN epoch only after checks pass. Predeclare matched TRAIN and later reused DEV metrics. Endpoints with gaps are not complete paths. No first-hit filter on the close outcome and no direct opposite hazard support at +1380 to +1440. No further scaling, DEV fit, TEST, trading or spending.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -44928,6 +44973,77 @@
             "test_data_used": false,
             "training_authorized": false
           },
+          "post_hit_initial": {
+            "anchor_5_to_60_close_equal_up_down": [
+              232,
+              136211,
+              134508
+            ],
+            "decision": "PASS_FROZEN_INITIAL_ONLY",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_FINAL.receipt.json",
+              "sha256": "677b0979cb509b0089fd6314a317068914f6f2838882e171ab2567aa84094d80"
+            },
+            "first_loss_and_sequence_hidden_reproduced": true,
+            "function": "native_m5_post_hit_v1",
+            "gradient_norm_checks": 48,
+            "initial_sha256": {
+              "compact": "bfd79b423e28fe39a7985b67398f6769c440354130e2e9ee6d88b5f8ee85c8fa",
+              "sequence": "7be8f3b22cd8221abde07a03f917f828c988375094e315fc07c6aa60fea6f1a7"
+            },
+            "max_abs_loss_error": 1.1641532182693481e-10,
+            "min_norm": 0.0015028028283268213,
+            "optimizer_updates": 0,
+            "ordered_60_up_down_and_down_up": [
+              71315,
+              72180
+            ],
+            "per_arm_batches": 1109,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_PLAN.json",
+              "sha256": "fe81b7f998de0606d0baff221f35dd1340286227e27e05e04b7aa709ae225563"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE_QUALIFICATION.json",
+              "sha256": "4a20bbc0c7d5b4cecadac8f48dea17e62974419fb13c49544e0da0a7458f2ec0"
+            },
+            "reference_sha256": "de0da3d450b03cd03cd920a9d2acd6ec0da0b265d2a0167973584f5484a26b55",
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/RESULT.json",
+              "sha256": "ac9ca25ded56184c5011340e72cd5cf388f954894de91bb0f89c63177bfea55c"
+            },
+            "scope": "Matched TRAIN INITIAL passed on 283363 rows for compact and sequence. Independent loss check, original first law, frozen hidden values and all 48 head probes verified. No parameter update, proof of shared learning on market data, DEV evaluation, TEST or claim of edge.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE.receipt.json",
+              "sha256": "981d0b7f4e5d8f867113cd29ec5d3d397e8d0faaf49b5bc835b552e2375af5dc"
+            },
+            "source_commit": "ff7fd302ab3f6e8068b81288e1346644c59ac678",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
+              "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
+            },
+            "test_data_used": false,
+            "train_rows": 283363,
+            "training_authorized": false,
+            "unsupported_opposite_minutes": [
+              1380,
+              1385,
+              1390,
+              1395,
+              1400,
+              1405,
+              1410,
+              1415,
+              1420,
+              1425,
+              1430,
+              1435,
+              1440
+            ],
+            "wall_seconds": 686.1975807830022
+          },
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
@@ -45667,7 +45783,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -47069,8 +47185,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAIR_RANK_20261220_001/TERMINAL.json",
-      "sha256": "5cae69db0daff99e395db4c354ef15535833b2846cb367b402ebbf762bb84cf2"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
+      "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -47078,9 +47194,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "PAIR_RANK 001. Same-lead rank term failed full 2024 TRAIN and Q4 on exact original controls. Frozen gradients only. Reject. Original step 80 covered 20480 of 283363 TRAIN rows. No claim about full-fit learning or edge.",
+    "latest_terminal_evidence_scope": "Matched TRAIN INITIAL passed on 283363 rows for compact and sequence. Independent loss check, original first law, frozen hidden values and all 48 head probes verified. No parameter update, proof of shared learning on market data, DEV evaluation, TEST or claim of edge.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_pair_rank",
+    "latest_terminal_role": "paired_passage_post_hit_initial",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -47093,7 +47209,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Before a full TRAIN epoch, qualify the learning target and physical trainer. Keep the current first-passage law as the matched control. Use the existing TRAIN labels and clocks to verify a candidate that learns direction through and after reversals. Start with the +5 anchor to +60 diagnostic. Check all rows with known outcomes without requiring an eventual unique first hit. Keep the first move, later direction, opposite touches, known zero, local FLAT, same-bar ambiguity and gaps distinct. Preserve the complete M5 to 24h goal, five timeframes, eight genuine families and D1. Demonstrate target alignment and a real gradient that distinguishes opposite endings of otherwise identical paths. Change one mechanism at a time. Bind the full visit order to the capped trainer, qualify physical tail and year-boundary WARM/COLD recovery, source, timing, reboot and a fresh one-shot plan. From matched INITIAL, evaluate one complete TRAIN pass before considering more. Step 80 is a separate reference. Predeclare paired TRAIN and later reused DEV measures before fit. No DEV fit, TEST, trading or spending. Integrator continues local qualification and launches qualified experiments automatically.",
+    "next_action": "Qualify a bounded physical TRAIN WARM then separate COLD rehearsal for the post-hit candidate and original control. Require exact post-hit INITIAL, fixed objective and axis digests, actual gradients into all families, preserved control, deterministic full-order cursor, 199-row tail and cross-year replay, AdamW, RNG and guarded timings. Use existing caps and a fresh verified physical restart before each training. Keep mechanism qualification separate from fit. From new matched INITIAL, use a fresh exact plan for one complete 2021 through 2024 TRAIN epoch only after checks pass. Predeclare matched TRAIN and later reused DEV metrics. Endpoints with gaps are not complete paths. No first-hit filter on the close outcome and no direct opposite hazard support at +1380 to +1440. No further scaling, DEV fit, TEST, trading or spending.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -47145,7 +47261,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T14:48:26.400267+00:00",
+    "observed_utc": "2026-12-20T15:22:05.596364+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -47416,7 +47532,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -49914,6 +50030,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
       "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_initial_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/CLAIM.json",
+      "sha256": "c09eefff84f08a4f61e80df3bfb52157a1032fe155794d91f4f86743cba2c7ad"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "566cc5defea222332379c2279a027e751c558d4146d8eb878251d1baea41849b"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_FINAL.receipt.json",
+      "sha256": "677b0979cb509b0089fd6314a317068914f6f2838882e171ab2567aa84094d80"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_PLAN.json",
+      "sha256": "fe81b7f998de0606d0baff221f35dd1340286227e27e05e04b7aa709ae225563"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_PREFLIGHT.json",
+      "sha256": "0ea46d4d55028a7b753eaf36bec37e9e13c86f1246d120dd4a9c46ff93d7cb53"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "4a20bbc0c7d5b4cecadac8f48dea17e62974419fb13c49544e0da0a7458f2ec0"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/RESULT.json",
+      "sha256": "ac9ca25ded56184c5011340e72cd5cf388f954894de91bb0f89c63177bfea55c"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001_SOURCE.receipt.json",
+      "sha256": "981d0b7f4e5d8f867113cd29ec5d3d397e8d0faaf49b5bc835b552e2375af5dc"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
+      "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
     },
     "training_authorized": false
   },
@@ -58846,14 +59007,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Before a full TRAIN epoch, qualify the learning target and physical trainer. Keep the current first-passage law as the matched control. Use the existing TRAIN labels and clocks to verify a candidate that learns direction through and after reversals. Start with the +5 anchor to +60 diagnostic. Check all rows with known outcomes without requiring an eventual unique first hit. Keep the first move, later direction, opposite touches, known zero, local FLAT, same-bar ambiguity and gaps distinct. Preserve the complete M5 to 24h goal, five timeframes, eight genuine families and D1. Demonstrate target alignment and a real gradient that distinguishes opposite endings of otherwise identical paths. Change one mechanism at a time. Bind the full visit order to the capped trainer, qualify physical tail and year-boundary WARM/COLD recovery, source, timing, reboot and a fresh one-shot plan. From matched INITIAL, evaluate one complete TRAIN pass before considering more. Step 80 is a separate reference. Predeclare paired TRAIN and later reused DEV measures before fit. No DEV fit, TEST, trading or spending. Integrator continues local qualification and launches qualified experiments automatically.",
-  "observed_utc": "2026-12-20T14:48:26.400267+00:00",
+  "next_action": "Qualify a bounded physical TRAIN WARM then separate COLD rehearsal for the post-hit candidate and original control. Require exact post-hit INITIAL, fixed objective and axis digests, actual gradients into all families, preserved control, deterministic full-order cursor, 199-row tail and cross-year replay, AdamW, RNG and guarded timings. Use existing caps and a fresh verified physical restart before each training. Keep mechanism qualification separate from fit. From new matched INITIAL, use a fresh exact plan for one complete 2021 through 2024 TRAIN epoch only after checks pass. Predeclare matched TRAIN and later reused DEV metrics. Endpoints with gaps are not complete paths. No first-hit filter on the close outcome and no direct opposite hazard support at +1380 to +1440. No further scaling, DEV fit, TEST, trading or spending.",
+  "observed_utc": "2026-12-20T15:22:05.596364+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PAIR_RANK_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_POST_HIT_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
