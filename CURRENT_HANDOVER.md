@@ -6,6 +6,44 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Behold opprinnelig AdamW. Ingen ny trening eller påvist edge
+
+**Beslutning.** Avslutt forsøket med felles skalering av utgangslagets
+steg. Et mindre steg gir bedre retningsskille lokalt, samtidig som både
+tapene og OPP-overskuddet øker. Et større steg svekker skillet. Vi brukte
+bare ADAMW 001 og READOUT 001 fra fryst steg 80. Ingen nye modellkall
+eller rådata. Den lille treningstesten MFIT er allerede gjennomført
+og forkastet. Ingen aktiv eller klargjort plan. TEST er forseglet.
+
+**Kontroll.** Hvert av 32 forslag i sekvensmodellen er vurdert på
+de øvrige 31 batchene. Vi grupperer etter året som leverte forslaget.
+Raden for 2023 viser dermed virkningen av forslag fra 2023 på blandede
+år. I SWING-tabellen under er selve utfallene fra 2023.
+
+| Forslag fra | Skille +60 | Retningstap | Samlet tap | OPP minus NED +60 |
+|---|---:|---:|---:|---:|
+| 2021 | −10,313 | −42,704 | −219,642 | −1 245,938 |
+| 2022 | −3,884 | −69,889 | −188,034 | −1 923,322 |
+| 2023 | −14,300 | −51,067 | −230,668 | −1 470,636 |
+| 2024 | −5,066 | −29,736 | −168,474 | −734,031 |
+| Alle | −8,391 | −48,349 | −201,704 | −1 343,482 |
+
+Bidrag fra utgangslaget i milliondeler. Gang med (faktor − 1) for
+endringen fra vanlig AdamW. Delte lag, klipping og momenter lå fast.
+Høyere skille er ønsket, de tre andre målene skulle ikke øke.
+Ingen faktor oppfyller dette. Spørsmålet ble bundet i `cbe53864f`.
+424 kontroller av bidrag og summer ga maks avvik 1,22 × 10⁻¹⁷ eller mindre.
+
+**Ekstra regnekontroll.** Selv med hver sin faktor for delte lag og
+utgangslag gir samme lineære anslag samlet
+Δskille ≈ 0,014840 × Δsamlet tap + 0,111642 × Δretningstap.
+Løs to likninger, én per laggruppe, med lagrede bidrag som eksakte
+brøker. Begge koeffisienter var positive i alle fem rader også ved
+ny beregning fra READOUT og differansen til hele steget. Bedre skille
+krever da minst ett høyere tap. Dette gjelder bare de to lokale
+retningene ved steg 80. En faktisk treningsbane kan endre begge.
+Se `paired_path_goal.evidence.passage_step_scale`.
+
 ### SWING 002 er fullført. Behold dagens koding
 
 **Beslutning.** [Kontrollen](gx1/audit/native_m5_passage_swing_v1.py)
@@ -2591,11 +2629,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Bruk kun lagrede ADAMW- og READOUT-projeksjoner til å kontrollere om
-   én felles skalering av steget i sekvensens utgangslag kan bedre
-   retningsskillet uten å forverre tap eller OPP-overskudd. Hold delte
-   bidrag, klipping og momenter låst. Se eksakte krav i policy.
-   Krever egen admisjon før trening.
+2. Behold opprinnelig AdamW og alle fem svingkoder. Ingen ny kandidat
+   er kvalifisert. Krev målt begrunnelse for en annen læringsmekanisme og
+   egen admisjon før trening. Ikke velg nye innstillinger på dette panelet.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
    Ingen valg av terskel eller horisont på gjenbrukt DEV. Alle familier og TF.

@@ -5517,7 +5517,7 @@
         "sequence predicts UP on all common direction comparisons",
         "continuous move forecast and later calibration beyond threshold ranking",
         "Effect of changing the shared gradient on learned direction remains untested.",
-        "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
+        "Local projections do not establish ranking or explain the history of the UP bias. The separate MFIT weight update was tested and rejected. No robust replacement.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
       "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
@@ -12780,7 +12780,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
+      "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12862,7 +12862,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T07:04:33.794146+00:00",
+      "observed_utc": "2026-12-20T07:08:26.144773+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12896,7 +12896,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
+        "current_milestone": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -31728,6 +31728,152 @@
               "max_error": 0.0
             }
           },
+          "passage_step_scale": {
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 424,
+            "decision": "REJECT_UNIFORM_READOUT_RESCALING_AT_FROZEN_STEP_80",
+            "dev_scored": false,
+            "diagnostic": "Additional algebra only. For fixed AdamW directions, solve separation = u * prefix + v * side on the shared component and on the readout component simultaneously. Both coefficients are positive in every group using exact fractions of stored binary64 values. Verified again with READOUT native and total minus READOUT. This is not a test of a nonlinear training path.",
+            "economic_edge_proven": false,
+            "inputs": {
+              "passage_adamw": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/RESULT.json",
+                "sha256": "8260b06c826ae589b3d517e2767de7c87f4899eddfde0b241be7515f548ef108"
+              },
+              "passage_readout": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_READOUT_20261219_001/RESULT.json",
+                "sha256": "3485647e21d0117345db09ce05498b56e972c2827c1b4773fb7147a78354f6f2"
+              }
+            },
+            "max_abs_error": 1.214306433183765e-17,
+            "measures": {
+              "2021": {
+                "diagnostic_identity": {
+                  "prefix": 0.0199366192131265,
+                  "second_prefix": 0.019936619213126193,
+                  "second_side": 0.1389690377699394,
+                  "side": 0.13896903776994093
+                },
+                "larger": false,
+                "native": {
+                  "gap60": -0.0014337157889217278,
+                  "prefix": 0.00010135172345218797,
+                  "separation60": -6.421631745842689e-06,
+                  "side": -6.0749089137963264e-05
+                },
+                "proposals": 8,
+                "slope": {
+                  "gap60": -0.001245937990255458,
+                  "prefix": -0.00021964165130919442,
+                  "separation60": -1.0313483004630989e-05,
+                  "side": -4.270426804682763e-05
+                },
+                "smaller": false
+              },
+              "2022": {
+                "diagnostic_identity": {
+                  "prefix": 0.0060899047384278355,
+                  "second_prefix": 0.006089904738424875,
+                  "second_side": 0.0391938783427106,
+                  "side": 0.03919387834272533
+                },
+                "larger": false,
+                "native": {
+                  "gap60": -0.002292531437320366,
+                  "prefix": 0.0004815048081041048,
+                  "separation60": -8.499927698593469e-07,
+                  "side": -9.650260046312415e-05
+                },
+                "proposals": 8,
+                "slope": {
+                  "gap60": -0.0019233217154487321,
+                  "prefix": -0.00018803399883812784,
+                  "separation60": -3.884331155983161e-06,
+                  "side": -6.988902684037983e-05
+                },
+                "smaller": false
+              },
+              "2023": {
+                "diagnostic_identity": {
+                  "prefix": 0.03731070192693172,
+                  "second_prefix": 0.037310701926916656,
+                  "second_side": 0.11149331036192205,
+                  "side": 0.1114933103618943
+                },
+                "larger": false,
+                "native": {
+                  "gap60": -0.0015969867659330504,
+                  "prefix": -0.0001158139239100035,
+                  "separation60": -1.1483934377756013e-05,
+                  "side": -6.424453234469185e-05
+                },
+                "proposals": 8,
+                "slope": {
+                  "gap60": -0.0014706357112033413,
+                  "prefix": -0.0002306675478894992,
+                  "separation60": -1.4299963706906038e-05,
+                  "side": -5.106670135547987e-05
+                },
+                "smaller": false
+              },
+              "2024": {
+                "diagnostic_identity": {
+                  "prefix": 0.014257652442308394,
+                  "second_prefix": 0.014257652442308553,
+                  "second_side": 0.08959740958045974,
+                  "side": 0.08959740958046185
+                },
+                "larger": false,
+                "native": {
+                  "gap60": -0.000916151375289061,
+                  "prefix": 0.00026156872802766105,
+                  "separation60": -7.837750350635887e-07,
+                  "side": -5.037122245153591e-05
+                },
+                "proposals": 8,
+                "slope": {
+                  "gap60": -0.0007340308577537074,
+                  "prefix": -0.00016847447840117886,
+                  "separation60": -5.066322569630595e-06,
+                  "side": -2.9736038392882082e-05
+                },
+                "smaller": false
+              },
+              "all": {
+                "diagnostic_identity": {
+                  "prefix": 0.014839799435810264,
+                  "second_prefix": 0.014839799435807472,
+                  "second_side": 0.11164183370268439,
+                  "side": 0.1116418337026925
+                },
+                "larger": false,
+                "native": {
+                  "gap60": -0.0015598463418660512,
+                  "prefix": 0.00018215283391848758,
+                  "separation60": -4.8848334821304095e-06,
+                  "side": -6.79668610993288e-05
+                },
+                "proposals": 32,
+                "slope": {
+                  "gap60": -0.0013434815686653096,
+                  "prefix": -0.00020170441910950007,
+                  "separation60": -8.391025109287696e-06,
+                  "side": -4.8349008658892357e-05
+                },
+                "smaller": false
+              }
+            },
+            "method": "Average other-batch AdamW projections in each group of proposals. Relative to native, the change equals (multiplier minus one) times the readout slope. A smaller factor conflicts with loss and UP gap; a larger one with separation. No factor satisfies the joint test.",
+            "new_model_calls": 0,
+            "new_payload_opens": 0,
+            "optimizer_updates": 0,
+            "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+            "question": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
+            "question_commit": "cbe53864fca41115efb13185f1cb3a69caea22c3",
+            "question_policy_sha256": "68d88390784ad53c4156c4667ebd9c5660a802c06dcfbf13bf7241615fb3293c",
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_swing": {
             "all_observed_code_cells_have_directional_loss_contact": true,
             "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
@@ -34059,7 +34205,7 @@
       "sequence predicts UP on all common direction comparisons",
       "continuous move forecast and later calibration beyond threshold ranking",
       "Effect of changing the shared gradient on learned direction remains untested.",
-      "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
+      "Local projections do not establish ranking or explain the history of the UP bias. The separate MFIT weight update was tested and rejected. No robust replacement.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
     "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
@@ -34077,7 +34223,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
+    "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -34129,7 +34275,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T07:04:33.794146+00:00",
+    "observed_utc": "2026-12-20T07:08:26.144773+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -45171,8 +45317,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
-  "observed_utc": "2026-12-20T07:04:33.794146+00:00",
+  "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
+  "observed_utc": "2026-12-20T07:08:26.144773+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
