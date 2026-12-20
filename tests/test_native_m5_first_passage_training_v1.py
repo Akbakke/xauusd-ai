@@ -292,6 +292,40 @@ def test_observed_hits_ambiguity_and_censoring():
         w.diagnostics(z, last, {"x": prob}, 2, peak, ref)
 
 
+def test_frozen_direction_separates_class_mix_from_skill():
+    import numpy as np
+
+    # Three UP, one DOWN. Exclude one same-bar hit and one missing prior sign.
+    z = dict(
+        outcome=np.array([1, 1, 1, 2, 3, 2]),
+        event_lead=np.full(6, 2),
+        risk_end_lead=np.full(6, 2),
+    )
+    last = np.array([1, 1, 1, 1, -1, 0])
+    probs = np.tile([0.1, 0.6, 0.2, 0.1], (6, 1))
+    mixed = probs.copy()
+    mixed[2, 1:3] = 0.4  # A tie gets no directional credit.
+    mixed[3, 1:3] = [0.2, 0.6]
+    ref = dict(common=4, LONG=3, last=3, unknown=0)
+    r = w.diagnostics(z, last, {"long": probs, "mixed": mixed}, 2, np.ones(6), ref)
+    assert r["known"] == 6 and r["common"] == 4 and r["always_down"] == 1
+    assert r["actual_up_share"] == 0.75
+    majority, other = r["scores"]["long"], r["scores"]["mixed"]
+    assert majority["correct"] == other["correct"] == 3
+    assert majority["balanced_accuracy"] == 0.5
+    assert majority["up_call_share"] == 1.0 and majority["recall_down"] == 0
+    assert (other["correct_up"], other["correct_down"], other["ties"]) == (2, 1, 1)
+    assert other["balanced_accuracy"] == pytest.approx(5 / 6)
+    assert other["recall_up"] == pytest.approx(2 / 3) and other["recall_down"] == 1
+    assert other["up_call_share"] == 0.5
+
+    # A missing side cannot be counted as a failure or a perfect score.
+    last[3] = 0
+    one = w.diagnostics(z, last, {"x": mixed}, 2, np.ones(6), dict(ref, common=3))
+    assert one["scores"]["x"]["recall_down"] is None
+    assert one["scores"]["x"]["balanced_accuracy"] is None
+
+
 def test_excursion_anchor_excludes_gap_and_anchor_bar():
     import numpy as np
     from types import SimpleNamespace

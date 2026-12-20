@@ -12820,7 +12820,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
+      "next_action": "Prioritize current XAUUSD from 2024 onward. First qualify a genuinely fresh, independent post-fit period with a causal five-TF history, 252 valid D1 inputs after warmup and comparable execution costs. Show dates, drift and both recalls separately. Latest native evidence ends June 2026. Reused DEV cannot select a model. No 2006-08 model search. The latest 80 complete 2024 batches passed only the initial aggregate screen. They overlap 512 old probe rows. Design a separate chronological comparison before any fit. Keep AdamW, all families, weekly and swing rules, TEST seal and original receipts. Requalify changed reporting and target code before real use. No new fit, collection, DEV scoring, TEST access, launch or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12902,7 +12902,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T08:13:23.702023+00:00",
+      "observed_utc": "2026-12-20T08:34:48.104779+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12936,7 +12936,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
+        "current_milestone": "Prioritize current XAUUSD from 2024 onward. First qualify a genuinely fresh, independent post-fit period with a causal five-TF history, 252 valid D1 inputs after warmup and comparable execution costs. Show dates, drift and both recalls separately. Latest native evidence ends June 2026. Reused DEV cannot select a model. No 2006-08 model search. The latest 80 complete 2024 batches passed only the initial aggregate screen. They overlap 512 old probe rows. Design a separate chronological comparison before any fit. Keep AdamW, all families, weekly and swing rules, TEST seal and original receipts. Requalify changed reporting and target code before real use. No new fit, collection, DEV scoring, TEST access, launch or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -13460,6 +13460,51 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_calendar_exclusions": {
+            "basis": [
+              "passage_prehistory.prior_use_review",
+              "passage_weekly_history.control80",
+              "passage_recent_windows.evidence.extension"
+            ],
+            "distinct_used_utc_months": 186,
+            "extension_method": "Check contiguous issue row hashes and equal yearly source counts for both manifests. From fully in-month source responses subtract 13 possible starts at month-end and the entire yearly deficit to known +60 event status. Lower bound concerns occurrence, not number of directional hits.",
+            "extension_months": 18,
+            "extension_period_utc": [
+              "2025-01",
+              "2026-06"
+            ],
+            "minimum_known_60_per_month_lower_bound": 1753,
+            "new_market_access": false,
+            "no_filter_D1_capacity_before_2011": {
+              "active_only": 414,
+              "last_conflict_before_v2_start_utc": "2009-04-26T19:05:00Z",
+              "matching_synthetic_D1_counts": 34,
+              "max_within_v1": 150,
+              "method": "Upper bounds only. Maximal weekly grid between manifest conflict starts, V4 versus independent NY hourly occupancy and UTC 22:00 D1 bins. No sources joined or filtered.",
+              "minimum_required": 471,
+              "optimistic_continuation_after_last_pre_v2_conflict": 440,
+              "v1_conflicting_chunk_endpoints": 31
+            },
+            "period_admitted": false,
+            "prehistory_terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+              "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
+            },
+            "scope": "Retrospective provenance only. Do not seek independent present-market confirmation in old periods.",
+            "swing_hold_index_half_open": [
+              495,
+              4498
+            ],
+            "swing_intervals": 4002,
+            "swing_method": "All 30 little-endian int64 annual position hashes form the same contiguous run per horizon. Annual economic counts align to interval ends. In each UTC month at least three complete-candle endpoint timestamps span at least 14 days within evaluation. Each month has a fully contained span of source responses, at least 2444 complete M5 starts in total. A nonempty D1 followed by an in-month fill is guaranteed by the original resampling and fill code.",
+            "swing_months": 179,
+            "swing_period_utc": [
+              "2011-01",
+              "2025-11"
+            ],
+            "swing_source_commit": "97c567958099b499c6b9069a78ebbb88433b4a5f",
+            "swing_verified_year_horizon_hashes": 30
           },
           "passage_close_agreement": {
             "TEST_authorized": false,
@@ -28970,6 +29015,175 @@
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
           },
+          "passage_recent_windows": {
+            "accounting": "Reconstruct hit counts at fixed totals, actual UP, calls, ties and correct. Require a unique feasible integer table. A tie earns no directional credit. Average the recalls equally only when both classes are present. Compare with the archived 2024 class counts. Use exact fixed-marginal expected agreement for the descriptive excess count.",
+            "age_days_at_2026_12_20_utc": 172,
+            "base_commit": "693e913334170db91cc9dbbf4f12a08960dbae5b",
+            "changed_files": [
+              {
+                "base_sha256": "c38fb1880a162daa3f0a5a8536a70ca91e9cc2d34e183d35e50a4ebc595af995",
+                "path": "gx1/audit/native_m5_first_passage_training_v1.py",
+                "sha256": "4f1af0962a4730fa6b8704598d8e234f3a3c7b216ea4bd42d8770baf07e2d1b2"
+              },
+              {
+                "base_sha256": "3338063ebc6b23f199b5ff66f78bfb17374de3e5470063c4e68f048e2d66937a",
+                "path": "tests/test_native_m5_first_passage_training_v1.py",
+                "sha256": "4375e661a3414dcdf80d43c4acf9ee583ef6a9ea43ca39109299537858713d97"
+              }
+            ],
+            "checks": {
+              "direct_synthetic_comparisons": 44,
+              "legacy_outputs_unchanged": true,
+              "pytest_passed": 150,
+              "ruff_findings": 0,
+              "test_files": [
+                "tests/test_native_m5_first_passage_training_v1.py",
+                "tests/test_native_m5_passage_side_metrics_v1.py",
+                "tests/test_native_m5_passage_diagnosis_v1.py",
+                "tests/test_native_m5_passage_momentum_v1.py",
+                "tests/test_gx1_passage_handover_status.py"
+              ],
+              "training_executable_outside_diagnostics_unchanged": true,
+              "unique_count_tables": 44
+            },
+            "compact_balanced_accuracy_by_minute": {
+              "2024_unvisited": {
+                "10": 0.4964304139650162,
+                "15": 0.4980313263803409,
+                "30": 0.5008083194355608,
+                "60": 0.5010751772837881
+              },
+              "2024_visited": {
+                "10": 0.5169713781992221,
+                "15": 0.5156677566291908,
+                "30": 0.5144303086041283,
+                "60": 0.5131874367892335
+              },
+              "2025": {
+                "10": 0.5025467233642584,
+                "15": 0.5020274839662917,
+                "20": 0.5018988147828094,
+                "25": 0.5011359967030858,
+                "30": 0.5009244951626097,
+                "45": 0.5005995200213152,
+                "60": 0.5005052075077737
+              },
+              "2026": {
+                "10": 0.4996824036852241,
+                "15": 0.4990549481790741,
+                "20": 0.4992537812296517,
+                "25": 0.498613348395859,
+                "30": 0.4983376085585779,
+                "45": 0.49856536694824566,
+                "60": 0.4986848006557355
+              }
+            },
+            "counts_60_minutes": {
+              "2024_unvisited": {
+                "accuracy": 0.5029589615415625,
+                "actual_up": 31379,
+                "actual_up_share": 0.5059904861727001,
+                "balanced_accuracy": 0.5010751772837881,
+                "correct_down": 10534,
+                "correct_up": 20657,
+                "excess_correct_at_fixed_shares": 66.66754817382892,
+                "n": 62015,
+                "recall_down": 0.34384384384384387,
+                "recall_up": 0.6583065107237325,
+                "ties": 0,
+                "up_call_share": 0.6572442151092478,
+                "up_calls": 40759
+              },
+              "2024_visited": {
+                "accuracy": 0.5127840909090909,
+                "actual_up": 1405,
+                "actual_up_share": 0.4989346590909091,
+                "balanced_accuracy": 0.5131874367892335,
+                "correct_down": 457,
+                "correct_up": 987,
+                "excess_correct_at_fixed_shares": 37.13565340909091,
+                "n": 2816,
+                "recall_down": 0.3238837703756201,
+                "recall_up": 0.702491103202847,
+                "ties": 0,
+                "up_call_share": 0.6892755681818182,
+                "up_calls": 1941
+              },
+              "2025": {
+                "accuracy": 0.5012070192813592,
+                "actual_up": 32420,
+                "actual_up_share": 0.5016867320726688,
+                "balanced_accuracy": 0.5005052075077737,
+                "correct_down": 9418,
+                "correct_up": 22971,
+                "excess_correct_at_fixed_shares": 32.64714803008263,
+                "n": 64622,
+                "recall_down": 0.29246630644059374,
+                "recall_up": 0.7085441085749538,
+                "ties": 0,
+                "up_call_share": 0.7080406053665934,
+                "up_calls": 45755
+              },
+              "2026": {
+                "accuracy": 0.49924627850009423,
+                "actual_up": 15820,
+                "actual_up_share": 0.49682808868789646,
+                "balanced_accuracy": 0.4986848006557355,
+                "correct_down": 9408,
+                "correct_up": 6489,
+                "excess_correct_at_fixed_shares": -41.87689215501539,
+                "n": 31842,
+                "recall_down": 0.5871926101610286,
+                "recall_up": 0.4101769911504425,
+                "ties": 0,
+                "up_call_share": 0.41150053388606245,
+                "up_calls": 13103
+              }
+            },
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "evidence": {
+              "data": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+                "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+              },
+              "development_reference": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/RESULT.json",
+                "sha256": "a03f39e272e841edeb3048c0c98c5bcb1d8d11d43d5151951877be7d4ccaed0a"
+              },
+              "extension": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/TERMINAL.json",
+                "sha256": "baab01edbaf22cf0fded92c779abe214f54a09baacf5a5e07a650bf7222e2d1f"
+              },
+              "scale": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+                "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+              },
+              "step80": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+              "training_diagnosis": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/TERMINAL.json",
+                "sha256": "2d40ea93a5ff57a38644241094db372e312f226cab986f6f9456d6dfa04f3f90"
+              }
+            },
+            "exclusive_evidence_cutoff_ns": 1782864000000000000,
+            "interpretation": "2024 unvisited and visited are separate TRAIN subsets with shared normalization and possible overlap. 2025 and Jan-Jun 2026 are reused DEV. No new outcomes, threshold choice, fitting, scoring or present-market claim.",
+            "last_issue_ns": 1782777300000000000,
+            "latest_maturity_ns": 1782863700000000000,
+            "market_rows_read": 0,
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T08:34:48.104779+00:00",
+            "optimizer_updates": 0,
+            "scope": "Existing summary receipts and synthetic checks only. First side from +5 at 0.5 M5 ATR, common unambiguous hit with known nonzero prior move. Conditional counts do not represent all forecasts or end returns.",
+            "sequence_all_up_on_common_support": true,
+            "test_data_used": false,
+            "training_authorized": false,
+            "weight_update_rows_by_year": {
+              "2021": 11264,
+              "2022": 3072,
+              "2023": 3072,
+              "2024": 3072
+            }
+          },
           "passage_schedule_coverage": {
             "TEST_authorized": false,
             "bias_question": "On the SCHEDULE_COVERAGE archive only, separate pressure on the unconditional UP level of the conditional side log odds from pressure to continue the last adjacent M5 move. Apply the same +1440 INITIAL prior to all unique hits including equality and missing signs. Reconcile against pooled counts, replay both directions after centering the reference, and compare both effects jointly under the same circular placements and original prefix. Check sensitivity of the signs to each year and each single batch including 2023. No data or model loads, shift selection, fit, DEV, TEST or relaunch.",
@@ -30431,6 +30645,109 @@
               "sha256": "0f6624f9df042524040f16689ee851ffcb7a5d4a8460b4353664fe7b78fe30de"
             },
             "prior": 0.499952018261103,
+            "recent_train_question": {
+              "limits": "Retrospective TRAIN representativeness only. Shared and overlapping input windows, no claim of independent evaluation. No optimizer, initialization or data change authorized.",
+              "measures": "Negative partial derivatives per issue at the original pooled prior through +1440 for unconditional UP level and for continuation of the previous nonzero M5 move. For each take the absolute gap to 2024 full batches outside both the actual and proposed memberships. No inference on subsequent gradients or later performance.",
+              "one_change": "Change membership to the most recent 80 complete TRAIN batches in 2024 (indices 197:277), keeping 80 x 256, target, pooled prior and input history fixed. Exclude the 31-row partial tail from both the window and comparator. No choice of start, date, thresholds or horizon from outcomes.",
+              "question": "Does a latest-only sample represent 2024 directional learning pressure better than the actual first 80 batches? Compare fixed aggregates at INITIAL. No logits, gradients, row data, fitting or DEV use.",
+              "registered_utc": "2026-12-20T08:32:07.649537+00:00",
+              "screen": "Require smaller absolute gaps on BOTH coordinates for the fixed latest window, also with its start moved one full batch earlier. Use the same two exclusions per comparison. Report the sign frequencies across all 198 non-wrapping 80-batch windows only as a sensitivity check. Choose none of them.",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+              }
+            },
+            "recent_train_review": {
+              "comparisons": [
+                {
+                  "actual_gap": {
+                    "continuation": 0.0077480444383892936,
+                    "level": 0.0027886314472804377
+                  },
+                  "common_other_2024_rows": 48384,
+                  "first": 197,
+                  "old_probe_overlap_rows": 512,
+                  "other": {
+                    "continuation": -0.005135292264945478,
+                    "level": 0.005469583362826085
+                  },
+                  "shared_with_actual_rows": 1024,
+                  "smaller": {
+                    "continuation": true,
+                    "level": true
+                  },
+                  "stop": 277,
+                  "window": {
+                    "continuation": -0.00820223471382906,
+                    "level": 0.006611332492185954
+                  },
+                  "window_gap": {
+                    "continuation": 0.0030669424488835814,
+                    "level": 0.0011417491293598684
+                  }
+                },
+                {
+                  "actual_gap": {
+                    "continuation": 0.007920833216408641,
+                    "level": 0.0027551479407269264
+                  },
+                  "common_other_2024_rows": 48128,
+                  "first": 196,
+                  "old_probe_overlap_rows": 512,
+                  "other": {
+                    "continuation": -0.005308081042964826,
+                    "level": 0.005436099856272574
+                  },
+                  "shared_with_actual_rows": 768,
+                  "smaller": {
+                    "continuation": true,
+                    "level": true
+                  },
+                  "stop": 276,
+                  "window": {
+                    "continuation": -0.00834866286022879,
+                    "level": 0.007172877015411055
+                  },
+                  "window_gap": {
+                    "continuation": 0.0030405818172639636,
+                    "level": 0.0017367771591384807
+                  }
+                }
+              ],
+              "decision": "Retain recent sampling as an untrained hypothesis only. The latest 80 completed 2024 batches better match the rest of 2024 on both INITIAL coordinates. This does not measure AdamW trajectories, post-fit direction or net performance. Never use the old 8192-row panel unchanged for this candidate. Require independent later confirmation and a new frozen scope before a fit.",
+              "max_abs_difference": 5.204170427930421e-18,
+              "old_probe_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+              "original": {
+                "continuation": 0.0026127521734438147,
+                "level": 0.002680951915545648
+              },
+              "overlapping_2024_probe_batches": [
+                228,
+                260
+              ],
+              "proposed_runs": 0,
+              "question_policy_sha256": "b85eddff880f67f5956402ab1898040d20c34af69efe94e6db14251736fed682",
+              "screen_passed": true,
+              "source_ledger_terminal": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+                "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
+              },
+              "training_authorized": false,
+              "verification": "Exact rational arithmetic versus independent cumulative counts, direct linear projections and original coverage owner for all 198 windows. No window selected from the sensitivity check.",
+              "window_signs": {
+                "continuation": {
+                  "negative": 190,
+                  "positive": 8,
+                  "zero": 0
+                },
+                "level": {
+                  "negative": 1,
+                  "positive": 197,
+                  "zero": 0
+                }
+              },
+              "windows": 198
+            },
             "reference_replay": true,
             "result": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
@@ -32695,6 +33012,13 @@
           "isolated GC/MBP-1 contribution",
           "repository integrity and local object packing"
         ],
+        "recent_market": {
+          "operator_priority": "NAA. Prioritize performance in the most recent eligible market from 2024 onward. Keep older history for required feature context, historical controls and stress only. No model selection on 2006-08.",
+          "qualification": "Record last issue, last maturity and evidence age. Separate TRAIN (including overlap), reused DEV and genuinely untouched post-fit confirmation. Report each recent window, side mix, UP/DOWN recall, balanced accuracy, calibration, ranking and costs separately. Older results cannot offset deterioration in the latest window. No promotion or assertion about present conditions from stale evidence.",
+          "recent_source_admitted": false,
+          "test_authorized": false,
+          "training_authorized": false
+        },
         "scope": "Bounded TRAIN fit consumed. Frozen TRAIN diagnosis and focused synthetic checks of the first-passage mechanism only. No fit series, tuning, new DEV use, TEST or deployment.",
         "source_binding_review": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/GX1_DEEP_SOURCE_AUDIT_decf5ae64e04.json",
@@ -34732,7 +35056,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
+    "next_action": "Prioritize current XAUUSD from 2024 onward. First qualify a genuinely fresh, independent post-fit period with a causal five-TF history, 252 valid D1 inputs after warmup and comparable execution costs. Show dates, drift and both recalls separately. Latest native evidence ends June 2026. Reused DEV cannot select a model. No 2006-08 model search. The latest 80 complete 2024 batches passed only the initial aggregate screen. They overlap 512 old probe rows. Design a separate chronological comparison before any fit. Keep AdamW, all families, weekly and swing rules, TEST seal and original receipts. Requalify changed reporting and target code before real use. No new fit, collection, DEV scoring, TEST access, launch or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -34784,7 +35108,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T08:13:23.702023+00:00",
+    "observed_utc": "2026-12-20T08:34:48.104779+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -45900,8 +46224,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
-  "observed_utc": "2026-12-20T08:13:23.702023+00:00",
+  "next_action": "Prioritize current XAUUSD from 2024 onward. First qualify a genuinely fresh, independent post-fit period with a causal five-TF history, 252 valid D1 inputs after warmup and comparable execution costs. Show dates, drift and both recalls separately. Latest native evidence ends June 2026. Reused DEV cannot select a model. No 2006-08 model search. The latest 80 complete 2024 batches passed only the initial aggregate screen. They overlap 512 old probe rows. Design a separate chronological comparison before any fit. Keep AdamW, all families, weekly and swing rules, TEST seal and original receipts. Requalify changed reporting and target code before real use. No new fit, collection, DEV scoring, TEST access, launch or relaunch.",
+  "observed_utc": "2026-12-20T08:34:48.104779+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

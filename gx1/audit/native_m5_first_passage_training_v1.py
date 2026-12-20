@@ -549,7 +549,9 @@ def diagnostics(z, last, probs, lead, peak, baseline):
     common = int(side.sum())
     actual = event[known].astype(float)
     need(common > 0 and len(actual) > 0 and eligible.any(), "OBSERVED_SUPPORT")
-    up = int((truth[side] == 1).sum())
+    positive = truth[side] == 1
+    up = int(positive.sum())
+    down = common - up
     persist = int((last[side] == truth[side]).sum())
     need(
         (common, up, persist) == tuple(baseline[k] for k in ("common", "LONG", "last"))
@@ -565,7 +567,13 @@ def diagnostics(z, last, probs, lead, peak, baseline):
             np.isfinite(prob).all() and np.allclose(prob.sum(1), 1, atol=1e-10, rtol=0),
             "LAW_MASS",
         )
-        signal = np.sign(prob[:, 1] - prob[:, 2])
+        # Compare periods on the same directional support. Ties earn no credit.
+        signal = np.sign(prob[side, 1] - prob[side, 2])
+        up_calls = int((signal > 0).sum())
+        tp = int(((signal > 0) & positive).sum())
+        tn = int(((signal < 0) & ~positive).sum())
+        recall_up = tp / up if up else None
+        recall_down = tn / down if down else None
         chance = 1 - prob[:, 0]
         ranks = pd.Series(chance[eligible]).rank().to_numpy()
         rho = (
@@ -575,9 +583,15 @@ def diagnostics(z, last, probs, lead, peak, baseline):
         )
         error = chance[known] - actual
         scores[key] = dict(
-            correct=int((signal[side] == truth[side]).sum()),
-            up_calls=int((signal[side] > 0).sum()),
-            ties=int((signal[side] == 0).sum()),
+            correct=tp + tn,
+            correct_up=tp,
+            correct_down=tn,
+            recall_up=recall_up,
+            recall_down=recall_down,
+            balanced_accuracy=(recall_up + recall_down) / 2 if up and down else None,
+            up_calls=up_calls,
+            up_call_share=up_calls / common,
+            ties=int((signal == 0).sum()),
             mean_probability=float(chance[known].mean()),
             brier=float(error @ error / len(error)),
             peak_spearman=rho,
@@ -585,6 +599,8 @@ def diagnostics(z, last, probs, lead, peak, baseline):
     return dict(
         common=common,
         always_up=up,
+        always_down=down,
+        actual_up_share=up / common,
         last=persist,
         known=len(actual),
         actual_rate=float(actual.mean()),

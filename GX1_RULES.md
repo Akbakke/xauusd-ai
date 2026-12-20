@@ -33,6 +33,17 @@ negative funn. Oppgi hva som ble undersøkt, hvilke avvik som gjenstår og
 hvilken nytte som fortsatt er ubevist. Fryst kilde, gjeldende fase,
 treningssperrer, TEST-segl og alle kjøringsvakter gjelder fortsatt.
 
+## Operatørprioritet 20.12.2026 om dagens marked
+
+Prioriter dokumentert nytte i det nyeste kvalifiserte markedet fra 2024
+og framover. Oppgi siste utstedelse, siste modne utfall og hvor gamle
+målingene er. Vis periodene separat. Sjekk om modellen endrer andelen
+OPP-valg mer enn de faktiske utfallene, og mål treff i begge retninger.
+Sterke historiske snitt kan ikke oppveie svikt i det nyeste vinduet.
+Bevar nødvendig eldre kontekst, referanser og stresstester. Bruk ikke
+2006–2008 til modellvalg for dagens marked. Skill alltid TRAIN, gjenbrukt
+DEV og urørt bekreftelse. Alle krav til TEST, kausalitet og netto består.
+
 ## Operatørpresisering 14.12.2026 om automatisk omstart
 
 Når en kildekvalifisert GX1-plan krever fersk fysisk Windows-boot, starter

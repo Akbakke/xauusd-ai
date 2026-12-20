@@ -6,6 +6,54 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Nylig markedsretning fra 2024 – ingen påvist edge
+
+**Prioriter markedet modellen skal virke i nå.** Siste skårede
+førstepasseringsutstedelse i det kontrollerte grunnlaget er 29. juni 2026
+kl. 23.55 UTC. Siste modning er 30. juni kl. 23.55 UTC, 172 døgn før
+gjennomgangen. Ingen påstand om markedet i desember. Behold TEST forseglet.
+Ingen ny trening, skåring, innsamling eller handel.
+
+**Samme steg 80, første side ved +60 minutter.** Terskel 0,5 M5-ATR fra
+ankeret ved +5. Kun entydige treff med kjent, ikke-null siste M5-bevegelse.
+OPP-valg gjelder dette utvalget. Balansert treff er gjennomsnittet av
+treffandelene på faktiske OPP og faktiske NED. Et likt signal får ingen treff.
+
+| Periode | Felles rader | Faktisk OPP | Kompakt valgte OPP | Balansert kompakt | Balansert sekvens |
+|---|---:|---:|---:|---:|---:|
+| 2024 TRAIN uten direkte vektoppdatering | 62 015 | 50,60 % | 65,72 % | 50,11 % | 50,00 % |
+| 2025 gjenbrukt DEV | 64 622 | 50,17 % | 70,80 % | 50,05 % | 50,00 % |
+| Januar–juni 2026 gjenbrukt DEV | 31 842 | 49,68 % | 41,15 % | 49,87 % | 50,00 % |
+
+2024 deler normalisering og kan dele vinduer med trente rader. Sekvensen
+valgte alltid OPP. Fra 2025 til første halvår 2026 falt andelen OPP-valg
+for kompakt med 29,65 prosentpoeng. Faktisk OPP falt 0,49 prosentpoeng.
+På alle sju rapporterte horisonter fra 10 til 60 minutter gikk balansert
+treff for kompakt fra over til under 50 %. Horisontene overlapper.
+Dette påviser ustabile valg, uten å fastslå årsaken eller lønnsomhet.
+
+[Rapporteringen](gx1/audit/native_m5_first_passage_training_v1.py) viser
+nå treff på begge sider, balansert treff og andel OPP-valg i hver periode.
+Mangler én retning, er balansert treff ukjent. Vi gjenskapte 44 entydige
+tabeller fra lagrede antall og kontrollerte dem mot en uavhengig beregning,
+TRAIN-metrikken og syntetiske tester. Gamle felt beholdt verdiene.
+150 fokuserte tester besto. Se `paired_path_goal.evidence.passage_recent_windows`.
+
+**Et nyere treningsutvalg er verdt å undersøke.** Ved steg 80 kom 55 % av
+oppdateringsradene fra 2021 og 15 % fra 2024. De siste 80 hele batchene
+i 2024 ble sammenlignet med det faktiske utvalget på 20 480 rader.
+Vi holdt startprioren fast og målte avvik fra de 48 384 øvrige radene i
+hele 2024-batcher utenfor begge utvalg. Avviket ved INITIAL falt 59,06 %
+for OPP-nivå og 60,42 % for videreføring. Begge avvik falt også ved én
+batch tidligere start. Dette gjelder to deriverte ved +1 440 minutter.
+Effekten på lærte vekter og senere retningsvalg er ukjent.
+
+**Ikke tren på gammel plan.** Batch 228 og 260 ville flytte 512 rader fra
+det gamle kontrollpanelet inn i treningen. Krev et nytt tidsriktig skille
+før en eventuell matchet kontroll. Ingen av de 198 overlappende vinduene
+er valgt etter resultater. Se `passage_schedule_coverage.recent_train_question`
+og `recent_train_review`. Nyeste TRAIN her er fortsatt 2024.
+
 ### Ukestenging før utstedelse – rettet feil i beregning av fasit
 
 **Ingen ny trening eller påvist edge.** Se
@@ -46,10 +94,10 @@ bekrefter heller ikke praksis for XAU_USD i 2006–2008.
 og [omsettelig pris](https://developer.oanda.com/rest-live-v20/pricing-df/)
 er ulike opplysninger. Ingen godkjent historisk øktkalender.
 
-### Klokke før 2009 – plass til en liten test, ingen godkjent periode
+### Avsluttet kontroll av kilden før 2009
 
-**PREHISTORY 001 er fullført og forbrukt.** Den tekniske tidsaksen kan
-romme en tidligere modell. Ingen periode er valgt eller bekreftet urørt.
+**PREHISTORY 001 er fullført og forbrukt.** Kun med et hypotetisk
+ukefilter ville det vært plass til en tidligere modell. Ingen periode er valgt eller bekreftet urørt.
 Ingen ny trening eller påvist edge. Se `paired_path_goal.evidence.passage_prehistory`
 i policy. Terminal `a020afa4007b`, resultat `2fa7af5bd67e`, FINAL `251330617fa5`.
 
@@ -92,17 +140,19 @@ og tilpasningsloggen `f2f98c135907` viser utfall til 30. desember 2010
 i første fit og skåring i hvert år 2011–2025 på både 5 og 20 dager.
 2011–2016 alene omfatter 1 697 intervaller per horisont. Swing brukte
 de samme 416 underliggende kildebolkene som den aktive kilden, med
-1 410 flere M5-rader før ukefilter. Dette viser tidligere bruk av årene,
-uten å bevise dekning av hver måned.
+1 410 flere M5-rader før ukefilter.
+Den påfølgende kontrollen av månedsdekningen gjenskapte alle 30
+årshashene for 4 003 sammenhengende dagsposisjoner per horisont.
+Intervallene telles i året de slutter. Kildebolkene beviser minst én
+vurdering hver måned januar 2011–november 2025. For steg 80 er det minst
+1 753 kjente tidsutfall ved +60 per måned januar 2025–juni 2026. Dermed
+er alle 186 månedene berørt. Se `passage_calendar_exclusions` i policy.
 
-**Åpent.** I gjennomgåtte historiske forskningskonfigurasjoner fant vi
-ingen bekreftet retningsskåring for 2006–2008. Årslignende tall i
-`cohort_takes` var radindekser. Tidligere bruk til modellvalg og skåring
-må fortsatt avklares. Ukefilter v2 kan ikke tilskrives v1-kilden.
-Krev historisk øktbevis og egen kompatibilitetskontroll før en eventuell
-ny kildebinding. Hele historikken må da gi 252 gyldige D1-rader etter
-oppvarming og korrekte innganger på alle fem tidsrammer. Det må fryses
-egne tidligere statistikker, modell, mål og kontrollperiode før skåring.
+Uten omfiltrering av v1 gir 31 kjente klokkeavvik ved bolkgrenser i
+2006–2010 høyst 150 sammenhengende D1 før neste avvik. Selv en tenkt
+fortsettelse fra etter siste kjente konflikt før starten på v2 gir høyst
+440 D1 før 2011. Minstekravet er 471. To beregninger stemte for alle
+34 tidsrom. Ingen kilder er skjøtt sammen.
 
 ### Kontroll av tidsgrenser for en urørt OANDA-måned
 
@@ -2793,15 +2843,13 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 
 ## Gjenværende arbeid og grenser
 
-1. Finn en dokumentert urørt periode etter modellens tilpasningsgrense.
-   Ingen eldre blokk er godkjent. For et eventuelt tidligere fit må
-   bruk av 2006–2008 til modellvalg og skåring avklares også for avledede
-   data. Ikke bruk v1 direkte eller filtrer bort de 223 konfliktene.
-   Kvalifiser endret målkode på nytt før bruk. Krev versjonert bevis
-   for OANDA practice XAU_USD/M5/MBA med kjent publisering, mottak
-   og gyldighet for hele perioden. Bruk
-   `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
-   frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
+1. Prioriter fersk, uavhengig historikk etter tilpasningsgrensen.
+   Bevar fem tidsrammer og skill eldre oppvarming fra oppdateringsrader.
+   Krev nytt skille mellom trening og kontroll, og kvalifiser endret
+   rapportering og målkode før bruk. Ingen ny søking etter modellvalg
+   i 2006–2008. Ved endret kalender kreves versjonert øktbevis for
+   OANDA practice XAU_USD/M5/MBA og `require_daily_evidence`. Behold
+   ukekalender, gjenåpningsbar og UNKNOWN. Ingen automatisk innsamling.
 2. Behold opprinnelig AdamW og alle fem svingkoder. Ingen ny kandidat
    er kvalifisert. Krev målt begrunnelse for en annen læringsmekanisme og
    egen admisjon før trening. Ikke velg nye innstillinger på dette panelet.
