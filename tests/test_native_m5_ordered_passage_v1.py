@@ -285,3 +285,73 @@ def test_rejects_bad_bindings(bad):
             model.OppositeReadout(2, torch.zeros(H - 1, 2))
         else:
             model.second_nll(z, *args, nominal_batch_rows=5 if bad == "nominal" else 6)
+
+
+def prior_counts():
+    n = torch.zeros((H - 2, 2), dtype=torch.long)
+    n[0] = 100
+    n[2] = 200
+    hits = torch.zeros_like(n)
+    hits[0] = torch.tensor([30, 0])
+    hits[2] = torch.tensor([0, 60])
+    return (
+        n,
+        hits,
+        dict(
+            last_maturity_ns=100 * risk.hit.TICK_NS,
+            first_issue_ns=101 * risk.hit.TICK_NS,
+        ),
+    )
+
+
+def test_time_reference_preserves_prior_event_totals_with_explicit_missing_support():
+    n, hits, kw = prior_counts()
+    z, empty, single = model.inverse_age_reference(n, hits, **kw)
+    assert torch.equal(empty, n == 0) and int(single.sum()) == 2
+    assert single[0, 1] and single[2, 0] and not single[1].any()
+    p = z.double().sigmoid()
+    torch.testing.assert_close((p * n).sum(0), hits.sum(0).double(), atol=2e-6, rtol=0)
+    # Weighted exposures are 100/2 + 200/4 = 100 per side.
+    for i in (0, 2, H - 3):
+        torch.testing.assert_close(
+            p[i],
+            torch.tensor([0.3, 0.6], dtype=torch.double) / (2 + i),
+            atol=0,
+            rtol=5e-7,
+        )
+    assert torch.equal(model.OppositeReadout(1, z)(torch.ones(1, 1))[0], z)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "overlap",
+        "cutoff",
+        "unaligned",
+        "one_side",
+        "excess",
+        "negative",
+        "float",
+        "saturated",
+    ],
+)
+def test_no_fallback_time_reference(case):
+    n, hits, kw = prior_counts()
+    if case == "overlap":
+        kw["last_maturity_ns"] = kw["first_issue_ns"]
+    if case == "cutoff":
+        kw["first_issue_ns"] = risk.hit.TEST_START_NS - H * risk.hit.TICK_NS
+    if case == "unaligned":
+        kw["first_issue_ns"] += 1
+    if case == "one_side":
+        hits[:, 0] = 0
+    if case == "excess":
+        hits[2, 1] = 201
+    if case == "negative":
+        hits[0, 1] = -1
+    if case == "float":
+        n = n.float()
+    if case == "saturated":
+        hits[:, 0] = n[:, 0]
+    with pytest.raises(ValueError, match="SECOND_"):
+        model.inverse_age_reference(n, hits, **kw)

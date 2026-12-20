@@ -6,6 +6,46 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Tidsreferanse for andre passering er kontrollert på aggregerte TRAIN-tall
+
+**Ingen påvist retningsfordel.** Vi beholder én enkel referanse som en
+senere modell må slå. Den beregner sannsynlighet for et nytt treff i den
+aktuelle baren gitt kjent første side og at motsatt grense ennå ikke er nådd.
+Den sier ingenting om hvor godt vi kan forutsi den første siden. Ingen
+trening, nye markedsprognoser eller tilgang til DEV eller TEST.
+
+[Referansen](gx1/models/native_m5_ordered_passage_v1.py) bruker bare tidligere
+år med ferdig modnet fasit. Fra +15 er sannsynligheten omvendt proporsjonal
+med antall femminutter siden +5. Normalisering per første side bevarer
+forventet antall treff på tidligere års eksponeringer. Kontroll er én fast
+sannsynlighet per første side fra de samme årene. Lavere er bedre for
+begge tap. Hver kolonne bruker alle observerte barer under risiko.
+Barene overlapper, og TRAIN er gjenbrukt.
+
+| År | Barer | Logtap fast | Logtap tid | Brier fast | Brier tid |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 1378382 | 0,147046 | 0,128511 | 0,032470 | 0,031056 |
+| 2023 | 1393237 | 0,144518 | 0,127218 | 0,031772 | 0,030493 |
+| 2024 | 1416806 | 0,144230 | 0,125605 | 0,031682 | 0,030292 |
+
+**Kalibrering.** Begge tap falt for hver første side i alle tre årene.
+I 2023 anslo tidsreferansen 22,28 % ved +15 mot observerte 15,62 %,
+4,05 % ved +60 mot 4,51 % og 0,95 % ved +240 mot 0,90 %. Årssnittet
+var 3,34 % mot 3,29 %. Tidsreferansen overvurderte +15 og undervurderte
++60 alle tre år. Et bedre samlet tap gir ingen garanti for riktig nivå.
+
+**Dekning.** Begge utfall var observert for begge rekkefølger ved 182,
+203 og 217 av 286 tidspunkter i de respektive tidligere årene samlet.
+Siste 13 tidspunkt per side mangler eksponering i hele kontrollen.
+Alle slike anslag er ekstrapolering. Ingen utglatting av manglende fasit.
+
+**Bevis.** Se `passage_ordered_synthetic` i policy. Bare den verifiserte
+OPPOSITE-kvitteringen og tilhørende metadata ble brukt. Ingen nye prisfiler
+åpnet. Uavhengig tapsberegning ga maksimalt avvik 6,94 × 10⁻¹⁷.
+54 tester bestått. Etter konvertering til utgangslagets format var største
+skåravvik 6,42 × 10⁻¹⁰. Ingen av de seks sammenligningene endret fortegn.
+Ingen radvis kontroll av den nye tapsfunksjonen på markedsdata ennå.
+
 ### Andre passering er kontrollert syntetisk. Ingen aktiv trening
 
 [Den isolerte varianten](gx1/models/native_m5_ordered_passage_v1.py)
@@ -19,8 +59,8 @@ Et prishull avslutter observasjonen. Planlagt stenging gir ingen ny risiko.
 
 **Avgrensning.** Det separate tapet har ingen gradient til eksisterende
 vekter eller felles representasjon. Dette løser ikke OPP-skjevheten.
-Varianten krever en eksplisitt referanse. Ingen er kvalifisert eller
-tilpasset. Ingen kobling til trener, modellvekter, ny DEV-skåring eller TEST.
+Varianten krever en eksplisitt referanse. Se tidskontrollen ovenfor.
+Ingen kobling til trener, modellvekter, ny DEV-skåring eller TEST.
 Se `paired_path_goal.evidence.passage_ordered_synthetic`.
 
 **Verifikasjon.** [Regresjonstestene](tests/test_native_m5_ordered_passage_v1.py)
@@ -2234,9 +2274,10 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller om tidligere TRAIN-år gir en endelig referanse for begge
-   rekkefølger ved hvert tidspunkt. Bruk bare verifiserte OPPOSITE-tall.
-   Ingen valg av horisont, terskel eller treningsinnstilling.
+2. Bind den isolerte tapsfunksjonen til faktiske TRAIN-rader etter ny
+   engangsadmisjon. Krev nøyaktig OPPOSITE-dekning og samme referansetap.
+   Undersøk også om de opprinnelige valgene ved +60 skiller baner med
+   bare OPP eller bare NED. Ingen valg etter fremtidige treff eller priser.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

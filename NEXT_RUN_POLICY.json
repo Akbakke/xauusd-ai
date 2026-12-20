@@ -12509,7 +12509,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
+      "next_action": "Keep inverse age as a conditional timing benchmark only. In one freshly admitted frozen TRAIN control, bind ordered.observed and second_nll to exact +5 anchored market paths for the first time. Reproduce the OPPOSITE annual event and exposure counts by side and lead, including the 13 unsupported late steps per side and the +60 agreement table. Verify the causal earlier-year reference scores, log loss and gradient signs on the original mask. At +60 evaluate whether the unchanged step-80 choices separate paths ending with only UP versus only DOWN. Retain the full comparable issue set, report both-hit orders, unknowns, no-hit, same-bar and the hindsight subset separately. Do not condition any choice on the realized first side, second passage or endpoint. No threshold or horizon choice, new model predictions, optimizer updates, training, DEV, TEST, trading or deployment.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12591,7 +12591,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:43:25.579238+00:00",
+      "observed_utc": "2026-12-20T05:48:23.454192+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12625,7 +12625,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
+        "current_milestone": "Keep inverse age as a conditional timing benchmark only. In one freshly admitted frozen TRAIN control, bind ordered.observed and second_nll to exact +5 anchored market paths for the first time. Reproduce the OPPOSITE annual event and exposure counts by side and lead, including the 13 unsupported late steps per side and the +60 agreement table. Verify the causal earlier-year reference scores, log loss and gradient signs on the original mask. At +60 evaluate whether the unchanged step-80 choices separate paths ending with only UP versus only DOWN. Retain the full comparable issue set, report both-hit orders, unknowns, no-hit, same-bar and the hindsight subset separately. Do not condition any choice on the realized first side, second passage or endpoint. No threshold or horizon choice, new model predictions, optimizer updates, training, DEV, TEST, trading or deployment.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -24252,6 +24252,248 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
               "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
             },
+            "clock_control": {
+              "age_fields": [
+                "events",
+                "exposures",
+                "constant_expected_rate",
+                "inverse_age_expected_rate"
+              ],
+              "annual": {
+                "2022": {
+                  "by_side": [
+                    {
+                      "constant": [
+                        0.15033489962010446,
+                        0.033379280686834885,
+                        0.032886447800940376
+                      ],
+                      "earlier_scale": 0.442018981180488,
+                      "exposures": 666529,
+                      "inverse_age": [
+                        0.13187245080237975,
+                        0.03192667043366601,
+                        0.033712725281280755
+                      ],
+                      "observed": 23043,
+                      "passed": true
+                    },
+                    {
+                      "constant": [
+                        0.14396605961438744,
+                        0.03161848902415611,
+                        0.03329815862949928
+                      ],
+                      "earlier_scale": 0.4440043843858941,
+                      "exposures": 711853,
+                      "inverse_age": [
+                        0.12536264162617541,
+                        0.030239985513012622,
+                        0.032794708052250515
+                      ],
+                      "observed": 23268,
+                      "passed": true
+                    }
+                  ],
+                  "current_exposure_in_prior_empty": 0,
+                  "earlier_empty": 26,
+                  "overall": [
+                    46311,
+                    1378382,
+                    0.03309907215938539,
+                    0.03323862353115862
+                  ],
+                  "points": {
+                    "15": [
+                      6422,
+                      40410,
+                      0.03309341374430454,
+                      0.2215085190573885
+                    ],
+                    "240": [
+                      99,
+                      9165,
+                      0.033098435078623895,
+                      0.009426409630173728
+                    ],
+                    "60": [
+                      1162,
+                      24515,
+                      0.03309792088897683,
+                      0.04027625209353136
+                    ],
+                    "720": [
+                      10,
+                      2081,
+                      0.03310902093026703,
+                      0.003098547559647821
+                    ]
+                  }
+                },
+                "2023": {
+                  "by_side": [
+                    {
+                      "constant": [
+                        0.14664780074868786,
+                        0.03236145554906651,
+                        0.03377272648368174
+                      ],
+                      "earlier_scale": 0.4480112804904125,
+                      "exposures": 686061,
+                      "inverse_age": [
+                        0.1300635006312567,
+                        0.03111977686357051,
+                        0.03389721068947294
+                      ],
+                      "observed": 22971,
+                      "passed": true
+                    },
+                    {
+                      "constant": [
+                        0.14245102708257734,
+                        0.031200639818940584,
+                        0.032964786413788354
+                      ],
+                      "earlier_scale": 0.44321158701013275,
+                      "exposures": 707176,
+                      "inverse_age": [
+                        0.12445686595825774,
+                        0.029884611112979704,
+                        0.03295592267585642
+                      ],
+                      "observed": 22799,
+                      "passed": true
+                    }
+                  ],
+                  "current_exposure_in_prior_empty": 0,
+                  "earlier_empty": 26,
+                  "overall": [
+                    45770,
+                    1393237,
+                    0.033362634139832904,
+                    0.033419433906113565
+                  ],
+                  "points": {
+                    "15": [
+                      6257,
+                      40046,
+                      0.0333683125921317,
+                      0.22280439847558875
+                    ],
+                    "240": [
+                      85,
+                      9402,
+                      0.033368326784796586,
+                      0.00948104002691293
+                    ],
+                    "60": [
+                      1140,
+                      25261,
+                      0.033364390674635036,
+                      0.040507772562828
+                    ],
+                    "720": [
+                      16,
+                      1996,
+                      0.03333354062404531,
+                      0.0031147008998162755
+                    ]
+                  }
+                },
+                "2024": {
+                  "by_side": [
+                    {
+                      "constant": [
+                        0.13516754793686953,
+                        0.02917199434626237,
+                        0.03367077656309591
+                      ],
+                      "earlier_scale": 0.44608139493709,
+                      "exposures": 765000,
+                      "inverse_age": [
+                        0.1169368642471206,
+                        0.027906314495974225,
+                        0.03122980751495075
+                      ],
+                      "observed": 22998,
+                      "passed": true
+                    },
+                    {
+                      "constant": [
+                        0.15486531823310215,
+                        0.03462733733403897,
+                        0.03271001576589778
+                      ],
+                      "earlier_scale": 0.4398277374990793,
+                      "exposures": 651806,
+                      "inverse_age": [
+                        0.1357776807844748,
+                        0.03309106639156434,
+                        0.034219226102797984
+                      ],
+                      "observed": 23404,
+                      "passed": true
+                    }
+                  ],
+                  "current_exposure_in_prior_empty": 0,
+                  "earlier_empty": 26,
+                  "overall": [
+                    46402,
+                    1416806,
+                    0.0332287755748318,
+                    0.03260509881952622
+                  ],
+                  "points": {
+                    "15": [
+                      6369,
+                      40611,
+                      0.033192395235865764,
+                      0.2214837891548613
+                    ],
+                    "240": [
+                      79,
+                      9089,
+                      0.033222689312647796,
+                      0.009429037542934723
+                    ],
+                    "60": [
+                      1128,
+                      24706,
+                      0.033206379030507056,
+                      0.04027805452555148
+                    ],
+                    "720": [
+                      11,
+                      2221,
+                      0.0333091394507782,
+                      0.0031029893311369855
+                    ]
+                  }
+                }
+              },
+              "basis": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+                "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+              },
+              "criteria": "Use only the verified OPPOSITE aggregate TRAIN counts to test one clock reference against the earlier constant per first side. Reuse the original first-passage age j = minutes/5 minus 1 from +5. Weight each at-risk cell by 1/j and normalize by the earlier exposure-weighted mean so the previous total expected event count per side stays fixed. Require 0<p<1 without clipping, preserve every observed cell including one-class times and mark missing support or extrapolation. Compare full-domain conditional event log loss and Brier separately in each side and each 2022-24 TRAIN year, always using earlier mature years. Require both scores to improve in every year and side to keep this as a research reference. Report calibration, including +15, +60, +240 and +720. No second variant, training, tuning, raw data, new model predictions, DEV, TEST or trading.",
+              "decision": "KEEP_AS_TIME_REFERENCE_ONLY",
+              "fields": [
+                "mean_natural_log_loss",
+                "mean_Brier",
+                "mean_probability"
+              ],
+              "formula": "Separate by first side. p_j = sum earlier events / (j * sum earlier risk_j/j), j = minutes/5 - 1, 2..287. Earlier rows mature before first current issue. No clipping. Age defined as in the original shared first readout.",
+              "limitations": "The inverse-age clock improves both full-domain scores in both sides and each of three reused TRAIN years. It overstates +15 in all years, understates +60, and estimates unsupported later leads by extrapolation. First-side identity is a realized event used to check conditional hazards. Neither the original forecast nor direction is improved by this comparison.",
+              "maximum_score_difference_independent": 6.938893903907228e-17,
+              "physical_payload_opens": 0,
+              "question_policy_sha256": "c385bbbd2f7a4f906653e9d77f494a3fc83afb8b0bb2542561b4fa1c8b58330f",
+              "side_order": [
+                "up_first",
+                "down_first"
+              ],
+              "source_commit": "1137dbf0da0370c6614f890e301e198509be0007",
+              "validation": "Exact rational age normalizer, scalar log odds, expanded Brier and independent sums."
+            },
             "dev_scored": false,
             "edge_proven": false,
             "fixes": "Verify the exact censored end through scheduled closure. Use direct survival and new-event probabilities to retain tiny mass. Verify zero residual before perturbing weights.",
@@ -24262,6 +24504,47 @@
             "optimizer_updates": 0,
             "question_policy_sha256": "ddf8500c1e974e041b78202dfd732d97b5a0619aa95ec6b2794337b3ad2412af",
             "real_payloads_opened": 0,
+            "reference_check": {
+              "decision": "RESEARCH_BENCHMARK_ONLY_NO_TRAINING",
+              "focused_tests_passed": 54,
+              "logit_sha256": {
+                "2022": "37fd16af0c803245a3aa11d4899c2e84f76e833b929c15b799d1d00c8bd8c818",
+                "2023": "d453aa22199d0e4c47d6fe06df6430042d199015e8b47f81d704a191b8981a2a",
+                "2024": "3cf5a0ea2e92d19f94ab81258130c8a81438d1aa554da1c6d7407cdffc1fd968"
+              },
+              "max_metric_error": 6.413425554518959e-10,
+              "max_probability_error": 1.0175254500088826e-08,
+              "physical_payload_opens": 0,
+              "question_policy_sha256": "fb71b0eca787a1e78dad139185fe446013e1d1288c964a1accee7774e9363192",
+              "scope": "Verified in both directions using only the aggregate OPPOSITE counts and mature earlier years. Original synthetic sources are bound to their Git commit. No row-level loss or directional prediction claim.",
+              "sources": [
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_ordered_passage_v1.py",
+                  "sha256": "17212a1facfd2b5d5056910f67b96c72e653d744651b48986f93a840cf882e09"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_ordered_passage_v1.py",
+                  "sha256": "ca089c6f084e7499193ff31f75017a4eb1f120864d060d038c8eca18867cf403"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_risk_v1.py",
+                  "sha256": "5a77e581cacb2287b9c3e013ca63758c9af525c66e787b8d10cd3483cabb0e10"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_first_passage_risk_v1.py",
+                  "sha256": "312257fa018df3282c70db44de778c1258ef065418ddbdf8a6ddab85394066a5"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_passage_opposite_v1.py",
+                  "sha256": "f59a9f86e58307f98f8d0d035cbe113a2a928c477984055c16d2945dbe280bb2"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_passage_opposite_v1.py",
+                  "sha256": "6af6fa3d46d8384fa92376be3bd5738df9d44f3b9aedaf8d256d6fdd9323e592"
+                }
+              ]
+            },
+            "source_commit": "1137dbf0da0370c6614f890e301e198509be0007",
             "sources": [
               {
                 "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_ordered_passage_v1.py",
@@ -24288,6 +24571,334 @@
                 "sha256": "6af6fa3d46d8384fa92376be3bd5738df9d44f3b9aedaf8d256d6fdd9323e592"
               }
             ],
+            "support": {
+              "aggregate": {
+                "both": [
+                  237,
+                  227
+                ],
+                "complete": 221,
+                "empty": [
+                  13,
+                  13
+                ],
+                "single": [
+                  36,
+                  46
+                ]
+              },
+              "annual": {
+                "2022": {
+                  "earlier_fraction": [
+                    0.032886447800940376,
+                    0.03329815862949929
+                  ],
+                  "full": {
+                    "events": [
+                      23043,
+                      23268
+                    ],
+                    "expected": [
+                      21919.77116631299,
+                      23703.394114884955
+                    ],
+                    "exposures": [
+                      666529,
+                      711853
+                    ]
+                  },
+                  "points": {
+                    "15": {
+                      "events": [
+                        3187,
+                        3235
+                      ],
+                      "expected": [
+                        660.8860550076978,
+                        676.4187943996485
+                      ],
+                      "exposures": [
+                        20096,
+                        20314
+                      ]
+                    },
+                    "240": {
+                      "events": [
+                        47,
+                        52
+                      ],
+                      "expected": [
+                        146.2131469229809,
+                        157.13401057260714
+                      ],
+                      "exposures": [
+                        4446,
+                        4719
+                      ]
+                    },
+                    "60": {
+                      "events": [
+                        595,
+                        567
+                      ],
+                      "expected": [
+                        392.1051171306121,
+                        419.290413462655
+                      ],
+                      "exposures": [
+                        11923,
+                        12592
+                      ]
+                    },
+                    "720": {
+                      "events": [
+                        2,
+                        8
+                      ],
+                      "expected": [
+                        31.439444097699,
+                        37.4604284581867
+                      ],
+                      "exposures": [
+                        956,
+                        1125
+                      ]
+                    }
+                  },
+                  "prior": {
+                    "both": [
+                      203,
+                      201
+                    ],
+                    "complete": 182,
+                    "empty": [
+                      13,
+                      13
+                    ],
+                    "single": [
+                      70,
+                      72
+                    ]
+                  },
+                  "unsupported_hits": [
+                    59,
+                    8
+                  ],
+                  "unsupported_risk": [
+                    14009,
+                    22756
+                  ]
+                },
+                "2023": {
+                  "earlier_fraction": [
+                    0.03377272648368175,
+                    0.032964786413788354
+                  ],
+                  "full": {
+                    "events": [
+                      22971,
+                      22799
+                    ],
+                    "expected": [
+                      23170.150504121186,
+                      23311.90579695719
+                    ],
+                    "exposures": [
+                      686061,
+                      707176
+                    ]
+                  },
+                  "points": {
+                    "15": {
+                      "events": [
+                        3110,
+                        3147
+                      ],
+                      "expected": [
+                        675.4883024001186,
+                        660.7791436643876
+                      ],
+                      "exposures": [
+                        20001,
+                        20045
+                      ]
+                    },
+                    "240": {
+                      "events": [
+                        43,
+                        42
+                      ],
+                      "expected": [
+                        158.5967235673695,
+                        155.132284863288
+                      ],
+                      "exposures": [
+                        4696,
+                        4706
+                      ]
+                    },
+                    "60": {
+                      "events": [
+                        563,
+                        577
+                      ],
+                      "expected": [
+                        421.9564446871198,
+                        420.8614281448359
+                      ],
+                      "exposures": [
+                        12494,
+                        12767
+                      ]
+                    },
+                    "720": {
+                      "events": [
+                        6,
+                        10
+                      ],
+                      "expected": [
+                        30.766953826634076,
+                        35.76679325896036
+                      ],
+                      "exposures": [
+                        911,
+                        1085
+                      ]
+                    }
+                  },
+                  "prior": {
+                    "both": [
+                      235,
+                      208
+                    ],
+                    "complete": 203,
+                    "empty": [
+                      13,
+                      13
+                    ],
+                    "single": [
+                      38,
+                      65
+                    ]
+                  },
+                  "unsupported_hits": [
+                    0,
+                    27
+                  ],
+                  "unsupported_risk": [
+                    4269,
+                    14586
+                  ]
+                },
+                "2024": {
+                  "earlier_fraction": [
+                    0.03367077656309591,
+                    0.03271001576589778
+                  ],
+                  "full": {
+                    "events": [
+                      22998,
+                      23404
+                    ],
+                    "expected": [
+                      25758.144070768372,
+                      21320.584536306767
+                    ],
+                    "exposures": [
+                      765000,
+                      651806
+                    ]
+                  },
+                  "points": {
+                    "15": {
+                      "events": [
+                        3152,
+                        3217
+                      ],
+                      "expected": [
+                        686.5471341215256,
+                        661.429228802219
+                      ],
+                      "exposures": [
+                        20390,
+                        20221
+                      ]
+                    },
+                    "240": {
+                      "events": [
+                        42,
+                        37
+                      ],
+                      "expected": [
+                        163.30326633101515,
+                        138.65775683164068
+                      ],
+                      "exposures": [
+                        4850,
+                        4239
+                      ]
+                    },
+                    "60": {
+                      "events": [
+                        573,
+                        555
+                      ],
+                      "expected": [
+                        429.77379205135617,
+                        390.62300827635124
+                      ],
+                      "exposures": [
+                        12764,
+                        11942
+                      ]
+                    },
+                    "720": {
+                      "events": [
+                        9,
+                        2
+                      ],
+                      "expected": [
+                        46.63402553988784,
+                        27.345573180290543
+                      ],
+                      "exposures": [
+                        1385,
+                        836
+                      ]
+                    }
+                  },
+                  "prior": {
+                    "both": [
+                      235,
+                      222
+                    ],
+                    "complete": 217,
+                    "empty": [
+                      13,
+                      13
+                    ],
+                    "single": [
+                      38,
+                      51
+                    ]
+                  },
+                  "unsupported_hits": [
+                    3,
+                    5
+                  ],
+                  "unsupported_risk": [
+                    5134,
+                    6169
+                  ]
+                }
+              },
+              "conclusion": "No complete per-lead raw log odds exist on this archive. Constant hazards by initial side understate +15 and +60 and overstate +240 every year on both sides. No model, calibration improvement or directional gain inferred.",
+              "definition": "286 possible second-passage leads from +15. Previous mature TRAIN years only, with denominators equal to the observed later at-risk counts for each initial side. Empirical conditional frequency per exposed bar. Missing support and empirical probabilities of zero or one are not finite log odds.",
+              "physical_payload_opens": 0,
+              "previous_years_mature": true,
+              "question_policy_sha256": "fe27b76abfda644c3ba29358ca8ca3f064e57bee456c3cd810a48e5cad72bc27",
+              "source_commit": "1137dbf0da0370c6614f890e301e198509be0007"
+            },
             "training_authorized": false,
             "validation": {
               "events": 2300,
@@ -31148,7 +31759,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
+    "next_action": "Keep inverse age as a conditional timing benchmark only. In one freshly admitted frozen TRAIN control, bind ordered.observed and second_nll to exact +5 anchored market paths for the first time. Reproduce the OPPOSITE annual event and exposure counts by side and lead, including the 13 unsupported late steps per side and the +60 agreement table. Verify the causal earlier-year reference scores, log loss and gradient signs on the original mask. At +60 evaluate whether the unchanged step-80 choices separate paths ending with only UP versus only DOWN. Retain the full comparable issue set, report both-hit orders, unknowns, no-hit, same-bar and the hindsight subset separately. Do not condition any choice on the realized first side, second passage or endpoint. No threshold or horizon choice, new model predictions, optimizer updates, training, DEV, TEST, trading or deployment.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -31200,7 +31811,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:43:25.579238+00:00",
+    "observed_utc": "2026-12-20T05:48:23.454192+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -41971,8 +42582,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
-  "observed_utc": "2026-12-20T05:43:25.579238+00:00",
+  "next_action": "Keep inverse age as a conditional timing benchmark only. In one freshly admitted frozen TRAIN control, bind ordered.observed and second_nll to exact +5 anchored market paths for the first time. Reproduce the OPPOSITE annual event and exposure counts by side and lead, including the 13 unsupported late steps per side and the +60 agreement table. Verify the causal earlier-year reference scores, log loss and gradient signs on the original mask. At +60 evaluate whether the unchanged step-80 choices separate paths ending with only UP versus only DOWN. Retain the full comparable issue set, report both-hit orders, unknowns, no-hit, same-bar and the hindsight subset separately. Do not condition any choice on the realized first side, second passage or endpoint. No threshold or horizon choice, new model predictions, optimizer updates, training, DEV, TEST, trading or deployment.",
+  "observed_utc": "2026-12-20T05:48:23.454192+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

@@ -18,6 +18,47 @@ H = risk.H
 need = risk._need
 
 
+def inverse_age_reference(exposures, events, *, last_maturity_ns, first_issue_ns):
+    """Fixed TRAIN benchmark for DOWN after UP and UP after DOWN, in that order.
+
+    Counts cover +15 through +1440 and must be bound to mature prior years
+    by the caller. Return logits, an extrapolation mask and a single-class
+    mask. No unsupported cell may be presented as direct evidence.
+    """
+    need(
+        type(last_maturity_ns) is type(first_issue_ns) is int
+        and 0 < last_maturity_ns < first_issue_ns
+        and first_issue_ns + H * risk.hit.TICK_NS < risk.hit.TEST_START_NS
+        and last_maturity_ns % risk.hit.TICK_NS
+        == first_issue_ns % risk.hit.TICK_NS
+        == 0,
+        "SECOND_MATURITY",
+    )
+    need(
+        all(
+            isinstance(v, torch.Tensor)
+            and v.shape == (H - 2, 2)
+            and v.dtype == torch.int64
+            and v.device.type == "cpu"
+            and (v >= 0).all()
+            for v in (exposures, events)
+        )
+        and (events <= exposures).all(),
+        "SECOND_COUNTS",
+    )
+    # The original risk clock counts from the +5 close. Two bars have
+    # elapsed at the earliest possible ordered pair, at +15.
+    age = torch.arange(2, H, dtype=torch.float64)[:, None]
+    total = events.double().sum(0)
+    weight = (exposures.double() / age).sum(0)
+    need((total > 0).all() and (weight > 0).all(), "SECOND_SUPPORT")
+    probability = (total / weight) / age
+    need(((probability > 0) & (probability < 1)).all(), "SECOND_PROBABILITY")
+    empty = exposures == 0
+    single = (~empty) & ((events == 0) | (events == exposures))
+    return torch.logit(probability).float(), empty, single
+
+
 class OppositeReadout(nn.Module):
     """Zero residual over a caller-supplied, frozen baseline from +15 through +1440.
 
