@@ -13314,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Cross-check the recent compact probability shift against the existing COMPACT_D1 receipt. Use only monthly aggregates at the same frozen step 80. Preserve the same baseline, all five timeframe parts and original counts, verify donor lag and column membership against COMPACT_M5. Compare all of 2024, Q4 and October through December separately. Check whether the artificial D1 exchange reduces the level shift while improving matched AUC, Brier and balanced accuracy consistently. Test both actual directions. No feature or threshold changes, new market or model access, training, DEV scoring, TEST or trading.",
+      "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13396,7 +13396,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:39:16.583924+00:00",
+      "observed_utc": "2026-12-20T12:42:00.856474+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13430,7 +13430,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Cross-check the recent compact probability shift against the existing COMPACT_D1 receipt. Use only monthly aggregates at the same frozen step 80. Preserve the same baseline, all five timeframe parts and original counts, verify donor lag and column membership against COMPACT_M5. Compare all of 2024, Q4 and October through December separately. Check whether the artificial D1 exchange reduces the level shift while improving matched AUC, Brier and balanced accuracy consistently. Test both actual directions. No feature or threshold changes, new market or model access, training, DEV scoring, TEST or trading.",
+        "current_milestone": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -36331,6 +36331,206 @@
             "test_data_used": false,
             "training_authorized": false
           },
+          "passage_recent_d1": {
+            "base_commit": "fedce535118c78f9d1a9bff8877b93a63641d970",
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 122,
+            "decision": "KEEP_ORIGINAL_D1. D1 displacement only slightly attenuates the Oct-Dec drift. Q4 gains coexist with worse December ranking. The last month's UP gains come with fewer correct DOWN calls.",
+            "delta_issued_mean_oct_nov_nov_dec_oct_dec": {
+              "lagged": [
+                -0.0012368257059621746,
+                -0.000992337060773174,
+                -0.0022291627667353486
+              ],
+              "original": [
+                -0.0014805554160726153,
+                -0.0008786255202918869,
+                -0.002359180936364502
+              ]
+            },
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "fields": "Issued UP calls, issued mean probability, UP correct, DOWN correct, UP recall, DOWN recall, balanced accuracy, within-month AUC, Brier. Outcome metrics on common comparable rows only. AUC by eligible pair count.",
+            "market_rows_read": 0,
+            "matched_m5": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/RESULT.json",
+              "sha256": "35902bed3d4f30ff226506a46529822ffd25a2583dab46d1b39c12af86f5be55"
+            },
+            "max_error": 1.5691115941296463e-16,
+            "model_forwards": 0,
+            "monthly": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+              "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+            },
+            "observed_utc": "2026-12-20T12:42:00.856474+00:00",
+            "optimizer_updates": 0,
+            "passed": false,
+            "periods": {
+              "2024": {
+                "comparable_changed": 5650,
+                "issued": 67779,
+                "issued_changed": 6223,
+                "lagged": [
+                  45708,
+                  0.5006240668718696,
+                  21277,
+                  9944,
+                  0.6780649478950891,
+                  0.3245854550202376,
+                  0.5013252014576633,
+                  0.4978320922653962,
+                  0.24999275374377602
+                ],
+                "original": [
+                  44391,
+                  0.5005877044495127,
+                  20657,
+                  10534,
+                  0.6583065107237325,
+                  0.34384384384384387,
+                  0.5010751772837881,
+                  0.4961609121641424,
+                  0.24999599198137962
+                ],
+                "passed": true,
+                "rows": 62015,
+                "up": 31379
+              },
+              "2024-10": {
+                "comparable_changed": 174,
+                "issued": 6084,
+                "issued_changed": 204,
+                "lagged": [
+                  5760,
+                  0.5017037402509812,
+                  2682,
+                  144,
+                  0.9507266926621766,
+                  0.05319541928333949,
+                  0.5019610559727581,
+                  0.5034218138356752,
+                  0.24995487785530054
+                ],
+                "original": [
+                  5766,
+                  0.5017185327940822,
+                  2681,
+                  135,
+                  0.9503722084367245,
+                  0.049870705578130774,
+                  0.5001214570074276,
+                  0.5025962990380212,
+                  0.24996504822739882
+                ],
+                "passed": true,
+                "rows": 5528,
+                "up": 2821
+              },
+              "2024-11": {
+                "comparable_changed": 545,
+                "issued": 5454,
+                "issued_changed": 607,
+                "lagged": [
+                  3663,
+                  0.500466914545019,
+                  1662,
+                  823,
+                  0.6723300970873787,
+                  0.3297275641025641,
+                  0.5010288305949714,
+                  0.5099400140548502,
+                  0.24998721103467128
+                ],
+                "original": [
+                  3438,
+                  0.5002379773780096,
+                  1557,
+                  921,
+                  0.6298543689320388,
+                  0.36899038461538464,
+                  0.4994223767737117,
+                  0.5067164096859181,
+                  0.24999368288150067
+                ],
+                "passed": true,
+                "rows": 4968,
+                "up": 2472
+              },
+              "2024-12": {
+                "comparable_changed": 759,
+                "issued": 5228,
+                "issued_changed": 826,
+                "lagged": [
+                  1762,
+                  0.49947457748424584,
+                  808,
+                  1569,
+                  0.3344370860927152,
+                  0.6586901763224181,
+                  0.49656363120756664,
+                  0.48858800968633403,
+                  0.2500295948393244
+                ],
+                "original": [
+                  1722,
+                  0.4993593518577177,
+                  787,
+                  1583,
+                  0.3257450331125828,
+                  0.6645675902602854,
+                  0.49515631168643415,
+                  0.4903826505079487,
+                  0.25003597706968383
+                ],
+                "passed": false,
+                "rows": 4798,
+                "up": 2416
+              },
+              "Q4": {
+                "comparable_changed": 1478,
+                "issued": 16766,
+                "issued_changed": 1637,
+                "lagged": [
+                  11185,
+                  0.5006062983838209,
+                  5152,
+                  2536,
+                  0.6683097678038656,
+                  0.33434410019775873,
+                  0.5013269340008122,
+                  0.5011137454846826,
+                  0.24998882079530713
+                ],
+                "original": [
+                  10926,
+                  0.5005012628922229,
+                  5025,
+                  2639,
+                  0.6518355169282657,
+                  0.34792353328938697,
+                  0.49987952510882633,
+                  0.5003026612875893,
+                  0.2499966013558715
+                ],
+                "passed": true,
+                "rows": 15294,
+                "up": 7709
+              }
+            },
+            "question_policy_sha256": "89302d857eac782b1459b725bea5f419145166bb750b92440edf33f053a2fc29",
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_D1_20261220_001/RESULT.json",
+              "sha256": "6e0ab4e922b264c94b0ee6f78e7b26c9d913e1b058bf26ee18c5984ff84258ce"
+            },
+            "scope": "Verify archived original +60 step 80 compact issued probability allocations, then check only the previous 4096-row, 548-column artificial D1 exchange, 2024 TRAIN. Same 2947 fields across five clocks. No new inference or causal conclusion.",
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_D1_20261220_001/TERMINAL.json",
+              "sha256": "fff4396cb2babd3e089093712c5b03b6130c78f51ec92fa3398daf5c2c336d68"
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_direction": {
             "age_days_at_2026_12_20_utc": {
               "issue": 173,
@@ -45529,7 +45729,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Cross-check the recent compact probability shift against the existing COMPACT_D1 receipt. Use only monthly aggregates at the same frozen step 80. Preserve the same baseline, all five timeframe parts and original counts, verify donor lag and column membership against COMPACT_M5. Compare all of 2024, Q4 and October through December separately. Check whether the artificial D1 exchange reduces the level shift while improving matched AUC, Brier and balanced accuracy consistently. Test both actual directions. No feature or threshold changes, new market or model access, training, DEV scoring, TEST or trading.",
+    "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -45581,7 +45781,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:39:16.583924+00:00",
+    "observed_utc": "2026-12-20T12:42:00.856474+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57192,8 +57392,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Cross-check the recent compact probability shift against the existing COMPACT_D1 receipt. Use only monthly aggregates at the same frozen step 80. Preserve the same baseline, all five timeframe parts and original counts, verify donor lag and column membership against COMPACT_M5. Compare all of 2024, Q4 and October through December separately. Check whether the artificial D1 exchange reduces the level shift while improving matched AUC, Brier and balanced accuracy consistently. Test both actual directions. No feature or threshold changes, new market or model access, training, DEV scoring, TEST or trading.",
-  "observed_utc": "2026-12-20T12:39:16.583924+00:00",
+  "next_action": "A pooled improvement masked worse December ranking. Earlier annual EXTEND counts cannot resolve the latest month, probabilities or unconditional calls. Add issue-month reporting to the existing first-passage later diagnostic on the same cached predictions with synthetic checks only. Separate valid issue clocks from comparable outcomes, retain both sides, calibrated loss and matched ranking, explicitly show missing support and time boundaries. Preserve existing annual metrics and no changes to training or prediction. No new market payloads, DEV scoring, TEST, fitting, deploy or trading.",
+  "observed_utc": "2026-12-20T12:42:00.856474+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

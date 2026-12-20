@@ -155,9 +155,29 @@ Ingen bevis for å endre M5. Bidrag til sannsynlighetsnivået fastslår
 verken årsak eller nytte. 83 tallkontroller innen 1,6 × 10⁻¹⁶.
 Se `paired_path_goal.evidence.passage_recent_timeframes`.
 
-**Neste kontroll** skal gjenskape tidsbidragene mot den lagrede
-D1-kontrollen og sammenligne følsomheten i 2024, Q4 og hver av de tre
-siste månedene. Ingen ny avspilling, modellendring eller trening.
+**D1-bytte gir heller ingen stabil forbedring.** Den tidligere
+kontrollen byttet bare de 548 D1-feltene mot verdier 4 096 TRAIN-rader
+tidligere. Vi gjenskapte de opprinnelige bidragene for alle fem
+tidsrammer og de 12 månedene. Fallet i utstedt P(OPP) fra oktober
+til desember ble redusert med 5,51 %. Dette kunstige byttet kan
+ikke brukes til å fastslå årsak.
+
+| 2024 | AUC opprinnelig | AUC med D1-bytte | Balansert treff før | Etter |
+|---|---:|---:|---:|---:|
+| Året | 0,49616 | 0,49783 | 50,11 % | 50,13 % |
+| Q4 | 0,50030 | 0,50111 | 49,99 % | 50,13 % |
+| Oktober | 0,50260 | 0,50342 | 50,01 % | 50,20 % |
+| November | 0,50672 | 0,50994 | 49,94 % | 50,10 % |
+| Desember | 0,49038 | 0,48859 | 49,52 % | 49,66 % |
+
+I desember gikk riktige OPP fra 787 til 808 og riktige NED fra
+1 583 til 1 569. Brier ble litt bedre i alle vinduene. AUC falt i
+den siste måneden. Behold opprinnelig D1. 122 tallkontroller innen
+1,6 × 10⁻¹⁶. Se `paired_path_goal.evidence.passage_recent_d1`.
+
+**Neste kontroll** skal vise månedsresultatene separat ved kommende
+godkjente evalueringer. Årstallene fra 2025 og halvårstallene fra 2026
+mangler dette. Test bare med syntetiske data uten ny DEV-skåring.
 
 **2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
 sammenligner innen samme måned på felles rader uten direkte oppdatering.
