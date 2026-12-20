@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### SWING 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_swing_v1.py) bruker det samme
+fryste utgangspunktet og de 8 192 TRAIN-radene fra SIDE_PRIMARY. Etterprøv
+alle fem kategorier i `mtf_smc_swing_state`, inkludert M5-feltet
+`smc_swing_state`. Mål kontakt med retningstapet. Sammenlign originalen
+med lik representasjon av ekspansjon og sammentrekning, kun i minnet.
+Ingen oppdateringer, nytt modellvalg, DEV-skåring, TEST eller handel.
+
 ### Behold opprinnelig batchutvalg som kontroll
 
 **Forkastet.** Vi undersøkte om spredning over tolv tidsgrupper per år

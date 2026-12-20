@@ -46,6 +46,7 @@ from gx1.audit import native_m5_passage_ordered_check_v1 as ordered_check
 from gx1.audit import native_m5_passage_solo_rank_v1 as solo_rank
 from gx1.audit import native_m5_passage_path_context_v1 as path_context
 from gx1.audit import native_m5_passage_path_history_v1 as path_history
+from gx1.audit import native_m5_passage_swing_v1 as swing
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -83,7 +84,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is ordered_check
         or job is solo_rank
         or job is path_context
-        or job is path_history,
+        or job is path_history
+        or job is swing,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -335,7 +337,8 @@ def finalize(ref, *, job=f):
         or job is ordered_check
         or job is solo_rank
         or job is path_context
-        or job is path_history,
+        or job is path_history
+        or job is swing,
         "FROZEN_JOB",
     )
     h.capped()
@@ -421,6 +424,7 @@ def finalize(ref, *, job=f):
                             solo_rank,
                             path_context,
                             path_history,
+                            swing,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -498,6 +502,7 @@ if __name__ == "__main__":
                 solo_rank,
                 path_context,
                 path_history,
+                swing,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
