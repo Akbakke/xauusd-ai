@@ -622,6 +622,46 @@ def _monthly_direction(slices, issue, lead, prob, fixed, issued, side, truth, la
     return result
 
 
+def _original_votes(prob, gap, truth):
+    """Replay the original comparisons on the same rows, preserving exact odds separately."""
+    raw = np.sign(prob[:, 1] - prob[:, 2])
+    exact = np.where(np.isnan(gap), raw, np.sign(gap))
+    return dict(
+        correct=int((raw == truth).sum()),
+        up_calls=int((raw > 0).sum()),
+        ties=int((raw == 0).sum()),
+        changed_with_exact_odds=int((raw != exact).sum()),
+    )
+
+
+def _check_original_year(year, reference):
+    """Compare against the original EXTEND report before accepting additional metrics."""
+    by_minute = {}
+    need(set(year["by_minute"]) == {str(5 * j) for j in LEADS}, "LATER_HORIZONS")
+    for minute, item in year["by_minute"].items():
+        need(set(item["scores"]) == set(KEYS), "LATER_MODELS")
+        scores = {}
+        for arm, score in item["scores"].items():
+            old = score["original_mass_votes"]
+            scores[arm] = {k: old[k] for k in ("correct", "up_calls", "ties")}
+            scores[arm].update(
+                {k: score[k] for k in ("mean_probability", "brier", "peak_spearman")}
+            )
+        by_minute[minute] = {
+            k: item[k]
+            for k in (
+                "common",
+                "always_up",
+                "last",
+                "known",
+                "actual_rate",
+                "peak_rows",
+            )
+        }
+        by_minute[minute]["scores"] = scores
+    need(dict(year, by_minute=by_minute) == reference, "LATER_ORIGINAL_YEAR")
+
+
 def diagnostics(
     z,
     last,
@@ -747,6 +787,9 @@ def diagnostics(
             need(not (side & ~issued).any(), "ISSUE_SUPPORT")
             scores[key]["issued_side"] = calls
             if issue_months is not None:
+                scores[key]["original_mass_votes"] = _original_votes(
+                    prob[side], fixed[side], truth[side]
+                )
                 scores[key]["by_issue_month"] = _monthly_direction(
                     issue_months,
                     z["issue_ns"],
@@ -815,7 +858,56 @@ def frozen_scores(models, provider, pack, target, clock, *, details):
     )
 
 
-def later(p, guard, models, provider):
+def _check_first_support(z, last, reference):
+    """Verify the archived non-model counts at every +10 through +1440 lead."""
+    end, code = z["risk_end_lead"], z["outcome"]
+    h = a.base.H
+    need(
+        end.shape == code.shape == last.shape
+        and end.ndim == 1
+        and end.dtype.kind == "i"
+        and ((end >= 0) & (end <= h)).all()
+        and ((code >= -1) & (code <= 3)).all()
+        and (end[code > 0] >= 2).all()
+        and np.array_equal(code == 0, (code <= 0) & (end == h))
+        and len(reference) == h - 1,
+        "LATER_LEADS",
+    )
+
+    # ledger_report has already required end == event_lead for every hit.
+    def counts(mask):
+        return np.bincount(end[mask], minlength=h + 1).cumsum()
+
+    up, down, both = (counts(code == c)[2:] for c in (1, 2, 3))
+    unknown = counts(code < 0)[1:-1]  # first unknown *after* last known step
+    common = ((code == 1) | (code == 2)) & (np.abs(last) == 1)
+    axes = dict(
+        minutes=a.base.HORIZONS[1:],
+        up=up,
+        down=down,
+        same_bar=both,
+        known_side=up + down,
+        unknown=unknown,
+        remaining=len(end) - up - down - both - unknown,
+        common=counts(common)[2:],
+        LONG=counts(common & (code == 1))[2:],
+        last=counts(common & (last == np.where(code == 1, 1, -1)))[2:],
+    )
+    for key, values in axes.items():
+        need(
+            np.array_equal(values, [v.get(key) for v in reference]),
+            "LATER_SUPPORT_" + key,
+        )
+
+
+def later(p, guard, models, provider, *, original_dev=None):
+    # Only the original extension produced the baseline. A replay must supply it.
+    need(
+        original_dev is not None or p.get("role") == "extension",
+        "LATER_ORIGINAL_REQUIRED",
+    )
+    if original_dev is not None:
+        need(set(original_dev) == set(map(str, a.DEV)), "LATER_PERIODS")
     tr = p["trajectory"]
     ref = read(tr["dev_result"])["years"]
     raw = read(tr["dev_plan"])
@@ -830,6 +922,7 @@ def later(p, guard, models, provider):
         z = a.first.competing_passage(tape, pack, a.base.year_bounds(y)[2], delay=1)
         z["issue_ns"] = pack["issue_ns"]
         need(a.ledger_report(z) == base["coverage"], "LATER_TARGETS")
+        _check_first_support(z, pack["current_sign"] - 1, base["old_A"]["by_lead"])
         issue_months = _issue_months(pack["issue_ns"], y)
         clock = a.clock(pack["issue_ns"])
         losses, curves = frozen_scores(
@@ -864,6 +957,8 @@ def later(p, guard, models, provider):
             prefix_nll=losses,
             by_minute=by_time,
         )
+        if original_dev is not None:
+            _check_original_year(reports[str(y)], original_dev[str(y)])
         print("FROZEN_DEV", y, len(z["issue_ns"]), flush=True)
         del pack, curves, z
     return reports

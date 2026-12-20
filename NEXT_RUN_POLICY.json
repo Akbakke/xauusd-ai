@@ -13314,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
+      "next_action": "The proposed frozen monthly report is awaiting an explicit extension of the current TRAIN-only scope to one reused DEV readout. The reporting safeguards in passage_recent_replay_checks supplement passage_recent_readout_spec. Before any launch qualify the exact new source and one-shot admission, verify the nine physical inputs, restore the step-80 output and pass the original aggregate report to later. Never rerun EXTEND. Keep TEST sealed and no training, data collection, orders or deployment. Further historical proxies cannot supply the missing 2025 and 2026 issue-month forecasts.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13396,7 +13396,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:49:59.619156+00:00",
+      "observed_utc": "2026-12-20T12:57:31.353262+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13430,7 +13430,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
+        "current_milestone": "The proposed frozen monthly report is awaiting an explicit extension of the current TRAIN-only scope to one reused DEV readout. The reporting safeguards in passage_recent_replay_checks supplement passage_recent_readout_spec. Before any launch qualify the exact new source and one-shot admission, verify the nine physical inputs, restore the step-80 output and pass the original aggregate report to later. Never rerun EXTEND. Keep TEST sealed and no training, data collection, orders or deployment. Further historical proxies cannot supply the missing 2025 and 2026 issue-month forecasts.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -38350,6 +38350,53 @@
             "test_data_used": false,
             "training_authorized": false
           },
+          "passage_recent_replay_checks": {
+            "active_plan": null,
+            "actual_dev_replay_done": false,
+            "base_commit": "bffb7cf5fef87c6eeecd8477ea64392f63a4c062",
+            "changed_files": [
+              {
+                "base_sha256": "79be777cb4740a468bc8a1ad26c117f000284197639734d6d7e994ae9476dfcd",
+                "path": "gx1/audit/native_m5_first_passage_training_v1.py",
+                "sha256": "1e3a515ff1b2adb6ffc0db98ea8979e7949655e43bdb150b4822be130d6cbb5f"
+              },
+              {
+                "base_sha256": "9344dd09df242ce2500606d3e8d3d01ffa360968c6a3d583004672bc87e11485",
+                "path": "tests/test_native_m5_first_passage_training_v1.py",
+                "sha256": "3935ac59b30c817b8a82bfe19cb7ebe481ee2657ce5e109cdee4a194b722e525"
+              }
+            ],
+            "checks": {
+              "affected_file_tests_at_final": 37,
+              "distinct_focused_tests": 59,
+              "forward_unchanged": true,
+              "histogram_leads_compared": 1722,
+              "histogram_rows": 12031,
+              "mutations_rejected": 179,
+              "synthetic_annual_fields_mutated_one_at_a_time": 179,
+              "synthetic_month_horizon_arm_groups": 378,
+              "synthetic_two_window_legacy_fields": 358,
+              "training_unchanged": true
+            },
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "evidence": "Moving one artificial UP hit from +35 to +40 left the yearly ledger and all 7 displayed horizons unchanged. The new cumulative histogram check rejected the drift at +35 before the forward pass. All 287 leads compare time, UP, DOWN, same bar, remaining, unknown, known side, common, LONG and last. Matching aggregate counts do not establish row equality.",
+            "execution_authorized": false,
+            "legacy": "Replay requires the original aggregate report for both windows. Reconcile all seven horizons and three outputs, prefix NLL, coverage and size per year. Historical signs use cumulative masses. Exact constant log odds are kept for current conditional metrics. Changed decisions are reported separately. A mismatch in the first year stops the second year. An artificial two-row rounding difference produced two old calls and two exact ties.",
+            "market_rows_read": 0,
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T12:57:31.353262+00:00",
+            "optimizer_updates": 0,
+            "original_scoring_sha256": "c38fb1880a162daa3f0a5a8536a70ca91e9cc2d34e183d35e50a4ebc595af995",
+            "physical_inputs_verified": false,
+            "question": "Can a changed first event after +30 escape all seven horizon comparisons? Can EXTEND counts be recovered without losing the corrected tie definition?",
+            "question_policy_sha256": "0bf28c943c919f355cbde7591cfb33e9506ecd4f6d7c7c280b2d032c57cad980",
+            "readout_spec_sha256": "b37ea2a0db8fdcdb6b7b91f91db35cd4ea9ebbd05ce0b2ccdba912e66e8f0f77",
+            "scope": "Synthetic-only first-passage checks. No new DEV access or real row outcome inference. The exact frozen reporting proposal remains unadmitted.",
+            "stage": "SYNTHETIC_ONLY_REPLAY_CHECKS_COMPLETE",
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_reporting": {
             "base_commit": "d9a2e4c19ffef021c487fbc3e0d5dcef7be50ed1",
             "changed_files": [
@@ -45961,7 +46008,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
+    "next_action": "The proposed frozen monthly report is awaiting an explicit extension of the current TRAIN-only scope to one reused DEV readout. The reporting safeguards in passage_recent_replay_checks supplement passage_recent_readout_spec. Before any launch qualify the exact new source and one-shot admission, verify the nine physical inputs, restore the step-80 output and pass the original aggregate report to later. Never rerun EXTEND. Keep TEST sealed and no training, data collection, orders or deployment. Further historical proxies cannot supply the missing 2025 and 2026 issue-month forecasts.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -46013,7 +46060,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:49:59.619156+00:00",
+    "observed_utc": "2026-12-20T12:57:31.353262+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57624,8 +57671,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
-  "observed_utc": "2026-12-20T12:49:59.619156+00:00",
+  "next_action": "The proposed frozen monthly report is awaiting an explicit extension of the current TRAIN-only scope to one reused DEV readout. The reporting safeguards in passage_recent_replay_checks supplement passage_recent_readout_spec. Before any launch qualify the exact new source and one-shot admission, verify the nine physical inputs, restore the step-80 output and pass the original aggregate report to later. Never rerun EXTEND. Keep TEST sealed and no training, data collection, orders or deployment. Further historical proxies cannot supply the missing 2025 and 2026 issue-month forecasts.",
+  "observed_utc": "2026-12-20T12:57:31.353262+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

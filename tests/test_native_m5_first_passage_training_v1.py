@@ -503,6 +503,125 @@ def test_issued_side_survives_unknown_future_tie_and_unchanged_last():
     )
 
 
+def test_first_support_catches_shift_hidden_between_reported_horizons():
+    import numpy as np
+
+    pack = dict(current_sign=np.array([2, 0, 2, 0, 2, 1, 1, 2, 3], np.int8))
+    z = dict(
+        outcome=np.array([1, 2, 1, 2, 3, 1, 0, -1, -1], np.int8),
+        event_lead=np.array([2, 2, 7, 8, 23, 288, 0, 0, 0]),
+        risk_end_lead=np.array([2, 2, 7, 8, 23, 288, 288, 6, 0]),
+        anchor_known=np.array([True] * 8 + [False]),
+    )
+
+    def reference(v):
+        return w.a.score_first(pack, v, np.zeros((9, 288), np.int8))["by_lead"]
+
+    last = pack["current_sign"] - 1
+    expected = reference(z)
+    w._check_first_support(z, last, expected)
+    moved = copy.deepcopy(z)
+    moved["event_lead"][2] = moved["risk_end_lead"][2] = 8
+    shifted = reference(moved)
+    assert w.a.ledger_report(z) == w.a.ledger_report(moved)
+    assert all(expected[j - 2] == shifted[j - 2] for j in w.LEADS)
+    assert [a["minutes"] for a, b in zip(expected, shifted, strict=True) if a != b] == [
+        35
+    ]
+    with pytest.raises(ValueError, match="LATER_SUPPORT_up"):
+        w._check_first_support(moved, last, expected)
+    with pytest.raises(ValueError, match="LATER_LEADS"):
+        w._check_first_support(z, last, expected[:-1])
+    for name in (
+        "minutes",
+        "up",
+        "down",
+        "same_bar",
+        "remaining",
+        "unknown",
+        "known_side",
+        "common",
+        "LONG",
+        "last",
+    ):
+        alt = copy.deepcopy(expected)
+        alt[-1][name] += 1
+        with pytest.raises(ValueError, match="LATER_SUPPORT_" + name):
+            w._check_first_support(z, last, alt)
+
+
+def test_original_report_requires_mass_votes_and_keeps_exact_ties():
+    import numpy as np
+
+    p = np.full((2, 4), 0.25)
+    p[0, 1] = p[1, 2] = np.nextafter(0.25, 1.0)
+    z = dict(
+        outcome=np.array([1, 2]),
+        event_lead=np.array([2, 2]),
+        risk_end_lead=np.array([2, 2]),
+        issue_ns=np.array(["2025-02-01", "2025-02-02"], dtype="datetime64[ns]").view(
+            np.int64
+        ),
+    )
+    actual = w.diagnostics(
+        z,
+        np.array([1, -1]),
+        {k: p for k in w.KEYS},
+        2,
+        np.ones(2),
+        dict(common=2, LONG=1, last=2, unknown=0),
+        issued=np.ones(2, bool),
+        issue_months=w._issue_months(z["issue_ns"], 2025),
+        constant_gaps={k: np.zeros(2) for k in w.KEYS},
+    )
+    old = dict(
+        common=2,
+        always_up=1,
+        last=2,
+        known=2,
+        actual_rate=1.0,
+        peak_rows=2,
+        scores={
+            k: dict(
+                correct=2,
+                up_calls=1,
+                ties=0,
+                mean_probability=0.75,
+                brier=0.0625,
+                peak_spearman=None,
+            )
+            for k in w.KEYS
+        },
+    )
+
+    def year(report):
+        return dict(
+            rows=2,
+            coverage={"up": 1, "down": 1},
+            prefix_nll={k: 1.0 for k in w.KEYS},
+            by_minute={str(j * 5): copy.deepcopy(report) for j in w.LEADS},
+        )
+
+    observed = year(actual)
+    expected = year(old)
+    w._check_original_year(observed, expected)
+    now = actual["scores"]["compact"]
+    assert (
+        now["correct"],
+        now["ties"],
+        now["original_mass_votes"]["changed_with_exact_odds"],
+    ) == (0, 2, 2)
+    assert now["by_issue_month"]["2025-02"]["conditional_side"]["ties"] == 2
+    for field in old["scores"]["compact"]:
+        changed = copy.deepcopy(expected)
+        changed["by_minute"]["60"]["scores"]["compact"][field] = -1
+        with pytest.raises(ValueError, match="LATER_ORIGINAL_YEAR"):
+            w._check_original_year(observed, changed)
+    expected["prefix_nll"]["sequence"] = 1.01
+    with pytest.raises(ValueError, match="LATER_ORIGINAL_YEAR"):
+        w._check_original_year(observed, expected)
+
+
 def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
     import numpy as np
 
@@ -533,7 +652,7 @@ def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
     mock = dict(
         coverage={},
         initial=dict(prefix_nll_per_issue=0),
-        old_A=dict(by_lead=[dict(common=2, LONG=1, last=2, unknown=3)] * 11),
+        old_A=w.a.score_first(data, z, np.zeros((5, 288), np.int8)),
     )
     plan = dict(
         trajectory=dict(dev_result=dict(years={"2025": mock}), dev_plan={}),
@@ -556,7 +675,21 @@ def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
         "frozen_scores",
         lambda *a, **kw: ({"prior": 0.0}, {"x": w._forecast_details(logits, a[-1])}),
     )
-    report = w.later(plan, {}, None, None)["2025"]["by_minute"]
+    with pytest.raises(ValueError, match="LATER_ORIGINAL_REQUIRED"):
+        w.later(plan, {}, None, None)
+    with pytest.raises(ValueError, match="LATER_PERIODS"):
+        w.later(plan, {}, None, None, original_dev={})
+    # An altered +35 count must block the forward pass, even when +30 and +45 agree.
+    mid = mock["old_A"]["by_lead"][5]
+    assert mid["minutes"] == 35
+    mid["unknown"] -= 1
+    with monkeypatch.context() as patch:
+        patch.setattr(w.a, "bind_pack", lambda *args: data.copy())
+        patch.setattr(w, "frozen_scores", lambda *a, **kw: pytest.fail("early forward"))
+        with pytest.raises(ValueError, match="LATER_SUPPORT_unknown"):
+            w.later(plan, {}, None, None, original_dev={"2025": {}})
+    mid["unknown"] += 1
+    report = w.later(dict(plan, role="extension"), {}, None, None)["2025"]["by_minute"]
     for j in w.LEADS:
         score = report[str(5 * j)]["scores"]["x"]
         issued = score["issued_side"]

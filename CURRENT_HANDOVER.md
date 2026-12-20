@@ -211,6 +211,21 @@ tidligere utvalg stemte. Vi gjenskapte 252 rapportverdier på syntetiske
 data. Ny måling må også gjenskape de historiske valgene før retting for
 avrundede like odds. Ingen ny tilgang til vekter eller markedsrader.
 
+**Rettet før ny avspilling.** Et syntetisk første OPP-treff kunne
+flyttes fra minutt 35 til 40 uten å endre årstallene eller de sju
+rapporterte horisontene. [Kontrollen](gx1/audit/native_m5_first_passage_training_v1.py)
+sammenligner nå ti felt på hvert av 287 tidspunkt fra minutt 10 til
+1 440 før beregning av prognoser for perioden. Likhet i tellinger
+beviser fortsatt ikke at hver rad er identisk.
+
+Ved avspilling må `later` få de opprinnelige perioderapportene som
+`original_dev`. Gamle valg fra summerte sannsynligheter gjenskapes
+separat fra dagens behandling av like odds. Avvik i 2025 stopper
+kontrollen før 2026. 59 fokuserte tester besto. På syntetiske data
+gjenskapte vi 358 verdier fra opprinnelig beregningskode og avviste
+179 enkeltendringer i én årsrapport. Ingen ny lesing av markedsrader
+eller vekter. Se `paired_path_goal.evidence.passage_recent_replay_checks`.
+
 **Neste steg** krever utvidet omfang for én fryst måling på gjenbrukt
 DEV og egen kvalifisert engangsplan. Aktiv status følger NEXT_RUN_POLICY.
 Ny uavhengig bekreftelse, netto og nytte i dagens marked er uavklart.
