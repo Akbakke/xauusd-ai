@@ -32,6 +32,7 @@ from gx1.audit import native_m5_passage_compact_blocks_v1 as blocks
 from gx1.audit import native_m5_passage_compact_m5_v1 as drift
 from gx1.audit import native_m5_passage_compact_d1_v1 as daily
 from gx1.audit import native_m5_passage_compact_timing_v1 as timing
+from gx1.audit import native_m5_passage_closed_signs_v1 as signs
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -55,7 +56,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is blocks
         or job is drift
         or job is daily
-        or job is timing,
+        or job is timing
+        or job is signs,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -292,7 +294,8 @@ def finalize(ref, *, job=f):
         or job is blocks
         or job is drift
         or job is daily
-        or job is timing,
+        or job is timing
+        or job is signs,
         "FROZEN_JOB",
     )
     h.capped()
@@ -364,6 +367,7 @@ def finalize(ref, *, job=f):
                             drift,
                             daily,
                             timing,
+                            signs,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -423,6 +427,7 @@ if __name__ == "__main__":
                 drift,
                 daily,
                 timing,
+                signs,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

@@ -6,6 +6,17 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### CLOSED_SIGNS 001 er klar for kildekvalifikasjon
+
+[Kontrollen](gx1/audit/native_m5_passage_closed_signs_v1.py) skal sjekke
+siste kjente åpning mot forrige åpning og slutt mot forrige slutt på
+M5, M15, H1, H4 og D1. Mål virkningen av opphold, likhet og ukjent.
+Sammenlign retningen ved første treff med alle ti fortegn på samme
+TRAIN-rader og med uendret kompaktprognose ved steg 80. Ingen nye
+inndatabytter, signalvending, terskelvalg eller trening.
+79 fokuserte tester besto. Siste terminal er COMPACT_TIMING 001.
+Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+
 ### COMPACT_TIMING 001 er fullført. Mesteparten av tapet kommer ved første mulighet
 
 Ingen aktiv eller klargjort plan. Treningstesten MFIT er brukt og forkastet.
@@ -65,12 +76,6 @@ medlemmer kontrollert på samme disk. 83 tester, 1 070 tallkontroller
 og 65 kontroller av horisontene. 1 029 fremoverpass med kompakt. Ingen
 gradienter eller oppdateringer. 103,13 s og 69 vaktsmålinger. Maks 47 °C
 GPU, 50 °C minne, 134,04 W og 558 MiB.
-
-**Neste faglige kontroll.** Undersøk om fasiten for første treff henger
-sammen med siste kjente, lukkede bevegelse på M5, M15, H1, H4 og D1.
-Begynn med tidsstempel, fortegn, likhet, ukjent og eksisterende bevis.
-Krev identiske sammenlignbare TRAIN-rader i alle år, også 2023.
-Ingen nye inndatabytter, signalvending, terskelvalg eller trening.
 
 ### COMPACT_D1 001 er fullført. Behold opprinnelige inndata
 
