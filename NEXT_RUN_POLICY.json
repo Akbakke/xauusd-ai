@@ -46282,7 +46282,7 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
+      "source_unchanged_at_terminal": null,
       "status": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
       "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
@@ -48031,7 +48031,7 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
+    "source_unchanged_at_terminal": null,
     "status": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
     "terminal_exit_code": 1
   },
