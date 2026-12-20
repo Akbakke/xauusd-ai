@@ -12689,7 +12689,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop partitioning step 80 scores for evidence of direction. Address the measured coverage problem in the 48 extension batches using SCHEDULE_COVERAGE aggregate TRAIN counts only. Check one prespecified design keeping the first 32 fixed, exactly 12 intact 256-row batches per year, same annual support and tails out. Partition each year's eligible batches into 12 contiguous groups at floor(k*N/12) boundaries, rotate all boundaries by one uniform cyclic origin, independently select one batch uniformly per group. Compute exact design variances including random origin, with no draw or seed. Reproduce the previous circular comparator and equal inclusion. Require lower combined variance in both INITIAL continuation and level and no annual increase in either including 2023. Reject on any failure. No model or payload reads, fitting, selection, DEV, TEST or trading.",
+      "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12771,7 +12771,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T06:27:49.635064+00:00",
+      "observed_utc": "2026-12-20T06:30:54.071243+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12805,7 +12805,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop partitioning step 80 scores for evidence of direction. Address the measured coverage problem in the 48 extension batches using SCHEDULE_COVERAGE aggregate TRAIN counts only. Check one prespecified design keeping the first 32 fixed, exactly 12 intact 256-row batches per year, same annual support and tails out. Partition each year's eligible batches into 12 contiguous groups at floor(k*N/12) boundaries, rotate all boundaries by one uniform cyclic origin, independently select one batch uniformly per group. Compute exact design variances including random origin, with no draw or seed. Reproduce the previous circular comparator and equal inclusion. Require lower combined variance in both INITIAL continuation and level and no annual increase in either including 2023. Reject on any failure. No model or payload reads, fitting, selection, DEV, TEST or trading.",
+        "current_milestone": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -30213,6 +30213,110 @@
               "visited": "43783a1d06c6dacdbb77f14217aa504840f949f56865afe37536f856758d5e45"
             },
             "sources": 138,
+            "strata_question": "Stop partitioning step 80 scores for evidence of direction. Address the measured coverage problem in the 48 extension batches using SCHEDULE_COVERAGE aggregate TRAIN counts only. Check one prespecified design keeping the first 32 fixed, exactly 12 intact 256-row batches per year, same annual support and tails out. Partition each year's eligible batches into 12 contiguous groups at floor(k*N/12) boundaries, rotate all boundaries by one uniform cyclic origin, independently select one batch uniformly per group. Compute exact design variances including random origin, with no draw or seed. Reproduce the previous circular comparator and equal inclusion. Require lower combined variance in both INITIAL continuation and level and no annual increase in either including 2023. Reject on any failure. No model or payload reads, fitting, selection, DEV, TEST or trading.",
+            "strata_review": {
+              "checks": 90,
+              "conclusion": "Combined variance ratio for continuation 1.11858048, level 0.90519399. Continuation variance increases every year, including 1.19038605 in 2023. Do not change the sampler or propose training from these checks.",
+              "decision": "REJECT_STRATIFIED_BATCHES_AS_JOINT_IMPROVEMENT",
+              "definition": "Fixed original 32. For each year N eligible full batches in order, exclude tail. At each of N equally weighted cyclic origins form 12 adjacent strata with integer cuts floor(N*k/12). One equiprobable intact batch per stratum, independent within origin across strata and across years. Equal marginal inclusion 12/N. Compare exactly with all cyclic shifts of the same original 12 per year. No random selection or new model evaluation.",
+              "max_error": 1.1449174941446927e-16,
+              "optimizer_updates": 0,
+              "passed": false,
+              "question_commit": "6e4b808de1baffe513215b5bb533017f8445eec8",
+              "question_policy_sha256": "49d82f85191af9e689b6d560a4e74e5a01f868339d9040d330ca334c318f314b",
+              "results": {
+                "2021": {
+                  "continuation": {
+                    "circular_sd": 0.007996610869737285,
+                    "mean": -0.0038501370696307595,
+                    "strata_sd": 0.00824955876443667,
+                    "variance_ratio": 1.0642643511227379
+                  },
+                  "level": {
+                    "circular_sd": 0.010818392619905174,
+                    "mean": -0.0031339544546609833,
+                    "strata_sd": 0.012066480276340224,
+                    "variance_ratio": 1.2440439890575705
+                  }
+                },
+                "2022": {
+                  "continuation": {
+                    "circular_sd": 0.008013616015739121,
+                    "mean": -0.0031774961009982095,
+                    "strata_sd": 0.008588343383004259,
+                    "variance_ratio": 1.1485813047527378
+                  },
+                  "level": {
+                    "circular_sd": 0.010350941490157839,
+                    "mean": -0.0013357226652153692,
+                    "strata_sd": 0.010554260297908048,
+                    "variance_ratio": 1.0396709143999687
+                  }
+                },
+                "2023": {
+                  "continuation": {
+                    "circular_sd": 0.007244770849606647,
+                    "mean": -0.0031842745206175516,
+                    "strata_sd": 0.007904393774155348,
+                    "variance_ratio": 1.1903860480039021
+                  },
+                  "level": {
+                    "circular_sd": 0.012677767480005762,
+                    "mean": -0.001703713603109141,
+                    "strata_sd": 0.011514125500340582,
+                    "variance_ratio": 0.8248526105159523
+                  }
+                },
+                "2024": {
+                  "continuation": {
+                    "circular_sd": 0.007821812439169832,
+                    "mean": -0.00499839942973164,
+                    "strata_sd": 0.008137164570200285,
+                    "variance_ratio": 1.0822594921223228
+                  },
+                  "level": {
+                    "circular_sd": 0.01302048279726825,
+                    "mean": 0.005424062843174641,
+                    "strata_sd": 0.010597492097656905,
+                    "variance_ratio": 0.6624483559364327
+                  }
+                },
+                "combined": {
+                  "continuation": {
+                    "circular_sd": 0.0023326388136181513,
+                    "mean": -0.00670027349482068,
+                    "strata_sd": 0.0024670679715329286,
+                    "variance_ratio": 1.118580476114376
+                  },
+                  "level": {
+                    "circular_sd": 0.003531977251646469,
+                    "mean": 0.0003204198325053793,
+                    "strata_sd": 0.0033603826171416835,
+                    "variance_ratio": 0.9051939934301907
+                  }
+                },
+                "extension": {
+                  "continuation": {
+                    "circular_sd": 0.0038877313560302523,
+                    "mean": -0.0038025767802445398,
+                    "strata_sd": 0.004111779952554881,
+                    "variance_ratio": 1.118580476114376
+                  },
+                  "level": {
+                    "circular_sd": 0.005886628752744115,
+                    "mean": -0.00018733196995271342,
+                    "strata_sd": 0.005600637695236139,
+                    "variance_ratio": 0.9051939934301907
+                  }
+                }
+              },
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+              },
+              "training_authorized": false,
+              "validation": "At the original pooled prior: sum conditional stratum variances, average over origins and add variance of conditional mean. Separately build marginal and pair inclusion probabilities by circular lag and evaluate both covariance forms. Check source hashes, batch supports, original counts, means, SD and tails. Same aggregates only."
+            },
             "summary": {
               "combined": {
                 "actual": {
@@ -33670,7 +33774,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop partitioning step 80 scores for evidence of direction. Address the measured coverage problem in the 48 extension batches using SCHEDULE_COVERAGE aggregate TRAIN counts only. Check one prespecified design keeping the first 32 fixed, exactly 12 intact 256-row batches per year, same annual support and tails out. Partition each year's eligible batches into 12 contiguous groups at floor(k*N/12) boundaries, rotate all boundaries by one uniform cyclic origin, independently select one batch uniformly per group. Compute exact design variances including random origin, with no draw or seed. Reproduce the previous circular comparator and equal inclusion. Require lower combined variance in both INITIAL continuation and level and no annual increase in either including 2023. Reject on any failure. No model or payload reads, fitting, selection, DEV, TEST or trading.",
+    "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -33722,7 +33826,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T06:27:49.635064+00:00",
+    "observed_utc": "2026-12-20T06:30:54.071243+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -44673,8 +44777,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop partitioning step 80 scores for evidence of direction. Address the measured coverage problem in the 48 extension batches using SCHEDULE_COVERAGE aggregate TRAIN counts only. Check one prespecified design keeping the first 32 fixed, exactly 12 intact 256-row batches per year, same annual support and tails out. Partition each year's eligible batches into 12 contiguous groups at floor(k*N/12) boundaries, rotate all boundaries by one uniform cyclic origin, independently select one batch uniformly per group. Compute exact design variances including random origin, with no draw or seed. Reproduce the previous circular comparator and equal inclusion. Require lower combined variance in both INITIAL continuation and level and no annual increase in either including 2023. Reject on any failure. No model or payload reads, fitting, selection, DEV, TEST or trading.",
-  "observed_utc": "2026-12-20T06:27:49.635064+00:00",
+  "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
+  "observed_utc": "2026-12-20T06:30:54.071243+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

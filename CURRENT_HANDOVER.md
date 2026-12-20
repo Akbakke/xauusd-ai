@@ -6,6 +6,37 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Behold opprinnelig batchutvalg som kontroll
+
+**Forkastet.** Vi undersøkte om spredning over tolv tidsgrupper per år
+reduserte variasjonen i to retningsmål ved INITIAL. Begge måtte få
+lavere samlet varians uten økning i noe år. Vi brukte utelukkende
+aggregerte TRAIN-tall fra SCHEDULE_COVERAGE `731a0d4faf4e`. Ingen batch
+ble trukket. Ingen nye modellkall, vekter, rådata, DEV eller TEST.
+Se `passage_schedule_coverage.strata_review` i policy.
+
+De første 32 batchene lå fast. For de neste 48 beholdt vi samme hele
+batcher som mulige valg, 12 per år à 256 rader. De ufullstendige
+sluttbatchene var utelatt. Del N mulige batcher i grupper ved
+`floor(k × N / 12)` fra alle N sirkulære startpunkt med lik vekt.
+Innen hvert startpunkt regnet vi på ett uavhengig, uniformt valg per
+gruppe. Hver batch har fortsatt sannsynlighet 12/N. Referansen er alle
+sirkulære forskyvninger av de opprinnelige tolv posisjonene per år.
+
+| Varians delt på referansens varians | Videreføring | OPP-nivå |
+|---|---:|---:|
+| 2021 | 1,064264 | 1,244044 |
+| 2022 | 1,148581 | 1,039671 |
+| 2023 | 1,190386 | 0,824853 |
+| 2024 | 1,082259 | 0,662448 |
+| Samlet | 1,118580 | 0,905194 |
+
+Lavere enn 1 er bedre. Dette gjelder variasjon ved valg av treningsdata.
+Ingen ny prognosegevinst er beregnet. Spørsmålet var bundet i policy
+`49d82f85191a`. Betinget varians per startpunkt og parkontroll med felles
+inkluderingssannsynligheter stemte med avvik under 1,15 × 10⁻¹⁶.
+90 kontroller besto. Ingen ny trening er kvalifisert.
+
 ### PATH_HISTORY 001 er fullført. Ingen stabil retning mot eldre skårer
 
 **Beslutning.** Avslutt oppdelingen av skårene ved steg 80. Ingen av
@@ -2489,11 +2520,11 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller utvalgsrisiko ved INITIAL med bare SCHEDULE_COVERAGE sine
-   aggregerte batchtall. Sammenlign den opprinnelige sirkulære planen
-   med tolv tidsgrupper og én hel batch per gruppe. Krev mindre samlet
-   varians for både videreføring og OPP-nivå uten økning i noe år. Ingen
-   trekning, valg av plassering, trening eller lesing av nye rådata.
+2. Verifiser hvordan `mtf_smc_swing_state` når begge modellene på fem
+   tidsrammer. Endret sjekksum for en tabell kan ikke alene bekrefte
+   bruk av hver kode. Begynn med domene, feltplassering, koding og
+   fokuserte syntetiske kontroller. Nye lesinger av TRAIN-filer eller
+   kontrollpunkt krever egen fryst admisjon.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
