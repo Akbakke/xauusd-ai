@@ -92,7 +92,13 @@ def manifest(models, opts, cursor, contract):
             "OPTIMIZER_OWNERS",
         )
         owners[key] = [names[id(x)] for x in group[0]["params"]]
-    return dict(cursor=cursor, contract=contract, owners=owners, recipe=recipe())
+    bound = recipe()
+    if any(hasattr(m.readout, "opposite") for m in models.values()):
+        from gx1.audit import native_m5_post_hit_training_v1 as post
+
+        bound = post.recipe()
+        need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
+    return dict(cursor=cursor, contract=contract, owners=owners, recipe=bound)
 
 
 def snapshot(models, opts, cursor, contract):

@@ -75,10 +75,16 @@ Kilde `ff7fd302a`, terminal `fdc10b590da6`, resultat `ac9ca25ded56`.
 med 281 og 10 medlemmer på samme disk. Se `paired_path_goal.evidence.post_hit_initial`.
 Ingen DEV-skåring, TEST eller dokumentert økonomisk merverdi.
 
-**Neste steg** er fysisk øvelse med kandidat og kontroll, avbrudd før
-199-radershalen i 2021 og identisk gjenopptakelse inn i 2022. Kontroller
-vekter, AdamW, tilfeldig tilstand, faktiske familieoppdateringer og tidsbruk.
-En reell epoke starter på nytt fra godkjent INITIAL etter kvalifisering.
+**Fysisk kontroll før epoke.** [PWARM og PCOLD](gx1/audit/native_m5_post_hit_training_v1.py)
+bruker besøk 275–278 fra full TRAIN-rekkefølge. Lokal AdamW-teller starter
+på null, og de første 274 besøkene er ikke trent. Både original og kandidat
+starter med samme kompaktmodell og sekvensmodell. De får identiske rader
+og samme tilfeldige masker. Etter to oppdateringer lagres modellene,
+AdamW og tilfeldig tilstand. Etter ny fysisk omstart skal PCOLD gjenskape
+199-radershalen og første 2022-batch med bitlik sluttilstand og identiske
+målinger. Ved steg tre må hvert nytt tapsledd separat gi signal i alle
+åtte lokale og åtte flertidsrammefamilier. Ingen av disse vektene kan
+brukes som start på en hel epoke. Bare eksakt kvalifisert plan kan kjøres.
 
 **Ikke klar for full trening.** Grunnlaget dekker 283 363 TRAIN-rader
 fra 2021–2024. Planen har 1 109 steg. Fysisk trening og gjenopptakelse gjenstår.

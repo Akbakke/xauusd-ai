@@ -16,6 +16,7 @@ if __name__ == "__main__":
 
 from gx1.audit import native_m5_first_passage_training_v1 as work
 from gx1.audit import native_m5_h1_linear_host_v1 as boot
+from gx1.audit import native_m5_post_hit_training_v1 as post
 
 f = work.f
 a, h, cuda, need = f.a, f.h, f.cuda, f.need
@@ -25,6 +26,7 @@ ROLES = dict(
 )
 MOMENTUM = {"mwarm": 4, "mcold": 2, "mfit": 48}
 ROLES.update(zip(MOMENTUM, boot.MOMENTUM_STAGES, strict=True))
+ROLES.update(zip(post.STEPS, boot.POST_HIT_STAGES, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -99,6 +101,9 @@ def qualify_inputs(role):
         masks=full["train_masks"],
         basis=full["basis"],
     )
+    if role in post.STEPS:
+        tr, selected = post.inputs(role, policy, trajectory, full, lane)
+        return ctx, full, tr, selected, lane
     if role in MOMENTUM:
         from gx1.audit import native_m5_passage_momentum_v1 as momentum
 
@@ -167,7 +172,7 @@ def qualified(ctx):
         and q["real_models_or_data_loaded"] is False
         and q["cases_passed"] > 0
         and q["name"] == ctx.name
-        and q["recipe"] == work.recipe()
+        and q["recipe"] == (post.recipe() if ctx.name in boot.POST_HIT_STAGES else work.recipe())
         and all(ref(h.typed(b)) == b for b in q["sources"]),
         "PAIRED_SOURCES",
     )
@@ -178,9 +183,9 @@ def make(role):
     ctx, full, trajectory, files, lane = qualify_inputs(role)
     qref, q = qualified(ctx)
     name = ctx.name
-    post = ref(ctx.post_path)
+    reboot_ref = ref(ctx.post_path)
     proof = boot.require_current_boot(
-        post, source_commit=q["source_commit"], source_qualification=qref, context=ctx
+        reboot_ref, source_commit=q["source_commit"], source_qualification=qref, context=ctx
     )
     runtime = ref(side(name, "RUNTIME"))
     live = read(runtime)
@@ -210,7 +215,7 @@ def make(role):
         if role != "warm"
         else trajectory["initial"]["sequence"],
         parent_final=lane["final_archive"],
-        reboot=post,
+        reboot=reboot_ref,
         runtime=runtime,
         metadata=dict(runtime=live),
         inputs=files,
@@ -225,9 +230,11 @@ def make(role):
         scale_result=full["scale_result"],
         data_result=full["data_result"],
         output_root=str(h.EVIDENCE / name),
-        output_names=[] if role in ("cold", "mcold") else [work.CHECKPOINT],
+        output_names=[] if role in ("cold", "mcold", "pcold") else [work.CHECKPOINT],
         maximum_invocations=1,
-        updates_per_arm=MOMENTUM[role]
+        updates_per_arm=post.STEPS[role]
+        if role in post.STEPS
+        else MOMENTUM[role]
         if role in MOMENTUM
         else 48
         if role == "extension"
@@ -266,6 +273,8 @@ def make(role):
             stop="Exact replay through step 36, compact parity every step, one continuation from original step 32, no qualification weights in fit. No DEV or TEST.",
             estimate="4 or 2 replay steps or 48 matched steps and frozen TRAIN scores. Internal limit 870 seconds.",
         )
+    if role in post.STEPS:
+        post.complete_plan(plan, q, read(ref(h.POLICY)))
     return plan
 
 
@@ -422,7 +431,9 @@ def run(binding, role, dry):
     signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role in MOMENTUM:
+        if role in post.STEPS:
+            out = post.measure(p, guard)
+        elif role in MOMENTUM:
             from gx1.audit import native_m5_passage_momentum_v1 as momentum
 
             out = momentum.measure(p, guard)
@@ -434,7 +445,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == 2 * p["updates_per_arm"]
+            and out["optimizer_updates"] == (4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -532,6 +543,11 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
+        if role in post.STEPS:
+            tr = p["trajectory"]
+            refs.extend([tr["initial_plan"], p["order_result"], p["lead_result"]])
+            if role == "pcold":
+                refs.append(tr["initial_result"])
         if role in MOMENTUM:
             tr = p["trajectory"]
             refs.extend([tr["start_result"], tr["control_result"], tr["early_plan"]])

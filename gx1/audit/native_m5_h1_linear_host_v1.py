@@ -835,7 +835,42 @@ def momentum_boot(name):
     return BootContext(name, terminal, previous_boot, name.lower())
 
 
+POST_HIT_STAGES = ["M5_FIRST_PASSAGE_PWARM_20261220_001",
+                   "M5_FIRST_PASSAGE_PCOLD_20261220_001"]
+POST_HIT_INITIAL = "M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001"
+POST_HIT_TERMINAL = {"path": str(EVIDENCE / POST_HIT_INITIAL / "TERMINAL.json"),
+                     "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"}
+
+
+def post_hit_boot(name):
+    index = POST_HIT_STAGES.index(name)
+    prior = POST_HIT_STAGES[index-1] if index else POST_HIT_INITIAL
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["relaunch_allowed"] is t["test_data_used"] is r["test_data_used"] is r["dev_scored"] is False
+         and t["source_unchanged"] is r["source_unchanged"] is True and r["plan"] == t["plan"]
+         and p["name"] == prior, "POST_HIT_PREDECESSOR")
+    if index:
+        need(p["role"] == r["role"] == "pwarm" and r["cursor"] == 4
+             and r["updates_per_arm"] == 4 and r["optimizer_updates"] == 16
+             and p["previous_terminal"] == POST_HIT_TERMINAL, "POST_HIT_WARM")
+        previous_boot = p["reboot"]
+    else:
+        need(terminal == POST_HIT_TERMINAL and r["optimizer_updates"] == 0
+             and r["full_train_forward"] and r["model_weights_unchanged"], "POST_HIT_INITIAL")
+        previous_boot = host.file_ref(EVIDENCE / (MOMENTUM_STAGES[-1] + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        need(previous_boot["sha256"] == "d0385ae4f4bdb59bcbbdc53e256b30782bfde86f0a9ec97aa4aa15ca7b3b9b96"
+             and host.read(previous_boot)["after"]["physical_windows_boot_id"]
+             == p["metadata"]["runtime"]["physical_windows_boot_id"], "POST_HIT_BOOT")
+    return BootContext(name, terminal, previous_boot, name.lower())
+
+
 def passage_boot(name):
+    if name in POST_HIT_STAGES:
+        return post_hit_boot(name)
     if name in MOMENTUM_STAGES:
         return momentum_boot(name)
     need(name in PASSAGE_STAGES, "EXACT_PASSAGE_STAGE")
@@ -935,7 +970,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -957,7 +992,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
