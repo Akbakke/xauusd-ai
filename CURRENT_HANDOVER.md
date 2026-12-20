@@ -79,6 +79,20 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Fryst AdamW-kontroll av tidsvarianten
+
+[Kontrollen](gx1/audit/native_m5_passage_timing_adamw_v1.py)
+binder siste hele batch i 2023, indeks 275 med 256 rader. Senere
+kontroll omfatter alle 70 943 utstedelsene i 2024, separat per
+UTC-kvartal og samlet. Ved +60 vurderes bare entydige treff med kjent
+siste M5-fortegn ulik null. Beregn første AdamW-retning fra samme
+startvekter og samme dropout. Ingen parametere eller momenter oppdateres.
+
+For begge modeller kreves bedre og positivt skille, bedre rangering
+over 0,5 innen kvartal og treffminutt, bedre og negative deriverte for
+Brier og sidetap samt ingen forverring av absolutt OPP-avvik i hele
+2024 og i fjerde kvartal. Lokale deriverte gir ingen treningsadgang.
+
 ### Egen tidsvariant – lavere tidstap, uendret startretning
 
 [FirstStepTimingReadout](gx1/models/native_m5_first_passage_risk_v1.py)

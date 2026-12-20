@@ -308,7 +308,8 @@ def analytical(hidden, base, target, clock, conditional):
     labels = torch.where((leads == end[:, None]) & (y[:, None] > 0), y[:, None], 0)
     use, codes = a.risk._observed(end, y, c)
     need(torch.equal(use, prefix) and torch.equal(labels[use], codes[use]), "COND_MASK")
-    p = base.detach().cpu().double().softmax(0)
+    # A timing-only prior is [lead, outcome]. Normalize within each lead.
+    p = base.detach().cpu().double().softmax(-1)
     hit = labels != 0
     unique = (labels == 1) | (labels == 2)
     if conditional:

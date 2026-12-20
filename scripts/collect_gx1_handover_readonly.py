@@ -1066,7 +1066,7 @@ def paired_passage_observation(policy: dict) -> dict | None:
     binding = work.get("latest_terminal")
     path = Path(str(binding.get("path"))) if isinstance(binding, dict) else None
     match = path and re.fullmatch(
-        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL|CONDITIONAL_BATCHES|INTERLEAVE|M5_DISTANCE|COMPACT_BLOCKS|COMPACT_M5|COMPACT_D1|COMPACT_TIMING|CLOSED_SIGNS|SCHEDULE_COVERAGE|MONTHLY_SIDE|SIGN_OFFSETS|PURGED_SIDE|PAST_RANK|HIDDEN_CENTER|CLOSE_AGREEMENT|LEAD_COVERAGE|OPPOSITE|ORDERED_CHECK|SOLO_RANK|PATH_CONTEXT|PATH_HISTORY|SWING|PREHISTORY|PREFIX|PREFIX_INITIAL|PREFIX_RESTORE|PREFIX_FORWARD)_[0-9]{8}_[0-9]{3}", path.parent.name
+        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL|CONDITIONAL_BATCHES|INTERLEAVE|M5_DISTANCE|COMPACT_BLOCKS|COMPACT_M5|COMPACT_D1|COMPACT_TIMING|CLOSED_SIGNS|SCHEDULE_COVERAGE|MONTHLY_SIDE|SIGN_OFFSETS|PURGED_SIDE|PAST_RANK|HIDDEN_CENTER|CLOSE_AGREEMENT|LEAD_COVERAGE|OPPOSITE|ORDERED_CHECK|SOLO_RANK|PATH_CONTEXT|PATH_HISTORY|SWING|PREHISTORY|PREFIX|PREFIX_INITIAL|PREFIX_RESTORE|PREFIX_FORWARD|TIMING_ADAMW)_[0-9]{8}_[0-9]{3}", path.parent.name
     )
     if not match and not str(role).startswith("paired_passage_"):
         return None
@@ -1077,7 +1077,7 @@ def paired_passage_observation(policy: dict) -> dict | None:
                 "CROSS": "cross", "RANK": "rank", "CONDITIONAL_INITIAL": "conditional_initial",
                 "CONDITIONAL_BATCHES": "conditional_batches", "INTERLEAVE": "interleave",
                 "M5_DISTANCE": "m5_distance", "COMPACT_BLOCKS": "compact_blocks",
-                "COMPACT_M5": "compact_m5", "COMPACT_D1": "compact_d1", "COMPACT_TIMING": "compact_timing", "CLOSED_SIGNS": "closed_signs", "SCHEDULE_COVERAGE": "schedule_coverage", "MONTHLY_SIDE": "monthly_side", "SIGN_OFFSETS": "sign_offsets", "PURGED_SIDE": "purged_side", "PAST_RANK": "past_rank", "HIDDEN_CENTER": "hidden_center", "CLOSE_AGREEMENT": "close_agreement", "LEAD_COVERAGE": "lead_coverage", "OPPOSITE": "opposite", "ORDERED_CHECK": "ordered_check", "SOLO_RANK": "solo_rank", "PATH_CONTEXT": "path_context", "PATH_HISTORY": "path_history", "SWING": "swing", "PREHISTORY": "prehistory", "PREFIX": "prefix", "PREFIX_INITIAL": "prefix_initial", "PREFIX_RESTORE": "prefix_restore", "PREFIX_FORWARD": "prefix_forward"}
+                "COMPACT_M5": "compact_m5", "COMPACT_D1": "compact_d1", "COMPACT_TIMING": "compact_timing", "CLOSED_SIGNS": "closed_signs", "SCHEDULE_COVERAGE": "schedule_coverage", "MONTHLY_SIDE": "monthly_side", "SIGN_OFFSETS": "sign_offsets", "PURGED_SIDE": "purged_side", "PAST_RANK": "past_rank", "HIDDEN_CENTER": "hidden_center", "CLOSE_AGREEMENT": "close_agreement", "LEAD_COVERAGE": "lead_coverage", "OPPOSITE": "opposite", "ORDERED_CHECK": "ordered_check", "SOLO_RANK": "solo_rank", "PATH_CONTEXT": "path_context", "PATH_HISTORY": "path_history", "SWING": "swing", "PREHISTORY": "prehistory", "PREFIX": "prefix", "PREFIX_INITIAL": "prefix_initial", "PREFIX_RESTORE": "prefix_restore", "PREFIX_FORWARD": "prefix_forward", "TIMING_ADAMW": "timing_adamw"}
     if (not match or path.name != "TERMINAL.json"
             or role != "paired_passage_" + expected[match[1]]
             or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):
