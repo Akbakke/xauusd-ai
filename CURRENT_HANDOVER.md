@@ -16,13 +16,22 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 årstallene ved steg 80. Ingen oppdaterte vekter eller aktiv jobb.
 Se `paired_path_goal.evidence.passage_recent` og [månedstallene](#månedstall-ved-steg-80).
 
-**Neste kontroll** gjelder sekvensmodellens evne til å skille OPP fra
-NED innen samme periode. Bruk eksisterende TRAIN-grunnlag fra 2021–2023
-og senere 2024 som kontroll, med Q4 separat. Undersøk først om samme
-batch og treffminutt har nok utfall i begge retninger til et parvis tap.
-Behold identisk start, rader og budsjett. Krev bedre rangering og
-kalibrering uten svekket trefftid eller tvetydighet før videreføring.
-Ingen snuing av signalet eller terskelsøk på DEV.
+**PAIR_RANK 001** prøver én ekstra tapskomponent i sekvensmodellens
+første gradient. [Kontrollen](gx1/audit/native_m5_passage_pair_rank_v1.py)
+bruker tolv opprinnelige utvalg fra 2023 ved samme INITIAL fra 2021–2023.
+Hvert par består av én OPP og én NED med samme treffminutt innen +60,
+kjent siste M5-retning og samme batch på 256 rader. Bidraget for hvert
+par er logistisk tap på forskjellen i logodds, ganget med 2 delt på
+antall treff i gruppen. Summen deles på 256 og legges til ordinært tap.
+Felles konstant kanselleres. Rader uten par beholder ordinært tap.
+
+Krev motparter for over halvparten av de sammenlignbare radene og
+minst to treffminutter med par i hvert utvalg. Lås før 2024. Kontroller
+samme opprinnelige gradient, rader, dropout og kompaktmodell. Krev
+bedre positivt skille og rangering, bedre Brier og loggtap og ingen
+forverring i nivå, trefftid, tvetydighet eller samlet tap. Hele 2024
+og Q4 må bestå samlet og når hver kilde utelates etter tur.
+Mål lokale endringer ved INITIAL. Ingen oppdatering, DEV eller TEST.
 
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 

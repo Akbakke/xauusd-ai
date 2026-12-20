@@ -116,7 +116,7 @@ def plan():
     return p
 
 
-def slopes(hidden, base, move, target, clock):
+def slopes(hidden, base, move, target, clock, *, details=False):
     """At INITIAL all open leads have exactly the same conditional side odds.
 
     The first-hit mass weights do depend on the timing prior. Do not substitute
@@ -161,6 +161,26 @@ def slopes(hidden, base, move, target, clock):
         .squeeze(2)
     ).sum(1)
     values = torch.stack((side, hit, d_hit, prefix, loss), dim=1)
+    if details:
+        # Exact NLL factors on the observed prefix. Only hits contribute
+        # to ambiguity and only unique hits contribute to direction.
+        i = torch.arange(len(hidden))
+        j = (target[0] - 2).clamp_min(0)
+        y = target[1]
+        active = y > 0
+        unique = (y == 1) | (y == 2)
+        event_v = velocity[i, j]
+        hit_v = (p[j, 1:] * event_v[:, 1:]).sum(1) / p[j, 1:].sum(1)
+        side_v = (p[j, 1:3] * event_v[:, 1:3]).sum(1) / p[j, 1:3].sum(1)
+        timing = -(dlog[:, :, 0] * (use & (label == 0))).sum(1)
+        timing += active * ((p[j] * event_v).sum(1) - hit_v)
+        ambiguity = active * (hit_v - torch.where(unique, side_v, event_v[:, 3]))
+        direction = unique * (side_v - event_v[i, y.clamp_min(0)])
+        need(
+            torch.allclose(timing + ambiguity + direction, prefix, rtol=0, atol=1e-12),
+            "TIME_FACTORS",
+        )
+        values = torch.cat((values, torch.stack((timing, ambiguity, direction), 1)), 1)
     need(torch.isfinite(values).all(), "TIME_FINITE")
     return values
 
@@ -194,12 +214,12 @@ def independent(hidden, base, move, target, clock, expected):
         return err
 
 
-def summarize(data, target, clock, last, quarter, prior):
+def summarize(data, target, clock, last, quarter, prior, *, months=None):
     end, y = (t.numpy() for t in target)
     event = (y > 0) & (end <= ci.ht.INDEX + 1)
     known = clock[:, 0].numpy() & (event | (end >= ci.ht.INDEX + 1))
     valid = event & np.isin(y, [1, 2]) & (np.abs(last) == 1)
-    d, prob, d_hit, d_prefix, nll = data.numpy().T
+    d, prob, d_hit, d_prefix, nll = data[:, :5].contiguous().numpy().T
     need(
         np.isin(quarter, [1, 2, 3, 4]).all() and not np.any(valid & ~known), "TIME_AXIS"
     )
@@ -244,6 +264,26 @@ def summarize(data, target, clock, last, quarter, prior):
             hit_slope=float(d_hit[hit].mean()),
             hit_brier=float((2 * (prob[hit] - event[hit]) * d_hit[hit]).mean()),
         )
+        if months is not None:
+            # Match within issue month and first-hit minute. Use the same
+            # issue-time +60 prediction for every stratum.
+            strata = months[take] * 100 + end[take]
+            pairs = wins = 0
+            for group in np.unique(strata):
+                select = strata == group
+                pos = up[select]
+                if pos.any() and (~pos).any():
+                    pairs += int(pos.sum()) * int((~pos).sum())
+                    wins += ci.ht.wins(delta[select], pos)
+            need(pairs > 0 and data.shape[1] == 8, "TIME_MONTH_PAIRS")
+            results[key].update(
+                month_pairs=pairs,
+                month_wins2=wins,
+                month_auc=wins / (2 * pairs),
+                timing_nll=float(data.numpy()[rows, 5].mean()),
+                ambiguity_nll=float(data.numpy()[rows, 6].mean()),
+                direction_nll=float(data.numpy()[rows, 7].mean()),
+            )
     return results
 
 
@@ -330,7 +370,7 @@ def partition(p, guard, provider, year):
 
 
 @torch.no_grad()
-def evaluate(groups, moves, provider, pack, target, clock):
+def evaluate(groups, moves, provider, pack, target, clock, *, details=False):
     rows = pack["source_rows"]
     months = (
         pack["issue_ns"].astype("datetime64[ns]").astype("datetime64[M]").astype(int)
@@ -384,13 +424,21 @@ def evaluate(groups, moves, provider, pack, target, clock):
                     t,
                     clock[sl],
                 )
-                obs = slopes(*args)
+                obs = slopes(*args, details=details)
                 if sl.start == 0 or sl.stop == len(rows):
                     maximum = max(maximum, independent(*args, obs))
                 values[k][arm].append(obs)
     reports = {
         k: {
-            arm: summarize(torch.cat(v), target, clock, last, quarters, prior)
+            arm: summarize(
+                torch.cat(v),
+                target,
+                clock,
+                last,
+                quarters,
+                prior,
+                months=months if details else None,
+            )
             for arm, v in entries.items()
         }
         for k, entries in values.items()
