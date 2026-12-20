@@ -6,6 +6,20 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Førstepassering og eldre historikk
+
+Den aktive ukefiltrerte kilden starter 1. juni 2009. Fram til 2011
+har selv en full ukeklokke bare 414 hele D1-posisjoner etter V4 mot
+minstekravet 471. Swing-studien `50b135b88b07` skåret 2011–2025.
+Første tilpasning brukte utfall fra 2010. Dette er gjenbrukt historikk.
+
+[Klokkekontrollen](gx1/audit/native_m5_passage_prehistory_v1.py)
+undersøker et annet, eldre M5-arkiv. Planen gjelder kun tidskolonnen
+for 2006–2008. Kildebinding, år og tidsgrenser kontrolleres før bruk.
+Ukefilteret er hypotetisk for dette arkivet. Ingen prisdekoding,
+fasit, modellkall, trening, skåring eller ny kildeadgang for modellen.
+Vedtak og faktisk kjørestatus står i NEXT_RUN_POLICY.
+
 ### Kontroll av tidsgrenser for en urørt OANDA-måned
 
 **Ingen kvalifisert måned eller ny måling av edge.** Kun syntetiske tester

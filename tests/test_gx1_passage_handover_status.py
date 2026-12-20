@@ -76,6 +76,7 @@ def _passage(repo, role, stage):
         ("path_history", "M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001"),
         ("swing", "M5_FIRST_PASSAGE_SWING_20261220_001"),
         ("swing", "M5_FIRST_PASSAGE_SWING_20261220_002"),
+        ("prehistory", "M5_FIRST_PASSAGE_PREHISTORY_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
