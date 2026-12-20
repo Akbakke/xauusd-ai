@@ -425,7 +425,7 @@ def proposal(gw, gb):
     return (direction(gw), direction(gb)), float(norm), float(scale)
 
 
-def first_batch(models, data):
+def first_batch(models, data, *, index=0):
     records = {}
     accum = {}
     hashes = {k: hashlib.sha256() for k in models}
@@ -433,7 +433,7 @@ def first_batch(models, data):
         m.train()
     # Use the original dropout stream for both arms, then rewind it. No updates.
     with torch.random.fork_rng(devices=[0]):
-        for x0, f, t, c in w.batches(*data, 0, "cuda:0"):
+        for x0, f, t, c in w.batches(*data, index, "cuda:0"):
             vals, features = forward(models, (x0, f))
             for arm, m in models.items():
                 z = features[arm]

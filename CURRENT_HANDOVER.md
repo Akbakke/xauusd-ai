@@ -6,6 +6,17 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Representativitet av første gradient
+
+[Koden for sammenligning av 32 batcher](gx1/audit/native_m5_passage_conditional_batches_v1.py)
+er klar for kvalifikasjon. Siste terminal er CONDITIONAL_INITIAL 001.
+Ingen aktiv plan. Bruk 32 alternative førstegradienter med identisk
+dropout og null AdamW-momenter på den opprinnelige kronologiske delen
+av 2021. Hver batch starter fra samme INITIAL. Undersøk retningsskille,
+nivå, tap og rangering av lokale utslag ved +60 på de samme 8 192
+kontrollradene. Hold år og trefftid like i egen rangkontroll.
+Ingen oppdateringer, vekttilpasning eller utvalg. 78 tester besto.
+
 ### CONDITIONAL_INITIAL 001 er fullført på ekte TRAIN
 
 Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
@@ -57,11 +68,6 @@ medlemmer verifisert på samme disk. 118 tester og 176 tallkontroller.
 Første sensorkall fikk tidsavbrudd før CLAIM. Kjør
 `scripts/gx1_passage_telemetry_ready.py` før CUDA-preflight. Begge signerte
 målinger tok 0,569 s og forhåndskontrollen besto med uendret grense.
-
-**Neste steg.** Undersøk om første batch er representativ ved å holde
-INITIAL fast og bruke hver av de 32 opprinnelige TRAIN-batchene som
-separat gradientkilde, med samme kontrollrader og årsinndeling.
-Ingen oppdatering. Egen WARM/COLD og eksakt admisjon før eventuell trening.
 
 ### Betinget retning er testet gjennom begge modeller på syntetiske innganger
 

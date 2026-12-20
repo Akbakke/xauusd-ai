@@ -25,6 +25,7 @@ from gx1.audit import native_m5_passage_hit_time_v1 as hit_time
 from gx1.audit import native_m5_passage_cross_v1 as cross
 from gx1.audit import native_m5_passage_rank_v1 as rank
 from gx1.audit import native_m5_passage_conditional_initial_v1 as conditional
+from gx1.audit import native_m5_passage_conditional_batches_v1 as batches
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -41,7 +42,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is hit_time
         or job is cross
         or job is rank
-        or job is conditional,
+        or job is conditional
+        or job is batches,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -271,7 +273,8 @@ def finalize(ref, *, job=f):
         or job is hit_time
         or job is cross
         or job is rank
-        or job is conditional,
+        or job is conditional
+        or job is batches,
         "FROZEN_JOB",
     )
     h.capped()
@@ -336,6 +339,7 @@ def finalize(ref, *, job=f):
                             cross,
                             rank,
                             conditional,
+                            batches,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -351,7 +355,7 @@ def finalize(ref, *, job=f):
                     and result["native_forwards"] == plan["maximum_native_forwards"]
                     and (
                         result["checkpoint_sha256"] == result["initial_sha256"]
-                        if job is conditional
+                        if job in (conditional, batches)
                         else result["checkpoint_sha256"]
                         == h.read(plan["parent_result" if job is d else "long_result"])[
                             "final_sha256"
@@ -388,6 +392,7 @@ if __name__ == "__main__":
                 cross,
                 rank,
                 conditional,
+                batches,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

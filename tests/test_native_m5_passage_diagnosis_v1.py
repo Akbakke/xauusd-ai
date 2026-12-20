@@ -113,6 +113,7 @@ def test_only_frozen_diagnosis(dry):
         run.cross,
         run.rank,
         run.conditional,
+        run.batches,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):

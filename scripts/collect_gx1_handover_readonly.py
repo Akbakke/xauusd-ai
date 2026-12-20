@@ -1066,7 +1066,7 @@ def paired_passage_observation(policy: dict) -> dict | None:
     binding = work.get("latest_terminal")
     path = Path(str(binding.get("path"))) if isinstance(binding, dict) else None
     match = path and re.fullmatch(
-        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL)_[0-9]{8}_[0-9]{3}", path.parent.name
+        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL|CONDITIONAL_BATCHES)_[0-9]{8}_[0-9]{3}", path.parent.name
     )
     if not match and not str(role).startswith("paired_passage_"):
         return None
@@ -1074,7 +1074,8 @@ def paired_passage_observation(policy: dict) -> dict | None:
                 "EXTEND": "extension", "DIAGNOSIS": "diagnosis", "GRADIENT": "gradient",
                 "SIDE_PRIMARY": "side_primary", "ADAMW": "adamw", "READOUT": "readout", "EARLY": "early",
                 "MWARM": "mwarm", "MCOLD": "mcold", "MFIT": "mfit", "HIT_TIME": "hit_time",
-                "CROSS": "cross", "RANK": "rank", "CONDITIONAL_INITIAL": "conditional_initial"}
+                "CROSS": "cross", "RANK": "rank", "CONDITIONAL_INITIAL": "conditional_initial",
+                "CONDITIONAL_BATCHES": "conditional_batches"}
     if (not match or path.name != "TERMINAL.json"
             or role != "paired_passage_" + expected[match[1]]
             or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):
