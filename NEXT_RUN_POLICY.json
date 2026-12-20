@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SIGN_OFFSETS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SIGN_OFFSETS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/TERMINAL.json",
-        "sha256": "af0ac816c8eec9fa22a1eb50838b313625f7dc7ef04914637aaff26b42507072"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
+        "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "SIGN_OFFSETS 001 complete. Frozen step 80 +60 conditional rankings. Signed and calendar controls, retained local TRAIN diagnostic output. No fitting, DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "PURGED_SIDE 001 complete. Separated TRAIN target windows, 216369 scored +60 observations. Reused one immutable score file. No model loads, fitting, DEV, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_sign_offsets",
+      "latest_terminal_role": "paired_passage_purged_side",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7522,6 +7522,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
           "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_purged_side_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/CLAIM.json",
+          "sha256": "9bee9c97cc697e7fbe28779961cfda114633a935b2b219495542cf4d4ab2abe7"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "0af0861a4ba1158e1e77a69a1da82ad92b1d96b8af9fa63fcc780b00a256b561"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_FINAL.receipt.json",
+          "sha256": "1fa7b8dca52d3312c0acc04b3e33777ca93534732925940d75f6ff4b4b43f9ac"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_PLAN.json",
+          "sha256": "704db8bf445ce7d4baf6a47998f80f912a72dc0baf6052080cd29e2042a5d254"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_PREFLIGHT.json",
+          "sha256": "8c831cdaf39df46801896e0b3051f4104272449d3a2869043688fa8962ca437e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "8c782d2584a51eb83e61335b4e7f8532a214cf1f447fda0a334cf9e959da73f1"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/RESULT.json",
+          "sha256": "5da1b3d5cdb3201664fcb9b2532229360cf3b0197cfd9a821b490c186827205d"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_SOURCE.receipt.json",
+          "sha256": "7f7689f3ff055b5c7e4763b2ef952a4b3f8b629bbd17e35b4af8dcd26cd6384a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
+          "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
         },
         "training_authorized": false
       },
@@ -12239,7 +12284,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check whether the apparent step 80 +60 sequence rank within the same month and last M5 sign depends on proximity to optimizer batches. Require one exact archive-only admission, using only SIGN_OFFSETS TRAIN output, frozen step 80 identities and existing ledgers. Keep all original 80 batches fixed. Across the entire ordered TRAIN axis remove the 288 issue positions on both sides of each visited block from comparison, covering the full +1440 label horizon conservatively. Verify no shared target window, report losses of support, 2023 and 2024, the same twelve offsets, same sign by month and by UTC issuance date. Separate shared input history from future-label overlap. No fit, model, timing or sign selection, DEV, TEST or relaunch.",
+      "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12321,7 +12366,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T04:23:44.319764+00:00",
+      "observed_utc": "2026-12-20T04:32:28.543063+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12355,7 +12400,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check whether the apparent step 80 +60 sequence rank within the same month and last M5 sign depends on proximity to optimizer batches. Require one exact archive-only admission, using only SIGN_OFFSETS TRAIN output, frozen step 80 identities and existing ledgers. Keep all original 80 batches fixed. Across the entire ordered TRAIN axis remove the 288 issue positions on both sides of each visited block from comparison, covering the full +1440 label horizon conservatively. Verify no shared target window, report losses of support, 2023 and 2024, the same twelve offsets, same sign by month and by UTC issuance date. Separate shared input history from future-label overlap. No fit, model, timing or sign selection, DEV, TEST or relaunch.",
+        "current_milestone": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -21733,6 +21778,674 @@
             "test_data_used": false,
             "updates_per_arm": 4
           },
+          "passage_purged_side": {
+            "TEST_authorized": false,
+            "auc_order": [
+              "month",
+              "last_positive",
+              "last_negative",
+              "same_last",
+              "opposite_last"
+            ],
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "conclusion": "Sequence monthly rank at fixed last sign remains slightly above half but its lower quarter endpoint no longer does. Cross-date pairs account for all positive monthly excess. Daily same-sign AUC is slightly below half with an interval around half. Compact daily is markedly lower. Do not reverse either forecast. The excluded rows are potentially close to training, not all proven contaminated. Inputs, normalization and other history remain shared.",
+            "contrast": {
+              "compact": {
+                "across_dates_auc": 0.4977248856395854,
+                "across_dates_pairs": 119233347,
+                "across_dates_range": [
+                  0.49461835600434495,
+                  0.5007491057893336
+                ],
+                "across_minus_within_range": [
+                  0.01303273259495072,
+                  0.01945336713300595
+                ],
+                "contributions": [
+                  -0.0009483885386088594,
+                  -0.0021580697047218545
+                ],
+                "within_date_pairs": 6466717,
+                "years": [
+                  0.49896513894179617,
+                  0.4945478211014965,
+                  0.5028725100673872,
+                  0.49475349104956395
+                ]
+              },
+              "sequence": {
+                "across_dates_auc": 0.5017783825191119,
+                "across_dates_pairs": 119233347,
+                "across_dates_range": [
+                  0.4995750270369664,
+                  0.5041318670965445
+                ],
+                "across_minus_within_range": [
+                  0.0009751629417400376,
+                  0.004442125920461152
+                ],
+                "contributions": [
+                  -4.887427901389188e-05,
+                  0.0016868925380976879
+                ],
+                "within_date_pairs": 6466717,
+                "years": [
+                  0.503287499141611,
+                  0.5007202859956547,
+                  0.5025119372149945,
+                  0.5008600198337654
+                ]
+              }
+            },
+            "decision": "REJECT_STABLE_DIRECTION_AFTER_TARGET_SEPARATION",
+            "definition": "One fixed exclusion before looking at outcomes. Retain issues more than 288 original positions from every visited issue across year boundaries. Replay full +60 control and measure exact same-sign AUC within UTC months on retained rows, both signs, all twelve offsets, years and paired quarter draws as before. Also condition on same UTC issue date. Require original stability and a positive lower 2.5 percentile and all years above half for the daily same-sign AUC. Separate target windows only. Shared inputs, normalization, prior and other training history remain.",
+            "dev_scored": false,
+            "excluded": 25827,
+            "excluded_scored": 23567,
+            "focused_tests": 71,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_HOST_20261220T042837929808Z.json",
+              "sha256": "c52aeaae213ee3a4df2b45b3f70688ae4a04c4ed5a70790bc9a9db74ad8737fb"
+            },
+            "interpretation": "The second coordinate of the date contrast is the excess contribution across different dates in the same month. Same-day and cross-day counts and wins are disjoint and additive. A date is determined at issue. A future score can reflect an earlier outcome. No causal predictive attribution or statistical independence follows.",
+            "minimum_separation_ns": 90000000000000,
+            "native_forwards": 0,
+            "offset_minutes": [
+              "0",
+              "5",
+              "10",
+              "15",
+              "20",
+              "25",
+              "30",
+              "35",
+              "40",
+              "45",
+              "50",
+              "55"
+            ],
+            "offset_order": [
+              "month",
+              "same_last"
+            ],
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_PLAN.json",
+              "sha256": "704db8bf445ce7d4baf6a47998f80f912a72dc0baf6052080cd29e2042a5d254"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/RESULT.json",
+              "sha256": "5da1b3d5cdb3201664fcb9b2532229360cf3b0197cfd9a821b490c186827205d"
+            },
+            "retained": 237056,
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "scored_sha256": "3517d2802561c2564ef054c16e05e2fd82ffdbe9c2efbe2170f25e3283302a53",
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 144,
+            "summary": {
+              "compact": {
+                "annual_offsets_above_half": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                "auc": [
+                  0.4968218865132724,
+                  0.4931506274447564,
+                  0.5007008010539585,
+                  0.4968935417566693,
+                  0.4967502244286299
+                ],
+                "daily": {
+                  "auc": [
+                    0.48202158779401655,
+                    0.4790921820382091,
+                    0.48408180864599276,
+                    0.4815652208067865,
+                    0.4824778512055546
+                  ],
+                  "lower": [
+                    0.4784537699085587,
+                    0.4757559702157457,
+                    0.47940596851012246,
+                    0.4779192229569686,
+                    0.47896147837779135
+                  ],
+                  "upper": [
+                    0.4855478805625177,
+                    0.4822644259234369,
+                    0.4891573835848003,
+                    0.4851328372811745,
+                    0.48596720931119747
+                  ],
+                  "years": {
+                    "2021": [
+                      0.4819129287045569,
+                      0.47849767939625487,
+                      0.4846228429569643,
+                      0.48153281838430956,
+                      0.4822927739142771
+                    ],
+                    "2022": [
+                      0.47406352568818305,
+                      0.47199155186482983,
+                      0.4746161534748864,
+                      0.4733148532571283,
+                      0.4748115180974132
+                    ],
+                    "2023": [
+                      0.4861046669044231,
+                      0.48336489685892586,
+                      0.48847132426607853,
+                      0.48590001640053077,
+                      0.4863093147232491
+                    ],
+                    "2024": [
+                      0.4860069170184148,
+                      0.4822668642167672,
+                      0.4889596587375051,
+                      0.48552192642401765,
+                      0.48649221972354006
+                    ]
+                  }
+                },
+                "lower": [
+                  0.49379302558536975,
+                  0.4902966130588502,
+                  0.4967101383441706,
+                  0.4938398309036246,
+                  0.49375061845914253
+                ],
+                "offsets": [
+                  [
+                    0.48868856006960315,
+                    0.4884248998987225
+                  ],
+                  [
+                    0.49148849878934625,
+                    0.49059815205057544
+                  ],
+                  [
+                    0.49676822720409003,
+                    0.49696946282610976
+                  ],
+                  [
+                    0.5013037914066311,
+                    0.5016023854181271
+                  ],
+                  [
+                    0.49093846223186677,
+                    0.49106168962544644
+                  ],
+                  [
+                    0.5012359251603019,
+                    0.5016706466274956
+                  ],
+                  [
+                    0.4965769196207935,
+                    0.4971476705789455
+                  ],
+                  [
+                    0.49673510808947274,
+                    0.4971690036317874
+                  ],
+                  [
+                    0.5013978332483994,
+                    0.5012943758488838
+                  ],
+                  [
+                    0.49803527339170756,
+                    0.4979565779637804
+                  ],
+                  [
+                    0.4943768594570741,
+                    0.4945736786739829
+                  ],
+                  [
+                    0.505875090981474,
+                    0.5064817234562937
+                  ]
+                ],
+                "offsets_above_half": [
+                  4,
+                  4
+                ],
+                "passes": false,
+                "pooled_offsets": [
+                  [
+                    0.4958993520848639,
+                    0.49601685355831693
+                  ],
+                  [
+                    0.49291309535684213,
+                    0.492963288306136
+                  ],
+                  [
+                    0.4988557884495124,
+                    0.49889834885827783
+                  ],
+                  [
+                    0.5036955659701985,
+                    0.5039916326500004
+                  ],
+                  [
+                    0.49848459536379597,
+                    0.4985497667946825
+                  ],
+                  [
+                    0.5069048816044465,
+                    0.5066557574081463
+                  ],
+                  [
+                    0.4988453918827726,
+                    0.4991170998116216
+                  ],
+                  [
+                    0.5022816426325133,
+                    0.5023496660622839
+                  ],
+                  [
+                    0.5094263640508339,
+                    0.509464520270485
+                  ],
+                  [
+                    0.5048228704573982,
+                    0.5048494284481829
+                  ],
+                  [
+                    0.5043925007116916,
+                    0.5043212238884218
+                  ],
+                  [
+                    0.5111734903505685,
+                    0.5111135838033837
+                  ]
+                ],
+                "stable": false,
+                "touching_excluded": [
+                  0.5023883888168723,
+                  0.5014070950619498,
+                  0.5035073775556219,
+                  0.5024410952129326,
+                  0.5023356759968557
+                ],
+                "upper": [
+                  0.49977722828967086,
+                  0.49608908983180633,
+                  0.5046028751912547,
+                  0.4998800514911377,
+                  0.4996870205979751
+                ],
+                "years": {
+                  "2021": [
+                    0.4979812997855928,
+                    0.4968516519741324,
+                    0.49926174612465785,
+                    0.4980483905004925,
+                    0.49791420302738026
+                  ],
+                  "2022": [
+                    0.49341771755975894,
+                    0.4895960738785239,
+                    0.49724734071163024,
+                    0.4934589646601023,
+                    0.4933764606646468
+                  ],
+                  "2023": [
+                    0.5019219667757808,
+                    0.4969814762318006,
+                    0.5070872705863579,
+                    0.5020032250143478,
+                    0.5018406943796605
+                  ],
+                  "2024": [
+                    0.49418781552792046,
+                    0.48985185963450056,
+                    0.49899282529055233,
+                    0.4942836684471633,
+                    0.4940919740324186
+                  ]
+                }
+              },
+              "daily_pairs": [
+                12934902,
+                3261579,
+                3205138,
+                6466717,
+                6468185
+              ],
+              "daily_unpaired_rows": 90,
+              "days": 1079,
+              "paired_sequence_minus_compact": [
+                [
+                  0.0008879763368285498,
+                  0.005014914749855802,
+                  -0.005463918914047143,
+                  0.0008662194136798238,
+                  0.0009076559660427516
+                ],
+                [
+                  0.008414280283265055,
+                  0.012420072720478103,
+                  0.006073147878295577,
+                  0.00844619337612935,
+                  0.008391521194145105
+                ]
+              ],
+              "pairs": [
+                251388128,
+                63385660,
+                62314404,
+                125700064,
+                125688064
+              ],
+              "pairs_touching_excluded": [
+                57534602,
+                14605623,
+                14163431,
+                28769054,
+                28765548
+              ],
+              "rows": 216369,
+              "sequence": {
+                "annual_offsets_above_half": [
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    8,
+                    7
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ],
+                "auc": [
+                  0.5015715579058689,
+                  0.5021810926950986,
+                  0.5010856077512994,
+                  0.5016380182590838,
+                  0.5015050912073878
+                ],
+                "daily": {
+                  "auc": [
+                    0.4992953947389783,
+                    0.5000703646914577,
+                    0.4980116300764585,
+                    0.49904998162127706,
+                    0.4995407521584494
+                  ],
+                  "lower": [
+                    0.49708064361346505,
+                    0.49646150823095997,
+                    0.49499720493131166,
+                    0.4968610712745909,
+                    0.4972493713654588
+                  ],
+                  "upper": [
+                    0.5016225111532523,
+                    0.5032764680456846,
+                    0.5014799849264768,
+                    0.5013712242067468,
+                    0.5019152226983918
+                  ],
+                  "years": {
+                    "2021": [
+                      0.4996647823637073,
+                      0.49360101141725954,
+                      0.5055684065084941,
+                      0.49953109100890614,
+                      0.49979838047456415
+                    ],
+                    "2022": [
+                      0.498205166480027,
+                      0.49973959583353333,
+                      0.4954998117791999,
+                      0.49760193344673653,
+                      0.49880785159461366
+                    ],
+                    "2023": [
+                      0.5004836633893651,
+                      0.5039978491796444,
+                      0.49662320438803237,
+                      0.5003366581682098,
+                      0.5006306666817748
+                    ],
+                    "2024": [
+                      0.4988857834184558,
+                      0.5019557923683521,
+                      0.49547709652615546,
+                      0.4988048577441288,
+                      0.4989667611716714
+                    ]
+                  }
+                },
+                "lower": [
+                  0.4994276302893655,
+                  0.49925979756432204,
+                  0.49783474777854286,
+                  0.49946518502249204,
+                  0.4994069271148065
+                ],
+                "offsets": [
+                  [
+                    0.5020454913303042,
+                    0.501527829021818
+                  ],
+                  [
+                    0.4999691283292978,
+                    0.4997616875905769
+                  ],
+                  [
+                    0.5077513409358808,
+                    0.5082637466954396
+                  ],
+                  [
+                    0.5034706093215701,
+                    0.5035806662788117
+                  ],
+                  [
+                    0.5039146106990565,
+                    0.5040650674689044
+                  ],
+                  [
+                    0.5119127747353155,
+                    0.5122531653278461
+                  ],
+                  [
+                    0.4989525767174372,
+                    0.49950872186927964
+                  ],
+                  [
+                    0.49721978968652325,
+                    0.49783769977297215
+                  ],
+                  [
+                    0.491825977465167,
+                    0.4912222386098227
+                  ],
+                  [
+                    0.5029596423324361,
+                    0.5031172416803531
+                  ],
+                  [
+                    0.5042184230380503,
+                    0.5040877946151878
+                  ],
+                  [
+                    0.4955437508628998,
+                    0.49505946996348044
+                  ]
+                ],
+                "offsets_above_half": [
+                  7,
+                  7
+                ],
+                "passes": false,
+                "pooled_offsets": [
+                  [
+                    0.5010955317458471,
+                    0.5011662948513699
+                  ],
+                  [
+                    0.5003402437494755,
+                    0.5004949304035328
+                  ],
+                  [
+                    0.506421138293117,
+                    0.5064710820480856
+                  ],
+                  [
+                    0.5002602832771055,
+                    0.5003047649165547
+                  ],
+                  [
+                    0.5007893321050884,
+                    0.5010000333446492
+                  ],
+                  [
+                    0.5104698447364213,
+                    0.5103820289435952
+                  ],
+                  [
+                    0.49777877663163983,
+                    0.4979169891085753
+                  ],
+                  [
+                    0.49524360158246955,
+                    0.49566154650116495
+                  ],
+                  [
+                    0.4896345525139444,
+                    0.4898544268683767
+                  ],
+                  [
+                    0.5029448148596418,
+                    0.5031226316396468
+                  ],
+                  [
+                    0.5019841513738331,
+                    0.502005177718598
+                  ],
+                  [
+                    0.494102829157524,
+                    0.49408228146528316
+                  ]
+                ],
+                "stable": false,
+                "touching_excluded": [
+                  0.5040872099888689,
+                  0.5030096970187441,
+                  0.5053524813302652,
+                  0.5041630844031229,
+                  0.5040113263268964
+                ],
+                "upper": [
+                  0.503827005192326,
+                  0.5050960446660414,
+                  0.5044475337925235,
+                  0.5039593159882053,
+                  0.503686094966705
+                ],
+                "years": {
+                  "2021": [
+                    0.5029352605626357,
+                    0.4977451479937249,
+                    0.5085089730712687,
+                    0.5030899533651205,
+                    0.5027805538259277
+                  ],
+                  "2022": [
+                    0.5005611179791117,
+                    0.502219966822203,
+                    0.49893279155235526,
+                    0.500560372493015,
+                    0.5005618636422356
+                  ],
+                  "2023": [
+                    0.5023773424702749,
+                    0.5049296796984749,
+                    0.4998399957905923,
+                    0.5024005253271084,
+                    0.5023541555743122
+                  ],
+                  "2024": [
+                    0.5006520359195614,
+                    0.5030530838564757,
+                    0.49831397859732646,
+                    0.5007554263395448,
+                    0.5005486578216375
+                  ]
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
+              "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 696,
+              "description": "Re-read the sole bound output, expanded all 80 blocks and their exclusions directly. UTC timestamp lower bound by contiguous run. Recovered all matched IDs and annual counts. Month and offset midranks plus direct pairwise daily comparisons and paired resampling by multiplicities. Counts by UTC date measure usable pairs and do not exclude unpaired rows from monthly statistics.",
+              "max_error": 1.1102230246251565e-16
+            },
+            "years": {
+              "2021": {
+                "available": 59591,
+                "before": 54121,
+                "retained": 53056,
+                "retained_sha256": "d2590882ff41926128ebf9705c620d2cfbd7322c60812ec9ac45f11ac13bf629",
+                "scored": 48190
+              },
+              "2022": {
+                "available": 67809,
+                "before": 62034,
+                "retained": 61248,
+                "retained_sha256": "54b81fc0543959226f2fa12f55cd78a88a50c673ae8117fd879e32643c33a472",
+                "scored": 56019
+              },
+              "2023": {
+                "available": 67612,
+                "before": 61766,
+                "retained": 61248,
+                "retained_sha256": "666648ed823738ce223bea94dbaf1884023b8a06909fe59283aa0321456c21d5",
+                "scored": 55966
+              },
+              "2024": {
+                "available": 67871,
+                "before": 62015,
+                "retained": 61504,
+                "retained_sha256": "9275f60eaa3697577f35415e78b9cf3bb5ff9401b0b43c8425bd391e4f7acd29",
+                "scored": 56194
+              }
+            }
+          },
           "passage_rank": {
             "TEST_authorized": false,
             "cases": {
@@ -25493,7 +26206,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SIGN_OFFSETS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -26895,8 +27608,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/TERMINAL.json",
-      "sha256": "af0ac816c8eec9fa22a1eb50838b313625f7dc7ef04914637aaff26b42507072"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
+      "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -26910,9 +27623,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "SIGN_OFFSETS 001 complete. Frozen step 80 +60 conditional rankings. Signed and calendar controls, retained local TRAIN diagnostic output. No fitting, DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "PURGED_SIDE 001 complete. Separated TRAIN target windows, 216369 scored +60 observations. Reused one immutable score file. No model loads, fitting, DEV, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_sign_offsets",
+    "latest_terminal_role": "paired_passage_purged_side",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -26925,7 +27638,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check whether the apparent step 80 +60 sequence rank within the same month and last M5 sign depends on proximity to optimizer batches. Require one exact archive-only admission, using only SIGN_OFFSETS TRAIN output, frozen step 80 identities and existing ledgers. Keep all original 80 batches fixed. Across the entire ordered TRAIN axis remove the 288 issue positions on both sides of each visited block from comparison, covering the full +1440 label horizon conservatively. Verify no shared target window, report losses of support, 2023 and 2024, the same twelve offsets, same sign by month and by UTC issuance date. Separate shared input history from future-label overlap. No fit, model, timing or sign selection, DEV, TEST or relaunch.",
+    "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -26977,7 +27690,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T04:23:44.319764+00:00",
+    "observed_utc": "2026-12-20T04:32:28.543063+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -27219,7 +27932,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SIGN_OFFSETS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -29087,6 +29800,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
       "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_purged_side_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/CLAIM.json",
+      "sha256": "9bee9c97cc697e7fbe28779961cfda114633a935b2b219495542cf4d4ab2abe7"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "0af0861a4ba1158e1e77a69a1da82ad92b1d96b8af9fa63fcc780b00a256b561"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_FINAL.receipt.json",
+      "sha256": "1fa7b8dca52d3312c0acc04b3e33777ca93534732925940d75f6ff4b4b43f9ac"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_PLAN.json",
+      "sha256": "704db8bf445ce7d4baf6a47998f80f912a72dc0baf6052080cd29e2042a5d254"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_PREFLIGHT.json",
+      "sha256": "8c831cdaf39df46801896e0b3051f4104272449d3a2869043688fa8962ca437e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "8c782d2584a51eb83e61335b4e7f8532a214cf1f447fda0a334cf9e959da73f1"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/RESULT.json",
+      "sha256": "5da1b3d5cdb3201664fcb9b2532229360cf3b0197cfd9a821b490c186827205d"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001_SOURCE.receipt.json",
+      "sha256": "7f7689f3ff055b5c7e4763b2ef952a4b3f8b629bbd17e35b4af8dcd26cd6384a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
+      "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
     },
     "training_authorized": false
   },
@@ -37478,14 +38236,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check whether the apparent step 80 +60 sequence rank within the same month and last M5 sign depends on proximity to optimizer batches. Require one exact archive-only admission, using only SIGN_OFFSETS TRAIN output, frozen step 80 identities and existing ledgers. Keep all original 80 batches fixed. Across the entire ordered TRAIN axis remove the 288 issue positions on both sides of each visited block from comparison, covering the full +1440 label horizon conservatively. Verify no shared target window, report losses of support, 2023 and 2024, the same twelve offsets, same sign by month and by UTC issuance date. Separate shared input history from future-label overlap. No fit, model, timing or sign selection, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T04:23:44.319764+00:00",
+  "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
+  "observed_utc": "2026-12-20T04:32:28.543063+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SIGN_OFFSETS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

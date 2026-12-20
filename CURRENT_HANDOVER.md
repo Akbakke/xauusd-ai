@@ -6,14 +6,44 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### PURGED_SIDE 001 avventer kvalifisering
+### PURGED_SIDE 001 er fullført. Det svake utslaget kommer fra par på ulike dager
 
-[Kontrollen](gx1/audit/native_m5_passage_purged_side_v1.py) bruker bare
-det verifiserte TRAIN-arkivet fra SIGN_OFFSETS. Hold de 288 nærmeste
-utstedelsene på hver side av de 80 batchene utenfor målingen. Bekreft
-at framtidige prisvinduer er atskilt. Mål rangering innen samme måned
-og samme dag, med siste M5-fortegn likt. Ingen modellinnlasting,
-trening, utvelgelse, DEV eller TEST. Se policy for gjeldende status.
+[Kontrollen](gx1/audit/native_m5_passage_purged_side_v1.py) gjenbrukte
+bare TRAIN-arkivet `cc6ca46532a9` fra SIGN_OFFSETS ved steg 80.
+Alle de 20 480 brukte radene ble kontrollert mot de 80 batchene.
+Vi fjernet de 288 nærmeste utstedelsene på begge sider, også over
+årsskifter. Det utelukket 25 827 av 262 883 ubrukte rader og 23 567
+av 239 936 entydige +60-utfall. Minste bekreftede avstand til en brukt
+utstedelse var 25 timer, over det lengste målvinduet på 24 timer.
+Historikk og normalisering er fortsatt delt. Dette er gjenbrukt TRAIN.
+
+AUC sammenligner OPP mot NED med samme siste M5-fortegn. Parene er
+vektet likt. Datoen gjelder utstedelse i UTC. Siste kolonne viser hvor
+mange av tolv M5-tidspunkt i timen som ga måneds-AUC over 0,5 for
+sekvensmodellen. Ingen tidspunkt ble valgt.
+
+| År | Utfall | Sekvens måned | Sekvens dag | Kompakt dag | Tidspunkt |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 48190 | 0,503090 | 0,499531 | 0,481533 | 6/12 |
+| 2022 | 56019 | 0,500560 | 0,497602 | 0,473315 | 6/12 |
+| 2023 | 55966 | 0,502401 | 0,500337 | 0,485900 | 7/12 |
+| 2024 | 56194 | 0,500755 | 0,498805 | 0,485522 | 5/12 |
+| Samlet | 216369 | 0,501638 | 0,499050 | 0,481565 | 7/12 |
+
+Ved omtrekking av kvartaler går 95 %-intervallet fra 0,499465 til
+0,503959 innen måned og fra 0,496861 til 0,501371 innen dag.
+De 6 466 717 parene samme dato bidro med −0,000049 til månedsavviket
+fra 0,5. De 119 233 347 parene på ulike datoer bidro med +0,001687.
+90 rader manglet motpart samme dag. Sekvensmodellen valgte fortsatt
+OPP på alle målte rader. AUC er rangering. En senere prognose kan
+gjenspeile et tidligere utfall. Ingen omvending, stabil retning
+eller økonomisk edge er kvalifisert.
+
+Kilde `7bc72ab0e`, plan `704db8bf445c`, resultat `5da1b3d5cdb3`,
+terminal `d4efa01d9bb7`, SOURCE `7f7689f3ff05`, FINAL `1fa7b8dca52d`.
+71 tester, 696 uavhengige kontroller med største avvik 1,12 × 10⁻¹⁶
+eller mindre. Begge arkiver lest tilbake. Kjøretid 4,76 s uten
+modellkall. Planen er forbrukt. Ingen trening, DEV eller TEST.
 
 ### SIGN_OFFSETS 001 er fullført. Signal i gjennomsnitt, ustabilt på tvers av tidspunkt
 
@@ -1395,7 +1425,7 @@ EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
-SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001 og SIGN_OFFSETS 001 er forbrukt.
+SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001 og PURGED_SIDE 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1404,7 +1434,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se SIGN_OFFSETS 001 og MONTHLY_SIDE 001 ovenfor.
+står uløst. Se PURGED_SIDE 001 og SIGN_OFFSETS 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1883,8 +1913,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller om avstanden til de 80 batchene påvirker retningsskillet.
-   Siste M5-retning og alle tolv tidspunkter i timen er kontrollert.
+2. Skill effekten av tidligere utfall fra det den aktuelle prognosen
+   forteller om sitt eget utfall. Mål mot eldre prognoser samme dag.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
