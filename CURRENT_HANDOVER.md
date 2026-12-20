@@ -6,16 +6,60 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### SIGN_OFFSETS 001 avventer kvalifisering
+### SIGN_OFFSETS 001 er fullført. Signal i gjennomsnitt, ustabilt på tvers av tidspunkt
 
-[Kontrollen](gx1/audit/native_m5_passage_sign_offsets_v1.py) undersøker
-rangering ved +60 på 239 936 entydige TRAIN-treff ved fryst steg 80.
-Sammenlign innen samme UTC-måned, etter stigende og fallende M5-slutt
-hver for seg og ved alle tolv tidspunkter i timen. Gjenskap MONTHLY_SIDE,
-panelets logitter og COMPACT_BLOCKS ved 0,5 M5-ATR. Arkiver den samme
-lokale TRAIN-aksen med prognoser og masker for kontrollert gjenbruk.
-Ingen valg av tidspunkt eller modell, ingen trening, DEV eller TEST.
-Se policy for gjeldende status.
+Ingen aktiv eller klargjort plan. Treningstesten MFIT er forbrukt.
+Trening, DEV og TEST er stengt. Ingen påvist edge. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_sign_offsets`.
+
+[Kontrollen](gx1/audit/native_m5_passage_sign_offsets_v1.py) gjenskapte
+MONTHLY_SIDE og COMPACT_BLOCKS for samme 0,5 M5-ATR ved +60 på
+239 936 entydige treff utenfor treningsbatchene. Logittene på
+8 192 kontrollrader, alle månedsresultater og vektene ved steg 80 stemte.
+
+**AUC innen UTC-måned.** Sammenlign oppgang og nedgang mellom to
+tilstøtende M5-sluttkurser. For samme fortegn sammenstilles kun par
+med identisk siste retning. Bruk faktisk antall par som vekt.
+
+| TRAIN | Sekvens etter oppgang | Sekvens etter nedgang | Sekvens samme fortegn | Kompakt samme fortegn | Tidspunkter over 0,5 for sekvens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 0,497923 | 0,507318 | 0,502593 | 0,499583 | 5/12 |
+| 2022 | 0,503389 | 0,500860 | 0,502116 | 0,494920 | 7/12 |
+| 2023 | 0,505008 | 0,500472 | 0,502752 | 0,501238 | 8/12 |
+| 2024 | 0,502408 | 0,499591 | 0,501047 | 0,496233 | 7/12 |
+| Samlet | 0,502336 | 0,501876 | 0,502108 | 0,497927 | 8/12 |
+
+Samme fortegn ga 154 469 118 av 308 922 730 par og bidro med
++0,001054 til sekvensens månedlige AUC over 0,5. Ulike fortegn ga
++0,000986. Samme fortegn ga AUC over 0,5 i 28 av 47 måneder.
+Ved utelatelse av ett kvartal om gangen ble laveste AUC 0,501310.
+Ved 10 000 parede trekk av 16 kvartaler ble spennet 0,500078–0,504274
+for samme fortegn. Begge separate fortegn hadde spenn som omfattet 0,5.
+
+Hvert av tolv tidspunkter har minst 60 minutter mellom utstedelsene.
+Observasjoner fra ulike tidspunkt kan overlappe. Det samme gjelder
+historikk, og treningsbatcher kan fortsatt ha overlappende utfall.
+Ingen av modellene klarte kravet om stabil rangering. Ingen fortegn
+eller tidspunkt er valgt bort. Sekvensen valgte fortsatt bare OPP.
+
+**Gjenbruk.** Lokal, uforanderlig `UNVISITED_TRAIN_60.npz`, SHA
+`cc6ca46532a9`, inneholder 262 883 utstedelser med UTC-tid, kildeindeks,
+siste fortegn, utfallskode og begge logaritmiske odds. Bevar ukjent
+og lik slutt. Bare original TRAIN-kontroll ved +60. Krev egen admisjon
+for ny analyse. Ingen radfiler i Git.
+
+Kilde `258d1b0da`, plan `22fbeb827246`, terminal `af0ac816c8ee`, resultat
+`a21f93627135`, SOURCE `5ad7b96bb55c`, FINAL `51dfbee0ac55`. 163 og
+11 medlemmer verifisert på samme disk. 69 tester, 713 uavhengige
+tallkontroller med rangsummer og egne kvartalsvekter, maks avvik under
+2 × 10⁻¹⁶. 1 365 fremoverpass per modell. Ingen oppdateringer.
+706,91 s, 448 vaktsmålinger, maks 63 °C GPU, 72 °C minne, 198,85 W og
+6 184 MiB.
+
+**Neste kontroll.** Kontroller avstand til alle 80 treningsbatcher
+fra det verifiserte prognosearkivet. Hold minst 288 utstedelser på
+begge sider utenfor sammenligningen for å skille framtidige prisvinduer.
+Kontroller rangeringen innen måned og dag. Ingen ny modellberegning.
 
 ### MONTHLY_SIDE 001 er fullført. Svakt retningsskille innen måned, ustabil gevinst
 
@@ -1347,7 +1391,7 @@ EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
-SCHEDULE_COVERAGE 001 og MONTHLY_SIDE 001 er forbrukt.
+SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001 og SIGN_OFFSETS 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1356,7 +1400,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se MONTHLY_SIDE 001 og SCHEDULE_COVERAGE 001 ovenfor.
+står uløst. Se SIGN_OFFSETS 001 og MONTHLY_SIDE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1835,8 +1879,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp OPP-skjevhet og retningsskille innen samme måned og
-   samme siste M5-retning. Utvalget og månedsnivået er kontrollert.
+2. Kontroller om avstanden til de 80 batchene påvirker retningsskillet.
+   Siste M5-retning og alle tolv tidspunkter i timen er kontrollert.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
