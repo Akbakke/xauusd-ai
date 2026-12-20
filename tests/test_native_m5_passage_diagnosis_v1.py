@@ -155,7 +155,11 @@ configure_frozen_sequence_cuda_cache "$@"
         ).returncode
 
     assert status(args) == status(args + ["--preflight"]) == 0
-    other = tmp_path / job.PLAN.name.replace("_001_", "_002_")
+    suffix = "_001_" if "_001_" in job.PLAN.name else "_002_"
+    other = tmp_path / job.PLAN.name.replace(
+        suffix, "_002_" if suffix == "_001_" else "_001_"
+    )
+    assert other != plan
     other.write_bytes(b"test")
     for bad in (
         args + ["--extra"],

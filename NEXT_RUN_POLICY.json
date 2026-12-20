@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_M5_DISTANCE_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_M5_DISTANCE_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/TERMINAL.json",
-        "sha256": "64d98a2a1d33928a590dba09c0be48321ebecdf30befcf36655aec903c1bec5b"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
+        "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "M5_DISTANCE 001. Step 80 unchanged on 283363 TRAIN rows, 225177 paired outside optimization at +60. Original 0.5 M5 ATR score for both distances. No change, updates, new DEV, TEST or promotion.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_m5_distance",
+      "latest_terminal_evidence_scope": "COMPACT_BLOCKS 001 aborted at BLOCK_PERIOD. No result. Unvisited January 2021 is impossible given the first 8448 optimizer rows. No relaunch, training, DEV or TEST.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_compact_blocks",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6447,6 +6447,52 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COLD_20261219_001/TERMINAL.json",
           "sha256": "6396f418374cf9cbd2f1f456aa6436788a886b7c7ad9ada6349e8d4c88ca5893"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_compact_blocks_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/CLAIM.json",
+          "sha256": "48c89471778b66e33adf55d837709ec2f653cf877513d9ea8cebb5bc12fe68c9"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "8f2f81eb47ed83ca44ee2d1727415240ccd63a4d756c1944ff56eb2a8b8bf731"
+        },
+        "execution_authorized": false,
+        "failure": "EARLY_DEVELOPMENT_DATA_BLOCK_PERIOD",
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_FINAL.receipt.json",
+          "sha256": "9fed792a10ed2a42ea389198023fd40027020b5f82fb1fd675cc6555699a32f8"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_PLAN.json",
+          "sha256": "cd55014837e9f3412157fe4ee68d0d07aca05d59c71514458ecc167ccf3256af"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_PREFLIGHT.json",
+          "sha256": "c4310b95954270de5e2f01945bf4858855de2d01775392c63da48109f8ee7230"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "83c5371b4fea628758628947072b9c10c87e8d7e42384eb261126ac5603d6cab"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_SOURCE.receipt.json",
+          "sha256": "be554277cbe3d618916056568de09f3be219dc87d16a97005d451f4240f88999"
+        },
+        "state": "ABORTED_CONSUMED",
+        "stdio": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001.trainer.5A5ZZONt.log",
+          "sha256": "fd9a26d95cb185c523c829b880c2670a00a0d2e98df52fed97e3848408f79c7a"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
+          "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
         },
         "training_authorized": false
       },
@@ -11833,7 +11879,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the original target and weights. Check whether the small compact side advantage survives within calendar months and consecutive time blocks, versus always UP, always DOWN and the last M5 sign, allowing for overlapping outcomes. Bind before evaluation to the same unvisited TRAIN rows at +60 and both distances. Reuse existing scores where available. No label or threshold selection, new training, DEV, TEST or relaunch.",
+      "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11915,7 +11961,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T01:59:44.351243+00:00",
+      "observed_utc": "2026-12-20T02:11:00.663122+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11949,7 +11995,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the original target and weights. Check whether the small compact side advantage survives within calendar months and consecutive time blocks, versus always UP, always DOWN and the last M5 sign, allowing for overlapping outcomes. Bind before evaluation to the same unvisited TRAIN rows at +60 and both distances. Reuse existing scores where available. No label or threshold selection, new training, DEV, TEST or relaunch.",
+        "current_milestone": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -18053,9 +18099,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_M5_DISTANCE_COMPLETE_NO_ACTIVE_TRAINING",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -19456,8 +19502,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/TERMINAL.json",
-      "sha256": "64d98a2a1d33928a590dba09c0be48321ebecdf30befcf36655aec903c1bec5b"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
+      "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -19471,9 +19517,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "M5_DISTANCE 001. Step 80 unchanged on 283363 TRAIN rows, 225177 paired outside optimization at +60. Original 0.5 M5 ATR score for both distances. No change, updates, new DEV, TEST or promotion.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_m5_distance",
+    "latest_terminal_evidence_scope": "COMPACT_BLOCKS 001 aborted at BLOCK_PERIOD. No result. Unvisited January 2021 is impossible given the first 8448 optimizer rows. No relaunch, training, DEV or TEST.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_compact_blocks",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -19486,7 +19532,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the original target and weights. Check whether the small compact side advantage survives within calendar months and consecutive time blocks, versus always UP, always DOWN and the last M5 sign, allowing for overlapping outcomes. Bind before evaluation to the same unvisited TRAIN rows at +60 and both distances. Reuse existing scores where available. No label or threshold selection, new training, DEV, TEST or relaunch.",
+    "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -19538,7 +19584,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T01:59:44.351243+00:00",
+    "observed_utc": "2026-12-20T02:11:00.663122+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -19779,9 +19825,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_M5_DISTANCE_COMPLETE_NO_ACTIVE_TRAINING",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -20573,6 +20619,52 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COLD_20261219_001/TERMINAL.json",
       "sha256": "6396f418374cf9cbd2f1f456aa6436788a886b7c7ad9ada6349e8d4c88ca5893"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_compact_blocks_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/CLAIM.json",
+      "sha256": "48c89471778b66e33adf55d837709ec2f653cf877513d9ea8cebb5bc12fe68c9"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "8f2f81eb47ed83ca44ee2d1727415240ccd63a4d756c1944ff56eb2a8b8bf731"
+    },
+    "execution_authorized": false,
+    "failure": "EARLY_DEVELOPMENT_DATA_BLOCK_PERIOD",
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_FINAL.receipt.json",
+      "sha256": "9fed792a10ed2a42ea389198023fd40027020b5f82fb1fd675cc6555699a32f8"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_PLAN.json",
+      "sha256": "cd55014837e9f3412157fe4ee68d0d07aca05d59c71514458ecc167ccf3256af"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_PREFLIGHT.json",
+      "sha256": "c4310b95954270de5e2f01945bf4858855de2d01775392c63da48109f8ee7230"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "83c5371b4fea628758628947072b9c10c87e8d7e42384eb261126ac5603d6cab"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001_SOURCE.receipt.json",
+      "sha256": "be554277cbe3d618916056568de09f3be219dc87d16a97005d451f4240f88999"
+    },
+    "state": "ABORTED_CONSUMED",
+    "stdio": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001.trainer.5A5ZZONt.log",
+      "sha256": "fd9a26d95cb185c523c829b880c2670a00a0d2e98df52fed97e3848408f79c7a"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
+      "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
     },
     "training_authorized": false
   },
@@ -29633,14 +29725,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the original target and weights. Check whether the small compact side advantage survives within calendar months and consecutive time blocks, versus always UP, always DOWN and the last M5 sign, allowing for overlapping outcomes. Bind before evaluation to the same unvisited TRAIN rows at +60 and both distances. Reuse existing scores where available. No label or threshold selection, new training, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T01:59:44.351243+00:00",
+  "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T02:11:00.663122+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_M5_DISTANCE_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -10,12 +10,17 @@ from gx1.audit import native_m5_passage_distance_v1 as dx
 
 h, x, g, a, w, dm = dx.h, dx.x, dx.g, dx.a, dx.w, dx.dm
 read, ref, need = dx.read, dx.ref, dx.need
-NAME = "M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001"
+ABORTED = "M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001"
+NAME = "M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = g.runner.side(NAME, "PLAN")
 RUNTIME = g.runner.side(NAME, "RUNTIME")
 QUALIFICATION = g.runner.side(NAME, "SOURCE_QUALIFICATION")
 PARENT = dict(
+    path=str(h.EVIDENCE / ABORTED / "TERMINAL.json"),
+    sha256="3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055",
+)
+REFERENCE = dict(
     path=str(dx.ROOT / "TERMINAL.json"),
     sha256="64d98a2a1d33928a590dba09c0be48321ebecdf30befcf36655aec903c1bec5b",
 )
@@ -41,7 +46,50 @@ def plan():
     g.cuda.core.future_cuda_require_runtime(live)
     policy = read(ref(h.POLICY))
     lane = policy[dx.NAME.lower()]
-    old = x.m.closed(policy, dx.NAME, PARENT)
+    old = x.m.closed(policy, dx.NAME, REFERENCE)
+    failed = policy[ABORTED.lower()]
+    t = read(PARENT)
+    need(
+        failed == policy["current_work"]["direction_low_adverse_work"][ABORTED.lower()]
+        and failed["terminal"] == PARENT
+        and failed["plan"] == t["plan"]
+        and failed["claim"] == t["claim"]
+        and failed["state"] == "ABORTED_CONSUMED"
+        and t["status"] == "ABORTED"
+        and failed["failure"] == t["failure"] == "EARLY_DEVELOPMENT_DATA_BLOCK_PERIOD"
+        and failed["execution_authorized"]
+        is failed["relaunch_allowed"]
+        is t["relaunch_allowed"]
+        is t["test_data_used"]
+        is False
+        and t["exit_code"] == 1
+        and failed["remaining_invocations"] == t["remaining_invocations"] == 0,
+        "BLOCK_ABORT_BINDING",
+    )
+    a.diag.context.archive_verified(
+        failed["final_archive"], failed["plan"], "FINAL", name=ABORTED
+    )
+    prior = read(failed["plan"])
+    changed_after_abort = {
+        str(h.REPO / name)
+        for name in (
+            "gx1/audit/native_m5_passage_compact_blocks_v1.py",
+            "tests/test_native_m5_passage_compact_blocks_v1.py",
+            "tests/test_native_m5_passage_diagnosis_v1.py",
+            "scripts/gx1_capped_run.sh",
+            "tests/test_gx1_passage_handover_status.py",
+        )
+    }
+    pins = {v["path"]: v for v in q["sources"]}
+    need(
+        {
+            v["path"]
+            for v in read(prior["qualification"])["sources"]
+            if pins[v["path"]] != v
+        }
+        == changed_after_abort,
+        "BLOCK_FIX_ONLY",
+    )
     prev = read(lane["plan"], dx.PLAN)
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     proof = goal["evidence"]["passage_m5_distance"]
@@ -61,7 +109,7 @@ def plan():
         and goal["bounded_training_control"]["training_authorized"] is False
         and lane["plan"] == proof["plan"] == old["plan"]
         and proof["result"] == lane["result"]
-        and proof["terminal"] == PARENT
+        and proof["terminal"] == REFERENCE
         and proof["decision"] == "NO_TARGET_CHANGE_OR_NEW_FIT"
         and proof["unvisited_rows_sha256"] == old["unvisited"]["source_rows_sha256"]
         and proof["paired_60"]["rows"] == 225177
@@ -99,14 +147,18 @@ def plan():
         lane["final_archive"], lane["plan"], "FINAL", name=dx.NAME
     )
 
-    return dict(
+    revised = dict(
         prev,
         name=NAME,
         source_commit=head,
         qualification=qref,
         runtime=runtime,
         metadata=dict(runtime=live),
-        parent_terminal=PARENT,
+        parent_terminal=REFERENCE,
+        preceding_terminal=PARENT,
+        abort_plan=failed["plan"],
+        abort_final=failed["final_archive"],
+        calendar_support="Bind to unvisited issues before outcomes. January 2021 has no such issue. Give it no observations, leave Q1 aligned and require every other month.",
         parent_plan=lane["plan"],
         parent_result=lane["result"],
         parent_final=lane["final_archive"],
@@ -123,6 +175,23 @@ def plan():
         stop="Abort on any source, label, clock, score, baseline or membership mismatch. Only call a distance stable in this diagnostic when all lower bounds are positive and all four within-year monthly AUCs exceed one half. No model or target selection, fitting, DEV or TEST.",
         estimate="Compact only, 1109 frozen batches and price replay by year. Less compute than the 750 s paired distance run. No optimizer step.",
     )
+    need(
+        all(
+            revised[k] == v
+            for k, v in prior.items()
+            if k
+            not in {
+                "name",
+                "source_commit",
+                "qualification",
+                "metadata",
+                "runtime",
+                "output_root",
+            }
+        ),
+        "BLOCK_IDENTICAL_SCOPE",
+    )
+    return revised
 
 
 def cell(score, up, last):
@@ -173,15 +242,21 @@ def measures(rows):
 
 
 def summarize(months):
-    need(sorted(months) == list(MONTHS), "BLOCK_MONTHS")
-    series = measures([months[k] for k in MONTHS])
+    keys = tuple(sorted(months))
+    need(keys in (MONTHS, MONTHS[1:]), "BLOCK_MONTHS")
+    series = measures([months[k] for k in keys])
+
+    def totals(values, size):
+        # Pad only additive totals, never a monthly score or a sample.
+        return np.pad(values, (len(MONTHS) - len(keys), 0)).reshape(-1, size).sum(1)
+
     # A single draw table is reproduced for both distances and both populations.
     draws = np.random.default_rng(SEED).integers(16, size=(DRAWS, 16))
     stats = {}
     for name, (top, bottom) in series.items():
 
         def resample(values):
-            return values.reshape(16, 3).sum(axis=1)[draws].sum(axis=1)
+            return totals(values, 3)[draws].sum(axis=1)
 
         need((bottom > 0).all(), "BLOCK_PAIRS")
         low, high = np.quantile(resample(top) / resample(bottom), [0.025, 0.975])
@@ -191,7 +266,7 @@ def summarize(months):
             high=float(high),
             positive_months=int((top > 0).sum()),
             zero_months=int((top == 0).sum()),
-            years=(top.reshape(4, 12).sum(1) / bottom.reshape(4, 12).sum(1)).tolist(),
+            years=(totals(top, 12) / totals(bottom, 12)).tolist(),
         )
     stable = (
         all(x["low"] > 0 for x in stats.values())
@@ -200,7 +275,14 @@ def summarize(months):
     return dict(metrics=stats, stable=stable)
 
 
-def calendar(issue, score, up, last):
+def supported_months(issue):
+    months = issue.view("datetime64[ns]").astype("datetime64[M]")
+    names, counts = np.unique(months, return_counts=True)
+    need(tuple(map(str, names)) == MONTHS[1:], "BLOCK_UNVISITED_CALENDAR")
+    return dict(zip(map(str, names), map(int, counts), strict=True))
+
+
+def calendar(issue, score, up, last, *, support=MONTHS):
     need(
         issue.dtype == np.int64
         and np.all(np.diff(issue) > 0)
@@ -208,7 +290,7 @@ def calendar(issue, score, up, last):
         "BLOCK_CLOCK",
     )
     month = issue.view("datetime64[ns]").astype("datetime64[M]")
-    need(tuple(str(m) for m in np.unique(month)) == MONTHS, "BLOCK_PERIOD")
+    need(tuple(str(m) for m in np.unique(month)) == support, "BLOCK_PERIOD")
     starts = np.flatnonzero(np.r_[True, month[1:] != month[:-1]])
 
     def part(sl):
@@ -346,6 +428,18 @@ def check_result(out, p):
         is False,
         "BLOCK_FINAL",
     )
+    counts = out["unvisited_by_month"]
+    need(
+        tuple(sorted(counts)) == MONTHS[1:]
+        and sum(counts.values()) == old["unvisited"]["rows"]
+        and all(
+            tuple(sorted(rep["months"])) == MONTHS[1:]
+            and all(0 < rep["months"][m]["rows"] <= counts[m] for m in counts)
+            for section in out["sections"].values()
+            for rep in section.values()
+        ),
+        "BLOCK_MONTH_SUPPORT",
+    )
     return validate_sections(out["sections"], old["unvisited"]["by_minute"]["60"])
 
 
@@ -392,9 +486,12 @@ def frozen(p, guard):
         del pack, target, clock, logits
     axis = dx.join(parts)
     expected = old["unvisited"]["by_minute"]["60"]
+    counts = supported_months(axis["issue"])
     sections = {
         k: {
-            scope: calendar(*eligible(axis, k, scope == "paired", expected))
+            scope: calendar(
+                *eligible(axis, k, scope == "paired", expected), support=tuple(counts)
+            )
             for scope in ("paired", "available")
         }
         for k in dm.SCALES
@@ -410,6 +507,7 @@ def frozen(p, guard):
     )
     out = dict(
         sections=sections,
+        unvisited_by_month=counts,
         source_rows_sha256=dx.sha(axis["source_rows"]),
         reference_replay=True,
         model_weights_unchanged=True,

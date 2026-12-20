@@ -157,3 +157,28 @@ def test_label_mask_and_exact_score_replay(cohort):
     logits[:, :, 1] *= -1
     with pytest.raises(ValueError, match="BLOCK_REPLAY"):
         j.checked_axis(*args)
+
+
+def test_missing_january_preserves_quarters_and_actual_year_weights():
+    issue, score, up, last = (v[12:] for v in toy())
+    counts = j.supported_months(issue)
+    assert len(counts) == 47 and "2021-01" not in counts
+    up[:24] = ~up[:24]
+    report = j.calendar(issue, score, up, last, support=tuple(counts))
+    assert len(report["months"]) == 47
+    metric = report["summary"]["metrics"]["auc_excess"]
+    assert metric["positive_months"] == 45 and not metric["zero_months"]
+    assert metric["years"] == pytest.approx([0.5 - 2 / 11, 0.5, 0.5, 0.5])
+    assert metric["value"] == pytest.approx(0.5 - 2 / 47)
+    # With three copies of Q1 there are six reversed and 39 correct months.
+    assert metric["low"] == pytest.approx(0.5 - 6 / 45)
+    assert metric["high"] == 0.5
+    with pytest.raises(ValueError, match="BLOCK_PERIOD"):
+        j.calendar(issue[12:], score[12:], up[12:], last[12:], support=tuple(counts))
+
+
+def test_other_missing_month_and_unexpected_january_are_rejected():
+    issue, *_ = toy()
+    for rows in (issue, issue[24:], np.delete(issue[12:], np.arange(24, 36))):
+        with pytest.raises(ValueError, match="BLOCK_UNVISITED_CALENDAR"):
+            j.supported_months(rows)

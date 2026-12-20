@@ -6,17 +6,24 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Kompaktmodellen innen kalendermåneder ved fryst steg 80
+### COMPACT_BLOCKS 002 er klar for kildekvalifikasjon
 
-[Kontrollen](gx1/audit/native_m5_passage_compact_blocks_v1.py) er klar
-for kildekvalifikasjon. M5_DISTANCE 001 er siste terminal. Ingen aktiv
-eller klargjort plan. 100 fokuserte tester besto.
+Ingen aktiv eller klargjort plan. Samme kontroll på fryst steg 80.
+Bind månedene til TRAIN-radene uten vektoppdatering før utfall sjekkes.
+Januar 2021 gir ingen bidrag. Bevar alle 16 kalenderkvartaler, tolv
+tidspunkt per time, begge avstander og alle referanser. Ingen trening,
+DEV, TEST eller utvalg.
 
-Bruk de samme radene uten vektoppdatering ved +60 og begge avstander.
-Sammenlign med alltid OPP, alltid NED og siste M5-retning. Kontroller
-AUC innen samme måned, også med lik siste retning. Bruk alle 48 måneder,
-16 kvartaler og tolv tidspunkt per time. Ingen terskelvalg, trening, DEV
-eller TEST.
+### COMPACT_BLOCKS 001 er avbrutt og forbrukt
+
+Den første [kalenderkontrollen](gx1/audit/native_m5_passage_compact_blocks_v1.py)
+stoppet ved `BLOCK_PERIOD`. 1 109 fremoverpass, ingen resultatfil.
+Alle de første 33 batchene i 2021 inngår i optimeringen. Fra første
+TRAIN-tidspunkt 3. januar kl. 23.05 UTC til 1. februar finnes høyst
+8 075 M5-tidspunkter. De første 8 448 radene er utelatt i kontrollen.
+Januar kan dermed ikke ha rader her. Planen krevde feilaktig 48 måneder
+med data. Kilde `346a343da`, plan `cd55014837e9`, terminal `3507a11a97b2`,
+SOURCE `be554277cbe3`, FINAL `9fed792a10ed`. Ingen relansering.
 
 ### M5_DISTANCE 001 er fullført. Behold opprinnelig mål
 
