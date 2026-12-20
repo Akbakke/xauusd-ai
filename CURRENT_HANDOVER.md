@@ -458,11 +458,49 @@ og tre kølagte oppgaver hadde ingen aktive instanser ved kvalifisering.
 Én fullført og forbrukt avspilling. Ingen modellkall, vektlasting,
 trening, DEV-skåring eller TEST. Se `paired_path_goal.evidence.passage_close_sign`.
 
-**Neste kontroll** sammenligner rangering av første side og
-sluttretning på identiske rader i hver måned i 2024. Bruk de lagrede
-CLOSE_WINDOWS-tallene til å isolere bidrag fra like og ulike utfall.
-Kontroller Q4 og desember separat. Ingen utvelgelse etter senere
-forløp, snuing av signal eller nye prognoser.
+### Svak rangering også når første treff og sluttretning var enige
+
+**Vendinger alene forklarer ikke underskuddet.** På 13 463 rader i Q4
+med to entydige retninger kom 66,45 % av sekvensens underskudd mot
+AUC 0,5 ved slutt fra de 8 264 radene med lik første side og sluttretning.
+I desember var andelen 96,40 %. Dette er en oppdeling av rangsummen.
+Den fastslår ingen årsak til feilene.
+
+| Modell og periode | AUC første | AUC slutt | Bidrag lik | Bidrag ulik |
+|---|---:|---:|---:|---:|
+| Sekvens Q4 | 0,49413 | 0,48211 | −0,01189 | −0,00600 |
+| Sekvens november | 0,49995 | 0,46062 | −0,01972 | −0,01966 |
+| Sekvens desember | 0,48927 | 0,48842 | −0,01116 | −0,00042 |
+| Kompakt Q4 | 0,49667 | 0,49877 | −0,00228 | +0,00105 |
+| Kompakt november | 0,50381 | 0,51213 | +0,00797 | +0,00416 |
+| Kompakt desember | 0,48487 | 0,49812 | −0,00851 | +0,00663 |
+
+Samme rader og samme skår for begge mål i hver UTC-måned. Her er
+ingen ytterligere oppdeling etter siste M5-retning. De to bidragene
+summerer til AUC for slutt minus 0,5 før avrunding. Vi sentrerte
+midtrangene innen hver måned. Når første side og sluttretning er like,
+har bidragene samme fortegn. Når de er ulike, skifter fortegnet.
+Halvsum og halvdifferanse av de to sentrerte rangsummene isolerer
+derfor bidragene før deling på antall sluttpar.
+
+På 5 199 uenigheter i Q4 traff kompakt første side 2 532 ganger og
+sluttretning 2 667 ganger. På de øvrige radene traff den begge
+4 208 ganger. Sekvens valgte alltid OPP og traff begge 4 231 ganger.
+Ingen senere kjent enighet eller vending skal brukes som inngangsfilter.
+
+Vi kontrollerte 65 536 små tilfeller direkte, inkludert like skårer.
+136 verdier ble gjenskapt fra heltall med maksimalt avvik under
+5,56 × 10⁻¹⁷. Se `paired_path_goal.evidence.passage_close_rank_split`.
+Bare arkiverte TRAIN-tall. Ingen ny tilpasning eller påvist edge.
+
+**Neste kontroll** gjelder høyeste minus laveste pris i siste
+lukkede M5-bar ved utstedelse. Del etter om spennet er under eller
+minst 0,5 M5-ATR14, med samme beregning som i PATH_CONTEXT. Hold
+siste M5-retning og moden 2024-historikk gjennom måned t−2 fast.
+Sammenlign mot referansen uten denne oppdelingen. Vis første side
+separat. Krev lavere Brier og loggtap og AUC over 0,5 innen samme
+måned og siste retning for sluttretning fra mars til desember, i
+Q4 og i desember. Ingen søk, trening, DEV eller TEST.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

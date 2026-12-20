@@ -13224,7 +13224,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
+      "next_action": "Isolate the contribution of activity known at issue to the 2024 direction reference. Add only the last fully closed M5 range high minus low, split at the existing half M5 ATR14 as-of issue, to the same last sign reference. Reuse the protected PATH_CONTEXT quietness calculation, not future activity. Reconcile CLOSE_WINDOWS and CLOSE_SIGN counts exactly. Keep expanding January 2024 through month t-2 only, score March through December. Primary target all 48,491 continuous nonzero +60 closes. Report unique first side separately with its own support. Require both historical outcomes in every used cell, no smoothing, Brier and log loss lower and matched within-month-and-sign AUC above half on March-December, Q4 and December. Verify both signs separately. No threshold or window search, no flipping. Missing joint counts require a new qualified one-shot frozen CPU replay on the same two TRAIN inputs. No weight updates, DEV, TEST, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13306,7 +13306,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:53:42.112831+00:00",
+      "observed_utc": "2026-12-20T11:57:37.579895+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13340,7 +13340,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
+        "current_milestone": "Isolate the contribution of activity known at issue to the 2024 direction reference. Add only the last fully closed M5 range high minus low, split at the existing half M5 ATR14 as-of issue, to the same last sign reference. Reuse the protected PATH_CONTEXT quietness calculation, not future activity. Reconcile CLOSE_WINDOWS and CLOSE_SIGN counts exactly. Keep expanding January 2024 through month t-2 only, score March through December. Primary target all 48,491 continuous nonzero +60 closes. Report unique first side separately with its own support. Require both historical outcomes in every used cell, no smoothing, Brier and log loss lower and matched within-month-and-sign AUC above half on March-December, Q4 and December. Verify both signs separately. No threshold or window search, no flipping. Missing joint counts require a new qualified one-shot frozen CPU replay on the same two TRAIN inputs. No weight updates, DEV, TEST, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -14257,6 +14257,409 @@
               "first_discrepancies": 0,
               "max_error": 0.0
             }
+          },
+          "passage_close_rank_split": {
+            "base_commit": "c2bf99e2729ca15f9c0d2aa55bd37cffb410ddf9",
+            "checks": {
+              "exact_ratios": 136,
+              "exhaustive_cases": 65536,
+              "max_difference": 5.551115123125783e-17
+            },
+            "decision": "Agreement terms also negative in Q4 and December. Do not attribute the shortfall to opposite moves alone or use realized outcomes as inputs.",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "fields": "Counts [rows, disagreements, first pairs, close pairs, agreement numerator, disagreement numerator, correct on both, first only, close only]. No hard decision ties. No information about path agreement at issue.",
+            "integers": {
+              "compact": {
+                "2024": [
+                  54142,
+                  20465,
+                  61262544,
+                  61100845,
+                  -3411353,
+                  -1611609,
+                  16817,
+                  10267,
+                  10198
+                ],
+                "2024-01": [
+                  4853,
+                  1830,
+                  5886420,
+                  5887350,
+                  -750898,
+                  -60990,
+                  1434,
+                  924,
+                  906
+                ],
+                "2024-02": [
+                  4353,
+                  1566,
+                  4736340,
+                  4722872,
+                  -34140,
+                  -269136,
+                  1369,
+                  848,
+                  718
+                ],
+                "2024-03": [
+                  4153,
+                  1598,
+                  4307562,
+                  4293492,
+                  -551764,
+                  -206044,
+                  1351,
+                  755,
+                  843
+                ],
+                "2024-04": [
+                  4661,
+                  1756,
+                  5431188,
+                  5430724,
+                  -28306,
+                  77002,
+                  1472,
+                  876,
+                  880
+                ],
+                "2024-05": [
+                  4798,
+                  1811,
+                  5754045,
+                  5751720,
+                  -196209,
+                  -81035,
+                  1482,
+                  923,
+                  888
+                ],
+                "2024-06": [
+                  4109,
+                  1558,
+                  4219330,
+                  4215858,
+                  -53988,
+                  -177376,
+                  1302,
+                  796,
+                  762
+                ],
+                "2024-07": [
+                  4814,
+                  1810,
+                  5791345,
+                  5780193,
+                  -1041814,
+                  -546144,
+                  1383,
+                  949,
+                  861
+                ],
+                "2024-08": [
+                  4597,
+                  1746,
+                  5282830,
+                  5242096,
+                  -603096,
+                  -425280,
+                  1372,
+                  906,
+                  840
+                ],
+                "2024-09": [
+                  4341,
+                  1591,
+                  4705814,
+                  4670468,
+                  -13234,
+                  13782,
+                  1444,
+                  758,
+                  833
+                ],
+                "2024-10": [
+                  4835,
+                  1893,
+                  5841336,
+                  5803704,
+                  -121230,
+                  -138230,
+                  1582,
+                  890,
+                  1003
+                ],
+                "2024-11": [
+                  4267,
+                  1653,
+                  4551810,
+                  4551820,
+                  145118,
+                  75806,
+                  1305,
+                  819,
+                  834
+                ],
+                "2024-12": [
+                  4361,
+                  1653,
+                  4754524,
+                  4750548,
+                  -161792,
+                  126036,
+                  1321,
+                  823,
+                  830
+                ],
+                "Q1": [
+                  13359,
+                  4994,
+                  14930322,
+                  14903714,
+                  -1336802,
+                  -536170,
+                  4154,
+                  2527,
+                  2467
+                ],
+                "Q2": [
+                  13568,
+                  5125,
+                  15404563,
+                  15398302,
+                  -278503,
+                  -181409,
+                  4256,
+                  2595,
+                  2530
+                ],
+                "Q3": [
+                  13752,
+                  5147,
+                  15779989,
+                  15692757,
+                  -1658144,
+                  -957642,
+                  4199,
+                  2613,
+                  2534
+                ],
+                "Q4": [
+                  13463,
+                  5199,
+                  15147670,
+                  15106072,
+                  -137904,
+                  63612,
+                  4208,
+                  2532,
+                  2667
+                ]
+              },
+              "sequence": {
+                "2024": [
+                  54142,
+                  20465,
+                  61262544,
+                  61100845,
+                  74405,
+                  140401,
+                  17481,
+                  9784,
+                  10681
+                ],
+                "2024-01": [
+                  4853,
+                  1830,
+                  5886420,
+                  5887350,
+                  541016,
+                  217364,
+                  1504,
+                  884,
+                  946
+                ],
+                "2024-02": [
+                  4353,
+                  1566,
+                  4736340,
+                  4722872,
+                  -166162,
+                  -121366,
+                  1439,
+                  709,
+                  857
+                ],
+                "2024-03": [
+                  4153,
+                  1598,
+                  4307562,
+                  4293492,
+                  19608,
+                  88576,
+                  1378,
+                  764,
+                  834
+                ],
+                "2024-04": [
+                  4661,
+                  1756,
+                  5431188,
+                  5430724,
+                  75832,
+                  -26588,
+                  1467,
+                  870,
+                  886
+                ],
+                "2024-05": [
+                  4798,
+                  1811,
+                  5754045,
+                  5751720,
+                  -38763,
+                  -210349,
+                  1540,
+                  893,
+                  918
+                ],
+                "2024-06": [
+                  4109,
+                  1558,
+                  4219330,
+                  4215858,
+                  171322,
+                  213806,
+                  1291,
+                  723,
+                  835
+                ],
+                "2024-07": [
+                  4814,
+                  1810,
+                  5791345,
+                  5780193,
+                  484780,
+                  141506,
+                  1584,
+                  871,
+                  939
+                ],
+                "2024-08": [
+                  4597,
+                  1746,
+                  5282830,
+                  5242096,
+                  -219244,
+                  -163916,
+                  1535,
+                  780,
+                  966
+                ],
+                "2024-09": [
+                  4341,
+                  1591,
+                  4705814,
+                  4670468,
+                  -75636,
+                  364108,
+                  1512,
+                  731,
+                  860
+                ],
+                "2024-10": [
+                  4835,
+                  1893,
+                  5841336,
+                  5803704,
+                  -147278,
+                  3190,
+                  1599,
+                  873,
+                  1020
+                ],
+                "2024-11": [
+                  4267,
+                  1653,
+                  4551810,
+                  4551820,
+                  -359002,
+                  -358014,
+                  1306,
+                  824,
+                  829
+                ],
+                "2024-12": [
+                  4361,
+                  1653,
+                  4754524,
+                  4750548,
+                  -212068,
+                  -7916,
+                  1326,
+                  862,
+                  791
+                ],
+                "Q1": [
+                  13359,
+                  4994,
+                  14930322,
+                  14903714,
+                  394462,
+                  184574,
+                  4321,
+                  2357,
+                  2637
+                ],
+                "Q2": [
+                  13568,
+                  5125,
+                  15404563,
+                  15398302,
+                  208391,
+                  -23131,
+                  4298,
+                  2486,
+                  2639
+                ],
+                "Q3": [
+                  13752,
+                  5147,
+                  15779989,
+                  15692757,
+                  189900,
+                  341698,
+                  4631,
+                  2382,
+                  2765
+                ],
+                "Q4": [
+                  13463,
+                  5199,
+                  15147670,
+                  15106072,
+                  -718348,
+                  -362740,
+                  4231,
+                  2559,
+                  2640
+                ]
+              }
+            },
+            "market_payload_opens": 0,
+            "method": "Only same paired_first and paired_close row hashes, same original frozen score, within issue month. No stratification by previous sign in these paired tables. Twice centered positive rank sum is wins2 minus pairs. Take sum and close-minus-first difference of the two such integers per month. Divide each aggregate by four times the aggregate count of close pairs to decompose AUC_close minus 0.5.",
+            "observed_utc": "2026-12-20T11:57:37.579895+00:00",
+            "optimizer_updates": 0,
+            "question_policy_sha256": "882c587e11434c1ca2f169652991ed2a7dfbaeb049c092d51d7bc8845f53e695",
+            "source": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/RESULT.json",
+              "sha256": "9f82ce97595b30714934ba4e239a5fd6d5085a8822df4555b4af66593d034998"
+            },
+            "test_data_used": false,
+            "training_authorized": false
           },
           "passage_close_sign": {
             "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
@@ -42578,7 +42981,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
+    "next_action": "Isolate the contribution of activity known at issue to the 2024 direction reference. Add only the last fully closed M5 range high minus low, split at the existing half M5 ATR14 as-of issue, to the same last sign reference. Reuse the protected PATH_CONTEXT quietness calculation, not future activity. Reconcile CLOSE_WINDOWS and CLOSE_SIGN counts exactly. Keep expanding January 2024 through month t-2 only, score March through December. Primary target all 48,491 continuous nonzero +60 closes. Report unique first side separately with its own support. Require both historical outcomes in every used cell, no smoothing, Brier and log loss lower and matched within-month-and-sign AUC above half on March-December, Q4 and December. Verify both signs separately. No threshold or window search, no flipping. Missing joint counts require a new qualified one-shot frozen CPU replay on the same two TRAIN inputs. No weight updates, DEV, TEST, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -42630,7 +43033,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:53:42.112831+00:00",
+    "observed_utc": "2026-12-20T11:57:37.579895+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -54151,8 +54554,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use the existing CLOSE_WINDOWS paired_first and paired_close tables only. Determine whether the late-2024 step-80 ranking deficit is already present on first direction or appears on rows switching between first direction and +60 close. Require identical paired row hashes, no selection or score change. Decompose the centered rank sum and hard-call errors exactly on agreeing and disagreeing outcomes within each month. Verify on enumerated ties and confirm Q4 and December separately for compact and sequence. Distinguish paired from full coverage and prior last-sign matching. This is diagnostic attribution only. No sign flip, model fit, DEV, TEST, payload, collection or trading.",
-  "observed_utc": "2026-12-20T11:53:42.112831+00:00",
+  "next_action": "Isolate the contribution of activity known at issue to the 2024 direction reference. Add only the last fully closed M5 range high minus low, split at the existing half M5 ATR14 as-of issue, to the same last sign reference. Reuse the protected PATH_CONTEXT quietness calculation, not future activity. Reconcile CLOSE_WINDOWS and CLOSE_SIGN counts exactly. Keep expanding January 2024 through month t-2 only, score March through December. Primary target all 48,491 continuous nonzero +60 closes. Report unique first side separately with its own support. Require both historical outcomes in every used cell, no smoothing, Brier and log loss lower and matched within-month-and-sign AUC above half on March-December, Q4 and December. Verify both signs separately. No threshold or window search, no flipping. Missing joint counts require a new qualified one-shot frozen CPU replay on the same two TRAIN inputs. No weight updates, DEV, TEST, collection or trading.",
+  "observed_utc": "2026-12-20T11:57:37.579895+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
