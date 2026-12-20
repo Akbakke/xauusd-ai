@@ -6,19 +6,49 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Ny kontroll av like skårer på de samme 8 192 TRAIN-radene
+### RANK 001 er fullført. Ingen par endret rang ved +60
 
-Kilde til RANK 001. Ingen adgang til trening eller relansering.
-Egen engangsplan må være kvalifisert i NEXT_RUN_POLICY før kjøring.
-Frys de to opprinnelige sekvensmodellene ved steg 32 og 80 og krev
-bitidentiske logitter mot alle fire kombinasjoner i CROSS. Sammenlign
-rangeringen før og etter rettelsen ved alle seks horisonter. Ved +60
-skal direkte telling av hvert par bekrefte begge målingene samlet og
-innen samme år og treffminutt. Ingen gradienter, DEV, TEST eller handel.
+Ingen aktiv eller klargjort plan. Trening stengt. RANK er siste terminal.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_rank`.
+Samme 8 192 TRAIN-rader og samme fire kombinasjoner som i CROSS. Alle
+fire logittsjekksummer, fasitgrunnlag, fortegnstall, tap og kontrollpunkter
+med AdamW og RNG stemte med originalene. Ingen gradienter eller oppdateringer.
+
+**+60 minutter.** 7 507 sammenlignbare utfall. For hver kombinasjon
+ble alle 14 088 552 OPP/NED-par telt direkte før og etter rettelsen.
+Ingen par skiftet plass eller gikk til eller fra lik rang. Det samme
+gjaldt de 1 945 876 parene med likt år og treffminutt. Parene deler
+rader. Fem prognoser per kombinasjon hadde lik retningsverdi i alle
+åpne intervaller. Skårene endret seg med høyst 2,23 × 10⁻¹⁶.
+
+| Delte lag / utgangslag | 32 / 32 | 80 / 32 | 32 / 80 | 80 / 80 |
+| --- | ---: | ---: | ---: | ---: |
+| AUC +60 samme år og treffminutt | 0,50417 | 0,49814 | 0,49934 | 0,49429 |
+| Samme mål i 2023 | 0,50944 | 0,50692 | 0,51292 | 0,51420 |
+| Samme mål i 2024 | 0,51094 | 0,50028 | 0,50411 | 0,47532 |
+| AUC +10 samlet før | 0,50186346 | 0,49785719 | 0,49631312 | 0,49121966 |
+| AUC +10 samlet korrigert | 0,50186395 | 0,49785746 | 0,49631332 | 0,49121938 |
+
+**+10 minutter.** På 7 229 277 par ga direkte logitforskjell henholdsvis
++3,5, +2, +1,5 og −2 i netto antall riktig rangerte par med halv vekt for
+lik rang. Ved +15, +30, +60, +240 og +1 440 var hele siderapporten lik.
+CROSS-konklusjonen står. 8 182 OPP av 8 182 gyldige ved steg 80. Ingen
+retningsfordel eller økonomisk edge påvist.
+
+Kilde `29634a651`, plan `540edb1fcff5`, terminal `58fa4acf66d4`, resultat
+`b994e3d64e60`, SOURCE `2cb1863a1310`, FINAL `3790964fbc4e`.
+135 og 10 medlemmer kontrollert på samme disk. 123 tester og 997
+etterkontroller. 512 fremoverpass og 1 024 beregninger av utgangslaget.
+249,78 s og 160 vaktsmålinger, maks 51 °C GPU, 56 °C minne, 158,61 W
+og 3 396 MiB. Ingen DEV, TEST, ny trening eller handel.
+
+**Neste kontroll.** Prøv det separate betingede utgangslaget på syntetiske
+innganger gjennom både sekvens- og kompaktmodellen. Sjekk lik startfordeling,
+masker, tap, gradienter og at modelltilstander ikke kan blandes. Behold den
+aktive treneren uendret. Ingen flere treningsløp er åpnet.
 
 ### Rettet falsk rangering ved like retningsodds
 
-Ingen aktiv eller klargjort plan. Trening stengt. CROSS er siste terminal.
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_side_rank`.
 Ingen ny trening, DEV, TEST eller handel.
 
@@ -53,10 +83,7 @@ varianten endret rangeringen seg med et halvt par per år.
 
 Ingen endret konklusjon for MFIT. CROSS brukte allerede direkte
 logitforskjell for de årlige +10-tallene. Originalkvitteringer beholdt.
-+60-tallene nedenfor er tidligere målinger. De lagrede aggregatene
-avgjør ikke hvilke par som eventuelt endrer rang der.
-
-RANK 001 ovenfor skal kontrollere dette.
+RANK 001 ovenfor kontrollerte deretter +60 på radnivå.
 
 ### Separat utgangslag for første treff er kontrollert syntetisk
 
@@ -103,7 +130,7 @@ Seks utganger og FP64-loggsannsynligheter krever egen modellidentitet,
 INITIAL, ekte gradient og WARM/COLD før eventuell særskilt godkjent trening.
 Den aktive treneren er uendret.
 
-Rangeringen er korrigert som beskrevet øverst.
+Rangeringen er korrigert og kontrollert i RANK 001.
 
 ### CROSS 001 er fullført. Utgangslaget fra steg 80 gir ensidig OPP
 
