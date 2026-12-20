@@ -79,6 +79,56 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### PREFIX_FORWARD 001 fullført – alle 212 420 startskårer stemte
+
+[GPU-kontrollen](gx1/audit/native_m5_passage_prefix_forward_v1.py)
+gjenopprettet de to modellene fra PREFIX_INITIAL. Den sammenlignet hele
+sekvensens start med den lagrede kompaktkontrollen før 2024.
+Ingen avvik i rekkefølge, masker, logitter, loggtap eller kumulative skårer
+i de 831 batchene. Siste delbatch hadde 199, 225 og 28 rader.
+Uavhengig beregning fra tellingene gjenskapte alle tre årskontrollsummene.
+Største avvik i summerte tap var 7,3 × 10⁻¹¹. Ingen vektoppdateringer.
+Likheten skyldes samme startfordeling og nullstilte utgangsvekter.
+
+Kilde `0ca29a21d`, 135 tester. Terminal `04b69b6366fb`, resultat
+`517fa10f6bb4`. SOURCE og FINAL kontrollert med 236 og 10 medlemmer på
+samme disk. 453,97 s, 290 målinger. Maks GPU 62 °C, minne 72 °C,
+196,59 W og 1 534 MiB. Første vertsinspeksjon ble forstyrret av
+utskriftsfiltre. Uten disse var bare tre verifisert inaktive oppgaver
+i kø. Første sensorkall fikk tidsavbrudd før CLAIM. Bruk
+`scripts/gx1_passage_telemetry_ready.py` før GPU-forhåndskontrollen.
+Alle vakter uendret. Se `paired_path_goal.evidence.passage_prefix_forward`.
+
+### Ulik treffrisiko ved første og senere tidspunkt
+
+**Lavere tidstap i 2024.** Vi bandt sammenligningen før vi regnet på
+de lagrede TRAIN-tellingene. Ved hvert skille brukte vi alle modne
+utstedelser fra 2021 til og med foregående utstedelsesår. Også sensurerte
+forløp teller på observerte åpne steg. Første mulige treff er +10
+minutter fra utstedelse, målt fra referansen ved +5. Senere betyr resten
+av M5-tidspunktene på klokkeaksen. Samme forhold mellom OPP, NED og
+tvetydig treff gitt at et treff skjer. Kun sannsynligheten for treff
+per åpent risikosteg endres.
+
+| Gjenbrukt TRAIN | Minutter fra siste modning | Felles loggtap per rad | Delt loggtap per rad | Reduksjon i tidsgradient |
+|---|---:|---:|---:|---:|
+| 2024 hovedår | 2 945 | 1,754722 | 1,748590 | 55,05 % |
+| 2022 | 1 505 | 1,762912 | 1,755857 | 50,86 % |
+| 2023 | 2 945 | 1,789971 | 1,780292 | 80,09 % |
+
+Siste utstedelse i 2021 modnet 1. januar 2022 kl. 22 UTC. Vi krevde
+modning før første utstedelse i neste utvalg. For 2024 var fryst
+treffrisiko 68,20 % med felles anslag, mot 71,68 % og 60,62 % med
+deling. Faktisk andel var 72,78 % og 63,41 %. Dette er hendelsesrater.
+Ingen måling av bedre retningsskille.
+
+Tidsgradienten er lengden av de to deriverte av gjennomsnittlig tap
+etter felles forskyvning av trefflogitene med vektene 1/j og 1−1/j.
+Begge krav holdt i alle år. Kontrollerte med separat beregning av
+binært og samlet tap, numeriske deriverte og utskifting av alle
+senere tellinger. Ingen modell eller nye rader åpnet. Se
+`timing_question` og `timing_review` i samme bevis.
+
 ### PREFIX_INITIAL og PREFIX_RESTORE 001 fullført – start før 2024
 
 [CPU-kontrollen](gx1/audit/native_m5_passage_prefix_initial_v1.py)
@@ -108,12 +158,6 @@ og `423c6d40d845`. SOURCE og FINAL verifisert på samme disk, 183 + 7 og
 187 + 5 medlemmer. Se `paired_path_goal.evidence.passage_prefix_initial`
 og `passage_prefix_restore`. Begge planer er brukt opp. Ingen oppdatering
 eller bruk av 2024, DEV eller TEST i kjøringene.
-
-[Den avgrensede GPU-kontrollen](gx1/audit/native_m5_passage_prefix_forward_v1.py)
-krever de to gjenopprettede modellene, samme ti inputs og nøyaktig
-831 batcher før 2024. Den sammenligner alle logitter, tap og kumulative
-skårer mot de fryste kompaktskårene, også i årets siste delbatch.
-Den gir ingen adgang til å oppdatere modellen.
 
 ### PREFIX 001 fullført – felles startgrunnlag før 2024
 
@@ -166,9 +210,8 @@ En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
 
-**Neste kontroll** er å sammenligne sekvens mot kompakt på hele
-grunnlaget før 2024 med fryste vekter, identiske masker og rekkefølge.
-Skill full startfordeling fra en referanse for utvalgte oppdateringsrader.
+**Neste kontroll** er en separat tidsvariant som kun endrer
+konstantleddet for ingen treff. Verifiser at betinget retning bevares.
 Behold opprinnelig AdamW. Ingen trening, innsamling eller åpning av TEST.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
@@ -3009,8 +3052,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 
 1. Prioriter fersk, uavhengig historikk etter tilpasningsgrensen.
    For en kronologisk TRAIN-kontroll er PREFIX 001 fryst før 2024.
-   Kontroller hele sekvensens start mot kompakt etter gjenoppretting
-   uten vektoppdateringer. Skill oppvarming, normalisering og rader brukt
+   Begge startmodeller er kontrollert på alle 212 420 rader.
+   Hold tidsvarianten separat. Skill oppvarming, normalisering og rader brukt
    til oppdatering. Kvalifiser endret rapportering og målkode før bruk.
    Ingen ny søking etter modellvalg i 2006–2008. Ved endret kalender
    kreves versjonert øktbevis for
