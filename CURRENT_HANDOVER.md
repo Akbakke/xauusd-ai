@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### PATH_CONTEXT 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_path_context_v1.py) gjelder samme
+235 046 TRAIN-utstedelser ved steg 80 og +60. Gjenta begge rangeringene
+per måned og M5-fortegn. Sammenlign på samme par med negativ prisbredde i
+siste lukkede M5-bar delt på kjent ATR14. Skill frafall fra klokkeslett
+i New York og skill ren retning fra treff på begge sider. Ingen modellkall,
+ny trening, DEV-skåring eller TEST.
+
 ### SOLO_RANK 001 er fullført. Bare NED for sekvens besto rangkontrollen på TRAIN
 
 **Fortsatt ingen påvist retningsfordel.** [Kontrollen](gx1/audit/native_m5_passage_solo_rank_v1.py)

@@ -72,6 +72,7 @@ def _passage(repo, role, stage):
         ("opposite", "M5_FIRST_PASSAGE_OPPOSITE_20261220_001"),
         ("ordered_check", "M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001"),
         ("solo_rank", "M5_FIRST_PASSAGE_SOLO_RANK_20261220_001"),
+        ("path_context", "M5_FIRST_PASSAGE_PATH_CONTEXT_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
