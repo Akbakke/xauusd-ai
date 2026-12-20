@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_COMPACT_D1_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_COMPACT_D1_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_D1_20261220_001/TERMINAL.json",
-        "sha256": "fff4396cb2babd3e089093712c5b03b6130c78f51ec92fa3398daf5c2c336d68"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
+        "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "COMPACT_D1 001 complete. Exact control and isolated D1 TRAIN sensitivity. No new fit, DEV, TEST, selection or promotion.",
+      "latest_terminal_evidence_scope": "COMPACT_TIMING 001 complete. Frozen TRAIN accounting by realized hit time only. No new fit, DEV, TEST, selection or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_compact_d1",
+      "latest_terminal_role": "paired_passage_compact_timing",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6628,6 +6628,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
           "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_compact_timing_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/CLAIM.json",
+          "sha256": "6395487894aec5cde3b7943b7c0d8e4e39beb972cf156d7f4fb9740db2e26bcc"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "79dbefdb3172b1ab4b4448507e3556f687252152acba49aaef9c37fedcf2d04b"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_FINAL.receipt.json",
+          "sha256": "3337811a58b5d7778c6e29231b54f690b130532c6dd385d4fce3a36f2bcd9641"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_PLAN.json",
+          "sha256": "80448e814ddede5629530b77b7933154a9506710d720178eb09b989d7f8055f9"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_PREFLIGHT.json",
+          "sha256": "bda39fea425d4c44ad9aa20d8263bca2ab1a947a4aa2342f04f962f44c100b3f"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "1e71fd2be66cb60898b109d3867e637a88469d41dc7ea264b4589ed647b5731c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/RESULT.json",
+          "sha256": "c4be7facb583387c36fb1a80d82dd0674f6ec5c878606d6cdd15d7c43c252ea4"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_SOURCE.receipt.json",
+          "sha256": "8284a8129ebd255a1fca292fcfc6a8d7541f32217cfb2c05e177bf555c536fe9"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
+          "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
         },
         "training_authorized": false
       },
@@ -12014,7 +12059,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "One frozen compact TRAIN timing check only after new exact qualification. Same step 80, original 0.5 M5 ATR, fixed +60 scores, all 239936 eligible rows. Attribute within-month Brier change vs each month's retrospective mean to first +10 hits vs later hits. Require exact monthly controls and +10 support. Report 2023, all years and quarter sensitivity. Use realized hit time only after prediction. No input swaps, fitting, model selection, relaunch, DEV or TEST.",
+      "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12096,7 +12141,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T02:47:21.194814+00:00",
+      "observed_utc": "2026-12-20T02:58:17.028833+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12130,7 +12175,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "One frozen compact TRAIN timing check only after new exact qualification. Same step 80, original 0.5 M5 ATR, fixed +60 scores, all 239936 eligible rows. Attribute within-month Brier change vs each month's retrospective mean to first +10 hits vs later hits. Require exact monthly controls and +10 support. Report 2023, all years and quarter sensitivity. Use realized hit time only after prediction. No input swaps, fitting, model selection, relaunch, DEV or TEST.",
+        "current_milestone": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -13386,6 +13431,382 @@
             "terminal": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
               "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
+            },
+            "training_authorized": false,
+            "unvisited": 262883
+          },
+          "passage_compact_timing": {
+            "TEST_authorized": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 1070,
+            "conclusion": "First possible hits account for 89.63% of the extra Brier loss on 71.28% of rows. First-hit contribution and rank excess are negative in 2022 to 2024 and under every single-quarter omission. Later events have mixed results. In 2023 they partly offset the loss. Do not invert scores, drop early rows or condition predictions on future hit times.",
+            "decision": "NO_TIMING_FILTER_NO_SELECTION",
+            "definition": "Single original frozen compact +60 forecast at step 80. Control target 0.5 M5 ATR from +5 anchor, fixed all eligible monthly mean for both realized lead groups. Gain equals Brier of the retrospective monthly mean minus Brier of model. Contribution uses denominator of all eligible rows, gain uses group rows. AUC uses pairs matched within issue month and group. Same 16 calendar-quarter draws, first quarter February-March only.",
+            "dev_scored": false,
+            "focused_tests": 83,
+            "gradient_calls": 0,
+            "horizon_question": "Use only archived original M5_DISTANCE +10 and COMPACT_TIMING +60 compact forecasts on the same 171030 first hits with known last M5. Compare Brier and log loss, mean probability separation and correct calls overall and in each year, especially 2023. A consistent explanation by horizon mixing requires +10 to improve both losses and separation overall and each year. Not a selection rule. No model calls, tuning, fit, DEV or TEST.",
+            "horizon_review": {
+              "checks": 65,
+              "comparison": {
+                "2021": {
+                  "direct": {
+                    "brier": 0.24998029384149295,
+                    "correct": 19039,
+                    "log_loss": 0.6931077662655454,
+                    "mean_p_up": 0.49788711176619743,
+                    "positive": 6338,
+                    "rows": 37785,
+                    "separation": 3.385108618741972e-05,
+                    "ties": 1,
+                    "up": 18781
+                  },
+                  "gain": {
+                    "brier": 9.872847867464785e-06,
+                    "correct": 34,
+                    "log_loss": 1.974671923121729e-05,
+                    "separation": 2.3391793807781003e-05
+                  },
+                  "hour": {
+                    "brier": 0.24999016668936042,
+                    "correct": 19005,
+                    "log_loss": 0.6931275129847766,
+                    "mean_p_up": 0.49795399632176607,
+                    "positive": 4321,
+                    "rows": 37785,
+                    "separation": 1.0459292379638718e-05,
+                    "ties": 0,
+                    "up": 18781
+                  },
+                  "passed": true
+                },
+                "2022": {
+                  "direct": {
+                    "brier": 0.2499999173517966,
+                    "correct": 22411,
+                    "log_loss": 0.693147016832118,
+                    "mean_p_up": 0.49896870294353607,
+                    "positive": 15373,
+                    "rows": 44557,
+                    "separation": 9.29037570723823e-06,
+                    "ties": 1,
+                    "up": 22224
+                  },
+                  "gain": {
+                    "brier": 4.119249837952754e-06,
+                    "correct": -4,
+                    "log_loss": 8.2377670523881e-06,
+                    "separation": 1.2344509117578895e-05
+                  },
+                  "hour": {
+                    "brier": 0.25000403660163456,
+                    "correct": 22415,
+                    "log_loss": 0.6931552545991704,
+                    "mean_p_up": 0.49886259048880305,
+                    "positive": 12910,
+                    "rows": 44557,
+                    "separation": -3.0541334103406648e-06,
+                    "ties": 0,
+                    "up": 22224
+                  },
+                  "passed": true
+                },
+                "2023": {
+                  "direct": {
+                    "brier": 0.24999988629030287,
+                    "correct": 22129,
+                    "log_loss": 0.6931469536771806,
+                    "mean_p_up": 0.5005100504779578,
+                    "positive": 27745,
+                    "rows": 44005,
+                    "separation": 9.282577495661748e-06,
+                    "ties": 0,
+                    "up": 22009
+                  },
+                  "gain": {
+                    "brier": -1.5462751133121788e-06,
+                    "correct": 54,
+                    "log_loss": -3.0929700608473e-06,
+                    "separation": -7.390900841341974e-07
+                  },
+                  "hour": {
+                    "brier": 0.24999834001518956,
+                    "correct": 22075,
+                    "log_loss": 0.6931438607071198,
+                    "mean_p_up": 0.5002766129554381,
+                    "positive": 26291,
+                    "rows": 44005,
+                    "separation": 1.0021667579795945e-05,
+                    "ties": 0,
+                    "up": 22009
+                  },
+                  "passed": false
+                },
+                "2024": {
+                  "direct": {
+                    "brier": 0.2500154865899013,
+                    "correct": 22227,
+                    "log_loss": 0.6931781543440094,
+                    "mean_p_up": 0.5005877825335469,
+                    "positive": 29298,
+                    "rows": 44683,
+                    "separation": -3.0824721840905234e-05,
+                    "ties": 1,
+                    "up": 22486
+                  },
+                  "gain": {
+                    "brier": -4.613801650066307e-06,
+                    "correct": -54,
+                    "log_loss": -9.228094886792881e-06,
+                    "separation": -7.984333457611292e-06
+                  },
+                  "hour": {
+                    "brier": 0.25001087278825124,
+                    "correct": 22281,
+                    "log_loss": 0.6931689262491226,
+                    "mean_p_up": 0.5005219308503797,
+                    "positive": 28734,
+                    "rows": 44683,
+                    "separation": -2.284038838329394e-05,
+                    "ties": 0,
+                    "up": 22486
+                  },
+                  "passed": false
+                },
+                "all": {
+                  "direct": {
+                    "brier": 0.24999964160525145,
+                    "correct": 85806,
+                    "log_loss": 0.6931464640381806,
+                    "mean_p_up": 0.49954932861702583,
+                    "positive": 78754,
+                    "rows": 171030,
+                    "separation": 1.2964358323763747e-05,
+                    "ties": 3,
+                    "up": 85500
+                  },
+                  "gain": {
+                    "brier": 1.6510824779603084e-06,
+                    "correct": 30,
+                    "log_loss": 3.301963756863202e-06,
+                    "separation": 6.436439127233129e-06
+                  },
+                  "hour": {
+                    "brier": 0.2500012926877294,
+                    "correct": 85776,
+                    "log_loss": 0.6931497660019375,
+                    "mean_p_up": 0.4994591942040525,
+                    "positive": 72256,
+                    "rows": 171030,
+                    "separation": 6.527919196530618e-06,
+                    "ties": 0,
+                    "up": 85500
+                  },
+                  "passed": true
+                }
+              },
+              "conclusion": "Direct +10 gives 30 more correct calls overall. Both losses and separation improve overall, in 2021 and 2022, but all three worsen in 2023 and 2024. In 2023 this occurs despite 54 additional correct calls. No consistent advantage from switching forecast horizons. No model change or fit.",
+              "definition": "Gain is +60 loss minus +10 loss, or +10 separation and correct calls minus +60. Separation is mean conditional P(up) on actual up minus on down. Same first events at lead 2 with known last M5 direction, 0.5 M5 ATR. Pooled and by year, no monthly +10 table. Actual hit time unavailable at issue. Exact ties retained, no correct call awarded by the original score.",
+              "exception": "The original +10 scores have 3 exact ties (1 in 2021, 1 in 2022, 0 in 2023, 1 in 2024). A preliminary zero-tie assumption failed and was replaced with exact counts. +60 has none. No removed observations or altered forecasts.",
+              "inputs": {
+                "direct": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/RESULT.json",
+                  "sha256": "0c24022512c043b692db27843ff8381be901222231749a78f086e4b13d31fb88"
+                },
+                "hour": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/RESULT.json",
+                  "sha256": "c4be7facb583387c36fb1a80d82dd0674f6ec5c878606d6cdd15d7c43c252ea4"
+                }
+              },
+              "passed": false,
+              "question_policy_sha256": "4fd3061e6b4e51ec469fdcdf17c8dc39c0a3b988e5f68e0f72f72c8cef580992"
+            },
+            "interpretation": "Hit time known only after prediction. First-hit share of total within-month loss uses signed contributions, not a causality claim. Overlapping histories, shared TRAIN weights and normalization. No deployment rule or independent evidence.",
+            "issued": 262521,
+            "native_forwards": 1029,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_PLAN.json",
+              "sha256": "80448e814ddede5629530b77b7933154a9506710d720178eb09b989d7f8055f9"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/RESULT.json",
+              "sha256": "c4be7facb583387c36fb1a80d82dd0674f6ec5c878606d6cdd15d7c43c252ea4"
+            },
+            "scored": 239936,
+            "sensitivity": {
+              "first": {
+                "auc_omit_one_quarter": [
+                  0.49609857606956903,
+                  0.49748808204500944
+                ],
+                "contribution_omit_one_quarter": [
+                  -9.262581677968803e-06,
+                  -6.302364367421617e-06
+                ],
+                "positive_months": 17,
+                "twice_covariance_inside_cells": -5.862593529703756e-06,
+                "variance_inside_cells": 1.8584285118021712e-06
+              },
+              "first_loss_share": 0.8963186606248946,
+              "first_row_share": 0.712815084022406,
+              "later": {
+                "auc_omit_one_quarter": [
+                  0.4979943715498885,
+                  0.5009879730888077
+                ],
+                "contribution_omit_one_quarter": [
+                  -2.1331271831323476e-06,
+                  1.569217797003807e-07
+                ],
+                "positive_months": 23,
+                "twice_covariance_inside_cells": -9.111726189790682e-08,
+                "variance_inside_cells": 7.533860989867927e-07
+              }
+            },
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 134,
+            "summary": {
+              "combined_interval": [
+                -1.6220719489963333e-05,
+                -1.6486798905037306e-06
+              ],
+              "first": {
+                "auc": 0.49684700800998743,
+                "auc_interval": [
+                  0.49422457655707946,
+                  0.4996714853533193
+                ],
+                "contribution": -7.773702703248966e-06,
+                "contribution_interval": [
+                  -1.306888442924155e-05,
+                  -2.1871377778666196e-06
+                ],
+                "correct": 85776,
+                "cross": -5.910147213556e-06,
+                "gain": -1.0905637208716273e-05,
+                "pairs": 157112356,
+                "rows": 171030,
+                "up": 85500,
+                "variance": 1.8635554896921219e-06,
+                "years": {
+                  "2021": {
+                    "auc": 0.5007277454152368,
+                    "contribution": 1.9909784686317874e-07,
+                    "correct": 19005,
+                    "cross": 2.0544412279647624e-06,
+                    "gain": 2.8517598438751086e-07,
+                    "pairs": 33393546,
+                    "rows": 37785,
+                    "up": 18781,
+                    "variance": 1.8553433810967972e-06
+                  },
+                  "2022": {
+                    "auc": 0.4957554079163824,
+                    "contribution": -1.2034653069679827e-05,
+                    "correct": 22415,
+                    "cross": -9.76234440043656e-06,
+                    "gain": -1.6755115212525943e-05,
+                    "pairs": 41490795,
+                    "rows": 44557,
+                    "up": 22224,
+                    "variance": 2.272308669237227e-06
+                  },
+                  "2023": {
+                    "auc": 0.49929174314961094,
+                    "contribution": -4.3938445684916815e-06,
+                    "correct": 22075,
+                    "cross": -2.3920368487277986e-06,
+                    "gain": -6.167258348311719e-06,
+                    "pairs": 40512845,
+                    "rows": 44005,
+                    "up": 22009,
+                    "variance": 2.0018077197687305e-06
+                  },
+                  "2024": {
+                    "auc": 0.49245188261248846,
+                    "contribution": -1.3835662891797954e-05,
+                    "correct": 22281,
+                    "cross": -1.2511516165367256e-05,
+                    "gain": -1.9202350653153327e-05,
+                    "pairs": 41715170,
+                    "rows": 44683,
+                    "up": 22486,
+                    "variance": 1.3241467264328244e-06
+                  }
+                }
+              },
+              "later": {
+                "auc": 0.49980820993347747,
+                "auc_interval": [
+                  0.49369209935226727,
+                  0.5065547420788683
+                ],
+                "contribution": -8.992202701844156e-07,
+                "contribution_interval": [
+                  -5.946210676674117e-06,
+                  4.444122439509656e-06
+                ],
+                "correct": 34946,
+                "cross": -1.3335280000944397e-07,
+                "gain": -3.1311542499487414e-06,
+                "pairs": 25480986,
+                "rows": 68906,
+                "up": 34386,
+                "variance": 7.658674701745442e-07,
+                "years": {
+                  "2021": {
+                    "auc": 0.4959228284341112,
+                    "contribution": -3.5718840572067283e-06,
+                    "correct": 8254,
+                    "cross": -2.784338928149478e-06,
+                    "gain": -1.1833615148144303e-05,
+                    "pairs": 6252251,
+                    "rows": 16336,
+                    "up": 8120,
+                    "variance": 7.875451290550871e-07
+                  },
+                  "2022": {
+                    "auc": 0.4925651480278556,
+                    "contribution": -6.38693151353808e-06,
+                    "correct": 8766,
+                    "cross": -5.465763247244733e-06,
+                    "gain": -2.2670189935962765e-05,
+                    "pairs": 6365964,
+                    "rows": 17477,
+                    "up": 8695,
+                    "variance": 9.211682662909238e-07
+                  },
+                  "2023": {
+                    "auc": 0.5072098682539051,
+                    "contribution": 3.333207509302378e-06,
+                    "correct": 9016,
+                    "cross": 4.172501270899031e-06,
+                    "gain": 1.1591627443250418e-05,
+                    "pairs": 6588886,
+                    "rows": 17761,
+                    "up": 8678,
+                    "variance": 8.392937615984685e-07
+                  },
+                  "2024": {
+                    "auc": 0.5032562758163402,
+                    "contribution": 2.707194014421801e-06,
+                    "correct": 8910,
+                    "cross": 3.22566336351757e-06,
+                    "gain": 9.686512624300022e-06,
+                    "pairs": 6273885,
+                    "rows": 17332,
+                    "up": 8893,
+                    "variance": 5.184693490966193e-07
+                  }
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
+              "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
             },
             "training_authorized": false,
             "unvisited": 262883
@@ -19067,7 +19488,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_COMPACT_D1_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -20469,8 +20890,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_D1_20261220_001/TERMINAL.json",
-      "sha256": "fff4396cb2babd3e089093712c5b03b6130c78f51ec92fa3398daf5c2c336d68"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
+      "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -20484,9 +20905,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "COMPACT_D1 001 complete. Exact control and isolated D1 TRAIN sensitivity. No new fit, DEV, TEST, selection or promotion.",
+    "latest_terminal_evidence_scope": "COMPACT_TIMING 001 complete. Frozen TRAIN accounting by realized hit time only. No new fit, DEV, TEST, selection or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_compact_d1",
+    "latest_terminal_role": "paired_passage_compact_timing",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -20499,7 +20920,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "One frozen compact TRAIN timing check only after new exact qualification. Same step 80, original 0.5 M5 ATR, fixed +60 scores, all 239936 eligible rows. Attribute within-month Brier change vs each month's retrospective mean to first +10 hits vs later hits. Require exact monthly controls and +10 support. Report 2023, all years and quarter sensitivity. Use realized hit time only after prediction. No input swaps, fitting, model selection, relaunch, DEV or TEST.",
+    "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -20551,7 +20972,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T02:47:21.194814+00:00",
+    "observed_utc": "2026-12-20T02:58:17.028833+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -20793,7 +21214,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_COMPACT_D1_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -21767,6 +22188,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_M5_20261220_001/TERMINAL.json",
       "sha256": "c3449840b5b0dd2cd407dd997db6c0f489970dc537a477bba14ef79cf192f747"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_compact_timing_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/CLAIM.json",
+      "sha256": "6395487894aec5cde3b7943b7c0d8e4e39beb972cf156d7f4fb9740db2e26bcc"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "79dbefdb3172b1ab4b4448507e3556f687252152acba49aaef9c37fedcf2d04b"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_FINAL.receipt.json",
+      "sha256": "3337811a58b5d7778c6e29231b54f690b130532c6dd385d4fce3a36f2bcd9641"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_PLAN.json",
+      "sha256": "80448e814ddede5629530b77b7933154a9506710d720178eb09b989d7f8055f9"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_PREFLIGHT.json",
+      "sha256": "bda39fea425d4c44ad9aa20d8263bca2ab1a947a4aa2342f04f962f44c100b3f"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "1e71fd2be66cb60898b109d3867e637a88469d41dc7ea264b4589ed647b5731c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/RESULT.json",
+      "sha256": "c4be7facb583387c36fb1a80d82dd0674f6ec5c878606d6cdd15d7c43c252ea4"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001_SOURCE.receipt.json",
+      "sha256": "8284a8129ebd255a1fca292fcfc6a8d7541f32217cfb2c05e177bf555c536fe9"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
+      "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
     },
     "training_authorized": false
   },
@@ -30827,14 +31293,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "One frozen compact TRAIN timing check only after new exact qualification. Same step 80, original 0.5 M5 ATR, fixed +60 scores, all 239936 eligible rows. Attribute within-month Brier change vs each month's retrospective mean to first +10 hits vs later hits. Require exact monthly controls and +10 support. Report 2023, all years and quarter sensitivity. Use realized hit time only after prediction. No input swaps, fitting, model selection, relaunch, DEV or TEST.",
-  "observed_utc": "2026-12-20T02:47:21.194814+00:00",
+  "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
+  "observed_utc": "2026-12-20T02:58:17.028833+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_COMPACT_D1_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

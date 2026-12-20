@@ -6,17 +6,71 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### COMPACT_TIMING 001 er klar for kildekvalifikasjon
+### COMPACT_TIMING 001 er fullført. Mesteparten av tapet kommer ved første mulighet
 
-[Kontrollen](gx1/audit/native_m5_passage_compact_timing_v1.py) skal
-fordele tapet innen måned ved fast +60 på første mulige treff (+10)
-og senere treff. Én fryst prognose, ingen inndatabytter. De lagrede
-månedstallene mangler kombinasjonen av trefftid og +60-prognose.
-HIT_TIME dekker bare panelet på 8 192 rader. Krev samme 239 936 utfall,
-171 030 ved første mulighet og uendrede månedsresultater. Bruk
-trefftid kun i etterkontrollen. 83 fokuserte tester besto.
-Siste terminal er COMPACT_D1 001. Ingen aktiv eller klargjort plan.
-Trening, DEV og TEST er stengt.
+Ingen aktiv eller klargjort plan. Treningstesten MFIT er brukt og forkastet.
+Trening, DEV og TEST er stengt. Ingen påvist edge. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_compact_timing`.
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_timing_v1.py) gjenskapte
+opprinnelig kompaktmodell ved steg 80, uendrede inndata og +60-prognose.
+Samme 262 883 TRAIN-rader utenfor vektoppdateringene, 262 521 gyldige
+prognoser og 239 936 entydige treff med kjent siste M5-retning.
+Alle 47 måneder stemte. Trefftid er bare kjent i ettertid. Første
+mulige treff er +10 minutter, fem minutter etter ankeret ved +5.
+
+**Hva koster variasjonen innen måned?** Referansen er gjennomsnittlig
+P(OPP) på alle vurderte rader i samme måned, felles for begge gruppene.
+Bidrag er referansens Brier minus modellens, i milliondeler, fordelt
+på alle vurderte rader i perioden. AUC bruker par innen måned og gruppe.
+
+| Faktisk første treff ved 0,5 M5-ATR | Rader | Riktige | AUC | Bidrag |
+| --- | ---: | ---: | ---: | ---: |
+| +10 | 171 030 | 85 776 | 0,496847 | −7,774 |
+| +15 til +60 | 68 906 | 34 946 | 0,499808 | −0,899 |
+| +10 i 2023 | 44 005 | 22 075 | 0,499292 | −4,394 |
+| +15 til +60 i 2023 | 17 761 | 9 016 | 0,507210 | +3,333 |
+
+Første treffgruppe utgjorde 71,28 % av radene og 89,63 % av tapet
+på 8,673 milliondeler. Dens bidrag var negativt i 2022–2024 og positivt
+i 2021. Ved å utelate ett kvartal om gangen lå AUC for tidlige treff
+på 0,496099–0,497488. Senere treff lå på 0,497994–0,500988. Ved
+10 000 parede trekk av 16 kalenderkvartaler var 2,5–97,5-persentilene
+for bidragene −13,069 til −2,187 og −5,946 til +4,444. Første kvartal
+inneholder februar og mars. Beskrivende TRAIN-tall med delte vekter,
+normalisering og overlappende vinduer. Ingen regel for å velge bort treff.
+
+**Hjelper en direkte +10-prognose ved første mulighet?** Sammenlign
+M5_DISTANCE ved +10 med +60 i første gruppe. Samme rader og kjent
+siste M5-retning. Positive endringer betyr bedre ved +10. Tap og skille
+er i milliondeler. Skille er forskjell i gjennomsnittlig P(OPP gitt
+entydig treff) mellom faktiske OPP og NED på hele utvalget i hver rad.
+
+| Periode | Flere riktige | Lavere Brier | Lavere logaritmisk tap | Økt skille |
+| --- | ---: | ---: | ---: | ---: |
+| Samlet | +30 | +1,651 | +3,302 | +6,436 |
+| 2021 | +34 | +9,873 | +19,747 | +23,392 |
+| 2022 | −4 | +4,119 | +8,238 | +12,345 |
+| 2023 | +54 | −1,546 | −3,093 | −0,739 |
+| 2024 | −54 | −4,614 | −9,228 | −7,984 |
+
+Første kontroll antok null like odds. Ved +10 var det tre, én hver
+i 2021, 2022 og 2024. De teller i tap og nevner uten riktig valg.
+Ved +60 var det ingen. Samlet bedring ved +10 holdt ikke i 2023
+og 2024. Ingen endring i horisont, inndata eller modell.
+
+Kilde `fcf618443`, plan `80448e814dde`, terminal `8ad28b2983da`, resultat
+`c4be7facb583`, SOURCE `8284a8129ebd`, FINAL `3337811a58b5`. 154 og 10
+medlemmer kontrollert på samme disk. 83 tester, 1 070 tallkontroller
+og 65 kontroller av horisontene. 1 029 fremoverpass med kompakt. Ingen
+gradienter eller oppdateringer. 103,13 s og 69 vaktsmålinger. Maks 47 °C
+GPU, 50 °C minne, 134,04 W og 558 MiB.
+
+**Neste faglige kontroll.** Undersøk om fasiten for første treff henger
+sammen med siste kjente, lukkede bevegelse på M5, M15, H1, H4 og D1.
+Begynn med tidsstempel, fortegn, likhet, ukjent og eksisterende bevis.
+Krev identiske sammenlignbare TRAIN-rader i alle år, også 2023.
+Ingen nye inndatabytter, signalvending, terskelvalg eller trening.
 
 ### COMPACT_D1 001 er fullført. Behold opprinnelige inndata
 
@@ -1048,8 +1102,8 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
-M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001
-og COMPACT_D1 001 er forbrukt.
+M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
+COMPACT_D1 001 og COMPACT_TIMING 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1058,7 +1112,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se COMPACT_D1 001 og COMPACT_M5 001 ovenfor.
+står uløst. Se COMPACT_TIMING 001 og COMPACT_D1 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1537,7 +1591,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp OPP-skjevhet og gradientkonflikt som beskrevet øverst.
+2. Følg opp OPP-skjevhet og gradientkonflikt. Sjekk først forholdet mellom
+   kjent bevegelse og første treff som beskrevet øverst.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
