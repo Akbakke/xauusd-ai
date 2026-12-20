@@ -285,6 +285,16 @@ def test_observed_hits_ambiguity_and_censoring():
     assert r["actual_rate"] == 0.75 and r["scores"]["x"]["correct"] == 2
     assert r["scores"]["x"]["peak_spearman"] == pytest.approx(1)
     assert r["scores"]["x"]["brier"] == pytest.approx((0.04 + 0.01 + 0.0025 + 0.04) / 4)
+    s = r["scores"]["x"]
+    assert s["any_hit"]["rows"] == 4
+    assert s["conditional_side"]["rows"] == 2
+    assert s["conditional_side"]["brier"] == pytest.approx(((1 / 7) ** 2 + 0.25**2) / 2)
+    assert s["conditional_side"]["auc"] == 1
+    assert s["observed_up_given_down_call"] == 0
+    invalid = prob.copy()
+    invalid[0] = [0.2, 0, 0, 0.8]
+    with pytest.raises(ValueError, match="SIDE_MASS"):
+        w.diagnostics(z, last, {"x": invalid}, 2, peak, ref)
     with pytest.raises(ValueError, match="FIXED_REFERENCE"):
         w.diagnostics(z, last, {"x": prob}, 2, peak, dict(ref, last=2))
     peak[0] = 0.4
@@ -324,6 +334,106 @@ def test_frozen_direction_separates_class_mix_from_skill():
     one = w.diagnostics(z, last, {"x": mixed}, 2, np.ones(6), dict(ref, common=3))
     assert one["scores"]["x"]["recall_down"] is None
     assert one["scores"]["x"]["balanced_accuracy"] is None
+    d = one["scores"]["x"]["conditional_side"]
+    assert d["separation"] is d["auc"] is d["last_auc"] is None
+    assert d["rows"] == 3 and d["brier"] > 0
+    assert (
+        other["observed_up_given_up_call"] == 1
+        and other["observed_up_given_down_call"] == 0
+    )
+
+
+def test_equal_hit_scores_and_calls_do_not_identify_direction_quality():
+    import numpy as np
+    import json
+
+    z = dict(
+        outcome=np.array([1, 2, 1, 2]),
+        event_lead=np.full(4, 2),
+        risk_end_lead=np.full(4, 2),
+    )
+    last = np.array([1, 1, -1, -1])
+    baseline = dict(common=4, LONG=2, last=2, unknown=0)
+    p = np.array([0.85, 0.55, 0.75, 0.65])
+
+    def forecast(q):
+        return np.column_stack(
+            [np.full(4, 0.25), 0.5 * q, 0.5 * (1 - q), np.full(4, 0.25)]
+        )
+
+    scores = w.diagnostics(
+        z, last, {"a": forecast(p), "b": forecast(p[::-1])}, 2, np.ones(4), baseline
+    )["scores"]
+    json.dumps(scores, allow_nan=False)
+    good, bad = scores.values()
+    assert good["up_calls"] == bad["up_calls"] == 4
+    assert good["correct"] == bad["correct"] == 2
+    assert (
+        good["observed_up_given_up_call"] == 0.5
+        and good["observed_up_given_down_call"] is None
+    )
+    assert (
+        good["any_hit"]
+        == bad["any_hit"]
+        == dict(rows=4, mean_probability=0.75, brier=0.0625)
+    )
+    assert good["brier"] == bad["brier"] == 0.0625
+    a, b = good["conditional_side"], bad["conditional_side"]
+    assert (a["auc"], b["auc"], a["last_auc"]) == (1.0, 0.0, 0.5)
+    assert a["separation"] == pytest.approx(0.2)
+    assert b["separation"] == pytest.approx(-0.2)
+    assert a["up_gap"] == pytest.approx(0.2)
+    y = z["outcome"] == 1
+    assert a["brier"] == pytest.approx(np.mean((p - y) ** 2))
+    assert a["log_loss"] == pytest.approx(-np.log(np.where(y, p, 1 - p)).mean())
+    assert a["brier"] < b["brier"] and a["log_loss"] < b["log_loss"]
+
+
+def test_ordered_details_preserve_constant_odds_and_missing_opportunities():
+    import numpy as np
+
+    clock = torch.ones((5, 288), dtype=torch.bool)
+    clock[2, 2:10] = False
+    clock[4, 0] = False
+    logits = torch.zeros(5, 287, 4)
+    logits[:, :, 1] = 0.25
+    logits[:, :, 0] = torch.arange(5)[:, None] - 0.5
+    probs, gaps = w._forecast_details(logits, clock)
+    z = dict(
+        outcome=np.array([1, 2, 1, 2, -1]),
+        event_lead=np.array([2, 2, 2, 2, 0]),
+        risk_end_lead=np.array([2, 2, 2, 2, 0]),
+    )
+    last = np.array([1, -1, 1, -1, 1])
+    peak = np.array([0.9, 0.9, 0.9, 0.9, np.nan])
+    ref = dict(common=4, LONG=2, last=4, unknown=1)
+    assert probs.shape == (5, 7, 4) and gaps.shape == (5, 7)
+    for i, j in enumerate(w.LEADS):
+        assert np.array_equal(
+            probs[:, i], w.a.risk.cumulative(logits, clock)[:, j - 1].numpy()
+        )
+        assert (gaps[:4, i] == 0.25).all() and np.isnan(gaps[4, i])
+        score = w.diagnostics(
+            z, last, {"x": probs[:, i]}, j, peak, ref, constant_gaps={"x": gaps[:, i]}
+        )["scores"]["x"]
+        d = score["conditional_side"]
+        assert d["rows"] == 4 and d["auc"] == 0.5 and d["last_auc"] == 1
+        assert d["separation"] == 0 and d["mean_p_up"] == pytest.approx(
+            1 / (1 + np.exp(-0.25))
+        )
+    with pytest.raises(ValueError, match="SIDE_GAP_MASS"):
+        w.diagnostics(
+            z,
+            last,
+            {"x": probs[:, -1]},
+            12,
+            peak,
+            ref,
+            constant_gaps={"x": gaps[:, -1] + 0.01},
+        )
+    logits[:, 2, 1] = 0.75
+    _, gaps = w._forecast_details(logits, clock)
+    assert gaps[0, 1] == 0.25 and np.isnan(gaps[0, 2]) and gaps[2, 2] == 0.25
 
 
 def test_excursion_anchor_excludes_gap_and_anchor_bar():

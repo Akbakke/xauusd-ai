@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from gx1.audit import native_m5_first_passage_sequence_forward_v1 as f
+from gx1.audit import native_m5_passage_side_metrics_v1 as side_metrics
 
 a, seq, need, read = f.a, f.seq, f.need, f.read
 ARMS = ("compact", "sequence")
@@ -535,7 +536,19 @@ def peak_move(tape, z, lead):
     return result
 
 
-def diagnostics(z, last, probs, lead, peak, baseline):
+def _forecast_details(logits, clock):
+    # +5 is the anchor. At +10 the first risk interval has index 1 in the CDF.
+    indices = [j - 1 for j in LEADS]
+    masses = a.risk.cumulative(logits, clock)[:, indices].numpy()
+    gap = side_metrics.readout_gap(logits, None)
+    fixed = np.column_stack([side_metrics.constant_gap(gap, clock, k) for k in indices])
+    return masses, fixed
+
+
+def diagnostics(z, last, probs, lead, peak, baseline, *, constant_gaps=None):
+    """Score any barrier on known rows and conditional UP on unambiguous common rows."""
+    if constant_gaps is not None:
+        need(set(constant_gaps) == set(probs), "SIDE_GAP_KEYS")
     event = (z["outcome"] > 0) & (z["event_lead"] <= lead)
     known = event | (z["risk_end_lead"] >= lead)
     side = event & np.isin(z["outcome"], [1, 2]) & (np.abs(last) == 1)
@@ -564,14 +577,40 @@ def diagnostics(z, last, probs, lead, peak, baseline):
     scores = {}
     for key, prob in probs.items():
         need(
-            np.isfinite(prob).all() and np.allclose(prob.sum(1), 1, atol=1e-10, rtol=0),
+            prob.shape == (len(side), 4)
+            and np.isfinite(prob).all()
+            and (prob >= 0).all()
+            and np.allclose(prob.sum(1), 1, atol=1e-10, rtol=0),
             "LAW_MASS",
         )
-        # Compare periods on the same directional support. Ties earn no credit.
-        signal = np.sign(prob[side, 1] - prob[side, 2])
-        up_calls = int((signal > 0).sum())
-        tp = int(((signal > 0) & positive).sum())
-        tn = int(((signal < 0) & ~positive).sum())
+        # Exact logit ties can be lost to roundoff in cumulative masses.
+        fixed = np.full(common, np.nan)
+        if constant_gaps is not None:
+            values = constant_gaps[key]
+            need(values.shape == side.shape, "SIDE_GAP_AXIS")
+            fixed = values[side]
+            exact = np.isfinite(fixed)
+            need(
+                not np.isinf(fixed).any()
+                and np.allclose(
+                    prob[side, 1][exact],
+                    prob[side, 1:3].sum(1)[exact]
+                    * np.exp(-np.logaddexp(0.0, -fixed[exact])),
+                    atol=0.0,
+                    rtol=1e-11,
+                ),
+                "SIDE_GAP_MASS",
+            )
+        direction = side_metrics._side_metrics(
+            prob[side, 1],
+            prob[side, 2],
+            positive,
+            last[side],
+            fixed,
+            include_separation=True,
+        )
+        up_calls, down_calls = direction["up"], direction["down"]
+        tp, tn = direction["correct_up"], direction["correct_down"]
         recall_up = tp / up if up else None
         recall_down = tn / down if down else None
         chance = 1 - prob[:, 0]
@@ -582,6 +621,11 @@ def diagnostics(z, last, probs, lead, peak, baseline):
             else None
         )
         error = chance[known] - actual
+        hit = dict(
+            rows=len(actual),
+            mean_probability=float(chance[known].mean()),
+            brier=float(error @ error / len(error)),
+        )
         scores[key] = dict(
             correct=tp + tn,
             correct_up=tp,
@@ -591,9 +635,25 @@ def diagnostics(z, last, probs, lead, peak, baseline):
             balanced_accuracy=(recall_up + recall_down) / 2 if up and down else None,
             up_calls=up_calls,
             up_call_share=up_calls / common,
-            ties=int((signal == 0).sum()),
-            mean_probability=float(chance[known].mean()),
-            brier=float(error @ error / len(error)),
+            ties=direction["ties"],
+            observed_up_given_up_call=tp / up_calls if up_calls else None,
+            observed_up_given_down_call=(down_calls - tn) / down_calls
+            if down_calls
+            else None,
+            conditional_side=dict(
+                rows=common,
+                mean_p_up=direction["mean_p_up"],
+                up_gap=direction["mean_p_up"] - up / common,
+                brier=direction["brier"],
+                log_loss=direction["log_loss"],
+                auc=direction["auc"],
+                last_auc=direction["last_auc"],
+                separation=direction["separation"],
+            ),
+            any_hit=hit,
+            # Preserve the historical any-hit fields for existing readers.
+            mean_probability=hit["mean_probability"],
+            brier=hit["brier"],
             peak_spearman=rho,
         )
     return dict(
@@ -619,6 +679,7 @@ def frozen_scores(models, provider, pack, target, clock, *, details):
     )
     losses = dict.fromkeys(KEYS, 0.0)
     curves = {k: [] for k in KEYS}
+    gaps = {k: [] for k in KEYS}
     for sl in a.batches(len(rows)):
         raw = provider.gather(rows[sl], max_rows=a.B)
         x = torch.from_numpy(pack["values"][sl]).to("cuda:0")
@@ -641,14 +702,14 @@ def frozen_scores(models, provider, pack, target, clock, *, details):
                 * a.B
             )
             if details:
-                curves[k].append(
-                    a.risk.cumulative(logits, clock[sl])[
-                        :, [j - 1 for j in LEADS]
-                    ].numpy()
-                )
+                masses, fixed = _forecast_details(logits, clock[sl])
+                curves[k].append(masses)
+                gaps[k].append(fixed)
     need(all(np.isfinite(v) for v in losses.values()), "FROZEN_NLL")
     return {k: v / len(rows) for k, v in losses.items()}, (
-        {k: np.concatenate(v) for k, v in curves.items()} if details else {}
+        {k: (np.concatenate(curves[k]), np.concatenate(gaps[k])) for k in KEYS}
+        if details
+        else {}
     )
 
 
@@ -684,10 +745,11 @@ def later(p, guard, models, provider):
             by_time[str(j * 5)] = diagnostics(
                 z,
                 pack["current_sign"] - 1,
-                {k: v[:, i] for k, v in curves.items()},
+                {k: v[:, i] for k, (v, _) in curves.items()},
                 j,
                 peak_move(tape, z, j),
                 base["old_A"]["by_lead"][j - 2],
+                constant_gaps={k: g[:, i] for k, (_, g) in curves.items()},
             )
         reports[str(y)] = dict(
             rows=len(z["issue_ns"]),

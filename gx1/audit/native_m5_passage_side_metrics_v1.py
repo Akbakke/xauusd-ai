@@ -144,7 +144,7 @@ def side_log_odds(up, down, constant):
     return np.where(np.isnan(constant), np.log(up) - np.log(down), constant)
 
 
-def _side_metrics(up, down, positive, last, constant):
+def _side_metrics(up, down, positive, last, constant, *, include_separation=False):
     """Rank conditional UP odds, separating the occurrence probability."""
     log_odds = side_log_odds(up, down, constant)
     probability = np.where(
@@ -183,6 +183,12 @@ def _side_metrics(up, down, positive, last, constant):
         mean_p_up=_ratio(probability.sum(), n),
         always_up_accuracy=_ratio(real_up, n),
     )
+    if include_separation:
+        out["separation"] = (
+            float(probability[positive].mean() - probability[~positive].mean())
+            if real_up and real_down
+            else None
+        )
     if last is not None:
         _need(len(last) == n and (np.abs(last) == 1).all(), "LAST_AXIS")
         out["last_accuracy"] = _ratio((last == np.where(positive, 1, -1)).sum(), n)

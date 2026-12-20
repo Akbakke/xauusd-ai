@@ -11,8 +11,9 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 **Prioriter markedet modellen skal virke i nå.** Siste skårede
 førstepasseringsutstedelse i det kontrollerte grunnlaget er 29. juni 2026
 kl. 23.55 UTC. Siste modning er 30. juni kl. 23.55 UTC, 172 døgn før
-gjennomgangen. Ingen påstand om markedet i desember. Behold TEST forseglet.
-Ingen ny trening, skåring, innsamling eller handel.
+gjennomgangen. Siste utstedelse er 173 døgn gammel. Ingen påstand om
+markedet i desember. Behold TEST forseglet. Ingen ny trening,
+DEV-skåring, innsamling eller handel.
 
 **Samme steg 80, første side ved +60 minutter.** Terskel 0,5 M5-ATR fra
 ankeret ved +5. Kun entydige treff med kjent, ikke-null siste M5-bevegelse.
@@ -38,6 +39,61 @@ Mangler én retning, er balansert treff ukjent. Vi gjenskapte 44 entydige
 tabeller fra lagrede antall og kontrollerte dem mot en uavhengig beregning,
 TRAIN-metrikken og syntetiske tester. Gamle felt beholdt verdiene.
 150 fokuserte tester besto. Se `paired_path_goal.evidence.passage_recent_windows`.
+
+### Retningsvalg i det nyeste tilgjengelige markedet
+
+Samme steg 80 og samme +60-utvalg som i tabellen over. Forskjellen
+viser observert andel OPP etter et OPP-valg minus etter et NED-valg
+fra kompaktmodellen. Den sier hvor godt de to valgene skilte utfallene.
+Sekvensen valgte bare OPP, så forskjellen kan ikke måles for den.
+
+| Periode | OPP etter OPP | OPP etter NED | Forskjell i prosentpoeng |
+|---|---:|---:|---:|
+| 2024 TRAIN uten direkte oppdatering | 20 657 / 40 759 | 10 722 / 21 256 | +0,239 |
+| 2025 gjenbrukt DEV | 22 971 / 45 755 | 9 449 / 18 867 | +0,122 |
+| Januar–juni 2026 gjenbrukt DEV | 6 489 / 13 103 | 9 331 / 18 739 | −0,272 |
+
+Fortegnet snudde på alle sju overlappende horisonter. I første halvår
+2026 ved +60 ga kompakt 15 897 riktige, mot 15 650 for videreføring,
+15 820 for alltid OPP og 16 022 for alltid NED. Sammenligningen gir
+ingen hjemmel for å velge referanse i ettertid eller snu signalet.
+Tallene omfatter entydige første treff. De måler ikke sluttkurs eller netto.
+
+**2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
+sammenligner innen samme måned på felles rader uten direkte oppdatering.
+De to siste krever også avstand på mer enn 288 kildeposisjoner fra
+oppdateringsradene og sammenligner innen samme UTC-dag og med samme
+siste bevegelsesretning. Alle AUC er vektet etter antall sammenlignbare
+par. K er kompakt, S er sekvens.
+
+| 2024 | Rader | K måned | S måned | Rader etter avstandskrav | K dag | S dag |
+|---|---:|---:|---:|---:|---:|---:|
+| Q1 | 15 187 | 0,491241 | 0,502542 | 13 861 | 0,478935 | 0,504184 |
+| Q2 | 15 680 | 0,503165 | 0,505015 | 14 094 | 0,487151 | 0,504627 |
+| Q3 | 15 854 | 0,489944 | 0,500899 | 14 279 | 0,483183 | 0,493333 |
+| Q4 | 15 294 | 0,500303 | 0,495189 | 13 960 | 0,492829 | 0,493126 |
+
+I Q4 var Brier og loggtap for retning høyere enn med gjennomsnittlig
+utstedt sannsynlighet fra forrige måned for begge modeller. Sekvensen
+var svakere på begge tap og hadde AUC under 0,5 også når én av de tre
+månedene ble holdt ute av målingen. For kompakt snudde resultatet uten
+desember. Referansene var uendret ved hver utelatelse. Samme TRAIN
+og normalisering. Dette er diagnostikk med gjenbrukte data.
+
+**Målegrense for DEV.** Historiske `brier` og `mean_probability` i
+EXTEND gjelder treff på en av barrierene, også ved tvetydig side.
+Fra de gamle tellingene kan vi ikke gjenskape retningens Brier, loggtap
+eller AUC i 2025–2026. [Rapporteringen](gx1/audit/native_m5_first_passage_training_v1.py)
+beholder disse feltene og skiller nå eksplisitt `any_hit` fra
+`conditional_side`. Det siste måler sannsynligheten for OPP blant entydige
+treff på felles grunnlag, avviket fra faktisk OPP-andel, Brier, loggtap,
+AUC og retningsskille. Faste odds beholder eksakte likheter i rangeringen.
+Ingen ny tilgang til markedsrader, vekter, DEV eller TEST i denne kontrollen.
+
+176 tester besto. På syntetiske data ble 252 tidligere felt gjenskapt
+og 147 nye målinger kontrollert direkte. 40 periodeberegninger og 20
+AUC-verdier ble verifisert med opprinnelige beregningsfunksjoner.
+Se `paired_path_goal.evidence.passage_recent_direction`.
 
 **Forkastet forslag om å trene bare på de 80 nyeste batchene.**
 Første sammenligning viste 59 % og 60 % mindre avvik fra øvrige 2024-rader.
@@ -121,10 +177,11 @@ resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
 197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.passage_side_anchor`.
 
-**Neste kontroll** skiller treff på en av barrierene fra korrekt retning
-i de lagrede resultatene for 2025 og januar–juni 2026. Undersøk
-hvilke sannsynlighetsmål som finnes og rett konkrete rapporteringshull
-med syntetiske tester. Ingen ny skåring eller trening.
+**Neste kontroll** skiller bidrag fra tidligere og senere utfall i det
+svake retningsskillet i Q3 og Q4 2024. Bruk bare de lagrede TRAIN-tallene
+fra PAST_RANK og PURGED_SIDE. Sjekk par med minst 60 minutter mellom
+utstedelsene og rang mot egen forhistorie hvis tidsoppløsningen tillater
+det. Ingen snuing av signal, nytt utvalg, skåring eller trening.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

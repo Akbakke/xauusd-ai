@@ -13134,7 +13134,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
+      "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13216,7 +13216,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T10:56:27.845706+00:00",
+      "observed_utc": "2026-12-20T11:06:20.750344+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13250,7 +13250,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
+        "current_milestone": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -31122,6 +31122,634 @@
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
           },
+          "passage_recent_direction": {
+            "age_days_at_2026_12_20_utc": {
+              "issue": 173,
+              "maturity": 172
+            },
+            "base_commit": "ee4000380247698b84159964ef3cc6bd204ae4f6",
+            "caveat": "The old DEV Brier and mean_probability measure either barrier including ambiguous hits. Conditional Brier, NLL, separation and probability AUC cannot be recovered from hard counts. Separate fields for future reports only.",
+            "changed_files": [
+              {
+                "base_sha256": "4f1af0962a4730fa6b8704598d8e234f3a3c7b216ea4bd42d8770baf07e2d1b2",
+                "path": "gx1/audit/native_m5_first_passage_training_v1.py",
+                "sha256": "41a2d465d3a46cf8346a8d7bf5ffa0e87f92055270063fbf4ab10ab5c42032a6"
+              },
+              {
+                "base_sha256": "81d071d7566830af692b82d7a5576f5d0b12a0468f1f716da6f7eeeb112e0659",
+                "path": "gx1/audit/native_m5_passage_side_metrics_v1.py",
+                "sha256": "e730cf32be690cc20cefbabef1b2d3fd6517e4dcdd67bd81c1da9bfbc7fef10a"
+              },
+              {
+                "base_sha256": "4375e661a3414dcdf80d43c4acf9ee583ef6a9ea43ca39109299537858713d97",
+                "path": "tests/test_native_m5_first_passage_training_v1.py",
+                "sha256": "e3d2c31cc18e9d1aeb20a4f1ec95a1119473d2dcf9fee72b17dd553c69adc0a1"
+              }
+            ],
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "compatible_synthetic_fields": 252,
+              "dev_tables": 14,
+              "focused_tests": 176,
+              "independent_synthetic_fields": 147,
+              "max_monthly_error": 1.3595217616610422e-16,
+              "max_synthetic_error": 2.220446049250313e-16,
+              "monthly_reference_checks": 40,
+              "purged_auc_checks": 20,
+              "test_files": [
+                "tests/test_native_m5_first_passage_training_v1.py",
+                "tests/test_native_m5_passage_side_metrics_v1.py",
+                "tests/test_native_m5_passage_diagnosis_v1.py",
+                "tests/test_native_m5_passage_momentum_v1.py",
+                "tests/test_gx1_passage_handover_status.py",
+                "tests/test_native_m5_passage_swing_v1.py"
+              ],
+              "unchanged_optimizer_and_fit_functions": true
+            },
+            "compact_call_contrast_60": {
+              "2024_unvisited": {
+                "actual_up": 31379,
+                "contrast": 0.002386031506806447,
+                "correct_down": 10534,
+                "correct_minus_always_down": 555,
+                "correct_minus_always_up": -188,
+                "correct_up": 20657,
+                "down_calls": 21256,
+                "n": 62015,
+                "observed_up_given_down_call": 0.5044222807677832,
+                "observed_up_given_up_call": 0.5068083122745897,
+                "ties": 0,
+                "up_calls": 40759
+              },
+              "2024_visited": {
+                "actual_up": 1405,
+                "contrast": 0.030786487083241335,
+                "correct_down": 457,
+                "correct_minus_always_down": 33,
+                "correct_minus_always_up": 39,
+                "correct_up": 987,
+                "down_calls": 875,
+                "n": 2816,
+                "observed_up_given_down_call": 0.4777142857142857,
+                "observed_up_given_up_call": 0.508500772797527,
+                "ties": 0,
+                "up_calls": 1941
+              },
+              "2025": {
+                "actual_up": 32420,
+                "contrast": 0.0012219522590067738,
+                "correct_down": 9418,
+                "correct_minus_always_down": 187,
+                "correct_minus_always_up": -31,
+                "correct_minus_last": 539,
+                "correct_up": 22971,
+                "down_calls": 18867,
+                "n": 64622,
+                "observed_up_given_down_call": 0.5008215402554725,
+                "observed_up_given_up_call": 0.5020434925144793,
+                "ties": 0,
+                "up_calls": 45755
+              },
+              "2026": {
+                "actual_up": 15820,
+                "contrast": -0.0027153613602134133,
+                "correct_down": 9408,
+                "correct_minus_always_down": -125,
+                "correct_minus_always_up": 77,
+                "correct_minus_last": 247,
+                "correct_up": 6489,
+                "down_calls": 18739,
+                "n": 31842,
+                "observed_up_given_down_call": 0.4979454613373179,
+                "observed_up_given_up_call": 0.4952300999771045,
+                "ties": 0,
+                "up_calls": 13103
+              }
+            },
+            "compact_dev_contrasts": {
+              "2025": {
+                "10": {
+                  "actual_up": 23315,
+                  "contrast": 0.005620061143125809,
+                  "correct_down": 8220,
+                  "correct_minus_always_down": 164,
+                  "correct_minus_always_up": 94,
+                  "correct_minus_last": 426,
+                  "correct_up": 15189,
+                  "down_calls": 16345,
+                  "n": 46560,
+                  "observed_up_given_down_call": 0.4970939125114714,
+                  "observed_up_given_up_call": 0.5027139736545972,
+                  "ties": 1,
+                  "up_calls": 30214
+                },
+                "15": {
+                  "actual_up": 29476,
+                  "contrast": 0.004711419853938275,
+                  "correct_down": 9253,
+                  "correct_minus_always_down": 214,
+                  "correct_minus_always_up": 76,
+                  "correct_minus_last": 581,
+                  "correct_up": 20299,
+                  "down_calls": 18430,
+                  "n": 58814,
+                  "observed_up_given_down_call": 0.4979381443298969,
+                  "observed_up_given_up_call": 0.5026495641838352,
+                  "ties": 0,
+                  "up_calls": 40384
+                },
+                "20": {
+                  "actual_up": 31271,
+                  "contrast": 0.0045240116864258065,
+                  "correct_down": 9380,
+                  "correct_minus_always_down": 234,
+                  "correct_minus_always_up": 69,
+                  "correct_minus_last": 630,
+                  "correct_up": 21960,
+                  "down_calls": 18691,
+                  "n": 62377,
+                  "observed_up_given_down_call": 0.4981541918570435,
+                  "observed_up_given_up_call": 0.5026782035434693,
+                  "ties": 0,
+                  "up_calls": 43686
+                },
+                "25": {
+                  "actual_up": 31934,
+                  "contrast": 0.0027324779629129027,
+                  "correct_down": 9395,
+                  "correct_minus_always_down": 200,
+                  "correct_minus_always_up": 19,
+                  "correct_minus_last": 583,
+                  "correct_up": 22558,
+                  "down_calls": 18771,
+                  "n": 63687,
+                  "observed_up_given_down_call": 0.4994939001651484,
+                  "observed_up_given_up_call": 0.5022263781280613,
+                  "ties": 0,
+                  "up_calls": 44916
+                },
+                "30": {
+                  "actual_up": 32175,
+                  "contrast": 0.0022315194513332108,
+                  "correct_down": 9403,
+                  "correct_minus_always_down": 188,
+                  "correct_minus_always_up": 6,
+                  "correct_minus_last": 554,
+                  "correct_up": 22778,
+                  "down_calls": 18800,
+                  "n": 64168,
+                  "observed_up_given_down_call": 0.4998404255319149,
+                  "observed_up_given_up_call": 0.5020719449832481,
+                  "ties": 0,
+                  "up_calls": 45368
+                },
+                "45": {
+                  "actual_up": 32397,
+                  "contrast": 0.0014498187721604355,
+                  "correct_down": 9415,
+                  "correct_minus_always_down": 198,
+                  "correct_minus_always_up": -27,
+                  "correct_minus_last": 548,
+                  "correct_up": 22955,
+                  "down_calls": 18857,
+                  "n": 64569,
+                  "observed_up_given_down_call": 0.5007159145145039,
+                  "observed_up_given_up_call": 0.5021657332866644,
+                  "ties": 0,
+                  "up_calls": 45712
+                },
+                "60": {
+                  "actual_up": 32420,
+                  "contrast": 0.0012219522590067738,
+                  "correct_down": 9418,
+                  "correct_minus_always_down": 187,
+                  "correct_minus_always_up": -31,
+                  "correct_minus_last": 539,
+                  "correct_up": 22971,
+                  "down_calls": 18867,
+                  "n": 64622,
+                  "observed_up_given_down_call": 0.5008215402554725,
+                  "observed_up_given_up_call": 0.5020434925144793,
+                  "ties": 0,
+                  "up_calls": 45755
+                }
+              },
+              "2026": {
+                "10": {
+                  "actual_up": 11216,
+                  "contrast": -0.0006566326421977137,
+                  "correct_down": 6731,
+                  "correct_minus_always_down": -85,
+                  "correct_minus_always_up": 105,
+                  "correct_minus_last": 246,
+                  "correct_up": 4590,
+                  "down_calls": 13357,
+                  "n": 22622,
+                  "observed_up_given_down_call": 0.49606947667889495,
+                  "observed_up_given_up_call": 0.4954128440366973,
+                  "ties": 0,
+                  "up_calls": 9265
+                },
+                "15": {
+                  "actual_up": 14346,
+                  "contrast": -0.001953192891972752,
+                  "correct_down": 8583,
+                  "correct_minus_always_down": -120,
+                  "correct_minus_always_up": 106,
+                  "correct_minus_last": 265,
+                  "correct_up": 5869,
+                  "down_calls": 17060,
+                  "n": 28918,
+                  "observed_up_given_down_call": 0.49689331770222744,
+                  "observed_up_given_up_call": 0.4949401248102547,
+                  "ties": 0,
+                  "up_calls": 11858
+                },
+                "20": {
+                  "actual_up": 15249,
+                  "contrast": -0.0015413859491628238,
+                  "correct_down": 9118,
+                  "correct_minus_always_down": -124,
+                  "correct_minus_always_up": 122,
+                  "correct_minus_last": 269,
+                  "correct_up": 6253,
+                  "down_calls": 18114,
+                  "n": 30744,
+                  "observed_up_given_down_call": 0.4966324389974605,
+                  "observed_up_given_up_call": 0.4950910530482977,
+                  "ties": 0,
+                  "up_calls": 12630
+                },
+                "25": {
+                  "actual_up": 15583,
+                  "contrast": -0.002864437923827786,
+                  "correct_down": 9286,
+                  "correct_minus_always_down": -131,
+                  "correct_minus_always_up": 82,
+                  "correct_minus_last": 240,
+                  "correct_up": 6379,
+                  "down_calls": 18490,
+                  "n": 31379,
+                  "observed_up_given_down_call": 0.497782585181179,
+                  "observed_up_given_up_call": 0.4949181472573512,
+                  "ties": 0,
+                  "up_calls": 12889
+                },
+                "30": {
+                  "actual_up": 15710,
+                  "contrast": -0.0034328545575626193,
+                  "correct_down": 9350,
+                  "correct_minus_always_down": -141,
+                  "correct_minus_always_up": 74,
+                  "correct_minus_last": 221,
+                  "correct_up": 6434,
+                  "down_calls": 18626,
+                  "n": 31635,
+                  "observed_up_given_down_call": 0.4980135294749275,
+                  "observed_up_given_up_call": 0.4945806749173649,
+                  "ties": 0,
+                  "up_calls": 13009
+                },
+                "45": {
+                  "actual_up": 15810,
+                  "contrast": -0.0029620769748271852,
+                  "correct_down": 9403,
+                  "correct_minus_always_down": -130,
+                  "correct_minus_always_up": 75,
+                  "correct_minus_last": 243,
+                  "correct_up": 6482,
+                  "down_calls": 18731,
+                  "n": 31825,
+                  "observed_up_given_down_call": 0.49799797127756124,
+                  "observed_up_given_up_call": 0.4950358943027341,
+                  "ties": 0,
+                  "up_calls": 13094
+                },
+                "60": {
+                  "actual_up": 15820,
+                  "contrast": -0.0027153613602134133,
+                  "correct_down": 9408,
+                  "correct_minus_always_down": -125,
+                  "correct_minus_always_up": 77,
+                  "correct_minus_last": 247,
+                  "correct_up": 6489,
+                  "down_calls": 18739,
+                  "n": 31842,
+                  "observed_up_given_down_call": 0.4979454613373179,
+                  "observed_up_given_up_call": 0.4952300999771045,
+                  "ties": 0,
+                  "up_calls": 13103
+                }
+              }
+            },
+            "conclusion": "The compact call contrast is positive in 2025 and negative in Jan-Jun 2026 at all seven reported horizons. Sequence always UP. Both models below 0.5 within-day same-sign AUC in Q3 and Q4 TRAIN. Do not flip, retune or claim edge.",
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "last_issue_ns": 1782777300000000000,
+            "latest_maturity_ns": 1782863700000000000,
+            "market_rows_read": 0,
+            "method": "Use only aggregate counts. Unique confusion tables verified by both algebra and enumeration including the single tie at +10 in 2025. Purged rows more than 288 source positions away from visited rows, matched on latest direction and UTC day or month. Overlapping horizons are dependent.",
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T11:06:20.750344+00:00",
+            "optimizer_updates": 0,
+            "scope": "Archived +60 step 80, first 0.5 ATR side relative to +5. Compare unambiguous hits with known nonzero adjacent M5 movement. 2024 TRAIN has shared normalization. 2025 and January-June 2026 reused DEV counts only.",
+            "sources": {
+              "extension": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "monthly": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+                "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+              },
+              "purged": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/RESULT.json",
+                "sha256": "5da1b3d5cdb3201664fcb9b2532229360cf3b0197cfd9a821b490c186827205d"
+              },
+              "reference": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/RESULT.json",
+                "sha256": "a03f39e272e841edeb3048c0c98c5bcb1d8d11d43d5151951877be7d4ccaed0a"
+              }
+            },
+            "test_data_used": false,
+            "train_purged": {
+              "2024": {
+                "compact": {
+                  "daily": 0.48552192642401765,
+                  "monthly": 0.4942836684471633
+                },
+                "rows": 56194,
+                "same_sign_day": [
+                  1679298,
+                  1630672,
+                  1675284
+                ],
+                "same_sign_month": [
+                  32996599,
+                  32619360,
+                  33046452
+                ],
+                "sequence": {
+                  "daily": 0.4988048577441288,
+                  "monthly": 0.5007554263395448
+                }
+              },
+              "Q1": {
+                "compact": {
+                  "daily": 0.4789348743525801,
+                  "monthly": 0.48735392577492176
+                },
+                "rows": 13861,
+                "same_sign_day": [
+                  417040,
+                  399470,
+                  420530
+                ],
+                "same_sign_month": [
+                  8040005,
+                  7836656,
+                  8109258
+                ],
+                "sequence": {
+                  "daily": 0.5041842509111836,
+                  "monthly": 0.5043067759286219
+                }
+              },
+              "Q2": {
+                "compact": {
+                  "daily": 0.487151199284804,
+                  "monthly": 0.5020898923368368
+                },
+                "rows": 14094,
+                "same_sign_day": [
+                  420584,
+                  409776,
+                  424476
+                ],
+                "same_sign_month": [
+                  8306648,
+                  8341368,
+                  8362674
+                ],
+                "sequence": {
+                  "daily": 0.50462689973941,
+                  "monthly": 0.5033723591032147
+                }
+              },
+              "Q3": {
+                "compact": {
+                  "daily": 0.48318260003728025,
+                  "monthly": 0.48779156047643724
+                },
+                "rows": 14279,
+                "same_sign_day": [
+                  423817,
+                  409562,
+                  418166
+                ],
+                "same_sign_month": [
+                  8510670,
+                  8302866,
+                  8494376
+                ],
+                "sequence": {
+                  "daily": 0.4933332074928566,
+                  "monthly": 0.4990427310658268
+                }
+              },
+              "Q4": {
+                "compact": {
+                  "daily": 0.4928288864372261,
+                  "monthly": 0.49995048699663214
+                },
+                "rows": 13960,
+                "same_sign_day": [
+                  417857,
+                  411864,
+                  412112
+                ],
+                "same_sign_month": [
+                  8139276,
+                  8138470,
+                  8080144
+                ],
+                "sequence": {
+                  "daily": 0.493125638675432,
+                  "monthly": 0.4963674901797162
+                }
+              }
+            },
+            "train_q4_omissions": {
+              "compact": {
+                "2024-10": {
+                  "auc": 0.49883388075361523,
+                  "brier_gain": -9.536861122314587e-06,
+                  "log_gain": -1.9074471965220436e-05
+                },
+                "2024-11": {
+                  "auc": 0.49734750595514615,
+                  "brier_gain": -1.2261743013119318e-05,
+                  "log_gain": -2.452365714052342e-05
+                },
+                "2024-12": {
+                  "auc": 0.5044375647835206,
+                  "brier_gain": 1.3445429289083525e-05,
+                  "log_gain": 2.6891008562013065e-05
+                },
+                "all": {
+                  "auc": 0.5003026612875893,
+                  "brier_gain": -2.5705674858040296e-06,
+                  "log_gain": -5.141380638763517e-06
+                }
+              },
+              "sequence": {
+                "2024-10": {
+                  "auc": 0.4958616435488935,
+                  "brier_gain": -3.270769480941132e-05,
+                  "log_gain": -6.551478051431251e-05
+                },
+                "2024-11": {
+                  "auc": 0.4927718687849381,
+                  "brier_gain": -2.747660502158642e-05,
+                  "log_gain": -5.503145867064665e-05
+                },
+                "2024-12": {
+                  "auc": 0.49695300617626736,
+                  "brier_gain": -2.3713613303763133e-05,
+                  "log_gain": -4.7500945338215005e-05
+                },
+                "all": {
+                  "auc": 0.49518919103783143,
+                  "brier_gain": -2.785552687975383e-05,
+                  "log_gain": -5.579449820209814e-05
+                }
+              }
+            },
+            "train_quarterly": {
+              "2024": {
+                "actual_up": 31379,
+                "compact": {
+                  "auc_within_month": 0.4961609121641424,
+                  "balanced_accuracy": 0.5010751772837881,
+                  "brier_gain_vs_previous_issued": -1.4561526396894564e-06,
+                  "brier_gain_vs_scored_mean": -1.1128468877380504e-05,
+                  "log_gain_vs_previous_issued": -2.912329779336531e-06,
+                  "mean_p_up": 0.500599209807963,
+                  "meets_point_conditions": false,
+                  "up_calls": 40759
+                },
+                "rows": 62015,
+                "sequence": {
+                  "auc_within_month": 0.5009551219070556,
+                  "balanced_accuracy": 0.5,
+                  "brier_gain_vs_previous_issued": -7.4348569998883285e-06,
+                  "brier_gain_vs_scored_mean": -2.308971872810872e-06,
+                  "log_gain_vs_previous_issued": -1.4894683788568841e-05,
+                  "mean_p_up": 0.5187777497791641,
+                  "meets_point_conditions": false,
+                  "up_calls": 62015
+                }
+              },
+              "Q1": {
+                "actual_up": 7640,
+                "compact": {
+                  "auc_within_month": 0.4912412712074059,
+                  "balanced_accuracy": 0.5029183955068308,
+                  "brier_gain_vs_previous_issued": 1.258654427674366e-05,
+                  "brier_gain_vs_scored_mean": -1.3966949606231127e-05,
+                  "log_gain_vs_previous_issued": 2.5173756063812114e-05,
+                  "mean_p_up": 0.500320247522489,
+                  "meets_point_conditions": false,
+                  "up_calls": 8766
+                },
+                "rows": 15187,
+                "sequence": {
+                  "auc_within_month": 0.5025418223245043,
+                  "balanced_accuracy": 0.5,
+                  "brier_gain_vs_previous_issued": 3.268064776906776e-06,
+                  "brier_gain_vs_scored_mean": 3.5351435235808637e-06,
+                  "log_gain_vs_previous_issued": 6.534183568884799e-06,
+                  "mean_p_up": 0.518639125607241,
+                  "meets_point_conditions": true,
+                  "up_calls": 15187
+                }
+              },
+              "Q2": {
+                "actual_up": 7898,
+                "compact": {
+                  "auc_within_month": 0.5031652914622678,
+                  "balanced_accuracy": 0.5066590971405596,
+                  "brier_gain_vs_previous_issued": -1.8767738491354269e-06,
+                  "brier_gain_vs_scored_mean": 3.937873697706928e-06,
+                  "log_gain_vs_previous_issued": -3.7536099135593304e-06,
+                  "mean_p_up": 0.5007201596582622,
+                  "meets_point_conditions": false,
+                  "up_calls": 10353
+                },
+                "rows": 15680,
+                "sequence": {
+                  "auc_within_month": 0.5050145189067842,
+                  "balanced_accuracy": 0.5,
+                  "brier_gain_vs_previous_issued": -3.949989001328369e-06,
+                  "brier_gain_vs_scored_mean": 7.988502909617168e-06,
+                  "log_gain_vs_previous_issued": -7.915434898975171e-06,
+                  "mean_p_up": 0.5191348793439579,
+                  "meets_point_conditions": false,
+                  "up_calls": 15680
+                }
+              },
+              "Q3": {
+                "actual_up": 8132,
+                "compact": {
+                  "auc_within_month": 0.48994351278558795,
+                  "balanced_accuracy": 0.4933870373491623,
+                  "brier_gain_vs_previous_issued": -1.3416997653670215e-05,
+                  "brier_gain_vs_scored_mean": -2.772337754486376e-05,
+                  "log_gain_vs_previous_issued": -2.683443204742897e-05,
+                  "mean_p_up": 0.5008366858143473,
+                  "meets_point_conditions": false,
+                  "up_calls": 11669
+                },
+                "rows": 15854,
+                "sequence": {
+                  "auc_within_month": 0.5008986970895666,
+                  "balanced_accuracy": 0.5,
+                  "brier_gain_vs_previous_issued": -1.4347483900389868e-06,
+                  "brier_gain_vs_scored_mean": -5.936904503622831e-06,
+                  "log_gain_vs_previous_issued": -2.869521022352828e-06,
+                  "mean_p_up": 0.5184847860829198,
+                  "meets_point_conditions": false,
+                  "up_calls": 15854
+                }
+              },
+              "Q4": {
+                "actual_up": 7709,
+                "compact": {
+                  "auc_within_month": 0.5003026612875893,
+                  "balanced_accuracy": 0.49987952510882633,
+                  "brier_gain_vs_previous_issued": -2.5705674858156335e-06,
+                  "brier_gain_vs_scored_mean": -6.553901251898919e-06,
+                  "log_gain_vs_previous_issued": -5.141380638784554e-06,
+                  "mean_p_up": 0.5005060466048498,
+                  "meets_point_conditions": false,
+                  "up_calls": 9971
+                },
+                "rows": 15294,
+                "sequence": {
+                  "auc_within_month": 0.49518919103783143,
+                  "balanced_accuracy": 0.5,
+                  "brier_gain_vs_previous_issued": -2.7855526879672077e-05,
+                  "brier_gain_vs_scored_mean": -1.4908798025681236e-05,
+                  "log_gain_vs_previous_issued": -5.579449820192206e-05,
+                  "mean_p_up": 0.5188529518298562,
+                  "meets_point_conditions": false,
+                  "up_calls": 15294
+                }
+              }
+            },
+            "training_authorized": false,
+            "units": "Fractions. Conditional realized UP after UP minus after DOWN. Ties excluded from both groups and receive no directional credit. AUC pooled by eligible pairs. Brier and log gains are previous month reference minus model, actual previous forecast mean retained for omissions. Evaluating hard-call association is distinct from ranking original odds."
+          },
           "passage_recent_windows": {
             "accounting": "Reconstruct hit counts at fixed totals, actual UP, calls, ties and correct. Require a unique feasible integer table. A tie earns no directional credit. Average the recalls equally only when both classes are present. Compare with the archived 2024 class counts. Use exact fixed-marginal expected agreement for the descriptive excess count.",
             "age_days_at_2026_12_20_utc": 172,
@@ -38159,7 +38787,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
+    "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -38211,7 +38839,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T10:56:27.845706+00:00",
+    "observed_utc": "2026-12-20T11:06:20.750344+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -49642,8 +50270,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
-  "observed_utc": "2026-12-20T10:56:27.845706+00:00",
+  "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
+  "observed_utc": "2026-12-20T11:06:20.750344+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
