@@ -6,13 +6,62 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### COMPACT_BLOCKS 002 er klar for kildekvalifikasjon
+### COMPACT_BLOCKS 002 er fullført. Retningsskillet holder ikke innen måned
 
-Ingen aktiv eller klargjort plan. Samme kontroll på fryst steg 80.
-Bind månedene til TRAIN-radene uten vektoppdatering før utfall sjekkes.
-Januar 2021 gir ingen bidrag. Bevar alle 16 kalenderkvartaler, tolv
-tidspunkt per time, begge avstander og alle referanser. Ingen trening,
-DEV, TEST eller utvalg.
+Ingen aktiv eller klargjort plan. Ingen påvist edge. Trening, DEV og TEST
+er stengt. Den lille treningstesten MFIT er forbrukt. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_compact_blocks`.
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_blocks_v1.py) gjenskapte
+kompaktmodellens resultater ved fryst steg 80 per år og samlet. Samme
++60-prognose, begge avstander og 225 177 felles rader uten vektoppdatering.
+Måneder følger prognosetiden i UTC. 47 måneder hadde TRAIN-rader etter
+utelatelse av optimeringsbatcher. Januar 2021 var tom før utfallsfiltrering.
+Første kvartal har dermed bare februar og mars. Se 001 nedenfor.
+
+| Kompakt ved +60 | 0,5 M5-ATR | 1 M5-ATR |
+| --- | ---: | ---: |
+| AUC samlet | 0,502718 | 0,503956 |
+| AUC innen måned, vektet med antall par | 0,497656 | 0,496117 |
+| 2,5–97,5-persentiler for AUC innen måned | 0,494888–0,500300 | 0,492029–0,500169 |
+| Innen måned med lik siste M5-retning | 0,497736 | 0,496110 |
+| Innen måned i 2023 | 0,500414 | 0,497439 |
+| Innen måned ved alle entydige treff med kjent siste retning | 0,497859 | 0,496083 |
+| Måneder med flere treff enn både alltid OPP og alltid NED | 10 av 47 | 16 av 47 |
+
+**Hva forklarer antall treff?** Modellen valgte OPP på mellom 1,73 og
+94,94 % av radene per måned. Det er andel valg ved grensen 0,5.
+Andelen faktiske OPP-utfall var 47,75–52,14 % ved 0,5 ATR og 46,75–53,14 %
+ved 1 ATR. Ved 1 ATR var treffprosenten 50,48 %. Den lå 0,470 prosentpoeng
+over forventet samsvar fra de samlede andelene OPP-valg og OPP-utfall.
+Av dette var 0,418 prosentpoeng knyttet til samvariasjon mellom måneder.
+Innen måned sto 0,051 prosentpoeng igjen, med spenn fra −0,267 til
++0,341 ved ny vekting av kvartalene. Ved 0,5 ATR var utslaget innen
+måned −0,046 prosentpoeng. Avrundede tall.
+
+**Stabilitet.** 10 000 trekninger med tilbakelegging av 16 hele
+kalenderkvartaler ga samme konklusjon på felles og separate utvalg.
+Ved begge avstander var treff mot siste M5-retning bedre, mens spennet
+mot alltid NED og for Brier-forbedring mot 0,5 omfattet null.
+AUC innen måned ved 1 ATR lå under 0,5 i alle fire år. Etterkontroll med
+ett kvartal utelatt om gangen ga høyest 0,498437 og 0,496994 ved de to
+avstandene. Med én utstedelse per time slo modellen begge faste retninger
+på 5 og 7 av 12 mulige starttidspunkter. Alle tolv ble tatt med.
+Kvartalene kan være avhengige. Spennene er beskrivende. Overlappende
+historikk, felles normalisering og kjente utfall gir ingen uavhengig
+bekreftelse. Ingen reversering av signal, målendring eller ny trening.
+
+Kilde `d6648aaa5`, plan `881c8b0be233`, terminal `bf12d248fbf9`, resultat
+`e3fb746852f4`, SOURCE `d6cc6075ee01`, FINAL `d9ab4e511a49`. 153 og 10
+medlemmer kontrollert på samme disk. 103 tester, 1 340 tallkontroller,
+1 109 fremoverpass med kompakt. Ingen sekvensprognoser, gradienter eller
+oppdateringer. 111,75 s, 74 vaktsmålinger. Maks 50 °C GPU, 52 °C minne,
+137,94 W og 558 MiB.
+
+**Neste kontroll.** Undersøk hvorfor OPP-andelen varierer så mye.
+Begynn med eksisterende M5-bytte i DIAGNOSIS. Skill forskyvning i
+prognosenivå fra endring i rangering innen måned ved opprinnelig
+0,5 M5-ATR og +60 på fryst TRAIN. Behold alle familier og tidsrammer.
 
 ### COMPACT_BLOCKS 001 er avbrutt og forbrukt
 
@@ -880,7 +929,7 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001
-og M5_DISTANCE 001 er forbrukt.
+M5_DISTANCE 001, COMPACT_BLOCKS 001 og COMPACT_BLOCKS 002 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -889,7 +938,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se M5_DISTANCE 001 ovenfor.
+står uløst. Se M5_DISTANCE 001 og COMPACT_BLOCKS 002 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.

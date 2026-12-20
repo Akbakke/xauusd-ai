@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
-        "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
+        "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,8 +5520,8 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "COMPACT_BLOCKS 001 aborted at BLOCK_PERIOD. No result. Unvisited January 2021 is impossible given the first 8448 optimizer rows. No relaunch, training, DEV or TEST.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "COMPACT_BLOCKS 002 complete. Fixed TRAIN +60 compact on the same 225177 pairs. Both distances fail within-month stability. No optimizer updates, new DEV, TEST or promotion.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_compact_blocks",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -6493,6 +6493,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
           "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_compact_blocks_20261220_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/CLAIM.json",
+          "sha256": "b658124171dfc6fe27ae6649fe8fd1f6c8d327cf6c25586714e687eb71ea7298"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_CUDA_PREFLIGHT.json",
+          "sha256": "c31e869ebcb24cc9b36037cd29c7e4cfef9b9167041d8e4a8e63b43e7a59bd75"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_FINAL.receipt.json",
+          "sha256": "d9ab4e511a49a6f0b07b898dfb1f122757815de646bd03133c87c8620bc1a091"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_PLAN.json",
+          "sha256": "881c8b0be2335fd6fb35491241468cb7757d6e02a0a19f951e839e864c6627d4"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_PREFLIGHT.json",
+          "sha256": "10d80d2f3d5fbb1c16048319a045fcf643d725fa22c80a7ab44ab4c0e3a8ff27"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_SOURCE_QUALIFICATION.json",
+          "sha256": "46bcf34f5581f6c29b9fc436e73fd2e7daba6029c901cce361a6238f7eaa86ff"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/RESULT.json",
+          "sha256": "e3fb746852f402a48a18e32cc9102a5240a41d76f5e81c0f3c4b42f8d52dd411"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_SOURCE.receipt.json",
+          "sha256": "d6cc6075ee0192deb238e85b2f4e30a042e46c22ea31c1b067a0e8009d597a5d"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
+          "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
         },
         "training_authorized": false
       },
@@ -11879,7 +11924,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
+      "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11961,7 +12006,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T02:11:00.663122+00:00",
+      "observed_utc": "2026-12-20T02:18:44.601432+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11995,7 +12040,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
+        "current_milestone": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12422,6 +12467,376 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_compact_blocks": {
+            "TEST_authorized": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 1340,
+            "conclusion": "All four checks fail the bound stability rule. The positive pooled rank disappears within months, including when conditioning on the last M5 direction and when omitting any one quarter. At 1 ATR every year is below 0.5 on within-month rank. Wide swings in model sign despite much smaller label swings. No inversion, target change or new fit. No edge proven.",
+            "decision": "REJECT_COMPACT_STABILITY_AT_BOTH_DISTANCES",
+            "definition": "Original compact B256 +60 TRAIN predictions from step 80. Exact replay on paired and individual supports. Support determined before outcomes. First 33 optimizer batches exclude all January 2021. The first quarter has only February and March. All 47 represented UTC months retained, with sixteen aligned quarters and twelve disjoint hourly offsets. No independent sample.",
+            "dev_scored": false,
+            "focused_tests": 103,
+            "gradient_calls": 0,
+            "interpretation": "Within-month accuracy excess subtracts expected agreement from the observed forecast and outcome frequencies in each month. Between-month component is twice the row-weighted covariance of UP frequencies. Pair-weighted AUC within calendar months. Intervals from resampling 16 quarters with identical indices for all comparisons are descriptive. Independent count-based verification of quarter draws and interpolated percentiles. Omitting one quarter at a time is a sensitivity check.",
+            "months": 47,
+            "native_forwards": 1109,
+            "optimizer_updates": 0,
+            "paired": 225177,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_PLAN.json",
+              "sha256": "881c8b0be2335fd6fb35491241468cb7757d6e02a0a19f951e839e864c6627d4"
+            },
+            "quarter_draws": 10000,
+            "quarters": 16,
+            "ranges": {
+              "M5": {
+                "actual_up_rate": [
+                  0.46745195288282704,
+                  0.5313503102931736
+                ],
+                "paired_diagnostics": {
+                  "metrics": {
+                    "auc_excess": {
+                      "high": 0.00016949559412544963,
+                      "low": -0.007970934559027166,
+                      "positive_months": 21,
+                      "value": -0.0038834596356131868,
+                      "years": [
+                        -0.004005395167392411,
+                        -0.00501502582811902,
+                        -0.0025612546507515948,
+                        -0.003916073897621739
+                      ],
+                      "zero_months": 0
+                    },
+                    "brier": {
+                      "high": 1.9024421664481255e-05,
+                      "low": -7.892252039628005e-06,
+                      "positive_months": 27,
+                      "value": 5.999760053833999e-06,
+                      "years": [
+                        2.101845623919875e-06,
+                        7.584304970769159e-06,
+                        4.792931163906502e-06,
+                        8.952955281951158e-06
+                      ],
+                      "zero_months": 0
+                    },
+                    "same_last_auc_excess": {
+                      "high": 0.000170652482188682,
+                      "low": -0.008018650246512922,
+                      "positive_months": 21,
+                      "value": -0.0038903178394605635,
+                      "years": [
+                        -0.003942324427747306,
+                        -0.005096102853663108,
+                        -0.002497682254485379,
+                        -0.003974445377144547
+                      ],
+                      "zero_months": 0
+                    },
+                    "vs_down": {
+                      "high": 0.01068504530353873,
+                      "low": -0.0019312574282959862,
+                      "positive_months": 28,
+                      "value": 0.004334368074892196,
+                      "years": [
+                        0.0017237963146423617,
+                        0.0011067597479993189,
+                        -0.002455932557653452,
+                        0.016477418253222915
+                      ],
+                      "zero_months": 0
+                    },
+                    "vs_last": {
+                      "high": 0.010276662844788804,
+                      "low": 0.0031110447248364403,
+                      "positive_months": 29,
+                      "value": 0.006812418675086709,
+                      "years": [
+                        0.007410342777887854,
+                        0.0064873148305806235,
+                        0.005695673378387793,
+                        0.007717920259540681
+                      ],
+                      "zero_months": 0
+                    },
+                    "vs_up": {
+                      "high": 0.012178626472801886,
+                      "low": -0.0019912190648887023,
+                      "positive_months": 30,
+                      "value": 0.005173707794312918,
+                      "years": [
+                        0.005646918961759461,
+                        0.009790567001532437,
+                        0.010468194802480318,
+                        -0.005054213267309826
+                      ],
+                      "zero_months": 0
+                    },
+                    "within_month": {
+                      "high": 0.003413961414974233,
+                      "low": -0.002672496672825229,
+                      "positive_months": 27,
+                      "value": 0.000512152794891728,
+                      "years": [
+                        0.0006954725659391907,
+                        6.247774957431961e-05,
+                        0.0007353174772042746,
+                        0.000586342768865911
+                      ],
+                      "zero_months": 0
+                    }
+                  },
+                  "stable": false
+                }
+              },
+              "control": {
+                "actual_up_rate": [
+                  0.47751605995717344,
+                  0.5213999578325954
+                ],
+                "paired_diagnostics": {
+                  "metrics": {
+                    "auc_excess": {
+                      "high": 0.0003003897156633933,
+                      "low": -0.005111958707930403,
+                      "positive_months": 24,
+                      "value": -0.0023443387577892823,
+                      "years": [
+                        -0.0002970686690553327,
+                        -0.004404020846685,
+                        0.00041411538639404084,
+                        -0.004629921221143965
+                      ],
+                      "zero_months": 0
+                    },
+                    "brier": {
+                      "high": 1.112947597610275e-05,
+                      "low": -3.0628746211509e-06,
+                      "positive_months": 28,
+                      "value": 4.576940654951912e-06,
+                      "years": [
+                        8.511973835934155e-06,
+                        1.2591353337582634e-06,
+                        7.332171197354966e-06,
+                        1.8119835298615878e-06
+                      ],
+                      "zero_months": 0
+                    },
+                    "same_last_auc_excess": {
+                      "high": 0.0004113386168313448,
+                      "low": -0.005070357249439549,
+                      "positive_months": 24,
+                      "value": -0.0022638136687672295,
+                      "years": [
+                        -0.00017595470910684182,
+                        -0.004396729774025249,
+                        0.0005322178287602561,
+                        -0.004546240080575288
+                      ],
+                      "zero_months": 0
+                    },
+                    "vs_down": {
+                      "high": 0.005385812983927736,
+                      "low": -0.001548476671215884,
+                      "positive_months": 26,
+                      "value": 0.0019184907872473655,
+                      "years": [
+                        0.0002575787596592035,
+                        0.0006300017027073046,
+                        -0.000783808263080889,
+                        0.007291044138990865
+                      ],
+                      "zero_months": 1
+                    },
+                    "vs_last": {
+                      "high": 0.010167939992117441,
+                      "low": 0.0058334601617314455,
+                      "positive_months": 37,
+                      "value": 0.007993711613530689,
+                      "years": [
+                        0.008599167822468794,
+                        0.007100289460241785,
+                        0.00649689960287048,
+                        0.00983522581746777
+                      ],
+                      "zero_months": 0
+                    },
+                    "vs_up": {
+                      "high": 0.007389222780917233,
+                      "low": 0.00034142950040565905,
+                      "positive_months": 25,
+                      "value": 0.003965769150490503,
+                      "years": [
+                        0.00651872399445215,
+                        0.005704069470458028,
+                        0.00642722775726329,
+                        -0.002390506275078972
+                      ],
+                      "zero_months": 0
+                    },
+                    "within_month": {
+                      "high": 0.0012325871100073874,
+                      "low": -0.0022113653558384406,
+                      "positive_months": 24,
+                      "value": -0.0004564468390535091,
+                      "years": [
+                        0.0002964147847367124,
+                        -0.0008343237235904427,
+                        0.0003403221454672866,
+                        -0.0015073871218699746
+                      ],
+                      "zero_months": 0
+                    }
+                  },
+                  "stable": false
+                }
+              }
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/RESULT.json",
+              "sha256": "e3fb746852f402a48a18e32cc9102a5240a41d76f5e81c0f3c4b42f8d52dd411"
+            },
+            "review": {
+              "M5": {
+                "available": {
+                  "between_month_component": 0.0038056464761330507,
+                  "cross_month_auc": 0.5036101749437012,
+                  "failed_intervals": [
+                    "auc_excess",
+                    "brier",
+                    "same_last_auc_excess",
+                    "vs_down",
+                    "vs_up",
+                    "within_month"
+                  ],
+                  "failed_years": [
+                    "2021",
+                    "2022",
+                    "2023",
+                    "2024"
+                  ],
+                  "minimum_and_maximum_monthly_up_rate": [
+                    0.016846652267818573,
+                    0.9470609065155807
+                  ],
+                  "monthly_auc": 0.49608260035355667,
+                  "months_beating_both": 15,
+                  "offsets_beating_both": 6,
+                  "omit_any_quarter_monthly_auc": [
+                    0.49520469067582135,
+                    0.4968474761950205
+                  ],
+                  "pooled_hit_excess": 0.0039857509938057145,
+                  "within_month_hit_excess": 0.00018010451767264859
+                },
+                "paired": {
+                  "between_month_component": 0.004183749708765634,
+                  "cross_month_auc": 0.5041273693349728,
+                  "failed_intervals": [
+                    "auc_excess",
+                    "brier",
+                    "same_last_auc_excess",
+                    "vs_down",
+                    "vs_up",
+                    "within_month"
+                  ],
+                  "failed_years": [
+                    "2021",
+                    "2022",
+                    "2023",
+                    "2024"
+                  ],
+                  "minimum_and_maximum_monthly_up_rate": [
+                    0.017281644091546006,
+                    0.949357375791291
+                  ],
+                  "monthly_auc": 0.4961165403643868,
+                  "months_beating_both": 16,
+                  "offsets_beating_both": 7,
+                  "omit_any_quarter_monthly_auc": [
+                    0.4951564600929761,
+                    0.4969937251941985
+                  ],
+                  "pooled_hit_excess": 0.004695902503657368,
+                  "within_month_hit_excess": 0.000512152794891728
+                }
+              },
+              "control": {
+                "available": {
+                  "between_month_component": 0.0031275764728586663,
+                  "cross_month_auc": 0.5029566745192756,
+                  "failed_intervals": [
+                    "auc_excess",
+                    "brier",
+                    "same_last_auc_excess",
+                    "vs_down",
+                    "vs_up",
+                    "within_month"
+                  ],
+                  "failed_years": [
+                    "2021",
+                    "2022",
+                    "2024"
+                  ],
+                  "minimum_and_maximum_monthly_up_rate": [
+                    0.016220955721174924,
+                    0.9502532561505065
+                  ],
+                  "monthly_auc": 0.4978586069079475,
+                  "months_beating_both": 13,
+                  "offsets_beating_both": 5,
+                  "omit_any_quarter_monthly_auc": [
+                    0.49748033166014327,
+                    0.4985895991935789
+                  ],
+                  "pooled_hit_excess": 0.003097705361467029,
+                  "within_month_hit_excess": -2.9871111391603975e-05
+                },
+                "paired": {
+                  "between_month_component": 0.0032567755715958067,
+                  "cross_month_auc": 0.502828990799251,
+                  "failed_intervals": [
+                    "auc_excess",
+                    "brier",
+                    "same_last_auc_excess",
+                    "vs_down",
+                    "within_month"
+                  ],
+                  "failed_years": [
+                    "2021",
+                    "2022",
+                    "2024"
+                  ],
+                  "minimum_and_maximum_monthly_up_rate": [
+                    0.017281644091546006,
+                    0.949357375791291
+                  ],
+                  "monthly_auc": 0.4976556612422107,
+                  "months_beating_both": 10,
+                  "offsets_beating_both": 5,
+                  "omit_any_quarter_monthly_auc": [
+                    0.49719457159459324,
+                    0.4984370229125052
+                  ],
+                  "pooled_hit_excess": 0.002800328732542212,
+                  "within_month_hit_excess": -0.0004564468390535091
+                }
+              }
+            },
+            "seed": 20261220,
+            "sequence_forwards": 0,
+            "sources": 128,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
+              "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
+            },
+            "training_authorized": false,
+            "unvisited": 262883,
+            "unvisited_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a"
           },
           "passage_conditional_batches": {
             "TEST_authorized": false,
@@ -18099,9 +18514,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -19502,8 +19917,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
-      "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
+      "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -19517,8 +19932,8 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "COMPACT_BLOCKS 001 aborted at BLOCK_PERIOD. No result. Unvisited January 2021 is impossible given the first 8448 optimizer rows. No relaunch, training, DEV or TEST.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "COMPACT_BLOCKS 002 complete. Fixed TRAIN +60 compact on the same 225177 pairs. Both distances fail within-month stability. No optimizer updates, new DEV, TEST or promotion.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_compact_blocks",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -19532,7 +19947,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
+    "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -19584,7 +19999,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T02:11:00.663122+00:00",
+    "observed_utc": "2026-12-20T02:18:44.601432+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -19825,9 +20240,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -20665,6 +21080,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001/TERMINAL.json",
       "sha256": "3507a11a97b2c150953bf211c4b5a02740351c55206487d233c67b13ec6e5055"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_compact_blocks_20261220_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/CLAIM.json",
+      "sha256": "b658124171dfc6fe27ae6649fe8fd1f6c8d327cf6c25586714e687eb71ea7298"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_CUDA_PREFLIGHT.json",
+      "sha256": "c31e869ebcb24cc9b36037cd29c7e4cfef9b9167041d8e4a8e63b43e7a59bd75"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_FINAL.receipt.json",
+      "sha256": "d9ab4e511a49a6f0b07b898dfb1f122757815de646bd03133c87c8620bc1a091"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_PLAN.json",
+      "sha256": "881c8b0be2335fd6fb35491241468cb7757d6e02a0a19f951e839e864c6627d4"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_PREFLIGHT.json",
+      "sha256": "10d80d2f3d5fbb1c16048319a045fcf643d725fa22c80a7ab44ab4c0e3a8ff27"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_SOURCE_QUALIFICATION.json",
+      "sha256": "46bcf34f5581f6c29b9fc436e73fd2e7daba6029c901cce361a6238f7eaa86ff"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/RESULT.json",
+      "sha256": "e3fb746852f402a48a18e32cc9102a5240a41d76f5e81c0f3c4b42f8d52dd411"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002_SOURCE.receipt.json",
+      "sha256": "d6cc6075ee0192deb238e85b2f4e30a042e46c22ea31c1b067a0e8009d597a5d"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002/TERMINAL.json",
+      "sha256": "bf12d248fbf995e933624b0334dce4344d489fbcae117dd8b31f22087e8b2b1d"
     },
     "training_authorized": false
   },
@@ -29725,14 +30185,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Correct the calendar support check only. January 2021 has at most 8075 M5 slots from the first issue, covered by the 8448-row visited prefix. Preserve all data, calendar quarters, comparisons and original restrictions. Require a separate new plan after a focused regression check. No training, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T02:11:00.663122+00:00",
+  "next_action": "Reject both pooled compact signals for selection. Isolate why the fraction of compact UP calls drifts by month. Start with existing DIAGNOSIS M5 sensitivity, separating changes in signed score levels from changes in rank within a month. Use only the original 0.5 M5 ATR at +60, frozen TRAIN. Preserve every input route. No score inversion, selection, new training, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T02:18:44.601432+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_COMPACT_BLOCKS_ABORTED_CALENDAR_NO_TRAINING",
+  "status": "FIRST_PASSAGE_COMPACT_BLOCKS_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
