@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_PAST_RANK_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_PAST_RANK_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
-        "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/TERMINAL.json",
+        "sha256": "1ff0156990e38d7cdc850ab50c57bb6ec307c5ad3d07369ea09d178c1880b0c6"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "PURGED_SIDE 001 complete. Separated TRAIN target windows, 216369 scored +60 observations. Reused one immutable score file. No model loads, fitting, DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "PAST_RANK 001 complete. Chronological comparison on 204367 TRAIN +60 outcomes. No model loads, fitting, DEV, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_purged_side",
+      "latest_terminal_role": "paired_passage_past_rank",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7522,6 +7522,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
           "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_past_rank_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/CLAIM.json",
+          "sha256": "ab865c9fa11dd8b1313318ebc09de6dcd582e5a681e23f6e740b5e91715de25d"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "9e5000c80697e1eeed84291d9bab699586d5672080ba9c349ff98a84de62b114"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_FINAL.receipt.json",
+          "sha256": "298fcb1860febda0802c93318169097389540a1f8a2d7a4d624066df6301a194"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_PLAN.json",
+          "sha256": "68d1739afd8af4a70a2f6be67de83dfcf55f2070af186fe14fa6f45815341c08"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_PREFLIGHT.json",
+          "sha256": "21b73e10702615a0e87c876d7f35463066ae60e60355da6ac46aa18e2aeae919"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "25fb9c6063215c0d26f3fed902afa46b2485e79a848250a19d39f9bd117212e0"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/RESULT.json",
+          "sha256": "756015eae07f3762c7652673d4564dfb938d7bd15666f22af19798b8a278bbd1"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_SOURCE.receipt.json",
+          "sha256": "9db1db1b50355d6e100ace2bd3da2f5b9884c6cdf6c7df3a5157ce127733457a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/TERMINAL.json",
+          "sha256": "1ff0156990e38d7cdc850ab50c57bb6ec307c5ad3d07369ea09d178c1880b0c6"
         },
         "training_authorized": false
       },
@@ -12284,7 +12329,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
+      "next_action": "Stop schedule changes and ranking variants. Test the common hidden level in the sequence readout as a source of excess UP movement. Use a single fixed hidden center from only the 8192 source TRAIN rows at INITIAL, with their original dropout replay for CONDITIONAL_BATCHES. Zero initial residual gives identical logits before any movement. Subtract the same vector from the hidden input for all sequence readout rows. No change to the compact control, losses, moments, features, masks, clocks, or source or probe membership. First qualify on synthetic inputs by an independent gradient check and verify no use of probe outcomes in the center. Then require one new exact frozen TRAIN admission before real inputs, reproduce original first directions on 32 batches and the same 8192 disjoint probes including 2023 and 2024. Require smaller mean absolute level movement, better matched ranking, separation and Brier and no worse side NLL overall, in 2023 and in 2024, including leave-one-batch-out robustness. No optimizer step, candidate selection on DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12366,7 +12411,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T04:32:28.543063+00:00",
+      "observed_utc": "2026-12-20T04:48:02.159229+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12400,7 +12445,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
+        "current_milestone": "Stop schedule changes and ranking variants. Test the common hidden level in the sequence readout as a source of excess UP movement. Use a single fixed hidden center from only the 8192 source TRAIN rows at INITIAL, with their original dropout replay for CONDITIONAL_BATCHES. Zero initial residual gives identical logits before any movement. Subtract the same vector from the hidden input for all sequence readout rows. No change to the compact control, losses, moments, features, masks, clocks, or source or probe membership. First qualify on synthetic inputs by an independent gradient check and verify no use of probe outcomes in the center. Then require one new exact frozen TRAIN admission before real inputs, reproduce original first directions on 32 batches and the same 8192 disjoint probes including 2023 and 2024. Require smaller mean absolute level movement, better matched ranking, separation and Brier and no worse side NLL overall, in 2023 and in 2024, including leave-one-batch-out robustness. No optimizer step, candidate selection on DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -21778,6 +21823,991 @@
             "test_data_used": false,
             "updates_per_arm": 4
           },
+          "passage_past_rank": {
+            "TEST_authorized": false,
+            "arm_order": [
+              "compact",
+              "sequence"
+            ],
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "conclusion": "The compact negative daily AUC excess comes from its earlier-outcome term. Neither later-outcome term excludes zero. Neither model shows stable association with its own first side when compared to previous forecasts alone. Sequence remains UP on all 204367 evaluated issues. No reversal, deployment or directional or economic edge.",
+            "decision": "REJECT_STABLE_DIRECTION_AGAINST_PAST_SCORES",
+            "definition": "On PURGED_SIDE TRAIN, decompose daily same-sign AUC excess into later-label and earlier-label terms centered at the fixed prior. Repeat for pairs separated by at least an hour. Separately, rank each retained finite score against all same-sign finite scores retained on the same UTC date at least 60 minutes earlier, regardless of outcome. Use mean signed difference in order with ties zero. Among unique current outcomes with history, weight issues equally. Test mean rank times (UP minus prior) and report mean UP rank minus mean DOWN rank. Require both positive in both signs, every year, each of twelve offsets and at the pooled lower paired quarter percentile. No ranking by future availability.",
+            "dev_scored": false,
+            "evaluated_sha256": "3e0a0e3902b83118e5ec3a907b314de0d596c919521f93e2eef6ba320112a628",
+            "focused_tests": 69,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_HOST_20261220T043941641471Z.json",
+              "sha256": "656a7b613c9dff2963b2f66a928ce4be3a7ee1b0f314394d127539790af153e7"
+            },
+            "interpretation": "For each same-sign date pair include the order sign times the later outcome minus the prior, and the negative order sign times the earlier outcome minus the same prior. Divide by twice the different-outcome pairs. Equal labels cancel only in the sum. The descriptive terms add to AUC minus half. The separate chronological rank per issue is in [-1,1] and uses no reference labels. The current outcome must resolve for scoring. TRAIN remains reused.",
+            "issue_fields": [
+              "mean_rank_times_up_minus_prior",
+              "up_minus_down_mean_rank"
+            ],
+            "minimum_age_minutes": [
+              0,
+              60
+            ],
+            "minimum_separation_ns": 90000000000000,
+            "native_forwards": 0,
+            "no_forecast_or_sign": 2010,
+            "offset_minutes": [
+              "0",
+              "5",
+              "10",
+              "15",
+              "20",
+              "25",
+              "30",
+              "35",
+              "40",
+              "45",
+              "50",
+              "55"
+            ],
+            "optimizer_updates": 0,
+            "order_question": "Use verified SCHEDULE_COVERAGE counts and logged norms only. Can a single chronological round robin of years reduce excess recency of the +1440 INITIAL continuation and UP level scores? Fixed prefix 32, identical 48 whole batches. Preserve order within each year. Compare original to twelve rounds of 2021 through 2024. Normalize beta1 memory across prefix and extension, with unit weights and with each arm's original clip factor held with its batch. Reference after step 32 replaces extension increments by their complete 48-batch mean numerator and denominator. Require lower RMS error at twelve completed rounds and lower absolute terminal error for both coordinates in every weighting. Report terminal 2023 and 2024 shares. Compare terminal values with TRAIN and unweighted extension. This tests order only. No schedule or seed search, no change of membership, no model call, fit, DEV, TEST or relaunch.",
+            "order_review": {
+              "beta1": 0.9,
+              "checks": 447,
+              "conclusion": "Equal-year rotation reduces the late-year concentration and both RMS deviations but raises the terminal level error in all weightings. The membership still gives a continuation score of opposite sign from TRAIN. No schedule change. This is not a replay of actual learning, which would change gradients, clipping and second moments.",
+              "decision": "REJECT_YEAR_ROUND_ROBIN",
+              "definition": "Order-only comparison at the INITIAL prior, using the 80-batch design and separately the original observed clip multipliers held with their batches. RMS and terminal absolute error compare against constant representative extension increments. Both numerators and effective masses are smoothed at beta1. Divide by the sum of time times clip for shares and normalized terms. To reproduce the old time-only denominator multiply the normalized terminal by mean_clip. The 2021 share is for its twelve extension batches. The prefix is separate.",
+              "extension": [
+                0.011719132666862949,
+                0.003746888168447735
+              ],
+              "fields": [
+                "continuation",
+                "level"
+              ],
+              "long": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "max_error": 2.220446049250313e-16,
+              "passed": false,
+              "question_policy_sha256": "8e63c91ab7042106426375c604cf9ff1c530d3386ba4d7ff0a2f35ee77c2513a",
+              "results": {
+                "compact": {
+                  "improves": {
+                    "absolute": [
+                      true,
+                      false
+                    ],
+                    "rms": [
+                      true,
+                      true
+                    ]
+                  },
+                  "original": {
+                    "absolute": [
+                      0.010737465077929664,
+                      0.002190390502930314
+                    ],
+                    "contributions": [
+                      [
+                        -3.780016627565144e-05,
+                        -3.405183815652304e-05
+                      ],
+                      [
+                        -2.929499188494955e-06,
+                        -8.783883693647108e-05
+                      ],
+                      [
+                        0.0008497701471112481,
+                        0.0002803124711060241
+                      ],
+                      [
+                        0.0015103526997915792,
+                        0.005083253031256054
+                      ],
+                      [
+                        0.02011470965320261,
+                        0.0008379331549982043
+                      ]
+                    ],
+                    "mean_clip": 0.9982046399568935,
+                    "rms": [
+                      0.007562478474357525,
+                      0.0061688844564686705
+                    ],
+                    "shares": [
+                      0.006156606913411479,
+                      0.01619832850365438,
+                      0.05555493238022402,
+                      0.20307196709327652,
+                      0.7190181651094337
+                    ],
+                    "terminal": [
+                      0.02243410283464129,
+                      0.0060796079822672865
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.022393825542809033,
+                      0.006068692897018172
+                    ]
+                  },
+                  "passed": false,
+                  "reference": [
+                    0.011696637756711627,
+                    0.0038892174793369724
+                  ],
+                  "round_robin": {
+                    "absolute": [
+                      0.0017985956325705828,
+                      0.008895107033881307
+                    ],
+                    "contributions": [
+                      [
+                        -3.800070636772225e-05,
+                        -3.4232492355483214e-05
+                      ],
+                      [
+                        0.0012840445247115128,
+                        0.0008082849601642283
+                      ],
+                      [
+                        0.004682118337265562,
+                        0.0030307252321464264
+                      ],
+                      [
+                        -0.0005475380676056366,
+                        0.009651924146368188
+                      ],
+                      [
+                        0.00811460930127849,
+                        -0.0006723773331050787
+                      ]
+                    ],
+                    "mean_clip": 0.9929368418147915,
+                    "rms": [
+                      0.0056732713587493095,
+                      0.005122245192521591
+                    ],
+                    "shares": [
+                      0.006189269376011662,
+                      0.21217612449724588,
+                      0.22863784817781646,
+                      0.2619458327126492,
+                      0.2910509252362769
+                    ],
+                    "terminal": [
+                      0.01349523338928221,
+                      0.01278432451321828
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.013399914421107401,
+                      0.01269402680689038
+                    ]
+                  }
+                },
+                "sequence": {
+                  "improves": {
+                    "absolute": [
+                      true,
+                      false
+                    ],
+                    "rms": [
+                      true,
+                      true
+                    ]
+                  },
+                  "original": {
+                    "absolute": [
+                      0.01166931778904266,
+                      0.00592789530390948
+                    ],
+                    "contributions": [
+                      [
+                        -6.169502326731395e-05,
+                        -3.180316910546228e-05
+                      ],
+                      [
+                        1.2386963549978781e-05,
+                        -0.0001207352718466906
+                      ],
+                      [
+                        0.0008649706567107633,
+                        0.0003075471606731889
+                      ],
+                      [
+                        0.001127457817056829,
+                        0.005528965995837543
+                      ],
+                      [
+                        0.021045596178215262,
+                        0.005827932999917925
+                      ]
+                    ],
+                    "mean_clip": 0.5995804536953838,
+                    "rms": [
+                      0.007463549226304648,
+                      0.007107001413954846
+                    ],
+                    "shares": [
+                      0.007364562578932636,
+                      0.01643339895615978,
+                      0.05206884113777159,
+                      0.2224991365013293,
+                      0.7016340608258067
+                    ],
+                    "terminal": [
+                      0.022988716592265514,
+                      0.011511907715476503
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.013783585124265155,
+                      0.006902314850944791
+                    ]
+                  },
+                  "passed": false,
+                  "reference": [
+                    0.011319398803222854,
+                    0.005584012411567023
+                  ],
+                  "round_robin": {
+                    "absolute": [
+                      0.0018775370958879802,
+                      0.010110306361317746
+                    ],
+                    "contributions": [
+                      [
+                        -6.077305472922641e-05,
+                        -3.1327903520430104e-05
+                      ],
+                      [
+                        0.0015244475485874443,
+                        9.978749571374962e-05
+                      ],
+                      [
+                        0.0052938186106447245,
+                        0.0032602793658411356
+                      ],
+                      [
+                        -0.0015275321942062252,
+                        0.01135937634779688
+                      ],
+                      [
+                        0.007966974988814119,
+                        0.0010062034670534274
+                      ]
+                    ],
+                    "mean_clip": 0.6086764966180633,
+                    "rms": [
+                      0.007432672925666099,
+                      0.005283326811040084
+                    ],
+                    "shares": [
+                      0.007254506781317758,
+                      0.2004461384105637,
+                      0.22454005080340567,
+                      0.3030024539926234,
+                      0.2647568500120894
+                    ],
+                    "terminal": [
+                      0.013196935899110834,
+                      0.01569431877288477
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.008032664709163934,
+                      0.009552762967486604
+                    ]
+                  }
+                },
+                "unclipped": {
+                  "improves": {
+                    "absolute": [
+                      true,
+                      false
+                    ],
+                    "rms": [
+                      true,
+                      true
+                    ]
+                  },
+                  "original": {
+                    "absolute": [
+                      0.010780934125001848,
+                      0.0023298069797061645
+                    ],
+                    "contributions": [
+                      [
+                        -3.773230136749736e-05,
+                        -3.399070284690249e-05
+                      ],
+                      [
+                        -2.9242396827056297e-06,
+                        -8.768113459840235e-05
+                      ],
+                      [
+                        0.0008447328936299976,
+                        0.0002307940555596021
+                      ],
+                      [
+                        0.0015076410729033755,
+                        0.005074126761874739
+                      ],
+                      [
+                        0.02007859650721256,
+                        0.0008364287632929264
+                      ]
+                    ],
+                    "mean_clip": 0.9999999999999998,
+                    "rms": [
+                      0.007555165505859618,
+                      0.006118949670953944
+                    ],
+                    "shares": [
+                      0.006145553587358027,
+                      0.016169246671893806,
+                      0.057250551317537444,
+                      0.20270737979768225,
+                      0.7177272686255284
+                    ],
+                    "terminal": [
+                      0.022390313932695735,
+                      0.0060196777432819605
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.02239031393269573,
+                      0.006019677743281959
+                    ]
+                  },
+                  "passed": false,
+                  "reference": [
+                    0.011609379807693887,
+                    0.003689870763575796
+                  ],
+                  "round_robin": {
+                    "absolute": [
+                      0.0017767195250081164,
+                      0.008811324646826456
+                    ],
+                    "contributions": [
+                      [
+                        -3.773230136749736e-05,
+                        -3.399070284690249e-05
+                      ],
+                      [
+                        0.0012749751151166248,
+                        0.0008025759156318638
+                      ],
+                      [
+                        0.004635232706402193,
+                        0.002816487343927744
+                      ],
+                      [
+                        -0.0005436707196217138,
+                        0.009583751079330757
+                      ],
+                      [
+                        0.008057294532172396,
+                        -0.0006676282256412088
+                      ]
+                    ],
+                    "mean_clip": 0.9999999999999998,
+                    "rms": [
+                      0.005566368778727056,
+                      0.004981912450821725
+                    ],
+                    "shares": [
+                      0.006145553587358027,
+                      0.21067749096679733,
+                      0.23408610107421926,
+                      0.26009566786024363,
+                      0.2889951865113818
+                    ],
+                    "terminal": [
+                      0.013386099332702003,
+                      0.012501195410402252
+                    ],
+                    "time_only_denominator_terminal": [
+                      0.013386099332702,
+                      0.012501195410402248
+                    ]
+                  }
+                }
+              },
+              "shares": [
+                "prefix",
+                "2021",
+                "2022",
+                "2023",
+                "2024"
+              ],
+              "short": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FIT_20261219_001/RESULT.json",
+                "sha256": "102db00b45b21dec32ea2b67c3ea6039bafc95aa3cb0426a3789b1eee45f7434"
+              },
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+              },
+              "train": [
+                -0.004015814038727631,
+                1.1382809294595934e-08
+              ],
+              "verification": "Step, Support, count and cell matches on all 80. Five archived time and clip checks per arm. Scalar recurrences versus geometric sums every four steps. Annual contributions and both clip denominators checked. No payload opens."
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_PLAN.json",
+              "sha256": "68d1739afd8af4a70a2f6be67de83dfcf55f2070af186fe14fa6f45815341c08"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/RESULT.json",
+              "sha256": "756015eae07f3762c7652673d4564dfb938d7bd15666f22af19798b8a278bbd1"
+            },
+            "retained": 237056,
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "scored_sha256": "3517d2802561c2564ef054c16e05e2fd82ffdbe9c2efbe2170f25e3283302a53",
+            "sequence_forwards": 0,
+            "sign_order": [
+              1,
+              -1
+            ],
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 146,
+            "summary": {
+              "compact": {
+                "annual_terms": [
+                  [
+                    [
+                      0.48153281838430956,
+                      0.002577511303669483,
+                      -0.021044692919359925
+                    ],
+                    [
+                      0.48501923549898435,
+                      0.002919477441762572,
+                      -0.01790024194277824
+                    ]
+                  ],
+                  [
+                    [
+                      0.4733148532571283,
+                      -0.0032601576827502522,
+                      -0.02342498906012144
+                    ],
+                    [
+                      0.4758150165639067,
+                      -0.003403260349925186,
+                      -0.02078172308616811
+                    ]
+                  ],
+                  [
+                    [
+                      0.48590001640053077,
+                      0.0006945519813307343,
+                      -0.014794535580799954
+                    ],
+                    [
+                      0.4885815739249427,
+                      0.0009322357618032004,
+                      -0.012350661836860498
+                    ]
+                  ],
+                  [
+                    [
+                      0.48552192642401765,
+                      0.0015206526800188329,
+                      -0.015998726256001176
+                    ],
+                    [
+                      0.48757920788558506,
+                      0.0017880035121317877,
+                      -0.014208795626546734
+                    ]
+                  ]
+                ],
+                "lower": [
+                  -0.0015391276644404317,
+                  -0.006168346755022894
+                ],
+                "offsets": [
+                  [
+                    -0.0051880003296608515,
+                    -0.02068470168875397
+                  ],
+                  [
+                    -0.006973920590070918,
+                    -0.02851674404942205
+                  ],
+                  [
+                    -0.0018343336842398172,
+                    -0.007269227381576839
+                  ],
+                  [
+                    0.0021693400774248387,
+                    0.00855898383393934
+                  ],
+                  [
+                    -0.002420520240521886,
+                    -0.009776965297662726
+                  ],
+                  [
+                    0.00021296295921541722,
+                    0.0009093159774823613
+                  ],
+                  [
+                    -0.0003709632861354185,
+                    -0.002188180218550568
+                  ],
+                  [
+                    0.0022280566785189753,
+                    0.008950884365044895
+                  ],
+                  [
+                    0.004429935331269991,
+                    0.01768227920685351
+                  ],
+                  [
+                    -0.0013435900933342633,
+                    -0.005862262477534487
+                  ],
+                  [
+                    0.00424873261461055,
+                    0.016996446611399714
+                  ],
+                  [
+                    0.007721378774266894,
+                    0.03176773674789633
+                  ]
+                ],
+                "passes": false,
+                "pooled": [
+                  0.00024967275795182293,
+                  0.000986994121497953
+                ],
+                "signs": [
+                  [
+                    -0.0007161542937420105,
+                    -0.0027955053011567282
+                  ],
+                  [
+                    0.0012255232961052459,
+                    0.0050509819383735876
+                  ]
+                ],
+                "terms": [
+                  [
+                    0.4815652208067865,
+                    0.0002975879285519247,
+                    -0.01873236712176542
+                  ],
+                  [
+                    0.484215469461135,
+                    0.00046724286839747414,
+                    -0.016251773407262526
+                  ]
+                ],
+                "terms_lower": [
+                  [
+                    0.4779192229569686,
+                    -0.0017295297436780766,
+                    -0.020857850213100496
+                  ],
+                  [
+                    0.48044056146560293,
+                    -0.0017537546649955924,
+                    -0.018392150809786234
+                  ]
+                ],
+                "terms_upper": [
+                  [
+                    0.4851328372811745,
+                    0.002327182996812254,
+                    -0.01650943321333172
+                  ],
+                  [
+                    0.4879765763773987,
+                    0.0026830881508617026,
+                    -0.01402179728669008
+                  ]
+                ],
+                "upper": [
+                  0.0021037668256166826,
+                  0.008447126441906776
+                ],
+                "years": [
+                  [
+                    0.0027770372387992,
+                    0.011190708899705535
+                  ],
+                  [
+                    -0.0029936782900060427,
+                    -0.012389806783500438
+                  ],
+                  [
+                    -2.3479841314732202e-05,
+                    -0.00027445350644269076
+                  ],
+                  [
+                    0.0015846648523768676,
+                    0.0059982605316602905
+                  ]
+                ]
+              },
+              "offsets": [
+                [
+                  19498,
+                  18045,
+                  17345,
+                  16150,
+                  7978
+                ],
+                [
+                  18846,
+                  17633,
+                  17561,
+                  16509,
+                  8186
+                ],
+                [
+                  19703,
+                  18482,
+                  18386,
+                  17308,
+                  8672
+                ],
+                [
+                  19697,
+                  18532,
+                  18390,
+                  17335,
+                  8624
+                ],
+                [
+                  19702,
+                  18591,
+                  18434,
+                  17422,
+                  8690
+                ],
+                [
+                  19684,
+                  18589,
+                  17864,
+                  16885,
+                  8309
+                ],
+                [
+                  19674,
+                  18586,
+                  18220,
+                  17200,
+                  8725
+                ],
+                [
+                  19702,
+                  18620,
+                  18464,
+                  17456,
+                  8754
+                ],
+                [
+                  19678,
+                  18599,
+                  18415,
+                  17424,
+                  8777
+                ],
+                [
+                  19677,
+                  18601,
+                  18493,
+                  17510,
+                  8958
+                ],
+                [
+                  19668,
+                  18594,
+                  18111,
+                  17167,
+                  8568
+                ],
+                [
+                  19517,
+                  18447,
+                  16686,
+                  16001,
+                  7740
+                ]
+              ],
+              "pairs": [
+                6466717,
+                5956148
+              ],
+              "sequence": {
+                "annual_terms": [
+                  [
+                    [
+                      0.49953109100890614,
+                      -0.001383695186560118,
+                      0.0009147861954662417
+                    ],
+                    [
+                      0.4993039087384124,
+                      -0.001732707407824514,
+                      0.00103661614623691
+                    ]
+                  ],
+                  [
+                    [
+                      0.49760193344673653,
+                      0.0005708326507905767,
+                      -0.0029688992040540715
+                    ],
+                    [
+                      0.4979799010816929,
+                      0.0007334383432294758,
+                      -0.002753537261536598
+                    ]
+                  ],
+                  [
+                    [
+                      0.5003366581682098,
+                      0.0010018633057831787,
+                      -0.0006652051375733711
+                    ],
+                    [
+                      0.5009574989621968,
+                      0.0012591808846164894,
+                      -0.000301681922419727
+                    ]
+                  ],
+                  [
+                    [
+                      0.4988048577441288,
+                      0.0006221085438225609,
+                      -0.0018172507996937642
+                    ],
+                    [
+                      0.4990318228045006,
+                      0.000369878432477737,
+                      -0.0013380556279771192
+                    ]
+                  ]
+                ],
+                "lower": [
+                  -0.0010768421705768336,
+                  -0.004400821912736816
+                ],
+                "offsets": [
+                  [
+                    -0.0008825089612406681,
+                    -0.0035630310732197
+                  ],
+                  [
+                    -0.0004869027777905437,
+                    -0.0012372520752487806
+                  ],
+                  [
+                    0.0018369542726652819,
+                    0.007308624724550384
+                  ],
+                  [
+                    -0.000152468146145739,
+                    -0.00051008003945637
+                  ],
+                  [
+                    0.0016497637852490685,
+                    0.006599124253876465
+                  ],
+                  [
+                    0.004221391747804811,
+                    0.01610641297380186
+                  ],
+                  [
+                    -0.005327647588097282,
+                    -0.02032338224108018
+                  ],
+                  [
+                    -0.00033926181290484033,
+                    -0.0012653370869123264
+                  ],
+                  [
+                    -0.003914070079802222,
+                    -0.01514491983985659
+                  ],
+                  [
+                    0.00014225506392465627,
+                    0.0019962297417485293
+                  ],
+                  [
+                    0.0021163870842315206,
+                    0.008357889422706943
+                  ],
+                  [
+                    0.0012818312284667438,
+                    0.0013066257228840361
+                  ]
+                ],
+                "passes": false,
+                "pooled": [
+                  2.2390641481859477e-06,
+                  -4.360913338648589e-05
+                ],
+                "signs": [
+                  [
+                    0.0006720592249972786,
+                    0.0025393601553780005
+                  ],
+                  [
+                    -0.0006745325827882548,
+                    -0.0023510299068099476
+                  ]
+                ],
+                "terms": [
+                  [
+                    0.49904998162127706,
+                    0.0002637278646366018,
+                    -0.0012137462433595304
+                  ],
+                  [
+                    0.4993178477096271,
+                    0.00022987389225562164,
+                    -0.0009120261826285271
+                  ]
+                ],
+                "terms_lower": [
+                  [
+                    0.4968610712745909,
+                    -0.0010350812936828293,
+                    -0.002891572489846516
+                  ],
+                  [
+                    0.4970506488680904,
+                    -0.0011813751817954408,
+                    -0.0026738771015711676
+                  ]
+                ],
+                "terms_upper": [
+                  [
+                    0.5013712242067468,
+                    0.001568567045875285,
+                    0.0005191510252541456
+                  ],
+                  [
+                    0.5017081697188016,
+                    0.001672615195992606,
+                    0.0008702434248670451
+                  ]
+                ],
+                "upper": [
+                  0.00109248711222094,
+                  0.004311155647156403
+                ],
+                "years": [
+                  [
+                    -0.0021103147966905693,
+                    -0.008644372546513256
+                  ],
+                  [
+                    0.0013554772935245093,
+                    0.005199575199106068
+                  ],
+                  [
+                    0.0007297297554162016,
+                    0.0030211696901700676
+                  ],
+                  [
+                    -0.00025783917061106574,
+                    -0.0008445593908519271
+                  ]
+                ]
+              },
+              "signs": [
+                [
+                  117971,
+                  111151,
+                  108653,
+                  102711,
+                  50749
+                ],
+                [
+                  117075,
+                  110168,
+                  107716,
+                  101656,
+                  51232
+                ]
+              ],
+              "support": [
+                235046,
+                221319,
+                216369,
+                204367,
+                101981
+              ],
+              "years": [
+                [
+                  52626,
+                  49541,
+                  48190,
+                  45545,
+                  22708
+                ],
+                [
+                  60717,
+                  57195,
+                  56019,
+                  52887,
+                  26275
+                ],
+                [
+                  60700,
+                  57161,
+                  55966,
+                  52856,
+                  26256
+                ],
+                [
+                  61003,
+                  57422,
+                  56194,
+                  53079,
+                  26742
+                ]
+              ]
+            },
+            "support_fields": [
+              "issued_known_sign",
+              "has_history",
+              "resolved",
+              "resolved_with_history",
+              "up_with_history"
+            ],
+            "term_fields": [
+              "auc",
+              "later_outcome_term",
+              "earlier_outcome_term"
+            ],
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/TERMINAL.json",
+              "sha256": "1ff0156990e38d7cdc850ab50c57bb6ec307c5ad3d07369ea09d178c1880b0c6"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 128,
+              "description": "Verified 80 batch indices and fixed exclusions, row IDs, all monthly scores and components using sorted earlier scores updated by insertion and signed comparison matrices. Independent bootstrap by multiplicities. All sequence conditional log odds positive. Synthetic process with independent fair outcomes and a score revealing the previous coin gave daily AUC zero and past-only association zero.",
+              "max_error": 7.979727989493313e-17,
+              "sequence_up": 204367
+            },
+            "year_order": [
+              "2021",
+              "2022",
+              "2023",
+              "2024"
+            ]
+          },
           "passage_purged_side": {
             "TEST_authorized": false,
             "auc_order": [
@@ -26206,7 +27236,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_PAST_RANK_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -27608,8 +28638,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/TERMINAL.json",
-      "sha256": "d4efa01d9bb7f53fbee2caa910736d1e97b767e59c42bf32238f2eb922c7a055"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/TERMINAL.json",
+      "sha256": "1ff0156990e38d7cdc850ab50c57bb6ec307c5ad3d07369ea09d178c1880b0c6"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -27623,9 +28653,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "PURGED_SIDE 001 complete. Separated TRAIN target windows, 216369 scored +60 observations. Reused one immutable score file. No model loads, fitting, DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "PAST_RANK 001 complete. Chronological comparison on 204367 TRAIN +60 outcomes. No model loads, fitting, DEV, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_purged_side",
+    "latest_terminal_role": "paired_passage_past_rank",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -27638,7 +28668,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
+    "next_action": "Stop schedule changes and ranking variants. Test the common hidden level in the sequence readout as a source of excess UP movement. Use a single fixed hidden center from only the 8192 source TRAIN rows at INITIAL, with their original dropout replay for CONDITIONAL_BATCHES. Zero initial residual gives identical logits before any movement. Subtract the same vector from the hidden input for all sequence readout rows. No change to the compact control, losses, moments, features, masks, clocks, or source or probe membership. First qualify on synthetic inputs by an independent gradient check and verify no use of probe outcomes in the center. Then require one new exact frozen TRAIN admission before real inputs, reproduce original first directions on 32 batches and the same 8192 disjoint probes including 2023 and 2024. Require smaller mean absolute level movement, better matched ranking, separation and Brier and no worse side NLL overall, in 2023 and in 2024, including leave-one-batch-out robustness. No optimizer step, candidate selection on DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -27690,7 +28720,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T04:32:28.543063+00:00",
+    "observed_utc": "2026-12-20T04:48:02.159229+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -27932,7 +28962,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_PAST_RANK_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -29800,6 +30830,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
       "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_past_rank_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/CLAIM.json",
+      "sha256": "ab865c9fa11dd8b1313318ebc09de6dcd582e5a681e23f6e740b5e91715de25d"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "9e5000c80697e1eeed84291d9bab699586d5672080ba9c349ff98a84de62b114"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_FINAL.receipt.json",
+      "sha256": "298fcb1860febda0802c93318169097389540a1f8a2d7a4d624066df6301a194"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_PLAN.json",
+      "sha256": "68d1739afd8af4a70a2f6be67de83dfcf55f2070af186fe14fa6f45815341c08"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_PREFLIGHT.json",
+      "sha256": "21b73e10702615a0e87c876d7f35463066ae60e60355da6ac46aa18e2aeae919"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "25fb9c6063215c0d26f3fed902afa46b2485e79a848250a19d39f9bd117212e0"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/RESULT.json",
+      "sha256": "756015eae07f3762c7652673d4564dfb938d7bd15666f22af19798b8a278bbd1"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001_SOURCE.receipt.json",
+      "sha256": "9db1db1b50355d6e100ace2bd3da2f5b9884c6cdf6c7df3a5157ce127733457a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/TERMINAL.json",
+      "sha256": "1ff0156990e38d7cdc850ab50c57bb6ec307c5ad3d07369ea09d178c1880b0c6"
     },
     "training_authorized": false
   },
@@ -38236,14 +39311,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Determine whether the within-day same-sign AUC is contaminated by how later scores reflect earlier outcomes. Use one exact archive-only TRAIN admission on the retained PURGED_SIDE +60 axis. Decompose paired concordance into response to later vs earlier labels, with verification against a synthetic unpredictable process. At each eligible issue, compare its forecast to earlier valid forecasts of the same UTC date and last adjacent sign at least 60 minutes old before filtering on any outcomes. Test association with that issue's own observed side, equally weighted per issue. Report losses of support, year, sign, twelve offsets and identical quarter uncertainty. No order rule, score adjustment, sign reversal, choice, fit, new model call, DEV or TEST.",
-  "observed_utc": "2026-12-20T04:32:28.543063+00:00",
+  "next_action": "Stop schedule changes and ranking variants. Test the common hidden level in the sequence readout as a source of excess UP movement. Use a single fixed hidden center from only the 8192 source TRAIN rows at INITIAL, with their original dropout replay for CONDITIONAL_BATCHES. Zero initial residual gives identical logits before any movement. Subtract the same vector from the hidden input for all sequence readout rows. No change to the compact control, losses, moments, features, masks, clocks, or source or probe membership. First qualify on synthetic inputs by an independent gradient check and verify no use of probe outcomes in the center. Then require one new exact frozen TRAIN admission before real inputs, reproduce original first directions on 32 batches and the same 8192 disjoint probes including 2023 and 2024. Require smaller mean absolute level movement, better matched ranking, separation and Brier and no worse side NLL overall, in 2023 and in 2024, including leave-one-batch-out robustness. No optimizer step, candidate selection on DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T04:48:02.159229+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PURGED_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_PAST_RANK_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

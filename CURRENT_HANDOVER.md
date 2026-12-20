@@ -6,14 +6,76 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### PAST_RANK 001 avventer kvalifisering
+### PAST_RANK 001 er fullført. Ingen stabil retning mot eldre prognoser
 
-[Kontrollen](gx1/audit/native_m5_passage_past_rank_v1.py) skiller de to
-utfallenes bidrag til rangering innen samme dag. Den måler også hver
-prognose mot eldre prognoser med samme M5-fortegn minst én time tilbake
-samme UTC-dato. Referansene velges uten bruk av utfall. Bruk kun det
-fryste TRAIN-arkivet og radavgrensningen fra PURGED_SIDE. Ingen modellkall,
-trening, DEV eller TEST. Se policy for gjeldende status.
+[Kontrollen](gx1/audit/native_m5_passage_past_rank_v1.py) gjenbrukte
+TRAIN-arkivet `cc6ca46532a9` og radene fra PURGED_SIDE. Ved steg 80
+valgte sekvensen OPP på alle 204 367 målte rader. Faktisk OPP først
+ved +60 var 101 981 av 204 367, altså 49,90 %. Målene gjelder første
+treff på 0,5 M5-ATR fra anker ved +5. Ingen påvist retningsfordel eller
+netto etter kostnader. MFIT og de fryste planene er forbrukt.
+
+**En tidsfeil ved tolkning av AUC.** En senere prognose kan gjenspeile
+en allerede skjedd bevegelse. En syntetisk modell som bare viste utfallet
+av forrige uavhengige myntkast, fikk AUC 0 og ingen informasjon om neste
+kast. Å snu modellen gir da ingen fordel.
+
+Vi delte dags-AUC minus 0,5 i ledd knyttet til det senere og det tidligere
+utfallet. Begge ledd er sentrert rundt samme TRAIN-prior og summerer til
+avviket. Blant 6 466 717 par med ulikt utfall og samme siste M5-fortegn
+ble AUC 0,481565 for kompakt. Bidrag fra senere utfall var +0,000298 og
+fra tidligere −0,018732. For sekvens var AUC 0,499050 med +0,000264
+og −0,001214. Også ved minst 60 minutter mellom prognosene omfattet
+kvartalsintervallet for det senere leddet null i begge modeller.
+Oppdelingen er beskrivende. Ingen prognose er snudd.
+
+**Hva visste vi ved utstedelse?** Sammenlign med alle eldre gyldige
+prognoser på beholdte rader minst én time tilbake samme UTC-dato med
+samme siste M5-fortegn. Alle tidligere utfall holdes utenfor beregningen.
+En høyere prognose gir +1, lik gir 0 og lavere −1. Ta gjennomsnittet
+per ny prognose. Av 237 056 utstedelser manglet 2 010 prognose eller
+kjent fortegn. Av 216 369 entydige utfall manglet 12 002 eldre referanse.
+
+Tabellen viser forskjell i gjennomsnittlig rang på faktiske OPP og
+NED, med lik vekt per prognose. Tallene er ikke treffsannsynlighet.
+
+| År | Utfall | Sekvens | Kompakt |
+|---|---:|---:|---:|
+| 2021 | 45545 | −0,008644 | +0,011191 |
+| 2022 | 52887 | +0,005200 | −0,012390 |
+| 2023 | 52856 | +0,003021 | −0,000274 |
+| 2024 | 53079 | −0,000845 | +0,005998 |
+| Samlet | 204367 | −0,000044 | +0,000987 |
+
+Sekvensens kvartalsintervall var −0,004401 til +0,004311. Hovedmålet,
+gjennomsnittet av rang × (OPP-indikator − TRAIN-prior),
+var +0,000002 med intervall −0,001077 til +0,001092. Utslaget byttet
+fortegn med siste M5-retning og var positivt i 6 av 12 tidsposisjoner.
+Begge modeller falt på det forhåndsbestemte kravet. Gjenbrukt TRAIN med
+overlappende utfall og felles historikk. Ingen ny trening, DEV eller TEST.
+
+**Rekkefølge i de siste 48 batchene.** Én fast veksling mellom 2021,
+2022, 2023 og 2024 med opprinnelig rekkefølge innad i hvert år.
+Første 32 og alle 80 batchers innhold sto fast. Kun regning på lagrede
+INITIAL-tall ved +1 440 og loggede gradientnormer. Med tidsvekter fra
+β₁ = 0,9 og opprinnelig klippefaktor per batch for sekvens ble andelene
+ved steg 80 for 2023 og 2024 henholdsvis 22,25 % og 70,16 % i originalen
+mot 30,30 % og 26,48 % ved veksling. Her deler vi på summen av klippede
+tidsvekter. SCHEDULE_COVERAGE delte på summen av tidsvekter før klipp.
+Begge tallsett er gjenskapt.
+
+Mot jevnt tilførte bidrag fra de samme 48 batchene ble avvikene over de
+tolv rundene mindre i kvadratisk gjennomsnitt. Sluttavviket for OPP-nivå
+økte fra 0,005928 til 0,010110. Det økte også med kompakt klipping og uten
+klipping. Veksling forkastes. De tolv valgte batchene fra hvert år samlet
+ga fortsatt +0,011719 for videreføring mot −0,004016 på hele TRAIN.
+Denne regningen kan ikke vise hvilke gradienter en ny trening ville gitt.
+
+Kilde `6478d621a`, plan `68d1739afd8a`, resultat `756015eae07f`,
+terminal `1ff0156990e3`, SOURCE `9db1db1b5035`, FINAL `298fcb1860fe`.
+69 tester og 128 kontroller med egen beregning av tidsrekkefølge,
+par og kvartaler. 447 kontroller av rekkefølge og vekter. Begge
+arkiver verifisert på samme disk. 5,22 s uten modellkall.
 
 ### PURGED_SIDE 001 er fullført. Det svake utslaget kommer fra par på ulike dager
 
@@ -1434,7 +1496,8 @@ EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
-SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001 og PURGED_SIDE 001 er forbrukt.
+SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001
+og PAST_RANK 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1443,7 +1506,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se PURGED_SIDE 001 og SIGN_OFFSETS 001 ovenfor.
+står uløst. Se PAST_RANK 001 og PURGED_SIDE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1922,8 +1985,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Skill effekten av tidligere utfall fra det den aktuelle prognosen
-   forteller om sitt eget utfall. Mål mot eldre prognoser samme dag.
+2. Undersøk om gjennomsnittet i de skjulte sekvensverdiene forsterker
+   OPP-utslag i vektgradientene. Test fast sentrering syntetisk før
+   egen admisjon for en fryst kontroll mot samme 8 192 TRAIN-rader.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
