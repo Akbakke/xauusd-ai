@@ -586,17 +586,17 @@ CLOSE_WINDOWS. Vi kontrollerte 182 andeler og bidrag med 45 sifres
 presisjon, alle måneder med heltallsbrøker og begge rekkefølger.
 Se `paired_path_goal.evidence.passage_recent_mix`.
 
-**Neste kontroll** undersøker hva som fortsatt kan forutsies når
-første mulige treffbar er lukket. Ved +10 er bevegelsen fra +5 til
-+10 kjent. Sammenlign den retningen alene med samme retning pluss
-tilstanden for første passering så langt. Målet er den gjenstående
-prisendringen fra +15 til opprinnelig +60 med samme fem minutters
-forsinkelse. Første bevegelse skal aldri gi uttelling som framtidig
-prognose. Behold opprinnelig +5 til +60 som separat kontroll, alle
-utfall og synlige mangler. Bruk samme modne 2024-historikk gjennom
-måned t−2. De eksisterende tabellene mangler koblingen mellom
-tidspunktene. Ny fysisk avspilling krever egen kvalifisert plan.
-Ingen aktiv jobb, trening, DEV-skåring, TEST eller handel.
+**Neste kontroll er avgrenset til [AFTER_TEN](gx1/audit/native_m5_passage_after_ten_v1.py).**
+Ved +10 er endringen fra +5 kjent. Sammenlign denne retningen alene
+med samme retning pluss observert utfall i første mulige treffbar.
+Bruk 2024 TRAIN gjennom måned t−2. Mål bare framtidig bevegelse fra
++15 til opprinnelig +60 etter samme forsinkelse. Opprinnelig +5 til
++60 er en regnskapskontroll. Behold mangler, lik pris og begge treff.
+Krev lavere Brier og loggtap samt AUC over 0,5 innen måned og kjent
+retning for begge retninger i mars–desember, Q4 og desember.
+Eksisterende tabeller mangler felles tidsakse for denne kontrollen.
+Egen kvalifisert engangsplan kreves før fysisk avspilling. Se aktiv
+status i NEXT_RUN_POLICY.json. Ingen trening, DEV, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

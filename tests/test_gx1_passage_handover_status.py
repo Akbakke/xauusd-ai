@@ -87,6 +87,7 @@ def _passage(repo, role, stage):
         ("close_windows", "M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001"),
         ("close_sign", "M5_FIRST_PASSAGE_CLOSE_SIGN_20261220_001"),
         ("close_activity", "M5_FIRST_PASSAGE_CLOSE_ACTIVITY_20261220_001"),
+        ("after_ten", "M5_FIRST_PASSAGE_AFTER_TEN_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

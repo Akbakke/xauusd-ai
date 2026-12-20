@@ -408,7 +408,7 @@ def check_result(out, p):
     return True
 
 
-def replay_cohort(p, guard, prior, reference, original):
+def replay_grid(p, guard, prior, reference, original):
     """Recover the same frozen +60 issue cohort for paired and chronological checks."""
     axis = a.load_named(p["inputs"][offsets.SCORES], guard, offsets.FIELDS)
     offsets.check_arrays(axis, read(p["score_result"])["outputs"][offsets.SCORES], axis)
@@ -510,7 +510,13 @@ def replay_cohort(p, guard, prior, reference, original):
         and m.dx.sha(rows[ids]) == original["comparable_sha256"],
         "CONTEXT_SELECTION",
     )
-    return axis, ids, dates, states, slot, quiet, close, lower
+    cohort = axis, ids, dates, states, slot, quiet, close, lower
+    grid = tape, at, offset, opened, present, price, z["atr_asof"] * p["distance"], end, code
+    return cohort, grid
+
+
+def replay_cohort(p, guard, prior, reference, original):
+    return replay_grid(p, guard, prior, reference, original)[0]
 
 
 def measure(p, guard):

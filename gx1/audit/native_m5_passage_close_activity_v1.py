@@ -208,14 +208,15 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
+def replay(p, guard):
     s = read(p["replay_plan"])
     prior = read(s["agreement_result"])
     old = read(p["parent_result"])
     cl = read(p["window_result"])
-    axis, ids, dates, states, slot, quiet, close, lower = context.replay_cohort(
+    cohort, grid = context.replay_grid(
         s, guard, prior, read(s["parent_result"]), read(p["replay_result"])
     )
+    axis, ids, dates, states, slot, quiet, close, lower = cohort
     ledger = {}
     for m in MONTHS:
         use = dates == np.datetime64(m, "M")
@@ -263,4 +264,8 @@ def measure(p, guard):
         limitation="TRAIN only. Last closed range is known at issue. Distinct masks for first and close. No entry gate, independent test or economic inference.",
     )
     check_result(out, p)
-    return out
+    return out, axis, ids, states, close, grid
+
+
+def measure(p, guard):
+    return replay(p, guard)[0]
