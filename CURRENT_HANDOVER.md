@@ -6,14 +6,57 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### PATH_CONTEXT 001 avventer kvalifisering
+### PATH_CONTEXT 001 er fullført. NED-rangeringen holdt ikke ved samme klokkeslett
 
-[Kontrollen](gx1/audit/native_m5_passage_path_context_v1.py) gjelder samme
-235 046 TRAIN-utstedelser ved steg 80 og +60. Gjenta begge rangeringene
-per måned og M5-fortegn. Sammenlign på samme par med negativ prisbredde i
-siste lukkede M5-bar delt på kjent ATR14. Skill frafall fra klokkeslett
-i New York og skill ren retning fra treff på begge sider. Ingen modellkall,
-ny trening, DEV-skåring eller TEST.
+**Ingen påvist retningsfordel.** Sekvens valgte fortsatt OPP på alle
+235 046 sammenlignbare TRAIN-rader. Verken sekvens eller kompakt besto
+[kontrollen](gx1/audit/native_m5_passage_path_context_v1.py) av de fryste
+skårene ved steg 80. Vi har forkastet dette grunnlaget for mer trening.
+Se `paired_path_goal.evidence.passage_path_context` i NEXT_RUN_POLICY.
+
+**Hva endret seg?** På samme +60-utfall gjenskapte vi alle månedstallene
+for par og rangering per motutfall fra SOLO_RANK. Samme UTC-måned og
+siste M5-fortegn ga 0,513900 i AUC for bare NED på sekvens. Ved krav
+om en mulig motpart på samme femminutt i New York sto 193 066 av 230 538
+kjente utfall igjen, med 45 848 av 45 890 positive. På disse radene var
+AUC 0,508186 uten krav om likt klokkeslett i hvert par. Kravet i selve
+parene ga 0,500836. For bare OPP beholdt vi 195 193 av 230 334 med
+46 214 av 46 256 positive. Ukjent fasit behandles som i SOLO_RANK.
+
+**Samme par innen måned, fortegn og klokkeslett.** Referansen rangerer
+lav prisuro høyt. Den bruker `−(høy − lav) / ATR14` fra siste M5-bar
+som var lukket ved utstedelse. Hver
+modell bruker sin opprinnelige OPP-skår for bare OPP og NED-orientering
+for øvrige rader i tabellen. Ingen like skårer i disse parene. Siste
+rad samler begge ensidige utfall mot baner som nådde begge grenser.
+
+| Sammenligning | Par | Sekvens | Kompakt | Lav prisuro |
+|---|---:|---:|---:|---:|
+| Bare NED mot øvrige kjente | 311 627 | 0,500836 | 0,488950 | 0,509439 |
+| Bare OPP mot øvrige kjente | 314 143 | 0,503373 | 0,492919 | 0,507231 |
+| Bare NED mot bare OPP | 84 756 | 0,503103 | 0,485759 | 0,500212 |
+| Én grense mot begge | 452 677 | 0,499323 | 0,497662 | 0,512067 |
+
+**Stabilitet.** Årsvis 2021–2024 fikk sekvens for bare NED 0,506432,
+0,499736, 0,496166 og 0,502086. I 2023 fikk lav prisuro 0,513286.
+Ved 10 000 parede trekk av 16 kalenderkvartaler ble 2,5–97,5-persentilene
+0,495733–0,505608 for sekvens og −0,015717 til −0,002683 for differansen
+mot lav prisuro. For bare NED mot bare OPP var intervallet 0,494209–0,511998
+for sekvens og 0,473616–0,496746 for kompakt. En senere skår kan gjenspeile
+et tidligere utfall. Ingen prognoser er snudd eller valgt i ettertid.
+
+**Prisuro.** Mot treff på begge sider i samme bar fikk lav prisuro
+0,545069 på 48 392 par. Mot treff i ulike barer fikk den 0,508117
+på 404 285 par. Samlet lå den over 0,5 i 16 av 16 kvartaler for én
+grense mot begge. Det skiller prisforløp uten å angi stabil retning.
+Parene er avhengige, og hele analysen gjelder gjenbrukt TRAIN.
+
+**Kontroll.** Kilde `e15e33213`, plan `9f2515420b9f`, resultat
+`e8be19f82645`, terminal `fd917f21fff6`, SOURCE `00007775efe4`,
+FINAL `4416a9e53919`. 187 og 10 medlemmer lest tilbake på samme disk.
+98 tester og 956 uavhengige kontroller. Åtte nullbredder krevde samme
+fortegn på flyttallsnull for identiske byte. Største tallavvik 0.
+13,17 s. Ingen modellkall, trening, DEV-skåring, TEST eller aktiv jobb.
 
 ### SOLO_RANK 001 er fullført. Bare NED for sekvens besto rangkontrollen på TRAIN
 
@@ -2396,10 +2439,11 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller NED-rangeringen fra SOLO_RANK ved identisk femminutt
-   i New York, UTC-måned og siste M5-retning. Sammenlign med siste
-   M5-bredde delt på kjent ATR14. Skill retning fra aktivitet på samme
-   par. Krev egen fryst admisjon før ny lesing av priser eller prognoser.
+2. Kontroller i tidsrekkefølge om rangeringen i PATH_CONTEXT holder
+   mot bare eldre skårer fra samme UTC-måned, femminutt i New York og
+   siste M5-fortegn. Bruk historikken uten utfallsfilter. Skill bidrag
+   fra senere og tidligere utfall, prisuro og ren retning. Kontroller
+   ukjent fasit og 2023. Krev ny fryst admisjon før lesing av priser og skårer.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
