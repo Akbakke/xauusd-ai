@@ -6,15 +6,63 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### HIDDEN_CENTER 001 avventer kvalifisering
+### HIDDEN_CENTER 001 er fullført. Sentrering demper nivået og svekker rangeringen
 
-[Kontrollen](gx1/audit/native_m5_passage_hidden_center_v1.py) tar en fast
-gjennomsnittsvektor fra sekvensens 8 192 opprinnelige kilderader ved
-INITIAL. Trekk den fra inndataene til utgangslaget i en isolert beregning
-av første gradient. Gjenskap uendret kontroll i begge modeller. Krev
-bedring i nivå, rang, skille og Brier uten høyere retningstap for hver
-av samlet, 2023 og 2024, også når én batch utelates. Ingen oppdatering,
-DEV eller TEST. Se policy for status.
+**Beslutning.** Forkast fast sentrering som treningskandidat. Behold
+originalen. Ingen aktiv eller klargjort kjøring. MFIT er forbrukt og
+forkastet. Ingen påvist retningsfordel eller netto etter kostnader.
+Se `paired_path_goal.evidence.passage_hidden_center` i NEXT_RUN_POLICY.
+
+[Kontrollen](gx1/audit/native_m5_passage_hidden_center_v1.py) gjenskapte
+alle 32 opprinnelige førstegradienter fra INITIAL `7d1795cb7afd` på
+8 192 TRAIN-rader fra 2021, rekkefølge `c80d4c407672`. Identisk start og
+dropout for hvert alternativ. Kontrollpanelet `a4bbd3dea07b` består av
+8 192 andre TRAIN-rader. Ingen felles rad-ID. Vinduene kan overlappe.
+Referansen ble gjenskapt eksakt i begge modeller. Vi trakk bare den faste
+gjennomsnittsvektoren `dc1d14a3509b` fra de 128 inndataene til sekvensens
+utgangslag. Den ble beregnet på kilderadene før kontrollpanelet ble lest
+inn i beregningen. Samme logitter og tap ved start. Ingen oppdatering.
+
+**Lokale utslag ved +60.** Tabellen viser gjennomsnitt over 32 separate
+beregninger med samme starttilstand og gjenbrukt kontrollpanel. AUC rangerer
+førsteordens endring i betinget P(OPP) for par innen samme år og treffminutt.
+Skille er gjennomsnittlig endring på faktiske OPP minus endring på NED.
+Skille og endring i Brier er i milliondeler. Lavere Brier er bedre.
+7 507 entydige utfall med kjent siste M5-retning, derav 1 866 i 2023.
+
+| År | AUC før | AUC sentrert | Skille før | Skille sentrert | Brier før | Brier sentrert |
+|---|---:|---:|---:|---:|---:|---:|
+| 2021 | 0,499401 | 0,500031 | +0,172 | +0,223 | −0,931 | −0,102 |
+| 2022 | 0,502575 | 0,500327 | +0,093 | +0,462 | +2,750 | −0,446 |
+| 2023 | 0,502940 | 0,502006 | +0,270 | +1,022 | −0,073 | −0,524 |
+| 2024 | 0,501937 | 0,500415 | +0,530 | +0,596 | −2,855 | +0,054 |
+| Samlet | 0,501769 | 0,500698 | +0,044 | +0,561 | −0,281 | −0,253 |
+
+Gjennomsnittlig absolutt nivåutslag falt fra 1 223,72 til 60,99
+milliondeler, ned 95,02 %. Alle 32 utslag ble mindre samlet. I 2023
+falt 30 av 32. Effekten på OPP-skjevheten etter trening er ukjent.
+I 2023 bedret skillebidraget til Brier seg fra −0,135 til −0,511.
+I 2024 hjalp bevegelsen i snittnivået originalen med −2,591 mot +0,352
+ved sentrering. Denne endringen mer enn oppveide bedre skille.
+
+**Kontroll av rang.** Samme rangfall samlet og i 2023 og 2024 ved
+utelatelse av hver enkelt kildebatch med fast senter. Skillet økte
+ved alle utelatelser samlet og i 2023. Over alle par falt AUC med
+0,000934. Av dette kom 0,000148 fra par på samme år og treffminutt,
+0,000201 fra samme år med ulik trefftid og 0,000584 fra ulike år.
+Avrundet separat. AUC måler rekkefølge, mens skillet også avhenger
+av størrelsen på utslagene. Ingen skår fra en trent kandidat.
+
+Kilde `3d42551fb`, plan `b74943ced609`, resultat `3531d84944b9`,
+terminal `5b477952db53`, SOURCE `e83d5be8763c`, FINAL `a2ac5645cec7`.
+167 og 10 medlemmer verifisert på samme disk. Første maskinkontroll
+stoppet ved aktiv sppsvc før plan. Ny kontroll besto etter at tjenesten
+avsluttet. 82 tester, 1 862 etterkontroller og 1 369 parkontroller.
+Største gradientavvik mot analytisk beregning var 9,04 × 10⁻⁹ eller
+mindre. 512 parvise fremoverpass og 256 gradientberegninger per modell.
+256 ekstra beregninger av utgangslag og gradient på lagrede aktiveringer
+i minnet. Uendret modell og RNG. 379,23 s, 241 målinger, maks 55 °C
+GPU, 60 °C minne, 159,46 W og 3 628 MiB. Ingen trening, DEV eller TEST.
 
 ### PAST_RANK 001 er fullført. Ingen stabil retning mot eldre prognoser
 
@@ -1506,8 +1554,8 @@ EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
-SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001
-og PAST_RANK 001 er forbrukt.
+SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
+PAST_RANK 001 og HIDDEN_CENTER 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1516,7 +1564,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se PAST_RANK 001 og PURGED_SIDE 001 ovenfor.
+står uløst. Se HIDDEN_CENTER 001 og PAST_RANK 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1995,9 +2043,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Undersøk om gjennomsnittet i de skjulte sekvensverdiene forsterker
-   OPP-utslag i vektgradientene. Test fast sentrering syntetisk før
-   egen admisjon for en fryst kontroll mot samme 8 192 TRAIN-rader.
+2. Kontroller om første treff og sluttretning ved +60 fra samme +5-anker
+   forteller det samme. Bind samme TRAIN-rader, prisfelter og klokke før
+   ny fryst måling. Ingen ny måltilpasning eller trening.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
