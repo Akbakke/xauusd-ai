@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### PURGED_SIDE 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_purged_side_v1.py) bruker bare
+det verifiserte TRAIN-arkivet fra SIGN_OFFSETS. Hold de 288 nærmeste
+utstedelsene på hver side av de 80 batchene utenfor målingen. Bekreft
+at framtidige prisvinduer er atskilt. Mål rangering innen samme måned
+og samme dag, med siste M5-fortegn likt. Ingen modellinnlasting,
+trening, utvelgelse, DEV eller TEST. Se policy for gjeldende status.
+
 ### SIGN_OFFSETS 001 er fullført. Signal i gjennomsnitt, ustabilt på tvers av tidspunkt
 
 Ingen aktiv eller klargjort plan. Treningstesten MFIT er forbrukt.
@@ -55,11 +64,6 @@ tallkontroller med rangsummer og egne kvartalsvekter, maks avvik under
 2 × 10⁻¹⁶. 1 365 fremoverpass per modell. Ingen oppdateringer.
 706,91 s, 448 vaktsmålinger, maks 63 °C GPU, 72 °C minne, 198,85 W og
 6 184 MiB.
-
-**Neste kontroll.** Kontroller avstand til alle 80 treningsbatcher
-fra det verifiserte prognosearkivet. Hold minst 288 utstedelser på
-begge sider utenfor sammenligningen for å skille framtidige prisvinduer.
-Kontroller rangeringen innen måned og dag. Ingen ny modellberegning.
 
 ### MONTHLY_SIDE 001 er fullført. Svakt retningsskille innen måned, ustabil gevinst
 

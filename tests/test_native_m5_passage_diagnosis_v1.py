@@ -124,6 +124,7 @@ def test_only_frozen_diagnosis(dry):
         run.coverage,
         run.monthly,
         run.offsets,
+        run.purged,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
