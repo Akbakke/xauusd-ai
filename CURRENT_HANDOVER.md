@@ -101,10 +101,36 @@ rader med lik siste pris. Gamle rapporter mangler denne målingen.
 ble kontrollert på syntetiske data innen 1,2 × 10⁻¹⁶.
 Se `paired_path_goal.evidence.passage_recent_vote_mix`.
 
-**Neste kontroll** bruker eksisterende månedstall i 2024 TRAIN ved
-steg 80. Mål hvor mye faste OPP-valg svinger i forhold til selve
-sannsynligheten. Skill alle utstedelser fra utvalget med fasit. Behold
-terskel og vekter uendret. Ingen ny skåring, trening, TEST eller handel.
+### Små sannsynlighetsendringer ga store utslag i OPP-valg i 2024
+
+Fryst steg 80 ved +60. Tabellen viser kompaktmodellen på 2024 TRAIN
+uten direkte oppdatering. Første sannsynlighet gjelder alle gyldige
+utstedelser. De øvrige feltene gjelder entydige treff med kjent,
+ikke-null siste M5-retning. Siste kolonne er standardavvik i prosentpoeng.
+
+| Måned | P(OPP) utstedt | P(OPP) i utvalget | Valgte OPP | Faktisk OPP | Spredning |
+|---|---:|---:|---:|---:|---:|
+| Oktober | 50,172 % | 50,174 % | 95,03 % | 51,03 % | 0,103 |
+| November | 50,024 % | 50,023 % | 63,04 % | 49,76 % | 0,160 |
+| Desember | 49,936 % | 49,937 % | 33,06 % | 50,35 % | 0,139 |
+
+I utvalget falt gjennomsnittet 0,237 prosentpoeng og OPP-valgene
+61,97 prosentpoeng. Gjennomsnittet falt omtrent like mye ved faktisk
+OPP (0,240) og NED (0,234). Desember hadde 49,52 % balansert treff.
+Sekvensen valgte OPP på alle 62 015 sammenlignbare rader i 2024.
+
+Minst 60 195 av disse radene må ha hatt kompakt P(OPP) mellom 49 og
+51 %. Dette er en nedre grense fra gjennomsnittlig kvadrert avstand
+til 0,5. Hver prognose utenfor bidrar med minst 0,0001. Vi gjenskapte
+andre moment fra Brier og klassevise gjennomsnitt og kontrollerte
+variansen mot månedlige bidrag. 276 tallkontroller innen 1,2 × 10⁻¹⁶.
+Dette illustrerer en mulig forklaring på ustabile valg. Sannsynlighetene
+for 2025 og 2026 kan ikke utledes fra disse tallene. Ingen ny terskel.
+Se `paired_path_goal.evidence.passage_recent_probability_spread`.
+
+**Neste kontroll** fordeler endringen fra oktober til desember 2024 på
+tidsrammene med lagrede COMPACT_M5-tall. Kontroller delperiodene og at
+utstedelsene stemmer. Ingen endring i indikatorer eller modell.
 
 **2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
 sammenligner innen samme måned på felles rader uten direkte oppdatering.
