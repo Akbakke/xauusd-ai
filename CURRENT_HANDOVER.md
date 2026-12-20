@@ -79,19 +79,62 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### Kontroll av grunnlaget før 2024
+### PREFIX 001 fullført – felles startgrunnlag før 2024
 
-**Kun fryst TRAIN-diagnose.** [PREFIX](gx1/audit/native_m5_passage_prefix_v1.py)
-er laget for å kontrollere om begge modellene kan få et felles startgrunnlag
-uten innslag fra 2024 i normalisering eller prior. Kvalifisering og forbruk
-følger policy. Ingen godkjenning av INITIAL, oppdateringer eller skåring.
+**Bruk det nye grunnlaget ved en egen kronologisk TRAIN-kontroll.**
+[Kontrollen](gx1/audit/native_m5_passage_prefix_v1.py) frøs
+normaliseringen for begge modeller og tellingene til startfordelingen.
+Modellene er ennå ikke initialisert med dette grunnlaget.
+Ingen nye prognoser, vektoppdateringer eller DEV-skårer. 2024 er gjenbrukt
+TRAIN og kan ikke gi uavhengig bekreftelse.
 
-Kildegrunnlaget er den samme tekniske fem-TF-cachen med fysisk slutt før
-TEST. Den deles med senere perioder. Bare vinduer som tilhører de 212 420
-utstedelsene i 2021–2023 er til normalisering. Tre kompakte matriser må
-gjenskapes byte for byte. Startfordelingen kommer fra tidligere verifiserte
-risikotellinger. Ingen nye råpriser, utfall, vektfiler eller modellkall.
-2024 er allerede brukt TRAIN. Gamle sjekkpunkter kan ikke testes bakover.
+**Hvor mye utjevner normalisering med selve kontrollåret?** Vi beregnet
+gjennomsnittet for 70 943 utstedelser i 2024 fra de to lagrede
+TRAIN-gjennomsnittene og radantallene. For hver kompaktkolonne målte vi
+avstanden til hver periodes sentrum med periodens egen skala. Tabellen
+viser antall med avstand på minst én enhet. De 11 avstandsfeltene som
+krever egen maske når høy og lav er like, er utelatt fra tabellen.
+Begge modellene beholder alle sine felt.
+
+| Kolonner | Sammenlignbare | Normalisering 2021–2023 | Normalisering 2021–2024 |
+|---|---:|---:|---:|
+| Alle | 2 936 | 191 | 98 |
+| D1 | 546 | 171 | 95 |
+| Øvrige tidsrammer | 2 390 | 20 | 3 |
+
+Når hvert av 28 kjente par med samme øyeblikksverdi telles én gang,
+står D1 fortsatt for 168 av 188 forskyvninger med tidligere skala.
+Ingen av de fire egne native D1-kontekstfeltene krysset grensen.
+Største enkeltavvik gjaldt et H1-felt for avstand mellom tidligere
+prisnivåer målt i ATR, 11,21 mot 0,97. Vi målte endret fordeling av
+inndata. Virkning på OPP-valg, rangering og netto står åpen.
+
+**Tidsgrense.** 212 420 TRAIN-rader fra 2021–2023. Siste utstedelse
+29. desember 2023 kl. 22 UTC, siste mulige modning 30. desember kl. 22.
+Første utstedelse i 2024 kom 49 timer og 5 minutter senere.
+Andel OPP blant entydige første treff gjennom +1 440 minutter var
+49,798 % før 2024, 50,585 % i 2024 og 49,995 % samlet. Dette bruker
+alle entydige treff. Tabellen ved +60 over krever også kjent siste retning.
+
+**Kontrollbevis.** Én fysisk før-TEST-cache med felles klokke.
+Bare tidligere lukkede vinduer til de tre første årene inngikk i
+beregningen. Alle 2 947 kolonner i tre årsmatriser stemte byte for byte.
+Den native normaliseringen brukte foreningen av vinduene på M5, M15,
+H1, H4 og D1, med henholdsvis 212 435, 70 888, 17 810, 4 728 og
+1 025 unike stolper. Alle åtte familier er bevart. Vi kontrollerte
+starttellingene både per horisont og ved å trekke 2024 fra samlet TRAIN.
+
+107 fokuserte tester besto. Én CPU-kjøring på 39,75 sekunder,
+kilde `bd0e16f21`, terminal `0b7501879a8c`, resultat `5df31c7d7579`.
+SOURCE og FINAL er verifisert på samme disk, 164 og 6 medlemmer.
+En separat prosess leste tilbake de seks tabellene i
+`PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
+Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
+
+**Neste kontroll** er felles INITIAL uten oppdateringer og uavhengig
+gjenoppretting på det nye grunnlaget. Krev nye bindinger før bruk.
+Skill full startfordeling fra en referanse for utvalgte oppdateringsrader.
+Behold opprinnelig AdamW. Ingen trening, innsamling eller åpning av TEST.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
@@ -2930,10 +2973,12 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 ## Gjenværende arbeid og grenser
 
 1. Prioriter fersk, uavhengig historikk etter tilpasningsgrensen.
-   Bevar fem tidsrammer og skill eldre oppvarming fra oppdateringsrader.
-   Krev nytt skille mellom trening og kontroll, og kvalifiser endret
-   rapportering og målkode før bruk. Ingen ny søking etter modellvalg
-   i 2006–2008. Ved endret kalender kreves versjonert øktbevis for
+   For en kronologisk TRAIN-kontroll er PREFIX 001 fryst før 2024.
+   Verifiser ny felles INITIAL og gjenoppretting på begge modellene
+   uten vektoppdateringer. Skill oppvarming, normalisering og rader brukt
+   til oppdatering. Kvalifiser endret rapportering og målkode før bruk.
+   Ingen ny søking etter modellvalg i 2006–2008. Ved endret kalender
+   kreves versjonert øktbevis for
    OANDA practice XAU_USD/M5/MBA og `require_daily_evidence`. Behold
    ukekalender, gjenåpningsbar og UNKNOWN. Ingen automatisk innsamling.
 2. Behold opprinnelig AdamW og alle fem svingkoder. Ingen ny kandidat
