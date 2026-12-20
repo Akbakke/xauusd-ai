@@ -66,6 +66,7 @@ def _passage(repo, role, stage):
         ("sign_offsets", "M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001"),
         ("purged_side", "M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001"),
         ("past_rank", "M5_FIRST_PASSAGE_PAST_RANK_20261220_001"),
+        ("hidden_center", "M5_FIRST_PASSAGE_HIDDEN_CENTER_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

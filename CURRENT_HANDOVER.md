@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### HIDDEN_CENTER 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_hidden_center_v1.py) tar en fast
+gjennomsnittsvektor fra sekvensens 8 192 opprinnelige kilderader ved
+INITIAL. Trekk den fra inndataene til utgangslaget i en isolert beregning
+av første gradient. Gjenskap uendret kontroll i begge modeller. Krev
+bedring i nivå, rang, skille og Brier uten høyere retningstap for hver
+av samlet, 2023 og 2024, også når én batch utelates. Ingen oppdatering,
+DEV eller TEST. Se policy for status.
+
 ### PAST_RANK 001 er fullført. Ingen stabil retning mot eldre prognoser
 
 [Kontrollen](gx1/audit/native_m5_passage_past_rank_v1.py) gjenbrukte
