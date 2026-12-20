@@ -6,16 +6,105 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### CLOSED_SIGNS 001 er klar for kildekvalifikasjon
+### CLOSED_SIGNS 001 er fullført. Utvalget til vektoppdateringene avviker fra resten av TRAIN
 
-[Kontrollen](gx1/audit/native_m5_passage_closed_signs_v1.py) skal sjekke
-siste kjente åpning mot forrige åpning og slutt mot forrige slutt på
-M5, M15, H1, H4 og D1. Mål virkningen av opphold, likhet og ukjent.
-Sammenlign retningen ved første treff med alle ti fortegn på samme
-TRAIN-rader og med uendret kompaktprognose ved steg 80. Ingen nye
-inndatabytter, signalvending, terskelvalg eller trening.
-79 fokuserte tester besto. Siste terminal er COMPACT_TIMING 001.
-Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+Ingen aktiv eller klargjort plan. MFIT er forbrukt og forkastet. Trening,
+DEV og TEST er stengt. Ingen påvist edge. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_closed_signs`.
+
+**Signalforskjell på de opprinnelige radene.** Tallene er forskjell
+i andel OPP først ved +60 etter stigende mot fallende M5-slutt,
+i prosentpoeng. Bruk den opprinnelige referansen med nøyaktig fem
+minutter mellom barene. Bare entydige treff med kjent, ulik slutt.
+Samme 0,5 M5-ATR, anker ved +5 og uendret utvalg fra de 80 stegene.
+
+| År | Brukt til vektoppdatering | Forskjell | Øvrig TRAIN | Forskjell |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | 10 324 | −1,917 | 54 121 | −0,865 |
+| 2022 | 2 784 | +3,162 | 62 034 | −0,868 |
+| 2023 | 2 836 | +1,687 | 61 766 | −0,821 |
+| 2024 | 2 816 | +5,839 | 62 015 | −1,431 |
+| Samlet | 18 760 | +0,550 | 239 936 | −0,996 |
+
+Samlet var OPP-andelene 50,517 mot 49,968 % på de brukte og 49,470 mot
+50,466 % på de øvrige. Med lik vekt per år ble forskjellene +2,193 og
+−0,996 prosentpoeng. Årsfordelingen alene forklarer ikke avviket.
+Første 32 batcher i 2021 og ytterligere 12 per år gir 20 480 rader.
+Det er få atskilte perioder. Vinduene kan overlappe mellom gruppene.
+
+**Tap ved INITIAL.** På hele forløpet til +1 440 ble den betingede
+logaritmen av OPP-odds forskjøvet matematisk i retning siste M5-slutt.
+Total sannsynlighet for entydig treff, tid og tvetydighet ble holdt fast.
+Negativ derivert per utstedelse var +0,002613 på de brukte radene
+og −0,004532 på resten. Positiv verdi favoriserer videreføring.
+Grunnlaget var 18 763 og 239 997 treff med kjent fortegn. Øvrige
+utstedelser har null bidrag. Sentrering bevarte fortegnene. I 2023
+var verdiene +0,008139 og −0,003705. En konservativ yttergrense
+som også lar utelatte fortegn bidra fritt, omslutter null på det
+brukte utvalget. På resten forble den negativ i hvert år.
+
+Sjekket mot [prefix_nll](gx1/models/native_m5_first_passage_risk_v1.py)
+med to numeriske steg og 2 598 syntetiske tilfeller med automatisk
+derivasjon, alle mulige treffminutter inkludert. Alle 40 summer fra
+virkelige utfall stemte. Maks numerisk avvik under 5 × 10⁻¹². Egen
+gjenopptakskvittering for kompakt `e742a0997b2f` stemte med INITIAL.
+Denne etterberegningen fastslår verken AdamW-oppdateringene eller
+årsaken til den ensidige OPP-prognosen i sekvensmodellen.
+
+**Kilde og dekning.** [Kontrollen](gx1/audit/native_m5_passage_closed_signs_v1.py)
+gjenskapte første åpning og siste slutt fra observerte M5-barer
+og sjekket siste lukkede tidspunkt på alle fem tidsrammer. Ingen
+avvik i sluttfortegn for `ret_1` og lokal prisendring eller tilsvarende
+kompaktfelt på 283 363 TRAIN-rader. Sammenligning går over årsskifter.
+Også planlagte opphold kan gi gapmerke. Alle D1-observasjoner hadde
+dette merket. Eldste sist kjente D1-slutt var 5 755 minutter gammel.
+
+Av 241 636 entydige utfall utenfor vektoppdateringene ble 803 utelatt
+ved lik M5-slutt og 897 ved manglende nabobar. Med forrige observerte
+bar kom 896 retningsvalg tilbake, ett var likt. Treff for videreføring
+gikk fra 118 773 av 239 936 til 119 185 av 240 832. Begge referansene
+er bevart. Opphold fjerner ingen kjent prisopplysning i den nye målingen.
+
+**Samme rader på alle fem tidsrammer.** Ved 3 008 utfall var minst én
+av ti endringer lik null, ingen var ukjent. Resten ga 238 628 felles
+rader. Hver åpning og slutt sammenlignes med samme prisfelt i forrige
+observerte bar. Tabellen viser OPP-forskjellen etter stigende mot
+fallende pris og tilsvarende forskjell i kompaktmodellens P(OPP)
+ved steg 80. Innen måned, vektet med antall positive ganger negative
+delt på antall rader, i prosentpoeng.
+
+| Tidsramme | Åpning, utfall | Åpning, modell | Slutt, utfall | Slutt, modell |
+| --- | ---: | ---: | ---: | ---: |
+| M5 | −1,028 | +0,011 | −1,030 | +0,007 |
+| M15 | −0,160 | +0,027 | −0,615 | +0,034 |
+| H1 | +0,077 | +0,022 | −0,522 | +0,040 |
+| H4 | +0,448 | +0,066 | +0,348 | +0,092 |
+| D1 | +0,041 | +0,014 | −0,030 | +0,079 |
+
+Ingen av de ti viste stabil positiv videreføring. M5-slutt var negativ
+i 14 av 16 kvartaler og alle år. 0,25–99,75-persentiler fra 10 000
+trekk av de 16 kvartalene var −1,591 til −0,531 prosentpoeng. Spennet
+er beskrivende. Kompakt traff 120 054 ganger, AUC innen måned 0,497847.
+Av de 8,796 milliondelene i ekstra Brier-tap innen måned hang 0,372
+sammen med forskjellen mellom de to gruppene for M5-slutt (4,23 %).
+Bidragene fra hvert prisfelt overlapper. Ingen signalfjerning,
+signalvending, terskelendring eller ny trening.
+
+Kilde `0c30010c2`, plan `ad32df947795`, terminal `4708b710a84e`, resultat
+`c1040844160d`, SOURCE `faddeecf5a49`, FINAL `edc8326b952e`. 159 og 10
+medlemmer kontrollert på samme disk. 79 tester. Tallkontroller for
+fortegn, Brier, utvalg og starttap var henholdsvis 4 243, 4 606, 298
+og 1 278. Første vertssjekk stanset ved sppsvc. Tjenesten stoppet
+selv og ny full sjekk besto. 1 029 fremoverpass med kompakt, ingen
+gradienter eller oppdateringer på modellen. 106,14 s, 70 vaktsmålinger,
+maks 48 °C GPU, 50 °C minne, 134,09 W og 558 MiB.
+
+**Neste kontroll.** Undersøk hvor følsom sammenhengen ved INITIAL
+er for hvilke perioder som inngikk i de 80 batchene. Skill de første
+32 fra de neste 48. Bevar starten og siste ufullstendige batch utenfor
+forskyvningen. Mål alle sirkulære forskyvninger av de samme tolv
+posisjonene per år på opprinnelig tillatt rutenett. Ingen valg av
+forskyvning, ny treningsplan eller modelltilpasning.
 
 ### COMPACT_TIMING 001 er fullført. Mesteparten av tapet kommer ved første mulighet
 
@@ -1108,7 +1197,7 @@ DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
-COMPACT_D1 001 og COMPACT_TIMING 001 er forbrukt.
+COMPACT_D1 001, COMPACT_TIMING 001 og CLOSED_SIGNS 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1117,7 +1206,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se COMPACT_TIMING 001 og COMPACT_D1 001 ovenfor.
+står uløst. Se CLOSED_SIGNS 001 og COMPACT_TIMING 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1596,8 +1685,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp OPP-skjevhet og gradientkonflikt. Sjekk først forholdet mellom
-   kjent bevegelse og første treff som beskrevet øverst.
+2. Følg opp OPP-skjevhet og gradientkonflikt. Undersøk først dekningen av
+   treningsperiodene som beskrevet øverst.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

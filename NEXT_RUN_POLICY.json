@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
-        "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
+        "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "COMPACT_TIMING 001 complete. Frozen TRAIN accounting by realized hit time only. No new fit, DEV, TEST, selection or promotion.",
+      "latest_terminal_evidence_scope": "CLOSED_SIGNS 001 complete. All five observed clocks, exact adjacent M5 replay and ten matched TRAIN signs with a fixed +60 forecast. No fit, DEV, TEST, selection or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_compact_timing",
+      "latest_terminal_role": "paired_passage_closed_signs",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6398,6 +6398,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
           "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_closed_signs_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/CLAIM.json",
+          "sha256": "f83a8be070c3b204ec23aeea3c86704413217568b9e7a3fd2c4ed0787757cbb4"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "d1731487c5a6afb3048d2e8050b563715d4d381364b89c07d2d8aa2e4071bda7"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_FINAL.receipt.json",
+          "sha256": "edc8326b952ebadb42aaed4c273a09deba29d4e875247860964b0030e7b34929"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_PLAN.json",
+          "sha256": "ad32df94779562ef240b2304349582ec31996b1f354a087a7ff34dce9493eab2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_PREFLIGHT.json",
+          "sha256": "45a5f96aaef84f53599cab260ec9ae5f4b11a4d181177b6c8ae98297ac514320"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c089e049aa29bae2ab49fbb852263e9f0a447dd939757ad3e6fa9dda2b286a4a"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/RESULT.json",
+          "sha256": "c1040844160d2754a090bc5ee9903dab3511e717c732763f58421b8b401cd2ae"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_SOURCE.receipt.json",
+          "sha256": "faddeecf5a49d47eeab683731cbce7900082fa944199a05ecf3adf5f8481e44e"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
+          "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
         },
         "training_authorized": false
       },
@@ -12059,7 +12104,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
+      "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12141,7 +12186,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T02:58:17.028833+00:00",
+      "observed_utc": "2026-12-20T03:18:45.784304+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12175,7 +12220,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
+        "current_milestone": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12602,6 +12647,3070 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_closed_signs": {
+            "TEST_authorized": false,
+            "brier_question": "Existing CLOSED_SIGNS TRAIN moments only. Reconcile total compact within-month Brier loss and the part associated separately with each of ten last observed signs. Use difference of positive vs negative means of forecast and outcome each month and within-month variance decomposition with no fitting. Check the four years including 2023, first and later hits, 16 calendar-quarter sensitivity with matched resampling. Never add overlapping contributions. No input change, signal reversal, model call, fit, DEV, TEST or relaunch.",
+            "brier_review": {
+              "checks": 4606,
+              "conclusion": "The two M5 signs individually have negative contributions each year. Close accounts for about 4.23 percent of the loss difference. Neither sign alone explains most of the loss. No single sign has a robust positive contribution. No fitted correction, feature removal or empirical reversal.",
+              "definition": "Group-specific diagnosis: within each issue month use the same common rows and compare Brier of the retrospective whole mean of original forecasts with the mean of original forecasts for each sign. The gain equals twice the between-sign forecast/outcome covariance minus the between-sign forecast variance. Remainder is loss reduction from the sign mean to individual forecasts. Each sign is a distinct decomposition, never additive across signs. First and later have their own group baselines. Same descriptive quarter percentiles as the ten contrasts.",
+              "groups": {
+                "all": {
+                  "by_sign": {
+                    "D1_close": {
+                      "cross": 8.610142822797659e-07,
+                      "gain": 6.419880758762242e-07,
+                      "interval": [
+                        -2.127523836739468e-06,
+                        4.088322225149196e-06
+                      ],
+                      "positive_months": 23,
+                      "remainder": -9.437845958579125e-06,
+                      "variance": 2.1902620640354171e-07,
+                      "years": {
+                        "2021": 4.499698916714199e-06,
+                        "2022": -2.579614553462646e-06,
+                        "2023": 1.8993997095345074e-07,
+                        "2024": 9.368439074056512e-07
+                      }
+                    },
+                    "D1_open": {
+                      "cross": 1.4090070337630678e-06,
+                      "gain": 1.3365533068989614e-06,
+                      "interval": [
+                        -1.3370172634513612e-07,
+                        2.9728436801699976e-06
+                      ],
+                      "positive_months": 24,
+                      "remainder": -1.0132411189601862e-05,
+                      "variance": 7.245372686410625e-08,
+                      "years": {
+                        "2021": 1.9337302901912865e-06,
+                        "2022": 2.1873203169798997e-07,
+                        "2023": 2.6664334187133295e-06,
+                        "2024": 6.067203794947817e-07
+                      }
+                    },
+                    "H1_close": {
+                      "cross": -1.073835976456384e-06,
+                      "gain": -1.1228312014555954e-06,
+                      "interval": [
+                        -2.815291498553388e-06,
+                        4.888857634158835e-07
+                      ],
+                      "positive_months": 17,
+                      "remainder": -7.673026681247305e-06,
+                      "variance": 4.899522499921151e-08,
+                      "years": {
+                        "2021": -9.139539759636204e-07,
+                        "2022": -2.121751862959382e-06,
+                        "2023": -5.285195257024321e-07,
+                        "2024": -9.006688417015815e-07
+                      }
+                    },
+                    "H1_open": {
+                      "cross": 1.9557145341289045e-07,
+                      "gain": 1.7844122997360538e-07,
+                      "interval": [
+                        -5.494642745123544e-07,
+                        1.0149171592589497e-06
+                      ],
+                      "positive_months": 27,
+                      "remainder": -8.974299112676506e-06,
+                      "variance": 1.7130223439285094e-08,
+                      "years": {
+                        "2021": 9.338245455681866e-07,
+                        "2022": -7.632761303717663e-07,
+                        "2023": 4.242266899139451e-07,
+                        "2024": 2.1348341299502217e-07
+                      }
+                    },
+                    "H4_close": {
+                      "cross": 2.2921657273412015e-06,
+                      "gain": 2.055004900234598e-06,
+                      "interval": [
+                        -1.6219093945476285e-06,
+                        6.352158298246912e-06
+                      ],
+                      "positive_months": 24,
+                      "remainder": -1.0850862782937499e-05,
+                      "variance": 2.3716082710660383e-07,
+                      "years": {
+                        "2021": 6.138842249170461e-06,
+                        "2022": 9.42590916753687e-07,
+                        "2023": 4.126029291672579e-06,
+                        "2024": -2.459491838619545e-06
+                      }
+                    },
+                    "H4_open": {
+                      "cross": 2.2421171743542613e-06,
+                      "gain": 2.103722921438811e-06,
+                      "interval": [
+                        -1.7529826008752188e-07,
+                        4.410059251395663e-06
+                      ],
+                      "positive_months": 28,
+                      "remainder": -1.0899580804141711e-05,
+                      "variance": 1.3839425291545037e-07,
+                      "years": {
+                        "2021": 4.037829828521998e-06,
+                        "2022": 2.06171912064237e-06,
+                        "2023": 2.594675053045718e-06,
+                        "2024": -3.024729492673416e-08
+                      }
+                    },
+                    "M15_close": {
+                      "cross": -9.90783869239777e-07,
+                      "gain": -1.0232693041055893e-06,
+                      "interval": [
+                        -2.6326415220301832e-06,
+                        3.249914013017764e-07
+                      ],
+                      "positive_months": 16,
+                      "remainder": -7.772588578597311e-06,
+                      "variance": 3.248543486581239e-08,
+                      "years": {
+                        "2021": -1.1280233027387877e-06,
+                        "2022": -1.1939472886411096e-06,
+                        "2023": -9.974478532714427e-07,
+                        "2024": -7.874495543651009e-07
+                      }
+                    },
+                    "M15_open": {
+                      "cross": -2.816307920195989e-07,
+                      "gain": -3.036237928224758e-07,
+                      "interval": [
+                        -1.1369195248578527e-06,
+                        4.277628655428858e-07
+                      ],
+                      "positive_months": 20,
+                      "remainder": -8.492234089880426e-06,
+                      "variance": 2.1993000802876915e-08,
+                      "years": {
+                        "2021": -9.73116685810351e-07,
+                        "2022": -5.63124665449671e-07,
+                        "2023": 1.0168738501138452e-07,
+                        "2024": 1.3593676714661718e-07
+                      }
+                    },
+                    "M5_close": {
+                      "cross": -3.701833030648969e-07,
+                      "gain": -3.721432658860478e-07,
+                      "interval": [
+                        -6.553583161588872e-07,
+                        -1.3464856043159047e-07
+                      ],
+                      "positive_months": 11,
+                      "remainder": -8.423714616816853e-06,
+                      "variance": 1.959962821150885e-09,
+                      "years": {
+                        "2021": -3.594402911883269e-07,
+                        "2022": -1.375129619070713e-07,
+                        "2023": -4.6492313756056154e-07,
+                        "2024": -5.247830755812579e-07
+                      }
+                    },
+                    "M5_open": {
+                      "cross": -5.62944548705368e-07,
+                      "gain": -5.666738513153655e-07,
+                      "interval": [
+                        -8.977861881667455e-07,
+                        -2.5344093726966674e-07
+                      ],
+                      "positive_months": 11,
+                      "remainder": -8.229184031387536e-06,
+                      "variance": 3.729302609997508e-09,
+                      "years": {
+                        "2021": -6.245103150649044e-07,
+                        "2022": -5.281929163929786e-07,
+                        "2023": -4.851664345315232e-07,
+                        "2024": -6.356476004270655e-07
+                      }
+                    }
+                  },
+                  "covariance_twice": -6.159354528057186e-06,
+                  "interval": [
+                    -1.9613926208360977e-05,
+                    1.225281534436529e-06
+                  ],
+                  "rows": 238628,
+                  "total": -8.795857882702901e-06,
+                  "variance": 2.6365033546457154e-06,
+                  "years": {
+                    "2021": -3.0122719921712675e-06,
+                    "2022": -1.874959791738116e-05,
+                    "2023": -8.289006546581305e-07,
+                    "2024": -1.184645265429533e-05
+                  }
+                },
+                "first": {
+                  "by_sign": {
+                    "D1_close": {
+                      "cross": 1.322714296949898e-06,
+                      "gain": 1.1048359854935229e-06,
+                      "interval": [
+                        -1.6382845288183764e-06,
+                        4.464576083588572e-06
+                      ],
+                      "positive_months": 26,
+                      "remainder": -1.1757844853671527e-05,
+                      "variance": 2.1787831145637527e-07,
+                      "years": {
+                        "2021": 4.9817188579513165e-06,
+                        "2022": -2.2040700298535735e-06,
+                        "2023": 7.57980081323573e-07,
+                        "2024": 1.4554444059997487e-06
+                      }
+                    },
+                    "D1_open": {
+                      "cross": 9.44768665630622e-07,
+                      "gain": 8.71196587761807e-07,
+                      "interval": [
+                        -4.926423282722766e-07,
+                        2.5410748057127538e-06
+                      ],
+                      "positive_months": 22,
+                      "remainder": -1.1524205455939812e-05,
+                      "variance": 7.357207786881484e-08,
+                      "years": {
+                        "2021": 1.8478092137973203e-06,
+                        "2022": -1.3639820784248804e-07,
+                        "2023": 1.983542060708832e-06,
+                        "2024": -4.794215723835058e-08
+                      }
+                    },
+                    "H1_close": {
+                      "cross": -8.204230781438841e-07,
+                      "gain": -8.747307730320776e-07,
+                      "interval": [
+                        -2.285010755871628e-06,
+                        7.657073436356815e-07
+                      ],
+                      "positive_months": 16,
+                      "remainder": -9.778278095145928e-06,
+                      "variance": 5.430769488819341e-08,
+                      "years": {
+                        "2021": -2.7950732475899814e-07,
+                        "2022": -5.08300247565215e-07,
+                        "2023": -1.6302746291456709e-06,
+                        "2024": -9.988877679485306e-07
+                      }
+                    },
+                    "H1_open": {
+                      "cross": 1.7565958848067101e-07,
+                      "gain": 1.5952872018529557e-07,
+                      "interval": [
+                        -5.008191689202802e-07,
+                        8.2491429231077e-07
+                      ],
+                      "positive_months": 25,
+                      "remainder": -1.0812537588363302e-05,
+                      "variance": 1.6130868295375415e-08,
+                      "years": {
+                        "2021": 7.985211514392086e-07,
+                        "2022": 7.621713433648946e-08,
+                        "2023": -1.229588884585382e-07,
+                        "2024": -2.016559994099798e-08
+                      }
+                    },
+                    "H4_close": {
+                      "cross": 1.598585247450233e-06,
+                      "gain": 1.383859438325557e-06,
+                      "interval": [
+                        -2.017168404048598e-06,
+                        4.871530336775268e-06
+                      ],
+                      "positive_months": 24,
+                      "remainder": -1.2036868306503564e-05,
+                      "variance": 2.1472580912467598e-07,
+                      "years": {
+                        "2021": 5.546280308004879e-06,
+                        "2022": 1.297402957771442e-06,
+                        "2023": 2.738118183148128e-06,
+                        "2024": -3.3830933698579726e-06
+                      }
+                    },
+                    "H4_open": {
+                      "cross": 1.601010598471649e-06,
+                      "gain": 1.4681592013097831e-06,
+                      "interval": [
+                        -1.1452189534825707e-06,
+                        4.054301457163011e-06
+                      ],
+                      "positive_months": 27,
+                      "remainder": -1.2121168069487789e-05,
+                      "variance": 1.32851397161866e-07,
+                      "years": {
+                        "2021": 4.72708041170023e-06,
+                        "2022": 4.828352422252632e-07,
+                        "2023": 1.8578726514576695e-06,
+                        "2024": -6.923704972138702e-07
+                      }
+                    },
+                    "M15_close": {
+                      "cross": -6.560784638020069e-07,
+                      "gain": -6.984698959839075e-07,
+                      "interval": [
+                        -2.695781461345451e-06,
+                        1.139108770821315e-06
+                      ],
+                      "positive_months": 18,
+                      "remainder": -9.954538972194096e-06,
+                      "variance": 4.2391432181900555e-08,
+                      "years": {
+                        "2021": 8.799519888204935e-08,
+                        "2022": -2.0607331099812167e-06,
+                        "2023": -3.7886885738572863e-07,
+                        "2024": -3.243415018141399e-07
+                      }
+                    },
+                    "M15_open": {
+                      "cross": 1.725464539476377e-07,
+                      "gain": 1.461090182248874e-07,
+                      "interval": [
+                        -1.0613954711240468e-06,
+                        1.2794349344316188e-06
+                      ],
+                      "positive_months": 26,
+                      "remainder": -1.0799117886402892e-05,
+                      "variance": 2.6437435722750334e-08,
+                      "years": {
+                        "2021": -7.713935434579692e-07,
+                        "2022": 5.209244548980944e-08,
+                        "2023": 6.281775156796488e-07,
+                        "2024": 5.412021913461312e-07
+                      }
+                    },
+                    "M5_close": {
+                      "cross": -4.7272824341397285e-07,
+                      "gain": -4.7615590837053327e-07,
+                      "interval": [
+                        -8.652158926712587e-07,
+                        -1.4237334516264963e-07
+                      ],
+                      "positive_months": 12,
+                      "remainder": -1.0176852959807472e-05,
+                      "variance": 3.4276649565604034e-09,
+                      "years": {
+                        "2021": -5.108132160342273e-07,
+                        "2022": -1.6074662082245147e-07,
+                        "2023": -7.502573194867025e-07,
+                        "2024": -4.905876501232567e-07
+                      }
+                    },
+                    "M5_open": {
+                      "cross": -5.722200486703523e-07,
+                      "gain": -5.784666337281593e-07,
+                      "interval": [
+                        -9.311594187570611e-07,
+                        -2.648525200194527e-07
+                      ],
+                      "positive_months": 10,
+                      "remainder": -1.0074542234449846e-05,
+                      "variance": 6.246585057806956e-09,
+                      "years": {
+                        "2021": -6.947924256894264e-07,
+                        "2022": -5.738009513059786e-07,
+                        "2023": -3.825254260187691e-07,
+                        "2024": -6.775107881149952e-07
+                      }
+                    }
+                  },
+                  "covariance_twice": -8.040198195237975e-06,
+                  "interval": [
+                    -2.094362266138265e-05,
+                    6.746309574181191e-07
+                  ],
+                  "rows": 170020,
+                  "total": -1.0653008868178005e-05,
+                  "variance": 2.612810672940029e-06,
+                  "years": {
+                    "2021": 1.148785173341585e-06,
+                    "2022": -1.67057415904222e-05,
+                    "2023": -6.168723572657616e-06,
+                    "2024": -1.9031715975456112e-05
+                  }
+                },
+                "later": {
+                  "by_sign": {
+                    "D1_close": {
+                      "cross": -5.772559867349789e-08,
+                      "gain": -2.813416180282259e-07,
+                      "interval": [
+                        -5.2397125280724075e-06,
+                        6.2912365679221955e-06
+                      ],
+                      "positive_months": 21,
+                      "remainder": -3.476991278509656e-06,
+                      "variance": 2.2361601935472792e-07,
+                      "years": {
+                        "2021": 3.952838829845204e-06,
+                        "2022": -3.6261551988422222e-06,
+                        "2023": -4.611890453355173e-07,
+                        "2024": -7.236063962192847e-07
+                      }
+                    },
+                    "D1_open": {
+                      "cross": 3.126345066064957e-06,
+                      "gain": 3.051925728650228e-06,
+                      "interval": [
+                        1.8835805564960125e-07,
+                        6.736620181835616e-06
+                      ],
+                      "positive_months": 28,
+                      "remainder": -6.810258625188112e-06,
+                      "variance": 7.441933741472903e-08,
+                      "years": {
+                        "2021": 3.114987385189846e-06,
+                        "2022": 1.3733798486092124e-06,
+                        "2023": 4.713752722957821e-06,
+                        "2024": 2.9787021812202728e-06
+                      }
+                    },
+                    "H1_close": {
+                      "cross": -1.5483612670876237e-06,
+                      "gain": -1.5879173073024207e-06,
+                      "interval": [
+                        -4.1763270240900344e-06,
+                        1.2042902563303345e-06
+                      ],
+                      "positive_months": 17,
+                      "remainder": -2.17041558923546e-06,
+                      "variance": 3.955604021479707e-08,
+                      "years": {
+                        "2021": -1.5945049479577384e-06,
+                        "2022": -5.008114384416743e-06,
+                        "2023": 8.137906796453766e-07,
+                        "2024": -6.032393488808473e-07
+                      }
+                    },
+                    "H1_open": {
+                      "cross": 1.255245358018042e-07,
+                      "gain": 1.028534157260141e-07,
+                      "interval": [
+                        -1.918108310561875e-06,
+                        2.113901811313587e-06
+                      ],
+                      "positive_months": 23,
+                      "remainder": -3.861186312263896e-06,
+                      "variance": 2.267112007579001e-08,
+                      "years": {
+                        "2021": 1.4049868774060437e-06,
+                        "2022": -2.83651844111411e-06,
+                        "2023": 8.51040502642872e-07,
+                        "2024": 1.0639437371564396e-06
+                      }
+                    },
+                    "H4_close": {
+                      "cross": 4.1137125676109e-06,
+                      "gain": 3.806611829644349e-06,
+                      "interval": [
+                        -4.241819994124628e-06,
+                        1.3685648365511001e-05
+                      ],
+                      "positive_months": 26,
+                      "remainder": -7.564944726182231e-06,
+                      "variance": 3.0710073796655095e-07,
+                      "years": {
+                        "2021": 7.786385307920643e-06,
+                        "2022": -4.851123706711345e-07,
+                        "2023": 8.170580610258492e-06,
+                        "2024": -9.213556773746971e-08
+                      }
+                    },
+                    "H4_open": {
+                      "cross": 4.544706344148955e-06,
+                      "gain": 4.387944632901171e-06,
+                      "interval": [
+                        1.2716902735132164e-06,
+                        7.7995773454987e-06
+                      ],
+                      "positive_months": 26,
+                      "remainder": -8.14627752943905e-06,
+                      "variance": 1.567617112477839e-07,
+                      "years": {
+                        "2021": 2.5896081517839275e-06,
+                        "2022": 6.364179279485481e-06,
+                        "2023": 5.956851648704045e-06,
+                        "2024": 2.4914468616548514e-06
+                      }
+                    },
+                    "M15_close": {
+                      "cross": -9.913092876611713e-07,
+                      "gain": -1.0071634559876112e-06,
+                      "interval": [
+                        -2.4305150434967284e-06,
+                        5.130593305027911e-07
+                      ],
+                      "positive_months": 16,
+                      "remainder": -2.75116944055027e-06,
+                      "variance": 1.5854168326440024e-08,
+                      "years": {
+                        "2021": -1.888429504149627e-06,
+                        "2022": 1.7323345924304713e-07,
+                        "2023": -1.063797019385652e-06,
+                        "2024": -1.3051966873008142e-06
+                      }
+                    },
+                    "M15_open": {
+                      "cross": -1.1760734512518362e-06,
+                      "gain": -1.1914283866125272e-06,
+                      "interval": [
+                        -2.2378035678804263e-06,
+                        -4.232264230819701e-07
+                      ],
+                      "positive_months": 17,
+                      "remainder": -2.566904509925355e-06,
+                      "variance": 1.5354935360691183e-08,
+                      "years": {
+                        "2021": -5.425835925600994e-07,
+                        "2022": -2.382697758055642e-06,
+                        "2023": -1.3569620872022555e-06,
+                        "2024": -4.3652233360042644e-07
+                      }
+                    },
+                    "M5_close": {
+                      "cross": -5.2056759689966675e-08,
+                      "gain": -5.364869834556995e-08,
+                      "interval": [
+                        -5.641363465230272e-07,
+                        4.263797953051574e-07
+                      ],
+                      "positive_months": 21,
+                      "remainder": -3.7046841981923116e-06,
+                      "variance": 1.5919386556032706e-09,
+                      "years": {
+                        "2021": -1.3450387218067436e-07,
+                        "2022": -2.756389219233103e-07,
+                        "2023": 7.504692056499797e-08,
+                        "2024": 1.1376463665861145e-07
+                      }
+                    },
+                    "M5_open": {
+                      "cross": -1.5524040960403143e-07,
+                      "gain": -1.5653312374617823e-07,
+                      "interval": [
+                        -5.399004543182677e-07,
+                        2.1552915792455315e-07
+                      ],
+                      "positive_months": 24,
+                      "remainder": -3.601799772791703e-06,
+                      "variance": 1.2927141421468096e-09,
+                      "years": {
+                        "2021": -7.257895833282251e-08,
+                        "2022": -2.792135753152188e-07,
+                        "2023": -1.715097340851607e-07,
+                        "2024": -9.703451351855511e-08
+                      }
+                    }
+                  },
+                  "covariance_twice": -1.1245730059111474e-06,
+                  "interval": [
+                    -2.772875560938374e-05,
+                    2.2255191918130032e-05
+                  ],
+                  "rows": 68608,
+                  "total": -3.7583328965378816e-06,
+                  "variance": 2.633759890626734e-06,
+                  "years": {
+                    "2021": -1.407088067438804e-05,
+                    "2022": -2.353936020845891e-05,
+                    "2023": 1.8980903575594898e-05,
+                    "2024": 2.5573922570531264e-06
+                  }
+                }
+              },
+              "question_policy_sha256": "563e48d920a89bc086c28b67d510c4e892fc05cc82c1ec5e2de946d8776193f8",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/RESULT.json",
+                "sha256": "c1040844160d2754a090bc5ee9903dab3511e717c732763f58421b8b401cd2ae"
+              }
+            },
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 4243,
+            "clocks": {
+              "D1": {
+                "close_geometry_disagreements": 0,
+                "covered": 283363,
+                "gap_marks": 283363,
+                "max_age_minutes": 5755,
+                "return_disagreements": 0
+              },
+              "H1": {
+                "close_geometry_disagreements": 0,
+                "covered": 283363,
+                "gap_marks": 12545,
+                "max_age_minutes": 4435,
+                "return_disagreements": 0
+              },
+              "H4": {
+                "close_geometry_disagreements": 0,
+                "covered": 283363,
+                "gap_marks": 49942,
+                "max_age_minutes": 4555,
+                "return_disagreements": 0
+              },
+              "M15": {
+                "close_geometry_disagreements": 0,
+                "covered": 283363,
+                "gap_marks": 3147,
+                "max_age_minutes": 4390,
+                "return_disagreements": 0
+              },
+              "M5": {
+                "close_geometry_disagreements": 0,
+                "covered": 283363,
+                "gap_marks": 1052,
+                "max_age_minutes": 0,
+                "return_disagreements": 0
+              }
+            },
+            "conclusion": "No sign meets the prior continuation criterion. Both M5 signs have negative target differences in all years and positive mean forecast differences in all years. No inversion. All clocks retained. Unvisited means outside weight updates, not independent observations.",
+            "coverage": {
+              "adjacent": {
+                "compact": {
+                  "accuracy": 0.5031425046679114,
+                  "auc": 0.5028472474367796,
+                  "balanced": 0.5030977068086958,
+                  "brier": 0.24999589895097082,
+                  "correct": 120722,
+                  "log_loss": 0.6931389785621405,
+                  "mean_p_up": 0.4995301725289158,
+                  "pairs": 14392314300,
+                  "positive": 104242,
+                  "separation": 1.6806469543995117e-05,
+                  "ties": 0,
+                  "wins2": 14474271260
+                },
+                "m5": {
+                  "accuracy": 0.49501950520138704,
+                  "auc": 0.495021214968881,
+                  "balanced": 0.49502121496888096,
+                  "correct": 118773,
+                  "pairs": 14392314300,
+                  "positive": 120569,
+                  "ties": 0,
+                  "wins2": 14249001822
+                },
+                "rows": 239936,
+                "source_rows_sha256": "439e1aa901dcddf5fd5ed1004fcce0e9844715bfd33e5648867e1cec9b96ab0f",
+                "up": 119886
+              },
+              "equal_adjacent": 803,
+              "excluded_equal_known": 3008,
+              "excluded_unknown": 0,
+              "gap_additions": {
+                "compact": {
+                  "accuracy": 0.5022321428571429,
+                  "auc": 0.5030544925456429,
+                  "balanced": 0.5017738977915969,
+                  "brier": 0.25000801671506695,
+                  "correct": 450,
+                  "log_loss": 0.6931632198963172,
+                  "mean_p_up": 0.5001807707741485,
+                  "pairs": 200688,
+                  "positive": 494,
+                  "separation": -9.886288640847951e-06,
+                  "ties": 0,
+                  "wins2": 201914
+                },
+                "m5": {
+                  "accuracy": 0.45982142857142855,
+                  "auc": 0.4592402136649924,
+                  "balanced": 0.45924021366499246,
+                  "correct": 412,
+                  "pairs": 200688,
+                  "positive": 506,
+                  "ties": 0,
+                  "wins2": 184328
+                },
+                "rows": 896,
+                "source_rows_sha256": "67987da8adcc659eac91aa88a709048208d39c648cc4fe67acaa2edc38765878",
+                "up": 452
+              },
+              "matched": {
+                "compact": {
+                  "accuracy": 0.5031010610657592,
+                  "auc": 0.5028257690809681,
+                  "balanced": 0.5030504368951559,
+                  "brier": 0.2499959497103972,
+                  "correct": 120054,
+                  "log_loss": 0.6931390800962105,
+                  "mean_p_up": 0.49953219411251715,
+                  "pairs": 14235821947,
+                  "positive": 103815,
+                  "separation": 1.6634056594355684e-05,
+                  "ties": 0,
+                  "wins2": 14316276238
+                },
+                "m5": {
+                  "accuracy": 0.49497544294885765,
+                  "auc": 0.4949776218565963,
+                  "balanced": 0.4949776218565963,
+                  "correct": 118115,
+                  "pairs": 14235821947,
+                  "positive": 119982,
+                  "ties": 0,
+                  "wins2": 14092826585
+                },
+                "rows": 238628,
+                "source_rows_sha256": "8d41a431ce7a50104cbdca04c1ee9457940d9ccffdac1977d5f9708c42d3b32b",
+                "up": 119221
+              },
+              "missing_adjacent": 897,
+              "observed": {
+                "compact": {
+                  "accuracy": 0.5031391177252192,
+                  "auc": 0.5028527525593524,
+                  "balanced": 0.503096945269524,
+                  "brier": 0.2499959440343345,
+                  "correct": 121172,
+                  "log_loss": 0.6931390687504683,
+                  "mean_p_up": 0.49953259303793335,
+                  "pairs": 14500006972,
+                  "positive": 104736,
+                  "separation": 1.675352215579906e-05,
+                  "ties": 0,
+                  "wins2": 14582736836
+                },
+                "m5": {
+                  "accuracy": 0.4948885530162105,
+                  "auc": 0.4948903233534252,
+                  "balanced": 0.4948903233534252,
+                  "correct": 119185,
+                  "pairs": 14500006972,
+                  "positive": 121075,
+                  "ties": 0,
+                  "wins2": 14351826278
+                },
+                "rows": 240832,
+                "source_rows_sha256": "be1f472b1651b537579105986ea571280f5d3deed6448530eaea004e063b455a",
+                "up": 120338
+              },
+              "signs": {
+                "D1_close": [
+                  115669,
+                  0,
+                  125967,
+                  0
+                ],
+                "D1_open": [
+                  113111,
+                  0,
+                  128525,
+                  0
+                ],
+                "H1_close": [
+                  118704,
+                  220,
+                  122712,
+                  0
+                ],
+                "H1_open": [
+                  119152,
+                  145,
+                  122339,
+                  0
+                ],
+                "H4_close": [
+                  116656,
+                  211,
+                  124769,
+                  0
+                ],
+                "H4_open": [
+                  117242,
+                  0,
+                  124394,
+                  0
+                ],
+                "M15_close": [
+                  119562,
+                  408,
+                  121666,
+                  0
+                ],
+                "M15_open": [
+                  119732,
+                  391,
+                  121513,
+                  0
+                ],
+                "M5_close": [
+                  119757,
+                  804,
+                  121075,
+                  0
+                ],
+                "M5_open": [
+                  119737,
+                  848,
+                  121051,
+                  0
+                ]
+              },
+              "unique": {
+                "compact": {
+                  "accuracy": 0.5031535036170107,
+                  "auc": 0.5028814201316717,
+                  "balanced": 0.5031169773455607,
+                  "brier": 0.24999592072128426,
+                  "correct": 121580,
+                  "log_loss": 0.6931390221313553,
+                  "mean_p_up": 0.4995336105531815,
+                  "pairs": 14596984500,
+                  "positive": 105136,
+                  "separation": 1.6876137472643382e-05,
+                  "ties": 0,
+                  "wins2": 14681104590
+                },
+                "m5": null,
+                "rows": 241636,
+                "source_rows_sha256": "cf44a97d886cf9c5abaf2121eb73f1b12af927dc3a1c410957bcceb468c82272",
+                "up": 120750
+              }
+            },
+            "decision": "NO_CONSISTENT_CONTINUATION_KEEP_CAUSAL_FACTS",
+            "definition": "Fixed original step 80 compact +60 vs 0.5 M5 ATR. Compare last closed open and close separately to their preceding observed equivalents. Full native observations with gaps and equality retained. Original adjacent M5 comparison reproduced separately. Ten nonzero facts required only for common conditional contrasts. Actual = frequency UP after positive minus after negative sign, forecast = corresponding compact mean probability difference. Within issue month, weighted by n_positive*n_negative/n. Descriptive paired 0.25 and 99.75 percentiles over 10000 resamples of 16 quarters for ten contrasts.",
+            "dev_scored": false,
+            "fields": [
+              "M5_open",
+              "M5_close",
+              "M15_open",
+              "M15_close",
+              "H1_open",
+              "H1_close",
+              "H4_open",
+              "H4_close",
+              "D1_open",
+              "D1_close"
+            ],
+            "first_host_blocked": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_HOST_20261220T030646912182Z.json",
+              "sha256": "57feedce6370a52a5f13dda58f3df228862237506ab8e2aaa5c0b4481d5c8c30"
+            },
+            "focused_tests": 79,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_HOST_20261220T030737270412Z.json",
+              "sha256": "a19b815ca15606f2b254793017323d9b5dc71cbb24a5c6e08f4b80f58fb09349"
+            },
+            "initial_response_question": "Use only original archived M5_DISTANCE summaries, verified INITIAL prior and +60 comparison. For full +1440 first-passage prefix likelihood at INITIAL compute the diagnostic directional derivative for an adjacent M5 signed unit change of conditional UP log odds with unique mass fixed. No parameter or gradient update. Require exact four-cell sums, independent likelihood finite differences, year decomposition, sign centering and worst-case bound on absent signs. Report actual support versus other TRAIN, early versus later events, including 2023. Never infer an AdamW update or fit result. No new model calls, DEV or TEST.",
+            "initial_response_review": {
+              "checks_description": "Binary contingency counts recovered from tied wins separately and matched against hour and +10 accuracy reconstruction. All 260583 unique TRAIN events included in support. Numerical differences used probability perturbations at two scales. Synthetic torch autograd through original prefix_nll for every possible event lead, same bar, closures, unknown and no hit, double precision. INITIAL readback and independent compact restore belong to two distinct receipts. No forward through a fitted model or real-data gradients.",
+              "compact_restore": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/RESULT.json",
+                "sha256": "e742a0997b2f78fce56e001bb00c1902d14ef04aec53ec492b7a17150d0f94cc"
+              },
+              "conclusion": "At INITIAL the sampled schedule favors adjacent M5 continuation on this diagnostic axis, but the remaining TRAIN rows favor the opposite direction. True for 2022, 2023 and 2024 separately. The aggregate sampled estimate is sensitive to a worst-case bound on excluded signs. Centering retains the sign conflict. This is not an optimizer update, a causal explanation of the sequence UP bias, or a reason to invert the forecast.",
+              "controls": 1278,
+              "definition": "At verified shared INITIAL, hypothetically add the previous signed adjacent M5 movement times a scalar to the conditional UP-vs-DOWN log odds at every exposure. Hold total unique mass, survival and ambiguous events fixed. No parameter added. Descent = negative derivative of mean prefix loss per issue. Each unique first event contributes sign * (indicator(up) - prior). Last equal or not adjacent contributes zero. Centered version subtracts mean sign among eligible first events. First +10 and later have the same issue denominator. Counts are (++,+-,-+,--,omitted up,omitted down), with the previous sign first. Outer is a deliberately loose bound allowing every omission, even known equality, a unit effect in either direction. No facts were reclassified.",
+              "inputs": {
+                "compact": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_20261218_001/RESULT.json",
+                  "sha256": "f40b906a8604b337d58873e1bebd4ce6d5dbb41f468e79b8ce5d17e0108158ad"
+                },
+                "diagnosis": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/RESULT.json",
+                  "sha256": "a5948bb39168a5d0055c30691ed175888025793b868079d212bb03f6d608c3e4"
+                },
+                "distance": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/RESULT.json",
+                  "sha256": "0c24022512c043b692db27843ff8381be901222231749a78f086e4b13d31fb88"
+                },
+                "sequence": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_RESTORE_20261219_001/RESULT.json",
+                  "sha256": "c690c86335fc3aed84cbfc9e897017050f7d8c736cb38262eab3ca9aeb52138f"
+                },
+                "step80": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                  "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+                }
+              },
+              "log_odds": -0.0001919269561767578,
+              "maximum_absolute_error": 4.781760924721379e-12,
+              "prior": 0.499952018261103,
+              "question_policy_sha256": "78afd79659cee54a8a5ea2d5640d2f95449165dea3bd7b77cf9d39dca8af709e",
+              "results": {
+                "unvisited": {
+                  "2021": {
+                    "first": {
+                      "centered": -0.0025202070679909098,
+                      "counts": [
+                        9258,
+                        9519,
+                        9523,
+                        9485,
+                        116,
+                        115
+                      ],
+                      "descent": -0.002508954100144069,
+                      "outer": [
+                        -0.00444716705145784,
+                        -0.0005707411488302986
+                      ],
+                      "total_rows": 59591,
+                      "unique": 38016,
+                      "valid": 37785
+                    },
+                    "full": {
+                      "centered": -0.003909869547179485,
+                      "counts": [
+                        13380,
+                        13774,
+                        13528,
+                        13455,
+                        182,
+                        191
+                      ],
+                      "descent": -0.003918239249595554,
+                      "outer": [
+                        -0.0070478992345655985,
+                        -0.0007885792646255092
+                      ],
+                      "total_rows": 59591,
+                      "unique": 54510,
+                      "valid": 54137
+                    },
+                    "hour": {
+                      "centered": -0.00392670111085829,
+                      "counts": [
+                        13376,
+                        13770,
+                        13525,
+                        13450,
+                        181,
+                        190
+                      ],
+                      "descent": -0.0039350203071378,
+                      "outer": [
+                        -0.007047899234565598,
+                        -0.0008221413797100015
+                      ],
+                      "total_rows": 59591,
+                      "unique": 54492,
+                      "valid": 54121
+                    },
+                    "later": {
+                      "centered": -0.0013893939808415493,
+                      "counts": [
+                        4122,
+                        4255,
+                        4005,
+                        3970,
+                        66,
+                        76
+                      ],
+                      "descent": -0.0014092851494514845,
+                      "outer": [
+                        -0.0026007321831077587,
+                        -0.00021783811579521037
+                      ],
+                      "total_rows": 59591,
+                      "unique": 16494,
+                      "valid": 16352
+                    }
+                  },
+                  "2022": {
+                    "first": {
+                      "centered": -0.0020180397810068014,
+                      "counts": [
+                        10974,
+                        11165,
+                        11250,
+                        11168,
+                        145,
+                        151
+                      ],
+                      "descent": -0.002013204543720631,
+                      "outer": [
+                        -0.004195801427756181,
+                        0.00016939234031491945
+                      ],
+                      "total_rows": 67809,
+                      "unique": 44853,
+                      "valid": 44557
+                    },
+                    "full": {
+                      "centered": -0.0039709086479298925,
+                      "counts": [
+                        15287,
+                        15651,
+                        15642,
+                        15468,
+                        222,
+                        226
+                      ],
+                      "descent": -0.003967146733606015,
+                      "outer": [
+                        -0.007270540207526061,
+                        -0.0006637532596859689
+                      ],
+                      "total_rows": 67809,
+                      "unique": 62496,
+                      "valid": 62048
+                    },
+                    "hour": {
+                      "centered": -0.003971125382681496,
+                      "counts": [
+                        15281,
+                        15648,
+                        15638,
+                        15467,
+                        221,
+                        225
+                      ],
+                      "descent": -0.003967149564011353,
+                      "outer": [
+                        -0.0072557957330013755,
+                        -0.0006785033950213308
+                      ],
+                      "total_rows": 67809,
+                      "unique": 62480,
+                      "valid": 62034
+                    },
+                    "later": {
+                      "centered": -0.0019503641701131965,
+                      "counts": [
+                        4313,
+                        4486,
+                        4392,
+                        4300,
+                        77,
+                        75
+                      ],
+                      "descent": -0.001953942189885384,
+                      "outer": [
+                        -0.00307473877976988,
+                        -0.0008331456000008879
+                      ],
+                      "total_rows": 67809,
+                      "unique": 17643,
+                      "valid": 17491
+                    }
+                  },
+                  "2023": {
+                    "first": {
+                      "centered": -0.003054635053377378,
+                      "counts": [
+                        10952,
+                        11152,
+                        11057,
+                        10844,
+                        159,
+                        142
+                      ],
+                      "descent": -0.0030540475020263257,
+                      "outer": [
+                        -0.005279995790637242,
+                        -0.0008280992134154096
+                      ],
+                      "total_rows": 67612,
+                      "unique": 44306,
+                      "valid": 44005
+                    },
+                    "full": {
+                      "centered": -0.003696118250274539,
+                      "counts": [
+                        15270,
+                        15716,
+                        15426,
+                        15371,
+                        235,
+                        226
+                      ],
+                      "descent": -0.0037048294896075916,
+                      "outer": [
+                        -0.007113994014183852,
+                        -0.0002956649650313315
+                      ],
+                      "total_rows": 67612,
+                      "unique": 62244,
+                      "valid": 61783
+                    },
+                    "hour": {
+                      "centered": -0.003747812212318684,
+                      "counts": [
+                        15264,
+                        15714,
+                        15423,
+                        15365,
+                        235,
+                        226
+                      ],
+                      "descent": -0.0037565947386500854,
+                      "outer": [
+                        -0.007165759263226346,
+                        -0.0003474302140738252
+                      ],
+                      "total_rows": 67612,
+                      "unique": 62227,
+                      "valid": 61766
+                    },
+                    "later": {
+                      "centered": -0.0006531247857124084,
+                      "counts": [
+                        4318,
+                        4564,
+                        4369,
+                        4527,
+                        76,
+                        84
+                      ],
+                      "descent": -0.000650781987581266,
+                      "outer": [
+                        -0.0018339982235466095,
+                        0.0005324342483840776
+                      ],
+                      "total_rows": 67612,
+                      "unique": 17938,
+                      "valid": 17778
+                    }
+                  },
+                  "2024": {
+                    "first": {
+                      "centered": -0.0036854196269767666,
+                      "counts": [
+                        11245,
+                        11349,
+                        11241,
+                        10848,
+                        146,
+                        127
+                      ],
+                      "descent": -0.00366100056315447,
+                      "outer": [
+                        -0.005672182240940845,
+                        -0.0016498188853680948
+                      ],
+                      "total_rows": 67871,
+                      "unique": 44956,
+                      "valid": 44683
+                    },
+                    "full": {
+                      "centered": -0.006550111355549127,
+                      "counts": [
+                        15727,
+                        15795,
+                        15658,
+                        14849,
+                        228,
+                        196
+                      ],
+                      "descent": -0.006460068343401741,
+                      "outer": [
+                        -0.009583663625858824,
+                        -0.003336473060944658
+                      ],
+                      "total_rows": 67871,
+                      "unique": 62453,
+                      "valid": 62029
+                    },
+                    "hour": {
+                      "centered": -0.006535815362049123,
+                      "counts": [
+                        15725,
+                        15791,
+                        15654,
+                        14845,
+                        227,
+                        195
+                      ],
+                      "descent": -0.006445333096190446,
+                      "outer": [
+                        -0.00955419454534612,
+                        -0.003336471647034773
+                      ],
+                      "total_rows": 67871,
+                      "unique": 62437,
+                      "valid": 62015
+                    },
+                    "later": {
+                      "centered": -0.002897331107523902,
+                      "counts": [
+                        4482,
+                        4446,
+                        4417,
+                        4001,
+                        82,
+                        69
+                      ],
+                      "descent": -0.0027990677802472714,
+                      "outer": [
+                        -0.00391148138491798,
+                        -0.0016866541755765627
+                      ],
+                      "total_rows": 67871,
+                      "unique": 17497,
+                      "valid": 17346
+                    }
+                  },
+                  "all": {
+                    "first": {
+                      "centered": -0.0028186784030367284,
+                      "counts": [
+                        42429,
+                        43185,
+                        43071,
+                        42345,
+                        566,
+                        535
+                      ],
+                      "descent": -0.0028187083212520337,
+                      "outer": [
+                        -0.004912801463196951,
+                        -0.0007246151793071161
+                      ],
+                      "total_rows": 262883,
+                      "unique": 172131,
+                      "valid": 171030
+                    },
+                    "full": {
+                      "centered": -0.004530899634841769,
+                      "counts": [
+                        59664,
+                        60936,
+                        60254,
+                        59143,
+                        867,
+                        839
+                      ],
+                      "descent": -0.004532215008076243,
+                      "outer": [
+                        -0.0077770096257909265,
+                        -0.001287420390361559
+                      ],
+                      "total_rows": 262883,
+                      "unique": 241703,
+                      "valid": 239997
+                    },
+                    "hour": {
+                      "centered": -0.004544185843595437,
+                      "counts": [
+                        59646,
+                        60923,
+                        60240,
+                        59127,
+                        864,
+                        836
+                      ],
+                      "descent": -0.004545529098305504,
+                      "outer": [
+                        -0.007778911795127623,
+                        -0.0013121464014833849
+                      ],
+                      "total_rows": 262883,
+                      "unique": 241636,
+                      "valid": 239936
+                    },
+                    "later": {
+                      "centered": -0.001710059310686815,
+                      "counts": [
+                        17235,
+                        17751,
+                        17183,
+                        16798,
+                        301,
+                        304
+                      ],
+                      "descent": -0.001713506686824209,
+                      "outer": [
+                        -0.0028642081625939748,
+                        -0.0005628052110544434
+                      ],
+                      "total_rows": 262883,
+                      "unique": 69572,
+                      "valid": 68967
+                    }
+                  }
+                },
+                "visited": {
+                  "2021": {
+                    "first": {
+                      "centered": -0.004123007674144038,
+                      "counts": [
+                        1795,
+                        1834,
+                        1870,
+                        1816,
+                        21,
+                        15
+                      ],
+                      "descent": -0.00412843882804662,
+                      "outer": [
+                        -0.005726475750137652,
+                        -0.002530401905955588
+                      ],
+                      "total_rows": 11264,
+                      "unique": 7351,
+                      "valid": 7315
+                    },
+                    "full": {
+                      "centered": -0.008694609701019491,
+                      "counts": [
+                        2536,
+                        2649,
+                        2612,
+                        2529,
+                        34,
+                        27
+                      ],
+                      "descent": -0.008700096662241525,
+                      "outer": [
+                        -0.011407867957711365,
+                        -0.005992325366771684
+                      ],
+                      "total_rows": 11264,
+                      "unique": 10387,
+                      "valid": 10326
+                    },
+                    "hour": {
+                      "centered": -0.008783283820136663,
+                      "counts": [
+                        2534,
+                        2649,
+                        2612,
+                        2529,
+                        34,
+                        27
+                      ],
+                      "descent": -0.008788883590817323,
+                      "outer": [
+                        -0.011496654886287164,
+                        -0.006081112295347482
+                      ],
+                      "total_rows": 11264,
+                      "unique": 10385,
+                      "valid": 10324
+                    },
+                    "later": {
+                      "centered": -0.004505084104495637,
+                      "counts": [
+                        741,
+                        815,
+                        742,
+                        713,
+                        13,
+                        12
+                      ],
+                      "descent": -0.004571657834194905,
+                      "outer": [
+                        -0.005681392207573713,
+                        -0.0034619234608160966
+                      ],
+                      "total_rows": 11264,
+                      "unique": 3036,
+                      "valid": 3011
+                    }
+                  },
+                  "2022": {
+                    "first": {
+                      "centered": 0.008526141826923078,
+                      "counts": [
+                        521,
+                        508,
+                        480,
+                        519,
+                        7,
+                        5
+                      ],
+                      "descent": 0.008464010238335583,
+                      "outer": [
+                        0.006510854000224322,
+                        0.010417166476446844
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2040,
+                      "valid": 2028
+                    },
+                    "full": {
+                      "centered": 0.014490995287253141,
+                      "counts": [
+                        720,
+                        669,
+                        679,
+                        717,
+                        10,
+                        8
+                      ],
+                      "descent": 0.014485567749943919,
+                      "outer": [
+                        0.011555849011832658,
+                        0.01741528648805518
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2803,
+                      "valid": 2785
+                    },
+                    "hour": {
+                      "centered": 0.014328529094827586,
+                      "counts": [
+                        719,
+                        669,
+                        679,
+                        717,
+                        10,
+                        8
+                      ],
+                      "descent": 0.014322791714221622,
+                      "outer": [
+                        0.011393072976110362,
+                        0.017252510452332885
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2802,
+                      "valid": 2784
+                    },
+                    "later": {
+                      "centered": 0.006332390741963892,
+                      "counts": [
+                        199,
+                        161,
+                        199,
+                        198,
+                        3,
+                        3
+                      ],
+                      "descent": 0.006021557511608337,
+                      "outer": [
+                        0.005044995011608337,
+                        0.006998120011608337
+                      ],
+                      "total_rows": 3072,
+                      "unique": 763,
+                      "valid": 757
+                    }
+                  },
+                  "2023": {
+                    "first": {
+                      "centered": -9.130068962669358e-05,
+                      "counts": [
+                        541,
+                        502,
+                        506,
+                        469,
+                        10,
+                        6
+                      ],
+                      "descent": 0.0003265829291162088,
+                      "outer": [
+                        -0.0022776462137729797,
+                        0.002930812072005397
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2034,
+                      "valid": 2018
+                    },
+                    "full": {
+                      "centered": 0.007785870651151857,
+                      "counts": [
+                        764,
+                        680,
+                        713,
+                        679,
+                        14,
+                        7
+                      ],
+                      "descent": 0.008138833024226121,
+                      "outer": [
+                        0.004720754940836708,
+                        0.011556911107615534
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2857,
+                      "valid": 2836
+                    },
+                    "hour": {
+                      "centered": 0.007785870651151857,
+                      "counts": [
+                        764,
+                        680,
+                        713,
+                        679,
+                        14,
+                        7
+                      ],
+                      "descent": 0.008138833024226121,
+                      "outer": [
+                        0.004720754940836708,
+                        0.011556911107615534
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2857,
+                      "valid": 2836
+                    },
+                    "later": {
+                      "centered": 0.007946210268948655,
+                      "counts": [
+                        223,
+                        178,
+                        207,
+                        210,
+                        4,
+                        1
+                      ],
+                      "descent": 0.007812250095109912,
+                      "outer": [
+                        0.006998401154609687,
+                        0.008626099035610136
+                      ],
+                      "total_rows": 3072,
+                      "unique": 823,
+                      "valid": 818
+                    }
+                  },
+                  "2024": {
+                    "first": {
+                      "centered": 0.02925366714487691,
+                      "counts": [
+                        559,
+                        462,
+                        450,
+                        533,
+                        4,
+                        7
+                      ],
+                      "descent": 0.029297468524113957,
+                      "outer": [
+                        0.027507150797947515,
+                        0.0310877862502804
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2015,
+                      "valid": 2004
+                    },
+                    "full": {
+                      "centered": 0.026728080980705494,
+                      "counts": [
+                        769,
+                        690,
+                        636,
+                        721,
+                        7,
+                        10
+                      ],
+                      "descent": 0.02669430147700765,
+                      "outer": [
+                        0.023927421250841206,
+                        0.02946118170317409
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2833,
+                      "valid": 2816
+                    },
+                    "hour": {
+                      "centered": 0.026728080980705494,
+                      "counts": [
+                        769,
+                        690,
+                        636,
+                        721,
+                        7,
+                        10
+                      ],
+                      "descent": 0.02669430147700765,
+                      "outer": [
+                        0.023927421250841206,
+                        0.02946118170317409
+                      ],
+                      "total_rows": 3072,
+                      "unique": 2833,
+                      "valid": 2816
+                    },
+                    "later": {
+                      "centered": -0.002347598522167488,
+                      "counts": [
+                        210,
+                        228,
+                        186,
+                        188,
+                        3,
+                        3
+                      ],
+                      "descent": -0.002603167047106313,
+                      "outer": [
+                        -0.003579729547106313,
+                        -0.0016266045471063132
+                      ],
+                      "total_rows": 3072,
+                      "unique": 818,
+                      "valid": 812
+                    }
+                  },
+                  "all": {
+                    "first": {
+                      "centered": 0.0034309822764683876,
+                      "counts": [
+                        3416,
+                        3306,
+                        3306,
+                        3337,
+                        42,
+                        33
+                      ],
+                      "descent": 0.003442567898309222,
+                      "outer": [
+                        0.0016114921250841205,
+                        0.005273643671534323
+                      ],
+                      "total_rows": 20480,
+                      "unique": 13440,
+                      "valid": 13365
+                    },
+                    "full": {
+                      "centered": 0.0025886947549698877,
+                      "counts": [
+                        4789,
+                        4688,
+                        4640,
+                        4646,
+                        65,
+                        52
+                      ],
+                      "descent": 0.0026127521734438143,
+                      "outer": [
+                        -0.00024372359621466482,
+                        0.005469227943102293
+                      ],
+                      "total_rows": 20480,
+                      "unique": 18880,
+                      "valid": 18763
+                    },
+                    "hour": {
+                      "centered": 0.002516553671375266,
+                      "counts": [
+                        4786,
+                        4688,
+                        4640,
+                        4646,
+                        65,
+                        52
+                      ],
+                      "descent": 0.0025395029573687805,
+                      "outer": [
+                        -0.0003169728122896986,
+                        0.00539597872702726
+                      ],
+                      "total_rows": 20480,
+                      "unique": 18877,
+                      "valid": 18760
+                    },
+                    "later": {
+                      "centered": -0.0008381829786494998,
+                      "counts": [
+                        1373,
+                        1382,
+                        1334,
+                        1309,
+                        23,
+                        19
+                      ],
+                      "descent": -0.000829815724865407,
+                      "outer": [
+                        -0.0018552157212987854,
+                        0.0001955842715679713
+                      ],
+                      "total_rows": 20480,
+                      "unique": 5440,
+                      "valid": 5398
+                    }
+                  }
+                }
+              },
+              "synthetic": {
+                "agreements": 40,
+                "max_error": 2.1316282072803006e-14,
+                "nonzero_directions": 1148,
+                "synthetic_cases": 2598,
+                "zero_directions": 1450
+              },
+              "train_counts": [
+                128043,
+                130279,
+                130304,
+                19622
+              ]
+            },
+            "interpretation": "All five clocks independently rebuilt from observed M5 and compared with frozen owner timestamps. Both ret_1 and raw close change geometry signs and compact fields verified. Source gap flag covers interrupted M5 supply within bar or missing bins and is not an availability mask. A closure can leave a stale but still most recent completed bar. Open and close differ. No sign used to select a model. Hits known only after issue. The original adjacent sign is a reference, not a loss mask.",
+            "native_forwards": 1029,
+            "optimizer_support_question": "On the existing M5_DISTANCE TRAIN receipt only, compare previous adjacent M5 close movement versus unique 0.5 ATR first side by +60 for known previous sign. Reconstruct the 2x2 tables for the original optimizer rows and their complement, overall and in each year, with +10 and later as descriptive checks. Use exact original adjacent coverage throughout, not the ten-sign intersection. Check whether both samples have a lower UP rate after an UP move overall and every year, and whether the headline association changes beyond the matched-year comparison. No fit, selection, DEV, TEST, new model calls or reversal.",
+            "optimizer_support_review": {
+              "checks": 298,
+              "comparisons": {
+                "first": {
+                  "pooled_contrast": 0.01918032682985743,
+                  "standardized": {
+                    "equal": {
+                      "contrast": 0.03431402407382149,
+                      "unvisited": -0.008669074861349269,
+                      "visited": 0.02564494921247222
+                    },
+                    "unvisited": {
+                      "contrast": 0.03599115118407636,
+                      "unvisited": -0.008697109835930484,
+                      "visited": 0.02729404134814587
+                    },
+                    "visited": {
+                      "contrast": 0.018760585722917396,
+                      "unvisited": -0.008379372498267899,
+                      "visited": 0.010381213224649499
+                    }
+                  },
+                  "year_differences": [
+                    -0.00474882352547823,
+                    0.031978874096510235,
+                    0.009108569752612983,
+                    0.10091747597164097
+                  ]
+                },
+                "hour": {
+                  "pooled_contrast": 0.01545293212240062,
+                  "standardized": {
+                    "equal": {
+                      "contrast": 0.031891266161348256,
+                      "unvisited": -0.00996097238772635,
+                      "visited": 0.021930293773621906
+                    },
+                    "unvisited": {
+                      "contrast": 0.033294321954064655,
+                      "unvisited": -0.010005915927280692,
+                      "visited": 0.02328840602678396
+                    },
+                    "visited": {
+                      "contrast": 0.01489646848897439,
+                      "unvisited": -0.009435505778617766,
+                      "visited": 0.005460962710356624
+                    }
+                  },
+                  "year_differences": [
+                    -0.01051908995427342,
+                    0.04030353997581998,
+                    0.025078373382193708,
+                    0.07270224124165275
+                  ]
+                },
+                "later": {
+                  "pooled_contrast": 0.006242122507110481,
+                  "standardized": {
+                    "equal": {
+                      "contrast": 0.027764263829557725,
+                      "unvisited": -0.013342607088455916,
+                      "visited": 0.01442165674110181
+                    },
+                    "unvisited": {
+                      "contrast": 0.028826152377116124,
+                      "unvisited": -0.013341152999928883,
+                      "visited": 0.015484999377187243
+                    },
+                    "visited": {
+                      "contrast": 0.006273799497517691,
+                      "unvisited": -0.012063100547210598,
+                      "visited": -0.005789301049692907
+                    }
+                  },
+                  "year_differences": [
+                    -0.024150590459893317,
+                    0.06540656113063176,
+                    0.06507233906757709,
+                    0.004728745579915372
+                  ]
+                }
+              },
+              "conclusion": "Original optimizer subset has a positive +60 difference, while its complement is negative overall and in every year. Differences within years change sign between subsets in 2022, 2023 and 2024. Weighting years identically still leaves a discrepancy. Overlap and a small number of sampled contiguous batches preclude a population inference or model selection.",
+              "definition": "Original adjacent nonzero M5 close sign only. Counts are (last UP / next UP, last UP / next DOWN, last DOWN / next UP, last DOWN / next DOWN). Exact cells solved from margins, hit count and tied-pair totals. Difference in UP frequency after positive vs negative last sign. Hour = all unique first hits by +60. First at +10. Later counts by subtraction, no forecast subtraction. Standardize the annual differences to the same frequencies of eligible rows or equal weights.",
+              "diagnosis": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/RESULT.json",
+                "sha256": "a5948bb39168a5d0055c30691ed175888025793b868079d212bb03f6d608c3e4"
+              },
+              "model_receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "question_policy_sha256": "a6d3d1e38a59d75bd46ba26316abf71d6cbd060d07e703b03863f49b465299a6",
+              "rows": {
+                "unvisited": {
+                  "2021": {
+                    "first": {
+                      "balanced": 0.4960252245439298,
+                      "correct": 18743,
+                      "counts": [
+                        9258,
+                        9519,
+                        9523,
+                        9485
+                      ],
+                      "difference": -0.007949571136082578,
+                      "positive": 18777,
+                      "rate_neg": 0.5009995791245792,
+                      "rate_pos": 0.4930500079884966,
+                      "rows": 37785,
+                      "up": 18781
+                    },
+                    "hour": {
+                      "balanced": 0.4956762776819492,
+                      "correct": 26826,
+                      "counts": [
+                        13376,
+                        13770,
+                        13525,
+                        13450
+                      ],
+                      "difference": -0.008647230535298589,
+                      "positive": 27146,
+                      "rate_neg": 0.5013901760889713,
+                      "rate_pos": 0.4927429455536727,
+                      "rows": 54121,
+                      "up": 26901
+                    },
+                    "later": {
+                      "balanced": 0.49486889692585895,
+                      "correct": 8083,
+                      "counts": [
+                        4118,
+                        4251,
+                        4002,
+                        3965
+                      ],
+                      "difference": -0.010268069731962703,
+                      "positive": 8369,
+                      "rate_neg": 0.5023220785741183,
+                      "rate_pos": 0.49205400884215555,
+                      "rows": 16336,
+                      "up": 8120
+                    }
+                  },
+                  "2022": {
+                    "first": {
+                      "balanced": 0.49692883097091456,
+                      "correct": 22142,
+                      "counts": [
+                        10974,
+                        11165,
+                        11250,
+                        11168
+                      ],
+                      "difference": -0.006142542137729301,
+                      "positive": 22139,
+                      "rate_neg": 0.5018288875011152,
+                      "rate_pos": 0.4956863453633859,
+                      "rows": 44557,
+                      "up": 22224
+                    },
+                    "hour": {
+                      "balanced": 0.49565914290145474,
+                      "correct": 30748,
+                      "counts": [
+                        15281,
+                        15648,
+                        15638,
+                        15467
+                      ],
+                      "difference": -0.008681697412051936,
+                      "positive": 30929,
+                      "rate_neg": 0.5027487542195789,
+                      "rate_pos": 0.49406705680752694,
+                      "rows": 62034,
+                      "up": 30919
+                    },
+                    "later": {
+                      "balanced": 0.4924330885394861,
+                      "correct": 8606,
+                      "counts": [
+                        4307,
+                        4483,
+                        4388,
+                        4299
+                      ],
+                      "difference": -0.015133973548276669,
+                      "positive": 8790,
+                      "rate_neg": 0.5051225969839991,
+                      "rate_pos": 0.4899886234357224,
+                      "rows": 17477,
+                      "up": 8695
+                    }
+                  },
+                  "2023": {
+                    "first": {
+                      "balanced": 0.49530666962268927,
+                      "correct": 21796,
+                      "counts": [
+                        10952,
+                        11152,
+                        11057,
+                        10844
+                      ],
+                      "difference": -0.009386859695332483,
+                      "positive": 22104,
+                      "rate_neg": 0.5048627916533491,
+                      "rate_pos": 0.49547593195801665,
+                      "rows": 44005,
+                      "up": 22009
+                    },
+                    "hour": {
+                      "balanced": 0.49589730132820475,
+                      "correct": 30629,
+                      "counts": [
+                        15264,
+                        15714,
+                        15423,
+                        15365
+                      ],
+                      "difference": -0.008205144484177251,
+                      "positive": 30978,
+                      "rate_neg": 0.5009419254254904,
+                      "rate_pos": 0.4927367809413132,
+                      "rows": 61766,
+                      "up": 30687
+                    },
+                    "later": {
+                      "balanced": 0.4973158602351411,
+                      "correct": 8833,
+                      "counts": [
+                        4312,
+                        4562,
+                        4366,
+                        4521
+                      ],
+                      "difference": -0.0053654910796333,
+                      "positive": 8874,
+                      "rate_neg": 0.49127939687183525,
+                      "rate_pos": 0.48591390579220195,
+                      "rows": 17761,
+                      "up": 8678
+                    }
+                  },
+                  "2024": {
+                    "first": {
+                      "balanced": 0.4944018177032248,
+                      "correct": 22093,
+                      "counts": [
+                        11245,
+                        11349,
+                        11241,
+                        10848
+                      ],
+                      "difference": -0.011197326476252711,
+                      "positive": 22594,
+                      "rate_neg": 0.5088958305038707,
+                      "rate_pos": 0.49769850402761795,
+                      "rows": 44683,
+                      "up": 22486
+                    },
+                    "hour": {
+                      "balanced": 0.49284598873721064,
+                      "correct": 30570,
+                      "counts": [
+                        15725,
+                        15791,
+                        15654,
+                        14845
+                      ],
+                      "difference": -0.014309817119377621,
+                      "positive": 31516,
+                      "rate_neg": 0.5132627299255713,
+                      "rate_pos": 0.4989529128061937,
+                      "rows": 62015,
+                      "up": 31379
+                    },
+                    "later": {
+                      "balanced": 0.4887006623105495,
+                      "correct": 8477,
+                      "counts": [
+                        4480,
+                        4442,
+                        4413,
+                        3997
+                      ],
+                      "difference": -0.02260289399395099,
+                      "positive": 8922,
+                      "rate_neg": 0.5247324613555291,
+                      "rate_pos": 0.5021295673615781,
+                      "rows": 17332,
+                      "up": 8893
+                    }
+                  },
+                  "all": {
+                    "first": {
+                      "balanced": 0.4956675281680174,
+                      "correct": 84774,
+                      "counts": [
+                        42429,
+                        43185,
+                        43071,
+                        42345
+                      ],
+                      "difference": -0.008664955010568354,
+                      "positive": 85614,
+                      "rate_neg": 0.504249789266648,
+                      "rate_pos": 0.49558483425607963,
+                      "rows": 171030,
+                      "up": 85500
+                    },
+                    "hour": {
+                      "balanced": 0.49502121496888096,
+                      "correct": 118773,
+                      "counts": [
+                        59646,
+                        60923,
+                        60240,
+                        59127
+                      ],
+                      "difference": -0.00995781531928469,
+                      "positive": 120569,
+                      "rate_neg": 0.5046620925381387,
+                      "rate_pos": 0.49470427721885396,
+                      "rows": 239936,
+                      "up": 119886
+                    },
+                    "later": {
+                      "balanced": 0.4934254566401387,
+                      "correct": 33999,
+                      "counts": [
+                        17217,
+                        17738,
+                        17169,
+                        16782
+                      ],
+                      "difference": -0.013151829147732053,
+                      "positive": 34955,
+                      "rate_neg": 0.5056993902977821,
+                      "rate_pos": 0.49254756115005005,
+                      "rows": 68906,
+                      "up": 34386
+                    }
+                  }
+                },
+                "visited": {
+                  "2021": {
+                    "first": {
+                      "balanced": 0.4936511614868527,
+                      "correct": 3611,
+                      "counts": [
+                        1795,
+                        1834,
+                        1870,
+                        1816
+                      ],
+                      "difference": -0.012698394661560808,
+                      "positive": 3629,
+                      "rate_neg": 0.5073250135648399,
+                      "rate_pos": 0.49462661890327914,
+                      "rows": 7315,
+                      "up": 3665
+                    },
+                    "hour": {
+                      "balanced": 0.4904169062899826,
+                      "correct": 5063,
+                      "counts": [
+                        2534,
+                        2649,
+                        2612,
+                        2529
+                      ],
+                      "difference": -0.01916632048957201,
+                      "positive": 5183,
+                      "rate_neg": 0.5080723594631394,
+                      "rate_pos": 0.48890603897356744,
+                      "rows": 10324,
+                      "up": 5146
+                    },
+                    "later": {
+                      "balanced": 0.4828051037398673,
+                      "correct": 1452,
+                      "counts": [
+                        739,
+                        815,
+                        742,
+                        713
+                      ],
+                      "difference": -0.03441866019185602,
+                      "positive": 1554,
+                      "rate_neg": 0.5099656357388316,
+                      "rate_pos": 0.47554697554697556,
+                      "rows": 3009,
+                      "up": 1481
+                    }
+                  },
+                  "2022": {
+                    "first": {
+                      "balanced": 0.5129174622845509,
+                      "correct": 1040,
+                      "counts": [
+                        521,
+                        508,
+                        480,
+                        519
+                      ],
+                      "difference": 0.025836331958780934,
+                      "positive": 1029,
+                      "rate_neg": 0.4804804804804805,
+                      "rate_pos": 0.5063168124392614,
+                      "rows": 2028,
+                      "up": 1001
+                    },
+                    "hour": {
+                      "balanced": 0.5158110844806123,
+                      "correct": 1436,
+                      "counts": [
+                        719,
+                        669,
+                        679,
+                        717
+                      ],
+                      "difference": 0.03162184256376804,
+                      "positive": 1388,
+                      "rate_neg": 0.4863896848137536,
+                      "rate_pos": 0.5180115273775217,
+                      "rows": 2784,
+                      "up": 1398
+                    },
+                    "later": {
+                      "balanced": 0.5251362937911775,
+                      "correct": 396,
+                      "counts": [
+                        198,
+                        161,
+                        199,
+                        198
+                      ],
+                      "difference": 0.05027258758235509,
+                      "positive": 359,
+                      "rate_neg": 0.5012594458438288,
+                      "rate_pos": 0.5515320334261838,
+                      "rows": 756,
+                      "up": 397
+                    }
+                  },
+                  "2023": {
+                    "first": {
+                      "balanced": 0.49986081561068507,
+                      "correct": 1010,
+                      "counts": [
+                        541,
+                        502,
+                        506,
+                        469
+                      ],
+                      "difference": -0.0002782899427195007,
+                      "positive": 1043,
+                      "rate_neg": 0.518974358974359,
+                      "rate_pos": 0.5186960690316395,
+                      "rows": 2018,
+                      "up": 1047
+                    },
+                    "hour": {
+                      "balanced": 0.5084484041045354,
+                      "correct": 1443,
+                      "counts": [
+                        764,
+                        680,
+                        713,
+                        679
+                      ],
+                      "difference": 0.016873228898016457,
+                      "positive": 1444,
+                      "rate_neg": 0.5122126436781609,
+                      "rate_pos": 0.5290858725761773,
+                      "rows": 2836,
+                      "up": 1477
+                    },
+                    "later": {
+                      "balanced": 0.5299208822824263,
+                      "correct": 433,
+                      "counts": [
+                        223,
+                        178,
+                        207,
+                        210
+                      ],
+                      "difference": 0.05970684798794379,
+                      "positive": 401,
+                      "rate_neg": 0.49640287769784175,
+                      "rate_pos": 0.5561097256857855,
+                      "rows": 818,
+                      "up": 430
+                    }
+                  },
+                  "2024": {
+                    "first": {
+                      "balanced": 0.544846133541842,
+                      "correct": 1092,
+                      "counts": [
+                        559,
+                        462,
+                        450,
+                        533
+                      ],
+                      "difference": 0.08972014949538826,
+                      "positive": 1021,
+                      "rate_neg": 0.4577822990844354,
+                      "rate_pos": 0.5475024485798237,
+                      "rows": 2004,
+                      "up": 1009
+                    },
+                    "hour": {
+                      "balanced": 0.529158038896217,
+                      "correct": 1490,
+                      "counts": [
+                        769,
+                        690,
+                        636,
+                        721
+                      ],
+                      "difference": 0.05839242412227513,
+                      "positive": 1459,
+                      "rate_neg": 0.46868091378039795,
+                      "rate_pos": 0.5270733379026731,
+                      "rows": 2816,
+                      "up": 1405
+                    },
+                    "later": {
+                      "balanced": 0.4911130536130536,
+                      "correct": 398,
+                      "counts": [
+                        210,
+                        228,
+                        186,
+                        188
+                      ],
+                      "difference": -0.017874148414035618,
+                      "positive": 438,
+                      "rate_neg": 0.49732620320855614,
+                      "rate_pos": 0.4794520547945205,
+                      "rows": 812,
+                      "up": 396
+                    }
+                  },
+                  "all": {
+                    "first": {
+                      "balanced": 0.5052576859096445,
+                      "correct": 6753,
+                      "counts": [
+                        3416,
+                        3306,
+                        3306,
+                        3337
+                      ],
+                      "difference": 0.010515371819289077,
+                      "positive": 6722,
+                      "rate_neg": 0.497666716844799,
+                      "rate_pos": 0.5081820886640881,
+                      "rows": 13365,
+                      "up": 6722
+                    },
+                    "hour": {
+                      "balanced": 0.5027473485457595,
+                      "correct": 9432,
+                      "counts": [
+                        4786,
+                        4688,
+                        4640,
+                        4646
+                      ],
+                      "difference": 0.005495116803115929,
+                      "positive": 9474,
+                      "rate_neg": 0.4996769330174456,
+                      "rate_pos": 0.5051720498205615,
+                      "rows": 18760,
+                      "up": 9426
+                    },
+                    "later": {
+                      "balanced": 0.49654653688934625,
+                      "correct": 2679,
+                      "counts": [
+                        1370,
+                        1382,
+                        1334,
+                        1309
+                      ],
+                      "difference": -0.006909706640621571,
+                      "positive": 2752,
+                      "rate_neg": 0.504729474082482,
+                      "rate_pos": 0.49781976744186046,
+                      "rows": 5395,
+                      "up": 2704
+                    }
+                  }
+                }
+              },
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/RESULT.json",
+                "sha256": "0c24022512c043b692db27843ff8381be901222231749a78f086e4b13d31fb88"
+              }
+            },
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_PLAN.json",
+              "sha256": "ad32df94779562ef240b2304349582ec31996b1f354a087a7ff34dce9493eab2"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/RESULT.json",
+              "sha256": "c1040844160d2754a090bc5ee9903dab3511e717c732763f58421b8b401cd2ae"
+            },
+            "scored": 238628,
+            "sensitivity": {
+              "D1_close": {
+                "omit_one_quarter_range": [
+                  -0.0013208634040808604,
+                  0.0009773587464283271
+                ],
+                "opposite_forecast_months": 24,
+                "positive_months": 24,
+                "positive_quarters": 8
+              },
+              "D1_open": {
+                "omit_one_quarter_range": [
+                  -0.0012747581291511468,
+                  0.0018583655785809096
+                ],
+                "opposite_forecast_months": 23,
+                "positive_months": 20,
+                "positive_quarters": 7
+              },
+              "H1_close": {
+                "omit_one_quarter_range": [
+                  -0.006662476045270804,
+                  -0.004299391101914954
+                ],
+                "opposite_forecast_months": 30,
+                "positive_months": 17,
+                "positive_quarters": 5
+              },
+              "H1_open": {
+                "omit_one_quarter_range": [
+                  -0.0008173702358100732,
+                  0.001424120998513618
+                ],
+                "opposite_forecast_months": 20,
+                "positive_months": 24,
+                "positive_quarters": 8
+              },
+              "H4_close": {
+                "omit_one_quarter_range": [
+                  0.0015933491681144603,
+                  0.004613001289582451
+                ],
+                "opposite_forecast_months": 23,
+                "positive_months": 24,
+                "positive_quarters": 9
+              },
+              "H4_open": {
+                "omit_one_quarter_range": [
+                  0.003689450915281599,
+                  0.0054986060039002175
+                ],
+                "opposite_forecast_months": 19,
+                "positive_months": 29,
+                "positive_quarters": 12
+              },
+              "M15_close": {
+                "omit_one_quarter_range": [
+                  -0.007045304807294786,
+                  -0.004522939203531753
+                ],
+                "opposite_forecast_months": 30,
+                "positive_months": 17,
+                "positive_quarters": 6
+              },
+              "M15_open": {
+                "omit_one_quarter_range": [
+                  -0.0025689753940794638,
+                  -0.0006339752338067708
+                ],
+                "opposite_forecast_months": 27,
+                "positive_months": 20,
+                "positive_quarters": 7
+              },
+              "M5_close": {
+                "omit_one_quarter_range": [
+                  -0.011163579727196655,
+                  -0.009181719995213564
+                ],
+                "opposite_forecast_months": 35,
+                "positive_months": 11,
+                "positive_quarters": 2
+              },
+              "M5_open": {
+                "omit_one_quarter_range": [
+                  -0.011229495639318837,
+                  -0.009258425744887255
+                ],
+                "opposite_forecast_months": 36,
+                "positive_months": 11,
+                "positive_quarters": 1
+              }
+            },
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 136,
+            "summary": {
+              "all": {
+                "actual": [
+                  -0.010281723603621649,
+                  -0.010298115275391019,
+                  -0.001595646360407529,
+                  -0.0061508761270979845,
+                  0.0007735988163434681,
+                  -0.005223878198268873,
+                  0.00447972913554626,
+                  0.0034784125830411455,
+                  0.0004056744113690093,
+                  -0.0003045051317683745
+                ],
+                "compact_correct": 120054,
+                "compact_monthly_auc": 0.4978473110165115,
+                "consistent": [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                "correct": [
+                  118118,
+                  118115,
+                  119170,
+                  118623,
+                  119484,
+                  118778,
+                  119970,
+                  119863,
+                  119586,
+                  119487
+                ],
+                "forecast": [
+                  0.00010998981101974895,
+                  7.475605321323803e-05,
+                  0.000272095096019868,
+                  0.00034477935953799034,
+                  0.00022096340231547983,
+                  0.0003997742669705732,
+                  0.0006590367790832483,
+                  0.0009158119624075831,
+                  0.0001388663646297853,
+                  0.0007901826857957447
+                ],
+                "lower": [
+                  -0.015728166023527158,
+                  -0.0159120203714371,
+                  -0.007173674087242887,
+                  -0.01371183808827534,
+                  -0.004855581289821653,
+                  -0.011512868229287354,
+                  -0.0010649401379742931,
+                  -0.00449981800964899,
+                  -0.007710274562612947,
+                  -0.007036539095680815
+                ],
+                "rows": 238628,
+                "upper": [
+                  -0.0049852519295982296,
+                  -0.005307965816649485,
+                  0.003841403418964591,
+                  0.000817430869321315,
+                  0.007713445944852589,
+                  0.0018319681330496759,
+                  0.009752450639366469,
+                  0.012444166604276915,
+                  0.008979874266609608,
+                  0.005992488453728936
+                ],
+                "years": {
+                  "2021": {
+                    "actual": [
+                      -0.011113319118317876,
+                      -0.008628985615637413,
+                      -0.006882437820031822,
+                      -0.005337362504908473,
+                      0.008024749627625108,
+                      -0.004750165847973786,
+                      0.008914327246585679,
+                      0.011051868880660865,
+                      -0.009816392109124387,
+                      0.0015397688399787237
+                    ],
+                    "compact_correct": 27147,
+                    "compact_monthly_auc": 0.4997575423901752,
+                    "correct": [
+                      26647,
+                      26713,
+                      26764,
+                      26804,
+                      27171,
+                      26829,
+                      27196,
+                      27247,
+                      26748,
+                      27036
+                    ],
+                    "forecast": [
+                      0.00012011975315017153,
+                      8.846042544218833e-05,
+                      0.0003340542258291999,
+                      0.00038521881441749687,
+                      0.00020411583943502146,
+                      0.00042358602554145984,
+                      0.0007101541900146555,
+                      0.0009469595801968471,
+                      -9.434475455604379e-05,
+                      0.0009023988736080261
+                    ],
+                    "rows": 53882
+                  },
+                  "2022": {
+                    "actual": [
+                      -0.009495939692172335,
+                      -0.009983976155998168,
+                      -0.0016688155445596375,
+                      -0.006573953021027247,
+                      -0.005311820967131575,
+                      -0.007336965863427387,
+                      0.00556199015040035,
+                      0.003022008747294206,
+                      -0.0038859147443414625,
+                      -0.004100778393133264
+                    ],
+                    "compact_correct": 30941,
+                    "compact_monthly_auc": 0.4948588708364563,
+                    "correct": [
+                      30492,
+                      30477,
+                      30734,
+                      30583,
+                      30630,
+                      30567,
+                      30977,
+                      30909,
+                      30693,
+                      30690
+                    ],
+                    "forecast": [
+                      0.00011805788903086108,
+                      4.525857221345393e-05,
+                      0.00032662797347071166,
+                      0.00039177500014046205,
+                      0.0003159870386106311,
+                      0.0004947397707563208,
+                      0.0009200506074086031,
+                      0.0011835023850090942,
+                      0.00016890788036417185,
+                      0.0008967679379034684
+                    ],
+                    "rows": 61553
+                  },
+                  "2023": {
+                    "actual": [
+                      -0.009378325255415054,
+                      -0.008082564840785417,
+                      -0.0007821426994799313,
+                      -0.007117009387303801,
+                      0.0012819432108277186,
+                      -0.003307328762938921,
+                      0.004911509110313651,
+                      0.009336574730527755,
+                      0.00887932698875238,
+                      0.0007546619364245823
+                    ],
+                    "compact_correct": 30919,
+                    "compact_monthly_auc": 0.501151553497981,
+                    "correct": [
+                      30437,
+                      30477,
+                      30709,
+                      30513,
+                      30773,
+                      30637,
+                      30899,
+                      31034,
+                      31052,
+                      30798
+                    ],
+                    "forecast": [
+                      9.942544869254674e-05,
+                      9.189653044066855e-05,
+                      0.00027270215833839046,
+                      0.0003361969717361206,
+                      0.0002519174936459963,
+                      0.0004129511497301896,
+                      0.0005777563936441252,
+                      0.0008474749008189473,
+                      0.00035290276237646875,
+                      0.0008749664969948148
+                    ],
+                    "rows": 61435
+                  },
+                  "2024": {
+                    "actual": [
+                      -0.011238097734448265,
+                      -0.014272027680714113,
+                      0.0022826708372086736,
+                      -0.005477703061922946,
+                      3.923713788262052e-06,
+                      -0.005437625731468477,
+                      -0.0009282105609286588,
+                      -0.008594761904376988,
+                      0.005004814741044206,
+                      0.0008900575560004783
+                    ],
+                    "compact_correct": 31047,
+                    "compact_monthly_auc": 0.49591420266866876,
+                    "correct": [
+                      30542,
+                      30448,
+                      30963,
+                      30723,
+                      30910,
+                      30745,
+                      30898,
+                      30673,
+                      31093,
+                      30963
+                    ],
+                    "forecast": [
+                      0.00010361815494443999,
+                      7.514860690148964e-05,
+                      0.0001630258568829256,
+                      0.0002711574938479181,
+                      0.00010987040882194242,
+                      0.00027084982775777436,
+                      0.0004342059370772685,
+                      0.0006886971838209953,
+                      9.312531323772235e-05,
+                      0.0005064290139449924
+                    ],
+                    "rows": 61758
+                  }
+                }
+              },
+              "first": {
+                "actual": [
+                  -0.008705621947481456,
+                  -0.0085120763779476,
+                  0.0020228029652467785,
+                  -0.0037695776348664087,
+                  -0.00035593607287669844,
+                  -0.004929339622728582,
+                  0.0023230394343214853,
+                  0.0028029981178881425,
+                  -0.0017156040666345296,
+                  0.0009939392995675655
+                ],
+                "compact_correct": 85271,
+                "compact_monthly_auc": 0.4969453657913087,
+                "correct": [
+                  84288,
+                  84301,
+                  85206,
+                  84712,
+                  85020,
+                  84639,
+                  85267,
+                  85318,
+                  84993,
+                  85195
+                ],
+                "forecast": [
+                  0.00014183545855848024,
+                  9.909751883516562e-05,
+                  0.00029717692478926813,
+                  0.00039357261789699444,
+                  0.00020579627585280293,
+                  0.00041846926227009137,
+                  0.0006409805593937709,
+                  0.0008638967106349197,
+                  0.0001460001923807793,
+                  0.0007917321423960568
+                ],
+                "rows": 170020,
+                "years": {
+                  "2021": {
+                    "actual": [
+                      -0.011326345794721335,
+                      -0.0078017051620674705,
+                      -0.004942618306271418,
+                      0.0004211903059828001,
+                      0.005138614284037646,
+                      -0.0019228698133945139,
+                      0.010875277752583111,
+                      0.011162468238812697,
+                      -0.008032539024804945,
+                      0.005375273493152261
+                    ],
+                    "compact_correct": 18926,
+                    "compact_monthly_auc": 0.5011315937510252,
+                    "correct": [
+                      18596,
+                      18661,
+                      18716,
+                      18816,
+                      18908,
+                      18779,
+                      19017,
+                      19019,
+                      18695,
+                      18925
+                    ],
+                    "forecast": [
+                      0.00016720170921183505,
+                      0.0001285733161114517,
+                      0.00038799931532506774,
+                      0.0004705607565347843,
+                      0.00018712283174117654,
+                      0.0004453285884339807,
+                      0.000697052633736363,
+                      0.0008901169472916163,
+                      -0.0001008424611367147,
+                      0.0009124598066095632
+                    ],
+                    "rows": 37609
+                  },
+                  "2022": {
+                    "actual": [
+                      -0.008210933626869582,
+                      -0.00705388294470852,
+                      0.0038221649997902444,
+                      -0.009541873606386258,
+                      -0.0016898849442992224,
+                      -0.0021267174240180375,
+                      0.0015657857606469323,
+                      0.003613115137287024,
+                      -0.007586607493594792,
+                      -0.0030156760067438144
+                    ],
+                    "compact_correct": 22230,
+                    "compact_monthly_auc": 0.4957518567092401,
+                    "correct": [
+                      21919,
+                      21943,
+                      22185,
+                      21890,
+                      22069,
+                      22059,
+                      22148,
+                      22199,
+                      21950,
+                      22044
+                    ],
+                    "forecast": [
+                      0.00015249809350536913,
+                      6.406946129942687e-05,
+                      0.00032991291426104715,
+                      0.000428751583425924,
+                      0.00030428891149256377,
+                      0.0005085649197769446,
+                      0.0009105085397802875,
+                      0.0011341404692168677,
+                      0.00018922304821016543,
+                      0.0008978717531498964
+                    ],
+                    "rows": 44190
+                  },
+                  "2023": {
+                    "actual": [
+                      -0.006000998804044176,
+                      -0.008790028819184073,
+                      0.002731972250721042,
+                      -0.003528238629643706,
+                      -0.0005120178823433647,
+                      -0.008138388633206716,
+                      0.0013661878690078297,
+                      0.006126449501749818,
+                      0.0053785447013541205,
+                      -3.2032210704245055e-05
+                    ],
+                    "compact_correct": 21945,
+                    "compact_monthly_auc": 0.4992595321101884,
+                    "correct": [
+                      21750,
+                      21690,
+                      21946,
+                      21808,
+                      21872,
+                      21712,
+                      21923,
+                      22026,
+                      22033,
+                      21912
+                    ],
+                    "forecast": [
+                      0.00012069666792334849,
+                      0.00011245132958525847,
+                      0.00029954796130607814,
+                      0.00037641273289129015,
+                      0.00023250129594670784,
+                      0.00044854766401868296,
+                      0.0005407381959720273,
+                      0.0007940266950919718,
+                      0.0003522650483833421,
+                      0.0008698353013249277
+                    ],
+                    "rows": 43753
+                  },
+                  "2024": {
+                    "actual": [
+                      -0.009642187718672948,
+                      -0.010288634165410761,
+                      0.0054287093034946715,
+                      -0.0018136440796253377,
+                      -0.003540057413279717,
+                      -0.007108059190089661,
+                      -0.0032365649845077357,
+                      -0.00843634585447574,
+                      0.0024308385487684446,
+                      0.002484329219338817
+                    ],
+                    "compact_correct": 22170,
+                    "compact_monthly_auc": 0.4925294422950188,
+                    "correct": [
+                      22023,
+                      22007,
+                      22359,
+                      22198,
+                      22171,
+                      22089,
+                      22179,
+                      22074,
+                      22315,
+                      22314
+                    ],
+                    "forecast": [
+                      0.00013058932674555216,
+                      9.583923696582338e-05,
+                      0.0001854882712988946,
+                      0.0003103808917359517,
+                      9.698833815658975e-05,
+                      0.00027622265783199175,
+                      0.0004236164880173604,
+                      0.0006403241642537001,
+                      0.00010242472941525138,
+                      0.0005130657530928426
+                    ],
+                    "rows": 44468
+                  }
+                }
+              },
+              "later": {
+                "actual": [
+                  -0.014226956619503548,
+                  -0.014781183578513641,
+                  -0.010508408189761807,
+                  -0.012161174359255962,
+                  0.0037106322412133294,
+                  -0.005939701659394514,
+                  0.0098401467555526,
+                  0.005038743684241627,
+                  0.005767259909463927,
+                  -0.0034575199408095315
+                ],
+                "compact_correct": 34783,
+                "compact_monthly_auc": 0.49955180459519655,
+                "correct": [
+                  33830,
+                  33814,
+                  33964,
+                  33911,
+                  34464,
+                  34139,
+                  34703,
+                  34545,
+                  34593,
+                  34292
+                ],
+                "forecast": [
+                  2.5680026408895143e-05,
+                  1.0439500567020357e-05,
+                  0.00020615040284101415,
+                  0.00021975595132981354,
+                  0.0002629738664927268,
+                  0.00035099460440209015,
+                  0.0007067293671319646,
+                  0.0010528837454926838,
+                  0.00011660102955069192,
+                  0.0007840016547092023
+                ],
+                "rows": 68608,
+                "years": {
+                  "2021": {
+                    "actual": [
+                      -0.010268255769793502,
+                      -0.010610954821441544,
+                      -0.011287659339501183,
+                      -0.01852612187062999,
+                      0.014913700723762744,
+                      -0.011127752661803103,
+                      0.004210475005774497,
+                      0.010395645211945486,
+                      -0.014057127917102423,
+                      -0.007117977810538888
+                    ],
+                    "compact_correct": 8221,
+                    "compact_monthly_auc": 0.495782368913678,
+                    "correct": [
+                      8051,
+                      8052,
+                      8048,
+                      7988,
+                      8263,
+                      8050,
+                      8179,
+                      8228,
+                      8053,
+                      8111
+                    ],
+                    "forecast": [
+                      5.88480950575139e-06,
+                      -1.5180598945387558e-05,
+                      0.00020645116081663723,
+                      0.00017980843538323432,
+                      0.00023964431062071132,
+                      0.00036554172502074417,
+                      0.0007494666737811322,
+                      0.0010839860301027234,
+                      -8.362340041115898e-05,
+                      0.0008820099381231472
+                    ],
+                    "rows": 16273
+                  },
+                  "2022": {
+                    "actual": [
+                      -0.012809686146046093,
+                      -0.01740640256577653,
+                      -0.01544431599088541,
+                      0.0008565471347339369,
+                      -0.014245510220704945,
+                      -0.020720808007187813,
+                      0.015849506246988596,
+                      0.0015481311840957598,
+                      0.005391082282177949,
+                      -0.006701400695031651
+                    ],
+                    "compact_correct": 8711,
+                    "compact_monthly_auc": 0.49238818581514915,
+                    "correct": [
+                      8573,
+                      8534,
+                      8549,
+                      8693,
+                      8561,
+                      8508,
+                      8829,
+                      8710,
+                      8743,
+                      8646
+                    ],
+                    "forecast": [
+                      2.7483047836622976e-05,
+                      -7.291789939139521e-06,
+                      0.0003172974218877065,
+                      0.00029960401377897175,
+                      0.0003455323381762742,
+                      0.00045538275764596674,
+                      0.0009451784098248146,
+                      0.0013147934751315388,
+                      0.00011225427595683881,
+                      0.0008968800186964895
+                    ],
+                    "rows": 17363
+                  },
+                  "2023": {
+                    "actual": [
+                      -0.017613315629817286,
+                      -0.006466365867484047,
+                      -0.009458570779596635,
+                      -0.015942572469362943,
+                      0.005362114825079655,
+                      0.008660978720652628,
+                      0.013698559667752653,
+                      0.01702192918071906,
+                      0.01806297710665761,
+                      0.0029203814968416972
+                    ],
+                    "compact_correct": 8974,
+                    "compact_monthly_auc": 0.5074246181320827,
+                    "correct": [
+                      8687,
+                      8787,
+                      8763,
+                      8705,
+                      8901,
+                      8925,
+                      8976,
+                      9008,
+                      9019,
+                      8886
+                    ],
+                    "forecast": [
+                      4.137930917371014e-05,
+                      4.3938273905739675e-05,
+                      0.00020062826265324356,
+                      0.00023312829649536974,
+                      0.0003106337820165711,
+                      0.000325750494771767,
+                      0.0006672761202497996,
+                      0.0009933667147059666,
+                      0.0003491741510911861,
+                      0.0008761263558097079
+                    ],
+                    "rows": 17682
+                  },
+                  "2024": {
+                    "actual": [
+                      -0.01591413420050683,
+                      -0.024583296037874687,
+                      -0.0058841996628715134,
+                      -0.015375547536050495,
+                      0.009522989779204304,
+                      -0.0011587535257263418,
+                      0.005080896599239027,
+                      -0.008850805815379628,
+                      0.011731128142411635,
+                      -0.0034427781509983983
+                    ],
+                    "compact_correct": 8877,
+                    "compact_monthly_auc": 0.5022730675882678,
+                    "correct": [
+                      8519,
+                      8441,
+                      8604,
+                      8525,
+                      8739,
+                      8656,
+                      8719,
+                      8599,
+                      8778,
+                      8649
+                    ],
+                    "forecast": [
+                      2.6446269196703347e-05,
+                      1.809122781823913e-05,
+                      9.972918403143261e-05,
+                      0.00016342717665157903,
+                      0.0001533090599517166,
+                      0.0002580879117045323,
+                      0.00046547341897018303,
+                      0.0008212764322697078,
+                      6.558919681780115e-05,
+                      0.0004867601485341689
+                    ],
+                    "rows": 17290
+                  }
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
+              "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
+            },
+            "training_authorized": false,
+            "unique": 241636,
+            "unvisited": 262883
           },
           "passage_compact_blocks": {
             "TEST_authorized": false,
@@ -19488,7 +22597,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -20890,8 +23999,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001/TERMINAL.json",
-      "sha256": "8ad28b2983da03518980f8fca9b28d18c586998444f490c130c6d841c48f3257"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
+      "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -20905,9 +24014,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "COMPACT_TIMING 001 complete. Frozen TRAIN accounting by realized hit time only. No new fit, DEV, TEST, selection or promotion.",
+    "latest_terminal_evidence_scope": "CLOSED_SIGNS 001 complete. All five observed clocks, exact adjacent M5 replay and ten matched TRAIN signs with a fixed +60 forecast. No fit, DEV, TEST, selection or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_compact_timing",
+    "latest_terminal_role": "paired_passage_closed_signs",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -20920,7 +24029,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
+    "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -20972,7 +24081,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T02:58:17.028833+00:00",
+    "observed_utc": "2026-12-20T03:18:45.784304+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -21214,7 +24323,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -21958,6 +25067,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
       "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_closed_signs_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/CLAIM.json",
+      "sha256": "f83a8be070c3b204ec23aeea3c86704413217568b9e7a3fd2c4ed0787757cbb4"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "d1731487c5a6afb3048d2e8050b563715d4d381364b89c07d2d8aa2e4071bda7"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_FINAL.receipt.json",
+      "sha256": "edc8326b952ebadb42aaed4c273a09deba29d4e875247860964b0030e7b34929"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_PLAN.json",
+      "sha256": "ad32df94779562ef240b2304349582ec31996b1f354a087a7ff34dce9493eab2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_PREFLIGHT.json",
+      "sha256": "45a5f96aaef84f53599cab260ec9ae5f4b11a4d181177b6c8ae98297ac514320"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c089e049aa29bae2ab49fbb852263e9f0a447dd939757ad3e6fa9dda2b286a4a"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/RESULT.json",
+      "sha256": "c1040844160d2754a090bc5ee9903dab3511e717c732763f58421b8b401cd2ae"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001_SOURCE.receipt.json",
+      "sha256": "faddeecf5a49d47eeab683731cbce7900082fa944199a05ecf3adf5f8481e44e"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
+      "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
     },
     "training_authorized": false
   },
@@ -31293,14 +34447,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Close horizon and input swaps. Before another fit, check how the original first-passage direction target relates to the known last closed movement at each of M5/M15/H1/H4/D1 on matching TRAIN support. First audit existing as-of sign, mask, equal/unknown handling and existing evidence. Require exact common rows and all years including 2023. No post-hoc signal reversal, model or threshold selection. No fit, relaunch, DEV, TEST or trading.",
-  "observed_utc": "2026-12-20T02:58:17.028833+00:00",
+  "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
+  "observed_utc": "2026-12-20T03:18:45.784304+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_COMPACT_TIMING_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
