@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Ny fordeling av kilderadene ved fryst INITIAL
+
+[INTERLEAVE](gx1/audit/native_m5_passage_interleave_v1.py) er klar for
+kvalifikasjon. Siste terminal er CONDITIONAL_BATCHES 001. Ingen aktiv plan.
+Behold opprinnelig modell og flytt åtte rader fra hver av de 32 kildene
+til hver batch uten bruk av fasit. Krev identiske skjulte verdier for alle
+8 192 kilderader etter tilbakeføring til opprinnelig rekkefølge. Samme
+kontrollpanel. Ingen oppdatering. 86 fokuserte tester besto.
+
 ### CONDITIONAL_BATCHES 001 er fullført. Nytt utgangslag forkastes før trening
 
 Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt. Ingen
@@ -53,12 +62,6 @@ Windows-oppdatering stoppet første vertskontroll før plan. Ny kontroll
 besto da prosessene var ferdige. 768 parvise fremoverpass og 512
 gradientberegninger per modell. 597,93 s og 374 vaktsmålinger. Maks
 58 °C GPU, 66 °C minne, 158,21 W og 3 680 MiB.
-
-**Neste kontroll.** Isoler sammensetningen av batchene i originalmodellen
-ved fryst INITIAL. Fordel de samme 8 192 kilderadene på 32 batcher
-uten bruk av fasit. Behold hver rads plass innen batchen for identisk
-dropout og samme kontrollpanel. Mål om svakere flertallsutslag kan
-oppnås uten tap i skille, rang og kalibrering. Ingen oppdatering.
 
 ### CONDITIONAL_INITIAL 001 er fullført på ekte TRAIN
 

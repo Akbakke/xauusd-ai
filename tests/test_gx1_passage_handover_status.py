@@ -53,6 +53,7 @@ def _passage(repo, role, stage):
         ("rank", "M5_FIRST_PASSAGE_RANK_20261220_001"),
         ("conditional_initial", "M5_FIRST_PASSAGE_CONDITIONAL_INITIAL_20261220_001"),
         ("conditional_batches", "M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001"),
+        ("interleave", "M5_FIRST_PASSAGE_INTERLEAVE_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
