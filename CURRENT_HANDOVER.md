@@ -297,17 +297,66 @@ logitter stemte nøyaktig, største avvik i 72 kontrollverdier var
 1,12 × 10⁻¹⁶ avrundet opp. Se
 `paired_path_goal.evidence.passage_ordered_synthetic.first_hour_reference`.
 
-**Neste kontroll** gjelder fordelingen ved +60 før første treff er
-kjent. Bruk bare bekreftede tellinger fra CLOSE_WINDOWS, OPPOSITE og
-LEAD_COVERAGE. Bevis felles klokkeforløp for alle målbare, ikke-flate
-sluttretninger. Ta med ingen treff og treff i samme bar. Bruk samme
-fordeling for første treff fra alle observerte risikoruter +10 til
-+1 440 i 2021–2023 og samme historiske sluttandel OPP per tilstand.
-Endre bare tidsreferansen for andre treff. Krev lavere Brier og
-loggtap både for de seks forløpene samlet og for sluttretning i
-2024 og i Q4. Vis også alle måneder og kvartaler. Uten støtte eller
-med svikt beholdes den opprinnelige kontrollen. Ingen nye markedsdata,
-trening, DEV, TEST eller handel.
+### Forkastet for prognoser før første treff
+
+**Den nye tidsreferansen strøk i Q4 2024 og for året.** Vi brukte
+samme fordeling for første hendelse i begge beregninger. Vi summerte
+over mulige tidspunkter og sider uten å kjenne første treff ved
+utstedelse. Bare anslaget for motsatt treff endret seg. Ingen ny
+innlesing av markedsrader eller modellvekter.
+
+**Kontroll ved +60.** Samme 58 374 målbare sluttretninger som i
+CLOSE_WINDOWS. Ingen utvelgelse etter rekkefølge eller antall treff.
+Vi krevde kjent siste M5-retning, tilgjengelig prognose, sammenhengende
+priser og ulik sluttpris fra +5 til +60. Seks muligheter var ingen
+treff, bare OPP, bare NED, begge i første treffbar, OPP så NED eller
+NED så OPP. Førstetreff brukte samme grunnfordeling per risikobar
+fra alle +10 til +1 440 i 2021–2023. Omregning til sluttretning brukte
+andelen OPP i hvert av de seks forløpene fra de samme årene. Alle
+historiske utfall var modne før første utstedelse i 2024.
+
+**Reduksjon i tap × 1 000 000.** Negative tall betyr forverring.
+For seks utfall summeres Brier over alle klasser. For retning måles
+den på OPP alene. Månedene gjelder UTC-utstedelse.
+
+| 2024 | Rader | Forløp Brier | Forløp loggtap | Retning Brier | Retning loggtap |
+|---|---:|---:|---:|---:|---:|
+| Q1 | 14 345 | +19,96 | +53,44 | +45,00 | +90,00 |
+| Q2 | 14 610 | +93,27 | +204,49 | +23,47 | +46,94 |
+| Q3 | 14 862 | +51,35 | +120,24 | +75,07 | +150,15 |
+| Q4 | 14 557 | −317,48 | −699,84 | +31,23 | +62,47 |
+| Oktober | 5 244 | −299,98 | −655,21 | +89,64 | +179,28 |
+| November | 4 634 | −319,64 | −723,36 | +13,87 | +27,74 |
+| Desember | 4 679 | −334,95 | −726,58 | −17,02 | −34,04 |
+| Året | 58 374 | −37,85 | −79,60 | +43,83 | +87,67 |
+
+Begge tap ble bedre i seks måneder for forløp og elleve for sluttretning.
+I Q4 økte undervurderingen av begge treff i gitt rekkefølge fra 0,52 til
+1,76 prosentpoeng ved OPP først og fra 2,17 til 3,06 ved NED først.
+Begge referansene ga samme anslag på alle rader innen hver variant.
+OPP gikk fra 49,584 % til 49,678 %. Begge valgte alltid NED ved 50 %.
+Historisk andel var 49,611 %. Ingen rangering mellom utstedelser.
+Det ble observert 13 tilfeller uten treff mot omtrent 0,20 forventet
+med begge tidsreferanser på disse radene. Det lave antallet og utvalget
+begrenser tolkningen. Dette avviket gjelder den felles startfordelingen.
+
+**Verifikasjon.** Alle 420 768 mulige M5-tidspunkter i 2021–2024 ble
+kontrollert mot ukekalenderen. Åpent ved begge ender ga alle tolv barer
+planlagt åpne. Kalenderen beviser ikke faktisk prisdekning. De to
+årskildene og de tolv månedsgruppene ga identiske utfall i 2024.
+Uavhengig summering og modellens uendrede beregningsfunksjoner med
+syntetiske innganger ga maksimalt avvik under 4,45 × 10⁻¹⁶ i 170
+tapsverdier. Se `passage_ordered_synthetic.first_hour_transfer`.
+Behold opprinnelig referanse. Ingen ny modell eller påvist edge.
+
+**Neste kontroll** måler om eldre historikk hjelper eller skader når
+vi anslår andelen sluttkurser som vil gå OPP ved +60. Bruk bare
+allerede verifiserte tellinger og alle målbare ikke-flate sluttkurser.
+Fra mars til desember 2024 sammenlignes opparbeidede 2024-tall med
+identiske tall pluss 2021–2023. La hele foregående måned stå ubrukt
+for å sikre modning uten å anta tidspunkter innad i måneden. Krev
+lavere Brier og loggtap samlet, i Q4 og i desember for å bytte
+referanse. Ingen søk etter vindulengde, trening, DEV eller TEST.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

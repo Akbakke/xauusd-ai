@@ -13179,7 +13179,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
+      "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13261,7 +13261,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:30:41.043388+00:00",
+      "observed_utc": "2026-12-20T11:36:14.868932+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13295,7 +13295,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
+        "current_milestone": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -26740,6 +26740,1023 @@
               "test_data_used": false,
               "training_authorized": false
             },
+            "first_hour_transfer": {
+              "base_commit": "c5193b3b1048e8d5413e846b854457068634c239",
+              "checks": {
+                "clock_exceptions": 0,
+                "common_annual_labels": 58374,
+                "grid_issues": 420768,
+                "independent_loss_values": 170,
+                "max_abs_loss_error": 4.440892098500626e-16,
+                "max_abs_mass_error_60": 1.6653345369377348e-16,
+                "open_endpoints": 295577,
+                "synthetic_readouts": true
+              },
+              "close_up": [
+                0.4958411024442375,
+                0.49678371283495204
+              ],
+              "decision": "REJECT_TRANSFER. Both six-state losses worse in 2024, Q4 and each Q4 month. Both binary losses worse in December. Neither constant ranks issues. Both miss the frequency of no hits. Keep original benchmark.",
+              "dev_scored": false,
+              "earlier_close_up_down": [
+                [
+                  36,
+                  23
+                ],
+                [
+                  31929,
+                  1451
+                ],
+                [
+                  1423,
+                  32778
+                ],
+                [
+                  5914,
+                  5975
+                ],
+                [
+                  15563,
+                  27692
+                ],
+                [
+                  27697,
+                  15937
+                ]
+              ],
+              "earlier_close_up_rate": 0.496112199401507,
+              "economic_edge_proven": false,
+              "fields": "Two arms: inverse age, empirical first hour. Loss columns [Brier, log loss]. Sum for six states, binary UP only for close. Gains original minus trial. observed_and_gaps rows UP first then DOWN first, observed opposite by +60 given first side and each predicted minus observed gap. Windows by issue UTC.",
+              "first_counts": [
+                80865,
+                80190,
+                81187,
+                12145
+              ],
+              "first_counts_by_year": {
+                "2021": [
+                  25915,
+                  24166,
+                  24382,
+                  3957
+                ],
+                "2022": [
+                  26671,
+                  28020,
+                  28409,
+                  4098
+                ],
+                "2023": [
+                  28279,
+                  28004,
+                  28396,
+                  4090
+                ]
+              },
+              "first_hour_state_probabilities": [
+                [
+                  3.3490579053068634e-06,
+                  0.1979416247494586,
+                  0.20290928286192478,
+                  0.06999088689846783,
+                  0.26418844062025554,
+                  0.2649664158119879
+                ],
+                [
+                  3.3490579053068634e-06,
+                  0.20365365523566398,
+                  0.20706666761218692,
+                  0.06999088689846783,
+                  0.25847641013405015,
+                  0.2608090310617257
+                ]
+              ],
+              "first_probabilities": [
+                0.3178818237994706,
+                0.31522837307549567,
+                0.31914758711174734,
+                0.04774221601328636
+              ],
+              "loss_order": [
+                "six_original",
+                "six_trial",
+                "close_original",
+                "close_trial",
+                "close_historical"
+              ],
+              "losses": {
+                "2024": [
+                  [
+                    0.775835930481648,
+                    1.5397396754623087
+                  ],
+                  [
+                    0.775873779465118,
+                    1.53981927296072
+                  ],
+                  [
+                    0.250180021649309,
+                    0.693507232561103
+                  ],
+                  [
+                    0.25013618819869404,
+                    0.6934195608569077
+                  ],
+                  [
+                    0.2501672330009449,
+                    0.6934816536073135
+                  ]
+                ],
+                "Q4": [
+                  [
+                    0.7749504362416715,
+                    1.5376218389069864
+                  ],
+                  [
+                    0.7752679165023076,
+                    1.5383216814547134
+                  ],
+                  [
+                    0.2501244329668618,
+                    0.6933960526321404
+                  ],
+                  [
+                    0.2500931986411299,
+                    0.6933335805558684
+                  ],
+                  [
+                    0.25011526785633864,
+                    0.6933777212234844
+                  ]
+                ]
+              },
+              "market_payload_opens": 0,
+              "method": "Integrate over all first arrivals using pooled FP32 FirstPassageReadout log probabilities for 2021-23, applying second probabilities only after first. Project the resulting state law through earlier close UP rates. Use aggregates only.",
+              "monthly_pass_counts": {
+                "close": 11,
+                "state": 6
+              },
+              "observed_utc": "2026-12-20T11:36:14.868932+00:00",
+              "optimizer_updates": 0,
+              "question_policy_sha256": "168d1ac119207e71046a55aa8826106c806f8ea1cb2a16b0cb962fe5ac814741",
+              "required": {
+                "close": {
+                  "2024": true,
+                  "Q4": true
+                },
+                "state": {
+                  "2024": false,
+                  "Q4": false
+                }
+              },
+              "scope": "2024 retained TRAIN continuous nonzero terminal outcomes on available issues with known nonzero last M5. Identical declared open clock for all eligible rows at +60. Overlapping samples. Never use realized paths to select forecasts.",
+              "second_sha256": [
+                "3cf5a0ea2e92d19f94ab81258130c8a81438d1aa554da1c6d7407cdffc1fd968",
+                "b2ed76d37c9af932794af920762788413f6ec3a6fe960f6a7b00405818aea73b"
+              ],
+              "sources": {
+                "close_windows": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/RESULT.json",
+                  "sha256": "9f82ce97595b30714934ba4e239a5fd6d5085a8822df4555b4af66593d034998"
+                },
+                "lead_coverage": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/RESULT.json",
+                  "sha256": "6015a73c7e807f99d184e56f64341369f8704a05734caa99cdd026314026775a"
+                },
+                "opposite": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+                  "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+                }
+              },
+              "states": [
+                "none",
+                "up_only",
+                "down_only",
+                "same_bar",
+                "up_down",
+                "down_up"
+              ],
+              "test_data_used": false,
+              "training_authorized": false,
+              "windows": {
+                "2024": {
+                  "close_gains": [
+                    4.3833450614982894e-05,
+                    8.767170419532455e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5567210709701081,
+                      0.014954438626738842,
+                      0.0025942160092476962
+                    ],
+                    [
+                      0.579082486884697,
+                      -0.012764517041477963,
+                      -0.021650177831395778
+                    ]
+                  ],
+                  "state_gains": [
+                    -3.7848983470034625e-05,
+                    -7.959749841135455e-05
+                  ],
+                  "states_up_down": [
+                    [
+                      4,
+                      9
+                    ],
+                    [
+                      11653,
+                      433
+                    ],
+                    [
+                      475,
+                      10838
+                    ],
+                    [
+                      2163,
+                      2056
+                    ],
+                    [
+                      5828,
+                      9351
+                    ],
+                    [
+                      10206,
+                      5358
+                    ]
+                  ]
+                },
+                "2024-01": {
+                  "close_gains": [
+                    2.1058527914674663e-05,
+                    4.211936755638135e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5720268006700168,
+                      -0.00035129107316977937,
+                      -0.012711513690660925
+                    ],
+                    [
+                      0.5586206896551724,
+                      0.007697280188046607,
+                      -0.0011883806018712084
+                    ]
+                  ],
+                  "state_gains": [
+                    -4.207477370277157e-05,
+                    -9.477200417928877e-05
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      972,
+                      50
+                    ],
+                    [
+                      34,
+                      1054
+                    ],
+                    [
+                      194,
+                      163
+                    ],
+                    [
+                      532,
+                      834
+                    ],
+                    [
+                      912,
+                      465
+                    ]
+                  ]
+                },
+                "2024-02": {
+                  "close_gains": [
+                    5.276065165416011e-05,
+                    0.0001055270827768906
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5451582867783985,
+                      0.026517222818448483,
+                      0.014157000200957337
+                    ],
+                    [
+                      0.5845804988662131,
+                      -0.01826252902299408,
+                      -0.027148189812911894
+                    ]
+                  ],
+                  "state_gains": [
+                    3.4531084511235655e-05,
+                    8.379926043300401e-05
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      937,
+                      40
+                    ],
+                    [
+                      40,
+                      876
+                    ],
+                    [
+                      152,
+                      165
+                    ],
+                    [
+                      502,
+                      669
+                    ],
+                    [
+                      817,
+                      472
+                    ]
+                  ]
+                },
+                "2024-03": {
+                  "close_gains": [
+                    6.483521733707809e-05,
+                    0.0001296775349209911
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5443510737628384,
+                      0.027324435834008565,
+                      0.014964213216517419
+                    ],
+                    [
+                      0.5813028344107409,
+                      -0.014984864567521905,
+                      -0.02387052535743972
+                    ]
+                  ],
+                  "state_gains": [
+                    7.716681387004432e-05,
+                    0.0001947938299413643
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      941,
+                      35
+                    ],
+                    [
+                      41,
+                      801
+                    ],
+                    [
+                      156,
+                      153
+                    ],
+                    [
+                      437,
+                      729
+                    ],
+                    [
+                      793,
+                      376
+                    ]
+                  ]
+                },
+                "2024-04": {
+                  "close_gains": [
+                    1.7551560667017352e-05,
+                    3.5105049450812054e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5571245186136072,
+                      0.014550990983239753,
+                      0.0021907683657486077
+                    ],
+                    [
+                      0.5382960413080895,
+                      0.028021928535129526,
+                      0.01913626774521171
+                    ]
+                  ],
+                  "state_gains": [
+                    0.00026328673182862694,
+                    0.0005950243842571812
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      4
+                    ],
+                    [
+                      1005,
+                      30
+                    ],
+                    [
+                      41,
+                      1032
+                    ],
+                    [
+                      164,
+                      150
+                    ],
+                    [
+                      462,
+                      840
+                    ],
+                    [
+                      845,
+                      406
+                    ]
+                  ]
+                },
+                "2024-05": {
+                  "close_gains": [
+                    2.3680350895172175e-05,
+                    4.7363300305858225e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.55980271270037,
+                      0.011872796896477023,
+                      -0.00048742572101412307
+                    ],
+                    [
+                      0.5704016913319239,
+                      -0.004083721488704839,
+                      -0.012969382278622654
+                    ]
+                  ],
+                  "state_gains": [
+                    -2.4135183127604876e-06,
+                    -5.790369931535366e-06
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1034,
+                      37
+                    ],
+                    [
+                      30,
+                      986
+                    ],
+                    [
+                      180,
+                      206
+                    ],
+                    [
+                      506,
+                      856
+                    ],
+                    [
+                      888,
+                      461
+                    ]
+                  ]
+                },
+                "2024-06": {
+                  "close_gains": [
+                    2.9849344149179835e-05,
+                    5.970196161020347e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5561072492552135,
+                      0.0155682603416335,
+                      0.003208037724142354
+                    ],
+                    [
+                      0.5737470167064439,
+                      -0.007429046863224875,
+                      -0.01631470765314269
+                    ]
+                  ],
+                  "state_gains": [
+                    1.4383796953953976e-05,
+                    1.222454679750129e-05
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      866,
+                      28
+                    ],
+                    [
+                      39,
+                      854
+                    ],
+                    [
+                      151,
+                      186
+                    ],
+                    [
+                      425,
+                      695
+                    ],
+                    [
+                      796,
+                      406
+                    ]
+                  ]
+                },
+                "2024-07": {
+                  "close_gains": [
+                    5.221750348438636e-05,
+                    0.00010444072702520124
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5543788187372709,
+                      0.01729669085957608,
+                      0.004936468242084935
+                    ],
+                    [
+                      0.5922000847816872,
+                      -0.025882114938468148,
+                      -0.03476777572838596
+                    ]
+                  ],
+                  "state_gains": [
+                    -0.00010769020929268791,
+                    -0.00023207082157439274
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      1055,
+                      39
+                    ],
+                    [
+                      54,
+                      908
+                    ],
+                    [
+                      205,
+                      184
+                    ],
+                    [
+                      529,
+                      832
+                    ],
+                    [
+                      885,
+                      512
+                    ]
+                  ]
+                },
+                "2024-08": {
+                  "close_gains": [
+                    8.431478701775852e-05,
+                    0.00016863880505835205
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5287257019438445,
+                      0.04294980765300249,
+                      0.030589585035511346
+                    ],
+                    [
+                      0.5946538124452235,
+                      -0.028335842602004502,
+                      -0.03722150339192232
+                    ]
+                  ],
+                  "state_gains": [
+                    0.00014224806266271983,
+                    0.00031926310411445336
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1064,
+                      27
+                    ],
+                    [
+                      56,
+                      869
+                    ],
+                    [
+                      181,
+                      180
+                    ],
+                    [
+                      471,
+                      753
+                    ],
+                    [
+                      910,
+                      447
+                    ]
+                  ]
+                },
+                "2024-09": {
+                  "close_gains": [
+                    9.063694447136728e-05,
+                    0.000181283811515498
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5305394560855996,
+                      0.041136053511247384,
+                      0.028775830893756238
+                    ],
+                    [
+                      0.5953288846520496,
+                      -0.029010914808830557,
+                      -0.03789657559874837
+                    ]
+                  ],
+                  "state_gains": [
+                    0.00013167229599642116,
+                    0.0003006002424872367
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1029,
+                      24
+                    ],
+                    [
+                      40,
+                      809
+                    ],
+                    [
+                      185,
+                      171
+                    ],
+                    [
+                      483,
+                      707
+                    ],
+                    [
+                      820,
+                      429
+                    ]
+                  ]
+                },
+                "2024-10": {
+                  "close_gains": [
+                    8.963704774384018e-05,
+                    0.0001792839086866005
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5529935275080906,
+                      0.018681982088756377,
+                      0.006321759471265231
+                    ],
+                    [
+                      0.6203977994075328,
+                      -0.054079829564313786,
+                      -0.0629654903542316
+                    ]
+                  ],
+                  "state_gains": [
+                    -0.0002999849245768349,
+                    -0.0006552063472646807
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1061,
+                      44
+                    ],
+                    [
+                      41,
+                      856
+                    ],
+                    [
+                      233,
+                      175
+                    ],
+                    [
+                      538,
+                      829
+                    ],
+                    [
+                      979,
+                      487
+                    ]
+                  ]
+                },
+                "2024-11": {
+                  "close_gains": [
+                    1.3867927754818155e-05,
+                    2.7737380691839064e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5859154929577465,
+                      -0.014239983360899489,
+                      -0.026600205978390634
+                    ],
+                    [
+                      0.5769770706598034,
+                      -0.010659100816584388,
+                      -0.019544761606502203
+                    ]
+                  ],
+                  "state_gains": [
+                    -0.00031963617838681735,
+                    -0.0007233571356946022
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      840,
+                      42
+                    ],
+                    [
+                      31,
+                      873
+                    ],
+                    [
+                      199,
+                      168
+                    ],
+                    [
+                      466,
+                      782
+                    ],
+                    [
+                      798,
+                      435
+                    ]
+                  ]
+                },
+                "2024-12": {
+                  "close_gains": [
+                    -1.7021281450035897e-05,
+                    -3.404441653875878e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5950639853747715,
+                      -0.023388475777924467,
+                      -0.03574869839541561
+                    ],
+                    [
+                      0.5637367694431661,
+                      0.002581200400052941,
+                      -0.006304460389864874
+                    ]
+                  ],
+                  "state_gains": [
+                    -0.00033495301537844746,
+                    -0.0007265802341089866
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      849,
+                      37
+                    ],
+                    [
+                      28,
+                      920
+                    ],
+                    [
+                      163,
+                      155
+                    ],
+                    [
+                      477,
+                      825
+                    ],
+                    [
+                      763,
+                      462
+                    ]
+                  ]
+                },
+                "Q1": {
+                  "close_gains": [
+                    4.499803353957832e-05,
+                    9.000099743283752e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5545073375262054,
+                      0.017168172070641585,
+                      0.00480794945315044
+                    ],
+                    [
+                      0.5740158658883401,
+                      -0.007697896045121055,
+                      -0.01658355683503887
+                    ]
+                  ],
+                  "state_gains": [
+                    1.9959518905654505e-05,
+                    5.3443341157422e-05
+                  ],
+                  "states_up_down": [
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      2850,
+                      125
+                    ],
+                    [
+                      115,
+                      2731
+                    ],
+                    [
+                      502,
+                      481
+                    ],
+                    [
+                      1471,
+                      2232
+                    ],
+                    [
+                      2522,
+                      1313
+                    ]
+                  ]
+                },
+                "Q2": {
+                  "close_gains": [
+                    2.3468575992391383e-05,
+                    4.693972733538221e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5577830188679245,
+                      0.013892490728922513,
+                      0.0015322681114313674
+                    ],
+                    [
+                      0.5604363207547169,
+                      0.005881649088502083,
+                      -0.003004011701415732
+                    ]
+                  ],
+                  "state_gains": [
+                    9.326533927644931e-05,
+                    0.0002044869603652355
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      4
+                    ],
+                    [
+                      2905,
+                      95
+                    ],
+                    [
+                      110,
+                      2872
+                    ],
+                    [
+                      495,
+                      542
+                    ],
+                    [
+                      1393,
+                      2391
+                    ],
+                    [
+                      2529,
+                      1273
+                    ]
+                  ]
+                },
+                "Q3": {
+                  "close_gains": [
+                    7.50695115154798e-05,
+                    0.0001501472427576367
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5382860402110367,
+                      0.03338946938581033,
+                      0.021029246768319187
+                    ],
+                    [
+                      0.5940050452589405,
+                      -0.027687075415721463,
+                      -0.03657273620563928
+                    ]
+                  ],
+                  "state_gains": [
+                    5.13549782978906e-05,
+                    0.00012023848574571616
+                  ],
+                  "states_up_down": [
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      3148,
+                      90
+                    ],
+                    [
+                      150,
+                      2586
+                    ],
+                    [
+                      571,
+                      535
+                    ],
+                    [
+                      1483,
+                      2292
+                    ],
+                    [
+                      2615,
+                      1388
+                    ]
+                  ]
+                },
+                "Q4": {
+                  "close_gains": [
+                    3.123432573193252e-05,
+                    6.247207627207985e-05
+                  ],
+                  "observed_and_gaps": [
+                    [
+                      0.5768777614138438,
+                      -0.00520225181699685,
+                      -0.017562474434487996
+                    ],
+                    [
+                      0.588041360707328,
+                      -0.021723390864109016,
+                      -0.03060905165402683
+                    ]
+                  ],
+                  "state_gains": [
+                    -0.0003174802606361604,
+                    -0.0006998425477269254
+                  ],
+                  "states_up_down": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      2750,
+                      123
+                    ],
+                    [
+                      100,
+                      2649
+                    ],
+                    [
+                      595,
+                      498
+                    ],
+                    [
+                      1481,
+                      2436
+                    ],
+                    [
+                      2540,
+                      1384
+                    ]
+                  ]
+                }
+              }
+            },
             "fixes": "Verify the exact censored end through scheduled closure. Use direct survival and new-event probabilities to retain tiny mass. Verify zero residual before perturbing weights.",
             "focused_tests_passed": 45,
             "limits": "No reference, genuine labels or training route approved. Time since first passage is pooled within side at each issue lead. No change to original UP bias. No evidence of predictive or financial value.",
@@ -40019,7 +41036,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
+    "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -40071,7 +41088,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:30:41.043388+00:00",
+    "observed_utc": "2026-12-20T11:36:14.868932+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -51547,8 +52564,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
-  "observed_utc": "2026-12-20T11:30:41.043388+00:00",
+  "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
+  "observed_utc": "2026-12-20T11:36:14.868932+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
