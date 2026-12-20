@@ -14,16 +14,99 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
 ### To vekter for sluttretning ved +60
 
-[PCONTRAST](gx1/audit/native_m5_post_hit_contrast_v1.py) beholder steg
-1 109, første treff, ordnet vending og sannsynlighet for lik kurs.
-Tren bare to vekter på avvik fra tidligere tilgjengelige prognoser siste
-sju døgn. Én gjelder det direkte globalleddet og én gjelder resten.
-Oppstart uten historikk bruker TRAIN-prior alene. Hver TRAIN-måned
-vektes til samme OPP-andel i tapsberegningen, uten endring av radtallet.
-Fire faste Newton-steg fra null. Lagre og verifiser vektene før åpning
-av arkivene for gjenbrukt DEV. Kontroller mot råprognosen, TRAIN-prior
-og ukesjustering med begge vekter lik én. Ingen ny epoke i nettverket,
-tilpasning på DEV, valg av terskel eller tilgang til TEST.
+**Bedre på gjenbrukt DEV. Ingen uavhengig retningsfordel påvist.**
+[PCONTRAST](gx1/audit/native_m5_post_hit_contrast_v1.py) er fullført og
+forbrukt. Alle tre forhåndsvalgte hovedvinduer besto. Behold kandidaten
+separat fra det fryste nettverket ved steg 1 109. Ingen ny epoke,
+skalering, utrulling, TEST eller handel. Portene er stengt.
+
+**Årsak og inngrep.** Modellens grunnnivå for OPP flyttet seg med felles
+markedskontekst. Mange prognoser lå nær 50 %, så små forskyvninger ga
+store utslag i sidevalg. Kontrollen nedenfor viser hvordan det direkte
+kontekstleddet både flyttet nivået og bidro til retningsskillet.
+[Ny beregning](gx1/models/native_m5_close_level_v1.py) deler loggodds
+i dette leddet og resten. Hvert trekk måles mot egne tidligere utstedte
+råprognoser på [t−7 døgn, t). Ingen utfallsdata eller nåværende prognose
+i referansevinduet. Behold historikk på tvers av år. Uten historikk brukes
+TRAIN-prior alene. Samme terskel, øvrige ledetider og lik kurs er bevart.
+
+Fire Newton-steg fra null lærte bare to vekter på 270 719 observerte ulike
+kurspar fra 283 363 TRAIN-rader. Tapet vekter hver TRAIN-måned til samme
+OPP-andel som samlet TRAIN. Modellen ga raske endringer i globalleddet
+mer vekt enn endringer i resten. Vektet loggtap falt fra 0,6931274 til
+0,6927289. Sjekkpunktet ble lagret og lest tilbake før åpning av de to
+DEV-arkivene. Ingen endring i nettverket, første eller ordnet motsatt treff.
+105 315 DEV-utstedelser. Siste utstedelse var 29. juni 2026 kl. 23.55 UTC,
+siste modne 24-timersutfall 30. juni kl. 23.55 UTC. Omtrent 174 og 173
+dager gamle per 20. desember. Desembermarkedet er ukjent.
+
+| Gjenbrukt DEV | Ulik kurs | Snitt absolutt OPP-avvik per måned, pp | Treff % | Balansert % | AUC | Flere riktige |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025 | 67523 | 11,06 → 3,74 | 50,26 → 50,45 | 49,93 → 50,26 | 0,50268 → 0,50517 | 132 |
+| H1 2026 | 33132 | 12,79 → 5,81 | 49,38 → 50,07 | 49,39 → 50,06 | 0,49453 → 0,50567 | 227 |
+| Q2 2026 | 16550 | 8,49 → 7,73 | 49,88 → 50,20 | 50,15 → 50,45 | 0,50837 → 0,51261 | 53 |
+| Juni 2026 | 5493 | 14,82 → 7,83 | 49,17 → 50,30 | 50,04 → 50,61 | 0,50748 → 0,50387 | 62 |
+
+**Begrensning.** Månedlig korrelasjon mellom OPP-valg og faktisk OPP
+gikk fra −0,847 til +0,097 i H1 2026, bare seks måneder. I 2025 gikk den
+fra −0,444 til −0,572 selv om avvikene ble mindre. Det samlede avviket i
+H1 snudde fra −4,395 til +5,110 pp. Nivået er fortsatt for høyt i Q2.
+I H1 ga kandidaten 16 589 riktige mot 16 587 for alltid OPP. I 2025 var
+tallene 34 066 mot 35 752. Blant ulike kurspar der begge grenser ble
+passert i kjent rekkefølge gikk antall riktige i H1 fra 8 590 til 8 728 av
+17 435. Denne gruppen kan bare identifiseres i ettertid. Selve prognosen
+for ordnet motsatt treff beholdt Brier 0,247722 og AUC 0,544996 i H1.
+
+Δ viser kandidat minus referanse i milliondeler. Lavere er bedre.
+Enhetsvekter gir samme ukesjustering med begge vekter satt til én.
+Siste kolonne sammenligner med fryst steg 1 109 og viser følsomhet for
+ukevalg, som forklart under POST_HIT_CONTEXT.
+
+| DEV | Brier | Loggtap | Δ Brier mot prior | Δ loggtap mot prior | Δ Brier mot enhetsvekter | Δ Brier mot råmodell med ukesintervall |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025 | 0,2498223 | 0,6927914 | −2,1 | −4,7 | −67,2 | −42,9 [−202,9 til 117,2] |
+| H1 2026 | 0,2499674 | 0,6930819 | −38,5 | −77,1 | −107,9 | −333,3 [−515,1 til −151,5] |
+| Q2 2026 | 0,2500103 | 0,6931679 | −147,4 | −294,8 | −105,1 | −180,3 [−365,0 til 4,3] |
+| Juni 2026 | 0,2503946 | 0,6939374 | 132,1 | 265,4 | 6,9 | −221,7 [−719,8 til 276,4] |
+
+| DEV | Faktisk OPP % | OPP-valg % | Treff OPP % | Treff NED % | Treff % | AUC | Δ Brier mot prior |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2025 | 52,95 | 55,60 → 53,21 | 53,46 | 47,06 | 50,45 | 0,50517 | −2,1 |
+| H1 2026 | 50,06 | 45,67 → 55,17 | 55,24 | 44,89 | 50,07 | 0,50567 | −38,5 |
+| Q2 2026 | 47,65 | 55,76 → 55,38 | 55,86 | 45,05 | 50,20 | 0,51261 | −147,4 |
+| 2026-01 | 55,53 | 32,03 → 53,35 | 53,66 | 47,04 | 50,72 | 0,50760 | −93,0 |
+| 2026-02 | 53,98 | 34,10 → 57,64 | 57,23 | 41,89 | 50,17 | 0,50292 | −104,3 |
+| 2026-03 | 48,22 | 40,32 → 54,08 | 53,19 | 45,09 | 49,00 | 0,48411 | 382,0 |
+| 2026-04 | 48,37 | 47,84 → 57,95 | 57,70 | 41,82 | 49,50 | 0,50867 | −122,7 |
+| 2026-05 | 48,59 | 58,71 → 54,37 | 55,32 | 46,53 | 50,80 | 0,52353 | −450,8 |
+| 2026-06 | 45,99 | 60,80 → 53,81 | 54,47 | 46,75 | 50,30 | 0,50387 | 132,1 |
+
+Bare 5 av 12 måneder i 2025 og 4 av 6 i 2026 slo TRAIN-prior på begge
+tap. I juni bedret samlet treff seg mot råmodellen mens AUC falt, og
+begge tap var høyere enn prior. Ulike utstedelser overlapper og DEV
+er gjenbrukt. Ikke velg nye parametere ut fra juni. Uavhengig bekreftelse
+krever en egen kvalifisert, urørt periode utenfor forseglet TEST.
+
+| TRAIN | Ulik kurs | Faktisk OPP % | OPP-valg % | Treff % | Balansert % | Ny AUC | Δ Brier mot råmodell |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2021 | 67693 | 50,21 | 75,53 → 56,09 | 50,73 → 50,68 | 50,62 → 50,66 | 0,51147 | −181,4 |
+| 2022 | 67713 | 49,15 | 76,31 → 55,86 | 49,78 → 50,82 | 50,23 → 50,92 | 0,51333 | −548,3 |
+| 2023 | 67525 | 49,65 | 79,22 → 57,25 | 50,19 → 51,46 | 50,40 → 51,51 | 0,52036 | −559,7 |
+| 2024 | 67788 | 52,24 | 70,75 → 54,74 | 52,08 → 51,42 | 51,15 → 51,21 | 0,51729 | 231,5 |
+| 2024Q4 | 16772 | 51,61 | 72,02 → 55,31 | 52,74 → 52,52 | 52,04 → 52,35 | 0,52702 | 134,4 |
+
+På TRAIN 2024 ga kandidaten 445 færre riktige enn råmodellen. De gamle
+årene avgjør ikke ny markedsnytte. Kilde `b27583391`, Windows-oppstart 112,
+terminal `f645c3ef335d`, sjekkpunkt `844cfb70676e`. 120 fokuserte tester,
+3 272 kontrollberegninger. SOURCE og FINAL har 292 og 11 verifiserte
+medlemmer. Detaljer i `paired_path_goal.evidence.post_hit_pcontrast`.
+Én bruk per plan. Ingen aktiv plan eller gjenstart.
+
+Ved avslutning fikk en kopi av status feil nøkkel fra månedsløkken.
+Kopien er rettet mot terminalen og den ekstra månedsnøkkelen fjernet.
+Bruk planens registrerte navn som nøkkel ved lagring. Alle tre nye planer
+har én identisk oppføring på hvert av de to policynivåene, null gjenstående
+kall og ingen aktiv adgang. Ingen kjøring ble gjentatt.
 
 ### Direkte globalt bidrag i sluttretningen
 
@@ -45,7 +128,7 @@ Intervallene bruker 1,96 ganger jackknife-standardfeil ved å utelate én
 UTC-uke av gangen. De beskriver følsomhet for ukevalg. Alle inkluderer null.
 AUC falt i alle tre hovedvinduene. Ingen endring i første treff, motsatt
 treff eller lik kurs. 2 866 kontrollberegninger mot original og delperioder.
-Behold konteksten og skill langsom nivådrift fra kortsiktig variasjon.
+PCONTRAST ovenfor beholder konteksten og skiller ut nivådriften.
 
 ### OPP-skjevhet ved +60
 
@@ -85,8 +168,8 @@ måneder seg fra −443 til −21 milliondeler. Innen måneder gikk bidraget
 fra +258 til +266. I 2025 svekket fratrekket skillet innen månedene
 fra +435 til +293 og begge tap økte. Bare Q2 slo TRAIN-prior på begge tap.
 Ingen ny edge eller skalering. Alle seks årsarkiver og 2 348 kontroller
-er bundet i `paired_path_goal.evidence.post_hit_level`. Neste avgrensning
-er gjennomført i POST_HIT_CONTEXT ovenfor.
+er bundet i `paired_path_goal.evidence.post_hit_level`. Se POST_HIT_CONTEXT
+for den direkte kontrollen av globalleddet.
 
 ### Første hele epoke og fryst resultat
 
