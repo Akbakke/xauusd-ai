@@ -162,6 +162,63 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### CLOSE_WINDOWS 001 fullført – første side og sluttretning i 2024
+
+[Fryst kontroll](gx1/audit/native_m5_passage_close_windows_v1.py)
+ved steg 80. Begge mål starter ved M5-slutt ved +5. Første side er
+første treff på 0,5 M5-ATR innen +60. Sluttretning er prisendringen
+fra +5 til +60 med sammenhengende observasjon av ventede åpne barer.
+Begge krever kjent siste M5-retning ulik null og tilgjengelig prognose.
+Ingen fast holdetid. Bare TRAIN etter avstandskravet.
+
+| Utstedelser | Begge mål kjent og ulike null | Uenige | Uenige med én truffet grense | Uenige når begge ble truffet i kjent rekkefølge |
+|---|---:|---:|---:|---:|
+| Q1 | 13 359 | 37,38 % | 4,12 % | 63,07 % |
+| Q2 | 13 568 | 37,77 % | 3,43 % | 64,86 % |
+| Q3 | 13 752 | 37,43 % | 4,02 % | 63,09 % |
+| Q4 | 13 463 | 38,62 % | 3,97 % | 63,46 % |
+| Året | 54 142 | 37,80 % | 3,88 % | 63,61 % |
+
+I Q4 var 4 976 av 5 199 uenigheter på baner som traff begge grenser.
+I desember alene var det 1 588 av 1 653. Av 15 206 tilgjengelige
+utstedelser i Q4 var første utfall ukjent for 138. Begge grenser ble
+nådd i samme første M5-bar på 1 105 og ingen grense på 3. For 310
+var første side kjent, mens forløpet til neste passering var uavklart.
+For sluttkursen manglet ankeret på 44, 447 hadde hull, 144 manglet
+sluttbar og 14 hadde lik pris. Tall for første side og sluttkurs har
+overlappende utvalg og må ikke summeres på tvers.
+
+**Samme prognoser, forskjellig måling.** På Q4-parene fikk kompakt
+6 740 riktige første sider mot 6 790 for alltid OPP. For sluttretning
+ble det 6 875 mot 6 871. På alle 14 557 målbare sluttretninger var
+resultatet 7 440 mot 7 466 og 7 178 for siste M5. Sekvens valgte OPP
+på alle. Ingen flatpris eller ukjent rekkefølge ble en gjettet side.
+
+**Rangering på sluttretning.** I Q4 hadde kompakt AUC 0,514690 samlet,
+0,497272 på 17 659 904 par fra samme måned og 0,523408 på par på tvers
+av måneder. Innen måned hadde kompakt AUC under 0,5 i hvert kvartal
+ved vekting med antall par. Sekvens hadde 0,472505 samlet i Q4 og
+0,479790 innen måned. I oktober, november og desember valgte kompakt
+OPP i 94,05 %, 61,31 % og 33,77 % av tilfellene med kjent sluttretning.
+De faktiske andelene var 54,39 %, 50,37 % og 48,73 %.
+
+**Etterpåkjent forløp.** Ved gitt første side brukte vi 2021–2023
+til å beregne andelen som endte på samme side. Å i tillegg kjenne til
+om motsatt grense ble truffet reduserte Brier og loggtap for begge
+første sider i alle tolv måneder. Minste reduksjon var 0,06967 og
+0,18410, avrundet ned. Begge beskrivelser krever framtidsinformasjon.
+Dette begrunner en egen måling av andre passering. Verken tidspunktet,
+sluttretningen eller netto er dermed bevist forutsigbar.
+
+**Kontroll.** De opprinnelige årsresultatene ble gjenskapt nøyaktig.
+To eksisterende filer, steg 80-prognosene og felles før-TEST-prisarkiv.
+Prishistorikken ble avgrenset til TRAIN før rekonstruksjon. Ingen
+vektlasting, trening, DEV-skåring eller TEST. 168 fokuserte tester og
+960 etterkontroller med største avvik under 1,12 × 10⁻¹⁶. Kilde
+`65942c606`, terminal `5ca426b2b435`, resultat `9f82ce97595b`.
+11,13 s og 11 målinger. To arkiver på samme disk med 257 og 10
+verifiserte medlemmer. Se `paired_path_goal.evidence.passage_close_windows`.
+
 ### SIDE_ANCHOR 002 fullført – mindre nivåbevegelse, ustabil virkning på tap
 
 [Den fryste kontrollen](gx1/audit/native_m5_passage_side_anchor_v1.py)
@@ -204,16 +261,13 @@ resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
 197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.passage_side_anchor`.
 
-**Neste kontroll** er [CLOSE_WINDOWS](gx1/audit/native_m5_passage_close_windows_v1.py).
-Gjenskap steg 80 på TRAIN fra lagrede prognoser og samme før-TEST-arkiv
-avgrenset til TRAIN før beregning. Krev likhet med de eksisterende
-årstabellene før vi deler opp 2024 etter utstedelsesmåned og kvartal.
-Behold første side, sluttretning og sammenlignbare par hver for seg.
-Bruk bare tellinger fra 2021–2023 for to beskrivelser av samsvar med
-sluttretningen. Den første kjenner første side, den andre kjenner også
-om motsatt barriere senere ble truffet. Kontroller begge tap per side og
-periode. Tilstandene er etterpåkjente. Ingen prognose bruker framtidige
-treff. Ingen nye vekter, modellkall, DEV-skåring eller TEST.
+**Neste kontroll** er tidsreferansen for motsatt passering. Sammenlign
+tidligere observerte andeler per første side og tidspunkt fra +15 til
++60 mot opprinnelig invers tid. Bruk bare modne TRAIN-tellinger fra
+tidligere år. Behold senere horisonter uendret til +1 440. Krev begge
+utfall i alle endrede kilderuter og lavere Brier og loggtap for begge
+sider hvert år fra 2022 til 2024. Oppgi feil ved +15 og +60. Ingen
+glatting, nye prognoser, modelloppdateringer, DEV eller TEST.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
