@@ -493,16 +493,51 @@ Vi kontrollerte 65 536 små tilfeller direkte, inkludert like skårer.
 5,56 × 10⁻¹⁷. Se `paired_path_goal.evidence.passage_close_rank_split`.
 Bare arkiverte TRAIN-tall. Ingen ny tilpasning eller påvist edge.
 
-[CLOSE_ACTIVITY 001](gx1/audit/native_m5_passage_close_activity_v1.py) gjelder høyeste minus laveste pris i siste
-lukkede M5-bar ved utstedelse. Del etter om spennet er under eller
-minst 0,5 M5-ATR14, med samme beregning som i PATH_CONTEXT. Hold
-siste M5-retning og moden 2024-historikk gjennom måned t−2 fast.
-Sammenlign mot referansen uten denne oppdelingen. Vis første side
-separat. Krev lavere Brier og loggtap og AUC over 0,5 innen samme
-måned og siste retning for sluttretning fra mars til desember, i
-Q4 og i desember. Ingen søk, trening, DEV eller TEST.
-Samme to låste kilder som ved CLOSE_SIGN og eksisterende beregning
-av kjent prisuro. Kilde klargjort før kvalifisering av egen engangsplan.
+### CLOSE_ACTIVITY 001 fullført – ingen stabil gevinst av siste M5-spenn
+
+**Behold referansen uten oppdeling etter prisaktivitet.** Vi delte
+etter om høyeste minus laveste pris i den siste lukkede M5-baren var
+under 0,5 ATR14 eller minst like stor. Beregningen i PATH_CONTEXT ble
+gjenskapt nøyaktig med de verdiene som var kjent ved utstedelse.
+Begge varianter brukte siste M5-retning og 2024-historikk fra januar
+gjennom måned t−2. De hadde minst 67 observasjoner av hvert utfall i
+hver endret historisk gruppe. Ingen glatting eller søk etter grense.
+
+[Kontrollen](gx1/audit/native_m5_passage_close_activity_v1.py) brukte
+to ulike utvalg. Sluttretning krever en målbar, ikke-flat prisendring
+fra +5 til +60. Første side krever entydig første treff innen +60.
+AUC er målt innen samme måned og siste M5-retning, vektet etter antall
+par. Negative reduksjoner betyr større tap med oppdelingen.
+
+| Mål og periode i 2024 | Rader | Under 0,5 ATR | AUC | Reduksjon Brier × 10⁶ | Reduksjon loggtap × 10⁶ |
+|---|---:|---:|---:|---:|---:|
+| Slutt mars–desember | 48 491 | 3 273 | 0,49937 | −42,34 | −85,04 |
+| Slutt Q4 | 14 557 | 844 | 0,50395 | +19,42 | +38,86 |
+| Slutt desember | 4 679 | 210 | 0,49722 | −11,83 | −23,75 |
+| Første mars–desember | 46 633 | 3 701 | 0,49820 | −88,67 | −177,78 |
+| Første Q4 | 13 960 | 971 | 0,49958 | −5,48 | −10,97 |
+| Første desember | 4 513 | 236 | 0,49893 | −9,88 | −19,76 |
+
+For sluttretning besto kun oktober og november de tre samlede kravene.
+Med oppdelingen ble 351 av 48 491 valg endret fra OPP til NED, alle
+i mars og april. Vi vant 164 NED og tapte 187 OPP. Balansert treff var
+49,98 %. I Q4 valgte begge alltid OPP. For første side ga opprinnelig
+referanse nøyaktig 50 % på 2 193 rader i mars. De står som uavgjort.
+
+**Verifikasjon.** Identiske kontrollsummer for de 235 046 sammenlignbare
+TRAIN-radene i den opprinnelige beregningen av prisuro og gjenskapt
+rangering i hver av de 24 månedsgruppene fordelt på siste retning.
+164 tester, 1 365 etterkontroller og største avvik under 2,61 × 10⁻¹⁶.
+Kilde `3c6038a18`, terminal `6e2cc46c6f04`, resultat `5ddd719cb3be`.
+10,89 sekunder og 11 telemetrimålinger. 266 og 10 arkivmedlemmer lest
+tilbake på samme disk. Forbrukt engangsplan. Ingen vektlasting, trening,
+DEV-skåring, TEST eller økonomisk bevis. Se `passage_close_activity`.
+
+**Neste kontroll** er å skille endret sammensetning fra endret
+utfall innen hver av de fire kjente gruppene. Bruk bare de lagrede
+CLOSE_ACTIVITY-tallene og samme 2024-historikk med en hel måneds
+mellomrom. Kontroller begge rekkefølger av oppdelingen. Månedens
+faktiske utfall skal ikke brukes ved utstedelse.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
