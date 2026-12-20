@@ -256,24 +256,32 @@ def economics(p, guard, year, pack, votes, previous, old):
             totals == old[arm]["scenarios"] and account == old[arm]["account"],
             "FROZEN_COSTS",
         )
+        prior = previous[arm]
+        static, passed = gates.economic_cases(
+            p["scenarios"],
+            old[arm],
+            old["flat"],
+            prior["hold"],
+            old["long"],
+            prior["changes"],
+        )
+        need(
+            static == prior["cases"] and all(passed.values()) == prior["passes"],
+            "NET_REFERENCE",
+        )
         cases = {}
         for key, scenario in p["scenarios"].items():
             summary = totals[key]
-            gate = previous[arm]["cases"][key]
-            need(
-                gate["net"] == summary["net_total_bps"]
-                and gate["passes"] == (min(gate["increment"].values()) > 0),
-                "NET_REFERENCE",
-            )
             cases[key] = dict(
                 sides=by_side(trades, scenario, p["seconds_per_year"], summary),
                 summary=summary,
-                gate=gate,
-                local_delta=previous[arm]["changes"]["scenarios"][key][
+                gate=static[key],
+                local_delta=prior["changes"]["scenarios"][key][
                     "increment_vs_local_hold"
                 ],
+                passes_with_local_hold=passed[key],
             )
-        output[arm] = dict(account=account, cases=cases)
+        output[arm] = dict(account=account, cases=cases, passes=all(passed.values()))
     return output
 
 

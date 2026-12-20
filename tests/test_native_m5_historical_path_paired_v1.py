@@ -57,6 +57,23 @@ def test_actual_to_flat_does_not_enter_reversal_cohort():
     assert scenario["same_turn"]["rows"] == 0
 
 
+@pytest.mark.parametrize("missing", [False, True])
+def test_no_executed_changes_have_no_reversal_evidence(monkeypatch, missing):
+    px = np.array([100.0, 104.0])
+    tape = pair.frozen.Tape(np.arange(1, 3) * B, px, px, px, px)
+    issue = (np.arange(2) + (3 if missing else 0)) * B
+    vote = np.array([1, -1] if missing else [0, 0])
+    p = dict(scenarios={"free": {}}, seconds_per_year=300.0)
+    args = (tape, issue, vote, p["scenarios"], p["seconds_per_year"])
+    full = pair.gates.transitions(*args, split=True)
+    turn = full["scenarios"]["free"].pop("same_turn")
+    assert turn["rows"] == 0 and not any(turn.values())
+    assert full == pair.gates.transitions(*args)
+    monkeypatch.setattr(pair.frozen, "quotes", lambda *_: tape)
+    with pytest.raises(ValueError, match="REVERSE_IDENTITY"):
+        pair.split_changes(p, {}, 2026, dict(issue_ns=issue), {"A": vote}, {})
+
+
 def test_separate_path_and_terminal_support_and_unclipped_width():
     # Monday 2025-02-03 UTC, across two full open days.
     start = int(np.datetime64("2025-02-03", "ns").astype(np.int64))

@@ -298,7 +298,7 @@ def transitions(tape, issue, vote, scenarios, seconds, *, split=False):
     idx = at[valid][changed]
     side = wanted[changed]
     if not len(idx):
-        return dict(
+        empty = dict(
             changes=0,
             continuations=0,
             scenarios={
@@ -312,6 +312,21 @@ def transitions(tape, issue, vote, scenarios, seconds, *, split=False):
                 for k in scenarios
             },
         )
+        if split:
+            for result in empty["scenarios"].values():
+                result["same_turn"] = dict(
+                    rows=0,
+                    close_minus_hold=0.0,
+                    reverse_minus_close=0.0,
+                    reverse_minus_hold=0.0,
+                    close_wins=0,
+                    reopen_wins=0,
+                    both_win=0,
+                    gross_new_side=0.0,
+                    new_financing=0.0,
+                    new_fees=0.0,
+                )
+        return empty
     stop = np.r_[idx[1:], len(tape.time_ns) - 1]
     previous = np.r_[0, side[:-1]]
     prev_idx = np.r_[idx[0], idx[:-1]]
@@ -378,6 +393,44 @@ def hold_vote(issue, vote, tape):
     return hold
 
 
+def economic_cases(scenarios, model, flat, kept, long, changes):
+    """Keep the three static comparisons distinct from the full local HOLD test."""
+    ledgers = (model, flat, kept, long)
+    keys = set(scenarios)
+    need(
+        keys
+        and set(changes["scenarios"]) == keys
+        and all(set(r["scenarios"]) == keys for r in ledgers),
+        "COST_COVERAGE",
+    )
+    need(
+        changes["changes"] == model["account"]["executed_signal_changes"]
+        and all(
+            row["trades_closed"] == changes["continuations"]
+            for row in model["scenarios"].values()
+        ),
+        "CHANGE_JOIN",
+    )
+    cases, passed = {}, {}
+    for k in scenarios:
+        net, *references = [r["scenarios"][k]["net_total_bps"] for r in ledgers]
+        delta = changes["scenarios"][k]
+        local = delta["increment_vs_local_hold"]
+        need(
+            np.isfinite(local)
+            and np.isclose(net, delta["total"], rtol=1e-10, atol=1e-6)
+            and np.isclose(
+                local, delta["reversals"] + delta["to_flat"], rtol=1e-10, atol=1e-6
+            ),
+            "P0_INCREMENT",
+        )
+        cases[k] = event.net_gate(net, *references)
+        passed[k] = bool(
+            cases[k]["passes"] and changes["continuations"] > 0 and local > 0
+        )
+    return cases, passed
+
+
 def evaluate_actions(p, guard, year, pack, votes, old):
     issue = pack["issue_ns"]
     lo, hi, _ = learning.year_bounds(year)
@@ -395,41 +448,15 @@ def evaluate_actions(p, guard, year, pack, votes, old):
         hold = hold_vote(issue, vote, tape)
         kept = frozen.ledger(p, tape, issue, hold, lo, hi)
         changes = transitions(tape, issue, vote, p["scenarios"], p["seconds_per_year"])
-        need(
-            changes["changes"] == model["account"]["executed_signal_changes"],
-            "CHANGE_JOIN",
+        cases, passed = economic_cases(
+            p["scenarios"], model, baseline["flat"], kept, baseline["long"], changes
         )
-        cases = {}
-        for k in p["scenarios"]:
-            net, flat, same, long = [
-                r["scenarios"][k]["net_total_bps"]
-                for r in (model, baseline["flat"], kept, baseline["long"])
-            ]
-            delta = changes["scenarios"][k]
-            need(
-                np.isclose(net, delta["total"], rtol=1e-10, atol=1e-6)
-                and np.isclose(
-                    delta["increment_vs_local_hold"],
-                    delta["reversals"] + delta["to_flat"],
-                    rtol=1e-10,
-                    atol=1e-6,
-                ),
-                "P0_INCREMENT",
-            )
-            cases[k] = event.net_gate(net, flat, same, long)
         table[name] = dict(
             hold_side=int(hold[-1]),
             hold=kept,
             changes=changes,
             cases=cases,
-            passes=bool(
-                changes["continuations"] > 0
-                and all(
-                    v["passes"]
-                    and changes["scenarios"][k]["increment_vs_local_hold"] > 0
-                    for k, v in cases.items()
-                )
-            ),
+            passes=all(passed.values()),
         )
     return table
 

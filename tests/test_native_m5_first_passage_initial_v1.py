@@ -246,6 +246,69 @@ def test_frozen_sides_include_marked_open_position_and_costs():
         s.by_side([dict(trades[0], side=0)], scenario, 10.0, summary)
 
 
+@pytest.mark.parametrize(
+    "prices, expected",
+    [
+        ([100, 115, 120, 98], (False, False)),
+        ([100, 115, 115, 98], (False, False)),
+        ([100, 115, 110, 98], (True, True)),
+        ([100, 100.03, 100.02, 99.98], (True, False)),
+    ],
+)
+def test_frozen_sides_require_local_hold_for_each_cost(monkeypatch, prices, expected):
+    from gx1.audit import native_m5_first_passage_frozen_sides_v1 as s
+
+    g = s.gates
+    bar = g.frozen.BAR
+    px = np.asarray(prices, dtype=float)
+    tape = g.frozen.Tape(np.arange(1, 5) * bar, px, px, px, px)
+    monkeypatch.setattr(g.frozen, "quotes", lambda *_: tape)
+    for module in (g.learning, s.base):
+        monkeypatch.setattr(module, "year_bounds", lambda _: (0, 5 * bar, None))
+    issue = np.arange(3) * bar
+    pack = dict(issue_ns=issue)
+    vote = np.array([1, 0, -1], dtype=np.int8)
+    votes = {arm: vote for arm in g.ARMS}
+    votes.update(flat=np.zeros_like(vote), long=np.ones_like(vote))
+    scenarios = {
+        key: dict(
+            round_trip_execution_cost_bps=fee, annual_financing_cost_bps=[0.0, 0.0]
+        )
+        for key, fee in (("low", 2.0), ("central", 4.0))
+    }
+    p = dict(scenarios=scenarios, seconds_per_year=31557600.0)
+    old = {k: g.frozen.ledger(p, tape, issue, v, 0, 5 * bar) for k, v in votes.items()}
+    prior = g.evaluate_actions(
+        p, {}, 2026, pack, votes, dict(economics=dict(full=dict(ledger=old)))
+    )
+
+    def report():
+        return s.economics(p, {}, 2026, pack, votes, prior, old)["A"]
+
+    result = report()
+    cases = result["cases"]
+    assert cases["low"]["gate"]["passes"]
+    assert cases["low"]["local_delta"] == pytest.approx((prices[1] - prices[2]) * 100)
+    assert tuple(cases[k]["passes_with_local_hold"] for k in scenarios) == expected
+    assert result["passes"] is prior["A"]["passes"] is all(expected)
+    changes = prior["A"]["changes"]
+    with monkeypatch.context() as m:
+        m.setitem(prior["A"]["cases"]["low"]["increment"], "LONG", 1e20)
+        with pytest.raises(ValueError, match="NET_REFERENCE"):
+            report()
+    with monkeypatch.context() as m:
+        m.setitem(changes["scenarios"]["low"], "to_flat", float("inf"))
+        with pytest.raises(ValueError, match="P0_INCREMENT"):
+            report()
+    with monkeypatch.context() as m:
+        m.setitem(changes, "continuations", 0)
+        with pytest.raises(ValueError, match="CHANGE_JOIN"):
+            report()
+    del changes["scenarios"]["central"]
+    with pytest.raises(ValueError, match="COST_COVERAGE"):
+        report()
+
+
 def test_first_h1_endpoints_exclude_censored_ties_and_unclear_last():
     from gx1.audit import native_m5_first_passage_frozen_sides_v1 as s
 

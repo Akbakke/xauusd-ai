@@ -79,6 +79,53 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Kostnader og retningsskifter i den eldre prisbanemodellen
+
+**Ingen tilsvarende økonomimåling for steg 80.** Vi avstemte fire
+lagrede resultater fra den eldre modellens første epoke på gjenbrukt DEV.
+Hvert signal stemte over 288 horisonter fra 5 til 1 440 minutter.
+A måler asymmetri. Enighet krever samme retning som sluttsignalet
+på den enkelte horisonten. Ingen ny skåring eller utvelgelse.
+
+| Periode | Signal | Åpninger | Midtkurs | Spreadkostnad | Etter spread | Finansiering | Netto |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2025 | A | 2 356 | −0,788 | 1,974 | −2,762 | 0,065 | −6,827 |
+| 2025 | Sluttretning | 1 795 | 1,386 | 2,060 | −0,675 | 0,237 | −4,911 |
+| 2025 | Enighet | 4 476 | −0,123 | 1,957 | −2,080 | 0,057 | −6,137 |
+| Jan–jun 2026 | A | 1 547 | −0,598 | 1,597 | −2,195 | 0,033 | −6,228 |
+| Jan–jun 2026 | Sluttretning | 992 | −1,502 | 1,881 | −3,383 | 0,219 | −7,602 |
+| Jan–jun 2026 | Enighet | 2 910 | −0,092 | 1,623 | −1,715 | 0,039 | −5,754 |
+
+Tallene er basispunkter per åpning i `fee4_funding1x`. Midtkurs bruker
+samme antall enheter som i simuleringen. Faktisk kjøps- og salgsside i
+kursgrunnlaget gir resultatet etter spread. Netto trekker så fra 4
+basispunkter i antatt gebyr per åpning og antatt finansiering. Hele
+gebyret reserveres én gang. Ved manglende kurs nøyaktig fem minutter
+etter signalet forblir posisjonen uendret. Alle seks perioderegnskap
+inkluderer én åpen posisjon ved siste markering, 31. desember 2025
+kl. 21.55 eller 30. juni 2026 kl. 23.50 UTC.
+
+Selv uten gebyr og finansiering tapte alle seks med de samme handlene.
+Ved 974 direkte vendinger for sluttsignalet første halvår 2026 var
+det i snitt 1,40 basispunkter dårligere å lukke enn å beholde posisjonen.
+Å åpne motsatt vei kostet ytterligere 7,57 netto. Samlet ulempe var
+8,96 per vending, beregnet med uavrundede delbeløp frem til neste
+endring eller siste markering.
+Sammenligningen bruker de samme tidspunktene.
+
+**Alle 24 kostnadsfall tapte mot alle fire referanser.** FLAT, første
+utførbare HOLD, LONG og lokal videreføring ble kontrollert separat.
+Alle 48 bidrag fra lang og kort side var negative netto.
+[Delrapporten](gx1/audit/native_m5_first_passage_frozen_sides_v1.py)
+viser nå `passes_with_local_hold` for hvert tilfelle. Det gamle
+`gate.passes` dekker bare de tre faste referansene. I en syntetisk
+kontroll passerte disse ved et lokalt tap på 500 basispunkter.
+[Hovedkontrollen](gx1/audit/native_m5_historical_path_event_gates_v1.py)
+avviste det allerede. Samlet avgjørelse er uendret for alle seks.
+Perioder uten gjennomførte endringer rapporterer null vendinger og
+kan ikke godkjennes som bevis for vendinger. 47 fokuserte tester besto.
+Se `paired_path_goal.evidence.passage_cost_reconciliation`.
+
 ### Ukestenging før utstedelse – rettet feil i beregning av fasit
 
 **Ingen ny trening eller påvist edge.** Se

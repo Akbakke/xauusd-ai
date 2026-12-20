@@ -12902,7 +12902,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T08:45:52.851827+00:00",
+      "observed_utc": "2026-12-20T08:59:54.592803+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12941,7 +12941,7 @@
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
           "codex_host_check": "User-approved Windows sign-out completed. Whole host passed on boot 98 with zero blockers. Historical observation only, no reboot or training authority.",
-          "economics": "Rechecked all 24 frozen historical cases, each net below zero. No economics for untrained passage.",
+          "economics": "The older epoch-1 model lost against all four comparisons in 24/24 reused DEV cases. All six bid/ask results were negative before fees and financing. No equivalent economic evaluation for the trained step-80 first-passage models.",
           "first_passage": "80 steps per arm, actual same partial visits. Frozen sequence improved overall prefix NLL but predicted UP on every common direction decision on both reused DEV periods. No promotion.",
           "fresh_d1_history": {
             "D1_ema_span": 200,
@@ -19460,6 +19460,232 @@
               19622
             ],
             "trainer_connected": false,
+            "training_authorized": false
+          },
+          "passage_cost_reconciliation": {
+            "base_commit": "aa67149eb47c477c0a377e68db3719236f52ee0e",
+            "central": "fee4_funding1x",
+            "central_results": {
+              "2025": {
+                "A": {
+                  "bps_per_entry": {
+                    "bid_ask": -2.762312,
+                    "fee": 4.0,
+                    "funding": 0.064855,
+                    "mid": -0.788047,
+                    "net": -6.827167,
+                    "spread_cost": 1.974265
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": -0.643992,
+                    "reopen_bid_ask": -2.794594,
+                    "reverse_less_close": -6.856252,
+                    "reverse_less_local_hold": -7.500245
+                  },
+                  "entries": 2356,
+                  "mark_utc": "2025-12-31T21:55:00+00:00",
+                  "missing_exact_quote": 523,
+                  "net_bps_from_flat": -267.431405,
+                  "net_bps_immediate_reopen": -15817.373946,
+                  "open_side": -1,
+                  "reversals": 2307
+                },
+                "agree": {
+                  "bps_per_entry": {
+                    "bid_ask": -2.080014,
+                    "fee": 4.0,
+                    "funding": 0.056696,
+                    "mid": -0.122631,
+                    "net": -6.13671,
+                    "spread_cost": 1.957383
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": -0.460402,
+                    "reopen_bid_ask": -2.580925,
+                    "reverse_less_close": -6.66842,
+                    "reverse_less_local_hold": -7.128822
+                  },
+                  "entries": 4476,
+                  "mark_utc": "2025-12-31T21:55:00+00:00",
+                  "missing_exact_quote": 523,
+                  "net_bps_from_flat": -19485.815512,
+                  "net_bps_immediate_reopen": -7982.099189,
+                  "open_side": -1,
+                  "reversals": 1197
+                },
+                "terminal": {
+                  "bps_per_entry": {
+                    "bid_ask": -0.674671,
+                    "fee": 4.0,
+                    "funding": 0.236737,
+                    "mid": 1.38574,
+                    "net": -4.911408,
+                    "spread_cost": 2.060411
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": 1.472748,
+                    "reopen_bid_ask": -0.664502,
+                    "reverse_less_close": -4.88811,
+                    "reverse_less_local_hold": -3.415362
+                  },
+                  "entries": 1795,
+                  "mark_utc": "2025-12-31T21:55:00+00:00",
+                  "missing_exact_quote": 523,
+                  "net_bps_from_flat": -247.120727,
+                  "net_bps_immediate_reopen": -8568.856842,
+                  "open_side": -1,
+                  "reversals": 1753
+                }
+              },
+              "2026": {
+                "A": {
+                  "bps_per_entry": {
+                    "bid_ask": -2.194919,
+                    "fee": 4.0,
+                    "funding": 0.033259,
+                    "mid": -0.597858,
+                    "net": -6.228178,
+                    "spread_cost": 1.597061
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": -0.262972,
+                    "reopen_bid_ask": -2.008502,
+                    "reverse_less_close": -6.041719,
+                    "reverse_less_local_hold": -6.30469
+                  },
+                  "entries": 1547,
+                  "mark_utc": "2026-06-30T23:50:00+00:00",
+                  "missing_exact_quote": 254,
+                  "net_bps_from_flat": -415.328084,
+                  "net_bps_immediate_reopen": -9219.662737,
+                  "open_side": -1,
+                  "reversals": 1526
+                },
+                "agree": {
+                  "bps_per_entry": {
+                    "bid_ask": -1.714752,
+                    "fee": 4.0,
+                    "funding": 0.039046,
+                    "mid": -0.092116,
+                    "net": -5.753799,
+                    "spread_cost": 1.622637
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": -0.484737,
+                    "reopen_bid_ask": -2.214357,
+                    "reverse_less_close": -6.261058,
+                    "reverse_less_local_hold": -6.745795
+                  },
+                  "entries": 2910,
+                  "mark_utc": "2026-06-30T23:50:00+00:00",
+                  "missing_exact_quote": 254,
+                  "net_bps_from_flat": -12367.074497,
+                  "net_bps_immediate_reopen": -4376.479695,
+                  "open_side": 1,
+                  "reversals": 699
+                },
+                "terminal": {
+                  "bps_per_entry": {
+                    "bid_ask": -3.382968,
+                    "fee": 4.0,
+                    "funding": 0.218831,
+                    "mid": -1.50191,
+                    "net": -7.601799,
+                    "spread_cost": 1.881058
+                  },
+                  "bps_per_reversal": {
+                    "close_less_local_hold": -1.397974,
+                    "reopen_bid_ask": -3.343592,
+                    "reverse_less_close": -7.565678,
+                    "reverse_less_local_hold": -8.963653
+                  },
+                  "entries": 992,
+                  "mark_utc": "2026-06-30T23:50:00+00:00",
+                  "missing_exact_quote": 254,
+                  "net_bps_from_flat": -172.014368,
+                  "net_bps_immediate_reopen": -7368.970578,
+                  "open_side": 1,
+                  "reversals": 974
+                }
+              }
+            },
+            "checks": {
+              "changed_files_sha256": {
+                "gx1/audit/native_m5_first_passage_frozen_sides_v1.py": "720dd1468f7f1fa50c8b58e61ca43f5ea2229cde44ff88968dfddd0fff3634fe",
+                "gx1/audit/native_m5_historical_path_event_gates_v1.py": "7dd760d357e27bf035cb512f291798c5ee1a8cb5386706a54b30450d690e335b",
+                "tests/test_native_m5_first_passage_initial_v1.py": "b5bbbe5a26a802af182681aa16756e79a2d8d33a028cf3253e6dc557799e4e69",
+                "tests/test_native_m5_historical_path_paired_v1.py": "40b2605f95be1542fc98b54270ee8bd4f61fb39e8082b64b6c3e1f4adab9256b"
+              },
+              "pytest_passed": 47,
+              "ruff_findings": 0,
+              "synthetic": "Positive static comparisons with local HOLD -500 bps fail. Reject ties, invalid references, missing scenarios, inconsistent changes and zero reversal support. Expose per-cost passes_with_local_hold separately from the legacy static gate.",
+              "test_files": [
+                "tests/test_native_m5_first_passage_initial_v1.py",
+                "tests/test_native_m5_historical_path_paired_v1.py",
+                "tests/test_native_m5_historical_path_event_gates_v1.py",
+                "tests/test_gc_p0_development_v1.py"
+              ]
+            },
+            "cost_recipe": {
+              "path": "/home/andre2/src/GX1_CURRENT/configs/research/P0_FACTORIAL_NEW_FL_PREPARATION_20261017.json",
+              "sha256": "fc85e6af8f572b0a1cb3a57969602659f3ed8f1eea3e81fcc5145388f8d45e0e"
+            },
+            "cost_scenarios": [
+              "fee2_funding1x",
+              "fee4_funding1x",
+              "fee4_two_sided_funding1x",
+              "fee8_funding1x"
+            ],
+            "counts": {
+              "combinations": 6,
+              "cost_cases": 24,
+              "negative_bid_ask": 6,
+              "negative_increment": {
+                "FLAT": 24,
+                "HOLD": 24,
+                "LONG": 24,
+                "local_hold": 24
+              },
+              "negative_mid": 5,
+              "negative_net": 24,
+              "negative_reopening_before_fee_funding": 6,
+              "negative_reopening_net": 24,
+              "negative_side_net": 48,
+              "side_cases": 48
+            },
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "execution": "Historical bid/ask simulation. Exact M5 open at +5, retain exposure if absent. Exit side marks include final open trades. Full hypothetical round-trip fee reserved once on entry plus elapsed financing. No live fills. Mid gross changes prices at both ends on the original entry basis. Spread cost is mid gross minus bid/ask gross.",
+            "interpretation": "Even before fees and financing all six bid/ask results and immediate reopening totals are negative. No fee-only fix on the same actions. Reversal comparisons stop at the next change or final mark. From-flat and immediate reopen totals partition net. No inference about a new strategy or the current market.",
+            "market_rows_read": 0,
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T08:59:54.592803+00:00",
+            "optimizer_updates": 0,
+            "receipts": {
+              "M5_FIRST_PASSAGE_FROZEN_SIDES_20261219_001": {
+                "plan_sha256": "47b9748f7be3ef3d13ce2e56decf39c0859c1b8b12272567aa36ccbb8e5ab48e",
+                "result_sha256": "455c98da20df824ad3b44b722589b027fe7eb4a63cb775ff2b54ae7b2aaf1ff7",
+                "terminal_sha256": "2129d3ff8684f4a4f5d164bb73f93020b1d397dbc2591d06d0e5791ab4e25580"
+              },
+              "M5_HISTORICAL_PATH_CONDITIONAL_20261218_002": {
+                "plan_sha256": "97a2154cb6e86a1fbdb4e2b94e5a3973109b340f10f7451aa03d57086b62a299",
+                "result_sha256": "d3599493c2a7ca21c079fd8ee76b823ace62429da56de5ee7155d72106a70cdf",
+                "terminal_sha256": "7c0747a2dd056fea8d8b6a336bb6fd1ff56b7d007176f1f1c1862a4f0802baf1"
+              },
+              "M5_HISTORICAL_PATH_EVENT_GATES_20261218_001": {
+                "plan_sha256": "5fcf17e85f6785e41d2512955ac257e303baa6a1ceb10a493d8dfa87c7467e4e",
+                "result_sha256": "988e482f23cf98f2e1f7b817de011bb3e58c5412d93630c47961832ff1456fc9",
+                "terminal_sha256": "8851cfc085456f7b4be4ed071be58854415c886e9e454cfd4e2d563cb912a477"
+              },
+              "M5_HISTORICAL_PATH_PAIRED_20261218_001": {
+                "plan_sha256": "224478b0ff5d3b68821f86f448ed8c6fe9fa5ca09413ef28df0727ae9bc5f19f",
+                "result_sha256": "7c0f861c65b74225ff5ef68e0af4c6ad787c53dd3930fd02821cd1485b699db5",
+                "terminal_sha256": "679ffa4db63ef17d361336ea90dd09dd8444a949dfe60262fb094642764619a7"
+              }
+            },
+            "reconciliation": "Four complete zero-update receipts. Same epoch-1, quote and data references, 5 TF, vote horizons, cost recipe and scenarios. Compared relevant routines at plan commits, including unsplit vs split transition calculation. All three static comparators, continuation support and local HOLD independently reconciled. Original parent decisions unchanged.",
+            "scope": "Archived aggregate results only. Earlier epoch-1 price-path model on reused DEV 2025 and Jan-Jun 2026. All issues, sign of summed decisions over 288 horizons, 5-1440 min. Separate from the step-80 first-passage models and the +60 side counts.",
+            "test_data_used": false,
             "training_authorized": false
           },
           "passage_cross": {
@@ -35412,7 +35638,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T08:45:52.851827+00:00",
+    "observed_utc": "2026-12-20T08:59:54.592803+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -46529,7 +46755,7 @@
   "native_launch_authorized": false,
   "native_training_enabled": false,
   "next_action": "Prioritize the latest eligible XAUUSD market from 2024 onward. Do not fit the latest-only 80-batch proposal: it failed both forward pressure comparisons. The full-TRAIN initializer uses normalization and outcome counts through 2024. Earlier comparisons need original as-of inputs, priors and normalization refrozen at each cut. Keep the 8192-row probe for historical TRAIN evidence only. Independent confirmation requires a new qualified post-fit period with all five TF, 252 usable D1 rows after warmup, physical TEST exclusion and comparable costs. Last admitted evidence ends June 2026. Do not tune on reused DEV, search old periods for confirmation, relaunch, train, collect, open TEST or trade. Keep the original AdamW, all families, swing coding and calendar. Requalify changed sources before real use.",
-  "observed_utc": "2026-12-20T08:45:52.851827+00:00",
+  "observed_utc": "2026-12-20T08:59:54.592803+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
