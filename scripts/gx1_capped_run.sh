@@ -2398,6 +2398,8 @@ configure_frozen_sequence_cuda_cache() {
       output="${output%/*}/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001"
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001"
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then

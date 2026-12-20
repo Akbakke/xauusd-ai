@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### MONTHLY_SIDE 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_monthly_side_v1.py) skal
+sammenligne sekvens og kompakt ved fryst steg 80. Samme 239 936
+TRAIN-rader ved +60. Mål rangering innen utstedelsesmåned og tap
+mot modellens gjennomsnitt fra forrige måned, beregnet før utvalget
+av entydige treff. Gjenskap årsresultatene og logittene på det faste
+panelet med 8 192 rader. Ingen trening, utvelgelse, DEV eller TEST.
+Se policy for status og eventuell adgang.
+
 ### SCHEDULE_COVERAGE 001 er fullført. De 48 siste batchene snudde startsignalet
 
 Ingen aktiv eller klargjort plan. MFIT er forbrukt og forkastet.
@@ -86,11 +96,6 @@ fordelingen med 408 sjekker. Nivå og videreføring 307, prognoser 511,
 trekkemetode 58. Åtte TRAIN-filer. Ingen ny modellinnlasting, fremoverpass,
 gradient eller oppdatering. 63,83 s, 45 vaktsmålinger, maks 36 °C GPU,
 44 °C minne, 25,37 W og 79 MiB.
-
-**Neste kontroll.** Undersøk sekvensens rangering og Brier innen samme
-utstedelsesmåned mot kompakt ved +60 på de 239 936 radene. Gjenbruk
-arkiver først. Kvalifiser egen fryst engangsplan for eventuelle manglende
-målinger. Ingen trening eller utvelgelse.
 
 ### CLOSED_SIGNS 001 er fullført. Utvalget til vektoppdateringene avviker fra resten av TRAIN
 

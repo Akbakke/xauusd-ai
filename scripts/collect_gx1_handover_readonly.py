@@ -1066,7 +1066,7 @@ def paired_passage_observation(policy: dict) -> dict | None:
     binding = work.get("latest_terminal")
     path = Path(str(binding.get("path"))) if isinstance(binding, dict) else None
     match = path and re.fullmatch(
-        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL|CONDITIONAL_BATCHES|INTERLEAVE|M5_DISTANCE|COMPACT_BLOCKS|COMPACT_M5|COMPACT_D1|COMPACT_TIMING|CLOSED_SIGNS|SCHEDULE_COVERAGE)_[0-9]{8}_[0-9]{3}", path.parent.name
+        r"M5_FIRST_PASSAGE_(WARM|COLD|FIT|EXTEND|DIAGNOSIS|GRADIENT|SIDE_PRIMARY|ADAMW|READOUT|EARLY|MWARM|MCOLD|MFIT|HIT_TIME|CROSS|RANK|CONDITIONAL_INITIAL|CONDITIONAL_BATCHES|INTERLEAVE|M5_DISTANCE|COMPACT_BLOCKS|COMPACT_M5|COMPACT_D1|COMPACT_TIMING|CLOSED_SIGNS|SCHEDULE_COVERAGE|MONTHLY_SIDE)_[0-9]{8}_[0-9]{3}", path.parent.name
     )
     if not match and not str(role).startswith("paired_passage_"):
         return None
@@ -1077,7 +1077,7 @@ def paired_passage_observation(policy: dict) -> dict | None:
                 "CROSS": "cross", "RANK": "rank", "CONDITIONAL_INITIAL": "conditional_initial",
                 "CONDITIONAL_BATCHES": "conditional_batches", "INTERLEAVE": "interleave",
                 "M5_DISTANCE": "m5_distance", "COMPACT_BLOCKS": "compact_blocks",
-                "COMPACT_M5": "compact_m5", "COMPACT_D1": "compact_d1", "COMPACT_TIMING": "compact_timing", "CLOSED_SIGNS": "closed_signs", "SCHEDULE_COVERAGE": "schedule_coverage"}
+                "COMPACT_M5": "compact_m5", "COMPACT_D1": "compact_d1", "COMPACT_TIMING": "compact_timing", "CLOSED_SIGNS": "closed_signs", "SCHEDULE_COVERAGE": "schedule_coverage", "MONTHLY_SIDE": "monthly_side"}
     if (not match or path.name != "TERMINAL.json"
             or role != "paired_passage_" + expected[match[1]]
             or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):
