@@ -12999,7 +12999,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The one-change timing calculation passed forward TRAIN in 2024 and in 2022-23. Implement and check a distinct optional timing prior with shared 1/j readout. Only the no-hit logit may change. Confirm invariant conditional odds and F32 results using synthetic data and bound historical TRAIN counts. No weights, new scores on real rows, fit, later data, TEST or trading. No effect on the current model.",
+      "next_action": "Prioritize 2024 onwards. Timing alone gives no side improvement at INITIAL. Preserve the original model as control. Before any small fit, test whether this sole change improves the direction of the initial AdamW step on later TRAIN rows. Bind one earlier TRAIN update batch and chronological 2024 comparison before inspecting outcomes. Same verified pre-2024 start states, masks, optimizer, all families and five TF with D1. Only a qualified frozen derivative check, no updates, relaunch, collection, testing on reused DEV, TEST or trading. No new fit is qualified. Independent confirmation and executable net remain open.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13081,7 +13081,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T09:59:16.490495+00:00",
+      "observed_utc": "2026-12-20T10:06:23.824923+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13115,7 +13115,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The one-change timing calculation passed forward TRAIN in 2024 and in 2022-23. Implement and check a distinct optional timing prior with shared 1/j readout. Only the no-hit logit may change. Confirm invariant conditional odds and F32 results using synthetic data and bound historical TRAIN counts. No weights, new scores on real rows, fit, later data, TEST or trading. No effect on the current model.",
+        "current_milestone": "Prioritize 2024 onwards. Timing alone gives no side improvement at INITIAL. Preserve the original model as control. Before any small fit, test whether this sole change improves the direction of the initial AdamW step on later TRAIN rows. Bind one earlier TRAIN update batch and chronological 2024 comparison before inspecting outcomes. Same verified pre-2024 start states, masks, optimizer, all families and five TF with D1. Only a qualified frozen derivative check, no updates, relaunch, collection, testing on reused DEV, TEST or trading. No new fit is qualified. Independent confirmation and executable net remain open.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -28491,6 +28491,207 @@
               "sha256": "04b69b6366fb63054f738279c15c5aa6eba9d5a65122c8add70d309af572e790"
             },
             "test_data_used": false,
+            "timing_head_question": {
+              "bound_utc": "2026-12-20T10:03:17.010331+00:00",
+              "direction": "On existing SCALE counts for each next issue year only, compare the two shared bias derivatives for perturbations +d UP and -d DOWN. Isolate their deviation from the unique-only conditional side derivatives using identical contrast and denominator. Require a smaller Euclidean deviation in 2024, 2022 and 2023. Show absolute effects and compare with the size of the pure side gradient. No interpretation as a weight update, earlier fitted gradient or improvement in accuracy.",
+              "implementation": {
+                "gx1/audit/native_m5_first_passage_initial_v1.py": "b82d96716f1e3d1de720d4ba162002319c197101dc0522d40028f0b4d49c598e",
+                "gx1/models/native_m5_first_passage_risk_v1.py": "eb00433236b05cbd7807567fff1101f004f147b8284558a374f0a1d33028a495",
+                "tests/test_native_m5_first_passage_risk_v1.py": "011ae071a3fcea2b9133d355b06d72cbbbcff68d6723e520bc17c7a50f46723c",
+                "tests/test_native_m5_passage_prefix_initial_v1.py": "a3af443bf6aefa949d8346c17f4f5d61c6621334f2c39b897af2078718ff886f"
+              },
+              "review": "2026-12-20T09:59:16.490495+00:00",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+                "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+              },
+              "timing": "Check the same splits, exact per-step hit logits preserved, same initial direction, lower full loss and time pressure in actual F32 readout.",
+              "validation": "Check analytical gradient identity against independent autograd, restore and tie preservation. No loaded checkpoints, raw market inputs, optimizer, hyperparameter search, re-scoring later data or refits."
+            },
+            "timing_head_review": {
+              "aggregate_derivative_deviation_smaller_all_three": true,
+              "control": "native_m5_first_passage_shared_time_v1",
+              "decision": "Retain only as an optional timing candidate. Conditional direction is unchanged at INITIAL. In 2024 the post-hoc per-cell RMS deviation falls only 0.1525 percent. No evidence of improved directional selection after updates.",
+              "default_function_changed": false,
+              "dev_scored": false,
+              "economic_edge_proven": false,
+              "experiment": "Yearly mean gradient with +d to UP and -d to DOWN minus pure side gradient, in both shared bias coordinates. Exact under the observed risk mask at INITIAL. Weighted by 1/j and 1-1/j. Derivatives are evaluated on reused TRAIN, never used for updates.",
+              "function": "native_m5_first_passage_first_step_timing_v1",
+              "implementation": "FirstStepTimingReadout changes the no-hit logit only by log phase odds minus log pooled odds for no-hit. Other logits preserved exactly. Separate checkpoint shape and phase counts. Original construction stays the default. Score reconciliation uses lead-specific counts when required.",
+              "max_absolute_derivative_check": 3.6014866193478934e-09,
+              "observed_utc": "2026-12-20T10:06:23.824923+00:00",
+              "optimizer_updates": 0,
+              "original_check": {
+                "2021": 1.4551915228366852e-11,
+                "2022": 5.820766091346741e-11,
+                "2023": 7.275957614183426e-11
+              },
+              "regression": "The paired synthetic test caught the prior-loss dot product assuming one four-vector for all times. Both prior checks now use prior_loss_sum. Full compact and sequence probes, synthetic gradients, strict state restoration, invalid support, closure, censored prefixes, tie preservation and legacy timing tested. 109 tests passed before that one failure. 33 passed after repair, including the failed case and one extra frozen-route test.",
+              "results": {
+                "2022": {
+                  "passed": true,
+                  "pooled": {
+                    "base_logits_sha256": "dd50c9d4a7f1c2fac496135e57405022502350eb7961b524d2945ebf43dd82bb",
+                    "cell_pure_rms": 0.749343578223153,
+                    "cell_residual_rms": 0.0024072413199518004,
+                    "conditional_side_nll_per_issue": 0.6385605465464571,
+                    "contrast": [
+                      -0.0021528406858846135,
+                      -0.00013458649107502533
+                    ],
+                    "max_derivative_error": 8.626995054742889e-10,
+                    "prefix_nll_per_issue": 1.7629115924494996,
+                    "pure": [
+                      -0.0023930411685623063,
+                      -9.264345901712422e-05
+                    ],
+                    "pure_norm": 0.002394833782318244,
+                    "residual": [
+                      0.0002402004826776328,
+                      -4.1943032057918076e-05
+                    ],
+                    "residual_norm": 0.00024383496430327486,
+                    "time_gradient_l2": 0.04908924327616227
+                  },
+                  "reduction": 0.4440188096644282,
+                  "rms_reduction": 0.0029748970314112944,
+                  "split": {
+                    "base_logits_sha256": "3a67b50dd08f429aad5fc28b01454fa3d0a6a92db28ff20b140f8b4bbe6fdf95",
+                    "cell_pure_rms": 0.7493435782231531,
+                    "cell_residual_rms": 0.002400080024895185,
+                    "conditional_side_nll_per_issue": 0.6385605465464571,
+                    "contrast": [
+                      -0.002269089505376919,
+                      -3.773832334686959e-05
+                    ],
+                    "max_derivative_error": 2.5105451506753085e-09,
+                    "prefix_nll_per_issue": 1.7558572312221326,
+                    "pure": [
+                      -0.002393041168562303,
+                      -9.264345901711661e-05
+                    ],
+                    "pure_norm": 0.00239483378231824,
+                    "residual": [
+                      0.00012395166318537578,
+                      5.4905135670243246e-05
+                    ],
+                    "residual_norm": 0.0001355676536987664,
+                    "time_gradient_l2": 0.024121521274174457
+                  }
+                },
+                "2023": {
+                  "passed": true,
+                  "pooled": {
+                    "base_logits_sha256": "4ddc551bb4e21edfaddd3ea78597d6bf311671735c186ede2fb17dc3b5b43c60",
+                    "cell_pure_rms": 0.7418442047054142,
+                    "cell_residual_rms": 0.001811437893986929,
+                    "conditional_side_nll_per_issue": 0.6383915446689155,
+                    "contrast": [
+                      -0.0025655483326465743,
+                      0.0024473919471852098
+                    ],
+                    "max_derivative_error": 1.2760765189884444e-09,
+                    "prefix_nll_per_issue": 1.7899707511224126,
+                    "pure": [
+                      -0.0026451283348271136,
+                      0.002517603071024923
+                    ],
+                    "pure_norm": 0.0036517159159687356,
+                    "residual": [
+                      7.958000218059535e-05,
+                      -7.021112383969972e-05
+                    ],
+                    "residual_norm": 0.00010612529697436523,
+                    "time_gradient_l2": 0.03473281123725874
+                  },
+                  "reduction": 0.9378478397164671,
+                  "rms_reduction": 0.0027528114849532104,
+                  "split": {
+                    "base_logits_sha256": "cff832b467def893c306b4bca0d27f8ce667ed07435dfc094f1fd381b3d593d3",
+                    "cell_pure_rms": 0.7418442047054142,
+                    "cell_residual_rms": 0.0018064513469480822,
+                    "conditional_side_nll_per_issue": 0.6383915446689155,
+                    "contrast": [
+                      -0.0026403795386567503,
+                      0.002522180739534109
+                    ],
+                    "max_derivative_error": 5.374184200955534e-10,
+                    "prefix_nll_per_issue": 1.7802916399190254,
+                    "pure": [
+                      -0.00264512833482713,
+                      0.002517603071024902
+                    ],
+                    "pure_norm": 0.003651715915968733,
+                    "residual": [
+                      4.748796170452206e-06,
+                      4.5776685092107615e-06
+                    ],
+                    "residual_norm": 6.595916467688278e-06,
+                    "time_gradient_l2": 0.006916953450605494
+                  }
+                },
+                "2024": {
+                  "passed": true,
+                  "pooled": {
+                    "base_logits_sha256": "fbf6545e80693e358fdfe46a93b4d1d044c98e7ba569d04a4952df8e4e3a3722",
+                    "cell_pure_rms": 0.751894075749967,
+                    "cell_residual_rms": 0.0017843665805132392,
+                    "conditional_side_nll_per_issue": 0.6379265914533823,
+                    "contrast": [
+                      -0.010164290542776521,
+                      -0.004228835860483089
+                    ],
+                    "max_derivative_error": 3.6014866193478934e-09,
+                    "prefix_nll_per_issue": 1.7547218248119993,
+                    "pure": [
+                      -0.010289765074451177,
+                      -0.004197276453500156
+                    ],
+                    "pure_norm": 0.011112893183797911,
+                    "residual": [
+                      0.00012547453167461952,
+                      -3.15594069829405e-05
+                    ],
+                    "residual_norm": 0.0001293825887361973,
+                    "time_gradient_l2": 0.04241967885933438
+                  },
+                  "reduction": 0.5399288090473269,
+                  "rms_reduction": 0.0015247036521595092,
+                  "split": {
+                    "base_logits_sha256": "03723a12055e1f299c07d45116a6a585fe1a69a4f99ec962c83621a31e262d42",
+                    "cell_pure_rms": 0.751894075749967,
+                    "cell_residual_rms": 0.0017816459502711392,
+                    "conditional_side_nll_per_issue": 0.6379265914533823,
+                    "contrast": [
+                      -0.010243883200355155,
+                      -0.0041593541214847264
+                    ],
+                    "max_derivative_error": 2.7376093201440885e-10,
+                    "prefix_nll_per_issue": 1.748590473692145,
+                    "pure": [
+                      -0.010289765074451045,
+                      -0.00419727645350012
+                    ],
+                    "pure_norm": 0.011112893183797776,
+                    "residual": [
+                      4.588187409596288e-05,
+                      3.7922332015412376e-05
+                    ],
+                    "residual_norm": 5.95252016884022e-05,
+                    "time_gradient_l2": 0.01906652331078178
+                  }
+                }
+              },
+              "scope": "Previous years only for the intercepts. Synthetic hidden vectors, separate zero-initialized F32 heads and archived aggregate observed risk counts. No real network, feature rows, holdout or saved weights loaded. No real optimization step.",
+              "sensitivity": "Post-hoc check for cancellation. RMS before summing individual open risk-cell contributions to those two coordinates. Neither hidden-feature weighting nor full-window row-level variation is identified.",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+                "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+              },
+              "stationary_up_down_logits_unchanged": true,
+              "test_data_used": false,
+              "training_authorized": false
+            },
             "timing_question": {
               "basis": {
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREFIX_20261220_001/RESULT.json",
@@ -36495,7 +36696,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The one-change timing calculation passed forward TRAIN in 2024 and in 2022-23. Implement and check a distinct optional timing prior with shared 1/j readout. Only the no-hit logit may change. Confirm invariant conditional odds and F32 results using synthetic data and bound historical TRAIN counts. No weights, new scores on real rows, fit, later data, TEST or trading. No effect on the current model.",
+    "next_action": "Prioritize 2024 onwards. Timing alone gives no side improvement at INITIAL. Preserve the original model as control. Before any small fit, test whether this sole change improves the direction of the initial AdamW step on later TRAIN rows. Bind one earlier TRAIN update batch and chronological 2024 comparison before inspecting outcomes. Same verified pre-2024 start states, masks, optimizer, all families and five TF with D1. Only a qualified frozen derivative check, no updates, relaunch, collection, testing on reused DEV, TEST or trading. No new fit is qualified. Independent confirmation and executable net remain open.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -36547,7 +36748,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T09:59:16.490495+00:00",
+    "observed_utc": "2026-12-20T10:06:23.824923+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -47843,8 +48044,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The one-change timing calculation passed forward TRAIN in 2024 and in 2022-23. Implement and check a distinct optional timing prior with shared 1/j readout. Only the no-hit logit may change. Confirm invariant conditional odds and F32 results using synthetic data and bound historical TRAIN counts. No weights, new scores on real rows, fit, later data, TEST or trading. No effect on the current model.",
-  "observed_utc": "2026-12-20T09:59:16.490495+00:00",
+  "next_action": "Prioritize 2024 onwards. Timing alone gives no side improvement at INITIAL. Preserve the original model as control. Before any small fit, test whether this sole change improves the direction of the initial AdamW step on later TRAIN rows. Bind one earlier TRAIN update batch and chronological 2024 comparison before inspecting outcomes. Same verified pre-2024 start states, masks, optimizer, all families and five TF with D1. Only a qualified frozen derivative check, no updates, relaunch, collection, testing on reused DEV, TEST or trading. No new fit is qualified. Independent confirmation and executable net remain open.",
+  "observed_utc": "2026-12-20T10:06:23.824923+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

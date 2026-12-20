@@ -79,6 +79,42 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Egen tidsvariant – lavere tidstap, uendret startretning
+
+[FirstStepTimingReadout](gx1/models/native_m5_first_passage_risk_v1.py)
+bruker separate anslag for første og senere treffrisiko fra tidligere
+TRAIN-år. Endrer bare logiten for fortsatt ingen treff. Både OPP, NED
+og tvetydig treff beholder nøyaktig de samme logitene som før.
+Standardmodellen, tidligere vekter og AdamW er uendret.
+
+**Påvirker tidspunktet retningsgradienten?** Vi forskjøv OPP og NED med
+samme beløp i motsatt retning i begge konstantledd. Vi målte avstanden
+mellom gradienten fra samlet tap og den fra retning alene ved INITIAL.
+Enheten er tap per utstedelse. Brukte syntetiske interne verdier og de
+samme akkumulerte TRAIN-tellingene som i tidskontrollen nedenfor.
+
+| År | Avvik før | Avvik med deling | Reduksjon samlet | Reduksjon per risikocelle |
+|---|---:|---:|---:|---:|
+| 2024 | 0,00012938 | 0,00005953 | 53,99 % | 0,15 % |
+| 2022 | 0,00024383 | 0,00013557 | 44,40 % | 0,30 % |
+| 2023 | 0,00010613 | 0,00000660 | 93,79 % | 0,28 % |
+
+I 2024 var avviket 1,16 % av størrelsen på den rene retningsgradienten
+før og 0,54 % etter. Siste kolonne er en etterkontroll med kvadratisk
+middel før motsatte bidrag utlignes. Den lille endringen per åpen
+risikocelle gir svak støtte for bedre retningslæring. Ingen konklusjon
+om vektgradienter, AdamW etter oppdatering eller retningsskille.
+
+**Rettet avvik.** Den nye integrasjonstesten avdekket at to
+[tapskontroller](gx1/audit/native_m5_first_passage_initial_v1.py)
+forutsatte én startfordeling. De bruker nå tellinger ved hvert tidspunkt
+for tidsvarianten. Opprinnelig beregning ga identisk resultat for
+alle tre år. Avvikene mot automatisk derivasjon var under 3,61 × 10⁻⁹.
+109 tester besto og én feilet før rettelsen. 33 berørte tester besto
+etterpå, inkludert den som feilet. Se `timing_head_question` og
+`timing_head_review` under `paired_path_goal.evidence.passage_prefix_forward`.
+Ingen ny trening, bruk av lagrede vekter eller skåring på nye rader.
+
 ### PREFIX_FORWARD 001 fullført – alle 212 420 startskårer stemte
 
 [GPU-kontrollen](gx1/audit/native_m5_passage_prefix_forward_v1.py)
@@ -210,9 +246,11 @@ En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
 
-**Neste kontroll** er en separat tidsvariant som kun endrer
-konstantleddet for ingen treff. Verifiser at betinget retning bevares.
-Behold opprinnelig AdamW. Ingen trening, innsamling eller åpning av TEST.
+**Neste kontroll** er å måle om det første beregnede AdamW-steget
+ville gitt bedre retningsskille på senere 2024-rader med tidsvarianten.
+Bind tidligere oppdateringsbatch og senere sammenligningsrader på forhånd.
+Krev egne startbindinger og samme utgangspunkt for øvrig. Bare fryst
+kontroll etter kvalifisering. Ingen oppdateringer, innsamling eller TEST.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
@@ -3060,7 +3098,7 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    OANDA practice XAU_USD/M5/MBA og `require_daily_evidence`. Behold
    ukekalender, gjenåpningsbar og UNKNOWN. Ingen automatisk innsamling.
 2. Behold opprinnelig AdamW og alle fem svingkoder. Ingen ny kandidat
-   er kvalifisert. Krev målt begrunnelse for en annen læringsmekanisme og
+   er kvalifisert for trening. Krev målt begrunnelse for en annen læringsmekanisme og
    egen admisjon før trening. Ikke velg nye innstillinger på dette panelet.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

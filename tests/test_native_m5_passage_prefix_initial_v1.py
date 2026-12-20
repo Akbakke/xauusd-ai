@@ -63,6 +63,27 @@ def init_pair(missing=False):
     )
 
 
+def test_optional_timing_head_on_both_paths():
+    provider, compact, sequence, pack, z, opened = init_pair()
+    ledger = torch.zeros(287, 4, dtype=torch.int64)
+    ledger[:2] = torch.tensor([[1, 2, 2, 1], [3, 1, 1, 1]])
+    for model in (compact, sequence):
+        model.readout = job.a.risk.FirstStepTimingReadout(
+            model.readout.weight.shape[1], ledger.sum(0), ledger
+        ).eval()
+    report = job.probes(provider, compact, sequence, pack, z, opened)
+    assert report["probe_rows"] == 3 and report["head_contact"] > 0
+    score = job.a.population_score(compact, pack["values"], z, opened, gradients=True)
+    logits = compact.readout.base_logits
+    job.a._reference_year(score, logits, None)
+    with pytest.raises(ValueError, match="REFERENCE_PRIOR"):
+        job.a._reference_year(score, logits[0], None)
+    with pytest.raises(ValueError, match="PRIOR_AXIS"):
+        job.a._reference_year(score, logits[:-1], None)
+    full = job.a.risk.cumulative(logits.expand(7, -1, -1), opened)
+    assert (full[:, 2, 1] / full[:, 2, 2] == 1).all()
+
+
 def test_paired_gradient_and_clock_coverage():
     args = init_pair()
     first = job.probes(*args)

@@ -363,6 +363,19 @@ def cumulative_scores(logits, end, outcome, opened):
     return torch.stack([valid.sum(0), nll.sum(0), (valid * brier).sum(0)], 1)
 
 
+def prior_loss_sum(support, logits):
+    """Use each lead's own exposure counts when the baseline varies over time."""
+    need(
+        support.shape == (risk.H - 1, risk.K)
+        and logits.shape in ((risk.K,), support.shape),
+        "PRIOR_AXIS",
+    )
+    log_p = torch.log_softmax(logits.double(), dim=-1)
+    if logits.ndim == 1:
+        return -support.sum(0).double() @ log_p
+    return -(support.double() * log_p).sum()
+
+
 def population_score(model, values, labels, opened, *, gradients):
     """Check the actual forward on every issue and a direct count identity for its log loss."""
     end, outcome = tensors(labels)
@@ -408,9 +421,7 @@ def population_score(model, values, labels, opened, *, gradients):
             cumulative += cumulative_scores(logits, end[sl], outcome[sl], opened[sl])
             total += float(loss.detach()) * B
             visits += 1
-    expected = -support.sum(0).double() @ torch.log_softmax(
-        model.readout.base_logits.double(), dim=-1
-    )
+    expected = prior_loss_sum(support, model.readout.base_logits)
     need(
         np.isclose(total, float(expected), rtol=1e-11, atol=1e-7)
         and torch.equal(support.sum(0), risk.exposure_counts(end, outcome, opened)),
@@ -842,9 +853,7 @@ def _reference_year(score, logits, side):
         and np.all(np.diff(cumulative[:, 0]) <= 0),
         "REFERENCE_SUPPORT",
     )
-    expected = -torch.tensor(score["counts"], dtype=torch.float64) @ torch.log_softmax(
-        logits.double(), -1
-    )
+    expected = prior_loss_sum(torch.from_numpy(steps), logits)
     need(
         np.isclose(score["prefix_nll_sum"], float(expected), rtol=1e-11, atol=1e-7)
         and score["prefix_nll_per_issue"] == score["prefix_nll_sum"] / rows,

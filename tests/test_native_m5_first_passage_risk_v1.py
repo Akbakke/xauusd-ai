@@ -184,3 +184,105 @@ def test_shared_temporal_rank_exposes_unsupported_leads():
     assert sum(s["complete_classes"]) == 1 and not s["extrapolation_is_observation"]
     with pytest.raises(ValueError, match="SUPPORT_SHAPE"):
         risk.shared_time_support(rows.float())
+
+
+def timing_ledger():
+    ledger = torch.zeros((risk.H - 1, 4), dtype=torch.int64)
+    ledger[:3] = torch.tensor([[5, 12, 10, 3], [11, 9, 7, 3], [10, 3, 3, 1]])
+    return ledger
+
+
+def test_timing_only_changes_survival_odds_and_uses_wall_clock():
+    ledger = timing_ledger()
+    counts = ledger.sum(0)
+    original = risk.SharedTimePassageReadout(3, counts)
+    before = torch.get_rng_state()
+    trial = risk.FirstStepTimingReadout(3, counts, ledger)
+    assert torch.equal(before, torch.get_rng_state())
+    assert all(
+        torch.equal(a, b)
+        for a, b in zip(original.parameters(), trial.parameters(), strict=True)
+    )
+    x = torch.ones((2, 3))
+    z = trial(x)
+    assert torch.equal(z, trial.base_logits.expand_as(z))
+    assert torch.equal(z[..., 1:], original(x)[..., 1:])
+    actual = z[0].double().softmax(-1)
+    assert actual[0, 0].item() == pytest.approx(5 / 30, abs=1e-7)
+    torch.testing.assert_close(
+        actual[1:, 0], torch.full_like(actual[1:, 0], 21 / 47), rtol=0, atol=1e-7
+    )
+    opened = clock(2)
+    opened[1, 1] = False
+    mass = risk.cumulative(z, opened)
+    assert mass[1, 1, 0] == 1
+    assert mass[1, 2, 0].item() == pytest.approx(21 / 47, abs=1e-7)
+    assert mass[0, 2, 0].item() == pytest.approx((5 / 30) * (21 / 47), abs=1e-7)
+    with torch.no_grad():
+        trial.weight.copy_(torch.arange(24).reshape(8, 3) / 40)
+        trial.bias.copy_(torch.arange(8) / 11)
+        original.weight.copy_(trial.weight)
+        original.bias.copy_(trial.bias)
+    assert torch.equal(trial(x)[..., 1:], original(x)[..., 1:])
+
+
+def test_timing_restore_and_legacy_checkpoint_separation():
+    ledger = timing_ledger()
+    counts = ledger.sum(0)
+    model = risk.FirstStepTimingReadout(2, counts, ledger)
+    restored = risk.FirstStepTimingReadout(2, counts, ledger)
+    restored.load_state_dict(model.state_dict(), strict=True)
+    ledger.zero_()
+    x = torch.ones(1, 2)
+    assert torch.equal(model(x), restored(x))
+    with pytest.raises(RuntimeError):
+        risk.SharedTimePassageReadout(2, counts).load_state_dict(
+            model.state_dict(), strict=True
+        )
+    restored.base_logits[-1, 0] += 0.01
+    with pytest.raises(ValueError, match="PRIOR_BINDING"):
+        restored(x)
+    model.phase_counts[0, 2] += 1
+    with pytest.raises(ValueError, match="TIMING_SUPPORT"):
+        model(x)
+
+
+def test_timing_equal_hazards_match_legacy_and_reject_invalid_inputs():
+    ledger = timing_ledger()
+    ledger[1:3] = ledger[0].clone()
+    counts = ledger.sum(0)
+    model = risk.FirstStepTimingReadout(3, counts, ledger)
+    legacy = risk.SharedTimePassageReadout(3, counts)
+    x = torch.ones(1, 3)
+    assert torch.equal(model(x), legacy(x))
+    with pytest.raises(ValueError, match="TIMING_COUNTS"):
+        risk.FirstStepTimingReadout(3, counts + 1, ledger)
+    with pytest.raises(ValueError, match="SUPPORT_SHAPE"):
+        risk.FirstStepTimingReadout(3, counts, ledger[:-1])
+    for sl in (slice(1, None), slice(0, 1)):
+        bad = ledger.clone()
+        bad[0, sl] = 0
+        with pytest.raises(ValueError, match="TIMING_SUPPORT"):
+            risk.FirstStepTimingReadout(3, bad.sum(0), bad)
+
+
+def test_timing_gradient_matches_observed_censored_prefixes():
+    ledger = timing_ledger()
+    model = risk.FirstStepTimingReadout(2, ledger.sum(0), ledger)
+    x = torch.zeros((4, 2), requires_grad=True)
+    opened = clock(4)
+    opened[3, 1] = False
+    # A first hit, a later hit, a censored row and a late hit after a closure.
+    end = torch.tensor([2, 3, 2, 3])
+    y = torch.tensor([1, 2, -1, 3])
+    loss = risk.prefix_nll(model(x), end, y, opened, nominal_batch_rows=4)
+    gx, gb = torch.autograd.grad(loss, (x, model.bias))
+    assert not gx.count_nonzero()
+    first = 3 * (25 / 30) - 1
+    later = 2 * (26 / 47) - 2
+    torch.testing.assert_close(
+        gb.reshape(2, 4)[:, 1:].sum(1),
+        torch.tensor([first + later / 2, later / 2]) / 4,
+        rtol=0,
+        atol=1e-7,
+    )

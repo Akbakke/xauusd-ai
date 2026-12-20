@@ -13,6 +13,7 @@ from gx1.contracts.native_m5_event_probability_v1 import HORIZONS, hit
 
 MODEL_FUNCTION = "native_m5_first_passage_risk_v1"
 SHARED_FUNCTION = "native_m5_first_passage_shared_time_v1"
+TIMING_FUNCTION = "native_m5_first_passage_first_step_timing_v1"
 CLASSES = ("remaining", "up_first", "down_first", "same_M5")
 H = len(HORIZONS)
 K = len(CLASSES)
@@ -54,6 +55,9 @@ class FirstPassageReadout(nn.Module):
         self.weight = nn.Parameter(base.new_zeros((self.blocks * K, hidden_width)))
         self.bias = nn.Parameter(base.new_zeros(self.blocks * K))
 
+    def _prior_logits(self):
+        return pooled_prior(self.train_counts).log().float()
+
     def forward(self, hidden):
         _need(
             isinstance(hidden, torch.Tensor)
@@ -67,9 +71,7 @@ class FirstPassageReadout(nn.Module):
         )
         _need(
             self.base_logits.dtype == torch.float32
-            and torch.equal(
-                self.base_logits, pooled_prior(self.train_counts).log().float()
-            ),
+            and torch.equal(self.base_logits, self._prior_logits()),
             "PRIOR_BINDING",
         )
         delta = F.linear(hidden, self.weight, self.bias)
@@ -115,6 +117,50 @@ def shared_time_support(by_lead):
         complete_classes=positive.all(1).tolist(),
         extrapolation_is_observation=False,
     )
+
+
+class FirstStepTimingReadout(SharedTimePassageReadout):
+    """Vary only the no-hit intercept at +10 vs later scheduled M5 steps.
+
+    The phase is elapsed time since the +5 reference, never a realized
+    hit time or a count of open steps. Supply earlier TRAIN counts only.
+    """
+
+    def __init__(self, hidden_width, counts, by_lead):
+        super().__init__(hidden_width, counts)
+        shared_time_support(by_lead)
+        _need(
+            by_lead.device == counts.device
+            and by_lead.double().sum() < 2**53
+            and torch.equal(by_lead.sum(0), counts),
+            "TIMING_COUNTS",
+        )
+        self.register_buffer(
+            "phase_counts", torch.stack((by_lead[0], by_lead[1:].sum(0)))
+        )
+        self.base_logits = self._prior_logits()
+
+    def _prior_logits(self):
+        groups = self.phase_counts
+        _need(
+            groups.dtype == torch.int64
+            and groups.shape == (2, K)
+            and (groups >= 0).all()
+            and (groups[:, 0] > 0).all()
+            and (groups[:, 1:].sum(1) > 0).all()
+            and torch.equal(groups.sum(0), self.train_counts),
+            "TIMING_SUPPORT",
+        )
+        # Adjust the pooled float32 odds. All three hit logits stay bitwise
+        # identical, even when the direction probabilities are nearly tied.
+        pooled = super()._prior_logits()
+        odds = groups[:, 0].double() / groups[:, 1:].sum(1).double()
+        total = self.train_counts.double()
+        shift = (odds / (total[0] / total[1:].sum())).log()
+        base = pooled.expand(H - 1, K).clone()
+        base[0, 0] = pooled[0].double() + shift[0]
+        base[1:, 0] = pooled[0].double() + shift[1]
+        return base
 
 
 def _clock(opened):
