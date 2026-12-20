@@ -6,6 +6,36 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Kontroll av tidsgrenser for en urørt OANDA-måned
+
+**Ingen kvalifisert måned eller ny måling av edge.** Kun syntetiske tester
+og kontroll av eksisterende metadata. Ingen ny trening, åpning av vekter,
+lesing av markedsrader eller endring av TEST. Se
+`short_untouched_oanda_offline_study.temporal_scope` i policy.
+
+Skill de to modellene. Førstepasseringsmodellen ved steg 80 har
+treningsgrense 1. januar 2025 UTC. I den separate OANDA-studien er
+2019–2020 en innledende periode. Kandidaten ved steg 5 171 brukte også
+2025 i normalisering og vektoppdateringer. Seks frosne kvitteringer og
+normaliseringen på 354 550 rader bekrefter grensen 1. januar 2026 UTC.
+Referansene er fryst ved 1. januar 2025 UTC. Første halvår 2026 er
+gjenbrukt DEV. Begge grenser er eksklusive.
+
+Den tidligere skåreren åpnet en syntetisk fasit for februar 2025 og
+januar 2026. Den godtok også to H1-mål med fem minutters varighet.
+Ingen reell skåring er registrert for denne studien.
+[Prognosekoden](gx1/audit/native_m5_untouched_oanda_forecast_v1.py)
+og [skåreren](gx1/audit/native_m5_untouched_oanda_side_score_v1.py)
+avviser nå overlapp før henholdsvis modellkall og arkiv- eller fasitoppslag.
+Alle kjente stolper må ha riktig UTC-start og varighet for sin tidsramme.
+Manglende observasjoner forblir ukjente.
+
+22 fokuserte tester besto. Egne motprøver avviste alle 18 månedene i
+2025 og første halvår 2026, og ett nanosekunds feil i start eller
+varighet på hver av fem tidsrammer. Dato alene gir aldri adgang.
+Kilde, første observerte mål, fysisk TEST-skille og måned må fortsatt
+kvalifiseres før bruk.
+
 ### En ny kilde må dekke minst 471 lukkede D1-barer
 
 **Ingen ny skåringsperiode er klar.** Kildekontrollen fant de samme ti

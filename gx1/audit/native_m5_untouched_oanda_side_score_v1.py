@@ -5,15 +5,35 @@ import numpy as np
 from gx1.audit.native_future_state_accuracy_bias_metrics_v1 import TIMEFRAMES, binary_summary, digest
 from gx1.audit.native_m5_price_fact_whole_h1_bar_readout_v1 import _earliest_certified_by_bar
 from gx1.audit.native_m5_price_fact_whole_h1_persistence_v1 import STATE_ORDER, STRUCTURAL_UNAVAILABLE
-from gx1.contracts.market_state_native_m5_targets_v1 import TICK_NS
+from gx1.contracts.market_state_native_m5_targets_v1 import TICK_NS, fully_future_state_contract
+from gx1.contracts.native_future_state_provider_hlc_v1 import TRAIN_UPPER_NS
 
 
 SCHEMA = "gx1_native_m5_untouched_oanda_whole_bar_side_score_v1"
+
+# The frozen year-contrast arm also fit 2025. The following six months were used for DEV.
+# These bounds only reject overlap. They never admit a source or unseal TEST.
+REUSED_DEV_END_NS = int(np.datetime64("2026-07-01", "ns").astype(np.int64))
 
 
 def _need(ok, reason):
     if not ok:
         raise ValueError("UNTOUCHED_OANDA_SIDE_" + reason)
+
+
+def validate_study_start(start_ns):
+    _need(start_ns >= TRAIN_UPPER_NS, "CANDIDATE_FIT")
+    _need(start_ns >= REUSED_DEV_END_NS, "REUSED_DEV")
+
+
+def _validate_calendar(start_ns, end_ns, maturity_cutoff_ns):
+    _need(all(type(value) is int and 0 < value <= np.iinfo(np.int64).max
+              and value % TICK_NS == 0 for value in (start_ns, end_ns, maturity_cutoff_ns))
+          and start_ns < end_ns <= maturity_cutoff_ns, "CALENDAR")
+    start = np.datetime64(start_ns, "ns").astype("datetime64[M]")
+    _need(start.astype("datetime64[ns]").astype(np.int64) == start_ns
+          and (start + 1).astype("datetime64[ns]").astype(np.int64) == end_ns, "ONE_UTC_MONTH")
+    validate_study_start(start_ns)
 
 
 def _array(packet, key, dtype, shape):
@@ -44,12 +64,7 @@ def score_month(issued, fits, *, start_ns, end_ns, maturity_cutoff_ns, load_outc
     verifies physical TEST exclusion and the DEV observation certificates,
     then returns the canonical A/C/S masks and matching target arrays.
     """
-    _need(all(type(value) is int and 0 < value <= np.iinfo(np.int64).max
-              and value % TICK_NS == 0 for value in (start_ns, end_ns, maturity_cutoff_ns))
-          and start_ns < end_ns <= maturity_cutoff_ns, "CALENDAR")
-    start = np.datetime64(start_ns, "ns").astype("datetime64[M]")
-    _need(start.astype("datetime64[ns]").astype(np.int64) == start_ns
-          and (start + 1).astype("datetime64[ns]").astype(np.int64) == end_ns, "ONE_UTC_MONTH")
+    _validate_calendar(start_ns, end_ns, maturity_cutoff_ns)
 
     issue = issued["issue_ns"]
     _need(isinstance(issue, np.ndarray) and issue.dtype == np.int64 and issue.ndim == 1
@@ -93,8 +108,17 @@ def score_month(issued, fits, *, start_ns, end_ns, maturity_cutoff_ns, load_outc
     _need(not np.any(a & ((starts < issue[:, None]) | (valid <= starts)
                           | (valid >= maturity_cutoff_ns))), "OUTCOME_MATURITY")
 
+    clock = fully_future_state_contract()
+    _need(clock["timeframes"] == list(TIMEFRAMES), "NATIVE_TIMEFRAMES")
     by_tf = {}
     for col, tf in enumerate(TIMEFRAMES):
+        # Unobserved cells can have sentinel timestamps. Check every known bar, including quiet ones.
+        observed = a[:, col]
+        bar = starts[observed, col]
+        duration = clock["tf_duration_ns"][tf]
+        origin = clock["tf_origin_ns"][tf]
+        _need(np.all((bar - origin) % duration == 0)
+              and np.all(valid[observed, col] - bar == duration), "NATIVE_BAR_CLOCK:" + tf)
         known = side[:, col]
         # A real month may have no certified side in a sparsely supported TF.
         if known.any():
@@ -128,6 +152,7 @@ def score_archive(forecast, *, expected_ref, fits, start_ns, end_ns, maturity_cu
     from gx1.audit.native_m5_low_adverse_data_v1 import decode_selected
 
     _need(forecast["arrays"] == expected_ref, "INDEPENDENT_FORECAST_REFERENCE")
+    _validate_calendar(start_ns, end_ns, maturity_cutoff_ns)
     keys = ("issue_ns", "source_rows", "side_logits", "past_state", "past_state_available_ns")
     issued = decode_selected(expected_ref, forecast["array_headers"], keys)
     return score_month(issued, fits, start_ns=start_ns, end_ns=end_ns,

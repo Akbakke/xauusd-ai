@@ -8,28 +8,31 @@ START = int(np.datetime64("2027-10-01", "ns").astype(np.int64))
 END = int(np.datetime64("2027-11-01", "ns").astype(np.int64))
 
 
-def packets():
-    issue = START + np.arange(5, dtype=np.int64) * trial.TICK_NS
-    rows = np.arange(10, 15, dtype=np.int64)
+def packets(start=START):
+    issue = start + np.array([0, 1, 2, 865, 866], dtype=np.int64) * trial.TICK_NS
+    rows = 10 + (issue - start) // trial.TICK_NS
     shape = (len(issue), len(trial.TIMEFRAMES))
     sides = np.tile(np.array([-9, 2, -9, -2, 9], dtype=np.float32)[:, None], (1, shape[1]))
-    past_state = np.zeros(shape, dtype=np.int8)
-    past_state[1] = trial.STATE_ORDER.index("UP")
-    past_state[3] = trial.STATE_ORDER.index("DOWN")
+    # Independently construct UTC clocks. Consecutive M5 issues may share the same H1 target.
+    minute = 60_000_000_000
+    duration = minute * np.array([5, 15, 60, 240, 1440], dtype=np.int64)
+    origin = minute * np.array([0, 0, 0, 120, 1320], dtype=np.int64)
+    past_state = np.empty(shape, dtype=np.int8)
+    past_state[:3] = trial.STATE_ORDER.index("UP")
+    past_state[3:] = trial.STATE_ORDER.index("DOWN")
+    closed = issue[:, None] - (issue[:, None] - origin) % duration
     issued = {"issue_ns": issue, "source_rows": rows, "side_logits": sides,
-              "past_state": past_state,
-              "past_state_available_ns": np.where(past_state != 0, issue[:, None], -1)}
-    group = START + trial.TICK_NS * np.array([10, 10, 10, 20, 20], dtype=np.int64)
-    starts = np.broadcast_to(group[:, None], shape)
+              "past_state": past_state, "past_state_available_ns": closed}
+    starts = issue[:, None] + (origin - issue[:, None]) % duration
     known = np.tile(np.array([False, True, True, True, True])[:, None], (1, shape[1]))
     up = np.tile(np.array([False, True, True, False, False])[:, None], (1, shape[1]))
     known[:, -1] = up[:, -1] = False
     outcomes = {"issue_ns": issue.copy(), "source_rows": rows.copy(), "target_start_ns": starts,
-                "validity_ns": starts + trial.TICK_NS, "activity": known, "side_up": up,
+                "validity_ns": starts + duration, "activity": known, "side_up": up,
                 "A": np.ones(shape, dtype=bool), "C": known, "S": known}
     rates = {state: {"P_UP": 0.5} for state in trial.STATE_ORDER}
     rates["UP"], rates["DOWN"] = {"P_UP": 0.8}, {"P_UP": 0.2}
-    fits = {"FIT_exclusive_cutoff_ns": START - trial.TICK_NS,
+    fits = {"FIT_exclusive_cutoff_ns": int(np.datetime64("2025-01-01", "ns").astype(np.int64)),
             "table": {tf: {"P_UP": 0.5, "state_rates": rates} for tf in trial.TIMEFRAMES}}
     return issued, fits, outcomes
 
@@ -45,16 +48,17 @@ def test_frozen_three_arms_use_earliest_certified_issue_per_whole_bar():
     def load():
         # Targets are loaded only after the model and both reference arms are frozen.
         issued["side_logits"][:] = 0
-        fits["table"]["M5"]["state_rates"]["UP"]["P_UP"] = 0.1
+        fits["table"]["H1"]["state_rates"]["UP"]["P_UP"] = 0.1
         return outcomes
 
     report = score(issued, fits, load)
-    m5 = report["per_TF"]["M5"]
-    cells = m5["scores"]
-    assert m5["physical_target_bars"] == 2
-    assert m5["certified_issues"] == 4
-    assert m5["quiet_issues"] == 1
-    assert m5["matched_axes"]["source_rows_sha256"] == trial.digest(np.array([11, 13], dtype=np.int64))
+    assert report["per_TF"]["M5"]["physical_target_bars"] == 4
+    h1 = report["per_TF"]["H1"]
+    cells = h1["scores"]
+    assert h1["physical_target_bars"] == 2
+    assert h1["certified_issues"] == 4
+    assert h1["quiet_issues"] == 1
+    assert h1["matched_axes"]["source_rows_sha256"] == trial.digest(np.array([11, 875], dtype=np.int64))
     assert set(cells) == {"candidate", "prior", "causal_persistence"}
     assert all(cell["known_count"] == 2 for cell in cells.values())
     assert cells["candidate"]["AUC"] == cells["causal_persistence"]["AUC"] == 1
@@ -63,6 +67,50 @@ def test_frozen_three_arms_use_earliest_certified_issue_per_whole_bar():
     assert cells["causal_persistence"]["Brier_mean"] == pytest.approx(0.04)
     assert report["per_TF"]["D1"]["scores"]["candidate"]["AUC"] is None
     assert report["per_TF"]["D1"]["physical_target_bars"] == 0
+
+
+@pytest.mark.parametrize("month, reason", [
+    ("2025-12", "CANDIDATE_FIT"),
+    ("2026-01", "REUSED_DEV"),
+    ("2026-06", "REUSED_DEV"),
+])
+def test_rejects_overlap_before_forecast_decode_or_outcome_load(month, reason):
+    label = np.datetime64(month, "M")
+    start = int(label.astype("datetime64[ns]").astype(np.int64))
+    end = int((label + 1).astype("datetime64[ns]").astype(np.int64))
+    issued, fits, _ = packets(start)
+    options = dict(fits=fits, start_ns=start, end_ns=end, maturity_cutoff_ns=end + trial.TICK_NS,
+                   load_outcomes=lambda: pytest.fail("Outcomes opened for a reused month."))
+    with pytest.raises(ValueError, match=reason):
+        trial.score_month(issued, **options)
+    # No headers or archive are available. The calendar alone must suffice to reject.
+    with pytest.raises(ValueError, match=reason):
+        trial.score_archive({"arrays": {}}, expected_ref={}, **options)
+
+
+@pytest.mark.parametrize("tf, shift_start", [
+    ("M5", False), ("M15", True), ("H1", False), ("H4", True), ("D1", True),
+])
+def test_rejects_wrong_native_duration_or_phase_even_on_quiet_bars(tf, shift_start):
+    issued, fits, outcomes = packets()
+    col = trial.TIMEFRAMES.index(tf)
+    if shift_start:
+        outcomes["target_start_ns"][0, col] += trial.TICK_NS
+        outcomes["validity_ns"][0, col] += trial.TICK_NS
+    else:
+        duration = (2 if tf == "M5" else 1) * trial.TICK_NS
+        outcomes["validity_ns"][0, col] = outcomes["target_start_ns"][0, col] + duration
+    with pytest.raises(ValueError, match="NATIVE_BAR_CLOCK:" + tf):
+        score(issued, fits, lambda: outcomes)
+
+
+def test_missing_bar_is_still_unknown():
+    issued, fits, outcomes = packets()
+    outcomes["A"][:, -1] = False
+    outcomes["target_start_ns"][:, -1] = outcomes["validity_ns"][:, -1] = -1
+    d1 = score(issued, fits, lambda: outcomes)["per_TF"]["D1"]
+    assert d1["activity_unknown_issues"] == len(issued["issue_ns"])
+    assert d1["quiet_issues"] == d1["physical_target_bars"] == 0
 
 
 def test_rejects_future_reference_state_before_opening_outcomes():
@@ -93,7 +141,8 @@ def test_reads_only_the_registered_forecast_before_loading_labels(tmp_path):
     options = dict(fits=fits, start_ns=START, end_ns=END, maturity_cutoff_ns=END + trial.TICK_NS)
     expected_ref = forecast["arrays"]
     report = trial.score_archive(forecast, expected_ref=expected_ref, **options, load_outcomes=lambda: outcomes)
-    assert report["per_TF"]["M5"]["scores"]["candidate"]["known_count"] == 2
+    assert report["per_TF"]["M5"]["scores"]["candidate"]["known_count"] == 4
+    assert report["per_TF"]["H1"]["scores"]["candidate"]["known_count"] == 2
     wrong_ref = {**expected_ref, "sha256": "0" * 64}
     with pytest.raises(ValueError, match="INDEPENDENT_FORECAST_REFERENCE"):
         trial.score_archive(forecast, expected_ref=wrong_ref, **options,

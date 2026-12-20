@@ -12,7 +12,8 @@ class TestProvider:
     __test__ = False
 
     def __init__(self):
-        self.issue_ns = capture.TICK_NS * np.arange(1, 105, dtype=np.int64)
+        start = int(np.datetime64("2027-10-01", "ns").astype(np.int64))
+        self.issue_ns = start + capture.TICK_NS * np.arange(1, 105, dtype=np.int64)
         self.input_ready = np.ones(len(self.issue_ns), dtype=bool)
         self.gathered = []
 
@@ -61,6 +62,20 @@ def issue(candidate, root):
     return capture.capture_month(model, provider, {"original_normalization": "frozen"}, receipt,
                                  output_root=root, axes=axes, past_state=causal,
                                  past_state_available_ns=availability)
+
+
+@pytest.mark.parametrize("date, reason", [
+    ("2025-12-01", "CANDIDATE_FIT"),
+    ("2026-06-01", "REUSED_DEV"),
+    ("2027-10-31T22:00", "ONE_UTC_MONTH"),
+])
+def test_rejects_wrong_period_before_gather(candidate, tmp_path, date, reason):
+    _, provider, _, axes, _, _ = candidate
+    provider.issue_ns += int(np.datetime64(date, "ns").astype(np.int64)) - provider.issue_ns[0]
+    axes["issue_ns"] = provider.issue_ns[axes["source_rows"]]
+    with pytest.raises(ValueError, match=reason):
+        issue(candidate, tmp_path)
+    assert provider.gathered == [] and not list(tmp_path.iterdir())
 
 
 def test_seals_all_native_outputs_without_outcomes_and_keeps_tail_and_model(candidate, tmp_path):

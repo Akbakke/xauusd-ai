@@ -6,7 +6,9 @@ import numpy as np
 
 from gx1.audit import native_m5_price_fact_study_v1 as price
 from gx1.audit.native_m5_price_fact_whole_h1_mechanics_v1 import BATCH
-from gx1.audit.native_m5_untouched_oanda_side_score_v1 import TIMEFRAMES, validate_past_state
+from gx1.audit.native_m5_untouched_oanda_side_score_v1 import (
+    TIMEFRAMES, validate_past_state, validate_study_start,
+)
 from gx1.contracts.market_state_native_m5_targets_v1 import TICK_NS
 
 
@@ -110,6 +112,9 @@ def capture_month(model, provider, input_binding, checkpoint_receipt, *, output_
           and np.all(np.diff(rows) > 0) and rows[-1] < len(provider.issue_ns)
           and np.array_equal(provider.issue_ns[rows], issue) and provider.input_ready[rows].all(),
           "MATCHED_READY_INPUTS")
+    validate_study_start(int(issue[0]))
+    months = issue[[0, -1]].astype("datetime64[ns]").astype("datetime64[M]")
+    _need(months[0] == months[1], "ONE_UTC_MONTH")
     validate_past_state(issue, past_state, past_state_available_ns)
 
     old = price._old()
