@@ -39,20 +39,45 @@ tabeller fra lagrede antall og kontrollerte dem mot en uavhengig beregning,
 TRAIN-metrikken og syntetiske tester. Gamle felt beholdt verdiene.
 150 fokuserte tester besto. Se `paired_path_goal.evidence.passage_recent_windows`.
 
-**Et nyere treningsutvalg er verdt å undersøke.** Ved steg 80 kom 55 % av
-oppdateringsradene fra 2021 og 15 % fra 2024. De siste 80 hele batchene
-i 2024 ble sammenlignet med det faktiske utvalget på 20 480 rader.
-Vi holdt startprioren fast og målte avvik fra de 48 384 øvrige radene i
-hele 2024-batcher utenfor begge utvalg. Avviket ved INITIAL falt 59,06 %
-for OPP-nivå og 60,42 % for videreføring. Begge avvik falt også ved én
-batch tidligere start. Dette gjelder to deriverte ved +1 440 minutter.
-Effekten på lærte vekter og senere retningsvalg er ukjent.
+**Forkastet forslag om å trene bare på de 80 nyeste batchene.**
+Første sammenligning viste 59 % og 60 % mindre avvik fra øvrige 2024-rader.
+De lå hovedsakelig tidligere i tid. I kontrollen mot senere rader ble begge
+avvik større. Prioriter fortsatt resultater i det nyeste markedet.
 
-**Ikke tren på gammel plan.** Batch 228 og 260 ville flytte 512 rader fra
-det gamle kontrollpanelet inn i treningen. Krev et nytt tidsriktig skille
-før en eventuell matchet kontroll. Ingen av de 198 overlappende vinduene
-er valgt etter resultater. Se `passage_schedule_coverage.recent_train_question`
-og `recent_train_review`. Nyeste TRAIN her er fortsatt 2024.
+Vi brukte bare lagrede TRAIN-tellinger. Hver sammenligning brukte to
+utvalg på 20 480 utstedelser. Referansen beholdt de 68 opprinnelige
+batchene fra 2021–2023 og fordelte 12 over tilgjengelig 2024-historikk
+med opprinnelig regel. Alternativet brukte de 80 siste hele batchene
+før hvert skille. To utelatte batcher ga minst 2 565 minutter mellom
+siste utstedelse i utvalget og første senere rad, mot 1 440 minutters
+maksimal målhorisont. Fem separate blokker à 8 192 senere utstedelser
+dekket 40 960 rader i 2024. Vinduene har felles historikk og overlapper
+i treningsgrunnlaget. Tidligere utfall kan inngå ved senere skiller.
+
+| Gjennomsnittlig absolutt avvik ved INITIAL × 1 000 | Referanse | Nyeste 80 | Lavest med nyeste |
+|---|---:|---:|---:|
+| OPP-nivå | 6,158 | 7,467 | 2 av 5 |
+| Videreføring av siste M5-bevegelse | 5,849 | 7,730 | 1 av 5 |
+
+Dette gjelder to deriverte per utstedelse ved +1 440. Startandelen OPP ble
+beregnet fra modne utfall før hvert skille. Avvikene økte 21,26 % og
+32,16 %. Begge økte også i siste blokk. Alle 164 mulige plasseringer
+samlet ga samme konklusjon, med overlapp. Ved +60 må gjennomsnittsavviket
+også være større for begge mål over de fem blokkene, selv ved ugunstigste
+plassering av de sene treffene. For siste blokk alene er videreføring
+ved +60 uavklart. Ingen ny prediksjon, måling av treffsikkerhet eller netto.
+
+**Ikke gjenbruk steg 80 til å skåre bakover.** Normalisering og startprior
+brukte alle 283 363 TRAIN-radene til og med 2024. Etter siste hele batch
+er det bare 31 rader igjen, og 512 av de gamle kontrollradene ville
+inngå i det foreslåtte utvalget. Et forsøk med tidligere tidsgrense
+krever egne startverdier fra datidens informasjon.
+
+De to beregningene stemte innen 6 × 10⁻¹⁷. Utskifting av alle senere
+tellinger endret verken utvalgenes mål eller startandel. Ti fokuserte
+tester besto. Se `passage_schedule_coverage.recent_forward_question`
+og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
+Ingen ny uavhengig måned kvalifisert.
 
 ### Ukestenging før utstedelse – rettet feil i beregning av fasit
 
