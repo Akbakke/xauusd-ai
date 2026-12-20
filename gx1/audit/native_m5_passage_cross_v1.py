@@ -235,6 +235,13 @@ def measure(p, guard):
 
 
 def frozen(p, guard):
+    out = collect(p, guard, read(p["parent_result"]))
+    check_result(out, p)
+    return out
+
+
+def collect(p, guard, previous, *, compare=None):
+    """Share the guarded endpoint reconstruction with the rank audit."""
     models, provider, *initial = w.build(p, guard)
     pack, target, clock = g.panel(p, guard, initial)
     del initial
@@ -254,7 +261,6 @@ def frozen(p, guard):
     last = torch.tensor(pack["current_sign"], dtype=torch.long) - 1
     hidden, heads, after = {}, {}, {}
     model = models["sequence"]
-    previous = read(p["parent_result"])
     for label, step, key, result in ht.STATES[:2]:
         saved = read(p[result])
         opts = m.restore(p, guard, models, saved, key, step)
@@ -303,6 +309,8 @@ def frozen(p, guard):
             scores=stats,
             **ht.reports(z, target, clock, last, years, batches, prior),
         )
+        if compare is not None:
+            cases[case]["rank_check"] = compare(z, target, clock, last, years)
         print("CROSS_READOUT", case, calls, flush=True)
     need(
         w.digest(w.snapshot(models, opts, 80, saved["trajectory"])) == after["80"],
@@ -328,5 +336,4 @@ def frozen(p, guard):
         effects=decompose(cases),
         limitations="Matched retrospective TRAIN diagnostic only. A mixed checkpoint is not a trained model. Interactions and coordinate drift prevent unique causal attribution. No later evaluation or trading inference.",
     )
-    check_result(out, p)
     return out

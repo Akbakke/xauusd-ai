@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Ny kontroll av like skårer på de samme 8 192 TRAIN-radene
+
+Kilde til RANK 001. Ingen adgang til trening eller relansering.
+Egen engangsplan må være kvalifisert i NEXT_RUN_POLICY før kjøring.
+Frys de to opprinnelige sekvensmodellene ved steg 32 og 80 og krev
+bitidentiske logitter mot alle fire kombinasjoner i CROSS. Sammenlign
+rangeringen før og etter rettelsen ved alle seks horisonter. Ved +60
+skal direkte telling av hvert par bekrefte begge målingene samlet og
+innen samme år og treffminutt. Ingen gradienter, DEV, TEST eller handel.
+
 ### Rettet falsk rangering ved like retningsodds
 
 Ingen aktiv eller klargjort plan. Trening stengt. CROSS er siste terminal.
@@ -46,9 +56,7 @@ logitforskjell for de årlige +10-tallene. Originalkvitteringer beholdt.
 +60-tallene nedenfor er tidligere målinger. De lagrede aggregatene
 avgjør ikke hvilke par som eventuelt endrer rang der.
 
-**Neste kontroll.** Kvalifiser en egen fryst TRAIN-kontroll av +60
-på de samme 8 192 radene med samsvar mot tidligere logitter og
-AUC, særlig i 2023 og 2024. Ingen relansering av gamle planer.
+RANK 001 ovenfor skal kontrollere dette.
 
 ### Separat utgangslag for første treff er kontrollert syntetisk
 
