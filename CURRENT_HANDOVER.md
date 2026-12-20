@@ -6,6 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### OPPOSITE 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_opposite_v1.py) skal måle
+passering av motsatt 0,5 M5-ATR-grense etter første treff. Behold
+samme +5-anker, alle radene fra LEAD_COVERAGE og alle tidspunkter.
+Ukjent rekkefølge i samme bar og manglende åpne priser holdes atskilt.
+Ingen modellkall, tilpasning, DEV-skåring eller TEST. Se policy.
+
 ### LEAD_COVERAGE 001 er fullført. Første treff sier stadig mindre om senere sluttretning
 
 **Ingen retningsfordel påvist.** [Målingen](gx1/audit/native_m5_passage_lead_coverage_v1.py)
