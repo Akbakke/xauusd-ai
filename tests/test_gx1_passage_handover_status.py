@@ -61,6 +61,7 @@ def _passage(repo, role, stage):
         ("compact_d1", "M5_FIRST_PASSAGE_COMPACT_D1_20261220_001"),
         ("compact_timing", "M5_FIRST_PASSAGE_COMPACT_TIMING_20261220_001"),
         ("closed_signs", "M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001"),
+        ("schedule_coverage", "M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

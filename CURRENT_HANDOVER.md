@@ -6,6 +6,17 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### SCHEDULE_COVERAGE 001 avventer kvalifisering
+
+Ingen ny trening. [Kontrollen](gx1/audit/native_m5_passage_schedule_coverage_v1.py)
+binder bare de åtte opprinnelige TRAIN-filene for 2021–2024. Ingen
+modellinnlasting. Gjenskap støtte per steg og de ti summene ved INITIAL
+til +1 440 fra CLOSED_SIGNS. Skill første 32 batcher fra de neste 48.
+Hold de første 32 fast og de ufullstendige årsavslutningene utenfor.
+Sammenlign med alle sirkulære forskyvninger av de samme tolv posisjonene
+per år. Ingen valg av forskyvning, modell, DEV eller TEST. Se policy
+for eksakt status og gjenværende adgang.
+
 ### CLOSED_SIGNS 001 er fullført. Utvalget til vektoppdateringene avviker fra resten av TRAIN
 
 Ingen aktiv eller klargjort plan. MFIT er forbrukt og forkastet. Trening,
@@ -98,13 +109,6 @@ og 1 278. Første vertssjekk stanset ved sppsvc. Tjenesten stoppet
 selv og ny full sjekk besto. 1 029 fremoverpass med kompakt, ingen
 gradienter eller oppdateringer på modellen. 106,14 s, 70 vaktsmålinger,
 maks 48 °C GPU, 50 °C minne, 134,09 W og 558 MiB.
-
-**Neste kontroll.** Undersøk hvor følsom sammenhengen ved INITIAL
-er for hvilke perioder som inngikk i de 80 batchene. Skill de første
-32 fra de neste 48. Bevar starten og siste ufullstendige batch utenfor
-forskyvningen. Mål alle sirkulære forskyvninger av de samme tolv
-posisjonene per år på opprinnelig tillatt rutenett. Ingen valg av
-forskyvning, ny treningsplan eller modelltilpasning.
 
 ### COMPACT_TIMING 001 er fullført. Mesteparten av tapet kommer ved første mulighet
 
