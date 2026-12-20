@@ -39,10 +39,12 @@ DEV-rader eller TEST. Kilde `6720126e4`, terminal `5cae69db0daf`,
 resultat `b8983d5da2e2`, SOURCE og FINAL verifisert med 270 og 10
 medlemmer på samme disk. Se `paired_path_goal.evidence.passage_pair_rank`.
 
-**Neste mål er en hel TRAIN-epoke.** Steg 80 brukte 20 480 av
-283 363 rader til oppdateringer. Av disse var 11 264 fra 2021 og
-3 072 fra hvert av 2022–2024. Behold opprinnelig tap som kontroll.
-Kontroller de fire sluttbatchene og gjenopptakelse før oppskalering.
+**Neste mål er en hel TRAIN-epoke.** Prioriter trening på det samlede
+kvalifiserte grunnlaget. Start fra den opprinnelige INITIAL-tilstanden
+med opprinnelig tap. Steg 80 er en separat kontroll. Kvalifiser fysisk
+gjenopptakelse over en kort sluttbatch og årsskiftet, bind rekkefølge
+og sjekkpunkter og mål faktisk tidsbruk under vaktene. Ingen aktiv jobb.
+Se [treningsbudsjett](#treningsbudsjett) og `paired_path_goal.evidence.full_epoch_schedule`.
 
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 
@@ -3952,7 +3954,51 @@ stemte med forrige kjøring.
 
 ## Treningsbudsjett
 
-Utvidelsen ovenfor er forbrukt. Den gamle prisbanemodellen hadde
+**Dagens modell for første treff.** Steg 80 brukte 20 480 av 283 363
+TRAIN-rader til oppdateringer i hver modell, 7,23 % av én epoke.
+Normalisering, prior og evaluering har sett flere rader. De 32 første
+stegene tok 8 192 fra 2021. De neste 48 tok 3 072 fra hvert år.
+
+| År | TRAIN | Brukt til steg 80 | Siste batch | Steg i én epoke |
+|---|---:|---:|---:|---:|
+| 2021 | 70 855 | 11 264 | 199 | 277 |
+| 2022 | 70 881 | 3 072 | 225 | 277 |
+| 2023 | 70 684 | 3 072 | 28 | 277 |
+| 2024 | 70 943 | 3 072 | 31 | 278 |
+
+[Treneren](gx1/audit/native_m5_first_passage_training_v1.py) støtter nå
+deklarerte sluttbatcher uten utfylling. Ordinært tap beholder nevneren
+256. Eldre delutvalg krever fortsatt fulle batcher. En gjennomgang av
+rekkefølgen mot kontrollert TRAIN-akse og batchantall viste nøyaktig ett
+besøk per rad per epoke, også ved oppdeling. 30 planlagte gjennomløp
+tilsvarer 33 270 steg og 8 500 890 radbesøk per modell. Ingen nye
+markedsrader ble trent. 71 tester besto. Syntetisk gjenopptakelse før
+en kort batch ga identisk kontrollsum etter neste fulle batch.
+
+To grove anslag fra tidligere jobber gir 2,2–3,0 timer per epoke og
+66–89 timer for 30, før ekstra oppstart, omstart og evaluering. En hel
+epoke er ikke tidtatt. Nåværende avgrensede trener har 870 sekunders
+intern tidsgrense. Den gamle kampanjen tilhører en annen modell.
+Ny kjørevei må beholde maskinvarevaktene og bekrefte gjenopptakelse
+på de faktiske inndataene. 30 epoker er et mulig budsjett. Første
+vurdering er én epoke, med fast TRAIN-panel og senere perioder separat.
+
+**Datadekning.** Tidligste faktiske M5-rad i manifestet som ba om
+2005-historikk er 19. mars 2006. Aktiv ukefiltrert kilde starter
+1. juni 2009. Den bundne inngangsfilen tillater utstedelser fra 2021.
+2019–2020 har 141 725 kontrollerte rader for andre pris- og tilstandsmål.
+For å bruke dem må samme innganger, første treff, tidspunkt, støtte
+og ny normalisering kvalifiseres. Ingen sammensying av gamle kalendere.
+Eldre år kan testes som tillegg. Vurder nytten i de siste periodene.
+2025 og januar–juni 2026 forblir gjenbrukt DEV. TEST starter 1. juli 2026.
+
+**Hva retningsmålet dekker.** Av de 31 842 sammenlignbare første
+treffene ved +60 i første halvår 2026 var 28 918 allerede avgjort
+ved +15. I 2025 var det 58 814 av 64 622. Rapporter også retning ved
+slutt, reversering og hendelser uten entydig treff. Første grense
+som krysses kan ikke alene dokumentere hva en time ga.
+
+Den gamle prisbanemodellen hadde
 kontrollpunkter ved 1, 2, 4, 8, 16 og 30 epoker. Den stoppet etter første
 epoke med 1 109 oppdateringer. SCI005 gjorde 3 694. Delt INITIAL besøkte
 1 109 batcher med **null** oppdateringer. Disse tre resultatene kan ikke brukes

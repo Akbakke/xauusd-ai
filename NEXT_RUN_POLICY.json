@@ -13404,7 +13404,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject the additional pairwise loss and retain the original first-passage recipe. Address the measured coverage gap before any more one-step variants. Verify one complete 2021-2024 TRAIN traversal including the four final partial batches, stable nominal loss denominator, continuation and ordered row identity with no duplicates or omissions. Qualify a reproducible restart, comparable TRAIN scores, matched later DEV and a measured guarded runtime budget before any full fit. Estimate 30 epochs separately. No automatic blind epoch series. Integrator handles TRAIN and reused DEV without prompting. TEST stays sealed.",
+      "next_action": "Prioritize a real full TRAIN learning curve over more single-step variations. Keep the original unmodified first-passage loss and both original INITIAL arms, optimizer, five timeframes, masks and D1. Qualify a bounded physical TRAIN runtime and exact WARM/COLD resume including a real tail, deterministic per-year visit identity and guarded segments under the existing resource ceilings. Use a new source-bound campaign and fresh qualification, never resume the sampled step 80 into a supposed full epoch. Start with one complete 2021-2024 TRAIN pass, compare identical matched TRAIN rows with the prior, then later frozen DEV windows separately. Include direction at the horizon alongside first hit and support. Review at epochs 1, 2, 4, 8, 16, 30 only as justified by the evidence and safety budget. No blind series or scaling on TRAIN alone. Historical expansion requires matching features and first-passage targets under the same clock. No DEV fit, TEST, trading or spending. The integrator qualifies and admits new local experiments automatically.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13486,7 +13486,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T14:32:32.500312+00:00",
+      "observed_utc": "2026-12-20T14:38:32.765175+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13530,7 +13530,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject the additional pairwise loss and retain the original first-passage recipe. Address the measured coverage gap before any more one-step variants. Verify one complete 2021-2024 TRAIN traversal including the four final partial batches, stable nominal loss denominator, continuation and ordered row identity with no duplicates or omissions. Qualify a reproducible restart, comparable TRAIN scores, matched later DEV and a measured guarded runtime budget before any full fit. Estimate 30 epochs separately. No automatic blind epoch series. Integrator handles TRAIN and reused DEV without prompting. TEST stays sealed.",
+        "current_milestone": "Prioritize a real full TRAIN learning curve over more single-step variations. Keep the original unmodified first-passage loss and both original INITIAL arms, optimizer, five timeframes, masks and D1. Qualify a bounded physical TRAIN runtime and exact WARM/COLD resume including a real tail, deterministic per-year visit identity and guarded segments under the existing resource ceilings. Use a new source-bound campaign and fresh qualification, never resume the sampled step 80 into a supposed full epoch. Start with one complete 2021-2024 TRAIN pass, compare identical matched TRAIN rows with the prior, then later frozen DEV windows separately. Include direction at the horizon alongside first hit and support. Review at epochs 1, 2, 4, 8, 16, 30 only as justified by the evidence and safety budget. No blind series or scaling on TRAIN alone. Historical expansion requires matching features and first-passage targets under the same clock. No DEV fit, TEST, trading or spending. The integrator qualifies and admits new local experiments automatically.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -13709,6 +13709,74 @@
                 "tail": 31
               }
             }
+          },
+          "full_epoch_schedule": {
+            "active_first": "2009-06-01T00:00:00+00:00",
+            "active_manifest": {
+              "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+              "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+            },
+            "active_raw_count": 1215514,
+            "base_commit": "0d1609a2a67e383e3086bdba7a40ed847ccad2bc",
+            "changed_files": [
+              {
+                "base_sha256": "34a60cf34cccda8a5a0b1c97c6b6407dc8160bb1f6772f2a2bacdca82711604b",
+                "path": "gx1/audit/native_m5_first_passage_training_v1.py",
+                "sha256": "e2c3fb661d35f823cbda2ba547a3cc3d896af41b61eaf1a3f9c742360cfbd8ff"
+              },
+              {
+                "base_sha256": "7a3691397991d1f77f2b2e2aa656bdeb37af1c297258f240f2801d679918078f",
+                "path": "tests/test_native_m5_first_passage_training_v1.py",
+                "sha256": "951521928ddf268e16ead122e5d0a63b7f0921f8f8287d76c07519e14341988f"
+              }
+            ],
+            "earlier_axis": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_AXIS_QUALIFICATION_20261216_002/RESULT.json",
+              "sha256": "c37ac00d184005b1b0935fa2e22a69fe83735c6e269b25d1ed1858e7a635c320"
+            },
+            "earlier_rows": 141725,
+            "earlier_targets": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_EARLY_TRAIN_2019_2020_TARGETS_QUALIFICATION_20261216_002/RESULT.json",
+              "sha256": "f9a9601b2a95c04e4d1ddeaab291feb5ff4022f29c5438c9085ca77610a238e6"
+            },
+            "execution_authorized": false,
+            "focused_tests": 71,
+            "full_fit": false,
+            "limits": "The 2019 and 2020 tables contain price and state targets only. The current snapshot starts in 2021. No extrapolation across incompatible calendars or TEST. No physical full-epoch trainer, tail execution, timing, hardware restart or full-epoch launch implied by the schedule checks.",
+            "observed_utc": "2026-12-20T14:38:32.765175+00:00",
+            "old_manifest": {
+              "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PRETEST_20260926/MANIFEST.json",
+              "sha256": "70d7b4f354a80ac89c440852683d9a5b0622b54fc38f2be3cfc18c6e239d3859"
+            },
+            "oldest_available_m5": "2006-03-19T20:25:00+00:00",
+            "one_pass_rows": 283363,
+            "optimizer_updates_on_market_data": 0,
+            "ordered_visits_sha256": "fff08447fe5fe1c3116b8e36494cd67ad7690067004fc97c5c1a019e3e75bd0e",
+            "primary": "A first side before +60 is distinct from net direction at +60. Preserve both.",
+            "proof": "Reconciled 30 epoch schedules including 120 tails against archived batch counts and the exact TRAIN axes. Little-endian int64 records of global step, epoch, calendar year, zero-based batch index, row count. Chunk sizes 48, 80, 1109 and 33270 give the same order. All 1109 batches include observed unique outcomes. Synthetic checkpoint before a tail, nominal 256 loss, restored next full batch, both arms and AdamW/RNG bit exact.",
+            "question_policy_sha256": "13b8dbb4ae8834b68130b646b4f1d3b44f3f83db5ab20e4c06a2b48722458046",
+            "rows_in_partial_batches": 483,
+            "scope": "Paired first-passage TRAIN preparation only. Label counts and axes from pinned receipts. No real fit or updated forecast.",
+            "steps_if_thirty": 33270,
+            "test_data_used": false,
+            "timing_source": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RECENT_20261220_001/RESULT.json",
+              "sha256": "3eeb9b8156d7940aac91b0204ba902f2fbcb22333ce8bf94c6d3d61e25c8f745"
+            },
+            "timing_support_counts_10_15_60": {
+              "2025": [
+                46560,
+                58814,
+                64622
+              ],
+              "2026": [
+                22622,
+                28918,
+                31842
+              ]
+            },
+            "training_authorized": false,
+            "visits_if_thirty": 8500890
           },
           "gc": "metadata only, 26-month isolated comparison pending",
           "old_direction": "0/287 then 268/287 wins vs both on reused DEV",
@@ -46904,7 +46972,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject the additional pairwise loss and retain the original first-passage recipe. Address the measured coverage gap before any more one-step variants. Verify one complete 2021-2024 TRAIN traversal including the four final partial batches, stable nominal loss denominator, continuation and ordered row identity with no duplicates or omissions. Qualify a reproducible restart, comparable TRAIN scores, matched later DEV and a measured guarded runtime budget before any full fit. Estimate 30 epochs separately. No automatic blind epoch series. Integrator handles TRAIN and reused DEV without prompting. TEST stays sealed.",
+    "next_action": "Prioritize a real full TRAIN learning curve over more single-step variations. Keep the original unmodified first-passage loss and both original INITIAL arms, optimizer, five timeframes, masks and D1. Qualify a bounded physical TRAIN runtime and exact WARM/COLD resume including a real tail, deterministic per-year visit identity and guarded segments under the existing resource ceilings. Use a new source-bound campaign and fresh qualification, never resume the sampled step 80 into a supposed full epoch. Start with one complete 2021-2024 TRAIN pass, compare identical matched TRAIN rows with the prior, then later frozen DEV windows separately. Include direction at the horizon alongside first hit and support. Review at epochs 1, 2, 4, 8, 16, 30 only as justified by the evidence and safety budget. No blind series or scaling on TRAIN alone. Historical expansion requires matching features and first-passage targets under the same clock. No DEV fit, TEST, trading or spending. The integrator qualifies and admits new local experiments automatically.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -46956,7 +47024,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T14:32:32.500312+00:00",
+    "observed_utc": "2026-12-20T14:38:32.765175+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -58657,8 +58725,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject the additional pairwise loss and retain the original first-passage recipe. Address the measured coverage gap before any more one-step variants. Verify one complete 2021-2024 TRAIN traversal including the four final partial batches, stable nominal loss denominator, continuation and ordered row identity with no duplicates or omissions. Qualify a reproducible restart, comparable TRAIN scores, matched later DEV and a measured guarded runtime budget before any full fit. Estimate 30 epochs separately. No automatic blind epoch series. Integrator handles TRAIN and reused DEV without prompting. TEST stays sealed.",
-  "observed_utc": "2026-12-20T14:32:32.500312+00:00",
+  "next_action": "Prioritize a real full TRAIN learning curve over more single-step variations. Keep the original unmodified first-passage loss and both original INITIAL arms, optimizer, five timeframes, masks and D1. Qualify a bounded physical TRAIN runtime and exact WARM/COLD resume including a real tail, deterministic per-year visit identity and guarded segments under the existing resource ceilings. Use a new source-bound campaign and fresh qualification, never resume the sampled step 80 into a supposed full epoch. Start with one complete 2021-2024 TRAIN pass, compare identical matched TRAIN rows with the prior, then later frozen DEV windows separately. Include direction at the horizon alongside first hit and support. Review at epochs 1, 2, 4, 8, 16, 30 only as justified by the evidence and safety budget. No blind series or scaling on TRAIN alone. Historical expansion requires matching features and first-passage targets under the same clock. No DEV fit, TEST, trading or spending. The integrator qualifies and admits new local experiments automatically.",
+  "observed_utc": "2026-12-20T14:38:32.765175+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

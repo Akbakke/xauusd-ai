@@ -968,3 +968,139 @@ def test_nested_extension_plan(monkeypatch, tmp_path):
         and not plan["TEST_authorized"]
     )
     assert plan["previous_result"] == lane["result"]
+
+
+def test_complete_train_pass_and_exact_next_cursor():
+    counts = [70855, 70881, 70684, 70943]
+    basis = dict(
+        rows_per_partition=counts,
+        batch_rows=256,
+        fit_rows=sum(counts),
+        skipped_unsupported_batches=[],
+    )
+    visits = list(w.epoch_visits(basis, completed=0, stop=1109))
+    for year, n in zip(w.a.TRAIN, counts, strict=True):
+        chunks = [
+            (index, size) for _, ep, y, index, size in visits if ep == 1 and y == year
+        ]
+        assert chunks == [(i // 256, min(n - i, 256)) for i in range(0, n, 256)]
+    assert [z[-1] for z in visits if z[-1] < 256] == [199, 225, 28, 31]
+    for s in [0, 1, 276, 277, 554, 831, 1108]:
+        assert list(w.epoch_visits(basis, completed=s, stop=1109)) == visits[s:]
+    assert list(w.epoch_visits(basis, completed=1109, stop=1110)) == [
+        (1110, 2, 2021, 0, 256)
+    ]
+    assert list(w.epoch_visits(basis, completed=33269, stop=33270)) == [
+        (33270, 30, 2024, 277, 31)
+    ]
+    for bad in (
+        dict(fit_rows=1),
+        dict(batch_rows=32),
+        dict(rows_per_partition=counts[:3]),
+        dict(skipped_unsupported_batches=[9]),
+    ):
+        with pytest.raises(ValueError, match="EPOCH_BASIS"):
+            list(w.epoch_visits({**basis, **bad}, completed=0, stop=1))
+    for lo, hi in [(-1, 1), (3, 2), (True, 1)]:
+        with pytest.raises(ValueError, match="EPOCH_BASIS"):
+            list(w.epoch_visits(basis, completed=lo, stop=hi))
+
+
+def synthetic_partition(n):
+    import numpy as np
+
+    class Provider:
+        def gather(self, rows, *, max_rows):
+            assert max_rows == 256 and len(rows) == len(set(rows))
+            return dict(features=rows[:, None].copy())
+
+    axis = np.arange(n, dtype=np.int64)
+    pack = dict(source_rows=axis, values=axis[:, None])
+    target = (torch.arange(n), torch.arange(n) + 17)
+    return Provider(), pack, target, torch.arange(n) + 19
+
+
+@pytest.mark.parametrize("count", [1, 28, 31, 32, 33, 199, 225, 255, 256])
+def test_exact_tail_membership_and_default_full_batch(count):
+    provider, pack, target, clock = synthetic_partition(256 + count)
+    args = (provider, pack, target, clock, 1, "cpu")
+    if count < 256:
+        with pytest.raises(ValueError, match="FULL_BATCH"):
+            list(w.batches(*args))
+    with pytest.raises(ValueError, match="FULL_BATCH"):
+        list(w.batches(*args, expected_rows=count - 1))
+    seen = []
+    for x, features, t, c in w.batches(*args, expected_rows=count):
+        ids = x[:, 0]
+        assert 0 < len(x) <= 32 and torch.equal(x, features["features"])
+        assert (
+            torch.equal(t[0], ids)
+            and torch.equal(t[1], ids + 17)
+            and torch.equal(c, ids + 19)
+        )
+        seen += ids.tolist()
+    assert seen == list(range(256, 256 + count))
+    with pytest.raises(ValueError, match="BATCH_AXES"):
+        list(
+            w.batches(
+                provider,
+                pack,
+                (target[0][:-1], target[1]),
+                clock,
+                1,
+                "cpu",
+                expected_rows=count,
+            )
+        )
+
+
+def test_actual_prefix_tail_loss_and_adamw_resume(monkeypatch):
+    from tests.test_native_m5_passage_conditional_initial_v1 import toys
+    import numpy as np
+
+    torch.manual_seed(624)
+
+    def create():
+        models = toys()
+        return models, {k: w.optimizer(m) for k, m in models.items()}
+
+    class Provider:
+        def gather(self, rows, *, max_rows):
+            return {"x": values[rows]}
+
+    values = np.random.default_rng(187).normal(size=(455, 7)).astype("float32")
+    labels = (2 + torch.arange(455) % 3, 1 + torch.arange(455) % 3)
+    clock = torch.ones(455, 288, dtype=torch.bool)
+    data = (Provider(), dict(source_rows=np.arange(455), values=values), labels, clock)
+    gen = w.batches
+
+    def cpu(*args, **kw):
+        assert args[-1] == "cuda:0"
+        return gen(*args[:-1], "cpu", **kw)
+
+    monkeypatch.setattr(w, "batches", cpu)
+    pair = create()
+    w.train_step(*pair, data, 1, index=0)
+    spec = {"rows": 455}
+    saved = w.snapshot(*pair, 1, spec)
+    with torch.no_grad():
+        x = torch.from_numpy(values[256:])
+        logits = w.forward(pair[0], x, {"x": x})
+        ref = {
+            k: float(
+                w.a.risk.prefix_nll(
+                    z, *(v[256:] for v in labels), clock[256:], nominal_batch_rows=256
+                )
+            )
+            for k, z in logits.items()
+        }
+    step2 = w.train_step(*pair, data, 2, index=1, expected_rows=199)
+    assert step2["losses"] == pytest.approx(ref, abs=1e-7)
+    step3 = w.train_step(*pair, data, 3, index=0)
+    resumed = create()
+    w.restore(*resumed, saved, 1, spec, w.digest(saved))
+    assert w.train_step(*resumed, data, 2, index=1, expected_rows=199) == step2
+    assert w.train_step(*resumed, data, 3, index=0) == step3
+    assert w.digest(w.snapshot(*resumed, 3, spec)) == w.digest(
+        w.snapshot(*pair, 3, spec)
+    )

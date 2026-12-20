@@ -235,14 +235,53 @@ def build(p, guard):
     return models, provider, pack, a.tensors(z), opened
 
 
-def batches(provider, pack, targets, opened, index, device):
+def epoch_visits(basis, *, completed, stop):
+    """Yield (update, epoch, TRAIN year, batch index, rows) after an exact cursor."""
+    counts = basis["rows_per_partition"]
+    need(
+        basis["batch_rows"] == a.B
+        and len(counts) == len(a.TRAIN)
+        and all(type(n) is int and n > 0 for n in counts)
+        and sum(counts) == basis["fit_rows"]
+        and basis["skipped_unsupported_batches"] == []
+        and type(completed) is type(stop) is int
+        and 0 <= completed <= stop,
+        "EPOCH_BASIS",
+    )
+    visits = tuple(
+        (y, i, s.stop - s.start)
+        for y, n in zip(a.TRAIN, counts, strict=True)
+        for i, s in enumerate(a.batches(n))
+    )
+    for done in range(completed, stop):
+        epoch, offset = divmod(done, len(visits))
+        yield done + 1, epoch + 1, *visits[offset]
+
+
+def batches(provider, pack, targets, opened, index, device, *, expected_rows=a.B):
     start = index * a.B
-    need(start + a.B <= len(opened) and index >= 0, "FULL_BATCH")
-    rows = pack["source_rows"][start : start + a.B]
+    n = len(opened)
+    # Legacy fixed-budget callers still require a full batch. Only a declared
+    # partition tail may be shorter. Never invent rows or repeat the last one.
+    need(
+        type(expected_rows) is int
+        and 0 < expected_rows <= a.B
+        and index >= 0
+        and min(a.B, n - start) == expected_rows,
+        "FULL_BATCH",
+    )
+    need(
+        len(pack["source_rows"]) == len(pack["values"]) == n
+        and all(len(x) == n for x in targets),
+        "BATCH_AXES",
+    )
+    rows = pack["source_rows"][start : start + expected_rows]
     raw = provider.gather(rows, max_rows=a.B)
-    for left in range(0, a.B, MICRO):
-        s = slice(left, left + MICRO)
-        t = slice(start + left, start + left + MICRO)
+    need(all(len(x) == expected_rows for x in raw.values()), "BATCH_FEATURES")
+    for left in range(0, expected_rows, MICRO):
+        right = min(left + MICRO, expected_rows)
+        s = slice(left, right)
+        t = slice(start + left, start + right)
         features = {k: torch.from_numpy(v[s]).to(device) for k, v in raw.items()}
         yield (
             torch.from_numpy(pack["values"][t]).to(device),
@@ -367,13 +406,16 @@ def apply_step(model, opt, cursor):
     )
 
 
-def train_step(models, opts, data, cursor, *, index=None):
+def train_step(models, opts, data, cursor, *, index=None, expected_rows=a.B):
     for m in models.values():
         m.train()
     losses = dict.fromkeys(ARMS, 0.0)
     support = 0
     for x, features, target, clock in batches(
-        *data, cursor - 1 if index is None else index, "cuda:0"
+        *data,
+        cursor - 1 if index is None else index,
+        "cuda:0",
+        expected_rows=expected_rows,
     ):
         support += int(a.risk._observed(*target, clock)[0].sum())
         for k, out in forward(models, x, features).items():
