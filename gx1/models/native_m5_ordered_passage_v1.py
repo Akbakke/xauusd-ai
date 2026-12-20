@@ -107,6 +107,9 @@ class OppositeReadout(nn.Module):
         self.bias = nn.Parameter(reference.new_zeros(4))
 
     def forward(self, hidden):
+        return self._logits(hidden, shared=False)
+
+    def _logits(self, hidden, *, shared):
         need(
             isinstance(hidden, torch.Tensor)
             and hidden.ndim == 2
@@ -122,7 +125,7 @@ class OppositeReadout(nn.Module):
             "SECOND_HIDDEN",
         )
         first, late = (
-            F.linear(hidden.detach(), self.weight, self.bias)
+            F.linear(hidden if shared else hidden.detach(), self.weight, self.bias)
             .reshape(len(hidden), 2, 2)
             .unbind(1)
         )

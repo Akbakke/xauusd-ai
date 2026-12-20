@@ -90,6 +90,7 @@ def _passage(repo, role, stage):
         ("after_ten", "M5_FIRST_PASSAGE_AFTER_TEN_20261220_001"),
         ("recent", "M5_FIRST_PASSAGE_RECENT_20261220_001"),
         ("pair_rank", "M5_FIRST_PASSAGE_PAIR_RANK_20261220_001"),
+        ("post_hit_initial", "M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

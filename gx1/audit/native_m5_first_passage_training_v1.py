@@ -154,10 +154,11 @@ def restore(models, opts, arrays, cursor, contract, expected):
     need(digest(snapshot(models, opts, cursor, contract)) == expected, "EXACT_RESTORE")
 
 
-def partition(p, guard, year):
+def partition(p, guard, year, *, keep_price_targets=False):
     need(year in a.TRAIN, "TRAIN_ONLY")
     pack = a.bind_pack(p, guard, year)
-    del pack["target_bps"]
+    if not keep_price_targets:
+        del pack["target_bps"]
     z = a.load_named(
         p["inputs"][a.TARGETS[a.TRAIN.index(year)]],
         guard,

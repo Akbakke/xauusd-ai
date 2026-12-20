@@ -41,6 +41,26 @@ medlemmer på samme disk. Se `paired_path_goal.evidence.passage_pair_rank`.
 
 ### Før første hele epoke
 
+**Kandidat for læring etter første treff.** [Utgangslaget](gx1/models/native_m5_post_hit_v1.py)
+beholder tapsleddet for første treff. Kandidaten lærer i tillegg tidspunkt
+for neste treff på motsatt grense etter entydig første side, og fortegn
+på sluttendring ved alle 288 femminuttspunkter. +5 sammenlignes med
+utstedelsen. Alle senere punkter sammenlignes med +5. Nominelt tap deler
+på 256 rader også for korte batcher. Sluttleddet deles også på 288, så
+manglende svar øker aldri vekten til andre sluttkurser.
+
+Et hull avslutter uavklart rekkefølge. To observerte priser kan likevel gi
+kjent sluttretning. Samtidige grensepasseringer gir ingen gjettet rekkefølge.
+Eksakt lik kurs skilles fra ukjent. Lokal FLAT og dynamisk pivotvending
+er egne oppgaver. En motsatt grensepassering beskriver én type vending.
+[Tilbakeføring av signal](tests/test_native_m5_post_hit_v1.py) er kontrollert
+med syntetiske forløp gjennom begge modeller og alle fem tidsrammer.
+
+**Neste verifikasjon** er [POST_HIT_INITIAL 001](gx1/audit/native_m5_post_hit_run_v1.py).
+Avstem råpriser, fasit og risikostøtte, alle 1 109 batcher mot opprinnelig
+INITIAL, skjulte tilstander, tap og separate gradienter. Ingen oppdatering
+av vekter. Avvent terminal og verifisert arkiv før fysisk treningskontroll.
+
 **Ikke klar for full trening.** Grunnlaget dekker 283 363 TRAIN-rader
 fra 2021–2024. Planen har 1 109 steg. To forhold gjenstår før oppstart.
 Se `paired_path_goal.evidence.full_epoch_readiness`.
