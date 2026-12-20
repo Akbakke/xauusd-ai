@@ -39,6 +39,7 @@ from gx1.audit import native_m5_passage_sign_offsets_v1 as offsets
 from gx1.audit import native_m5_passage_purged_side_v1 as purged
 from gx1.audit import native_m5_passage_past_rank_v1 as past
 from gx1.audit import native_m5_passage_hidden_center_v1 as center
+from gx1.audit import native_m5_passage_close_agreement_v1 as agreement
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -69,7 +70,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is offsets
         or job is purged
         or job is past
-        or job is center,
+        or job is center
+        or job is agreement,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -314,7 +316,8 @@ def finalize(ref, *, job=f):
         or job is offsets
         or job is purged
         or job is past
-        or job is center,
+        or job is center
+        or job is agreement,
         "FROZEN_JOB",
     )
     h.capped()
@@ -393,6 +396,7 @@ def finalize(ref, *, job=f):
                             purged,
                             past,
                             center,
+                            agreement,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -463,6 +467,7 @@ if __name__ == "__main__":
                 purged,
                 past,
                 center,
+                agreement,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

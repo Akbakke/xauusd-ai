@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### CLOSE_AGREEMENT 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_close_agreement_v1.py) måler
+samsvar mellom første treff og fortegn på endringen fra eksakt M5-slutt
+ved +5 til +60. Gjenbruk PURGED_SIDE og de opprinnelige prognosene uten
+modellkall. Bevar eget regnskap for manglende åpne barer, dobbeltreff,
+null og annen ukjent retning. Ingen endring av mål, trening, DEV eller
+TEST. Se policy for status.
+
 ### HIDDEN_CENTER 001 er fullført. Sentrering demper nivået og svekker rangeringen
 
 **Beslutning.** Forkast fast sentrering som treningskandidat. Behold
