@@ -15,6 +15,13 @@ gjennomgangen. Siste utstedelse er 173 døgn gammel. Ingen påstand om
 markedet i desember. Behold TEST forseglet. Ingen ny trening,
 DEV-skåring, innsamling eller handel.
 
+**Nyeste kontroll av sluttretning ved +60.** Kun nyere historikk ga
+bedre gjennomsnitt fra mars til desember 2024 og dårligere resultat i
+Q4 og desember. Inndeling etter siste M5-retning holdt heller ikke i
+desember. Begge variantene av 2024-referansen valgte alltid OPP.
+Se [målingene](#bare-nyere-historikk-hjalp-samlet-men-sviktet-i-slutten-av-2024).
+Dette er en annen fasit enn første passering i tabellen under.
+
 **Samme steg 80, første side ved +60 minutter.** Terskel 0,5 M5-ATR fra
 ankeret ved +5. Kun entydige treff med kjent, ikke-null siste M5-bevegelse.
 OPP-valg gjelder dette utvalget. Balansert treff er gjennomsnittet av
@@ -380,12 +387,40 @@ opptelling og 48 sifres presisjon. Maksimalt avvik under 1,12 × 10⁻¹⁶.
 Se `paired_path_goal.evidence.passage_recent_close_level`. Ingen ny
 trening eller tilgang til markedsdata, DEV eller TEST.
 
-**Neste kontroll** gjelder informasjonen i siste kjente M5-retning.
-Bruk samme 2024-historikk gjennom måned t−2 og samme utfall fra mars
-til desember. Sammenlign tidligere andel OPP gitt siste M5-retning
-med tidligere andel OPP uten oppdeling. Krev lavere Brier og loggtap
-og AUC over 0,5 innen måned, både samlet, i Q4 og i desember. Ingen
-etterfølgende snuing av signal, søk, trening, DEV eller TEST.
+### Siste kjente M5-retning ga ingen stabil forbedring
+
+**Forkastet.** Med samme historikk fra 2024 gjennom måned t−2 delte
+vi utelukkende andelen OPP etter siste kjente M5-retning ved utstedelse.
+Vi sammenlignet med anslaget uten denne oppdelingen. Begge brukte
+de samme 48 491 sluttretningene. Positiv reduksjon betyr lavere tap.
+
+| 2024 | AUC innen måned | AUC samlet | Reduksjon Brier × 10⁶ | Reduksjon loggtap × 10⁶ |
+|---|---:|---:|---:|---:|
+| Mars–desember | 0,50357 | 0,48956 | +5,07 | +10,15 |
+| Q4 | 0,50758 | 0,48636 | +18,16 | +36,34 |
+| Desember | 0,49755 | 0,49755 | −25,71 | −51,65 |
+
+AUC innen måned vekter hvert sammenlignbart par likt. Seks av ti
+måneder fikk lavere Brier og loggtap og AUC over 0,5. Begge referansene
+valgte OPP på alle rader. Treff på OPP var 100 % og på NED 0 %.
+I desember var anslått OPP 52,13 % etter siste oppgang og 52,70 %
+etter siste nedgang. Observerte andeler var 48,97 % og 48,48 %.
+Rangeringen var altså snudd. Det gir ingen hjemmel for å snu signalet.
+
+Bare aggregerte CLOSE_WINDOWS-tall ble brukt. To opptellinger ga
+samme entydige tabeller for alle tolv måneder, fire kvartaler og året.
+120 verifiserte verdier med største avvik under 2,23 × 10⁻¹⁶. Se
+`paired_path_goal.evidence.passage_recent_close_last`. Gjenbrukt TRAIN
+med overlappende forløp. Ingen modellendring eller påvist edge.
+
+**Neste kontroll** er om de fryste skårene ved steg 80 rangerer
+sluttretning ved +60 blant utstedelser i samme måned og med samme
+siste M5-retning. Behold alle 58 374 målbare sluttretninger og alle
+typer forløp. Vis hver siste retning, Q4 og desember separat. De
+lagrede månedstallene alene viser ikke hvordan modellens rangering
+fordeler seg på de to siste retningene. Undersøk eksisterende
+kvitteringer først. Eventuell ny avspilling krever separat kvalifisert
+engangsplan. Ingen nye vekter, trening, DEV, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
