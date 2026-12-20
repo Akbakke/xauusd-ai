@@ -79,15 +79,48 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### Samme AdamW-nevner for OPP og NED
+### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
-[Den fryste kontrollen](gx1/audit/native_m5_passage_pair_scale_v1.py)
-bruker ordinær startfordeling. Én mulig endring i AdamW beregnes uten
-oppdateringer. OPP og NED får felles nevner basert på gjennomsnittet
-av de to andremomentene. Alle andre koordinater, tellere og klipping
-er uendret. Begge modellene må bestå de samme kravene som TIMING_ADAMW
-for 2024 og Q4 på tvers av kildemånedene, også når hver kilde utelates.
-Ingen ny trening eller bruk av DEV og TEST.
+[Felles nevner](gx1/audit/native_m5_passage_pair_scale_v1.py) for
+tilsvarende OPP- og NED-koordinater svekket både rang og skille i
+siste kvartal av 2024 i begge modeller. Dette holdt ved alle tolv
+utelatelser av én kildemåned. Endringen forkastes.
+
+Siste hele batch som endte i hver UTC-måned i 2023 gav tolv separate
+forslag fra samme starttilstand ved utgangen av 2023. Totalt 3 072
+kilderader. Desember gjenskapte de opprinnelige resultatene fra
+TIMING_ADAMW nøyaktig. De samme 70 943 radene i 2024 og 64 831
+entydige treff ved +60. Ingen oppdateringer. Tabellen viser
+gjennomsnitt over kildene. Skille og Brier-derivert er i milliondeler.
+
+| Modell | AUC før | AUC felles | Skille før | Skille felles | Brier før | Brier felles |
+|---|---:|---:|---:|---:|---:|---:|
+| Sekvens 2024 | 0,500607 | 0,500344 | +0,519 | +0,098 | +1,146 | +0,367 |
+| Sekvens Q4 | 0,501475 | 0,500905 | +1,360 | +0,444 | +0,419 | +0,125 |
+| Kompakt 2024 | 0,500779 | 0,500676 | +0,001 | −0,019 | +0,198 | +0,164 |
+| Kompakt Q4 | 0,499976 | 0,499275 | −0,431 | −0,776 | +0,584 | +0,644 |
+
+I sekvensen hadde 1 281 av 3 096 par ulike gradienter med samme
+fortegn. Gjennomsnittlig absolutt forskjell i disse foreslåtte
+oppdateringene steg fra 5,74 × 10⁻⁹ til 7,77 × 10⁻⁵. Utslag i
+motsatt retning utlignet hverandre. Gjennomsnittlig absolutt
+nivåbevegelse i 2024 økte fra 872 til 1 058 milliondeler.
+
+**Etterkontroll av ordinær AdamW.** På kildene var faktisk andel
+OPP blant entydige treff gjennom hele målet mellom 40,77 og 54,51 %.
+Kildens bidrag fra retningsskjevheten ved start og gjennomsnittlig
+endring i P(OPP) på 2024-radene hadde samme fortegn i 10 av 12 for
+sekvens og 9 av 12 for kompakt. Korrelasjon 0,927 og 0,820.
+Tolv kilder kan ikke påvise stabilitet. En felles endring av nivået
+bevarer rangeringen og skillet. Ved fjerning av nivåbidraget i ettertid
+var gjenstående Brier-derivert for sekvens −0,260 i 2024 og −0,680
+i Q4. I Q1 var den +0,192. En slik etterberegning bruker senere utfall.
+
+141 tester og 2 640 etterkontroller. Kilde `7a6cfa350`, terminal
+`064472081f82`, resultat `af65bb5a6c09`. SOURCE og FINAL verifisert
+på samme disk med 243 og 10 medlemmer. 330,70 s, 212 målinger,
+maks GPU 61 °C, minne 68 °C, 190,32 W og 4 534 MiB. Se
+`paired_path_goal.evidence.passage_pair_scale`. Ingen DEV eller TEST.
 
 ### TIMING_ADAMW 001 fullført – forkast tidsvarianten for retningslæring
 
@@ -299,12 +332,11 @@ En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
 
-**Neste kontroll** gjelder AdamW på ordinær startfordeling.
-Mål virkningen av felles nevner for par av OPP- og NED-koordinater.
-Bruk siste hele batch som ender i hver av de 12 månedene i 2023 og
-krev samsvar med desember ovenfor. Hvert forslag starter på nytt fra
-samme fryste utgangspunkt. Kontroller 2024 og Q4 med og uten hver
-enkelt kildemåned. Kun fryste deriverte etter egen kvalifisering.
+**Neste kontroll** gjelder sekvens og vanlig AdamW. Beregn gjennomsnittet
+av den lokale endringen i P(OPP gitt entydig treff) ved +60 med
+utstedelsesdata fra 2023. Bruk det som én felles nivåjustering per
+kilde. Krev nøyaktig gjentakelse av alle 12 kilder. Bruk bare lagrede
+2024-resultater til sammenligning. Ingen oppdatering eller modellvalg.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
