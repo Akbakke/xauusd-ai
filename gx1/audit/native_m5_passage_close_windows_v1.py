@@ -276,7 +276,7 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
+def replay(p, guard):
     s = read(p["replay_plan"])
     need(p["inputs"] == s["inputs"], "WINDOW_INPUTS")
     prior = read(s["agreement_result"])
@@ -333,4 +333,8 @@ def measure(p, guard):
         limitation="Reused TRAIN, no refit. Conditional path losses use realized states. No issued close probabilities, executable strategy or edge.",
     )
     check_result(out, p)
-    return out
+    return out, axis, close, states, use, months
+
+
+def measure(p, guard):
+    return replay(p, guard)[0]

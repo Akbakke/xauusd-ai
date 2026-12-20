@@ -413,14 +413,17 @@ samme entydige tabeller for alle tolv måneder, fire kvartaler og året.
 `paired_path_goal.evidence.passage_recent_close_last`. Gjenbrukt TRAIN
 med overlappende forløp. Ingen modellendring eller påvist edge.
 
-**Neste kontroll** er om de fryste skårene ved steg 80 rangerer
-sluttretning ved +60 blant utstedelser i samme måned og med samme
-siste M5-retning. Behold alle 58 374 målbare sluttretninger og alle
-typer forløp. Vis hver siste retning, Q4 og desember separat. De
-lagrede månedstallene alene viser ikke hvordan modellens rangering
-fordeler seg på de to siste retningene. Undersøk eksisterende
-kvitteringer først. Eventuell ny avspilling krever separat kvalifisert
-engangsplan. Ingen nye vekter, trening, DEV, TEST eller handel.
+**Neste kontroll er CLOSE_SIGN 001.** Kildene er klargjort. De gamle
+tabellene viser samlet rangering per måned for sluttretning. PURGED_SIDE
+deler etter siste M5-retning for første passering, som er en annen fasit.
+[Den nye kontrollen](gx1/audit/native_m5_passage_close_sign_v1.py)
+skal først gjenskape hele CLOSE_WINDOWS. Del så de samme 58 374
+sluttretningene ved +60 etter både UTC-måned og siste kjente M5-retning.
+Behold alle typer forløp. Sammenlign alle OPP/NED-par og sjekk separat
+minst 60 minutters avstand. Vis begge siste retninger i 2024, Q4 og
+desember. Krev AUC over 0,5 i alle disse tilfellene før videre vurdering.
+Én separat kvalifisert engangsplan før avspilling. Ingen terskelvalg,
+vektlasting, oppdatering, DEV-skåring, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
