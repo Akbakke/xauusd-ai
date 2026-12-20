@@ -8,6 +8,36 @@ from tests.test_native_m5_post_hit_v1 import data, up, down, both, make
 from gx1.audit import native_m5_post_hit_score_v1 as s
 
 
+def test_reference_checked_during_planning(monkeypatch):
+    monkeypatch.setattr(s, "read", lambda x: x)
+    data = {"years": {"2025": {"axis": {"first_issue_ns": 50}}}}
+    expected = {"test": torch.tensor([3])}
+    monkeypatch.setattr(s.task, "year_reference", lambda p, r: (expected, None, None))
+    tr = dict(
+        initial_result={"labels": {}},
+        reference_sha256=s.w.digest({"test": np.array([3])}),
+    )
+    plan = dict(
+        trajectory=tr, data_result=data, axes={"2024": {"last_target_maturity_ns": 49}}
+    )
+    for p in (
+        plan,
+        dict(plan, first_later_issue_ns=51),
+        dict(
+            plan,
+            first_later_issue_ns=50,
+            axes={"2024": {"last_target_maturity_ns": 50}},
+        ),
+    ):
+        with pytest.raises(ValueError, match="SCORE_CUTOFF"):
+            s.checked_reference(p)
+    plan.update(first_later_issue_ns=50)
+    assert s.checked_reference(plan) is expected
+    tr.update(reference_sha256="bad")
+    with pytest.raises(ValueError, match="SCORE_REFERENCE"):
+        s.checked_reference(plan)
+
+
 def test_exact_score_route_and_limits(monkeypatch, tmp_path):
     monkeypatch.setattr(routing, "f", s)
     validate = routing.run.validate_route

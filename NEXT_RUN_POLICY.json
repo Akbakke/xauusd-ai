@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
-      "current_stage": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
-        "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/TERMINAL.json",
+        "sha256": "51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "One full TRAIN epoch all four matched variants. Each of 283363 rows used once. Four year states read back exactly. Predictions and recent DEV pending.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_pepoch",
+      "latest_terminal_evidence_scope": "Frozen evaluation 001 stopped at TRAIN reference creation before checkpoint load. Missing first_later_issue_ns in the plan. No predictions, updates or TEST.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_post_hit_score",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8289,6 +8289,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
           "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_score_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/CLAIM.json",
+          "sha256": "a6d6d9e6798fb43e8c444ddbbdd473395a5def2c13220d8fc77384fce828b64c"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "c478e0a94b8cdce6475373e3cd4b10553f3737545e41e9f44c93153a08a1c1ea"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_FINAL.receipt.json",
+          "sha256": "59eb43679ab94c57ae8deec2314ea5ed5a8f4ab3895045a0a9e6db85692004b0"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_PLAN.json",
+          "sha256": "914912989c60889645501d1016d58b24a7e97fcea79bafb1c3adf9c39ba3228b"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_PREFLIGHT.json",
+          "sha256": "53a839fa3e7cf821e54906082b05a5fb9f0c221d507367ea67aa6c7155697bd8"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "e642a51eb0e589b76c56cd4020f675bd587e621088f61a364216ca9a50e00276"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_SOURCE.receipt.json",
+          "sha256": "d78d39710995277eeee951de548e04f7b6a12b1800cee27fe6a0171de1cfa327"
+        },
+        "state": "ABORTED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/TERMINAL.json",
+          "sha256": "51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a"
         },
         "training_authorized": false
       },
@@ -13596,7 +13637,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
+      "next_action": "Restore the already bound first later issue in the scoring plan. Prove the complete TRAIN reference digest before admission. Qualify a distinct evaluation at frozen step 1109. No retraining, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13678,7 +13719,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T20:04:12.801720+00:00",
+      "observed_utc": "2026-12-20T20:13:47.562063+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13722,7 +13763,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
+        "current_milestone": "Restore the already bound first later issue in the scoring plan. Prove the complete TRAIN reference digest before admission. Qualify a distinct evaluation at frozen step 1109. No retraining, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -45480,6 +45521,29 @@
             "updates_per_arm": 4,
             "wall_seconds": 176.68610554600002
           },
+          "post_hit_score_001": {
+            "dev_scored": false,
+            "failure": "'first_later_issue_ns'",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_FINAL.receipt.json",
+              "sha256": "59eb43679ab94c57ae8deec2314ea5ed5a8f4ab3895045a0a9e6db85692004b0"
+            },
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_PLAN.json",
+              "sha256": "914912989c60889645501d1016d58b24a7e97fcea79bafb1c3adf9c39ba3228b"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_SOURCE.receipt.json",
+              "sha256": "d78d39710995277eeee951de548e04f7b6a12b1800cee27fe6a0171de1cfa327"
+            },
+            "source_commit": "257e8e986de4ea350e185a8d67a0af1c438ab293",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/TERMINAL.json",
+              "sha256": "51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a"
+            },
+            "test_data_used": false
+          },
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
@@ -46219,8 +46283,8 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
-      "terminal_exit_code": 0,
+      "status": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -47621,8 +47685,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
-      "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/TERMINAL.json",
+      "sha256": "51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -47630,9 +47694,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "One full TRAIN epoch all four matched variants. Each of 283363 rows used once. Four year states read back exactly. Predictions and recent DEV pending.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_pepoch",
+    "latest_terminal_evidence_scope": "Frozen evaluation 001 stopped at TRAIN reference creation before checkpoint load. Missing first_later_issue_ns in the plan. No predictions, updates or TEST.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_post_hit_score",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -47645,7 +47709,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
+    "next_action": "Restore the already bound first later issue in the scoring plan. Prove the complete TRAIN reference digest before admission. Qualify a distinct evaluation at frozen step 1109. No retraining, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -47697,7 +47761,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T20:04:12.801720+00:00",
+    "observed_utc": "2026-12-20T20:13:47.562063+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -47968,8 +48032,8 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
-    "terminal_exit_code": 0
+    "status": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -50609,6 +50673,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
       "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_score_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/CLAIM.json",
+      "sha256": "a6d6d9e6798fb43e8c444ddbbdd473395a5def2c13220d8fc77384fce828b64c"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "c478e0a94b8cdce6475373e3cd4b10553f3737545e41e9f44c93153a08a1c1ea"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_FINAL.receipt.json",
+      "sha256": "59eb43679ab94c57ae8deec2314ea5ed5a8f4ab3895045a0a9e6db85692004b0"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_PLAN.json",
+      "sha256": "914912989c60889645501d1016d58b24a7e97fcea79bafb1c3adf9c39ba3228b"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_PREFLIGHT.json",
+      "sha256": "53a839fa3e7cf821e54906082b05a5fb9f0c221d507367ea67aa6c7155697bd8"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "e642a51eb0e589b76c56cd4020f675bd587e621088f61a364216ca9a50e00276"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001_SOURCE.receipt.json",
+      "sha256": "d78d39710995277eeee951de548e04f7b6a12b1800cee27fe6a0171de1cfa327"
+    },
+    "state": "ABORTED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001/TERMINAL.json",
+      "sha256": "51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a"
     },
     "training_authorized": false
   },
@@ -59590,14 +59695,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Score only the frozen step 1109 checkpoint on the prebound TRAIN and reused DEV panels. Report direction after first hit, ordered reversals, ambiguity, bias and recent periods separately. No refit, model selection, extra epoch, TEST or trading.",
-  "observed_utc": "2026-12-20T20:04:12.801720+00:00",
+  "next_action": "Restore the already bound first later issue in the scoring plan. Prove the complete TRAIN reference digest before admission. Qualify a distinct evaluation at frozen step 1109. No retraining, TEST or relaunch.",
+  "observed_utc": "2026-12-20T20:13:47.562063+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PEPOCH_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_POST_HIT_SCORE_001_ABORTED_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

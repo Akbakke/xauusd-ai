@@ -9,14 +9,19 @@ from gx1.contracts import market_state_native_m5_targets_v1 as native
 ep, post, w = runner.epoch, runner.post, runner.work
 a, h, need, ref, read = runner.a, runner.h, runner.need, runner.ref, runner.read
 task, path = post.task, post.path
-NAME = "M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001"
+NAME = "M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = runner.side(NAME, "PLAN")
 RUNTIME = runner.side(NAME, "RUNTIME")
 QUALIFICATION = runner.side(NAME, "SOURCE_QUALIFICATION")
-PARENT_NAME = runner.ROLES[ep.ROLE]
+PARENT_NAME = "M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_001"
 PARENT = dict(
     path=str(h.EVIDENCE / PARENT_NAME / "TERMINAL.json"),
+    sha256="51d04e84eeb6c6e28d811404cdb44d01e96637e468b1fc62c3f65a7a72bbee9a",
+)
+TRAIN_NAME = runner.ROLES[ep.ROLE]
+TRAIN_PARENT = dict(
+    path=str(h.EVIDENCE / TRAIN_NAME / "TERMINAL.json"),
     sha256="1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27",
 )
 FINAL = "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793"
@@ -26,9 +31,40 @@ VERSIONS = ("prior", "compact", "sequence")
 FIRST = (*VERSIONS, "control_compact", "control_sequence")
 
 
+def checked_reference(p):
+    tr = p["trajectory"]
+    start = read(p["data_result"])["years"]["2025"]["axis"]["first_issue_ns"]
+    need(
+        p.get("first_later_issue_ns") == start
+        and all(x["last_target_maturity_ns"] < start for x in p["axes"].values()),
+        "SCORE_CUTOFF",
+    )
+    values, _, _ = task.year_reference(p, read(tr["initial_result"])["labels"])
+    need(
+        w.digest({k: v.numpy() for k, v in values.items()}) == tr["reference_sha256"],
+        "SCORE_REFERENCE",
+    )
+    return values
+
+
 def plan():
     p = read(ref(h.POLICY))
-    lane = p[PARENT_NAME.lower()]
+    previous = p[PARENT_NAME.lower()]
+    abort = read(PARENT)
+    need(
+        previous["terminal"] == PARENT
+        and abort["status"] == "ABORTED"
+        and previous["plan"] == abort["plan"]
+        and abort["failure"] == "'first_later_issue_ns'"
+        and previous["remaining_invocations"] == abort["remaining_invocations"] == 0
+        and not previous["execution_authorized"]
+        and "result" not in abort,
+        "SCORE_FAILED_PARENT",
+    )
+    a.diag.context.archive_verified(
+        previous["final_archive"], previous["plan"], "FINAL", name=PARENT_NAME
+    )
+    lane = p[TRAIN_NAME.lower()]
     goal = p["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     recent.require_dev(goal)
     qr = ref(QUALIFICATION)
@@ -45,12 +81,14 @@ def plan():
     )
     live = read(ref(RUNTIME))
     runner.cuda.core.future_cuda_require_runtime(live)
-    term = read(PARENT)
+    term = read(TRAIN_PARENT)
     fit = read(term["plan"])
     out = read(term["result"])
     tr = fit["trajectory"]
     need(
-        PARENT == lane["terminal"] == goal["evidence"]["post_hit_pepoch"]["terminal"]
+        TRAIN_PARENT
+        == lane["terminal"]
+        == goal["evidence"]["post_hit_pepoch"]["terminal"]
         and term["status"] == "COMPLETE"
         and term["exit_code"]
         == term["remaining_invocations"]
@@ -74,13 +112,13 @@ def plan():
         "SCORE_PARENT",
     )
     a.diag.context.archive_verified(
-        lane["final_archive"], lane["plan"], "FINAL", name=PARENT_NAME
+        lane["final_archive"], lane["plan"], "FINAL", name=TRAIN_NAME
     )
     init = read(tr["initial_plan"])
     dev = read(tr["dev_plan"])
     state = out["outputs"][w.CHECKPOINT]["arrays"]
     need(
-        h.typed(state, h.EVIDENCE / PARENT_NAME / w.CHECKPOINT).is_file()
+        h.typed(state, h.EVIDENCE / TRAIN_NAME / w.CHECKPOINT).is_file()
         and live["source_commit"] == head
         and all(
             live[k] == fit["metadata"]["runtime"][k]
@@ -117,9 +155,13 @@ def plan():
         "sequence_result",
         "origins",
         "axes",
+        "first_later_issue_ns",
         "function",
     )
     evidence = [
+        PARENT,
+        previous["plan"],
+        previous["final_archive"],
         ref(RUNTIME),
         tr["initial_plan"],
         tr["initial_result"],
@@ -136,7 +178,7 @@ def plan():
         all(ref(h.typed(v)) == v for v in evidence) and len(inputs) == 15,
         "SCORE_EVIDENCE",
     )
-    return dict(
+    candidate = dict(
         **{k: init[k] for k in keys},
         name=NAME,
         source_commit=head,
@@ -145,7 +187,7 @@ def plan():
         metadata=dict(runtime=live),
         evidence=evidence,
         parent_plan=term["plan"],
-        parent_terminal=PARENT,
+        parent_terminal=TRAIN_PARENT,
         parent_result=term["result"],
         parent_final=lane["final_archive"],
         inputs=inputs,
@@ -163,6 +205,26 @@ def plan():
         score=ep.evaluation(),
         activity_contract=native.dynamic_transition_contract()["contract_sha256"],
     )
+    original = read(previous["plan"])
+    need(
+        all(
+            candidate[k] == original[k]
+            for k in (
+                "inputs",
+                "trajectory",
+                "score",
+                "execution",
+                "parent_terminal",
+                "activity_contract",
+                "years",
+                "basis",
+                "maximum_native_forwards",
+            )
+        ),
+        "SCORE_MATCH",
+    )
+    checked_reference(candidate)
+    return candidate
 
 
 def truth(p, guard, year, tape):
@@ -568,16 +630,15 @@ def check_result(out, p):
 
 @torch.no_grad()
 def measure(p, guard):
-    tr = p["trajectory"]
     original = read(p["parent_result"])
-    reference, _, _ = task.year_reference(p, read(tr["initial_result"])["labels"])
+    reference = checked_reference(p)
     loaded, provider, *remaining = w.build(p, guard)
     del remaining
     models, opts = post.twins(loaded, reference)
     item = original["outputs"][w.CHECKPOINT]
     need(item["arrays"] == p["inputs"][w.CHECKPOINT], "SCORE_CHECKPOINT")
     arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
-    w.restore(models, opts, arrays, ep.STEPS, tr, FINAL)
+    w.restore(models, opts, arrays, ep.STEPS, p["trajectory"], FINAL)
     del arrays
     for m in models.values():
         m.eval()
@@ -595,7 +656,10 @@ def measure(p, guard):
     for yr in YEARS:
         years[str(yr)] = score_year(models, provider, p, guard, yr, tape, activity)
         print("FROZEN_SCORE", yr, years[str(yr)]["rows"], flush=True)
-    need(w.digest(w.snapshot(models, opts, ep.STEPS, tr)) == FINAL, "SCORE_IMMUTABLE")
+    need(
+        w.digest(w.snapshot(models, opts, ep.STEPS, p["trajectory"])) == FINAL,
+        "SCORE_IMMUTABLE",
+    )
     out = dict(
         years=years,
         native_forwards=sum(y["forwards"] for y in years.values()),

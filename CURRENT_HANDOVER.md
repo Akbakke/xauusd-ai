@@ -127,6 +127,12 @@ fem tidsrammer etter den eksisterende native måldefinisjonen. Et kjent
 motsatt treff bevares ved senere hull. Uavklart rekkefølge sensureres.
 Målingene kan ikke bekrefte netto etter handelskostnader.
 
+**Evaluering 001 avbrutt før innlasting.** Første plan manglet
+`first_later_issue_ns`. Terminal `51d04e84eeb6`, ingen modellprognoser.
+Kilde og avbrudd er arkivert. Plan 002 binder samme steg 1 109, samme
+utfall og samme vurdering. Planbyggeren skal gjenskape referansen
+fra TRAIN og kontrollere skillet mot 2025 før admisjon.
+
 **Hva modellen får tilbakemelding på.** Første treff innen +60 var
 entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628
 avgjort ved +15. En uavhengig beregning fra utfallstallene gjenga
