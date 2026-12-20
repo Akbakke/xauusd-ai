@@ -106,3 +106,39 @@ def without_direct_global(raw, probs, components):
     corrected = replace_side(probs, gap)
     corrected[components[:, 3] == 0] = probs[components[:, 3] == 0]
     return gap, corrected
+
+
+def innovations(issue, issued, raw, global_part, prior):
+    """Two strictly past centered log odds components at the +60 readout."""
+    need(
+        raw.shape == global_part.shape == issue.shape
+        and raw.dtype == global_part.dtype == np.float64
+        and np.isfinite(prior),
+        "CONTRAST_AXES",
+    )
+    components = np.column_stack((global_part, raw - global_part - prior))
+    out = []
+    for col in components.T:
+        drift, count = gap_from_history(issue, issued, col)
+        out.append(np.where(count > 0, col - drift, 0.0))
+    return np.column_stack(out), count
+
+
+def conditional_close(features, coefficients, prior, probs):
+    """No intercept fit. The zero vector reproduces the TRAIN prior for side."""
+    need(
+        features.shape == (len(probs), 2)
+        and coefficients.shape == (2,)
+        and np.isfinite(prior)
+        and np.isfinite(features).all()
+        and np.isfinite(coefficients).all(),
+        "CONTRAST_INPUTS",
+    )
+    gap = prior + features @ coefficients
+    p = replace_side(probs, gap)
+    need(
+        np.array_equal(p[:, 0], probs[:, 0])
+        and np.allclose(gap, np.log(p[:, 1]) - np.log(p[:, 2]), atol=1e-12, rtol=0),
+        "CONTRAST_PROBABILITY",
+    )
+    return gap, p

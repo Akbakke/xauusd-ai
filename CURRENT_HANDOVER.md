@@ -12,6 +12,19 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+### To vekter for sluttretning ved +60
+
+[PCONTRAST](gx1/audit/native_m5_post_hit_contrast_v1.py) beholder steg
+1 109, første treff, ordnet vending og sannsynlighet for lik kurs.
+Tren bare to vekter på avvik fra tidligere tilgjengelige prognoser siste
+sju døgn. Én gjelder det direkte globalleddet og én gjelder resten.
+Oppstart uten historikk bruker TRAIN-prior alene. Hver TRAIN-måned
+vektes til samme OPP-andel i tapsberegningen, uten endring av radtallet.
+Fire faste Newton-steg fra null. Lagre og verifiser vektene før åpning
+av arkivene for gjenbrukt DEV. Kontroller mot råprognosen, TRAIN-prior
+og ukesjustering med begge vekter lik én. Ingen ny epoke i nettverket,
+tilpasning på DEV, valg av terskel eller tilgang til TEST.
+
 ### Direkte globalt bidrag i sluttretningen
 
 [POST_HIT_CONTEXT](gx1/audit/native_m5_post_hit_context_v1.py) er fullført

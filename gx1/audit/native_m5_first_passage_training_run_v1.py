@@ -18,6 +18,7 @@ from gx1.audit import native_m5_first_passage_training_v1 as work
 from gx1.audit import native_m5_h1_linear_host_v1 as boot
 from gx1.audit import native_m5_post_hit_training_v1 as post
 from gx1.audit import native_m5_post_hit_epoch_v1 as epoch
+from gx1.audit import native_m5_post_hit_contrast_v1 as contrast
 
 f = work.f
 a, h, cuda, need = f.a, f.h, f.cuda, f.need
@@ -28,6 +29,7 @@ ROLES = dict(
 MOMENTUM = {"mwarm": 4, "mcold": 2, "mfit": 48}
 ROLES.update(zip(MOMENTUM, boot.MOMENTUM_STAGES, strict=True))
 ROLES.update(zip(post.STEPS, boot.POST_HIT_STAGES, strict=True))
+ROLES[contrast.ROLE] = boot.POST_CONTRAST
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -110,6 +112,9 @@ def qualify_inputs(role):
         masks=full["train_masks"],
         basis=full["basis"],
     )
+    if role == contrast.ROLE:
+        tr, selected = contrast.inputs(policy, full, lane, origins)
+        return ctx, full, tr, selected, lane
     if role in post.STEPS:
         tr, selected = post.inputs(role, policy, trajectory, full, lane)
         return ctx, full, tr, selected, lane
@@ -181,7 +186,7 @@ def qualified(ctx):
         and q["real_models_or_data_loaded"] is False
         and q["cases_passed"] > 0
         and q["name"] == ctx.name
-        and q["recipe"] == (epoch.recipe() if ctx.name == ROLES[epoch.ROLE] else post.recipe() if ctx.name in boot.POST_HIT_STAGES else work.recipe())
+        and q["recipe"] == (contrast.recipe() if ctx.name == boot.POST_CONTRAST else epoch.recipe() if ctx.name == ROLES[epoch.ROLE] else post.recipe() if ctx.name in boot.POST_HIT_STAGES else work.recipe())
         and all(ref(h.typed(b)) == b for b in q["sources"]),
         "PAIRED_SOURCES",
     )
@@ -239,9 +244,9 @@ def make(role):
         scale_result=full["scale_result"],
         data_result=full["data_result"],
         output_root=str(h.EVIDENCE / name),
-        output_names=[] if role in ("cold", "mcold", "pcold") else [work.CHECKPOINT],
+        output_names=[contrast.CK] if role == contrast.ROLE else [] if role in ("cold", "mcold", "pcold") else [work.CHECKPOINT],
         maximum_invocations=1,
-        updates_per_arm=post.STEPS[role]
+        updates_per_arm=contrast.STEPS if role == contrast.ROLE else post.STEPS[role]
         if role in post.STEPS
         else MOMENTUM[role]
         if role in MOMENTUM
@@ -282,6 +287,11 @@ def make(role):
             stop="Exact replay through step 36, compact parity every step, one continuation from original step 32, no qualification weights in fit. No DEV or TEST.",
             estimate="4 or 2 replay steps or 48 matched steps and frozen TRAIN scores. Internal limit 870 seconds.",
         )
+    if role == contrast.ROLE:
+        need(q["trajectory"] == trajectory and q["recipe"] == contrast.recipe(), "CONTRAST_LOCK")
+        plan.update(dev_scored=True, selection=False, question=contrast.QUESTION,
+                    stop="One TRAIN fit, freeze before reused DEV. No backbone updates, TEST, threshold tuning or selection.",
+                    estimate="Six cached archives and four two-dimensional Newton updates. Hard limit 870 seconds.")
     if role in post.STEPS:
         post.complete_plan(plan, q, read(ref(h.POLICY)))
     return plan
@@ -303,7 +313,7 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE))
         and p["full_epoch"] is (p["role"] == epoch.ROLE)
         and policy["full_epoch_training_allowed"] is (active and p["role"] == epoch.ROLE)
         and lane["TEST_authorized"]
@@ -442,7 +452,9 @@ def run(binding, role, dry):
     signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role == epoch.ROLE:
+        if role == contrast.ROLE:
+            out = contrast.measure(p, guard)
+        elif role == epoch.ROLE:
             out = epoch.measure(p, guard)
         elif role in post.STEPS:
             out = post.measure(p, guard)
@@ -458,7 +470,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (1 if role == contrast.ROLE else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -556,6 +568,8 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
+        if role == contrast.ROLE:
+            refs.extend(p["trajectory"]["evidence"])
         if role in post.STEPS:
             tr = p["trajectory"]
             refs.extend([tr["initial_plan"], p["order_result"], p["lead_result"]])

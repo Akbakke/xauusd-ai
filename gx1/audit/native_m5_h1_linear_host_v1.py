@@ -876,7 +876,31 @@ def post_hit_boot(name):
     return BootContext(name, terminal, previous_boot, name.lower())
 
 
+POST_CONTRAST = "M5_FIRST_PASSAGE_PCONTRAST_20261220_001"
+
+
+def post_contrast_boot():
+    prior = "M5_FIRST_PASSAGE_POST_HIT_CONTEXT_20261220_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    previous_boot = host.file_ref(EVIDENCE / (POST_HIT_STAGES[-1] + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+    need(terminal["sha256"] == "12c1fe52d8c97f3c662ed68ba51a2e131d17b6d788c47acff2a5ba7ab8c17d88"
+         and t["result"]["sha256"] == "55353913740f0515f4de39a567e2143aa90a67403a2a7a1c9293e2e6c18fac40"
+         and t["plan"]["sha256"] == "71de82441057babf3f7e34c292cc5bc603532976456c989c16c404a9da423f3d"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and r["plan"] == t["plan"] and t["source_unchanged"] and r["optimizer_updates"] == 0
+         and not t["test_data_used"] and not r["dev_fit"] and not t["relaunch_allowed"]
+         and previous_boot["sha256"] == "757ca1e6b77fd188edf7a67d9bdb98064d8031ffe4a25f8e4ed8673d7b5db791"
+         and host.read(previous_boot)["after"]["physical_windows_boot_id"]
+         == p["metadata"]["runtime"]["physical_windows_boot_id"], "POST_CONTRAST_PREDECESSOR")
+    return BootContext(POST_CONTRAST, terminal, previous_boot, POST_CONTRAST.lower())
+
+
 def passage_boot(name):
+    if name == POST_CONTRAST:
+        return post_contrast_boot()
     if name in POST_HIT_STAGES:
         return post_hit_boot(name)
     if name in MOMENTUM_STAGES:
@@ -978,7 +1002,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1000,7 +1024,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
