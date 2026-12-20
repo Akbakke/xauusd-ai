@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PATH_HISTORY_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PATH_HISTORY_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
-        "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
+        "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "PATH_HISTORY 001 complete. TRAIN rankings from strictly older scores, no stable directional evidence. No model calls, fitting, DEV scoring, TEST or promotion.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_path_history",
+      "latest_terminal_evidence_scope": "SWING 001 stopped at SWING_STATE without result. Archived and consumed. Training closed.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_swing",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8484,6 +8484,52 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
           "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_swing_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/CLAIM.json",
+          "sha256": "8b81336eaa1e9aa6d900be6c46838e2fb32a83e0017b0d479b1570a59e710eba"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "bb9f28ba9dda4ae753acce5b1bb56af1a415492bf88d921266bc2715d9e324d0"
+        },
+        "execution_authorized": false,
+        "failure": "EARLY_DEVELOPMENT_DATA_SWING_STATE",
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_FINAL.receipt.json",
+          "sha256": "6a36e137eb67d2e2dbb82f889064e82f1b75983332a4f69b32d4ed172b7d60b5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_PLAN.json",
+          "sha256": "a89781b5c59e7d6cda97b21814aebb625c2f6aeb6d642c41ff5c53ffdc422600"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_PREFLIGHT.json",
+          "sha256": "452599ee05a6a8dd67d3f2b4e79701457d5cc738feb8ac141802356a856da5d7"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "0d588b8022b972c7f6e4bdf11f01b9c056e783a73d0e827b26bb24c358a4e44c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_SOURCE.receipt.json",
+          "sha256": "3f7b8e3a0d6a97aa497ec49cad082196e62f4febd1b0582c99c3e0bc16d090f3"
+        },
+        "state": "ABORTED_CONSUMED",
+        "stdio": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_SWING_20261220_001.trainer.LO82hUA9.log",
+          "sha256": "1051d07db7b009edaf5bd9c91787826822f4ea812c50e78b8ab50bfd828430b0"
+        },
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
+          "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
         },
         "training_authorized": false
       },
@@ -12689,7 +12735,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
+      "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12771,7 +12817,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T06:30:54.071243+00:00",
+      "observed_utc": "2026-12-20T06:52:34.571589+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12805,7 +12851,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
+        "current_milestone": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -31637,6 +31683,41 @@
               "max_error": 0.0
             }
           },
+          "passage_swing_aborted": {
+            "explanation": "RANK 80_80 and SIDE_PRIMARY have the same sequence logits but five different +10 summary fields after tie correction. Requiring corrected scores to equal the older dictionary cannot be a valid replay check. No inference from aborted run.",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_FINAL.receipt.json",
+              "sha256": "6a36e137eb67d2e2dbb82f889064e82f1b75983332a4f69b32d4ed172b7d60b5"
+            },
+            "incompatible_reference_fields": [
+              ".by_minute.10.common.auc",
+              ".by_minute.10.common.brier",
+              ".by_minute.10.common.rank_spearman",
+              ".by_minute.10.known_side.auc",
+              ".by_minute.10.known_side.rank_spearman"
+            ],
+            "no_result": true,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_PLAN.json",
+              "sha256": "a89781b5c59e7d6cda97b21814aebb625c2f6aeb6d642c41ff5c53ffdc422600"
+            },
+            "previous": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/RESULT.json",
+              "sha256": "bf1a8fcd7a1981365e77cc0238d3c72bc35ef8c9f04a0f7362eb43e70a7f33e7"
+            },
+            "reference": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RANK_20261220_001/RESULT.json",
+              "sha256": "b994e3d64e60a720e5fef7b5c35e22a324a44b709ab57a2a21a3f8be53492437"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_SOURCE.receipt.json",
+              "sha256": "3f7b8e3a0d6a97aa497ec49cad082196e62f4febd1b0582c99c3e0bc16d090f3"
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
+              "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
+            }
+          },
           "passage_update_scope": "Complete. Four warm steps, exact replay of steps 3 and 4 after physical reboot from step 2. Separate boot for 32 steps per model from original INITIAL. No DEV, TEST, selection or scaling.",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
@@ -32341,9 +32422,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PATH_HISTORY_COMPLETE_NO_ACTIVE_TRAINING",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -33744,8 +33825,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PATH_HISTORY_20261220_001/TERMINAL.json",
-      "sha256": "7c565b6b20f42645d0dbe49ec55713e1130f128ff66a5ee0a02bfd68c728b5c7"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
+      "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -33759,9 +33840,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "PATH_HISTORY 001 complete. TRAIN rankings from strictly older scores, no stable directional evidence. No model calls, fitting, DEV scoring, TEST or promotion.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_path_history",
+    "latest_terminal_evidence_scope": "SWING 001 stopped at SWING_STATE without result. Archived and consumed. Training closed.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_swing",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -33774,7 +33855,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
+    "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -33826,7 +33907,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T06:30:54.071243+00:00",
+    "observed_utc": "2026-12-20T06:52:34.571589+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -34067,9 +34148,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PATH_HISTORY_COMPLETE_NO_ACTIVE_TRAINING",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -36898,6 +36979,52 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SOLO_RANK_20261220_001/TERMINAL.json",
       "sha256": "957f09cedf3bee308a32a9312812aea671b09b0ae5557d11d7bc124ebc8d2bb7"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_swing_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/CLAIM.json",
+      "sha256": "8b81336eaa1e9aa6d900be6c46838e2fb32a83e0017b0d479b1570a59e710eba"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "bb9f28ba9dda4ae753acce5b1bb56af1a415492bf88d921266bc2715d9e324d0"
+    },
+    "execution_authorized": false,
+    "failure": "EARLY_DEVELOPMENT_DATA_SWING_STATE",
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_FINAL.receipt.json",
+      "sha256": "6a36e137eb67d2e2dbb82f889064e82f1b75983332a4f69b32d4ed172b7d60b5"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_PLAN.json",
+      "sha256": "a89781b5c59e7d6cda97b21814aebb625c2f6aeb6d642c41ff5c53ffdc422600"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_PREFLIGHT.json",
+      "sha256": "452599ee05a6a8dd67d3f2b4e79701457d5cc738feb8ac141802356a856da5d7"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "0d588b8022b972c7f6e4bdf11f01b9c056e783a73d0e827b26bb24c358a4e44c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001_SOURCE.receipt.json",
+      "sha256": "3f7b8e3a0d6a97aa497ec49cad082196e62f4febd1b0582c99c3e0bc16d090f3"
+    },
+    "state": "ABORTED_CONSUMED",
+    "stdio": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_SWING_20261220_001.trainer.LO82hUA9.log",
+      "sha256": "1051d07db7b009edaf5bd9c91787826822f4ea812c50e78b8ab50bfd828430b0"
+    },
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
+      "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
     },
     "training_authorized": false
   },
@@ -44777,14 +44904,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Do not tune more schedules or partition step 80 scores further. Verify the remaining categorical consumption claim for mtf_smc_swing_state in the five-TF direction path. A changed embedding checksum alone cannot establish per-code consumption. Start from the existing normalization domain, physical mapping, compact one-hot encoding, sequence embedding indices and side-primary evidence. Use focused synthetic tests and verified metadata first. Preserve all eight families and native D1. Any additional TRAIN payload or checkpoint access requires its own admitted frozen scope. No new fit, DEV scoring, TEST, promotion or trading.",
-  "observed_utc": "2026-12-20T06:30:54.071243+00:00",
+  "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
+  "observed_utc": "2026-12-20T06:52:34.571589+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PATH_HISTORY_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
