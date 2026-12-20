@@ -6,13 +6,49 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### OPPOSITE 001 avventer kvalifisering
+### OPPOSITE 001 er fullført. Begge grenser ble nådd i 56,39 % av parene ved +60
 
-[Kontrollen](gx1/audit/native_m5_passage_opposite_v1.py) skal måle
-passering av motsatt 0,5 M5-ATR-grense etter første treff. Behold
-samme +5-anker, alle radene fra LEAD_COVERAGE og alle tidspunkter.
-Ukjent rekkefølge i samme bar og manglende åpne priser holdes atskilt.
-Ingen modellkall, tilpasning, DEV-skåring eller TEST. Se policy.
+**Ingen ny trening eller påvist edge.** [Kontrollen](gx1/audit/native_m5_passage_opposite_v1.py)
+følger samme TRAIN-rader og begge grenser på 0,5 M5-ATR fra +5.
+Etter et entydig første treff teller vi første senere M5-bar som når
+motsatt grense. Samme bar gir ukjent rekkefølge. En manglende forventet
+bar avbryter observasjonen av et uavklart treff. En allerede observert
+hendelse beholdes. Ingen modellkall, endrede vekter, DEV-skåring eller TEST.
+Se `paired_path_goal.evidence.passage_opposite` i NEXT_RUN_POLICY.
+
+**Samme par som ved +60 i LEAD_COVERAGE.** Blant 129 884 tilfeller der
+første treff og sluttretning stemte overens, nådde 42 686 også motsatt
+grense. Av 78 728 avvik hadde 74 946 et slikt treff. Prosentene i de
+to siste gruppene er betinget på henholdsvis samsvar og avvik. Begge
+gruppene er kjent først i ettertid.
+
+| År | Par | Begge | % | Begge ved samsvar | % | Begge ved avvik | % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2021 | 46394 | 25927 | 55,884 | 9374 | 32,427 | 16553 | 94,664 |
+| 2022 | 54057 | 30888 | 57,140 | 11196 | 33,495 | 19692 | 95,449 |
+| 2023 | 54019 | 30074 | 55,673 | 10930 | 32,268 | 19144 | 95,026 |
+| 2024 | 54142 | 30743 | 56,782 | 11186 | 33,216 | 19557 | 95,563 |
+| Samlet | 208612 | 117632 | 56,388 | 42686 | 32,865 | 74946 | 95,196 |
+
+**Alle 237 056 rader ved +60.** 59 644 nådde først OPP så NED og
+60 635 motsatt vei. 92 822 hadde kun én kjent side uten brudd, 16 440
+begge i første treffbar, 4 807 mistet observasjonen etter første treff,
+2 575 hadde ukjent første utfall og 133 ingen treff i kjent forløp.
+
+**Tilgjengelig for læring.** Ved +60 var 96 019 åpne observasjoner
+fortsatt relevante for det andre treffet, mot 126 for det første.
+I 2023 var det 25 261 og 35. Over alle tidspunkt var det 5 383 427 og
+341 214 slike observasjoner. De overlapper. Etter +150 var det ytterligere
+24 030 treff på motsatt side. Siste observerte andre treff kom ved +1250.
+Dette begrunner en separat syntetisk kontroll. Predikerbarhet, kalibrering,
+OPP-skjevhet og netto er fortsatt uavklart.
+
+**Kontroll.** Kilde `03710070f`, plan `5da8da994acc`, resultat
+`e9d0b86da229`, terminal `d3181daff814`, SOURCE `1c9ed1c6ed88`,
+FINAL `1498e08da3d2`. 178 og 10 medlemmer lest tilbake på samme disk.
+85 tester. 9,44 s kjøretid. Uavhengig beregning av tidligste passering
+for høy og lav hver for seg ga null avvik i 21 828 nye og 109 080
+tidligere tellefelt, inkludert kontrollen ved +10 og +60.
 
 ### LEAD_COVERAGE 001 er fullført. Første treff sier stadig mindre om senere sluttretning
 
@@ -1682,8 +1718,8 @@ RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
-PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001 og LEAD_COVERAGE 001
-er forbrukt.
+PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001, LEAD_COVERAGE 001
+og OPPOSITE 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1692,7 +1728,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se LEAD_COVERAGE 001 og CLOSE_AGREEMENT 001 ovenfor.
+står uløst. Se OPPOSITE 001 og LEAD_COVERAGE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -2171,9 +2207,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Mål passering av motsatt 0,5 M5-ATR-grense etter første treff fra +5.
-   Behold LEAD_COVERAGE som kontroll. Skill samme bar, kjent rekkefølge,
-   manglende pris og ingen passering. Ingen valg av horisont eller terskel.
+2. Kvalifiser en separat sannsynlighetsberegning for motsatt passering
+   på syntetiske data. Bevar førstetreffprognosen og skill ukjent rekkefølge
+   fra manglende pris. Ingen valg av horisont eller terskel.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

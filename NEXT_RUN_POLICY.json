@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_OPPOSITE_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_OPPOSITE_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
-        "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/TERMINAL.json",
+        "sha256": "d3181daff814627f928c032ac9b84001ec5c091918ab01fdabf8a3b1e462bac3"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "LEAD_COVERAGE 001 complete. TRAIN anchored at +5 across all 288 issue leads. Exact +60 replay. No model call, fitting, DEV scoring, TEST or promotion.",
+      "latest_terminal_evidence_scope": "OPPOSITE 001 complete. Frozen TRAIN only. Later opposite barrier and unchanged first-passage ledger. No fitting, model calls, DEV scoring, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_lead_coverage",
+      "latest_terminal_role": "paired_passage_opposite",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7657,6 +7657,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
           "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_opposite_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/CLAIM.json",
+          "sha256": "3a67d28f7652d98eab1043942aa8eb100da71a0f88a6d2f9f9211c949391ee3a"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "2ca416575dd09ab975d30d7bf68a3e5d8847dbf586f85d9b76890916fd7866ac"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_FINAL.receipt.json",
+          "sha256": "1498e08da3d2fa82b122e3dce41674d32672a4d1cf780ee6987f2abaf0a98ac7"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_PLAN.json",
+          "sha256": "5da8da994acc1a92ff3a44ffbad9e6d2b41cf9fb3bb33547aef5fa8196ff9e3c"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_PREFLIGHT.json",
+          "sha256": "b8b1eeb6180ac4a6e668f32bcfc5b905d83fbf499fbe26f592f5d6f743949ff6"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "b79a98d10a7eb70371bd53e135644b4448dbb836ae8b560cdc25565723c639a0"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+          "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_SOURCE.receipt.json",
+          "sha256": "1c9ed1c6ed887c4aa4bb5c664be7033337d1888775ab8ee229d586f4b926fa84"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/TERMINAL.json",
+          "sha256": "d3181daff814627f928c032ac9b84001ec5c091918ab01fdabf8a3b1e462bac3"
         },
         "training_authorized": false
       },
@@ -12464,7 +12509,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
+      "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12546,7 +12591,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:28:51.794005+00:00",
+      "observed_utc": "2026-12-20T05:36:36.899476+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12580,7 +12625,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
+        "current_milestone": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -23975,6 +24020,232 @@
             "test_data_used": false,
             "updates_per_arm": 4
           },
+          "passage_opposite": {
+            "TEST_authorized": false,
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "conclusion": "At +60 an opposite crossing occurs on 117632 of 208612 paired TRAIN paths. This includes 42686 of 129884 agreements and 74946 of 78728 disagreements. 96019 observed steps for the second event versus 126 for the first at +60. Additional coverage is not predictive performance. Directional bias unresolved, no new optimization or evidence of edge.",
+            "control_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "decision": "QUALIFY_OPPOSITE_SYNTHETIC_ONLY_NO_EDGE",
+            "definition": "All 288 issue leads. Keep +5 as the anchor only. Continue observing the other 0.5 ATR barrier after a unique first side until the first missing expected open. Separate no hit, same bar, ordered pairs, censored and still one-sided paths. Count second exposures by initial side. On identical comparable pairs, split agreement by second hit. Reproduce the entire prior grid and the matched +10 by +60 table.",
+            "dev_scored": false,
+            "exposure": {
+              "first": 341214,
+              "last_first": 150,
+              "last_second": 1375,
+              "last_second_event": 1250,
+              "matched": [
+                [
+                  6799,
+                  6001
+                ],
+                [
+                  51054,
+                  86341
+                ]
+              ],
+              "ordered_after_150": 24030,
+              "second": 5383427,
+              "second_after_150": 2849978,
+              "second_event_leads": 243
+            },
+            "focused_tests": 85,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_HOST_20261220T053308563901Z.json",
+              "sha256": "3b09541fab64813032eacc766198475e8e914487948cb046c32c1aabfa0cd2fe"
+            },
+            "hour": {
+              "2021": {
+                "first": 34,
+                "paired_table": [
+                  [
+                    933,
+                    19534
+                  ],
+                  [
+                    16553,
+                    9374
+                  ]
+                ],
+                "second": 21537,
+                "states": [
+                  26,
+                  10501,
+                  10335,
+                  3957,
+                  543,
+                  13152,
+                  13458,
+                  505,
+                  579
+                ]
+              },
+              "2022": {
+                "first": 28,
+                "paired_table": [
+                  [
+                    939,
+                    22230
+                  ],
+                  [
+                    19692,
+                    11196
+                  ]
+                ],
+                "second": 24515,
+                "states": [
+                  26,
+                  11569,
+                  12096,
+                  4098,
+                  710,
+                  15740,
+                  15754,
+                  700,
+                  555
+                ]
+              },
+              "2023": {
+                "first": 35,
+                "paired_table": [
+                  [
+                    1002,
+                    22943
+                  ],
+                  [
+                    19144,
+                    10930
+                  ]
+                ],
+                "second": 25261,
+                "states": [
+                  51,
+                  12119,
+                  12317,
+                  4090,
+                  722,
+                  15262,
+                  15451,
+                  615,
+                  621
+                ]
+              },
+              "2024": {
+                "first": 29,
+                "paired_table": [
+                  [
+                    908,
+                    22491
+                  ],
+                  [
+                    19557,
+                    11186
+                  ]
+                ],
+                "second": 24706,
+                "states": [
+                  30,
+                  12391,
+                  11494,
+                  4295,
+                  600,
+                  15490,
+                  15972,
+                  691,
+                  541
+                ]
+              },
+              "all": {
+                "first": 126,
+                "paired_table": [
+                  [
+                    3782,
+                    87198
+                  ],
+                  [
+                    74946,
+                    42686
+                  ]
+                ],
+                "second": 96019,
+                "states": [
+                  133,
+                  46580,
+                  46242,
+                  16440,
+                  2575,
+                  59644,
+                  60635,
+                  2511,
+                  2296
+                ]
+              }
+            },
+            "minimum_separation_ns": 90000000000000,
+            "model_weights_unchanged": true,
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "pair_axes": [
+              [
+                "first_up",
+                "first_down"
+              ],
+              [
+                "one_side",
+                "opposite_later"
+              ],
+              [
+                "disagree",
+                "agree"
+              ]
+            ],
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_PLAN.json",
+              "sha256": "5da8da994acc1a92ff3a44ffbad9e6d2b41cf9fb3bb33547aef5fa8196ff9e3c"
+            },
+            "raw_tape": {
+              "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+              "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+              "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+            },
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 154,
+            "state_order": [
+              "no_hit",
+              "up",
+              "down",
+              "both",
+              "unknown",
+              "up_down",
+              "down_up",
+              "up_censored",
+              "down_censored"
+            ],
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/TERMINAL.json",
+              "sha256": "d3181daff814627f928c032ac9b84001ec5c091918ab01fdabf8a3b1e462bac3"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 308,
+              "clock_cells": 5760,
+              "description": "Independent TRAIN replay with actual visited intervals and scalar Wilder ATR14. Locate the first high and low crossing separately inside the observed prefix without passing through a missing expected open. All annual state counts, ordered pairs, exposures and matched tables reproduced. No model scoring.",
+              "grid_cells": 103320,
+              "mismatches": 0,
+              "opposite_cells": 21828,
+              "retained_slots": 68272128
+            }
+          },
           "passage_past_rank": {
             "TEST_authorized": false,
             "arm_order": [
@@ -29388,7 +29659,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_OPPOSITE_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -30790,8 +31061,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/TERMINAL.json",
-      "sha256": "199bdfb85d5643fdfe85c6c1239ebc7c8f0dfd0b5d8121805c3132d90ec195ac"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/TERMINAL.json",
+      "sha256": "d3181daff814627f928c032ac9b84001ec5c091918ab01fdabf8a3b1e462bac3"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -30805,9 +31076,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "LEAD_COVERAGE 001 complete. TRAIN anchored at +5 across all 288 issue leads. Exact +60 replay. No model call, fitting, DEV scoring, TEST or promotion.",
+    "latest_terminal_evidence_scope": "OPPOSITE 001 complete. Frozen TRAIN only. Later opposite barrier and unchanged first-passage ledger. No fitting, model calls, DEV scoring, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_lead_coverage",
+    "latest_terminal_role": "paired_passage_opposite",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -30820,7 +31091,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
+    "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -30872,7 +31143,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:28:51.794005+00:00",
+    "observed_utc": "2026-12-20T05:36:36.899476+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -31114,7 +31385,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_OPPOSITE_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -33117,6 +33388,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MWARM_20261219_001/TERMINAL.json",
       "sha256": "fd1cb0643fd37497b470092066d922b417d57aba8cd12795d4b676460eecee51"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_opposite_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/CLAIM.json",
+      "sha256": "3a67d28f7652d98eab1043942aa8eb100da71a0f88a6d2f9f9211c949391ee3a"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "2ca416575dd09ab975d30d7bf68a3e5d8847dbf586f85d9b76890916fd7866ac"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_FINAL.receipt.json",
+      "sha256": "1498e08da3d2fa82b122e3dce41674d32672a4d1cf780ee6987f2abaf0a98ac7"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_PLAN.json",
+      "sha256": "5da8da994acc1a92ff3a44ffbad9e6d2b41cf9fb3bb33547aef5fa8196ff9e3c"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_PREFLIGHT.json",
+      "sha256": "b8b1eeb6180ac4a6e668f32bcfc5b905d83fbf499fbe26f592f5d6f743949ff6"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "b79a98d10a7eb70371bd53e135644b4448dbb836ae8b560cdc25565723c639a0"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+      "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001_SOURCE.receipt.json",
+      "sha256": "1c9ed1c6ed887c4aa4bb5c664be7033337d1888775ab8ee229d586f4b926fa84"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/TERMINAL.json",
+      "sha256": "d3181daff814627f928c032ac9b84001ec5c091918ab01fdabf8a3b1e462bac3"
     },
     "training_authorized": false
   },
@@ -41598,14 +41914,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "A first hit ends the original loss. On the same retained TRAIN rows at all 288 issue leads, measure how often the opposite 0.5 M5 ATR barrier is subsequently reached from the same +5 anchor. Separate ordered hits, same-bar ambiguity, known one-sided paths, no hit and censoring. Verify every LEAD_COVERAGE count, including +60 and the matched +10/+60 subset. Quantify how much endpoint agreement and disagreement conceals a second excursion. Check if opposite-side events add observed support beyond the first. Preserve weekly clock, missing opens and exact zero. One fresh frozen admission before payload access. No threshold or horizon selection, changed training labels, model calls, fitting, DEV scoring, TEST or trading.",
-  "observed_utc": "2026-12-20T05:28:51.794005+00:00",
+  "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
+  "observed_utc": "2026-12-20T05:36:36.899476+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_LEAD_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_OPPOSITE_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
