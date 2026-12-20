@@ -6,6 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### COMPACT_TIMING 001 er klar for kildekvalifikasjon
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_timing_v1.py) skal
+fordele tapet innen måned ved fast +60 på første mulige treff (+10)
+og senere treff. Én fryst prognose, ingen inndatabytter. De lagrede
+månedstallene mangler kombinasjonen av trefftid og +60-prognose.
+HIT_TIME dekker bare panelet på 8 192 rader. Krev samme 239 936 utfall,
+171 030 ved første mulighet og uendrede månedsresultater. Bruk
+trefftid kun i etterkontrollen. 83 fokuserte tester besto.
+Siste terminal er COMPACT_D1 001. Ingen aktiv eller klargjort plan.
+Trening, DEV og TEST er stengt.
+
 ### COMPACT_D1 001 er fullført. Behold opprinnelige inndata
 
 Ingen aktiv eller klargjort plan. Ingen påvist edge. Trening, DEV og
@@ -66,13 +78,6 @@ medlemmer kontrollert på samme disk. 97 tester, 1 601 tallkontroller og
 595 kontroller mot referansene. 2 058 fremoverpass med kompakt. Ingen
 gradienter eller oppdateringer. 137,69 s og 90 vaktsmålinger.
 Maks 49 °C GPU, 50 °C minne, 135,22 W og 600 MiB.
-
-**Neste kontroll.** Fordel tapet innen måned ved fast +60 på første
-mulige treff (+10) og senere treff. Ingen flere inndatabytter. De lagrede
-månedstallene mangler kombinasjonen av trefftid og +60-prognose.
-HIT_TIME dekker bare panelet på 8 192 rader. Kvalifiser egen fryst
-kontroll. Krev samme 239 936 utfall, 171 030 ved første mulighet og
-uendrede månedsresultater. Bruk trefftid kun i etterkontrollen.
 
 ### COMPACT_M5 001 er fullført. M5-bytte forklarer ikke svingningene
 
