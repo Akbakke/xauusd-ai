@@ -6,14 +6,60 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### CLOSE_AGREEMENT 001 avventer kvalifisering
+### CLOSE_AGREEMENT 001 er fullført. Første treff og sluttretning skilte lag i 37,74 %
 
-[Kontrollen](gx1/audit/native_m5_passage_close_agreement_v1.py) måler
-samsvar mellom første treff og fortegn på endringen fra eksakt M5-slutt
-ved +5 til +60. Gjenbruk PURGED_SIDE og de opprinnelige prognosene uten
-modellkall. Bevar eget regnskap for manglende åpne barer, dobbeltreff,
-null og annen ukjent retning. Ingen endring av mål, trening, DEV eller
-TEST. Se policy for status.
+**Ingen stabil retningsfordel påvist.** Ved fryst steg 80 ga sekvensen
+OPP på hver eneste målte rad. Kompakt fikk 20 færre riktige sluttretninger
+enn alltid OPP. Ingen økonomisk edge, ny trening eller aktiv plan. MFIT
+og alle fryste kontroller er forbrukt. Se
+`paired_path_goal.evidence.passage_close_agreement` i NEXT_RUN_POLICY.
+
+[Kontrollen](gx1/audit/native_m5_passage_close_agreement_v1.py) brukte
+prognosene fra SIGN_OFFSETS `cc6ca46532a9` og PURGED_SIDE-radene.
+Begge mål starter ved eksakt M5-slutt fem minutter etter utstedelse.
+Første side bruker første treff ved 0,5 M5-ATR innen +60. Sluttretning
+bruker fortegnet på prisendringen fra +5 til +60. Lik kurs er en egen
+observasjon. FLAT er ikke bestemt. Målingene bruker gjenbrukt TRAIN.
+
+**Samme rader.** 129 884 av 208 612 samsvarte. Første OPP endte NED
+38 927 ganger og første NED endte OPP 39 801 ganger. Kompakt slo alltid
+OPP med 950 riktige på første side og 106 på sluttretning. Dette utvalget
+krever at første treff ble entydig. Det vet vi først i ettertid.
+
+**Sluttretning uten krav om treff.** 16 180 flere utfall, hvorav 16 108
+med begge sider i samme bar og 72 uten treff. Her fikk kompakt 7 991
+riktige mot 8 117 ved alltid OPP. Det endret konklusjonen for samlet
+treff. Tabellen viser samsvar på parene og treff på alle sammenlignbare
+sluttretninger. Differansene er antall flere riktige med kompakt.
+
+| År | Par | Samsvar % | Sluttretninger | Sekvens og OPP % | Kompakt % | Mot OPP | Mot siste M5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2021 | 46394 | 62,310 | 50264 | 50,583 | 49,312 | −639 | +84 |
+| 2022 | 54057 | 61,835 | 58084 | 49,012 | 50,931 | +1115 | +880 |
+| 2023 | 54019 | 62,706 | 58070 | 49,370 | 50,606 | +718 | +649 |
+| 2024 | 54142 | 62,201 | 58374 | 51,956 | 49,877 | −1214 | +76 |
+| Samlet | 208612 | 62,261 | 224792 | 50,220 | 50,211 | −20 | +1689 |
+
+Kompakt slo siste M5 i alle fire år. Mot alltid OPP var to år svakere.
+Samlet balansert treff var 50,245 % for kompakt og 50,000 % for sekvens.
+AUC var 0,499488 og 0,497806. Førstesideprognosenes odds er ikke
+kalibrerte sannsynligheter for sluttretning. Ingen beslutninger endret.
+
+**Dekning og kontroll.** Av 237 056 beholdte utstedelser manglet 332
+prognose. 880 manglet siste nabobevegelse og 798 hadde lik M5-slutt
+blant de øvrige. Av 216 369 entydige første utfall mistet vi 177 med
+lik sluttkurs, 5 373 med brudd i åpne barer og 2 207 uten eksakt
+sluttbar etter øvrige krav. Ingen fremfylling. Ny beregning fra
+M5-prisene med skalar Wilder ATR14 og lokal helgeklokke ga null avvik
+for alle 262 883 radene utenfor vektoppdateringene. Sluttretninger
+`6fd4a4b5183b`, par `a3bf403c45fd`, alle sammenlignbare sluttutfall
+`c6f227b3c1b2`.
+
+Kilde `654cc5cea`, plan `7ba2c478490b`, resultat `3d5fe228c4d5`,
+terminal `b17033801a82`, SOURCE `fffd3b67aeb0`, FINAL `082da9469b3e`.
+172 og 10 medlemmer verifisert på samme disk. 86 tester og 288 uavhengige
+tallkontroller. 6,67 s. Opprinnelig prisfil før TEST avgrenset til
+TRAIN før måling. Ingen modellkall, DEV-skåring eller TEST.
 
 ### HIDDEN_CENTER 001 er fullført. Sentrering demper nivået og svekker rangeringen
 
@@ -1564,7 +1610,7 @@ RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
-PAST_RANK 001 og HIDDEN_CENTER 001 er forbrukt.
+PAST_RANK 001, HIDDEN_CENTER 001 og CLOSE_AGREEMENT 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1573,7 +1619,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se HIDDEN_CENTER 001 og PAST_RANK 001 ovenfor.
+står uløst. Se CLOSE_AGREEMENT 001 og HIDDEN_CENTER 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -2052,9 +2098,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller om første treff og sluttretning ved +60 fra samme +5-anker
-   forteller det samme. Bind samme TRAIN-rader, prisfelter og klokke før
-   ny fryst måling. Ingen ny måltilpasning eller trening.
+2. Avstem lagrede TRAIN-mål og tap mot +5-ankeret og dekningen av
+   sluttretning for alle 288 M5-tidspunkt. Behold +60 som kontroll og
+   +5 som anker. Ingen valg av horisont eller endring av treningsmål.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

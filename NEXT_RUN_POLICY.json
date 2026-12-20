@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_HIDDEN_CENTER_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_HIDDEN_CENTER_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HIDDEN_CENTER_20261220_001/TERMINAL.json",
-        "sha256": "5b477952db534cfe6a76a1d21e5cdad413497565eb874df908700eca338a2e80"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
+        "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "HIDDEN_CENTER 001 complete. Matched 32 frozen first directions on 8192 TRAIN sources and 8192 disjoint TRAIN probes. No steps, fitting, DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "CLOSE_AGREEMENT 001 complete. Frozen TRAIN step 80 choices with unchanged +5 anchor. Full terminal and paired eligibility separated. No fitting, selection, DEV scoring, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_hidden_center",
+      "latest_terminal_role": "paired_passage_close_agreement",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6398,6 +6398,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
           "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_close_agreement_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/CLAIM.json",
+          "sha256": "05b543ae6508deda1fd8904dbcabc6523896c148526b4af5d7858210e6b25467"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "5732f387919669bc7a346a21f72415c1ad9854775ab7f688269311b70a6ca2d7"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_FINAL.receipt.json",
+          "sha256": "082da9469b3e107f50df42bd73a4eb96d20cc9b809d6e382a31ffbc97eee1991"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_PLAN.json",
+          "sha256": "7ba2c478490b8b2e409f7ecc2984132cc7c5c31e7d4f2767dc71792449cbbd8e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_PREFLIGHT.json",
+          "sha256": "105c11522425df33af0a5192dfb57249b58082258aa32829b8fa528fff91b012"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "1672b9a77ed213589469537520366e05fa66161dbdcc3535deaf53ca31e0e75e"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/RESULT.json",
+          "sha256": "3d5fe228c4d564b79cef7873c51e9e607aeeb749132b133f279da1016e2585f4"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_SOURCE.receipt.json",
+          "sha256": "fffd3b67aeb0aa4f2eb262287882f4579202dffcd94810adb6f025aa250afacc"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
+          "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
         },
         "training_authorized": false
       },
@@ -12374,7 +12419,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop optimizer, centering, scheduling and ranking variants. Check relevance of the existing first-passage target to market direction. At the same fixed +60 minutes from issue, compare first side from the +5 M5 close at 0.5 M5 ATR to the sign of the +60 M5 close relative to the exact same +5 anchor. Start with verified TRAIN metadata and timing contracts. Use one exact frozen TRAIN admission if those sources support the needed close and full-path masks. Bind PURGED_SIDE rows and the immutable SIGN_OFFSETS archive. Check issue, +5, +60, calendar and causal price identities. Separate unresolved and double hits, exact zero, missing or discontinuous prices and all loss of support. Report paired confusion, agreement and fixed original forecasts versus always UP and last M5 on each target on the same known rows, also by year, with 2023 separate. No FLAT inference from zero, target replacement, refit, selection, DEV, TEST, order or profit claim.",
+      "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12456,7 +12501,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:04:51.903202+00:00",
+      "observed_utc": "2026-12-20T05:14:02.131902+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12490,7 +12535,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop optimizer, centering, scheduling and ranking variants. Check relevance of the existing first-passage target to market direction. At the same fixed +60 minutes from issue, compare first side from the +5 M5 close at 0.5 M5 ATR to the sign of the +60 M5 close relative to the exact same +5 anchor. Start with verified TRAIN metadata and timing contracts. Use one exact frozen TRAIN admission if those sources support the needed close and full-path masks. Bind PURGED_SIDE rows and the immutable SIGN_OFFSETS archive. Check issue, +5, +60, calendar and causal price identities. Separate unresolved and double hits, exact zero, missing or discontinuous prices and all loss of support. Report paired confusion, agreement and fixed original forecasts versus always UP and last M5 on each target on the same known rows, also by year, with 2023 separate. No FLAT inference from zero, target replacement, refit, selection, DEV, TEST, order or profit claim.",
+        "current_milestone": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12917,6 +12962,313 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_close_agreement": {
+            "TEST_authorized": false,
+            "available": [
+              [
+                0,
+                40,
+                32,
+                0,
+                0,
+                55
+              ],
+              [
+                0,
+                64973,
+                38927,
+                89,
+                2755,
+                1205
+              ],
+              [
+                0,
+                39801,
+                64911,
+                88,
+                2618,
+                1002
+              ],
+              [
+                0,
+                8077,
+                8031,
+                14,
+                133,
+                74
+              ],
+              [
+                699,
+                0,
+                0,
+                0,
+                1509,
+                13
+              ]
+            ],
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "close_order": [
+              "no_anchor",
+              "up",
+              "down",
+              "zero",
+              "open_gap",
+              "no_terminal"
+            ],
+            "close_sha256": "6fd4a4b5183b404a5e665dcd0d4866e564c656ebbf970316353e6991a6fb3490",
+            "comparison": {
+              "2021": {
+                "agree": 28908,
+                "disagree": 17486,
+                "first": {
+                  "compact_minus_last": 330,
+                  "compact_minus_up": 227,
+                  "compact_up": 5773,
+                  "correct_down": 20424,
+                  "correct_up": 2903,
+                  "n": 46394,
+                  "up": 23100
+                },
+                "matched": {
+                  "compact_minus_last": 174,
+                  "compact_minus_up": -495,
+                  "compact_up": 5773,
+                  "correct_down": 20063,
+                  "correct_up": 2896,
+                  "n": 46394,
+                  "up": 23454
+                },
+                "terminal": {
+                  "compact_minus_last": 84,
+                  "compact_minus_up": -639,
+                  "compact_up": 6141,
+                  "correct_down": 21742,
+                  "correct_up": 3044,
+                  "n": 50264,
+                  "up": 25425
+                }
+              },
+              "2022": {
+                "agree": 33426,
+                "disagree": 20631,
+                "first": {
+                  "compact_minus_last": 458,
+                  "compact_minus_up": 533,
+                  "compact_up": 15812,
+                  "correct_down": 19389,
+                  "correct_up": 7869,
+                  "n": 54057,
+                  "up": 26725
+                },
+                "matched": {
+                  "compact_minus_last": 886,
+                  "compact_minus_up": 1071,
+                  "compact_up": 15812,
+                  "correct_down": 19658,
+                  "correct_up": 7897,
+                  "n": 54057,
+                  "up": 26484
+                },
+                "terminal": {
+                  "compact_minus_last": 880,
+                  "compact_minus_up": 1115,
+                  "compact_up": 16809,
+                  "correct_down": 21195,
+                  "correct_up": 8388,
+                  "n": 58084,
+                  "up": 28468
+                }
+              },
+              "2023": {
+                "agree": 33873,
+                "disagree": 20146,
+                "first": {
+                  "compact_minus_last": 337,
+                  "compact_minus_up": 371,
+                  "compact_up": 32892,
+                  "correct_down": 10749,
+                  "correct_up": 16432,
+                  "n": 54019,
+                  "up": 26810
+                },
+                "matched": {
+                  "compact_minus_last": 611,
+                  "compact_minus_up": 677,
+                  "compact_up": 32892,
+                  "correct_down": 10902,
+                  "correct_up": 16449,
+                  "n": 54019,
+                  "up": 26674
+                },
+                "terminal": {
+                  "compact_minus_last": 649,
+                  "compact_minus_up": 718,
+                  "compact_up": 35038,
+                  "correct_down": 11875,
+                  "correct_up": 17512,
+                  "n": 58070,
+                  "up": 28669
+                }
+              },
+              "2024": {
+                "agree": 33677,
+                "disagree": 20465,
+                "first": {
+                  "compact_minus_last": 368,
+                  "compact_minus_up": -181,
+                  "compact_up": 34769,
+                  "correct_down": 9596,
+                  "correct_up": 17488,
+                  "n": 54142,
+                  "up": 27265
+                },
+                "matched": {
+                  "compact_minus_last": 4,
+                  "compact_minus_up": -1147,
+                  "compact_up": 34769,
+                  "correct_down": 9113,
+                  "correct_up": 17902,
+                  "n": 54142,
+                  "up": 28162
+                },
+                "terminal": {
+                  "compact_minus_last": 76,
+                  "compact_minus_up": -1214,
+                  "compact_up": 37250,
+                  "correct_down": 9955,
+                  "correct_up": 19160,
+                  "n": 58374,
+                  "up": 30329
+                }
+              },
+              "pooled": {
+                "agree": 129884,
+                "disagree": 78728,
+                "first": {
+                  "compact_minus_last": 1493,
+                  "compact_minus_up": 950,
+                  "compact_up": 89246,
+                  "correct_down": 60158,
+                  "correct_up": 44692,
+                  "n": 208612,
+                  "up": 103900
+                },
+                "matched": {
+                  "compact_minus_last": 1675,
+                  "compact_minus_up": 106,
+                  "compact_up": 89246,
+                  "correct_down": 59736,
+                  "correct_up": 45144,
+                  "n": 208612,
+                  "up": 104774
+                },
+                "terminal": {
+                  "compact_minus_last": 1689,
+                  "compact_minus_up": -20,
+                  "compact_up": 95238,
+                  "correct_down": 64767,
+                  "correct_up": 48104,
+                  "n": 224792,
+                  "up": 112891
+                }
+              }
+            },
+            "conclusion": "The two events disagree on 78728 of 208612 comparable TRAIN forecasts. Requiring a unique realized first hit removes 16180 otherwise eligible terminal observations and changes compact relative to always UP from minus 20 correct to plus 106. Sequence always chooses UP. No stable directional gain. The sign of terminal movement is not the original label, a FLAT class, a calibrated first-side probability or execution evidence.",
+            "decision": "KEEP_FIRST_AND_CLOSE_SEPARATE_NO_EDGE",
+            "definition": "Bind the PURGED_SIDE axis and original logits. Require exact +5 anchor and +60 endpoint, and all intervening scheduled open bars for terminal direction. Reconstruct source rows, latest adjacent move, M5 ATR14, first crossings including same-bar ties and old +60 labels. Keep zeros, unknowns and missing anchors distinct. Report joint counts and original choices, accuracy, balanced accuracy and ranking on identical known rows, and terminal-only coverage without conditioning on hits. Compare both models, always UP and adjacent M5. Report all years and pooled. No reuse of side probabilities as calibrated close probabilities.",
+            "dev_scored": false,
+            "first_order": [
+              "no_hit",
+              "up",
+              "down",
+              "both",
+              "unknown"
+            ],
+            "focused_tests": 86,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_HOST_20261220T051013915010Z.json",
+              "sha256": "1b246814f49d38c49d34185c34a0d753a190183640e0c8f8fca11790a081e494"
+            },
+            "minimum_separation_ns": 90000000000000,
+            "model_weights_unchanged": true,
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_PLAN.json",
+              "sha256": "7ba2c478490b8b2e409f7ecc2984132cc7c5c31e7d4f2767dc71792449cbbd8e"
+            },
+            "raw": [
+              [
+                0,
+                44,
+                34,
+                0,
+                0,
+                55
+              ],
+              [
+                0,
+                65436,
+                39216,
+                90,
+                2780,
+                1213
+              ],
+              [
+                0,
+                40077,
+                65368,
+                88,
+                2634,
+                1006
+              ],
+              [
+                0,
+                8131,
+                8086,
+                15,
+                134,
+                74
+              ],
+              [
+                880,
+                0,
+                0,
+                0,
+                1516,
+                179
+              ]
+            ],
+            "raw_tape": {
+              "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+              "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+            },
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/RESULT.json",
+              "sha256": "3d5fe228c4d564b79cef7873c51e9e607aeeb749132b133f279da1016e2585f4"
+            },
+            "score_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIGN_OFFSETS_20261220_001/UNVISITED_TRAIN_60.npz",
+              "sha256": "cc6ca46532a918353c8c76f07c1d092a8f89358139c31a6e4d5d5a8dba5f2e6c"
+            },
+            "sequence_forwards": 0,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 150,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
+              "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 288,
+              "description": "Physically verified both inputs. Rebuilt the full unvisited TRAIN axis from visited intervals and exact stamps. Scalar Wilder ATR, local New York weekend closure clock, separate first crossings and endpoint path with no later fill. Matched all unvisited labels, terminal direction digest, annual and pooled masks, counts and ranks via sorted negative forecasts. Also verified the excluded 16180 terminal rows, of which 16108 had a same-bar first hit.",
+              "first_discrepancies": 0,
+              "max_error": 0.0
+            }
           },
           "passage_closed_signs": {
             "TEST_authorized": false,
@@ -27819,7 +28171,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_HIDDEN_CENTER_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -29221,8 +29573,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HIDDEN_CENTER_20261220_001/TERMINAL.json",
-      "sha256": "5b477952db534cfe6a76a1d21e5cdad413497565eb874df908700eca338a2e80"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
+      "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -29236,9 +29588,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "HIDDEN_CENTER 001 complete. Matched 32 frozen first directions on 8192 TRAIN sources and 8192 disjoint TRAIN probes. No steps, fitting, DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "CLOSE_AGREEMENT 001 complete. Frozen TRAIN step 80 choices with unchanged +5 anchor. Full terminal and paired eligibility separated. No fitting, selection, DEV scoring, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_hidden_center",
+    "latest_terminal_role": "paired_passage_close_agreement",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -29251,7 +29603,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop optimizer, centering, scheduling and ranking variants. Check relevance of the existing first-passage target to market direction. At the same fixed +60 minutes from issue, compare first side from the +5 M5 close at 0.5 M5 ATR to the sign of the +60 M5 close relative to the exact same +5 anchor. Start with verified TRAIN metadata and timing contracts. Use one exact frozen TRAIN admission if those sources support the needed close and full-path masks. Bind PURGED_SIDE rows and the immutable SIGN_OFFSETS archive. Check issue, +5, +60, calendar and causal price identities. Separate unresolved and double hits, exact zero, missing or discontinuous prices and all loss of support. Report paired confusion, agreement and fixed original forecasts versus always UP and last M5 on each target on the same known rows, also by year, with 2023 separate. No FLAT inference from zero, target replacement, refit, selection, DEV, TEST, order or profit claim.",
+    "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -29303,7 +29655,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:04:51.903202+00:00",
+    "observed_utc": "2026-12-20T05:14:02.131902+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -29545,7 +29897,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_HIDDEN_CENTER_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -30289,6 +30641,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/TERMINAL.json",
       "sha256": "a23dc11ebb9810f3315b092f7475584b81645d06fa5cff3e972a832c13db1a55"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_close_agreement_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/CLAIM.json",
+      "sha256": "05b543ae6508deda1fd8904dbcabc6523896c148526b4af5d7858210e6b25467"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "5732f387919669bc7a346a21f72415c1ad9854775ab7f688269311b70a6ca2d7"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_FINAL.receipt.json",
+      "sha256": "082da9469b3e107f50df42bd73a4eb96d20cc9b809d6e382a31ffbc97eee1991"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_PLAN.json",
+      "sha256": "7ba2c478490b8b2e409f7ecc2984132cc7c5c31e7d4f2767dc71792449cbbd8e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_PREFLIGHT.json",
+      "sha256": "105c11522425df33af0a5192dfb57249b58082258aa32829b8fa528fff91b012"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "1672b9a77ed213589469537520366e05fa66161dbdcc3535deaf53ca31e0e75e"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/RESULT.json",
+      "sha256": "3d5fe228c4d564b79cef7873c51e9e607aeeb749132b133f279da1016e2585f4"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001_SOURCE.receipt.json",
+      "sha256": "fffd3b67aeb0aa4f2eb262287882f4579202dffcd94810adb6f025aa250afacc"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001/TERMINAL.json",
+      "sha256": "b17033801a82fd3b4e48e99ad2101d106d32f8cd9b868c56627c659d1d0e9d45"
     },
     "training_authorized": false
   },
@@ -39939,14 +40336,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop optimizer, centering, scheduling and ranking variants. Check relevance of the existing first-passage target to market direction. At the same fixed +60 minutes from issue, compare first side from the +5 M5 close at 0.5 M5 ATR to the sign of the +60 M5 close relative to the exact same +5 anchor. Start with verified TRAIN metadata and timing contracts. Use one exact frozen TRAIN admission if those sources support the needed close and full-path masks. Bind PURGED_SIDE rows and the immutable SIGN_OFFSETS archive. Check issue, +5, +60, calendar and causal price identities. Separate unresolved and double hits, exact zero, missing or discontinuous prices and all loss of support. Report paired confusion, agreement and fixed original forecasts versus always UP and last M5 on each target on the same known rows, also by year, with 2023 separate. No FLAT inference from zero, target replacement, refit, selection, DEV, TEST, order or profit claim.",
-  "observed_utc": "2026-12-20T05:04:51.903202+00:00",
+  "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
+  "observed_utc": "2026-12-20T05:14:02.131902+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_HIDDEN_CENTER_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_CLOSE_AGREEMENT_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
