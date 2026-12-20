@@ -21,6 +21,19 @@ Første side bruker første treff ved 0,5 M5-ATR innen +60. Sluttretning
 bruker fortegnet på prisendringen fra +5 til +60. Lik kurs er en egen
 observasjon. FLAT er ikke bestemt. Målingene bruker gjenbrukt TRAIN.
 
+**Kontroll av målet og tapet.** Alle fire årsarkivene har 288 horisonter
+og sju prisfelt. Første felt i `target_bps` bruker sluttkurs ved utstedelse
+som referanse. [Produsenten](gx1/contracts/native_m5_horizon_path_targets_v1.py)
+kan registrere en observert sluttkurs selv om en bar på veien mangler.
+[Treningskoden](gx1/audit/native_m5_first_passage_training_v1.py)
+fjerner `target_bps` og bruker `risk_end_lead` og `outcome` i
+[prefix_nll](gx1/models/native_m5_first_passage_risk_v1.py).
+Begge modeller lærer dermed første hendelse etter +5. De lærer ikke
+sluttretning direkte. Dette stemmer med gjeldende oppskrift. Ved videre
+kontroll må sluttendringen beregnes fra samme eksakte +5-pris som første
+treff. Hold sluttobservasjon, sammenhengende forløp og kjent første
+side atskilt. Fem kildeidentiteter og fire årshoder er kontrollert.
+
 **Samme rader.** 129 884 av 208 612 samsvarte. Første OPP endte NED
 38 927 ganger og første NED endte OPP 39 801 ganger. Kompakt slo alltid
 OPP med 950 riktige på første side og 106 på sluttretning. Dette utvalget
@@ -2098,9 +2111,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Avstem lagrede TRAIN-mål og tap mot +5-ankeret og dekningen av
-   sluttretning for alle 288 M5-tidspunkt. Behold +60 som kontroll og
-   +5 som anker. Ingen valg av horisont eller endring av treningsmål.
+2. Mål dekningen ved alle 288 M5-tidspunkt med +5 som anker og eksakt
+   +60-kontroll. Kontrollerte mål- og tapsdefinisjoner står under
+   CLOSE_AGREEMENT 001. Ingen valg av horisont eller nytt treningsmål.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

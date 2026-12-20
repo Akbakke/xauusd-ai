@@ -12419,7 +12419,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
+      "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12501,7 +12501,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:14:02.131902+00:00",
+      "observed_utc": "2026-12-20T05:16:18.276289+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12535,7 +12535,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
+        "current_milestone": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -13176,6 +13176,47 @@
               }
             },
             "conclusion": "The two events disagree on 78728 of 208612 comparable TRAIN forecasts. Requiring a unique realized first hit removes 16180 otherwise eligible terminal observations and changes compact relative to always UP from minus 20 correct to plus 106. Sequence always chooses UP. No stable directional gain. The sign of terminal movement is not the original label, a FLAT class, a calibrated first-side probability or execution evidence.",
+            "contract_audit": {
+              "conclusion": "Column zero is the terminal close change since issue. Its observation mask alone allows missing intervening prices. The shared training path discards target_bps and trains both arms on observed at-risk labels after the +5 anchor. Neither a directly trained terminal sign nor price from +5 can be inferred from a single stored column. Preserve the two definitions. Reconstruct anchored changes from exact M5 prices with separate masks, never by treating the issued-reference field as a +5 target.",
+              "data_plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001_PLAN.json",
+                "sha256": "28589bd75d2c0561217bf4a57d2a0d27b64745a185845d6ff926d9bf98c74ab7"
+              },
+              "issued_anchor": "exact_observed_native_M5_close_at_issue_same_reference_all_horizons",
+              "issued_terminal": "exact_close_at_issue_plus_horizon_minus_issue_close_not_increment_sign_agreement",
+              "leads": 288,
+              "physical_payload_opens": 0,
+              "question_policy_sha256": "5bc7027ece27f26f9f88b0fa57c8ffb53b706a0cee7ba63e3c37d8aa92f48293",
+              "sources": [
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/contracts/native_m5_horizon_path_targets_v1.py",
+                  "sha256": "ef6596832ce17440ccae9c098239187f6950a51924855415eecfc5f45fbb3a61"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_passage_initial_v1.py",
+                  "sha256": "f0740552572c23444a0175ab006aec18beb4ff291e9cfc5c7d60971e05c73937"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_side_diagnostic_v1.py",
+                  "sha256": "5da4b5f264e2a41fdfd86846c3f1dacf1de3dde0c97625847a03ca5a8e79de86"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_passage_training_v1.py",
+                  "sha256": "c38fb1880a162daa3f0a5a8536a70ca91e9cc2d34e183d35e50a4ebc595af995"
+                },
+                {
+                  "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_risk_v1.py",
+                  "sha256": "5a77e581cacb2287b9c3e013ca63758c9af525c66e787b8d10cd3483cabb0e10"
+                }
+              ],
+              "training_delay_bars": 1,
+              "training_loss": "prefix_nll, nominal 256, unchanged 0.5 M5 control",
+              "training_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "verified_annual_headers": 4
+            },
             "decision": "KEEP_FIRST_AND_CLOSE_SEPARATE_NO_EDGE",
             "definition": "Bind the PURGED_SIDE axis and original logits. Require exact +5 anchor and +60 endpoint, and all intervening scheduled open bars for terminal direction. Reconstruct source rows, latest adjacent move, M5 ATR14, first crossings including same-bar ties and old +60 labels. Keep zeros, unknowns and missing anchors distinct. Report joint counts and original choices, accuracy, balanced accuracy and ranking on identical known rows, and terminal-only coverage without conditioning on hits. Compare both models, always UP and adjacent M5. Report all years and pooled. No reuse of side probabilities as calibrated close probabilities.",
             "dev_scored": false,
@@ -29603,7 +29644,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
+    "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -29655,7 +29696,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:14:02.131902+00:00",
+    "observed_utc": "2026-12-20T05:16:18.276289+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -40336,8 +40377,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep first passage and terminal price direction separate. Use CLOSE_AGREEMENT as an exact +60 control. Audit the existing TRAIN target contract before adding any model objective. Determine which of the existing 288 M5 leads provide the exact close relative to the delayed +5 anchor, which are comparable to a unique first side, and where the two outcomes differ. Preserve +5 as the anchor and report all later leads without selecting one. Separate terminal coverage independent of first-hit availability, exact zero, missing scheduled open, scheduled closure and ambiguous first hits. Verify the source and loss semantics, reuse existing results, and require a new exact admission before any payload reads. No optimizer or score experiments, new training, DEV, TEST, trading or deployment.",
-  "observed_utc": "2026-12-20T05:14:02.131902+00:00",
+  "next_action": "The TRAIN target and loss sources are verified. Reuse the original exact tape restricted to TRAIN and the verified PURGED_SIDE axis in one newly qualified, frozen coverage check. At each of the 288 fixed issue leads compare the exact observed close versus the +5 close and unique first-passage direction. Treat +5 as anchor only. Keep terminal-observed, contiguous-path and first-passage masks separate, including exact zero, scheduled closure, missing expected opens and ambiguous first hits. Reproduce CLOSE_AGREEMENT at +60 exactly. No selection across horizons, change of targets, new training, optimizer, model calls, DEV evaluation, TEST or trading.",
+  "observed_utc": "2026-12-20T05:16:18.276289+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
