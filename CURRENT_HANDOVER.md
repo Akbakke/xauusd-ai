@@ -79,19 +79,48 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### Fryst AdamW-kontroll av tidsvarianten
+### TIMING_ADAMW 001 fullført – forkast tidsvarianten for retningslæring
 
-[Kontrollen](gx1/audit/native_m5_passage_timing_adamw_v1.py)
-binder siste hele batch i 2023, indeks 275 med 256 rader. Senere
-kontroll omfatter alle 70 943 utstedelsene i 2024, separat per
-UTC-kvartal og samlet. Ved +60 vurderes bare entydige treff med kjent
-siste M5-fortegn ulik null. Beregn første AdamW-retning fra samme
-startvekter og samme dropout. Ingen parametere eller momenter oppdateres.
+**Sekvensens årsresultat skjulte svakere skille i siste kvartal.**
+[Kontrollen](gx1/audit/native_m5_passage_timing_adamw_v1.py) beregnet
+første AdamW-retning på siste hele batch i 2023. Begge startmodeller
+brukte de samme 256 radene, samme dropout og fryst grunnlag før 2024.
+352 åpne risikoceller ga tap. Ingen av de fire gradientene ble klippet.
+Ingen faktisk oppdatering. Alle 70 943 senere TRAIN-utstedelser i 2024
+ble gjennomgått. 64 831 inngikk i sammenligningen av retning ved +60.
 
-For begge modeller kreves bedre og positivt skille, bedre rangering
-over 0,5 innen kvartal og treffminutt, bedre og negative deriverte for
-Brier og sidetap samt ingen forverring av absolutt OPP-avvik i hele
-2024 og i fjerde kvartal. Lokale deriverte gir ingen treningsadgang.
+Skille er forskjellen i beregnet endring av P(OPP gitt entydig treff)
+på faktiske OPP og NED. Skille og Brier-derivert i milliondeler.
+AUC rangerer endringen innen samme UTC-kvartal og treffminutt.
+Tallet gjelder lokale deriverte ved start. Ingen av disse tallene
+måler treffsikkerheten til en nytrent modell.
+
+| Modell og periode | Skille før | Delt tid | AUC før | Delt tid | Brier før | Delt tid |
+|---|---:|---:|---:|---:|---:|---:|
+| Sekvens 2024 | +0,711 | +1,169 | 0,500656 | 0,500813 | −10,180 | −14,572 |
+| Sekvens Q4 | −0,375 | −0,755 | 0,502885 | 0,503711 | −7,406 | −10,448 |
+| Kompakt 2024 | −1,245 | −1,725 | 0,499812 | 0,499095 | −1,958 | −2,018 |
+| Kompakt Q4 | +1,479 | +0,712 | 0,504776 | 0,502367 | −1,826 | −1,548 |
+
+Begge modeller måtte bedre skille, rang, sidetap og Brier uten å
+forverre nivåfeilen både i året og Q4. Bare årsresultatet for sekvens
+besto. I Q4 økte sekvensens OPP-sannsynlighet mer ved faktiske NED
+enn ved faktiske OPP. Bedre AUC innen treffminutt var utilstrekkelig.
+
+**Etterkontroll.** Startnivå 49,798 % OPP mot 50,568 % observert.
+Vi delte endringen i Brier i bidrag fra nivå og skille. Nivå forklarte
+94,79 % av sekvensens årsforbedring. Begge modeller fikk bedre skille
+bare i Q2. Vi tok ut hvert kvartal etter tur. Uten Q2 gikk sekvensens
+skille fra −0,116 til −0,847. Overlappende forløp er ikke uavhengige.
+
+167 fokuserte tester besto. Analytisk gradient normaliserer nå over
+utfall ved hvert tidspunkt. Største avvik i kontroll av deriverte på
+første og siste evalueringsbatch var 4,45 × 10⁻¹⁶ eller mindre.
+Kilde `a364eadaf`, terminal `59c2a239b8e8`, resultat `134c5b8ed0a5`.
+SOURCE og FINAL med 241 og 10 medlemmer verifisert på samme disk.
+203,42 s, 132 målinger, maks GPU 60 °C, minne 68 °C, 195,85 W og
+4 572 MiB. Tilstand, masker og tilfeldighet kontrollert. Se
+`paired_path_goal.evidence.passage_timing_adamw`. Ingen DEV eller TEST.
 
 ### Egen tidsvariant – lavere tidstap, uendret startretning
 
@@ -260,11 +289,12 @@ En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
 
-**Neste kontroll** er å måle om det første beregnede AdamW-steget
-ville gitt bedre retningsskille på senere 2024-rader med tidsvarianten.
-Bind tidligere oppdateringsbatch og senere sammenligningsrader på forhånd.
-Krev egne startbindinger og samme utgangspunkt for øvrig. Bare fryst
-kontroll etter kvalifisering. Ingen oppdateringer, innsamling eller TEST.
+**Neste kontroll** gjelder AdamW på ordinær startfordeling.
+Mål virkningen av felles nevner for par av OPP- og NED-koordinater.
+Bruk siste hele batch som ender i hver av de 12 månedene i 2023 og
+krev samsvar med desember ovenfor. Hvert forslag starter på nytt fra
+samme fryste utgangspunkt. Kontroller 2024 og Q4 med og uten hver
+enkelt kildemåned. Kun fryste deriverte etter egen kvalifisering.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
@@ -3105,7 +3135,7 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 1. Prioriter fersk, uavhengig historikk etter tilpasningsgrensen.
    For en kronologisk TRAIN-kontroll er PREFIX 001 fryst før 2024.
    Begge startmodeller er kontrollert på alle 212 420 rader.
-   Hold tidsvarianten separat. Skill oppvarming, normalisering og rader brukt
+   Tidsvarianten er forkastet. Skill oppvarming, normalisering og rader brukt
    til oppdatering. Kvalifiser endret rapportering og målkode før bruk.
    Ingen ny søking etter modellvalg i 2006–2008. Ved endret kalender
    kreves versjonert øktbevis for
