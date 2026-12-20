@@ -28,6 +28,7 @@ from gx1.audit import native_m5_passage_conditional_initial_v1 as conditional
 from gx1.audit import native_m5_passage_conditional_batches_v1 as batches
 from gx1.audit import native_m5_passage_interleave_v1 as interleave
 from gx1.audit import native_m5_passage_distance_v1 as distance
+from gx1.audit import native_m5_passage_compact_blocks_v1 as blocks
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -47,7 +48,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is conditional
         or job is batches
         or job is interleave
-        or job is distance,
+        or job is distance
+        or job is blocks,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -280,7 +282,8 @@ def finalize(ref, *, job=f):
         or job is conditional
         or job is batches
         or job is interleave
-        or job is distance,
+        or job is distance
+        or job is blocks,
         "FROZEN_JOB",
     )
     h.capped()
@@ -348,6 +351,7 @@ def finalize(ref, *, job=f):
                             batches,
                             interleave,
                             distance,
+                            blocks,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -403,6 +407,7 @@ if __name__ == "__main__":
                 batches,
                 interleave,
                 distance,
+                blocks,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

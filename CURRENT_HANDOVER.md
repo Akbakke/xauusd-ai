@@ -6,6 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Kompaktmodellen innen kalendermåneder ved fryst steg 80
+
+[Kontrollen](gx1/audit/native_m5_passage_compact_blocks_v1.py) er klar
+for kildekvalifikasjon. M5_DISTANCE 001 er siste terminal. Ingen aktiv
+eller klargjort plan. 100 fokuserte tester besto.
+
+Bruk de samme radene uten vektoppdatering ved +60 og begge avstander.
+Sammenlign med alltid OPP, alltid NED og siste M5-retning. Kontroller
+AUC innen samme måned, også med lik siste retning. Bruk alle 48 måneder,
+16 kvartaler og tolv tidspunkt per time. Ingen terskelvalg, trening, DEV
+eller TEST.
+
 ### M5_DISTANCE 001 er fullført. Behold opprinnelig mål
 
 Ingen aktiv eller klargjort plan. Den lille treningstesten MFIT er brukt
@@ -71,11 +83,6 @@ Kilde `239142fbb`, plan `a41c6b7fe541`, terminal `64d98a2a1d33`, resultat
 medlemmer kontrollert på samme disk. 127 tester, 5 390 tallkontroller,
 1 365 fremoverpass per modell og null gradienter eller oppdateringer.
 750,52 s, 472 vaktsmålinger, maks 63 °C GPU, 72 °C minne, 198,39 W og 6 184 MiB.
-
-**Neste kontroll.** Undersøk om kompaktmodellens svake utslag i treff
-holder innen måneder og sammenhengende tidsblokker mot alltid OPP,
-alltid NED og siste M5-retning. Bind samme TRAIN-rader og begge avstander
-ved +60 på forhånd. Ta høyde for overlapp. Ingen terskelvalg eller ny trening.
 
 ### INTERLEAVE 001 er fullført. Ny batchfordeling forkastes
 

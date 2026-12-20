@@ -116,6 +116,7 @@ def test_only_frozen_diagnosis(dry):
         run.batches,
         run.interleave,
         run.distance,
+        run.blocks,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):
