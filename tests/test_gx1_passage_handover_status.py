@@ -57,6 +57,7 @@ def _passage(repo, role, stage):
         ("m5_distance", "M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001"),
         ("compact_blocks", "M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_001"),
         ("compact_blocks", "M5_FIRST_PASSAGE_COMPACT_BLOCKS_20261220_002"),
+        ("compact_m5", "M5_FIRST_PASSAGE_COMPACT_M5_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

@@ -6,6 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### COMPACT_M5 001 er klar for kildekvalifikasjon
+
+[Fryst M5-kontroll](gx1/audit/native_m5_passage_compact_m5_v1.py).
+COMPACT_BLOCKS 002 er siste terminal. Ingen aktiv eller klargjort plan.
+99 fokuserte tester besto. Ingen ny trening, DEV eller TEST.
+
+Ved steg 80 gjenskapes de 32 byttene fra DIAGNOSIS med M5-inndata fra
+4 096 tidligere TRAIN-rader. Bare M5 byttes. Mål nivå og andel OPP ved
++60 på alle gyldige prognoser før utfall, deretter rangering på opprinnelig
+0,5 M5-ATR innen måned. Kontroller at bidrag fra de fem tidsrammene,
+grunnnivå og avrunding summerer til prognosen.
+
 ### COMPACT_BLOCKS 002 er fullført. Retningsskillet holder ikke innen måned
 
 Ingen aktiv eller klargjort plan. Ingen påvist edge. Trening, DEV og TEST
@@ -57,11 +69,6 @@ medlemmer kontrollert på samme disk. 103 tester, 1 340 tallkontroller,
 1 109 fremoverpass med kompakt. Ingen sekvensprognoser, gradienter eller
 oppdateringer. 111,75 s, 74 vaktsmålinger. Maks 50 °C GPU, 52 °C minne,
 137,94 W og 558 MiB.
-
-**Neste kontroll.** Undersøk hvorfor OPP-andelen varierer så mye.
-Begynn med eksisterende M5-bytte i DIAGNOSIS. Skill forskyvning i
-prognosenivå fra endring i rangering innen måned ved opprinnelig
-0,5 M5-ATR og +60 på fryst TRAIN. Behold alle familier og tidsrammer.
 
 ### COMPACT_BLOCKS 001 er avbrutt og forbrukt
 
