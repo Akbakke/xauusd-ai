@@ -13314,7 +13314,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
+      "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13396,7 +13396,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:46:13.122151+00:00",
+      "observed_utc": "2026-12-20T12:49:59.619156+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13430,7 +13430,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
+        "current_milestone": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -38181,6 +38181,175 @@
               }
             }
           },
+          "passage_recent_readout_spec": {
+            "base_commit": "e84bc2491658586155439a4f50a7a7269c633bb4",
+            "batches_per_arm": {
+              "2025": 277,
+              "2026": 136
+            },
+            "bindings": {
+              "2021": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/YEAR_2021.npz",
+                "sha256": "8a45d1571a28127dc1dccb6ca7bf137aa41ea3739216b839d2364aa0d1627bd0"
+              },
+              "2025": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/YEAR_2025.npz",
+                "sha256": "f1675e4a566eafd7e197474d506b3a112cf2d663ad24bb00572ca05b492e6523"
+              },
+              "2026": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/YEAR_2026.npz",
+                "sha256": "21bf9050b210b44812596d6fde4d8c45a44f8ed0d41bf205e7981fb73fd489b3"
+              },
+              "PAIRED_STATE.npz": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/PAIRED_STATE.npz",
+                "sha256": "e957307b501f9e14ef451c2c9dcb0fa4b33c48b7262e5a1b0ec62ec2211e2d7e"
+              },
+              "PASSAGE_2021.npz": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INITIAL_20261218_001/PASSAGE_2021.npz",
+                "sha256": "a148a494c8fce4ce4cdb3ce8fc57db0a8534ebe8a0d0e89ace628205c9a48175"
+              },
+              "PASSAGE_SHARED_INITIAL.npz": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_20261218_001/PASSAGE_SHARED_INITIAL.npz",
+                "sha256": "d5b1ea9b579838d24595ae7645ca3b94515c670e05b25787728a904f2a98cc9a"
+              },
+              "SEQUENCE_INITIAL.npz": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_20261219_001/SEQUENCE_INITIAL.npz",
+                "sha256": "435bace27d1d6fbb0bf64f99a1eb2173fe04c87e31326153f0cd0eee50993716"
+              },
+              "feature_archive": {
+                "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.npz",
+                "sha256": "5630e2d383f26dc90e4cab1aed56947b143968ddc09f5b9eb8fa61c7bbb5b58b"
+              },
+              "raw_tape": {
+                "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TARGETS.npz",
+                "sha256": "49be65ca13f79b3a97eb869cb63bf4718ddc166f1178465857a31e93dc236e3b"
+              }
+            },
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "actual_dev_replay_done": false,
+              "archived_horizon_support": 14,
+              "bound_inputs": 9,
+              "identical_probability_matrices": 3,
+              "legacy_synthetic_checks": 252,
+              "matched_source_functions": [
+                "optimizer",
+                "manifest",
+                "snapshot",
+                "restore",
+                "partition",
+                "build",
+                "forward",
+                "peak_move"
+              ],
+              "metadata_only": true,
+              "synthetic_tie_control": "An artificial rounded pair with true equal odds gives 2 raw calls versus 2 corrected ties. No inference of a new DEV discrepancy."
+            },
+            "desired_horizons_minutes": [
+              10,
+              15,
+              20,
+              25,
+              30,
+              45,
+              60
+            ],
+            "dev_axes": {
+              "2025": {
+                "first_issue_ns": 1735772700000000000,
+                "first_source_row": 1109657,
+                "issue_ns_sha256": "04629170e0307667f8728183403ce8fe5ccc435db6c41b1848032b769d7f9e0c",
+                "last_issue_ns": 1767138900000000000,
+                "last_source_row": 1180313,
+                "last_target_maturity_ns": 1767225300000000000,
+                "rows": 70657,
+                "source_rows_sha256": "1d244b96c44f6438b19d98e6555e6e47835a75ad888351c15386611ff531ecb4"
+              },
+              "2026": {
+                "first_issue_ns": 1767308700000000000,
+                "first_source_row": 1180579,
+                "issue_ns_sha256": "c93d37c934d1a402b2c5fd5e66dcdd99d11141fcbb1022d62ac03ce18fd36c58",
+                "last_issue_ns": 1782777300000000000,
+                "last_source_row": 1215236,
+                "last_target_maturity_ns": 1782863700000000000,
+                "rows": 34658,
+                "source_rows_sha256": "220a16539a170dd2516970ca7f3e14c0e99fc9e83788f3fd7f43a9950222f4be"
+              }
+            },
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "execution_authorized": false,
+            "extension": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/TERMINAL.json",
+              "sha256": "baab01edbaf22cf0fded92c779abe214f54a09baacf5a5e07a650bf7222e2d1f"
+            },
+            "later_inputs": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001_PLAN.json",
+              "sha256": "aa781bb7744a5a25ec19ddfa44926539b726e9849abc2dd7f387a76f8baef623"
+            },
+            "later_reference": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/RESULT.json",
+              "sha256": "a03f39e272e841edeb3048c0c98c5bcb1d8d11d43d5151951877be7d4ccaed0a"
+            },
+            "legacy": "Reconstruct the exact original aggregate report for each window and every horizon from the same probabilities including sign(UP mass minus DOWN mass). Verify yearly axes, original 287-lead coverage, prefix NLL, rates, calls and absence of retraining. Report any discrepancies from exact gap handling separately. One archived compact tie at +10 in 2025. Stop if legacy reconciliation fails. No retuning or promotion.",
+            "market_rows_read": 0,
+            "metadata_bindings": {
+              "data_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+                "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+              },
+              "origins": {
+                "compact": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_20261218_001/RESULT.json",
+                  "sha256": "f40b906a8604b337d58873e1bebd4ce6d5dbb41f468e79b8ce5d17e0108158ad"
+                },
+                "sequence": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_20261219_001/RESULT.json",
+                  "sha256": "34316e71e5146205cf02eded8b19aae5738c3e6a709eca2bb1dfd91d9a8b54e9"
+                }
+              },
+              "scale_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+                "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+              },
+              "sequence_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_RESTORE_20261219_001/RESULT.json",
+                "sha256": "c690c86335fc3aed84cbfc9e897017050f7d8c736cb38262eab3ca9aeb52138f"
+              },
+              "snapshot": {
+                "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+                "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+              }
+            },
+            "model_forwards": 0,
+            "month_contract": "Original UTC issue. All 12 months 2025 and six Jan-Jun 2026. First-hit +60 primary at 0.5 M5 ATR from +5. All seven horizons descriptive, no choosing by wins. Same eligible rows for both arms, continuation, always UP/DOWN and prior. All valid choices before outcome and then comparable support. Require final month separate even if sparse, no transfer or refit. Compare accuracy by side, balance, probability calibration and loss, within-period AUC, separation and UP prevalence to matched baselines. Missing or one-sided outcomes never authorize an edge claim.",
+            "observed_utc": "2026-12-20T12:49:59.619156+00:00",
+            "old_restore_check": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+              "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
+            },
+            "old_restore_plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PLAN.json",
+              "sha256": "ca795c51c1ae46a1ed40ec0ed517ce738c80ac2c2b80d604bdc7e48b111982b9"
+            },
+            "optimizer_updates": 0,
+            "physical_inputs_verified": false,
+            "question": "At fixed step 80, does compact or sequence distinguish either side in the latest eligible months, or are prior aggregate gains only changes in forecast levels?",
+            "question_policy_sha256": "f03c921430069a35d1dd159fbd17f226c2ae39a3a21bd5cc38aeade416908174",
+            "resources": "256 per batch, 277 + 136 batches per arm from the declared axes. Historical MONTHLY_SIDE took 704.79 s for 1365 native passes, a rough comparison only. Requalify source, time budget, runtime, physical inputs, guards, process state and SOURCE/FINAL under an exact new admission before any access.",
+            "restore_contract": "Reconstruct via build using exactly the original feature archive, TRAIN normalization, model factory, origins and passage masks. Use the step 80 output and the original unmodified result trajectory for restore. The original extension input names the step 32 checkpoint. Never use extend() or train_step(). Verify reserialized digest at restore and end, eval mode, forbid optimizer updates and gradients. No DEV data before exact restore.",
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+              "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+            },
+            "scope": "No DEV authority from this note. Existing JSON receipts, original source and synthetic CPU fixtures only. Compare one fixed model pair. No post-selection, retraining or new data.",
+            "scope_change_required": true,
+            "source_previous": "0b96ddb2e994c6a1b3f3a39cf3ce373cc9c556ed",
+            "source_proposed": "e84bc2491658586155439a4f50a7a7269c633bb4",
+            "state": "SPECIFICATION_ONLY_NO_EXECUTION",
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_reporting": {
             "base_commit": "d9a2e4c19ffef021c487fbc3e0d5dcef7be50ed1",
             "changed_files": [
@@ -45792,7 +45961,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
+    "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -45844,7 +46013,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:46:13.122151+00:00",
+    "observed_utc": "2026-12-20T12:49:59.619156+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57455,8 +57624,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prioritize the measurement gap over more historical variants. Specify one frozen reporting-only evaluation of the unchanged step-80 compact and sequence models on the already used 2025 and Jan-Jun 2026 DEV windows, with separate UTC issue months and no model selection. Check the exact existing restore and scoring path, annual legacy reconciliation, clock, input hashes and support requirements from metadata and synthetic fixtures only. Treat any such readout as development evidence, never current-market confirmation. Physical DEV re-use is outside the present frozen TRAIN scope and needs its own scope and exact one-shot admission. Do not open DEV, sealed TEST, collect data, train, flip signals, change features, trade or deploy. No more 2006-08 proxies.",
-  "observed_utc": "2026-12-20T12:46:13.122151+00:00",
+  "next_action": "The unchanged step-80 monthly DEV report is specified under passage_recent_readout_spec. The present scope remains frozen TRAIN diagnosis and synthetic tests. No physical DEV read unless a scope change to this specific reused DEV readout is granted and a new exact one-shot plan is qualified and admitted. Never relaunch EXTEND or use its step-32 input as the final checkpoint. Keep TEST sealed. No training, feature or threshold changes, trading or claims about today from stale observations.",
+  "observed_utc": "2026-12-20T12:49:59.619156+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

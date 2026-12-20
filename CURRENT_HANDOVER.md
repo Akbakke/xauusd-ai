@@ -198,15 +198,23 @@ og bekrefter i seg selv ingen observert eller omsettelig pris.
 ble gjenskapt. Største tallavvik var under 4,5 × 10⁻¹⁶. Ingen ny
 markedsmåling. Se `paired_path_goal.evidence.passage_recent_reporting`.
 
-**Neste steg** er å klargjøre måling av de fryste modellene ved steg 80
-måned for måned i 2025 og januar–juni 2026. Først kontrolleres gjenopptakelse,
-utvalg og samsvar med tidligere årstall med metadata og syntetiske data.
-EXTEND-arkivet inneholder samlede målinger og modelltilstand. De 2 483
-registrerte feltene i kontrollpunktet inneholder ingen individuelle
-DEV-prognoser. Ny fysisk DEV-skåring ligger utenfor nåværende omfang
-og krever egen admisjon. Dette er gjenbrukt utvikling. Ny uavhengig
-bekreftelse, netto og nytte i dagens marked er fortsatt uavklart.
-Ingen trening, åpning av TEST, handel eller utrulling.
+**Månedlig måling av steg 80 er spesifisert, uten kjøretilgang.**
+De 2 483 registrerte feltene i EXTEND-kontrollpunktet inneholder ingen
+individuelle DEV-prognoser. Det gamle startpunktet er steg 32.
+Gjenbruk ferdig steg 80 fra resultatet med opprinnelig tilstand og
+verifiser identisk kontrollsum før og etter målingen. Ingen fortsettelse
+av treningen. Se `paired_path_goal.evidence.passage_recent_readout_spec`.
+
+Ni filreferanser kontrollert i metadata. 70 657 utstedelser i 2025 og
+34 658 i januar–juni 2026 tilsvarer 413 batcher per modell. Alle 14
+tidligere utvalg stemte. Vi gjenskapte 252 rapportverdier på syntetiske
+data. Ny måling må også gjenskape de historiske valgene før retting for
+avrundede like odds. Ingen ny tilgang til vekter eller markedsrader.
+
+**Neste steg** krever utvidet omfang for én fryst måling på gjenbrukt
+DEV og egen kvalifisert engangsplan. Aktiv status følger NEXT_RUN_POLICY.
+Ny uavhengig bekreftelse, netto og nytte i dagens marked er uavklart.
+TEST forblir forseglet. Ingen trening, innsamling, handel eller utrulling.
 
 ### 2024 kvartal for kvartal ved steg 80
 
