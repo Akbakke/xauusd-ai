@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -11608,7 +11608,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "CROSS consumed. Verify whether the original four free passage logits couple no-hit or ambiguous rows to the directional contrast on the actual trainable readout. Test separate conditional side coordinates on synthetic controls if confirmed. No further training, DEV, TEST or relaunch.",
+      "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11690,7 +11690,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-19T23:59:20.289218+00:00",
+      "observed_utc": "2026-12-20T00:08:56.485840+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11724,7 +11724,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "CROSS consumed. Verify whether the original four free passage logits couple no-hit or ambiguous rows to the directional contrast on the actual trainable readout. Test separate conditional side coordinates on synthetic controls if confirmed. No further training, DEV, TEST or relaunch.",
+        "current_milestone": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12151,6 +12151,95 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_conditional_synthetic": {
+            "TEST_authorized": false,
+            "adamw_zero_state": {
+              "balanced": {
+                "conditional": 0.0001999583066211488,
+                "original": 3.7385730362188285e-15
+              },
+              "down164": {
+                "conditional": -0.0001999997429893651,
+                "original": -0.00039999947421339154
+              },
+              "down205": {
+                "conditional": -0.00019999979439168036,
+                "original": -5.9856245936303065e-12
+              },
+              "up164": {
+                "conditional": 0.0001999997450033681,
+                "original": 0.0003999994784995941
+              },
+              "up205": {
+                "conditional": 0.0001999997960025601,
+                "original": 6.0243563609896356e-12
+              }
+            },
+            "basis": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CROSS_20261219_001/RESULT.json",
+              "sha256": "c3fc9372c3cd506d583016fd7348f73af2d46ce695b96eb20117fbc63cc169d9"
+            },
+            "dev_scored": false,
+            "edge_proven": false,
+            "first_margin_absolute": 0.08534155249071773,
+            "focused_tests_passed": 43,
+            "limits": "Unknown side has zero direct side gradient in candidate prefix_nll only. Timing, ambiguity, shared features, clipping and accumulated AdamW state can affect future predictions. New coordinates change step geometry. No demonstrated ranking or bias improvement.",
+            "matched": "First risk step, prior or matched positive or negative log odds, 4 masses. One masked, one survival, one same bar, one UP, one DOWN per setting. Nominal 1. Contrast dL/db_UP - dL/db_DOWN for the original vs direct dL/db_side for the conditional version.",
+            "model_function": "native_m5_first_passage_conditional_v1",
+            "optimizer_settings_source": {
+              "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_first_passage_training_v1.py",
+              "sha256": "c38fb1880a162daa3f0a5a8536a70ca91e9cc2d34e183d35e50a4ebc595af995"
+            },
+            "optimizer_updates": 0,
+            "prior_source": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SEQUENCE_RESTORE_20261219_001/RESULT.json",
+              "sha256": "c690c86335fc3aed84cbfc9e897017050f7d8c736cb38262eab3ca9aeb52138f"
+            },
+            "probe": {
+              "agreements": 15,
+              "max_loss_delta": 1.6285639503621496e-11,
+              "max_probability_delta": 5.104860978377701e-12,
+              "max_unknown_side_gradient": 0.0,
+              "min_hit_gradient": 0.31345805525779724,
+              "old_unknown_contrast": {
+                "negative": [
+                  -0.027228981256484985,
+                  -0.027228981256484985
+                ],
+                "positive": [
+                  0.027228981256484985,
+                  0.027228981256484985
+                ],
+                "prior": [
+                  -6.124377250671387e-05,
+                  -6.124377250671387e-05
+                ]
+              }
+            },
+            "projection": "First update formula only. Weight and bias contribution to first UP minus DOWN logit on identical unit features, nominal 256 in groups of 32, remaining known through +10 without a hit. UP/DOWN 84/80 and 105/100, mirror, then 128/128. No clip active.",
+            "real_payloads_opened": 0,
+            "reference": {
+              "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_risk_v1.py",
+              "sha256": "5a77e581cacb2287b9c3e013ca63758c9af525c66e787b8d10cd3483cabb0e10"
+            },
+            "scope": "Synthetic CPU readouts only, one unit feature of 128. Aggregate counts and CROSS mean first margin. No payloads or optimizer steps.",
+            "source": {
+              "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_conditional_v1.py",
+              "sha256": "43deb0360794b64a14962eaabfab00187a54ddaf677e02f8f60e979750fb554f"
+            },
+            "tests": {
+              "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_first_passage_conditional_v1.py",
+              "sha256": "1c03c4f6e7fd0d6a19c8620a2b7c35d2db10e30991b371376c181016df25ee13"
+            },
+            "train_counts": [
+              128043,
+              130279,
+              130304,
+              19622
+            ],
+            "trainer_connected": false,
+            "training_authorized": false
           },
           "passage_cross": {
             "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
@@ -14968,7 +15057,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CROSS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -16400,7 +16489,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "CROSS consumed. Verify whether the original four free passage logits couple no-hit or ambiguous rows to the directional contrast on the actual trainable readout. Test separate conditional side coordinates on synthetic controls if confirmed. No further training, DEV, TEST or relaunch.",
+    "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -16452,7 +16541,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-19T23:59:20.289218+00:00",
+    "observed_utc": "2026-12-20T00:08:56.485840+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -16694,7 +16783,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CROSS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -26322,14 +26411,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "CROSS consumed. Verify whether the original four free passage logits couple no-hit or ambiguous rows to the directional contrast on the actual trainable readout. Test separate conditional side coordinates on synthetic controls if confirmed. No further training, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-19T23:59:20.289218+00:00",
+  "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T00:08:56.485840+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CROSS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

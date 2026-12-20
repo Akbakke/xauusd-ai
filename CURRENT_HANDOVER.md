@@ -4,7 +4,56 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 19. desember 2026 UTC
+## Status 20. desember 2026 UTC
+
+### Separat utgangslag for første treff er kontrollert syntetisk
+
+Ingen aktiv eller klargjort plan. Trening stengt. CROSS er siste terminal.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_synthetic`.
+Den lille treningen MFIT er brukt opp. Ingen ny trening, DEV, TEST eller handel.
+
+**Påvist kobling.** I den opprinnelige modellen med fire frie logitter
+får både en observert periode uten treff og et treff begge veier i samme
+M5-bar en direkte gradientforskjell mellom OPP og NED lik P(OPP) − P(NED)
+i risikocellen. Det trekker ved ren gradientnedstigning forskjellen mot
+null. Dette er en følge av parameteriseringen og forklarer ikke alene
+hvorfor sekvensen velger OPP.
+
+[Ny variant](gx1/models/native_m5_first_passage_conditional_v1.py) beregner
+sannsynlighet for treff, tvetydig treff gitt treff og OPP gitt entydig treff.
+Fire felles utfall, samme +5-anker og 1/j-blanding. Direkte tap fra
+loggsannsynlighetene. 15 syntetiske sammenligninger med én aktiv verdi
+av 128. Ved første logitforskjell ±0,08534 ble den opprinnelige
+gradientforskjellen ±0,027229. Med den nye varianten ble direkte gradient
+til sidevektene nøyaktig null ved ukjent side. Tidsgradienten besto ved
+observert risiko. Maks avvik i sannsynlighet 5,11 × 10⁻¹² og i tap
+1,63 × 10⁻¹¹. Ingen reelle vekter eller rader ble åpnet.
+
+**AdamW ved start.** Beregnet endring i logitforskjell ved +10 med
+null startmomenter og samme skjulte enhetsvektor på alle 256 rader.
+Resten av radene hadde ingen treff gjennom +10. Ingen klipping slo inn.
+
+| OPP / NED | Opprinnelig | Ny variant |
+| --- | ---: | ---: |
+| 84 / 80 | +0,000400 | +0,000200 |
+| 105 / 100 | nær null | +0,000200 |
+| 80 / 84 | −0,000400 | −0,000200 |
+| 100 / 105 | nær null | −0,000200 |
+| 128 / 128 | nær null | +0,000200 |
+
+De to første radene har lik andel OPP blant treff. Ved 105 / 100 får
+begge opprinnelige logitter negativ gradient. AdamW flytter dem omtrent
+like mye. Ved 128 / 128 gir den svake NED-prioren i ny variant en liten
+overkorreksjon mot OPP. Null direkte gradient fjerner heller ikke eldre
+momentum eller virkninger via delte lag. Ingen påvist gevinst i rangering.
+
+43 tester besto med [de nye kontrollene](tests/test_native_m5_first_passage_conditional_v1.py).
+Seks utganger og FP64-loggsannsynligheter krever egen modellidentitet,
+INITIAL, ekte gradient og WARM/COLD før eventuell særskilt godkjent trening.
+Den aktive treneren er uendret.
+
+**Neste kontroll.** Fjern falske AUC-utslag ved identiske retningsodds
+og ulik åpningstid. Kontroller begge utgangslag og gruppering på trefftid.
 
 ### CROSS 001 er fullført. Utgangslaget fra steg 80 gir ensidig OPP
 
