@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_INTERLEAVE_COMPLETE_REJECT_BATCHING_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_INTERLEAVE_COMPLETE_REJECT_BATCHING_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
-        "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
+        "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "CONDITIONAL_BATCHES 001. Tested 32 possible first gradients at fixed INITIAL on 8192 chronological 2021 TRAIN rows and a separate 8192 TRAIN panel. Rejected conditional head. No update, DEV, TEST or promotion.",
+      "latest_terminal_evidence_scope": "INTERLEAVE 001. Original INITIAL only. Changed batch membership on 8192 TRAIN rows, preserving positions and representations. Same separate 8192 panel. Rejected. No model updates, new DEV, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_conditional_batches",
+      "latest_terminal_role": "paired_passage_interleave",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6969,6 +6969,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INITIAL_20261218_001/TERMINAL.json",
           "sha256": "1d9f78b8a02034971d107b25b5012b98e847473e13474aa7359b7f225e9ebbd3"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_interleave_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/CLAIM.json",
+          "sha256": "6f64993a2ba6ef6e56150c46dc2996cdf909ed9c0da6910d1c61ae03f2f375b3"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "cb4dc4a9989e40bb361078a007b4df578d9a6d6a051a0483f6ba773f78ce2379"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_FINAL.receipt.json",
+          "sha256": "0d2aca67b5ebe007381e83e6d43a76b3d7c5c7443f6654c9d62306087cba8ef5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_PLAN.json",
+          "sha256": "04e92a0df3aacc3e2e356220f1583de8519509ac54d12c4cfd29e5056422cb67"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_PREFLIGHT.json",
+          "sha256": "46b041f620a49173c347ef345049db8672a73787f8809fa97e3066c15ad0be06"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "33d3974264265125497a41d53953c3c18fcd4ef31b25942db956d27370183d0b"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/RESULT.json",
+          "sha256": "05a664d62cc2c1b11680ec3c785f0c9ad982d0cf1d6fb2c6f41ca6b2c02ac6ab"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_SOURCE.receipt.json",
+          "sha256": "865a6610481e843c45d4dfcad23b9ba45c17258af82614c61cb9bd07d5707bc4"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
+          "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
         },
         "training_authorized": false
       },
@@ -11743,7 +11788,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
+      "next_action": "No further batching or readout trials. SCALE counts verified on TRAIN. DIAGNOSIS did not score the 1 M5 ATR alternative. Compare frozen M5 side ranking at 0.5 vs 1 M5 ATR on identical known rows while reporting all ambiguous, missing and unmatched outcomes, outcome switches, first-hit timing and the latest M5 benchmark separately. No threshold selection, fitting, new DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11825,7 +11870,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T01:12:24.347632+00:00",
+      "observed_utc": "2026-12-20T01:28:06.680782+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11859,7 +11904,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
+        "current_milestone": "No further batching or readout trials. SCALE counts verified on TRAIN. DIAGNOSIS did not score the 1 M5 ATR alternative. Compare frozen M5 side ranking at 0.5 vs 1 M5 ATR on identical known rows while reporting all ambiguous, missing and unmatched outcomes, outcome switches, first-hit timing and the latest M5 benchmark separately. No threshold selection, fitting, new DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -14982,6 +15027,703 @@
               "sha256": "45a6e0522bb216dfe9334d234eacd25c9d8e07a66479f68e17f2ca5f9248443a"
             }
           },
+          "passage_interleave": {
+            "TEST_authorized": false,
+            "assignment_sha256": "abbb2b3744c660d93ec61110985c20dc6cc2e6f963bcfe9d29f6296fd497fc3d",
+            "batches": 32,
+            "checks": 5279,
+            "conclusion": "Reject. Average absolute sequence shift falls 21.17%, but 8/10 frozen criteria fail. Mean matched rank and separation are worse overall, in 2023 and in 2024. No further batching or readout variants on this evidence. Existing step 80 makes all UP decisions and its pooled +60 Brier would still trail the prior even if its mean error were removed. No edge.",
+            "control_exact": true,
+            "decision": "REJECT_INTERLEAVE_FOR_FIT",
+            "definition": "Slot s of new batch b is slot s of source batch (b+s//8) modulo 32. Original untrained joint weights only, same dropout position and identical per-row representations. Equal weight across 32 possible first directions on the disjoint +60 TRAIN panel. Rank of derivatives, not trained forecasts. Retrospective Brier decomposition uses only existing RANK predictions. Subtracting the squared mean error is a best-case constant probability offset with sample labels, not a prospective calibration or selected rule.",
+            "dev_scored": false,
+            "failed": [
+              "all_matched_slope_auc",
+              "all_separation",
+              "all_brier",
+              "2023_matched_slope_auc",
+              "2023_separation",
+              "2024_matched_slope_auc",
+              "2024_separation",
+              "2024_brier"
+            ],
+            "fit_rows": 8192,
+            "fit_rows_sha256": "c80d4c4076724addefa5f91220339abba1382830c649a59cbc2d79f51c1f149a",
+            "focused_tests": 86,
+            "gradient_calls_per_arm": 264,
+            "hidden_exact": true,
+            "initial_sha256": "7d1795cb7afda1e2b2571230e3550e75e12a5ae703897b84a7f15e1a14c72089",
+            "native_forwards": 520,
+            "optimizer_updates": 0,
+            "panel_overlap": 0,
+            "panel_rows": 8192,
+            "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_PLAN.json",
+              "sha256": "04e92a0df3aacc3e2e356220f1583de8519509ac54d12c4cfd29e5056422cb67"
+            },
+            "rank_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RANK_20261220_001/RESULT.json",
+              "sha256": "b994e3d64e60a720e5fef7b5c35e22a324a44b709ab57a2a21a3f8be53492437"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/RESULT.json",
+              "sha256": "05a664d62cc2c1b11680ec3c785f0c9ad982d0cf1d6fb2c6f41ca6b2c02ac6ab"
+            },
+            "scale_review": {
+              "counts": {
+                "M5": {
+                  "anchor_missing": 1051,
+                  "by_minute": {
+                    "1440": [
+                      136198,
+                      136668,
+                      2215,
+                      7601,
+                      681
+                    ],
+                    "15": [
+                      67717,
+                      68470,
+                      1605,
+                      2848,
+                      142723
+                    ],
+                    "240": [
+                      136163,
+                      136618,
+                      2215,
+                      7490,
+                      877
+                    ],
+                    "30": [
+                      111528,
+                      112433,
+                      2085,
+                      4372,
+                      52945
+                    ],
+                    "60": [
+                      131016,
+                      131476,
+                      2204,
+                      6217,
+                      12450
+                    ],
+                    "720": [
+                      136198,
+                      136668,
+                      2215,
+                      7601,
+                      681
+                    ]
+                  },
+                  "rows": 283363,
+                  "unique10": 69890
+                },
+                "control": {
+                  "anchor_missing": 1051,
+                  "by_minute": {
+                    "1440": [
+                      130279,
+                      130304,
+                      19622,
+                      3091,
+                      67
+                    ],
+                    "15": [
+                      117392,
+                      117236,
+                      19051,
+                      2518,
+                      27166
+                    ],
+                    "240": [
+                      130279,
+                      130304,
+                      19622,
+                      3091,
+                      67
+                    ],
+                    "30": [
+                      129115,
+                      129178,
+                      19596,
+                      2870,
+                      2604
+                    ],
+                    "60": [
+                      130241,
+                      130272,
+                      19622,
+                      3074,
+                      154
+                    ],
+                    "720": [
+                      130279,
+                      130304,
+                      19622,
+                      3091,
+                      67
+                    ]
+                  },
+                  "rows": 283363,
+                  "unique10": 185571
+                }
+              },
+              "definition": "Existing TRAIN summaries, all 283363 issues, anchor +5. Cumulative counts by elapsed minute in the order UP, DOWN, ambiguous, censored, observed without hit. Missing anchors included in censored. Same issue population does not imply the same known sides.",
+              "diagnosis": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIAGNOSIS_20261219_001/RESULT.json",
+                "sha256": "a5948bb39168a5d0055c30691ed175888025793b868079d212bb03f6d608c3e4"
+              },
+              "limitation": "DIAGNOSIS has scored alternative ATR scales for M15 and H1 only. No matched forecast claim between 0.5 and 1 M5 ATR, no new threshold selection.",
+              "scale": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/RESULT.json",
+                "sha256": "489074aac61934bf0397179f2c0685cba55ef9f7327630634656172c259d8c9e"
+              }
+            },
+            "sources": {
+              "chronological": {
+                "cells": 11887,
+                "compact": {
+                  "clipped": 0,
+                  "majority_matches": 29,
+                  "max_error": 9.031114307778143e-09,
+                  "mean_gradient_norm": 0.313416900113225,
+                  "mean_nll": 1.7886478304035724,
+                  "share_correlation": 0.7783220994413624
+                },
+                "down": 3786,
+                "high": 0.6092436974789915,
+                "low": 0.4110169491525424,
+                "majority_up": 14,
+                "sequence": {
+                  "clipped": 3,
+                  "majority_matches": 30,
+                  "max_error": 1.8589030759130765e-08,
+                  "mean_gradient_norm": 0.7412349516525865,
+                  "mean_nll": 1.7886478304035724,
+                  "share_correlation": 0.9459714506955057
+                },
+                "stdev": 0.05065328888283382,
+                "ties": 0,
+                "up": 3803
+              },
+              "interleaved": {
+                "cells": 11887,
+                "compact": {
+                  "clipped": 0,
+                  "majority_matches": 28,
+                  "max_error": 7.201078768004354e-09,
+                  "mean_gradient_norm": 0.2899973914027214,
+                  "mean_nll": 1.7886478304035724,
+                  "share_correlation": 0.8257652005222083
+                },
+                "down": 3786,
+                "high": 0.5619834710743802,
+                "low": 0.41841004184100417,
+                "majority_up": 15,
+                "sequence": {
+                  "clipped": 1,
+                  "majority_matches": 28,
+                  "max_error": 2.0923820315266184e-08,
+                  "mean_gradient_norm": 0.6772472327575088,
+                  "mean_nll": 1.7886478304035724,
+                  "share_correlation": 0.9523189918164309
+                },
+                "stdev": 0.034348421201281475,
+                "ties": 3,
+                "up": 3803
+              }
+            },
+            "summaries": {
+              "compact": {
+                "2021": {
+                  "chronological": {
+                    "abs_separation": 4.769925567368036e-06,
+                    "abs_shift": 8.008389637198426e-05,
+                    "brier": 2.479691717298934e-07,
+                    "brier_from_mean": -9.811237182521527e-08,
+                    "brier_from_separation": 3.4608154355511143e-07,
+                    "matched_above_half": 15,
+                    "matched_slope_auc": 0.5001628763943228,
+                    "mean_up": 7.919405948835587e-06,
+                    "positive_separation": 14,
+                    "separation": -6.922676992692284e-07,
+                    "side_nll": 4.959383480268783e-07,
+                    "slope_auc": 0.49866654267063454
+                  },
+                  "interleaved": {
+                    "abs_separation": 6.106430639974241e-06,
+                    "abs_shift": 8.205832970060232e-05,
+                    "brier": 3.855548497329706e-07,
+                    "brier_from_mean": -1.8732241786766889e-07,
+                    "brier_from_separation": 5.728772676006429e-07,
+                    "matched_above_half": 16,
+                    "matched_slope_auc": 0.49933105838565545,
+                    "mean_up": 1.5120236549313772e-05,
+                    "positive_separation": 14,
+                    "separation": -1.1459277022739743e-06,
+                    "side_nll": 7.71109706567082e-07,
+                    "slope_auc": 0.4967248905177891
+                  }
+                },
+                "2022": {
+                  "chronological": {
+                    "abs_separation": 6.284702181900418e-06,
+                    "abs_shift": 4.076437091191707e-05,
+                    "brier": 9.147186838262381e-07,
+                    "brier_from_mean": -1.6544445090325134e-07,
+                    "brier_from_separation": 1.0801631347294884e-06,
+                    "matched_above_half": 14,
+                    "matched_slope_auc": 0.4968288392137176,
+                    "mean_up": -4.154924266312636e-06,
+                    "positive_separation": 11,
+                    "separation": -2.1637735829649887e-06,
+                    "side_nll": 1.8294373844997453e-06,
+                    "slope_auc": 0.4959637771856922
+                  },
+                  "interleaved": {
+                    "abs_separation": 5.848830059738573e-06,
+                    "abs_shift": 5.659915428111753e-05,
+                    "brier": 4.285856310221674e-07,
+                    "brier_from_mean": -2.1345180211929588e-07,
+                    "brier_from_separation": 6.420374331414617e-07,
+                    "matched_above_half": 17,
+                    "matched_slope_auc": 0.4990518942598068,
+                    "mean_up": -5.360567051186583e-06,
+                    "positive_separation": 13,
+                    "separation": -1.2861239126199733e-06,
+                    "side_nll": 8.57171269938015e-07,
+                    "slope_auc": 0.4983696527902285
+                  }
+                },
+                "2023": {
+                  "chronological": {
+                    "abs_separation": 5.7902988392982335e-06,
+                    "abs_shift": 3.6175122869316655e-05,
+                    "brier": -7.120745674617648e-07,
+                    "brier_from_mean": -8.476927990055826e-09,
+                    "brier_from_separation": -7.035976394717124e-07,
+                    "matched_above_half": 19,
+                    "matched_slope_auc": 0.5034639159362326,
+                    "mean_up": -8.686730928248943e-06,
+                    "positive_separation": 17,
+                    "separation": 1.4071968955025028e-06,
+                    "side_nll": -1.4241491480385032e-06,
+                    "slope_auc": 0.5036505026490887
+                  },
+                  "interleaved": {
+                    "abs_separation": 5.816044972811372e-06,
+                    "abs_shift": 6.380879547486488e-05,
+                    "brier": -2.373531838509687e-07,
+                    "brier_from_mean": -8.992445489249579e-09,
+                    "brier_from_separation": -2.283607383617223e-07,
+                    "matched_above_half": 12,
+                    "matched_slope_auc": 0.4995493839850653,
+                    "mean_up": -9.21500742293584e-06,
+                    "positive_separation": 17,
+                    "separation": 4.5672200139635984e-07,
+                    "side_nll": -4.747063720735028e-07,
+                    "slope_auc": 0.5009771458653077
+                  }
+                },
+                "2024": {
+                  "chronological": {
+                    "abs_separation": 7.863470502407677e-06,
+                    "abs_shift": 8.194352999422021e-05,
+                    "brier": 5.865941750961158e-08,
+                    "brier_from_mean": -7.390785365019125e-08,
+                    "brier_from_separation": 1.3256727115980396e-07,
+                    "matched_above_half": 11,
+                    "matched_slope_auc": 0.49918406035976043,
+                    "mean_up": 1.680178967740372e-06,
+                    "positive_separation": 16,
+                    "separation": -2.6564631479263106e-07,
+                    "side_nll": 1.1731883609961098e-07,
+                    "slope_auc": 0.5004817186477303
+                  },
+                  "interleaved": {
+                    "abs_separation": 6.157846545627931e-06,
+                    "abs_shift": 9.085828505876249e-05,
+                    "brier": 8.000680368480682e-07,
+                    "brier_from_mean": -2.426820314557474e-07,
+                    "brier_from_separation": 1.042750068303814e-06,
+                    "matched_above_half": 14,
+                    "matched_slope_auc": 0.49639863649589994,
+                    "mean_up": 5.516994811273336e-06,
+                    "positive_separation": 13,
+                    "separation": -2.089525645894589e-06,
+                    "side_nll": 1.6001360884317718e-06,
+                    "slope_auc": 0.4955150151639454
+                  }
+                },
+                "all": {
+                  "chronological": {
+                    "abs_separation": 2.587489049562262e-06,
+                    "abs_shift": 4.6334929864170763e-05,
+                    "brier": 1.2853344116733121e-07,
+                    "brier_from_mean": 3.1759296827210913e-09,
+                    "brier_from_separation": 1.2535751148461069e-07,
+                    "matched_above_half": 18,
+                    "matched_slope_auc": 0.4998553029586674,
+                    "mean_up": -8.022000333349617e-07,
+                    "positive_separation": 14,
+                    "separation": -2.507187645058661e-07,
+                    "side_nll": 2.5706688470198833e-07,
+                    "slope_auc": 0.4998650500065585
+                  },
+                  "interleaved": {
+                    "abs_separation": 2.7331233694800908e-06,
+                    "abs_shift": 6.555999739379039e-05,
+                    "brier": 3.459055736186e-07,
+                    "brier_from_mean": -6.041054115633685e-09,
+                    "brier_from_separation": 3.5194662773423375e-07,
+                    "matched_above_half": 14,
+                    "matched_slope_auc": 0.49854082428685076,
+                    "mean_up": 1.525894555948591e-06,
+                    "positive_separation": 12,
+                    "separation": -7.039037599941961e-07,
+                    "side_nll": 6.918111536080815e-07,
+                    "slope_auc": 0.49893169690185335
+                  }
+                }
+              },
+              "sequence": {
+                "2021": {
+                  "chronological": {
+                    "abs_separation": 7.420123145372849e-06,
+                    "abs_shift": 0.0012430270653607217,
+                    "brier": -9.309232652219886e-07,
+                    "brier_from_mean": -8.450592952152178e-07,
+                    "brier_from_separation": -8.58639700067546e-08,
+                    "matched_above_half": 14,
+                    "matched_slope_auc": 0.49940143275207605,
+                    "mean_up": 6.821125088657004e-05,
+                    "positive_separation": 15,
+                    "separation": 1.7175389463446625e-07,
+                    "side_nll": -1.8618465475897015e-06,
+                    "slope_auc": 0.5006030521309033
+                  },
+                  "interleaved": {
+                    "abs_separation": 6.780094621968115e-06,
+                    "abs_shift": 0.00098506880962758,
+                    "brier": 2.2066090011806446e-07,
+                    "brier_from_mean": 7.300236843433275e-07,
+                    "brier_from_separation": -5.093627842252847e-07,
+                    "matched_above_half": 17,
+                    "matched_slope_auc": 0.5007735578366653,
+                    "mean_up": -5.892583984085878e-05,
+                    "positive_separation": 15,
+                    "separation": 1.0188795366166482e-06,
+                    "side_nll": 4.41321804300251e-07,
+                    "slope_auc": 0.500977111589572
+                  }
+                },
+                "2022": {
+                  "chronological": {
+                    "abs_separation": 1.5638348994053313e-05,
+                    "abs_shift": 0.00121094671307562,
+                    "brier": 2.7501617582856787e-06,
+                    "brier_from_mean": 2.7966864766058216e-06,
+                    "brier_from_separation": -4.652471832013196e-08,
+                    "matched_above_half": 19,
+                    "matched_slope_auc": 0.5025749121499834,
+                    "mean_up": 7.023517829384966e-05,
+                    "positive_separation": 19,
+                    "separation": 9.319791910987583e-08,
+                    "side_nll": 5.500323567223784e-06,
+                    "slope_auc": 0.5026088179457909
+                  },
+                  "interleaved": {
+                    "abs_separation": 1.7547091444798822e-05,
+                    "abs_shift": 0.0009507954841605783,
+                    "brier": -2.006258389760946e-06,
+                    "brier_from_mean": -2.6472133065219523e-06,
+                    "brier_from_separation": 6.409549167609999e-07,
+                    "matched_above_half": 15,
+                    "matched_slope_auc": 0.49727321552800924,
+                    "mean_up": -6.648135217182807e-05,
+                    "positive_separation": 15,
+                    "separation": -1.283955425035219e-06,
+                    "side_nll": -4.012516816473114e-06,
+                    "slope_auc": 0.4970077795391567
+                  }
+                },
+                "2023": {
+                  "chronological": {
+                    "abs_separation": 3.7385133091934413e-06,
+                    "abs_shift": 0.0011972957806587338,
+                    "brier": -7.251838814708024e-08,
+                    "brier_from_mean": 6.272196084405535e-08,
+                    "brier_from_separation": -1.3524034899110526e-07,
+                    "matched_above_half": 19,
+                    "matched_slope_auc": 0.5029396465259998,
+                    "mean_up": 6.427432175708345e-05,
+                    "positive_separation": 18,
+                    "separation": 2.7048100870527386e-07,
+                    "side_nll": -1.4503677762980202e-07,
+                    "slope_auc": 0.5021825042390016
+                  },
+                  "interleaved": {
+                    "abs_separation": 4.6334144518816355e-06,
+                    "abs_shift": 0.0009421193963168635,
+                    "brier": -1.2659828014543923e-07,
+                    "brier_from_mean": -7.0244487933385e-08,
+                    "brier_from_separation": -5.6353792212086855e-08,
+                    "matched_above_half": 18,
+                    "matched_slope_auc": 0.5005697593045977,
+                    "mean_up": -7.19830304782295e-05,
+                    "positive_separation": 15,
+                    "separation": 1.1270771390049552e-07,
+                    "side_nll": -2.5319656262256513e-07,
+                    "slope_auc": 0.5006270189824558
+                  }
+                },
+                "2024": {
+                  "chronological": {
+                    "abs_separation": 1.0263279357179331e-05,
+                    "abs_shift": 0.0012433967620061733,
+                    "brier": -2.855493796437484e-06,
+                    "brier_from_mean": -2.5911754696340585e-06,
+                    "brier_from_separation": -2.64318326803407e-07,
+                    "matched_above_half": 18,
+                    "matched_slope_auc": 0.5019368954601289,
+                    "mean_up": 5.8906304415358435e-05,
+                    "positive_separation": 14,
+                    "separation": 5.296570475742696e-07,
+                    "side_nll": -5.710987645467391e-06,
+                    "slope_auc": 0.5020361491423909
+                  },
+                  "interleaved": {
+                    "abs_separation": 9.792986210866256e-06,
+                    "abs_shift": 0.000988904221694026,
+                    "brier": 3.1281680082005693e-06,
+                    "brier_from_mean": 3.1309813100731366e-06,
+                    "brier_from_separation": -2.8133018725752064e-09,
+                    "matched_above_half": 17,
+                    "matched_slope_auc": 0.49978219232789717,
+                    "mean_up": -7.117794233981881e-05,
+                    "positive_separation": 17,
+                    "separation": 5.637464423235525e-09,
+                    "side_nll": 6.256336074015668e-06,
+                    "slope_auc": 0.49997975618886226
+                  }
+                },
+                "all": {
+                  "chronological": {
+                    "abs_separation": 7.5288384981014435e-06,
+                    "abs_shift": 0.0012237231539658814,
+                    "brier": -2.809726344421567e-07,
+                    "brier_from_mean": -2.589017817565731e-07,
+                    "brier_from_separation": -2.2070852685555594e-08,
+                    "matched_above_half": 19,
+                    "matched_slope_auc": 0.5017694633419602,
+                    "mean_up": 6.539534520728343e-05,
+                    "positive_separation": 18,
+                    "separation": 4.414236411826663e-08,
+                    "side_nll": -5.619452740592657e-07,
+                    "slope_auc": 0.50142168176687
+                  },
+                  "interleaved": {
+                    "abs_separation": 7.734271251760122e-06,
+                    "abs_shift": 0.0009646036135072532,
+                    "brier": 3.0934199314186385e-07,
+                    "brier_from_mean": 2.658440105035118e-07,
+                    "brier_from_separation": 4.349798263833054e-08,
+                    "matched_above_half": 14,
+                    "matched_slope_auc": 0.49955206549646536,
+                    "mean_up": -6.714886518050957e-05,
+                    "positive_separation": 15,
+                    "separation": -8.699726355782577e-08,
+                    "side_nll": 6.186839919811812e-07,
+                    "slope_auc": 0.4994704521444077
+                  }
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
+              "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
+            },
+            "trained_brier_at_60": {
+              "32_32": {
+                "2021": {
+                  "accuracy": 0.49706039551042225,
+                  "actual_up_rate": 0.5061464457509354,
+                  "always_up": 0.5061464457509354,
+                  "auc": 0.4895934758659152,
+                  "brier": 0.25000844341161554,
+                  "brier_minus_mean_error": 0.24998151205506,
+                  "excess_brier": 1.9290850429201483e-05,
+                  "forecast_variance": 1.46873243358659e-06,
+                  "last_auc": 0.49791549527557977,
+                  "mean_error_squared": 2.6931356555545844e-05,
+                  "mean_up": 0.5009569027502901,
+                  "prior_brier": 0.2500005921365576,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1871,
+                  "twice_covariance": -1.7822117995614893e-05
+                },
+                "2022": {
+                  "accuracy": 0.48536455561468866,
+                  "actual_up_rate": 0.4800425758382118,
+                  "always_up": 0.4800425758382118,
+                  "auc": 0.5037639545465893,
+                  "brier": 0.2500487070660747,
+                  "brier_minus_mean_error": 0.249595235236029,
+                  "excess_brier": -6.46598479743998e-06,
+                  "forecast_variance": 1.1709702083570547e-06,
+                  "last_auc": 0.49906213191656434,
+                  "mean_error_squared": 0.0004534718300456728,
+                  "mean_up": 0.501337453861945,
+                  "prior_brier": 0.24999808711841692,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1879,
+                  "twice_covariance": 7.636955005797034e-06
+                },
+                "2023": {
+                  "accuracy": 0.4957127545551983,
+                  "actual_up_rate": 0.4994640943193998,
+                  "always_up": 0.4994640943193998,
+                  "auc": 0.497707033296266,
+                  "brier": 0.2500015218226044,
+                  "brier_minus_mean_error": 0.24999995372250888,
+                  "excess_brier": 2.4091740736298796e-07,
+                  "forecast_variance": 1.363029441311965e-06,
+                  "last_auc": 0.4914427309738905,
+                  "mean_error_squared": 1.5681000954887961e-06,
+                  "mean_up": 0.5007163323540756,
+                  "prior_brier": 0.24999995087487445,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1866,
+                  "twice_covariance": 1.1221120339489771e-06
+                },
+                "2024": {
+                  "accuracy": 0.5076679005817029,
+                  "actual_up_rate": 0.5219460602855632,
+                  "always_up": 0.5219460602855632,
+                  "auc": 0.49842644645883205,
+                  "brier": 0.24996972707309145,
+                  "brier_minus_mean_error": 0.2495158781688293,
+                  "excess_brier": -2.4922691131007164e-06,
+                  "forecast_variance": 1.276604915290663e-06,
+                  "last_auc": 0.49997422241349937,
+                  "mean_error_squared": 0.0004538489042621313,
+                  "mean_up": 0.5006423304651273,
+                  "prior_brier": 0.2500021083225162,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1891,
+                  "twice_covariance": 3.7688740283913795e-06
+                },
+                "all": {
+                  "accuracy": 0.4964699613693886,
+                  "actual_up_rate": 0.5019315305714667,
+                  "always_up": 0.5019315305714667,
+                  "auc": 0.4939150595462188,
+                  "brier": 0.25000704833042264,
+                  "brier_minus_mean_error": 0.25000601116275917,
+                  "excess_brier": 9.741973107710831e-06,
+                  "forecast_variance": 1.3931750309044617e-06,
+                  "last_auc": 0.4972339243947852,
+                  "mean_error_squared": 1.0371676634502127e-06,
+                  "mean_up": 0.5009131162827559,
+                  "prior_brier": 0.2500001876586384,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 7507,
+                  "twice_covariance": -8.34879807680637e-06
+                }
+              },
+              "80_80": {
+                "2021": {
+                  "accuracy": 0.5061464457509354,
+                  "actual_up_rate": 0.5061464457509354,
+                  "always_up": 0.5061464457509354,
+                  "auc": 0.4824405619020191,
+                  "brier": 0.25018757482823073,
+                  "brier_minus_mean_error": 0.2500177631894307,
+                  "excess_brier": 5.554198479990627e-05,
+                  "forecast_variance": 2.536456713554112e-06,
+                  "last_auc": 0.49791549527557977,
+                  "mean_error_squared": 0.0001698116388000269,
+                  "mean_up": 0.5191776252370766,
+                  "prior_brier": 0.2500005921365576,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1871,
+                  "twice_covariance": -5.300552808635216e-05
+                },
+                "2022": {
+                  "accuracy": 0.4800425758382118,
+                  "actual_up_rate": 0.4800425758382118,
+                  "always_up": 0.4800425758382118,
+                  "auc": 0.5050916080948286,
+                  "brier": 0.251152760008873,
+                  "brier_minus_mean_error": 0.24962134606805242,
+                  "excess_brier": 1.9644847225979345e-05,
+                  "forecast_variance": 2.1505628980152153e-06,
+                  "last_auc": 0.49906213191656434,
+                  "mean_error_squared": 0.0015314139408205594,
+                  "mean_up": 0.5191758601473592,
+                  "prior_brier": 0.24999808711841692,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1879,
+                  "twice_covariance": -1.749428432796413e-05
+                },
+                "2023": {
+                  "accuracy": 0.4994640943193998,
+                  "actual_up_rate": 0.4994640943193998,
+                  "always_up": 0.4994640943193998,
+                  "auc": 0.5189422484859068,
+                  "brier": 0.2503545360546526,
+                  "brier_minus_mean_error": 0.24998533839575682,
+                  "excess_brier": -1.4374409344708081e-05,
+                  "forecast_variance": 2.150034880219689e-06,
+                  "last_auc": 0.4914427309738905,
+                  "mean_error_squared": 0.0003691976588957587,
+                  "mean_up": 0.5186786111984618,
+                  "prior_brier": 0.24999995087487445,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1866,
+                  "twice_covariance": 1.652444422492777e-05
+                },
+                "2024": {
+                  "accuracy": 0.5219460602855632,
+                  "actual_up_rate": 0.5219460602855632,
+                  "always_up": 0.5219460602855632,
+                  "auc": 0.4667155320045548,
+                  "brier": 0.24963632363994184,
+                  "brier_minus_mean_error": 0.24962344543757992,
+                  "excess_brier": 0.00010507499963750347,
+                  "forecast_variance": 3.2026476861610794e-06,
+                  "last_auc": 0.49997422241349937,
+                  "mean_error_squared": 1.2878202361917697e-05,
+                  "mean_up": 0.5183574390514515,
+                  "prior_brier": 0.2500021083225162,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 1891,
+                  "twice_covariance": -0.0001018723519513424
+                },
+                "all": {
+                  "accuracy": 0.5019315305714667,
+                  "actual_up_rate": 0.5019315305714667,
+                  "always_up": 0.5019315305714667,
+                  "auc": 0.48922323600040657,
+                  "brier": 0.25033180242991926,
+                  "brier_minus_mean_error": 0.2500456848499088,
+                  "excess_brier": 4.9415660257340094e-05,
+                  "forecast_variance": 2.6333623299616205e-06,
+                  "last_auc": 0.4972339243947852,
+                  "mean_error_squared": 0.00028611758001043677,
+                  "mean_up": 0.5188465410654166,
+                  "prior_brier": 0.2500001876586384,
+                  "prior_mean_up": 0.4999520182611032,
+                  "rows": 7507,
+                  "twice_covariance": -4.6782297927378474e-05
+                }
+              }
+            },
+            "training_authorized": false
+          },
           "passage_mcold": {
             "checkpoint_sha256": null,
             "compact_parity": true,
@@ -16707,7 +17449,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
+      "status": "FIRST_PASSAGE_INTERLEAVE_COMPLETE_REJECT_BATCHING_NO_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -18109,8 +18851,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
-      "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
+      "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -18124,9 +18866,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "CONDITIONAL_BATCHES 001. Tested 32 possible first gradients at fixed INITIAL on 8192 chronological 2021 TRAIN rows and a separate 8192 TRAIN panel. Rejected conditional head. No update, DEV, TEST or promotion.",
+    "latest_terminal_evidence_scope": "INTERLEAVE 001. Original INITIAL only. Changed batch membership on 8192 TRAIN rows, preserving positions and representations. Same separate 8192 panel. Rejected. No model updates, new DEV, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_conditional_batches",
+    "latest_terminal_role": "paired_passage_interleave",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -18139,7 +18881,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
+    "next_action": "No further batching or readout trials. SCALE counts verified on TRAIN. DIAGNOSIS did not score the 1 M5 ATR alternative. Compare frozen M5 side ranking at 0.5 vs 1 M5 ATR on identical known rows while reporting all ambiguous, missing and unmatched outcomes, outcome switches, first-hit timing and the latest M5 benchmark separately. No threshold selection, fitting, new DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -18191,7 +18933,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T01:12:24.347632+00:00",
+    "observed_utc": "2026-12-20T01:28:06.680782+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -18433,7 +19175,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
+    "status": "FIRST_PASSAGE_INTERLEAVE_COMPLETE_REJECT_BATCHING_NO_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -19748,6 +20490,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INITIAL_20261218_001/TERMINAL.json",
       "sha256": "1d9f78b8a02034971d107b25b5012b98e847473e13474aa7359b7f225e9ebbd3"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_interleave_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/CLAIM.json",
+      "sha256": "6f64993a2ba6ef6e56150c46dc2996cdf909ed9c0da6910d1c61ae03f2f375b3"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "cb4dc4a9989e40bb361078a007b4df578d9a6d6a051a0483f6ba773f78ce2379"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_FINAL.receipt.json",
+      "sha256": "0d2aca67b5ebe007381e83e6d43a76b3d7c5c7443f6654c9d62306087cba8ef5"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_PLAN.json",
+      "sha256": "04e92a0df3aacc3e2e356220f1583de8519509ac54d12c4cfd29e5056422cb67"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_PREFLIGHT.json",
+      "sha256": "46b041f620a49173c347ef345049db8672a73787f8809fa97e3066c15ad0be06"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "33d3974264265125497a41d53953c3c18fcd4ef31b25942db956d27370183d0b"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/RESULT.json",
+      "sha256": "05a664d62cc2c1b11680ec3c785f0c9ad982d0cf1d6fb2c6f41ca6b2c02ac6ab"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001_SOURCE.receipt.json",
+      "sha256": "865a6610481e843c45d4dfcad23b9ba45c17258af82614c61cb9bd07d5707bc4"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_INTERLEAVE_20261220_001/TERMINAL.json",
+      "sha256": "f1e9e840fa555949450553bfe08bdc19daaa2804a2949bb5292a68f13d122963"
     },
     "training_authorized": false
   },
@@ -28196,14 +28983,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
-  "observed_utc": "2026-12-20T01:12:24.347632+00:00",
+  "next_action": "No further batching or readout trials. SCALE counts verified on TRAIN. DIAGNOSIS did not score the 1 M5 ATR alternative. Compare frozen M5 side ranking at 0.5 vs 1 M5 ATR on identical known rows while reporting all ambiguous, missing and unmatched outcomes, outcome switches, first-hit timing and the latest M5 benchmark separately. No threshold selection, fitting, new DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T01:28:06.680782+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
+  "status": "FIRST_PASSAGE_INTERLEAVE_COMPLETE_REJECT_BATCHING_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

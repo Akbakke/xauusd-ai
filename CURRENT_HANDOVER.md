@@ -6,14 +6,76 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Ny fordeling av kilderadene ved fryst INITIAL
+### INTERLEAVE 001 er fullført. Ny batchfordeling forkastes
 
-[INTERLEAVE](gx1/audit/native_m5_passage_interleave_v1.py) er klar for
-kvalifikasjon. Siste terminal er CONDITIONAL_BATCHES 001. Ingen aktiv plan.
-Behold opprinnelig modell og flytt åtte rader fra hver av de 32 kildene
-til hver batch uten bruk av fasit. Krev identiske skjulte verdier for alle
-8 192 kilderader etter tilbakeføring til opprinnelig rekkefølge. Samme
-kontrollpanel. Ingen oppdatering. 86 fokuserte tester besto.
+Ingen aktiv eller klargjort plan. Den lille treningen MFIT er forbrukt og
+forkastet. Trening, DEV og TEST er stengt. Ingen påvist retningsfordel eller
+økonomisk edge. Behold originalen som referanse. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_interleave`.
+
+**Hva ligger bak svak retningsverdi?** På de 7 507 felles TRAIN-radene
+ved +60 valgte sekvensmodellen ved steg 80 alltid OPP. AUC 0,489223
+mot 0,497234 for siste M5-retning. Den traff 50,19 %, akkurat som alltid
+OPP. I 2023 var AUC 0,518942 og i 2024 bare 0,466716. Retningsskillet
+er ustabilt. På de to gjenbrukte DEV-periodene var alle felles valg også OPP.
+
+Etterkontroll av RANK viser Brier 0,250332 ved steg 80 mot opprinnelig
+prior 0,25000019. Trekker vi fra kvadrert feil i gjennomsnittet, gjenstår
+0,25004568. Det er det beste en konstant forskyvning av alle
+sannsynligheter uten avkorting kunne gitt med fasiten kjent i ettertid.
+Ved steg 32 gjenstår 0,25000601. En enkel nivåjustering er utilstrekkelig
+samlet. Ingen slik justering er brukt i modellen.
+
+**Endret medlemskap i batchene.** [Kontrollen](gx1/audit/native_m5_passage_interleave_v1.py)
+flyttet åtte rader fra hver opprinnelige batch til hver ny batch uten
+fasit. Hver av de 8 192 radene beholdt plassen i dropout-masken. Alle
+skjulte verdier stemte bit for bit etter tilbakeføring i begge modeller.
+Samme 11 887 aktive celler og tap 1,7886478304. Første opprinnelige
+gradient og tilhørende skårer ble gjenskapt eksakt. Ingen vektoppdatering.
+
+Den typiske størrelsen målt som gjennomsnittlig absolutt OPP-utslag i
+sekvensen falt fra 1 223,72 til 964,60 milliondeler (21,17 %). Etter
+omfordeling fulgte utslaget flertallet i 28 av 29 batcher med flertall.
+Tre hadde like mange OPP og NED. Før omfordeling var tallet 30 av 32.
+Åtte av ti forhåndsbestemte krav sviktet.
+
+| Sekvens +60 | AUC før | AUC ny | Skille før | Skille ny | Brier før | Brier ny |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 0,499401 | 0,500774 | +0,172 | +1,019 | −0,931 | +0,221 |
+| 2022 | 0,502575 | 0,497273 | +0,093 | −1,284 | +2,750 | −2,006 |
+| 2023 | 0,502940 | 0,500570 | +0,270 | +0,113 | −0,073 | −0,127 |
+| 2024 | 0,501937 | 0,499782 | +0,530 | +0,006 | −2,855 | +3,128 |
+| Alle | 0,501769 | 0,499552 | +0,044 | −0,087 | −0,281 | +0,309 |
+
+AUC i tabellen rangerer lokale utslag innen samme år og trefftid.
+Skille og Brier er deriverte i milliondeler, lik vekt per batch. Det
+samme fryste kontrollpanelet har 8 192 andre TRAIN-rader. Målingene
+viser ingen trent prognosegevinst. I kompaktmodellen økte de absolutte
+nivåutslagene og samlet rang falt.
+
+Kilde `c2841826c`, plan `04e92a0df3aa`, terminal `f1e9e840fa55`, resultat
+`05a664d62cc2`, SOURCE `865a6610481e`, FINAL `0d2aca67b5eb`. 140 og 10
+medlemmer verifisert på samme disk. 86 tester og 5 279 tallkontroller.
+520 parvise fremoverpass og 264 gradientberegninger per modell. 388,33 s,
+244 vaktsmålinger, maks 57 °C GPU, 64 °C minne, 157,85 W og 3 662 MiB.
+
+**Mål og dekning.** SCALE er etterregnet fra alle intervaller per år
+på de samme 283 363 TRAIN-tidspunktene med felles anker ved +5.
+Antall entydige treff ved +10 var 185 571 mot 69 890.
+
+| M5-ATR ved +60 | Entydige | Begge i samme bar | Ufullstendig | Observert uten treff |
+| --- | ---: | ---: | ---: | ---: |
+| 0,5 | 260 513 | 19 622 | 3 074 | 154 |
+| 1 | 262 492 | 2 204 | 6 217 | 12 450 |
+
+1 051 manglende ankere inngår i ufullstendige forløp i begge rader.
+DIAGNOSIS skåret alternativ M15 og H1. Den isolerte sammenligningen
+0,5 mot 1 M5-ATR mangler på felles kjente utfall.
+
+**Neste steg.** Stopp eksperimenter med utgangslag og batchfordeling.
+Mål fryst rangering og siste M5-retning på samme rader ved de to
+M5-avstandene. Gjør rede for endret side, trefftid og alle rader som
+faller utenfor. Ingen terskel velges. Ingen ny trening eller DEV-skåring.
 
 ### CONDITIONAL_BATCHES 001 er fullført. Nytt utgangslag forkastes før trening
 
@@ -737,7 +799,8 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
-RANK 001, CONDITIONAL_INITIAL 001 og CONDITIONAL_BATCHES 001 er forbrukt.
+RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001 og INTERLEAVE 001
+er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -746,7 +809,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se CONDITIONAL_BATCHES 001 ovenfor.
+står uløst. Se INTERLEAVE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
