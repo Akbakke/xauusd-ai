@@ -6,6 +6,17 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### SIGN_OFFSETS 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_sign_offsets_v1.py) undersøker
+rangering ved +60 på 239 936 entydige TRAIN-treff ved fryst steg 80.
+Sammenlign innen samme UTC-måned, etter stigende og fallende M5-slutt
+hver for seg og ved alle tolv tidspunkter i timen. Gjenskap MONTHLY_SIDE,
+panelets logitter og COMPACT_BLOCKS ved 0,5 M5-ATR. Arkiver den samme
+lokale TRAIN-aksen med prognoser og masker for kontrollert gjenbruk.
+Ingen valg av tidspunkt eller modell, ingen trening, DEV eller TEST.
+Se policy for gjeldende status.
+
 ### MONTHLY_SIDE 001 er fullført. Svakt retningsskille innen måned, ustabil gevinst
 
 Ingen aktiv eller klargjort plan. Treningstesten MFIT er brukt og forkastet.
@@ -69,12 +80,6 @@ medlemmer verifisert på samme disk. 69 tester, 469 tallkontroller og
 234 for nivå. 1 365 fremoverpass per modell, ingen gradientberegning
 eller oppdatering. 704,79 s, 447 vaktsmålinger, maks 63 °C GPU, 72 °C
 minne, 198,64 W og 6 184 MiB.
-
-**Neste kontroll.** Undersøk om sekvensens svake rangering består innen
-samme måned og samme siste M5-retning og på alle tolv femminutters-
-posisjoner i timen. Kontroller 2023 og 2024 hver for seg. Ingen valg
-av tidspunkt eller fortegn. Gjenbruk arkivet først og krev ny eksakt
-admisjon ved behov for nye modellberegninger.
 
 ### SCHEDULE_COVERAGE 001 er fullført. De 48 siste batchene snudde startsignalet
 

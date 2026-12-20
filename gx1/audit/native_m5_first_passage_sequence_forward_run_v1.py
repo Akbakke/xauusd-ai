@@ -35,6 +35,7 @@ from gx1.audit import native_m5_passage_compact_timing_v1 as timing
 from gx1.audit import native_m5_passage_closed_signs_v1 as signs
 from gx1.audit import native_m5_passage_schedule_coverage_v1 as coverage
 from gx1.audit import native_m5_passage_monthly_side_v1 as monthly
+from gx1.audit import native_m5_passage_sign_offsets_v1 as offsets
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -61,7 +62,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is timing
         or job is signs
         or job is coverage
-        or job is monthly,
+        or job is monthly
+        or job is offsets,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -237,7 +239,8 @@ def run(ref, dry, *, job=f):
             and not FIREWALL["denied_attempts"]
             and set(guard["physical_payload_opens"])
             == {v["path"] for v in p["inputs"].values()}
-            | ({str(job.ROOT / conditional.STATE)} if job is conditional else set()),
+            | ({str(job.ROOT / conditional.STATE)} if job is conditional else set())
+            | ({str(job.ROOT / offsets.SCORES)} if job is offsets else set()),
             "FORWARD_BOOKEND",
         )
         result = h.publish(
@@ -301,7 +304,8 @@ def finalize(ref, *, job=f):
         or job is timing
         or job is signs
         or job is coverage
-        or job is monthly,
+        or job is monthly
+        or job is offsets,
         "FROZEN_JOB",
     )
     h.capped()
@@ -376,6 +380,7 @@ def finalize(ref, *, job=f):
                             signs,
                             coverage,
                             monthly,
+                            offsets,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -410,6 +415,10 @@ def finalize(ref, *, job=f):
             initial = result["outputs"][conditional.STATE]["arrays"]
             h.typed(initial, job.ROOT / conditional.STATE)
             refs.append(initial)
+        if job is offsets:
+            forecasts = result["outputs"][offsets.SCORES]["arrays"]
+            h.typed(forecasts, job.ROOT / offsets.SCORES)
+            refs.append(forecasts)
     return diag.bundle("FINAL", ref, refs, name=job.NAME)
 
 
@@ -438,6 +447,7 @@ if __name__ == "__main__":
                 signs,
                 coverage,
                 monthly,
+                offsets,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

@@ -343,7 +343,8 @@ def check_result(out, p):
 
 
 @torch.no_grad()
-def frozen(p, guard):
+def replay(p, guard):
+    """Return the original monthly measurements and their ordered, unvisited TRAIN axis."""
     models, provider, *first = w.build(p, guard)
     source = read(p["long_result"])
     opts = x.m.restore(p, guard, models, source, w.CHECKPOINT, 80)
@@ -447,6 +448,11 @@ def frozen(p, guard):
         ],
         limitation="Frozen TRAIN. Issue time determines month. Previous month means use all valid unvisited forecasts before outcome filtering. Calendar blocks may overlap in inputs and outcomes. The model saw other TRAIN observations.",
     )
+    return out, axis
+
+
+def frozen(p, guard):
+    out, _ = replay(p, guard)
     check_result(out, p)
     return out
 
