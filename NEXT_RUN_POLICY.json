@@ -12509,7 +12509,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
+      "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12591,7 +12591,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T05:36:36.899476+00:00",
+      "observed_utc": "2026-12-20T05:43:25.579238+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12625,7 +12625,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
+        "current_milestone": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -24246,6 +24246,63 @@
               "retained_slots": 68272128
             }
           },
+          "passage_ordered_synthetic": {
+            "TEST_authorized": false,
+            "basis": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+              "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+            },
+            "dev_scored": false,
+            "edge_proven": false,
+            "fixes": "Verify the exact censored end through scheduled closure. Use direct survival and new-event probabilities to retain tiny mass. Verify zero residual before perturbing weights.",
+            "focused_tests_passed": 45,
+            "limits": "No reference, genuine labels or training route approved. Time since first passage is pooled within side at each issue lead. No change to original UP bias. No evidence of predictive or financial value.",
+            "mechanism": "Two separate later opposite hazards, integrated from issue. The original first-side distribution is preserved on projection. No learned connection back to the first readout or the hidden representation. Synthetic baseline only. The residual uses two endpoints starting at +15.",
+            "model_function": "native_m5_ordered_passage_v1",
+            "optimizer_updates": 0,
+            "question_policy_sha256": "ddf8500c1e974e041b78202dfd732d97b5a0619aa95ec6b2794337b3ad2412af",
+            "real_payloads_opened": 0,
+            "sources": [
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_ordered_passage_v1.py",
+                "sha256": "46e59d149b0c2c68bf55b8c9060e5f0f801a19adb9d3f1a06771638516d82ef2"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_ordered_passage_v1.py",
+                "sha256": "7758ee6c0739a1f5846871f3921427c70cd6ee3cc6c590c90e6289df507702ee"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_risk_v1.py",
+                "sha256": "5a77e581cacb2287b9c3e013ca63758c9af525c66e787b8d10cd3483cabb0e10"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_first_passage_risk_v1.py",
+                "sha256": "312257fa018df3282c70db44de778c1258ef065418ddbdf8a6ddab85394066a5"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_passage_opposite_v1.py",
+                "sha256": "f59a9f86e58307f98f8d0d035cbe113a2a928c477984055c16d2945dbe280bb2"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_passage_opposite_v1.py",
+                "sha256": "6af6fa3d46d8384fa92376be3bd5738df9d44f3b9aedaf8d256d6fdd9323e592"
+              }
+            ],
+            "training_authorized": false,
+            "validation": {
+              "events": 2300,
+              "exhaustive_histories": 7776,
+              "matrix_paths": 64,
+              "max_gradient_error": 8.673617379884035e-19,
+              "max_marginal_error": 6.661338147750939e-16,
+              "max_mass_error": 6.661338147750939e-16,
+              "max_matrix_error": 3.3306690738754696e-16,
+              "max_nll_error": 2.220446049250313e-16,
+              "method": "Six symbols per step for five steps. Independent first upper and lower passage indexes. Nominal 256, NumPy RNG 37, no optimization. Six-state matrix recursion over 64 synthetic 288-lead paths.",
+              "observations": 4600,
+              "probability_cells": 110592
+            }
+          },
           "passage_past_rank": {
             "TEST_authorized": false,
             "arm_order": [
@@ -31091,7 +31148,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
+    "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -31143,7 +31200,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T05:36:36.899476+00:00",
+    "observed_utc": "2026-12-20T05:43:25.579238+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -41914,8 +41971,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "With OPPOSITE verified, qualify a separate synthetic second-passage probability and loss mechanism. Two conditional hazards for the later opposite barrier. Use issue information and the declared clock only. Preserve first-passage forecasts, five TF, ambiguity and unknowns. Test marginal conservation, no same-bar transition, censoring, late gradient support, no interference with the original model, and invalid inputs. No actual data, fit, optimizer steps, model checkpoint loads, DEV, TEST or trading.",
-  "observed_utc": "2026-12-20T05:36:36.899476+00:00",
+  "next_action": "Use only verified OPPOSITE aggregate TRAIN result metadata, with no payload reads. Check whether a finite time-specific reference exists for both later hazards at every lead. Count previous-year support and one-class or absent cells for 2022, 2023 and 2024. Evaluate the calibration limits of one constant per side from all earlier TRAIN years on the exact same risk sets, reporting +15, +60, +240, +720 and the entire domain. No fit, parameter tuning, threshold or horizon choice, model predictions, DEV, TEST, trading or deployment.",
+  "observed_utc": "2026-12-20T05:43:25.579238+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

@@ -6,6 +6,33 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Andre passering er kontrollert syntetisk. Ingen aktiv trening
+
+[Den isolerte varianten](gx1/models/native_m5_ordered_passage_v1.py)
+beregner sannsynlighet for NED etter OPP og OPP etter NED fra samme
++5-anker. Prognosen summerer over mulige første treff uten å se fasiten.
+Tid siden utstedelse deles mellom to utgangspunkter som i den opprinnelige
+modellen. Ulike første trefftider samles for samme side ved hvert tidspunkt.
+Det er en forenkling som må etterprøves. Første mulige nye hendelse er
+ved +15. Ukjent rekkefølge i én bar gir ingen senere retningsgradient.
+Et prishull avslutter observasjonen. Planlagt stenging gir ingen ny risiko.
+
+**Avgrensning.** Det separate tapet har ingen gradient til eksisterende
+vekter eller felles representasjon. Dette løser ikke OPP-skjevheten.
+Varianten krever en eksplisitt referanse. Ingen er kvalifisert eller
+tilpasset. Ingen kobling til trener, modellvekter, ny DEV-skåring eller TEST.
+Se `paired_path_goal.evidence.passage_ordered_synthetic`.
+
+**Verifikasjon.** [Regresjonstestene](tests/test_native_m5_ordered_passage_v1.py)
+dekker blant annet at en stenging før et hull teller med i kjent tidsrom
+og at svært små sannsynligheter bevares. Begge feilene ble rettet i den
+nye koden. 45 tester bestått. Uavhengig kontroll av 7 776 korte forløp
+ga 4 600 eksponeringer og 2 300 hendelser. Maksimalt absolutt avvik i
+tap var 2,23 × 10⁻¹⁶ og i gradient 8,68 × 10⁻¹⁹ avrundet opp.
+En separat beregning med seks tilstander gjenskapte 110 592
+sannsynligheter på 64 syntetiske forløp. Avvik for den opprinnelige
+førstetreffprognosen var høyst 6,67 × 10⁻¹⁶.
+
 ### OPPOSITE 001 er fullført. Begge grenser ble nådd i 56,39 % av parene ved +60
 
 **Ingen ny trening eller påvist edge.** [Kontrollen](gx1/audit/native_m5_passage_opposite_v1.py)
@@ -40,7 +67,7 @@ fortsatt relevante for det andre treffet, mot 126 for det første.
 I 2023 var det 25 261 og 35. Over alle tidspunkt var det 5 383 427 og
 341 214 slike observasjoner. De overlapper. Etter +150 var det ytterligere
 24 030 treff på motsatt side. Siste observerte andre treff kom ved +1250.
-Dette begrunner en separat syntetisk kontroll. Predikerbarhet, kalibrering,
+Den syntetiske kontrollen er utført. Predikerbarhet, kalibrering,
 OPP-skjevhet og netto er fortsatt uavklart.
 
 **Kontroll.** Kilde `03710070f`, plan `5da8da994acc`, resultat
@@ -2207,9 +2234,9 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kvalifiser en separat sannsynlighetsberegning for motsatt passering
-   på syntetiske data. Bevar førstetreffprognosen og skill ukjent rekkefølge
-   fra manglende pris. Ingen valg av horisont eller terskel.
+2. Kontroller om tidligere TRAIN-år gir en endelig referanse for begge
+   rekkefølger ved hvert tidspunkt. Bruk bare verifiserte OPPOSITE-tall.
+   Ingen valg av horisont, terskel eller treningsinnstilling.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
