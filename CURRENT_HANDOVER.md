@@ -6,6 +6,24 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+**Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
+TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
+Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
+Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
+skal ha en egen kvalifisert plan. TEST forblir forseglet.
+
+**RECENT 001 er fullført og forbrukt.** Begge modeller gjenskapte
+årstallene ved steg 80. Ingen oppdaterte vekter eller aktiv jobb.
+Se `paired_path_goal.evidence.passage_recent` og [månedstallene](#månedstall-ved-steg-80).
+
+**Neste kontroll** gjelder sekvensmodellens evne til å skille OPP fra
+NED innen samme periode. Bruk eksisterende TRAIN-grunnlag fra 2021–2023
+og senere 2024 som kontroll, med Q4 separat. Undersøk først om samme
+batch og treffminutt har nok utfall i begge retninger til et parvis tap.
+Behold identisk start, rader og budsjett. Krev bedre rangering og
+kalibrering uten svekket trefftid eller tvetydighet før videreføring.
+Ingen snuing av signalet eller terskelsøk på DEV.
+
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 
 **Prioriter markedet modellen skal virke i nå.** Siste skårede
@@ -19,7 +37,7 @@ nye målinger på gjenbrukt DEV kvalifiseres og kjøres automatisk.
 andel OPP-valg fra 70,80 % i 2025 til 41,15 % i første halvår 2026.
 Andelen faktisk OPP falt fra 50,17 % til 49,68 %. Balansert treff i
 siste vindu var 49,87 %. Hverken årsaken til endringen eller en
-fordel etter kostnader er påvist. Se [månedlig rapportering og neste steg](#månedlig-retningsrapport-er-klar-for-neste-godkjente-evaluering).
+fordel etter kostnader er påvist. Se [månedlig rapportering](#månedstall-ved-steg-80).
 
 **CLOSE_SIGN og CLOSE_ACTIVITY er fullført.** I Q4 hadde kompakt
 AUC 0,49752 og sekvens 0,47999 for sluttretning innen samme måned
@@ -181,7 +199,47 @@ I desember gikk riktige OPP fra 787 til 808 og riktige NED fra
 den siste måneden. Behold opprinnelig D1. 122 tallkontroller innen
 1,6 × 10⁻¹⁶. Se `paired_path_goal.evidence.passage_recent_d1`.
 
-### Månedlig retningsrapport er klar for neste godkjente evaluering
+### Månedstall ved steg 80
+
+Første entydige treff innen +60 med kjent siste M5-retning. Bortsett
+fra siste kolonne gjelder modellverdiene kompaktmodellen. Treff OPP
+og NED måles blant tilfellene med den faktiske retningen. P(OPP) er
+gjennomsnittlig betinget sannsynlighet. Balansert treff gir lik vekt til
+de to retningene. Alle månedene er gjenbrukt DEV.
+
+| Måned | Rader | Faktisk OPP | Valgte OPP | P(OPP) | Treff OPP | Treff NED | Balansert | AUC | AUC sekvens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2026-01 | 5 245 | 51,23 % | 90,64 % | 50,19 % | 90,58 % | 9,30 % | 49,94 % | 0,49038 | 0,50319 |
+| 2026-02 | 5 035 | 49,83 % | 69,53 % | 50,05 % | 68,63 % | 29,57 % | 49,10 % | 0,48687 | 0,50271 |
+| 2026-03 | 5 606 | 48,86 % | 30,84 % | 49,87 % | 30,27 % | 68,61 % | 49,44 % | 0,49326 | 0,51805 |
+| 2026-04 | 5 330 | 50,45 % | 23,02 % | 49,87 % | 22,35 % | 76,30 % | 49,32 % | 0,48472 | 0,49337 |
+| 2026-05 | 5 327 | 48,75 % | 18,64 % | 49,82 % | 17,91 % | 80,66 % | 49,28 % | 0,49918 | 0,49304 |
+| 2026-06 | 5 299 | 49,05 % | 16,97 % | 49,82 % | 16,85 % | 82,93 % | 49,89 % | 0,49848 | 0,50008 |
+
+Fra januar til juni falt P(OPP) med 0,377 prosentpoeng og OPP-valgene
+med 73,67 prosentpoeng. Før utfallsfilteret falt OPP-valgene fra
+5 222 av 5 756 til 965 av 5 742. Skiftet er allerede synlig ved
+utstedelse. Små endringer rundt 50 % gir store utslag i valgt retning.
+
+Sammenlignet innen samme måned og vektet etter antall OPP–NED-par
+falt kompakt AUC fra 0,49837 i 2025 til 0,49226 i første halvår 2026.
+Sekvensen fikk 0,50240 og 0,50201, men valgte bare OPP. I andre
+kvartal fikk den 0,49548. Begge hadde høyere Brier og loggtap enn
+TRAIN-referansen i halvåret. I juni alene hadde kompakt lavere Brier
+(0,249980 mot 0,249999) og traff 2 677 av 5 299 mot 2 700 ved alltid
+NED. Vi har ingen påvist retningsfordel eller utførbar netto.
+
+[RECENT](gx1/audit/native_m5_passage_recent_v1.py) brukte 105 315
+utstedelser og 413 batcher per modell. Alle 42 tabeller stemte med
+opprinnelige felt. Ingen endrede valg ved eksakte odds. Vi kontrollerte
+378 månedsgrupper og gjorde 2 604 numeriske etterkontroller med største
+avvik under 2 × 10⁻¹⁶. 177 tester besto og alle ni filene ble brukt.
+273,17 sekunder. Maks 61 °C GPU, 68 °C minne, 192,98 W og 1 614 MiB.
+Kilde `ccadc3814`, terminal `95c1dbf2a80f`, resultat `3eeb9b8156d7`.
+SOURCE og FINAL er verifisert på samme disk med 268 og 10 medlemmer.
+Ingen trening, TEST, handel, utrulling eller uavhengig bekreftelse.
+
+### Kontroll av månedsrapporten
 
 [Rapporteringen](gx1/audit/native_m5_first_passage_training_v1.py)
 gjenbruker samme prognoser ved 10, 15, 20, 25, 30, 45 og 60 minutter.
@@ -198,7 +256,7 @@ og bekrefter i seg selv ingen observert eller omsettelig pris.
 ble gjenskapt. Største tallavvik var under 4,5 × 10⁻¹⁶. Ingen ny
 markedsmåling. Se `paired_path_goal.evidence.passage_recent_reporting`.
 
-**Månedlig måling av steg 80.**
+**Kildene til den fullførte målingen av steg 80.**
 De 2 483 registrerte feltene i EXTEND-kontrollpunktet inneholder ingen
 individuelle DEV-prognoser. Det gamle startpunktet er steg 32.
 Gjenbruk ferdig steg 80 fra resultatet med opprinnelig tilstand og
@@ -208,8 +266,8 @@ av treningen. Se `paired_path_goal.evidence.passage_recent_readout_spec`.
 Ni filreferanser kontrollert i metadata. 70 657 utstedelser i 2025 og
 34 658 i januar–juni 2026 tilsvarer 413 batcher per modell. Alle 14
 tidligere utvalg stemte. Vi gjenskapte 252 rapportverdier på syntetiske
-data. Ny måling må også gjenskape de historiske valgene før retting for
-avrundede like odds. Ingen ny tilgang til vekter eller markedsrader.
+data. Den senere målingen gjenskapte også de historiske valgene før retting
+for avrundede like odds.
 
 **Rettet før ny avspilling.** Et syntetisk første OPP-treff kunne
 flyttes fra minutt 35 til 40 uten å endre årstallene eller de sju
@@ -235,20 +293,9 @@ EXTEND trente fra steg 32 til 80 og skal ikke kjøres på nytt.
 
 44 fokuserte tester besto. En syntetisk gjennomgang dekket 42 tabeller
 og 378 kombinasjoner av måned, horisont og modell eller referanse.
-De ni filreferansene stemmer med lagrede metadata. Reell gjenoppretting
-og månedstall fra markedet gjenstår.
+RECENT bekreftet deretter fysisk gjenoppretting og månedstall
+på de ni bundne filene.
 Se `paired_path_goal.evidence.passage_recent_restore_checks`.
-
-**Stående fullmakt.** Integrator kvalifiserer og starter lokale
-TRAIN-forsøk og evalueringer på gjenbrukt DEV automatisk. Ikke spør om
-nytt samtykke. Se [GX1-reglene](GX1_RULES.md) og
-`paired_path_goal.automatic_offline`. Når det ikke pågår trening,
-er treningsporten lukket. Fullmakten gjelder fortsatt.
-
-**Neste steg** er å kvalifisere og kjøre én fryst månedsmåling på
-gjenbrukt DEV fra januar 2025 til juni 2026. Bruk steg 80 uten oppdatering
-og kontroller originalrapporten før tolkning. Aktiv status følger
-NEXT_RUN_POLICY. Uavhengig bekreftelse og netto er uavklart.
 
 ### 2024 kvartal for kvartal ved steg 80
 
