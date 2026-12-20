@@ -6,6 +6,46 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Ukestenging før utstedelse – rettet feil i beregning av fasit
+
+**Ingen ny trening eller påvist edge.** Se
+`paired_path_goal.evidence.passage_weekly_history` i policy.
+I et syntetisk eksempel var alle fremtidige priser like. Én ekstra
+M5-start i ukestengingen før utstedelsen endret ATR fra 1,00 til 1,73.
+Første treff snudde fra OPP etter 10 minutter til NED etter 15 minutter.
+Kontroll av bare fremtidige tidspunkter fanget ikke feilen.
+
+[Den felles kontrollen](gx1/contracts/market_state_native_m5_targets_v1.py)
+sjekker nå M5-klokken mot ATR-grunnlaget og stolpenes starttid til og med
+siste etterspurte utstedelse. Første treff, horisont, fremtidig tilstand,
+utstedelsesbane og dynamiske overganger avviser eksemplet. Ingen filtrering,
+utfylling av hull eller endring av kalenderen. Kontrollen krever fortsatt
+riktig kildebinding. Den dekker ukestengingen, ikke daglige pauser.
+
+**Steg 80.** Kildekvitteringene binder de fire TRAIN-arkivene 2021–2024
+til manifest `ca0012e5` med ukefilter v2. MFIT gjenga kontrollen eksakt.
+Alle 18 årsreferanser i rågrunnlaget stemte med manifestet. Den separate
+øktkontrollen bekreftet tidsaksen fra 2021 innenfor sitt eget omfang.
+Ingen påvist feil i faktisk fasit ved steg 80. Denne kontrollen leste
+metadata og brukte syntetiske rader. Den åpnet ingen priser eller vekter.
+207 tester besto i ni filer. Den nye valideringen tok 9,8 ms i median
+mot 129,2 ms for full ukemaske på 1 161 528 syntetiske M5-tidspunkter.
+
+**2006–2008.** Tretten direkte kildeidentifikatorer ga treff i fem av
+3 183 endringer i policy og forskningsplaner. Disse gjaldt innhenting,
+forvaltning og klokkeprøven. Tre eldre referansestudier brukte kilden
+fra 2009. Avledede datasett og andre navn er uavklart.
+[Den opprinnelige beslutningen](gx1/contracts/oanda_history_ingest_approval_v1.py)
+etterspurte blant annet 2008 for å dekke fall i gull. Behandle året som
+målrettet stresstest ved en eventuell senere kvalifisering.
+
+[OANDAs melding fra juli 2012](https://www.oanda.jp/info/39) gjelder
+helgehandel i valuta. [Dagens tabell](https://www.oanda.com/ca-en/trading/hours-of-operation/)
+bekrefter heller ikke praksis for XAU_USD i 2006–2008.
+[Fullført stolpe](https://developer.oanda.com/rest-live-v20/instrument-df/)
+og [omsettelig pris](https://developer.oanda.com/rest-live-v20/pricing-df/)
+er ulike opplysninger. Ingen godkjent historisk øktkalender.
+
 ### Klokke før 2009 – plass til en liten test, ingen godkjent periode
 
 **PREHISTORY 001 er fullført og forbrukt.** Den tekniske tidsaksen kan
@@ -2753,11 +2793,13 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
 
 ## Gjenværende arbeid og grenser
 
-1. Avklar tidligere modellvalg og skåring for 2006–2008 og faktisk
-   ukestenging for den eldre M5-kilden. PREHISTORY avklarte tidskapasitet.
-   Ingen eldre blokk er godkjent. Fremskaff versjonert dokumentasjon på
-   OANDA practice XAU_USD/M5/MBA
-   med kjent publisering, mottak og gyldighet for hele perioden. Bruk
+1. Finn en dokumentert urørt periode etter modellens tilpasningsgrense.
+   Ingen eldre blokk er godkjent. For et eventuelt tidligere fit må
+   bruk av 2006–2008 til modellvalg og skåring avklares også for avledede
+   data. Ikke bruk v1 direkte eller filtrer bort de 223 konfliktene.
+   Kvalifiser endret målkode på nytt før bruk. Krev versjonert bevis
+   for OANDA practice XAU_USD/M5/MBA med kjent publisering, mottak
+   og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
 2. Behold opprinnelig AdamW og alle fem svingkoder. Ingen ny kandidat

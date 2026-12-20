@@ -12820,7 +12820,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
+      "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12902,7 +12902,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T07:52:24.295385+00:00",
+      "observed_utc": "2026-12-20T08:13:23.702023+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12936,7 +12936,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
+        "current_milestone": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -32335,6 +32335,243 @@
             }
           },
           "passage_update_scope": "Complete. Four warm steps, exact replay of steps 3 and 4 after physical reboot from step 2. Separate boot for 32 steps per model from original INITIAL. No DEV, TEST, selection or scaling.",
+          "passage_weekly_history": {
+            "base_commit": "b2fb243ebcb9a5cf2b76884e085f6a91087a7a9f",
+            "calendar": {
+              "candle_definition": "https://developer.oanda.com/rest-live-v20/instrument-df/",
+              "historical_schedule_verified": false,
+              "hours": "https://www.oanda.com/ca-en/trading/hours-of-operation/",
+              "notice": "https://www.oanda.jp/info/39",
+              "price_definition": "https://developer.oanda.com/rest-live-v20/pricing-df/",
+              "scope": "2012 FX weekend change and present trading hours cannot authenticate the 2006-08 practice XAU_USD M5 MBA schedule. Candle completion alone does not establish tradability.",
+              "v1_admitted": false
+            },
+            "checks": {
+              "new_ruff_findings": 0,
+              "passed": 207,
+              "preexisting_ruff_findings": 110,
+              "test_files": [
+                "tests/test_native_m5_first_side_diagnostic_v1.py",
+                "tests/test_native_m5_horizon_path_targets_v1.py",
+                "tests/test_native_m5_issue_path_targets_v1.py",
+                "tests/test_native_m5_dynamic_transition_targets_v1.py",
+                "tests/test_native_m5_passage_scale_transfer_v1.py",
+                "tests/test_native_m5_first_passage_initial_v1.py",
+                "tests/test_native_m5_passage_distance_v1.py",
+                "tests/test_native_m5_passage_compact_blocks_v1.py",
+                "tests/test_market_state_native_m5_targets_v1.py"
+              ]
+            },
+            "control80": {
+              "closure": "oanda_complete_true_scheduled_weekly_closure_excluded_v2",
+              "control_state": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/PAIRED_STATE.npz",
+                "sha256": "e957307b501f9e14ef451c2c9dcb0fa4b33c48b7262e5a1b0ec62ec2211e2d7e"
+              },
+              "data_plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001_PLAN.json",
+                "sha256": "28589bd75d2c0561217bf4a57d2a0d27b64745a185845d6ff926d9bf98c74ab7"
+              },
+              "data_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+                "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+              },
+              "exclusive_cutoff_ns": 1782864000000000000,
+              "last_issue_ns": 1782863700000000000,
+              "limits": "Compared immutable JSON references for the 18 partitions and four training archives. The recorded session comparison covers 2021 onward only. No historical labels recomputed or shown wrong.",
+              "manifest_rows": 1215514,
+              "matched_partition_refs": 18,
+              "mfit_exact_replay": true,
+              "mfit_plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MFIT_20261219_001_PLAN.json",
+                "sha256": "7f2a39418d83dcda9088720280d1092432e825d69ff18d92284f99863e08dea8"
+              },
+              "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+              "plan": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002_PLAN.json",
+                "sha256": "2488c754d50d454a08044118390da080c48362d56f3030625f069de86e7992bc"
+              },
+              "raw_tape_rows": 1215513,
+              "raw_terminal": {
+                "path": "/home/andre2/GX1_RUNS/NATIVE_M5_BAR_DIRECTION_TARGETS_20261119_003/TERMINAL.json",
+                "sha256": "ca626a356e90243cd86c91c78b6e815180e5550e9a99db0fb683ad62b5a110a6"
+              },
+              "result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+              },
+              "session_axis_exact": true,
+              "session_main": {
+                "chunks": 134,
+                "created_utc": "2026-09-27T16:07:21.778544+00:00",
+                "exact_parquet": true,
+                "responses_in_scope": 389485,
+                "week_filtered": 0
+              },
+              "session_result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_SESSION_20261218_002/RESULT.json",
+                "sha256": "b79659898f04284f5883fcf505f2d7b4eee35b74894cfc22beefd7b4c3f28e46"
+              },
+              "session_strict_tape_rows": 389484,
+              "session_years": [
+                2021,
+                2022,
+                2023,
+                2024,
+                2025,
+                2026
+              ],
+              "source_manifest": {
+                "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927/MANIFEST.json",
+                "sha256": "ca0012e5e30f7808876d666fe4d32e3fb873fddb6fc6178bd47b97eb89194cca"
+              },
+              "step": 80,
+              "train_archives": [
+                "2021",
+                "2022",
+                "2023",
+                "2024"
+              ],
+              "train_rows": 20480
+            },
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "market_payloads_opened": 0,
+            "operational_calendar_changed": false,
+            "optimizer_updates": 0,
+            "prehistory_terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PREHISTORY_20261220_001/TERMINAL.json",
+              "sha256": "a020afa4007b8b22ffb89ef16ae00e9ab94001df0a60b9caf74897a29fa79706"
+            },
+            "prior_use": {
+              "baseline_reports": [
+                {
+                  "path": "/home/andre2/GX1_RUNS/MODEL_FREE_BASELINES_20260927/results.json",
+                  "sha256": "a311b644f1ea8bb149d49b9fd71c419baaa727a497fab21d98824427fc605694"
+                },
+                {
+                  "path": "/home/andre2/GX1_RUNS/MACRO_EVENT_BASELINES_20260927/results.json",
+                  "sha256": "1c17b543b1e284557393630db123426263764712172270d75e0e2e043c074298"
+                },
+                {
+                  "path": "/home/andre2/GX1_RUNS/INTRADAY_MECHANISMS_20260927/results.json",
+                  "sha256": "96927820498c4b21a370c5f87a4aeb4fa0749cb4381a8527a434afd87b469dda"
+                }
+              ],
+              "baseline_source": {
+                "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2009_20260701_PAIR_20260927/MANIFEST.json",
+                "sha256": "83af4819543c638369eaef4cc23e3805e73d7f853c89fc94e58b5233d8befb4b"
+              },
+              "commits_in_scope": 3183,
+              "git_G_exact_identifiers": 13,
+              "identifiers": "two root names, approvals, manifest hashes and payload hashes, shared canonical and chunk hashes, 2006-08 partition hashes",
+              "limits": "Aliases, derivatives and other decisions remain unresolved. Absence of the direct identifiers does not establish independent use.",
+              "observations": "Intake, record, reordering, removal and clock check. No direct scoring binding found in scope. Three baseline reports reference the unfiltered 2009+ source.",
+              "paths": [
+                "NEXT_RUN_POLICY.json",
+                "configs/research/*.json"
+              ],
+              "policy_only_match_commits": [
+                "7fce99609349b30861cfeffbe3f2ef7baace8cc7",
+                "d6cb5c51ff63e850817db36922e2a518e63379bd",
+                "b01a2d6a519ae6881dac52ad05496008521dc42b",
+                "1c084fe856abf5ffddd3241a5ce415b147741596",
+                "b2fb243ebcb9a5cf2b76884e085f6a91087a7a9f"
+              ],
+              "search_range": "7fce99609349b30861cfeffbe3f2ef7baace8cc7^..b2fb243ebcb9a5cf2b76884e085f6a91087a7a9f",
+              "selection_basis": "gx1/contracts/oanda_history_ingest_approval_v1.py identifies 2008 in the search for falling markets. Treat as targeted stress history. No claim about the realized return of the year.",
+              "untouched_confirmed": false,
+              "v1_manifests": [
+                {
+                  "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PRETEST_20260926/MANIFEST.json",
+                  "sha256": "70d7b4f354a80ac89c440852683d9a5b0622b54fc38f2be3cfc18c6e239d3859"
+                },
+                {
+                  "path": "/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PAIR_20260927/MANIFEST.json",
+                  "sha256": "7b73bc342d15579e3686326cf43dd3efc9752c6f30791c18791da254403b8977"
+                }
+              ]
+            },
+            "real_model_forwards": 0,
+            "scope": "Source binding and prior-use metadata, documentary review and synthetic regression only. The preceding PREHISTORY terminal remains authoritative for observed clock conflicts.",
+            "source_files": [
+              {
+                "base_sha256": "dfd9246e2bb6c65149d70aee896db6f2671d0eb830000ca2828b5f15ff9c002b",
+                "path": "gx1/contracts/market_state_native_m5_targets_v1.py",
+                "sha256": "57505bba62e0e4744d4b47195c68f6742b9d5d91fcf4dff4e574d262495ee024"
+              },
+              {
+                "base_sha256": "ef6596832ce17440ccae9c098239187f6950a51924855415eecfc5f45fbb3a61",
+                "path": "gx1/contracts/native_m5_horizon_path_targets_v1.py",
+                "sha256": "d5a2809848de27e459b104a415e7eae46283dd379a5e1706c19e603f33b2992c"
+              },
+              {
+                "base_sha256": "5da4b5f264e2a41fdfd86846c3f1dacf1de3dde0c97625847a03ca5a8e79de86",
+                "path": "gx1/audit/native_m5_first_side_diagnostic_v1.py",
+                "sha256": "af0ea2b1dbd9393e37e001254e8b708a747df38a80128bc7715ba53665c42195"
+              },
+              {
+                "base_sha256": "e9d398f4c304a0736e1fb98e8cfde7d74fad02a8819d8e0b254a630d7d018540",
+                "path": "tests/test_native_m5_first_side_diagnostic_v1.py",
+                "sha256": "c0a06a9f2ab1996281baa9754c4039b82ecc1adeeffde3734d2ccd3693bdf754"
+              },
+              {
+                "base_sha256": "d756460e1194b4ece8eec8a3ec22978cd3d5e6e1ebbfcd64e61ee00d73a555a6",
+                "path": "tests/test_native_m5_dynamic_transition_targets_v1.py",
+                "sha256": "13cfe7613a49277e1dd9c7bcc5481ccf8410747e08968763c96c5c76f1c19ed8"
+              }
+            ],
+            "synthetic": {
+              "before_with_extra": {
+                "ATR": 1.7295918367346939,
+                "first": "DOWN",
+                "lead_M5": 3
+              },
+              "clean": {
+                "ATR": 1.0,
+                "first": "UP",
+                "lead_M5": 2
+              },
+              "delay_bars": 1,
+              "extra_ohlc": [
+                100,
+                106,
+                94,
+                100
+              ],
+              "extra_start_utc": "2008-06-29T21:55:00Z",
+              "guard": "Check matching M5 clocks and weekly starts through the latest requested issue. Reject closed starts without filtering or filling gaps. Day-edge optimization applies to the multi-day weekly break only.",
+              "issue_utc": "2008-06-29T22:05:00Z",
+              "mask_parity": {
+                "clean_accepted": 5,
+                "single_conflicts_rejected": 135,
+                "years_H1": [
+                  2006,
+                  2008,
+                  2012,
+                  2021,
+                  2026
+                ]
+              },
+              "rejected_with_extra": [
+                "competing_passage",
+                "gather_horizon_path",
+                "gather_fully_future_state",
+                "gather_issue_path",
+                "build_dynamic_transition_tape"
+              ],
+              "timing": {
+                "median_full_mask_ms": 129.201,
+                "median_guard_ms": 9.82,
+                "open_rows": 1161528,
+                "repetitions": 7,
+                "scope": "synthetic clock validation only"
+              },
+              "unchanged_future": true
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
@@ -34495,7 +34732,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
+    "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -34547,7 +34784,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T07:52:24.295385+00:00",
+    "observed_utc": "2026-12-20T08:13:23.702023+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -45663,8 +45900,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Before considering any earlier fresh fit, establish whether 2006\u20132008 was used for model selection or scoring and whether a source-bound weekly calendar is supported for this OANDA practice M5-only history. Do not reinterpret v1 as v2. Retain all five TF, 252 valid D1 rows after actual warmup, maturity and independent TEST exclusion. No period reserved. Keep original AdamW and swing coding. No further tuning on the reused panel, collection, new fit, DEV use, TEST access, launch or relaunch. Historical daily schedule still unverified.",
-  "observed_utc": "2026-12-20T07:52:24.295385+00:00",
+  "next_action": "The 2006-08 v1 archive cannot enter weekly targets unchanged. 2008 was sought for stress coverage. Require independent use clearance and period-specific OANDA practice XAU_USD M5 MBA session evidence or a separate authenticated untouched post-fit period. No backdating, silent filtering or backward scoring. Requalify changed target sources before use. Keep all five TF, 252 valid D1 rows after actual warmup, original AdamW, swing coding, maturity and TEST exclusion. No period reserved, reused panel tuning, new fit, collection, DEV scoring, TEST access, launch or relaunch.",
+  "observed_utc": "2026-12-20T08:13:23.702023+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

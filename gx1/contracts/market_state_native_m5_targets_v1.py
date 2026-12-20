@@ -351,6 +351,35 @@ def _issue_path_levels(value, *, source_ref, fold_upper_ns):
           'ISSUE_PATH_LEVEL_VALUES_SHA')
     return levels
 
+
+def require_weekly_m5_history(tape, issue_ns, *, fold_upper_ns):
+    """Reject a closed M5 start in the observed prefix used by a weekly target.
+
+    ATR depends on bars before the requested rows. The future grid alone
+    cannot validate that history. The caller still authenticates the manifest.
+    """
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+
+    _need(isinstance(issue_ns, np.ndarray) and issue_ns.dtype == np.int64
+          and issue_ns.ndim == 1 and issue_ns.size and type(fold_upper_ns) is int
+          and 0 < fold_upper_ns <= tape.cutoff_ns and np.all(issue_ns < fold_upper_ns), 'QUERY')
+    last = issue_ns.max()
+    clock = tape.issue_ns[:np.searchsorted(tape.issue_ns, last, side='right')]
+    m5 = tape.bars_by_timeframe['M5'].available_ns
+    _need(np.array_equal(clock, m5[:np.searchsorted(m5, last, side='right')]), 'M5_HISTORY_CLOCK')
+    _need(clock.size and clock[0] >= TICK_NS and np.all(clock[1:] > clock[:-1]), 'M5_HISTORY_ORDER')
+    # A weekly closure lasts longer than a UTC day. If it contains any
+    # observed start on that day, it contains the first or last such start.
+    # A close exactly at midnight belongs to the preceding start date.
+    day = int(MULTI_TF_SHIFT['D1'].value)
+    midnights = np.arange((int(clock[0]) - TICK_NS) // day + 1,
+                          (int(clock[-1]) - TICK_NS) // day + 1, dtype=np.int64) * day
+    split = np.searchsorted(clock, midnights, side='right')
+    edges = np.r_[0, split - 1, split, len(clock) - 1]
+    starts = pd.DatetimeIndex(clock[edges] - TICK_NS, tz='UTC')
+    _need(not scheduled_weekly_closure_mask(starts).any(), 'WEEKLY_HISTORY')
+
+
 def _owned(array):
     return np.frombuffer(np.ascontiguousarray(array).tobytes(),
                          dtype=array.dtype).reshape(array.shape)
@@ -519,6 +548,7 @@ class NativeM5Targets:
         spec = fully_future_state_contract()
         _need(source_closure_contract == spec['source_closure_contract'], 'STATE_SOURCE_CLOSURE')
         from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+        require_weekly_m5_history(self, issue_ns, fold_upper_ns=fold_upper_ns)
         out = self.gather_fully_future_bar(issue_ns, fold_upper_ns=fold_upper_ns)
         shape = out['target_row'].shape
         whole = np.zeros(shape, np.bool_)
@@ -600,6 +630,7 @@ class NativeM5Targets:
         at = np.searchsorted(self.issue_ns, issue_ns)
         _need(np.all(at < len(self.issue_ns)) and np.array_equal(self.issue_ns[at], issue_ns),
               'ISSUE_PATH_ISSUE_AXIS')
+        require_weekly_m5_history(self, issue_ns, fold_upper_ns=fold_upper_ns)
         reference = self.ohlc[at, 3].copy()
         _need(np.isfinite(reference).all() and np.all(reference > 0), 'ISSUE_PATH_REFERENCE')
         levels = None if fit_levels is None else _issue_path_levels(
@@ -1005,6 +1036,7 @@ def build_dynamic_transition_tape(native_tape, *, source_closure_contract, max_r
           and np.all(prices[:, 1] >= prices[:, [0, 3]].max(axis=1))
           and np.all(prices[:, 2] <= prices[:, [0, 3]].min(axis=1))
           and np.all(clock < native_tape.cutoff_ns), 'DYNAMIC_SOURCE_DOMAIN')
+    require_weekly_m5_history(native_tape, clock, fold_upper_ns=native_tape.cutoff_ns)
     shape = (n, width)
     out = {'close_ns': clock.copy(), 'source_rows': rows.copy()}
     for key in ('activity', 'activity_known', 'direction_known', 'window_complete', 'real_reversal'):

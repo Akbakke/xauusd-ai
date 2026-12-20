@@ -81,6 +81,7 @@ def competing_passage(tape, pack, cutoff, *, delay, unit_atr_tf=None):
         and prices.shape == (len(clock), 4),
         "PASSAGE_JOIN",
     )
+    hit.source.native.require_weekly_m5_history(tape, issue, fold_upper_ns=cutoff)
     # Separate TRAIN support study. The historical law and parity route stay fixed.
     if unit_atr_tf is None:
         atr = _issue_atr(tape, issue)

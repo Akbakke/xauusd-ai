@@ -110,7 +110,7 @@ def test_positive_first_turn_survives_later_gap_negative_is_unknown(monkeypatch)
 
 
 def test_declared_weekly_closure_links_and_preserves_reopen_move(monkeypatch):
-    clock=np.asarray([pd.Timestamp(x).value for x in ['2021-11-12T21:55Z','2021-11-12T22:00Z','2021-11-14T22:05Z']],np.int64)
+    clock=np.asarray([pd.Timestamp(x).value for x in ['2021-11-12T21:55Z','2021-11-12T22:00Z','2021-11-14T23:05Z']],np.int64)
     tape,state=_build(monkeypatch,[100,102,105],clock=clock)
     assert state.arrays['continuity'][2]
     assert state.arrays['segment_id'][2,0]==state.arrays['segment_id'][1,0]
@@ -322,7 +322,7 @@ def test_direction_path_tail_negative_risk_stops_at_last_known_close(monkeypatch
 
 def test_direction_path_declared_closure_has_no_false_gap_and_no_filled_raw_closes(monkeypatch):
     clock = np.asarray([pd.Timestamp(x).value for x in
-        ['2021-11-12T21:50Z', '2021-11-12T21:55Z', '2021-11-12T22:00Z', '2021-11-14T22:05Z']], np.int64)
+        ['2021-11-12T21:50Z', '2021-11-12T21:55Z', '2021-11-12T22:00Z', '2021-11-14T23:05Z']], np.int64)
     tape, states = _build(monkeypatch, [100, 102, 103, 101], clock=clock)
     truth = _path(tape, states, [1])
     assert truth['issue_direction_known'].all()
@@ -447,6 +447,10 @@ def test_direction_full_day_rejects_historical_four_hour_shapes_and_unbounded_pr
     with pytest.raises(ValueError,match='DIRECTION_PATH_ARRAY_HEADER'):
         owner.direction_path_hazard_truth(historical)
     # Owner rejects full-population allocation even if a caller omits max_rows.
-    long_tape,long_states=_build(monkeypatch,[100.,102.]+[102.]*4096)
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+    starts = BASE + np.arange(21 * 288, dtype=np.int64) * T
+    clock = starts[~scheduled_weekly_closure_mask(pd.to_datetime(starts, utc=True))][:4098] + T
+    assert len(clock) == 4098
+    long_tape,long_states=_build(monkeypatch,[100.,102.]+[102.]*4096,clock=clock)
     with pytest.raises(ValueError,match='DIRECTION_PATH_PROJECTION_CHUNK_BOUND'):
         _path(long_tape,long_states,np.arange(4097,dtype=np.int64))

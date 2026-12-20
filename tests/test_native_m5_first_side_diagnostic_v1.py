@@ -235,3 +235,120 @@ def test_zero_delay_matches_native_owner_and_rejects_bad_axes():
             tape.cutoff_ns,
             delay=1,
         )
+
+
+def _reopening_tape(reopen, *, extra=False):
+    tick = diag.hit.TICK_NS
+    sunday = int(np.datetime64(reopen, "ns").astype(np.int64))
+    # Run from 4h before Friday 17 NY through the following Monday, either side of summer.
+    close = sunday - 49 * 12 * tick
+    past = np.arange(close - 48 * tick, close, tick, dtype=np.int64)
+    post = sunday + np.arange(292, dtype=np.int64) * tick
+    starts = np.concatenate([past, [sunday - tick] if extra else past[:0], post])
+    prices = np.tile([100.0, 100.5, 99.5, 100.0], (len(starts), 1))
+    i = len(starts) - len(post)
+    if extra:
+        prices[i - 1] = [100.0, 106.0, 94.0, 100.0]
+    prices[i + 2] = [100.0, 100.6, 99.9, 100.0]
+    prices[i + 3] = [100.0, 100.1, 98.5, 100.0]
+    tape = native.build_native_m5_targets(
+        starts, prices, source_ref={"path": "/synthetic/MANIFEST.json", "sha256": "a" * 64},
+        cutoff_ns=int(starts[-1]) + 2 * tick,
+    )
+    return tape, _cohort(tape, [i])
+
+
+@pytest.mark.parametrize("reopen", ["2008-06-29T22:00", "2008-01-13T23:00"])
+def test_clean_reopening_preserves_first_passage_and_atr(reopen):
+    tape, pack = _reopening_tape(reopen)
+    got = diag.competing_passage(tape, pack, tape.cutoff_ns, delay=1)
+    assert got["atr_asof"].tolist() == [1.0]
+    assert got["event_lead"].tolist() == [2]
+    assert got["outcome"].tolist() == [1]
+
+
+@pytest.mark.parametrize("owner", ["passage", "horizon", "state", "path", "dynamic"])
+def test_closed_bar_in_history_must_not_change_atr_or_relabel_first_passage(owner):
+    from gx1.contracts.native_m5_horizon_path_targets_v1 import gather_horizon_path
+
+    tape, pack = _reopening_tape("2008-06-29T22:00", extra=True)
+    # The bad bar is behind the first requested issue. The future grid is entirely valid.
+    issue, stop = pack["issue_ns"], tape.cutoff_ns
+    v2 = native.fully_future_state_contract()["source_closure_contract"]
+    with pytest.raises(ValueError, match="WEEKLY_HISTORY"):
+        if owner == "passage":
+            diag.competing_passage(tape, pack, stop, delay=1)
+        elif owner == "horizon":
+            gather_horizon_path(tape, issue, source_rows=pack["source_rows"],
+                                horizon_minutes=diag.event.HORIZONS, fold_upper_ns=stop)
+        elif owner == "state":
+            tape.gather_fully_future_state(issue, fold_upper_ns=stop, source_closure_contract=v2)
+        elif owner == "path":
+            tape.gather_issue_path(issue, fold_upper_ns=stop, fit_levels=None)
+        else:
+            native.build_dynamic_transition_tape(tape, source_closure_contract=v2, max_rows=len(tape.issue_ns))
+
+
+def test_weekly_history_matches_every_observed_start_on_sparse_and_dst_clocks():
+    from types import SimpleNamespace
+
+    import pandas as pd
+
+    # Test each individual Friday/Sunday edge, including US clock changes.
+    for day in ("2008-03-07", "2008-10-31"):
+        axis = pd.date_range(day, periods=5 * 288, freq="5min", tz="UTC").as_unit("ns")
+        closed = diag.hit.source.scheduled_weekly_closure_mask(axis)
+        good = axis.asi8[~closed]
+        bad = axis.asi8[closed]
+        random = np.random.default_rng(2026)
+        samples = [good, good[::97], good[:1], bad[:1], axis.asi8]
+        samples += [np.sort(np.append(good, value)) for value in (bad[0], bad[1], bad[-2], bad[-1])]
+        samples += [np.sort(random.choice(axis.asi8, size=6, replace=False)) for _ in range(12)]
+        for sample in samples:
+            clock = sample + diag.hit.TICK_NS
+            tape = SimpleNamespace(issue_ns=clock, cutoff_ns=int(clock[-1]) + diag.hit.TICK_NS,
+                                   bars_by_timeframe={"M5": SimpleNamespace(available_ns=clock)})
+            expected = diag.hit.source.scheduled_weekly_closure_mask(pd.to_datetime(sample, utc=True))
+            if expected.any():
+                with pytest.raises(ValueError, match="WEEKLY_HISTORY"):
+                    native.require_weekly_m5_history(tape, clock[-1:], fold_upper_ns=tape.cutoff_ns)
+            else:
+                native.require_weekly_m5_history(tape, clock[-1:], fold_upper_ns=tape.cutoff_ns)
+
+
+def test_unfiltered_history_cannot_hide_in_a_separate_atr_clock():
+    from dataclasses import replace
+    from types import MappingProxyType
+
+    tape, pack = _reopening_tape("2008-06-29T22:00")
+    dirty, _ = _reopening_tape("2008-06-29T22:00", extra=True)
+    bars = dict(tape.bars_by_timeframe, M5=dirty.bars_by_timeframe["M5"])
+    mixed = replace(tape, bars_by_timeframe=MappingProxyType(bars))
+    with pytest.raises(ValueError, match="M5_HISTORY_CLOCK"):
+        diag.competing_passage(mixed, pack, tape.cutoff_ns, delay=1)
+
+
+@pytest.mark.parametrize("delay", [0, 1])
+def test_clean_reopening_retains_censoring_with_a_missing_open_bar(delay):
+    tick = diag.hit.TICK_NS
+    tape, pack = _reopening_tape("2008-01-13T23:00")
+    # A missing open bar differs from a supplied bar during a closure.
+    drop = np.searchsorted(tape.issue_ns, pack["issue_ns"][0]) + 1
+    broken = native.build_native_m5_targets(
+        np.delete(tape.issue_ns, drop) - tick, np.delete(tape.ohlc, drop, axis=0),
+        source_ref=dict(tape.source_ref), cutoff_ns=tape.cutoff_ns,
+    )
+    result = diag.competing_passage(broken, pack, tape.cutoff_ns, delay=delay)
+    assert result["outcome"].tolist() == [-1] and result["event_lead"].tolist() == [0]
+
+
+def test_history_check_respects_cutoff_and_bar_start_not_close():
+    tape, _ = _reopening_tape("2008-01-13T23:00", extra=True)
+    # Friday's final open candle closes at the boundary. Sunday's conflict is past the fold.
+    pack = _cohort(tape, [47])
+    stop = int(pack["issue_ns"][0]) + 289 * diag.hit.TICK_NS
+    assert tape.issue_ns[48] > stop
+    result = diag.competing_passage(tape, pack, stop, delay=0)
+    assert result["atr_asof"].tolist() == [1.0]
+    with pytest.raises(ValueError, match="WEEKLY_HISTORY"):
+        diag.competing_passage(tape, _cohort(tape, [48]), tape.cutoff_ns, delay=0)

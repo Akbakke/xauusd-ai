@@ -107,6 +107,7 @@ def gather_horizon_path(tape,issue_ns,*,source_rows,horizon_minutes,fold_upper_n
         and np.all(prices[:,2]<=np.minimum(prices[:,0],prices[:,3])), 'PREFIX_OHLC')
     at=np.searchsorted(clock,issue_ns)
     _need(np.all(at<len(clock)) and np.array_equal(clock[at],issue_ns), 'EXACT_ISSUE_CLOSE')
+    native.require_weekly_m5_history(tape,issue_ns,fold_upper_ns=fold_upper_ns)
     reference=prices[at,3];n,h=len(issue_ns),len(minutes);shape=(n,h);coords=(n,h,7)
     endpoint=issue_ns[:,None]+durations[None,:];until=np.minimum(endpoint,fold_upper_ns-TICK_NS)
     mature=endpoint<fold_upper_ns
