@@ -80,3 +80,29 @@ def forecast(issue, issued, raw, prior, probs):
     updated = replace_side(probs, fixed)
     updated[drift == 0] = probs[drift == 0]
     return fixed, updated, drift, count
+
+
+def without_direct_global(raw, probs, components):
+    """Suppress the direct global term in the +60 log odds only.
+
+    The same issue's actual LayerNorm statistics and GELU gates are fixed.
+    Indirect context in the base and fused branches is retained.
+    """
+    need(
+        raw.ndim == 1
+        and raw.dtype == np.float64
+        and np.isfinite(raw).all()
+        and components.shape == (len(raw), 5)
+        and components.dtype == np.float64
+        and np.isfinite(components).all()
+        and probs.shape == (len(raw), 3)
+        and (probs[:, 1:] > 0).all()
+        and np.allclose(
+            np.log(probs[:, 1]) - np.log(probs[:, 2]), raw, rtol=0, atol=1e-12
+        ),
+        "CONTEXT_DIRECT_INPUT",
+    )
+    gap = raw - components[:, 3]
+    corrected = replace_side(probs, gap)
+    corrected[components[:, 3] == 0] = probs[components[:, 3] == 0]
+    return gap, corrected

@@ -12,6 +12,14 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+### Isolering av direkte globalt bidrag
+
+[POST_HIT_CONTEXT](gx1/audit/native_m5_post_hit_context_v1.py) bruker
+bare seks arkiver fra POST_HIT_LEVEL. Fjern ett ledd i loggodds ved +60
+med de observerte normaliseringene og aktiveringene beholdt. Ingen
+ukesjustering, ny tilpasning eller endring i øvrige prognoser. Samme
+hovedkrav mot steg 1 109. Kontroller ukentlig følsomhet på like rader.
+
 ### OPP-skjevhet ved +60
 
 [POST_HIT_LEVEL](gx1/audit/native_m5_post_hit_level_v1.py) er fullført.
