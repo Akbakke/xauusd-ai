@@ -13179,7 +13179,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
+      "next_action": "On identical March-December 2024 TRAIN close rows and matured 2024 history through month t-2, test whether the last known nonzero M5 sign at issue adds within-month direction information to the single 2024 close UP frequency. Use CLOSE_WINDOWS terminal counts only, reconstruct the unique two-by-two tables with zero ties and verify against the archived last sign. Compare earlier frequency conditional on the latest M5 sign against unconditional from the same history. No smoothing, post-hoc sign flips or window search. Require lower Brier and log loss, and pair-weighted within-month AUC above 0.5 for March-December, Q4 and December separately. Report side mix, recalls and coverage. No model update, DEV, TEST, payload, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13261,7 +13261,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:36:14.868932+00:00",
+      "observed_utc": "2026-12-20T11:38:34.890198+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13295,7 +13295,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
+        "current_milestone": "On identical March-December 2024 TRAIN close rows and matured 2024 history through month t-2, test whether the last known nonzero M5 sign at issue adds within-month direction information to the single 2024 close UP frequency. Use CLOSE_WINDOWS terminal counts only, reconstruct the unique two-by-two tables with zero ties and verify against the archived last sign. Compare earlier frequency conditional on the latest M5 sign against unconditional from the same history. No smoothing, post-hoc sign flips or window search. Require lower Brier and log loss, and pair-weighted within-month AUC above 0.5 for March-December, Q4 and December separately. Report side mix, recalls and coverage. No model update, DEV, TEST, payload, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -33002,6 +33002,585 @@
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
           },
+          "passage_recent_close_level": {
+            "base_commit": "5896df60eb01b366c3d7a1b177f9af9ee105bbbd",
+            "checks": {
+              "decimal_precision": 48,
+              "max_abs_difference": 1.1102230246251565e-16,
+              "pair_and_rank_auc_equal": true,
+              "values": 120
+            },
+            "conclusion": "REJECT recent-only level. Pooled improvement coexists with higher losses in Q4 and December. All UP in Q4 for both controls. No conclusion on retraining with a shorter history.",
+            "dev_scored": false,
+            "direction": {
+              "Dec": {
+                "mixed": [
+                  4679,
+                  2280,
+                  0,
+                  2280,
+                  0.5,
+                  1.0,
+                  0.0,
+                  0.5
+                ],
+                "recent": [
+                  4679,
+                  2280,
+                  0,
+                  2280,
+                  0.5,
+                  1.0,
+                  0.0,
+                  0.5
+                ]
+              },
+              "Mar_Dec": {
+                "mixed": [
+                  14557,
+                  7466,
+                  16165,
+                  23631,
+                  0.4984326459250026,
+                  0.2958589260947097,
+                  0.6950894392844857,
+                  0.49547418268959775
+                ],
+                "recent": [
+                  48491,
+                  25235,
+                  0,
+                  25235,
+                  0.4873526186151517,
+                  1.0,
+                  0.0,
+                  0.5
+                ]
+              },
+              "Q2": {
+                "mixed": [
+                  0,
+                  0,
+                  7177,
+                  7177,
+                  0.5028472270634622,
+                  0.0,
+                  1.0,
+                  0.5
+                ],
+                "recent": [
+                  14610,
+                  7433,
+                  0,
+                  7433,
+                  0.5014334548261437,
+                  1.0,
+                  0.0,
+                  0.5
+                ]
+              },
+              "Q3": {
+                "mixed": [
+                  0,
+                  0,
+                  6894,
+                  6894,
+                  0.5092477539982967,
+                  0.0,
+                  1.0,
+                  0.5
+                ],
+                "recent": [
+                  14862,
+                  7968,
+                  0,
+                  7968,
+                  0.5012460270440625,
+                  1.0,
+                  0.0,
+                  0.5
+                ]
+              },
+              "Q4": {
+                "mixed": [
+                  14557,
+                  7466,
+                  0,
+                  7466,
+                  0.4743100324913925,
+                  1.0,
+                  0.0,
+                  0.5
+                ],
+                "recent": [
+                  14557,
+                  7466,
+                  0,
+                  7466,
+                  0.4743100324913925,
+                  1.0,
+                  0.0,
+                  0.5
+                ]
+              }
+            },
+            "earlier_up_down": [
+              82562,
+              83856
+            ],
+            "economic_edge_proven": false,
+            "fields": "Counts UP,DOWN. Mixed and recent arrays [mean probability, signed gap, binary Brier, log loss]. Gains [mixed minus recent Brier, mixed minus recent log loss]. Direction fields [UP calls, UP correct, DOWN correct, total correct, pooled AUC, UP recall, DOWN recall, balanced accuracy]. Each within-month AUC is 0.5.",
+            "market_payload_opens": 0,
+            "method": "Monthly forecast of UP from +5 to +60 on eligible measurable nonzero closes. Same January 2024 through month t-2 for both, with or without earlier mature 2021-23. Skip month t-1, even if part is already mature. Reused, overlapping TRAIN observations.",
+            "monthly": {
+              "2024-03": {
+                "gains": [
+                  0.0006335896039101618,
+                  0.0012672431923821392
+                ],
+                "last_source": "2024-01",
+                "mixed": [
+                  0.4964574957757968,
+                  -0.03424622452899928,
+                  0.2502300854539355,
+                  0.6936073593778236
+                ],
+                "mixed_source": [
+                  85207,
+                  86423
+                ],
+                "recent": [
+                  0.5074827321565618,
+                  -0.023220988148234256,
+                  0.24959649585002533,
+                  0.6923401161854414
+                ],
+                "recent_source": [
+                  2645,
+                  2567
+                ],
+                "scored": [
+                  2368,
+                  2094
+                ]
+              },
+              "2024-04": {
+                "gains": [
+                  -2.5177528956199513e-05,
+                  -5.047082713760531e-05
+                ],
+                "last_source": "2024-02",
+                "mixed": [
+                  0.4971951378608176,
+                  -0.00842735209902179,
+                  0.2500394078700524,
+                  0.6932259972093436
+                ],
+                "mixed_source": [
+                  87656,
+                  88645
+                ],
+                "recent": [
+                  0.5154305372862491,
+                  0.009808047326409719,
+                  0.2500645853990086,
+                  0.6932764680364812
+                ],
+                "recent_source": [
+                  5094,
+                  4789
+                ],
+                "scored": [
+                  2518,
+                  2462
+                ]
+              },
+              "2024-05": {
+                "gains": [
+                  -1.011793223926194e-05,
+                  -2.0510307561671937e-05
+                ],
+                "last_source": "2024-03",
+                "mixed": [
+                  0.49802227225704376,
+                  -0.01085118453307965,
+                  0.25003900997036477,
+                  0.693225200927968
+                ],
+                "mixed_source": [
+                  90024,
+                  90739
+                ],
+                "recent": [
+                  0.5201812478215406,
+                  0.011307791031417214,
+                  0.25004912790260403,
+                  0.6932457112355297
+                ],
+                "recent_source": [
+                  7462,
+                  6883
+                ],
+                "scored": [
+                  2638,
+                  2546
+                ]
+              },
+              "2024-06": {
+                "gains": [
+                  0.00017540771659996235,
+                  0.0003508116391285343
+                ],
+                "last_source": "2024-04",
+                "mixed": [
+                  0.49822604351173394,
+                  -0.013919705476120314,
+                  0.250046238982066,
+                  0.6932396589253124
+                ],
+                "mixed_source": [
+                  92542,
+                  93201
+                ],
+                "recent": [
+                  0.5164294954721863,
+                  0.004283746484332052,
+                  0.24987083126546605,
+                  0.6928888472861838
+                ],
+                "recent_source": [
+                  9980,
+                  9345
+                ],
+                "scored": [
+                  2277,
+                  2169
+                ]
+              },
+              "2024-07": {
+                "gains": [
+                  0.0005657638370210605,
+                  0.0011317524514414812
+                ],
+                "last_source": "2024-05",
+                "mixed": [
+                  0.49851513929407576,
+                  -0.025495617524979197,
+                  0.25007351006995626,
+                  0.6932942011385439
+                ],
+                "mixed_source": [
+                  95180,
+                  95747
+                ],
+                "recent": [
+                  0.5148312864661961,
+                  -0.00917947035285882,
+                  0.2495077462329352,
+                  0.6921624486871024
+                ],
+                "recent_source": [
+                  12618,
+                  11891
+                ],
+                "scored": [
+                  2728,
+                  2478
+                ]
+              },
+              "2024-08": {
+                "gains": [
+                  0.0010732881185330223,
+                  0.002147060028989678
+                ],
+                "last_source": "2024-06",
+                "mixed": [
+                  0.49882532386767875,
+                  -0.04221117542653374,
+                  0.2500977890565657,
+                  0.6933427590354448
+                ],
+                "mixed_source": [
+                  97457,
+                  97916
+                ],
+                "recent": [
+                  0.5144189259195303,
+                  -0.02661757337468218,
+                  0.2490245009380327,
+                  0.6911956990064552
+                ],
+                "recent_source": [
+                  14895,
+                  14060
+                ],
+                "scored": [
+                  2683,
+                  2276
+                ]
+              },
+              "2024-09": {
+                "gains": [
+                  0.0012042171895650933,
+                  0.0024091285865918133
+                ],
+                "last_source": "2024-07",
+                "mixed": [
+                  0.4994790082710553,
+                  -0.04491102792225954,
+                  0.2500465251157901,
+                  0.6932402308252997
+                ],
+                "mixed_source": [
+                  100185,
+                  100394
+                ],
+                "recent": [
+                  0.5158806826498054,
+                  -0.028509353543509475,
+                  0.24884230792622503,
+                  0.6908311022387079
+                ],
+                "recent_source": [
+                  17623,
+                  16538
+                ],
+                "scored": [
+                  2557,
+                  2140
+                ]
+              },
+              "2024-10": {
+                "gains": [
+                  0.0012670996776864007,
+                  0.0025352933998417093
+                ],
+                "last_source": "2024-08",
+                "mixed": [
+                  0.5004816627582248,
+                  -0.04337798636458223,
+                  0.24995798087987012,
+                  0.6930631422937616
+                ],
+                "mixed_source": [
+                  102868,
+                  102670
+                ],
+                "recent": [
+                  0.5190695296523518,
+                  -0.024790119470455285,
+                  0.24869088120218372,
+                  0.6905278488939199
+                ],
+                "recent_source": [
+                  20306,
+                  18814
+                ],
+                "scored": [
+                  2852,
+                  2392
+                ]
+              },
+              "2024-11": {
+                "gains": [
+                  -0.00032329618322798903,
+                  -0.0006472917957249802
+                ],
+                "last_source": "2024-09",
+                "mixed": [
+                  0.5014626489404713,
+                  -0.0022058879606939863,
+                  0.2499914077786999,
+                  0.6931299960744295
+                ],
+                "mixed_source": [
+                  105425,
+                  104810
+                ],
+                "recent": [
+                  0.5217837825501518,
+                  0.018115245648986478,
+                  0.2503147039619279,
+                  0.6937772878701545
+                ],
+                "recent_source": [
+                  22863,
+                  20954
+                ],
+                "scored": [
+                  2334,
+                  2300
+                ]
+              },
+              "2024-12": {
+                "gains": [
+                  -0.0011272757741886408,
+                  -0.002256867366869475
+                ],
+                "last_source": "2024-10",
+                "mixed": [
+                  0.5024944426138974,
+                  0.015210835005434076,
+                  0.250069662866107,
+                  0.6932865074996909
+                ],
+                "mixed_source": [
+                  108277,
+                  107202
+                ],
+                "recent": [
+                  0.5241434133018079,
+                  0.03685980569334457,
+                  0.25119693864029563,
+                  0.6955433748665604
+                ],
+                "recent_source": [
+                  25715,
+                  23346
+                ],
+                "scored": [
+                  2280,
+                  2399
+                ]
+              }
+            },
+            "observed_utc": "2026-12-20T11:38:34.890198+00:00",
+            "optimizer_updates": 0,
+            "periods": {
+              "Dec": {
+                "gains": [
+                  -0.0011272757741886408,
+                  -0.002256867366869475
+                ],
+                "mixed": [
+                  0.5024944426138974,
+                  0.015210835005434074,
+                  0.250069662866107,
+                  0.6932865074996909
+                ],
+                "recent": [
+                  0.5241434133018079,
+                  0.03685980569334457,
+                  0.25119693864029563,
+                  0.6955433748665604
+                ],
+                "scored": [
+                  2280,
+                  2399
+                ]
+              },
+              "Mar_Dec": {
+                "gains": [
+                  0.00035522277061155355,
+                  0.0007103787183892595
+                ],
+                "mixed": [
+                  0.4991144404382418,
+                  -0.02129140806972869,
+                  0.2500573847609778,
+                  0.6932619511826486
+                ],
+                "recent": [
+                  0.5170158904168176,
+                  -0.003389958091152886,
+                  0.24970216199036627,
+                  0.6925515724642594
+                ],
+                "scored": [
+                  25235,
+                  23256
+                ]
+              },
+              "Q2": {
+                "gains": [
+                  4.1206519717537654e-05,
+                  8.227504408079957e-05
+                ],
+                "mixed": [
+                  0.49780234328409007,
+                  -0.010958779234732673,
+                  0.25004134547525647,
+                  0.6932298720941175
+                ],
+                "recent": [
+                  0.5174202054251696,
+                  0.008659082906346854,
+                  0.25000013895553896,
+                  0.6931475970500367
+                ],
+                "scored": [
+                  7433,
+                  7177
+                ]
+              },
+              "Q3": {
+                "gains": [
+                  0.0009368867214859469,
+                  0.0018742330047897935
+                ],
+                "mixed": [
+                  0.4989232605351853,
+                  -0.03720915771269517,
+                  0.25007308288417224,
+                  0.6932933466135421
+                ],
+                "recent": [
+                  0.5150253463453172,
+                  -0.021107071902563314,
+                  0.24913619616268629,
+                  0.6914191136087523
+                ],
+                "scored": [
+                  7968,
+                  6894
+                ]
+              },
+              "Q4": {
+                "gains": [
+                  -8.793511762015972e-06,
+                  -1.8159923212331416e-05
+                ],
+                "mixed": [
+                  0.5014409048351103,
+                  -0.011439496346451819,
+                  0.250004519333039,
+                  0.6931562195911551
+                ],
+                "recent": [
+                  0.5215644495894411,
+                  0.008684048407879034,
+                  0.250013312844801,
+                  0.6931743795143676
+                ],
+                "scored": [
+                  7466,
+                  7091
+                ]
+              }
+            },
+            "question_policy_sha256": "32b50de14e968df1fefda3b3cdba77d7c47258b2b401e5b6f3331a16c26849c6",
+            "required": {
+              "Dec": false,
+              "Mar_Dec": true,
+              "Q4": false
+            },
+            "sources": {
+              "close_windows": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/RESULT.json",
+                "sha256": "9f82ce97595b30714934ba4e239a5fd6d5085a8822df4555b4af66593d034998"
+              },
+              "lead_coverage": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "6015a73c7e807f99d184e56f64341369f8704a05734caa99cdd026314026775a"
+              },
+              "opposite": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+                "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+              }
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_direction": {
             "age_days_at_2026_12_20_utc": {
               "issue": 173,
@@ -41036,7 +41615,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
+    "next_action": "On identical March-December 2024 TRAIN close rows and matured 2024 history through month t-2, test whether the last known nonzero M5 sign at issue adds within-month direction information to the single 2024 close UP frequency. Use CLOSE_WINDOWS terminal counts only, reconstruct the unique two-by-two tables with zero ties and verify against the archived last sign. Compare earlier frequency conditional on the latest M5 sign against unconditional from the same history. No smoothing, post-hoc sign flips or window search. Require lower Brier and log loss, and pair-weighted within-month AUC above 0.5 for March-December, Q4 and December separately. Report side mix, recalls and coverage. No model update, DEV, TEST, payload, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -41088,7 +41667,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:36:14.868932+00:00",
+    "observed_utc": "2026-12-20T11:38:34.890198+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -52564,8 +53143,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use only verified CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE TRAIN counts to isolate the effect of including 2021-23 on the +60 close UP reference. Score every available nonzero continuous close by issue month March through December 2024. Compare identical expanding mature 2024 counts with and without mature 2021-23 counts. Always skip the preceding calendar month to protect maturity without assuming intramonth timestamps. No smoothing or window search. Require lower binary Brier and log loss in the whole comparison, in Q4 and in December for a recent-only level to replace the mixed control. Show each month, both denominators and signed calibration gaps. These are constant levels within a month, never an edge or a position. No model update, parameter tuning, raw inputs, DEV, TEST, collection or trading.",
-  "observed_utc": "2026-12-20T11:36:14.868932+00:00",
+  "next_action": "On identical March-December 2024 TRAIN close rows and matured 2024 history through month t-2, test whether the last known nonzero M5 sign at issue adds within-month direction information to the single 2024 close UP frequency. Use CLOSE_WINDOWS terminal counts only, reconstruct the unique two-by-two tables with zero ties and verify against the archived last sign. Compare earlier frequency conditional on the latest M5 sign against unconditional from the same history. No smoothing, post-hoc sign flips or window search. Require lower Brier and log loss, and pair-weighted within-month AUC above 0.5 for March-December, Q4 and December separately. Report side mix, recalls and coverage. No model update, DEV, TEST, payload, collection or trading.",
+  "observed_utc": "2026-12-20T11:38:34.890198+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

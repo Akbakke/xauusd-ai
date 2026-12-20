@@ -349,14 +349,43 @@ syntetiske innganger ga maksimalt avvik under 4,45 × 10⁻¹⁶ i 170
 tapsverdier. Se `passage_ordered_synthetic.first_hour_transfer`.
 Behold opprinnelig referanse. Ingen ny modell eller påvist edge.
 
-**Neste kontroll** måler om eldre historikk hjelper eller skader når
-vi anslår andelen sluttkurser som vil gå OPP ved +60. Bruk bare
-allerede verifiserte tellinger og alle målbare ikke-flate sluttkurser.
-Fra mars til desember 2024 sammenlignes opparbeidede 2024-tall med
-identiske tall pluss 2021–2023. La hele foregående måned stå ubrukt
-for å sikre modning uten å anta tidspunkter innad i måneden. Krev
-lavere Brier og loggtap samlet, i Q4 og i desember for å bytte
-referanse. Ingen søk etter vindulengde, trening, DEV eller TEST.
+### Bare nyere historikk hjalp samlet, men sviktet i slutten av 2024
+
+**Ingen endring av treningsgrunnlaget.** Vi isolerte virkningen av
+å utelate 2021–2023 fra en enkel månedsprognose for andel OPP ved +60.
+Begge brukte de samme modne 2024-tallene fra januar og fram til og med
+måned t−2. Én hel måned ble holdt utenfor for å sikre at alle utfall
+var modne. Den blandede referansen hadde i tillegg 166 418 tidligere
+observasjoner. Ingen bruk av 2006–2008. Samme målbare, ikke-flate
+sluttretning og samme krav til tilgjengelighet som ovenfor.
+
+| 2024 | Rader | Faktisk OPP | Blandet | Kun 2024 | Reduksjon Brier × 10⁶ | Reduksjon loggtap × 10⁶ |
+|---|---:|---:|---:|---:|---:|---:|
+| Mars–desember | 48 491 | 52,041 % | 49,911 % | 51,702 % | +355,22 | +710,38 |
+| Q4 | 14 557 | 51,288 % | 50,144 % | 52,156 % | −8,79 | −18,16 |
+| Oktober | 5 244 | 54,386 % | 50,048 % | 51,907 % | +1 267,10 | +2 535,29 |
+| November | 4 634 | 50,367 % | 50,146 % | 52,178 % | −323,30 | −647,29 |
+| Desember | 4 679 | 48,728 % | 50,249 % | 52,414 % | −1 127,28 | −2 256,87 |
+
+**Begge anslag steg i Q4 mens andelen OPP falt.** Begge valgte
+alltid OPP i dette kvartalet. Treffandelene for faktisk OPP og NED
+var 100 % og 0 %. Balansert treff var 50 %. AUC innen hver måned
+var 0,5 og samlet i Q4 0,47431. Årssnitt eller et lavt nivåavvik
+i snitt kan skjule feil når markedet skifter.
+
+Vi beholder den blandede kontrollen. Resultatet gjelder én referanse
+uten variasjon innad i måneden. Det avgjør ikke hvilken historikk som
+er best for en trent modell. 120 verdier ble kontrollert med separat
+opptelling og 48 sifres presisjon. Maksimalt avvik under 1,12 × 10⁻¹⁶.
+Se `paired_path_goal.evidence.passage_recent_close_level`. Ingen ny
+trening eller tilgang til markedsdata, DEV eller TEST.
+
+**Neste kontroll** gjelder informasjonen i siste kjente M5-retning.
+Bruk samme 2024-historikk gjennom måned t−2 og samme utfall fra mars
+til desember. Sammenlign tidligere andel OPP gitt siste M5-retning
+med tidligere andel OPP uten oppdeling. Krev lavere Brier og loggtap
+og AUC over 0,5 innen måned, både samlet, i Q4 og i desember. Ingen
+etterfølgende snuing av signal, søk, trening, DEV eller TEST.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
