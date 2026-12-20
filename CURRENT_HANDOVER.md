@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### PAST_RANK 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_past_rank_v1.py) skiller de to
+utfallenes bidrag til rangering innen samme dag. Den måler også hver
+prognose mot eldre prognoser med samme M5-fortegn minst én time tilbake
+samme UTC-dato. Referansene velges uten bruk av utfall. Bruk kun det
+fryste TRAIN-arkivet og radavgrensningen fra PURGED_SIDE. Ingen modellkall,
+trening, DEV eller TEST. Se policy for gjeldende status.
+
 ### PURGED_SIDE 001 er fullført. Det svake utslaget kommer fra par på ulike dager
 
 [Kontrollen](gx1/audit/native_m5_passage_purged_side_v1.py) gjenbrukte
