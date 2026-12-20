@@ -12,6 +12,17 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+### OPP-skjevhet ved +60
+
+Fryst kontroll [POST_HIT_LEVEL](gx1/audit/native_m5_post_hit_level_v1.py)
+bruker steg 1 109 og samme rader som POST_HIT_SCORE 002.
+[Retningsleddet](gx1/models/native_m5_close_level_v1.py) trekker fra
+middelavviket fra TRAIN-prior i tidligere tilgjengelige råprognoser på
+intervallet [t−7 døgn, t). Ingen etiketter i historikken. Samme terskel.
+Første treff, motsatt treff og lik kurs skal være bevart. Sammenlign
+månedlig absolutt skjevhet, Brier, loggtap, AUC og balansert treff før
+ny læring. Kjøringsstatus og engangsadgang følger policy.
+
 ### Første hele epoke og fryst resultat
 
 **Stopp etter én epoke. Retningsfordel er ikke påvist.** Alle 283 363

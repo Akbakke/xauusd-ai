@@ -59,6 +59,7 @@ from gx1.audit import native_m5_passage_recent_v1 as recent
 from gx1.audit import native_m5_passage_pair_rank_v1 as pair_rank
 from gx1.audit import native_m5_post_hit_run_v1 as post_hit_initial
 from gx1.audit import native_m5_post_hit_score_v1 as post_hit_score
+from gx1.audit import native_m5_post_hit_level_v1 as post_hit_level
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -109,7 +110,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is recent
         or job is pair_rank
         or job is post_hit_initial
-        or job is post_hit_score,
+        or job is post_hit_score
+        or job is post_hit_level,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -286,7 +288,8 @@ def run(ref, dry, *, job=f):
             and set(guard["physical_payload_opens"])
             == {v["path"] for v in p["inputs"].values()}
             | ({str(job.ROOT / conditional.STATE)} if job is conditional else set())
-            | ({str(job.ROOT / offsets.SCORES)} if job is offsets else set()),
+            | ({str(job.ROOT / offsets.SCORES)} if job is offsets else set())
+            | ({str(job.ROOT / k) for k in job.FILES} if job is post_hit_level else set()),
             "FORWARD_BOOKEND",
         )
         result = h.publish(
@@ -374,7 +377,8 @@ def finalize(ref, *, job=f):
         or job is recent
         or job is pair_rank
         or job is post_hit_initial
-        or job is post_hit_score,
+        or job is post_hit_score
+        or job is post_hit_level,
         "FROZEN_JOB",
     )
     h.capped()
@@ -423,7 +427,7 @@ def finalize(ref, *, job=f):
             and result["plan"] == ref
             and (
                 job.check_result(result, plan)
-                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score)
+                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level)
                 else result["full_train_forward"]
                 if job is f
                 else (
@@ -501,6 +505,11 @@ def finalize(ref, *, job=f):
             forecasts = result["outputs"][offsets.SCORES]["arrays"]
             h.typed(forecasts, job.ROOT / offsets.SCORES)
             refs.append(forecasts)
+        if job is post_hit_level:
+            for key in job.FILES:
+                item = result["outputs"][key]["arrays"]
+                h.typed(item, job.ROOT / key)
+                refs.append(item)
     return diag.bundle("FINAL", ref, refs, name=job.NAME)
 
 
@@ -553,6 +562,7 @@ if __name__ == "__main__":
                 pair_rank,
                 post_hit_initial,
                 post_hit_score,
+                post_hit_level,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

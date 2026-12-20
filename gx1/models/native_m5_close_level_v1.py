@@ -1,0 +1,82 @@
+"""A strictly past, forecast-only reference for the +60 conditional side."""
+
+import numpy as np
+from gx1.models import native_m5_post_hit_v1 as path
+
+need = path.need
+MINUTE = 60_000_000_000
+WEEK = 7 * 24 * 60 * MINUTE
+AT = path.risk.HORIZONS.index(60)
+
+
+def gap_from_history(issue, issued, residual):
+    """Average the *raw* side residual on [t-7d,t). Use no observed outcomes.
+
+    Pass the previous week of raw history on restart. A scheduled closure
+    makes a forecast ineligible as history even if a logit was calculated.
+    """
+    need(
+        issue.ndim == 1
+        and issue.dtype == np.int64
+        and len(issue) > 0
+        and issue[0] > WEEK
+        and (np.diff(issue) > 0).all()
+        and (issue % (5 * MINUTE) == 0).all()
+        and issued.shape == residual.shape == issue.shape
+        and issued.dtype == bool
+        and residual.dtype == np.float64
+        and np.isfinite(residual).all(),
+        "LEVEL_CLOCK",
+    )
+    start = np.searchsorted(issue, issue - WEEK)
+    seen = np.r_[0, issued.cumsum()]
+    count = seen[:-1] - seen[start]
+    acc = np.r_[0.0, np.where(issued, residual, 0.0).cumsum()]
+    drift = np.divide(
+        acc[:-1] - acc[start], count, out=np.zeros_like(residual), where=count > 0
+    )
+    need(np.isfinite(drift).all(), "LEVEL_REFERENCE")
+    return drift, count
+
+
+def replace_side(probs, gap):
+    """Keep equality and all non-directional probability mass at this lead."""
+    need(
+        probs.shape == (len(gap), 3)
+        and gap.ndim == 1
+        and np.isfinite(gap).all()
+        and np.isfinite(probs).all()
+        and (probs >= 0).all()
+        and np.allclose(probs.sum(1), 1, atol=1e-12, rtol=0),
+        "LEVEL_MASS",
+    )
+    sides = np.stack([gap, -gap], 1)
+    p = np.exp(-np.logaddexp(0.0, -sides))
+    corrected = np.c_[probs[:, 0], probs[:, 1:].sum(1, keepdims=True) * p]
+    need(
+        np.array_equal(probs[:, 0], corrected[:, 0])
+        and np.allclose(corrected.sum(1), 1, atol=1e-12, rtol=0),
+        "LEVEL_EQUAL",
+    )
+    return corrected
+
+
+def forecast(issue, issued, raw, prior, probs):
+    """Only the close gap changes. Threshold and raw INITIAL prior stay fixed."""
+    need(
+        np.isfinite(prior) and raw.shape == issue.shape and raw.dtype == np.float64,
+        "LEVEL_RAW",
+    )
+    need(
+        probs.shape == (len(issue), 3)
+        and (probs[:, 1:] > 0).all()
+        and np.allclose(
+            np.log(probs[:, 1]) - np.log(probs[:, 2]), raw, atol=1e-12, rtol=0
+        ),
+        "LEVEL_LOG_ODDS",
+    )
+    drift, count = gap_from_history(issue, issued, raw - prior)
+    fixed = raw - drift
+    updated = replace_side(probs, fixed)
+    updated[drift == 0] = probs[drift == 0]
+    return fixed, updated, drift, count
