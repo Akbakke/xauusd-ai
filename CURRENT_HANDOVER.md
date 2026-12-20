@@ -15,12 +15,12 @@ gjennomgangen. Siste utstedelse er 173 døgn gammel. Ingen påstand om
 markedet i desember. Behold TEST forseglet. Ingen ny trening,
 DEV-skåring, innsamling eller handel.
 
-**Nyeste kontroll av sluttretning ved +60.** Kun nyere historikk ga
-bedre gjennomsnitt fra mars til desember 2024 og dårligere resultat i
-Q4 og desember. Inndeling etter siste M5-retning holdt heller ikke i
-desember. Begge variantene av 2024-referansen valgte alltid OPP.
-Se [målingene](#bare-nyere-historikk-hjalp-samlet-men-sviktet-i-slutten-av-2024).
-Dette er en annen fasit enn første passering i tabellen under.
+**CLOSE_SIGN og CLOSE_ACTIVITY er fullført.** I Q4 hadde kompakt
+AUC 0,49752 og sekvens 0,47999 for sluttretning innen samme måned
+og siste M5-retning. Oppdeling etter siste M5-spenn holdt ikke i
+desember. [Endringen fra oktober til desember](#markedsskiftet-fra-oktober-til-desember-2024)
+viser hvorfor andelen første treff og andelen ved slutt må følges
+separat. Begge avspillingene er forbrukt. Ingen aktiv jobb.
 
 **Samme steg 80, første side ved +60 minutter.** Terskel 0,5 M5-ATR fra
 ankeret ved +5. Kun entydige treff med kjent, ikke-null siste M5-bevegelse.
@@ -533,11 +533,70 @@ Kilde `3c6038a18`, terminal `6e2cc46c6f04`, resultat `5ddd719cb3be`.
 tilbake på samme disk. Forbrukt engangsplan. Ingen vektlasting, trening,
 DEV-skåring, TEST eller økonomisk bevis. Se `passage_close_activity`.
 
-**Neste kontroll** er å skille endret sammensetning fra endret
-utfall innen hver av de fire kjente gruppene. Bruk bare de lagrede
-CLOSE_ACTIVITY-tallene og samme 2024-historikk med en hel måneds
-mellomrom. Kontroller begge rekkefølger av oppdelingen. Månedens
-faktiske utfall skal ikke brukes ved utstedelse.
+### Markedsskiftet fra oktober til desember 2024
+
+**Det var utfallet innen gruppene som endret seg mest.** Blant de
+målbare sluttretningene falt andelen OPP fra 54,39 % til 48,73 %.
+Andelen med siste M5-spenn under en halv ATR falt fra 7,06 % til
+4,49 %. Hadde bare andelene i de fire gruppene for siste retning og
+spenn endret seg, hadde andelen OPP steget med 0,11 prosentpoeng
+med oktoberratene eller 0,10 med desemberratene. Endringene innen
+gruppene bidro med henholdsvis −5,77 og −5,76 prosentpoeng.
+
+| Sluttretning | Moden 2024-andel OPP | Faktisk OPP | Endret fordeling | Endret andel innen gruppene |
+|---|---:|---:|---:|---:|
+| Oktober | 51,907 % | 54,386 % | −0,004 pp | +2,483 pp |
+| November | 52,178 % | 50,367 % | +0,002 pp | −1,813 pp |
+| Desember | 52,414 % | 48,728 % | +0,013 pp | −3,699 pp |
+
+Tabellen bruker historikk gjennom måned t−2 og endrer først
+gruppeandelene. Til sammenligning endret andelen første treff OPP
+seg fra 51,09 % til 50,41 % i sitt eget utvalg.
+
+**Direkte sammenligning på identiske rader for begge mål.** Vi
+brukte kun forløp med kjent første side og kjent sluttretning.
+Netto skifter er antall NED først og OPP ved slutt minus motsatt
+overgang, delt på alle sammenlignbare rader i måneden. Siste
+to kolonner viser bidrag i prosentpoeng fra én eller to grenser.
+
+| 2024 | Rader | Først OPP | Slutt OPP | Én grense | Begge grenser |
+|---|---:|---:|---:|---:|---:|
+| Oktober | 4 835 | 51,13 % | 54,17 % | −0,062 | +3,102 |
+| November | 4 267 | 49,92 % | 50,04 % | −0,258 | +0,375 |
+| Desember | 4 361 | 50,17 % | 48,54 % | −0,206 | −1,422 |
+
+Fallet på 5,624 prosentpoeng fordeler seg på 0,955 fra andelen
+først OPP, 0,144 fra netto skifter med én grense og 4,524 fra
+netto skifter med begge. Sistnevnte utgjør 80,45 % av endringen.
+
+**Hvor i forløpet oppsto forskjellen?** Etter første OPP økte
+andelen med senere treff på motsatt side fra 55,30 til 59,51 %.
+Etter første NED sank den fra 62,04 til 56,37 %. Vi byttet ut
+oktobertall med desembertall i alle seks rekkefølger. Gjennomsnittlig
+bidrag til fallet var 0,219 prosentpoeng fra andelen først OPP,
+2,933 fra andelen med motsatt treff gitt første side og 2,471 fra
+sluttretningen gitt forløp. Dette er en alternativ oppdeling av
+samme fall. Disse tallene skal ikke legges til tabellen.
+
+Dette beskriver hvor ofte ulike utfall inntraff i ettertid.
+Rangeringen av enkeltutstedelser i CLOSE_SIGN er et eget spørsmål.
+Ingen framtidig tilstand er kjent ved utstedelse. Ingen påvist
+årsak, prediksjonsevne eller netto. Kilder er CLOSE_ACTIVITY og
+CLOSE_WINDOWS. Vi kontrollerte 182 andeler og bidrag med 45 sifres
+presisjon, alle måneder med heltallsbrøker og begge rekkefølger.
+Se `paired_path_goal.evidence.passage_recent_mix`.
+
+**Neste kontroll** undersøker hva som fortsatt kan forutsies når
+første mulige treffbar er lukket. Ved +10 er bevegelsen fra +5 til
++10 kjent. Sammenlign den retningen alene med samme retning pluss
+tilstanden for første passering så langt. Målet er den gjenstående
+prisendringen fra +15 til opprinnelig +60 med samme fem minutters
+forsinkelse. Første bevegelse skal aldri gi uttelling som framtidig
+prognose. Behold opprinnelig +5 til +60 som separat kontroll, alle
+utfall og synlige mangler. Bruk samme modne 2024-historikk gjennom
+måned t−2. De eksisterende tabellene mangler koblingen mellom
+tidspunktene. Ny fysisk avspilling krever egen kvalifisert plan.
+Ingen aktiv jobb, trening, DEV-skåring, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

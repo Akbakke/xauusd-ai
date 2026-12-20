@@ -13269,7 +13269,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Use only the verified CLOSE_ACTIVITY tables to attribute the recent direction shift. For each scored month compare 2024 history through t-2 to the current sign and activity mix. Decompose the change in observed UP frequency into changed group proportions at prior rates and within-group rate changes, then reverse the order to check dependence on weighting. Report both first side and close separately for October to December and the pooled periods. Exact identities and observed counts are required. This is retrospective attribution, never an issue-time feature, tuning or model decision. No additional market payloads, optimization, DEV, TEST, acquisition or trading.",
+      "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13351,7 +13351,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T12:06:16.103374+00:00",
+      "observed_utc": "2026-12-20T12:10:10.275123+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13385,7 +13385,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Use only the verified CLOSE_ACTIVITY tables to attribute the recent direction shift. For each scored month compare 2024 history through t-2 to the current sign and activity mix. Decompose the change in observed UP frequency into changed group proportions at prior rates and within-group rate changes, then reverse the order to check dependence on weighting. Report both first side and close separately for October to December and the pooled periods. Exact identities and observed counts are required. This is retrospective attribution, never an issue-time feature, tuning or model decision. No additional market payloads, optimization, DEV, TEST, acquisition or trading.",
+        "current_milestone": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -36057,6 +36057,308 @@
             "training_authorized": false,
             "units": "Fractions. Conditional realized UP after UP minus after DOWN. Ties excluded from both groups and receive no directional credit. AUC pooled by eligible pairs. Brier and log gains are previous month reference minus model, actual previous forecast mean retained for omissions. Evaluating hard-call association is distinct from ranking original odds."
           },
+          "passage_recent_mix": {
+            "base_commit": "e26ce33264b585b26879dc21ffaf94e61b4b10f4",
+            "checks": {
+              "exact_identities": true,
+              "independent_ratio_checks": 182,
+              "max_decimal_difference": 3e-45,
+              "precision": 45
+            },
+            "conclusion": "Mix changed little relative to within-group shifts. Ordered opposite paths account for 80.45% of the paired October-December change in close UP frequency. Retrospective attribution only, no forecast filter or causal conclusion.",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "factor_effects": {
+              "2024-10 to 2024-11": [
+                [
+                  -0.002664383423430286,
+                  -0.0027233929375409084,
+                  -0.0026021254020232995
+                ],
+                [
+                  -0.02279269502762755,
+                  -0.022843329446673395,
+                  -0.022738812101285342
+                ],
+                [
+                  -0.01586667089731181,
+                  -0.015881749240365554,
+                  -0.015848344046961702
+                ]
+              ],
+              "2024-10 to 2024-12": [
+                [
+                  -0.002187965104426547,
+                  -0.0023118202939900684,
+                  -0.0020555347823913933
+                ],
+                [
+                  -0.029333812700140537,
+                  -0.029523614460149596,
+                  -0.029161161205074736
+                ],
+                [
+                  -0.02471438711211593,
+                  -0.024936197371822944,
+                  -0.02450972711735217
+                ]
+              ],
+              "2024-11 to 2024-12": [
+                [
+                  0.0005935614664312225,
+                  0.0005720635262521118,
+                  0.0006147399196522292
+                ],
+                [
+                  -0.006669521831831064,
+                  -0.006708280769954303,
+                  -0.00663108238066593
+                ],
+                [
+                  -0.008836455202913521,
+                  -0.008889873017359483,
+                  -0.008783356875425663
+                ]
+              ]
+            },
+            "market_payload_opens": 0,
+            "method": "Conditional outcome frequencies in the four last sign and range groups in each scored 2024 TRAIN month versus expanding mature 2024 history through t-2. Fractions, not percentages. mix_prior + within_current and mix_current + within_prior sum to the same observed minus prior UP frequency. Pooled values weight each month by its scored rows. Annual and monthly rows overlap.",
+            "observed_utc": "2026-12-20T12:10:10.275123+00:00",
+            "october_to_december": {
+              "original": {
+                "actual": 0.5040992687790826,
+                "base": 0.5108630655770381,
+                "base_n": 5017,
+                "current_n": 4513,
+                "delta": -0.00676379679795542,
+                "high_within_current": -0.009547397778550272,
+                "high_within_prior": -0.009470770793479102,
+                "lower_after": 0.05229337469532462,
+                "lower_before": 0.0849113015746462,
+                "mix_current": -0.001515472101021068,
+                "mix_prior": 0.00019482005508373267,
+                "within_current": -0.006958616853039153,
+                "within_prior": -0.005248324696934353
+              },
+              "terminal": {
+                "actual": 0.48728360760846334,
+                "base": 0.543859649122807,
+                "base_n": 5244,
+                "current_n": 4679,
+                "delta": -0.05657604151434367,
+                "high_within_current": -0.054026202652844045,
+                "high_within_prior": -0.05238699459979273,
+                "lower_after": 0.04488138491130583,
+                "lower_before": 0.07055682684973302,
+                "mix_current": 0.0009996494640767877,
+                "mix_prior": 0.0011088523403165926,
+                "within_current": -0.05768489385466026,
+                "within_prior": -0.05757569097842046
+              }
+            },
+            "optimizer_updates": 0,
+            "paired_by_month": {
+              "2024-10": {
+                "close_rate": 0.5416752843846949,
+                "close_up": 2619,
+                "first_rate": 0.5112719751809721,
+                "first_up": 2472,
+                "n": 4835,
+                "one": -0.0006204756980351603,
+                "opposite": 0.031023784901758014
+              },
+              "2024-11": {
+                "close_rate": 0.5003515350363252,
+                "close_up": 2135,
+                "first_rate": 0.49917975158190764,
+                "first_up": 2130,
+                "n": 4267,
+                "one": -0.002577923599718772,
+                "opposite": 0.0037497070541363956
+              },
+              "2024-12": {
+                "close_rate": 0.48543911946801194,
+                "close_up": 2117,
+                "first_rate": 0.5017197890392112,
+                "first_up": 2188,
+                "n": 4361,
+                "one": -0.0020637468470534283,
+                "opposite": -0.014216922724145839
+              }
+            },
+            "paired_change": {
+              "close_rate": -0.056236164916683005,
+              "first_rate": -0.009552186141760888,
+              "one": -0.0014432711490182679,
+              "opposite": -0.045240707625903855
+            },
+            "paired_mechanism": "Alternative decomposition on identical rows for the two targets. Vary first side share, opposite-touch share given first side, and closing UP rate given ordered path, in that order of fields. Each triple is mean, minimum, maximum over six replacement orders. Do not add to the paired transition identity.",
+            "question_policy_sha256": "36a88dd21c949b6f02c4ed8a1584ae3676a22e7844e18b4c16b4f84442f153e8",
+            "results": {
+              "original": {
+                "2024-10": {
+                  "actual": 0.5108630655770381,
+                  "base": 0.5032076772175388,
+                  "base_n": 37722,
+                  "current_n": 5017,
+                  "delta": 0.007655388359499234,
+                  "high_within_current": 0.006949753255890384,
+                  "high_within_prior": 0.006970254236743482,
+                  "lower_after": 0.0849113015746462,
+                  "lower_before": 0.08207412120248131,
+                  "mix_current": -8.732263620151783e-05,
+                  "mix_prior": -0.00010726390561375684,
+                  "within_current": 0.007762652265112991,
+                  "within_prior": 0.007742710995700752
+                },
+                "2024-11": {
+                  "actual": 0.49593679458239276,
+                  "base": 0.504972297201307,
+                  "base_n": 42234,
+                  "current_n": 4430,
+                  "delta": -0.009035502618914228,
+                  "high_within_current": -0.006634887269628497,
+                  "high_within_prior": -0.006823155826537966,
+                  "lower_after": 0.06975169300225734,
+                  "lower_before": 0.08218496945588862,
+                  "mix_current": 0.0006515811327443058,
+                  "mix_prior": 3.188836573406809e-05,
+                  "within_current": -0.009067390984648295,
+                  "within_prior": -0.009687083751658533
+                },
+                "2024-12": {
+                  "actual": 0.5040992687790826,
+                  "base": 0.505597765126664,
+                  "base_n": 47251,
+                  "current_n": 4513,
+                  "delta": -0.0014984963475813359,
+                  "high_within_current": -0.004416664568508455,
+                  "high_within_prior": -0.004461732371840672,
+                  "lower_after": 0.05229337469532462,
+                  "lower_before": 0.08247444498529131,
+                  "mix_current": -0.0014938599291883902,
+                  "mix_prior": 9.296310617698512e-05,
+                  "within_current": -0.001591459453758321,
+                  "within_prior": -4.636418392945691e-06
+                },
+                "Mar_Dec": {
+                  "actual": 0.5061866060515086,
+                  "base": 0.50233154939149,
+                  "current_n": 46633,
+                  "delta": 0.0038550566600185185,
+                  "high_within_current": 0.00227559542476279,
+                  "high_within_prior": 0.002268983066103485,
+                  "lower_after": 0.07936439860184848,
+                  "lower_before": 0.08074076438564873,
+                  "mix_current": -0.0001699768598658449,
+                  "mix_prior": 1.1335283337454016e-05,
+                  "within_current": 0.003843721376681065,
+                  "within_prior": 0.004025033519884364
+                },
+                "Q4": {
+                  "actual": 0.5039398280802292,
+                  "base": 0.5045403228666774,
+                  "current_n": 13960,
+                  "delta": -0.0006004947864482049,
+                  "high_within_current": -0.0010356766273159634,
+                  "high_within_prior": -0.0011026227077319552,
+                  "lower_after": 0.06955587392550143,
+                  "lower_before": 0.08223871425365724,
+                  "mix_current": -0.0003075489332516436,
+                  "mix_prior": 1.623563317653111e-06,
+                  "within_current": -0.000602118349765858,
+                  "within_prior": -0.0002929458531965612
+                }
+              },
+              "terminal": {
+                "2024-10": {
+                  "actual": 0.543859649122807,
+                  "base": 0.5190695296523518,
+                  "base_n": 39120,
+                  "current_n": 5244,
+                  "delta": 0.024790119470455278,
+                  "high_within_current": 0.024641656624798114,
+                  "high_within_prior": 0.024696424925722583,
+                  "lower_after": 0.07055682684973302,
+                  "lower_before": 0.06960633946830266,
+                  "mix_current": -0.0003311979188769236,
+                  "mix_prior": -4.030829629945968e-05,
+                  "within_current": 0.024830427766754738,
+                  "within_prior": 0.025121317389332203
+                },
+                "2024-11": {
+                  "actual": 0.5036685369011653,
+                  "base": 0.5217837825501518,
+                  "base_n": 43817,
+                  "current_n": 4634,
+                  "delta": -0.018115245648986467,
+                  "high_within_current": -0.014547941875244504,
+                  "high_within_prior": -0.014448633908417875,
+                  "lower_after": 0.05697022011221407,
+                  "lower_before": 0.06985873062966429,
+                  "mix_current": 0.0007167397988253111,
+                  "mix_prior": 1.8758024391110956e-05,
+                  "within_current": -0.01813400367337758,
+                  "within_prior": -0.01883198544781178
+                },
+                "2024-12": {
+                  "actual": 0.48728360760846334,
+                  "base": 0.5241434133018079,
+                  "base_n": 49061,
+                  "current_n": 4679,
+                  "delta": -0.036859805693344606,
+                  "high_within_current": -0.033468347178707857,
+                  "high_within_prior": -0.0325346523399037,
+                  "lower_after": 0.04488138491130583,
+                  "lower_before": 0.06993334828071177,
+                  "mix_current": 0.0011141394220252057,
+                  "mix_prior": 0.00012752153121270033,
+                  "within_current": -0.036987327224557304,
+                  "within_prior": -0.03797394511536981
+                },
+                "Mar_Dec": {
+                  "actual": 0.5204058485079706,
+                  "base": 0.5170158904168176,
+                  "current_n": 48491,
+                  "delta": 0.0033899580911529044,
+                  "high_within_current": 0.0037698628538745133,
+                  "high_within_prior": 0.003913217905539162,
+                  "lower_after": 0.06749706131034625,
+                  "lower_before": 0.06764005954891629,
+                  "mix_current": 6.118716875860995e-06,
+                  "mix_prior": 5.143832645479734e-05,
+                  "within_current": 0.003338519764698107,
+                  "within_prior": 0.003383839374277044
+                },
+                "Q4": {
+                  "actual": 0.5128804011815621,
+                  "base": 0.5215644495894411,
+                  "current_n": 14557,
+                  "delta": -0.008684048407879043,
+                  "high_within_current": -0.00651183016820882,
+                  "high_within_prior": -0.006160373395584847,
+                  "lower_after": 0.057978979185271694,
+                  "lower_before": 0.06979179353679286,
+                  "mix_current": 0.00046696631839127854,
+                  "mix_prior": 3.243946031313227e-05,
+                  "within_current": -0.008716487868192175,
+                  "within_prior": -0.00915101472627032
+                }
+              }
+            },
+            "sources": {
+              "activity": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_ACTIVITY_20261220_001/RESULT.json",
+                "sha256": "5ddd719cb3beea4949fee93b9aabe094da5422e878d91705af6c35e7f68ec569"
+              },
+              "window": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSE_WINDOWS_20261220_001/RESULT.json",
+                "sha256": "9f82ce97595b30714934ba4e239a5fd6d5085a8822df4555b4af66593d034998"
+              }
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_past_rank": {
             "base_commit": "a855be6b87995e7a0664933c1b8d0b09498c2c8a",
             "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
@@ -43463,7 +43765,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Use only the verified CLOSE_ACTIVITY tables to attribute the recent direction shift. For each scored month compare 2024 history through t-2 to the current sign and activity mix. Decompose the change in observed UP frequency into changed group proportions at prior rates and within-group rate changes, then reverse the order to check dependence on weighting. Report both first side and close separately for October to December and the pooled periods. Exact identities and observed counts are required. This is retrospective attribution, never an issue-time feature, tuning or model decision. No additional market payloads, optimization, DEV, TEST, acquisition or trading.",
+    "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -43515,7 +43817,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T12:06:16.103374+00:00",
+    "observed_utc": "2026-12-20T12:10:10.275123+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -55081,8 +55383,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Use only the verified CLOSE_ACTIVITY tables to attribute the recent direction shift. For each scored month compare 2024 history through t-2 to the current sign and activity mix. Decompose the change in observed UP frequency into changed group proportions at prior rates and within-group rate changes, then reverse the order to check dependence on weighting. Report both first side and close separately for October to December and the pooled periods. Exact identities and observed counts are required. This is retrospective attribution, never an issue-time feature, tuning or model decision. No additional market payloads, optimization, DEV, TEST, acquisition or trading.",
-  "observed_utc": "2026-12-20T12:06:16.103374+00:00",
+  "next_action": "Stop changing the initial class level or the last M5 range split. Test whether the first observed move carries incremental forward information when the model can actually update. Prebind one new TRAIN diagnostic at +10 from the original issue, the first observable barrier bar from the +5 anchor. Preserve all original states, both/no hit and gaps. At that new clock compare known +5 to +10 sign alone with sign plus first-bar barrier state on the same rows and preceding mature 2024 counts through month t-2. Primary direction is strictly after the new +5 delay (+15 close to original +60), never the already observed move. Original +5 to +60 remains a separate accounting control. Verify issue availability, label censoring, exact replay, chronological maturity, both signs, recent Q4 and December, log and Brier losses and matched ranking. No threshold search or post-hoc inversion. Existing annual and monthly tables lack the joint timing and remaining move. A fresh exact qualified frozen replay is required before any real input access. No model training, DEV, TEST, collection, orders or trading.",
+  "observed_utc": "2026-12-20T12:10:10.275123+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
