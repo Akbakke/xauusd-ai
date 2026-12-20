@@ -6,12 +6,55 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### PATH_HISTORY 001 avventer kvalifisering
+### PATH_HISTORY 001 er fullført. Ingen stabil retning mot eldre skårer
 
-[Den kronologiske kontrollen](gx1/audit/native_m5_passage_path_history_v1.py)
-gjenbruker radene, skårene og ni utfall fra PATH_CONTEXT. Bruk alle eldre
-skårer i samme gruppe, og bare disse. Skill tidligere fra senere utfall
-og mål konsekvensen av ukjent fasit. Ingen modellkall, trening, DEV eller TEST.
+**Beslutning.** Avslutt oppdelingen av skårene ved steg 80. Ingen av
+modellene ga stabilt skille i de fire årene. Bruk opprinnelig AdamW som
+kontroll. Verken ny trening, endret valg av retning eller økonomisk
+edge er kvalifisert. Se `paired_path_goal.evidence.passage_path_history`.
+
+**Bare eldre skårer.** [Kontrollen](gx1/audit/native_m5_passage_path_history_v1.py)
+sammenlignet hver ny skår med alle eldre skårer i samme UTC-måned,
+femminutt i New York og siste M5-retning. Ingen utfall bestemte hvilke
+eldre skårer som kom med. Av 235 046 TRAIN-utstedelser hadde 209 199
+mellom én og 17 eldre skårer. 25 847 var først i sin gruppe. Alle
+1 024 385 par hadde minst 24 timers avstand. Modellen hadde allerede
+brukt batcher fra alle fire år. Dette er ingen uavhengig fremovertest.
+
+Høyere, lik og lavere skår gir +1, 0 og −1 mot hver eldre skår.
+Bruk gjennomsnittet per ny utstedelse. Tabellen viser forskjellen i
+gjennomsnittlig rang mellom utfallsgruppene ved +60. Positivt er ønsket.
+Enheten er rangpoeng. Tallene er verken AUC eller treffprosent.
+Retningen på skårene og beregningen av prisuro følger PATH_CONTEXT.
+
+| Sammenligning | Første gruppe | Andre gruppe | Sekvens | Kompakt | Lav prisuro |
+|---|---:|---:|---:|---:|---:|
+| Bare NED mot øvrige kjente | 40 926 | 164 314 | −0,008429 | −0,006171 | +0,019468 |
+| Bare OPP mot øvrige kjente | 41 118 | 163 977 | +0,000127 | −0,009551 | +0,010636 |
+| Bare NED mot bare OPP | 40 926 | 41 118 | −0,006634 | −0,012548 | +0,006783 |
+| Én grense mot begge | 82 044 | 120 911 | −0,004247 | +0,003085 | +0,020413 |
+
+**Bare NED mot bare OPP.** I 2023 fikk sekvens −0,015461 og kompakt
++0,001214. Samlet omfattet 2,5–97,5-persentilene fra 10 000 parede
+trekk av 16 kvartaler null for alle tre skårene. Vi gjenskapte også de
+84 756 parene med ulik ensidig retning fra PATH_CONTEXT. I en beskrivende
+oppdeling rundt 0,5 var kompaktmodellens AUC 0,485759. Bidrag knyttet til
+det tidligere utfallet var −0,010931 og til det senere −0,003310. Det
+siste intervallet var −0,009104 til +0,002388. Ingen støtte for å snu valg.
+
+**Prisuro.** For én grense mot begge fikk lav prisuro positivt skille
+i alle fire år på kjente utfall, med kvartalsintervall +0,011479 til
++0,029398. 6 132 manglet entydig fasit og 112 traff ingen grense.
+Separate verstefall for gruppenes gjennomsnitt ga en konservativ nedre
+grense på −0,020278. Yttergrensen er ikke et observert resultat.
+Ingen skår besto samtlige krav.
+
+**Kontroll.** Kilde `b6085bf77`, plan `0778a2734d62`, resultat
+`cd1350957144`, terminal `7c565b6b20f4`, SOURCE `bc778e12192c`,
+FINAL `395e536c13d7`. 189 og 10 medlemmer lest tilbake på samme disk.
+105 tester og 1 093 uavhengige kontroller. Identiske rader, rang og
+antall tidligere skårer. Største avvik i summer 1,26 × 10⁻¹² eller
+mindre. 11,19 s. Ingen modellkall, trening, ny DEV, TEST eller aktiv jobb.
 
 ### PATH_CONTEXT 001 er fullført. NED-rangeringen holdt ikke ved samme klokkeslett
 
@@ -2446,11 +2489,11 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Kontroller i tidsrekkefølge om rangeringen i PATH_CONTEXT holder
-   mot bare eldre skårer fra samme UTC-måned, femminutt i New York og
-   siste M5-fortegn. Bruk historikken uten utfallsfilter. Skill bidrag
-   fra senere og tidligere utfall, prisuro og ren retning. Kontroller
-   ukjent fasit og 2023. Krev ny fryst admisjon før lesing av priser og skårer.
+2. Kontroller utvalgsrisiko ved INITIAL med bare SCHEDULE_COVERAGE sine
+   aggregerte batchtall. Sammenlign den opprinnelige sirkulære planen
+   med tolv tidsgrupper og én hel batch per gruppe. Krev mindre samlet
+   varians for både videreføring og OPP-nivå uten økning i noe år. Ingen
+   trekning, valg av plassering, trening eller lesing av nye rådata.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
