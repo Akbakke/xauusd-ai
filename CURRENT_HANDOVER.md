@@ -12,13 +12,27 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
-### Isolering av direkte globalt bidrag
+### Direkte globalt bidrag i sluttretningen
 
-[POST_HIT_CONTEXT](gx1/audit/native_m5_post_hit_context_v1.py) bruker
-bare seks arkiver fra POST_HIT_LEVEL. Fjern ett ledd i loggodds ved +60
-med de observerte normaliseringene og aktiveringene beholdt. Ingen
-ukesjustering, ny tilpasning eller endring i øvrige prognoser. Samme
-hovedkrav mot steg 1 109. Kontroller ukentlig følsomhet på like rader.
+[POST_HIT_CONTEXT](gx1/audit/native_m5_post_hit_context_v1.py) er fullført
+og forkastet. Seks uendrede årsarkiver, ingen ny nettverkskjøring. Vi fjernet
+kun globalleddets direkte bidrag til +60 med samme normalisering og GELU.
+Det tok bort mye av spredningen. På TRAIN 2024 falt standardavviket i
+loggodds fra 0,0663 til 0,0274 og sannsynlighetsskillet innen måneder fra
+1 106 til 339 milliondeler. Samme ledd bærer både drift og lokal informasjon.
+
+| Gjenbrukt DEV | OPP-valg % | Faktisk OPP % | Treff OPP / NED % | AUC før → etter | Endring Brier i milliondeler med ukesintervall |
+|---|---:|---:|---:|---:|---:|
+| 2025 | 74,63 | 52,95 | 74,37 / 25,07 | 0,50268 → 0,50058 | −79 [−285, 128] |
+| H1 2026 | 59,36 | 50,06 | 58,93 / 40,21 | 0,49453 → 0,49404 | −161 [−453, 131] |
+| Q2 2026 | 64,80 | 47,65 | 64,65 / 35,05 | 0,50837 → 0,50304 | −1 [−400, 398] |
+| Juni 2026 | 66,85 | 45,99 | 67,74 / 33,91 | 0,50748 → 0,51469 | −410 [−929, 109] |
+
+Intervallene bruker 1,96 ganger jackknife-standardfeil ved å utelate én
+UTC-uke av gangen. De beskriver følsomhet for ukevalg. Alle inkluderer null.
+AUC falt i alle tre hovedvinduene. Ingen endring i første treff, motsatt
+treff eller lik kurs. 2 866 kontrollberegninger mot original og delperioder.
+Behold konteksten og skill langsom nivådrift fra kortsiktig variasjon.
 
 ### OPP-skjevhet ved +60
 
@@ -59,7 +73,7 @@ fra +258 til +266. I 2025 svekket fratrekket skillet innen månedene
 fra +435 til +293 og begge tap økte. Bare Q2 slo TRAIN-prior på begge tap.
 Ingen ny edge eller skalering. Alle seks årsarkiver og 2 348 kontroller
 er bundet i `paired_path_goal.evidence.post_hit_level`. Neste avgrensning
-er det direkte globalleddet ved +60, uten å endre andre veier i modellen.
+er gjennomført i POST_HIT_CONTEXT ovenfor.
 
 ### Første hele epoke og fryst resultat
 
