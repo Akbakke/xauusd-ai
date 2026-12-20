@@ -900,17 +900,75 @@ def _check_first_support(z, last, reference):
         )
 
 
-def later(p, guard, models, provider, *, original_dev=None):
-    # Only the original extension produced the baseline. A replay must supply it.
+def later(p, guard, models, provider, *, original_dev=None, restored_opts=None):
+    """Only the original extension can produce a new reference."""
+    if original_dev is None:
+        need(
+            p.get("role") == "extension" and restored_opts is None,
+            "LATER_ORIGINAL_REQUIRED",
+        )
+        return _later(p, guard, models, provider, None)
+    need(set(original_dev) == set(map(str, a.DEV)), "LATER_PERIODS")
+    need(restored_opts is not None and "long_result" in p, "LATER_RESTORE_REQUIRED")
+    original = read(p["long_result"])
+    contract = original["trajectory"]
+    expected = original["checkpoint_sha256"]
+    held = ("raw_tape", *map(str, a.DEV))
     need(
-        original_dev is not None or p.get("role") == "extension",
-        "LATER_ORIGINAL_REQUIRED",
+        original["role"] == "extension"
+        and original["cursor"] == 80
+        and original["source_unchanged"] is original["dev_scored"] is True
+        and original["dev_fit"] is original["test_data_used"] is False
+        and original["final_sha256"] == expected
+        and p["trajectory"] == contract
+        and original["dev"] == original_dev
+        and p["inputs"][CHECKPOINT] == original["outputs"][CHECKPOINT]["arrays"]
+        and all(
+            v == contract["files"][k] for k, v in p["inputs"].items() if k != CHECKPOINT
+        ),
+        "LATER_RESTORE_BINDING",
     )
-    if original_dev is not None:
-        need(set(original_dev) == set(map(str, a.DEV)), "LATER_PERIODS")
+    need(
+        guard["enabled"]
+        and not guard["active_inputs"]
+        and not guard["denied_attempts"]
+        and not any(
+            p["inputs"][k]["path"] in guard["physical_payload_opens"] for k in held
+        ),
+        "EARLY_DEV_ACCESS",
+    )
+
+    def unchanged():
+        need(
+            set(models) == set(restored_opts) == set(ARMS)
+            and all(not sub.training for m in models.values() for sub in m.modules())
+            and all(v.grad is None for m in models.values() for v in m.parameters())
+            and digest(snapshot(models, restored_opts, 80, contract)) == expected,
+            "LATER_FROZEN_STATE",
+        )
+
+    from unittest.mock import patch
+    from gx1.audit.native_m5_passage_adamw_v1 import forbid
+
+    with torch.no_grad(), patch.object(torch.optim.AdamW, "step", forbid):
+        unchanged()
+        report = _later(p, guard, models, provider, original_dev)
+        unchanged()
+    return report
+
+
+def _later(p, guard, models, provider, original_dev):
     tr = p["trajectory"]
     ref = read(tr["dev_result"])["years"]
     raw = read(tr["dev_plan"])
+    if original_dev is not None:
+        need(
+            all(
+                p["inputs"][k] == raw["inputs"][k]
+                for k in ("raw_tape", *map(str, a.DEV))
+            ),
+            "LATER_SOURCE",
+        )
     guard["active_inputs"] = [p["inputs"]["raw_tape"]["path"]]
     tape = a.base.raw_owner.load_tape(raw)
     guard["active_inputs"] = []

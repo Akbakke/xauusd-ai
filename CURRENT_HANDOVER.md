@@ -226,6 +226,19 @@ gjenskapte vi 358 verdier fra opprinnelig beregningskode og avviste
 179 enkeltendringer i én årsrapport. Ingen ny lesing av markedsrader
 eller vekter. Se `paired_path_goal.evidence.passage_recent_replay_checks`.
 
+**Gjenoppretting før datalesing.** En syntetisk modell med feil vekter
+nådde det simulerte datakallet. Nå avvises den før kallet. Ved fryst
+rapportering må `long_result` peke på det gamle resultatet. Behold
+opprinnelig `trajectory` og send også `restored_opts` til `later`.
+Kontroller vekter, AdamW og tilfeldighetstilstand ved start og slutt.
+EXTEND trente fra steg 32 til 80 og skal ikke kjøres på nytt.
+
+44 fokuserte tester besto. En syntetisk gjennomgang dekket 42 tabeller
+og 378 kombinasjoner av måned, horisont og modell eller referanse.
+De ni filreferansene stemmer med lagrede metadata. Reell gjenoppretting
+og månedstall fra markedet gjenstår. Ingen ny kjøretilgang.
+Se `paired_path_goal.evidence.passage_recent_restore_checks`.
+
 **Neste steg** krever utvidet omfang for én fryst måling på gjenbrukt
 DEV og egen kvalifisert engangsplan. Aktiv status følger NEXT_RUN_POLICY.
 Ny uavhengig bekreftelse, netto og nytte i dagens marked er uavklart.

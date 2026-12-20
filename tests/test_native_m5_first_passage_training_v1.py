@@ -622,6 +622,114 @@ def test_original_report_requires_mass_votes_and_keeps_exact_ties():
         w._check_original_year(observed, expected)
 
 
+def test_frozen_reporting_requires_restored_state_at_both_boundaries(monkeypatch):
+    from gx1.audit import native_m5_passage_momentum_v1 as owner
+
+    available = ("raw_tape", "2025", "2026")
+    inputs = {k: dict(path="fixture/" + k) for k in (*available, w.CHECKPOINT)}
+    start = dict(path="fixture/step32")
+    tr = dict(
+        files={**inputs, w.CHECKPOINT: start},
+        dev_plan={"inputs": copy.deepcopy(inputs)},
+        dev_result={"years": {}},
+    )
+    pair = make()
+    for opt in pair[1].values():
+        for param in opt.param_groups[0]["params"]:
+            opt.state[param] = dict(
+                step=torch.tensor(80.0),
+                exp_avg=torch.zeros_like(param),
+                exp_avg_sq=torch.ones_like(param),
+            )
+    saved = w.snapshot(*pair, 80, tr)
+    expected = w.digest(saved)
+    original = dict(
+        role="extension",
+        cursor=80,
+        source_unchanged=True,
+        dev_scored=True,
+        dev_fit=False,
+        test_data_used=False,
+        final_sha256=expected,
+        checkpoint_sha256=expected,
+        dev={"2025": {}, "2026": {}},
+        trajectory=tr,
+        outputs={
+            w.CHECKPOINT: dict(
+                arrays=inputs[w.CHECKPOINT], array_headers=dict.fromkeys(saved)
+            )
+        },
+    )
+    plan = dict(inputs=inputs.copy(), trajectory=tr, long_result=original)
+    guard = dict(
+        enabled=True, denied_attempts=0, active_inputs=[], physical_payload_opens={}
+    )
+    monkeypatch.setattr(w, "read", lambda x: x)
+    monkeypatch.setattr(w.a, "load_named", lambda *args: saved)
+    monkeypatch.setattr(
+        w.a.base.raw_owner, "load_tape", lambda *_: pytest.fail("unexpected data read")
+    )
+    models, opts = make()
+    for m in models.values():
+        m.eval()
+
+    def run():
+        return w.later(
+            plan, guard, models, None, original_dev=original["dev"], restored_opts=opts
+        )
+
+    with pytest.raises(ValueError, match="LATER_RESTORE_REQUIRED"):
+        w.later(plan, guard, models, None, original_dev=original["dev"])
+    with pytest.raises(ValueError, match="LATER_FROZEN_STATE"):
+        run()
+    opts = owner.restore(plan, guard, models, original, w.CHECKPOINT, 80)
+    with monkeypatch.context() as fault:
+        fault.setitem(plan["inputs"], w.CHECKPOINT, start)
+        with pytest.raises(ValueError, match="LATER_RESTORE_BINDING"):
+            run()
+    for k in available:
+        with monkeypatch.context() as fault:
+            fault.setitem(guard["physical_payload_opens"], inputs[k]["path"], 1)
+            with pytest.raises(ValueError, match="EARLY_DEV_ACCESS"):
+                run()
+    models["sequence"].shared.train()
+    with pytest.raises(ValueError, match="LATER_FROZEN_STATE"):
+        run()
+    models["sequence"].eval()
+    with monkeypatch.context() as fault:
+        fault.setitem(tr["dev_plan"]["inputs"], "raw_tape", start)
+        with pytest.raises(ValueError, match="LATER_FROZEN_STATE"):
+            run()
+
+    optimizer_step = torch.optim.AdamW.step
+
+    def synthetic(*args):
+        assert not torch.is_grad_enabled()
+        with pytest.raises(RuntimeError, match="ADAMW_NO_UPDATES"):
+            opts["compact"].step()
+        return {"synthetic": True}
+
+    monkeypatch.setattr(w, "_later", synthetic)
+    assert run() == {"synthetic": True}
+    assert torch.optim.AdamW.step is optimizer_step
+    assert w.digest(w.snapshot(models, opts, 80, tr)) == expected
+
+    def drift(kind):
+        if kind == "rng":
+            torch.rand(1)
+        elif kind == "weights":
+            models["sequence"].readout.bias.add_(1.0)
+        else:
+            next(iter(opts["compact"].state.values()))["exp_avg"].add_(1.0)
+
+    for kind in ("rng", "weights", "momentum"):
+        opts = owner.restore(plan, guard, models, original, w.CHECKPOINT, 80)
+        monkeypatch.setattr(w, "_later", lambda *_, k=kind: drift(k))
+        with pytest.raises(ValueError, match="LATER_FROZEN_STATE"):
+            run()
+        assert torch.optim.AdamW.step is optimizer_step
+
+
 def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
     import numpy as np
 
@@ -687,7 +795,7 @@ def test_later_counts_only_open_opportunities_before_each_deadline(monkeypatch):
         patch.setattr(w.a, "bind_pack", lambda *args: data.copy())
         patch.setattr(w, "frozen_scores", lambda *a, **kw: pytest.fail("early forward"))
         with pytest.raises(ValueError, match="LATER_SUPPORT_unknown"):
-            w.later(plan, {}, None, None, original_dev={"2025": {}})
+            w.later(dict(plan, role="extension"), {}, None, None)
     mid["unknown"] += 1
     report = w.later(dict(plan, role="extension"), {}, None, None)["2025"]["by_minute"]
     for j in w.LEADS:
