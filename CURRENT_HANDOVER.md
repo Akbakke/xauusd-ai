@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### SOLO_RANK 001 avventer kvalifisering
+
+[Den fryste kontrollen](gx1/audit/native_m5_passage_solo_rank_v1.py)
+gjelder de uendrede +60-skårene og alle sammenlignbare TRAIN-utstedelser.
+Sammenlign bare OPP og bare NED hver for seg mot alle kjente alternativer.
+Krev samme måned og siste M5-fortegn, og kontroller også samme dag, alle
+tolv femminuttersposisjoner og konsekvensen av ukjent fasit. Ingen
+modellkall, trening, DEV-skåring eller TEST. Se policy.
+
 ### ORDERED_CHECK 001 er fullført. Kompakt slo alltid OPP i 2023 og tapte i 2024
 
 **Ingen stabil retningsfordel eller påvist netto.** Steg 80 ga OPP på
