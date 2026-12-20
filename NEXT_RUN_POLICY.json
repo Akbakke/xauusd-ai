@@ -13179,7 +13179,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the original step-80 model frozen. Qualify one time reference for the second, opposite barrier after a known first side. Compare empirical event/exposure by lead and first side for +15 through +60 with the existing inverse-age reference, using only earlier mature OPPOSITE TRAIN counts, 2022, 2023 and 2024 in order. Keep every later lead through +1440 unchanged. Require both outcomes on every changed historical cell, no clipping, no smoothing, lower conditional mean log loss and Brier for each side each year and report absolute errors at +15 and +60 separately. Reject on failure. Time reference only, no parameter update, DEV, TEST, collection or trading.",
+      "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13261,7 +13261,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:22:30.235851+00:00",
+      "observed_utc": "2026-12-20T11:30:41.043388+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13295,7 +13295,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the original step-80 model frozen. Qualify one time reference for the second, opposite barrier after a known first side. Compare empirical event/exposure by lead and first side for +15 through +60 with the existing inverse-age reference, using only earlier mature OPPOSITE TRAIN counts, 2022, 2023 and 2024 in order. Keep every later lead through +1440 unchanged. Require both outcomes on every changed historical cell, no clipping, no smoothing, lower conditional mean log loss and Brier for each side each year and report absolute errors at +15 and +60 separately. Reject on failure. Time reference only, no parameter update, DEV, TEST, collection or trading.",
+        "current_milestone": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -26239,6 +26239,507 @@
             },
             "dev_scored": false,
             "edge_proven": false,
+            "first_hour_reference": {
+              "annual": {
+                "2022": {
+                  "down_first": {
+                    "earlier_hits_min": 471,
+                    "earlier_risk_min": 10727,
+                    "full": {
+                      "brier_gain": 0.0001253834241559358,
+                      "log_gain": 0.0004259967462624942,
+                      "original": [
+                        0.12536264163456126,
+                        0.03023998552780844,
+                        0.032794708637286625
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.12493664488829877,
+                        0.030114602103652504,
+                        0.0314269756889445
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.0005186535259991965,
+                      "log_gain": 0.0017621525014219208,
+                      "original": [
+                        0.3001142615004927,
+                        0.08236710725846574,
+                        0.09783846992866911
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.2983521089990708,
+                        0.08184845373246655,
+                        0.09218078813334121
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        20,
+                        25,
+                        30,
+                        35,
+                        40,
+                        45,
+                        50,
+                        55,
+                        60
+                      ],
+                      "abs_worse_minutes": [],
+                      "events": 15754,
+                      "observed": 0.09154565370244466,
+                      "original_gap": 0.006292816226224449,
+                      "risk": 172089,
+                      "trial_gap": 0.0006351344308965501
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.06202123930694686,
+                        "hits": 3235,
+                        "observed": 0.159249778477897,
+                        "original": 0.2220021962232998,
+                        "risk": 20314,
+                        "trial": 0.15851860003944107
+                      },
+                      "60": {
+                        "absolute_gain": 0.0035438652475856675,
+                        "hits": 567,
+                        "observed": 0.04502858958068615,
+                        "original": 0.04036403420053813,
+                        "risk": 12592,
+                        "trial": 0.043907899448123795
+                      }
+                    }
+                  },
+                  "up_first": {
+                    "earlier_hits_min": 471,
+                    "earlier_risk_min": 10810,
+                    "full": {
+                      "brier_gain": 0.0001273575039583072,
+                      "log_gain": 0.0004538734181151749,
+                      "original": [
+                        0.1318724509237945,
+                        0.03192667047497231,
+                        0.03371272592262332
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.1314185775056793,
+                        0.031799312971014,
+                        0.03183766951403848
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.0005086767643372042,
+                      "log_gain": 0.0018128092540276586,
+                      "original": [
+                        0.30700067512354084,
+                        0.08467785876228176,
+                        0.09817617509915709
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.3051878658695132,
+                        0.08416918199794456,
+                        0.09068703942026614
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        20,
+                        30,
+                        35,
+                        40,
+                        45,
+                        50,
+                        55,
+                        60
+                      ],
+                      "abs_worse_minutes": [
+                        25
+                      ],
+                      "events": 15740,
+                      "observed": 0.09431983652826299,
+                      "original_gap": 0.0038563385708940967,
+                      "risk": 166879,
+                      "trial_gap": -0.0036327971079968546
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.05971710194350319,
+                        "hits": 3187,
+                        "observed": 0.1585887738853503,
+                        "original": 0.22100950022542287,
+                        "risk": 20096,
+                        "trial": 0.15588514948878093
+                      },
+                      "60": {
+                        "absolute_gain": 0.003387229314261761,
+                        "hits": 595,
+                        "observed": 0.04990354776482429,
+                        "original": 0.04018354343276336,
+                        "risk": 11923,
+                        "trial": 0.04357077274702512
+                      }
+                    }
+                  }
+                },
+                "2023": {
+                  "down_first": {
+                    "earlier_hits_min": 1038,
+                    "earlier_risk_min": 23319,
+                    "full": {
+                      "brier_gain": 0.00013205613386593415,
+                      "log_gain": 0.00043744014481639226,
+                      "original": [
+                        0.12445686589911248,
+                        0.02988461110098781,
+                        0.03295592242745146
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.12401942575429609,
+                        0.029752554967121876,
+                        0.03157459031549735
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.0005409532799030142,
+                      "log_gain": 0.00179192495018754,
+                      "original": [
+                        0.2954787148371295,
+                        0.08074952740731553,
+                        0.09718612498240128
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.29368678988694197,
+                        0.08020857412741252,
+                        0.09152765146268178
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        20,
+                        25,
+                        30,
+                        35,
+                        50,
+                        55,
+                        60
+                      ],
+                      "abs_worse_minutes": [
+                        40,
+                        45
+                      ],
+                      "events": 15451,
+                      "observed": 0.0895014886986341,
+                      "original_gap": 0.007684636283767185,
+                      "risk": 172634,
+                      "trial_gap": 0.0020261627640476843
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.06268867994235905,
+                        "hits": 3147,
+                        "observed": 0.1569967572960838,
+                        "original": 0.22160579281360349,
+                        "risk": 20045,
+                        "trial": 0.15891711287124444
+                      },
+                      "60": {
+                        "absolute_gain": 0.004221100639124786,
+                        "hits": 577,
+                        "observed": 0.045194642437534266,
+                        "original": 0.04029196061903387,
+                        "risk": 12767,
+                        "trial": 0.044513061258158654
+                      }
+                    }
+                  },
+                  "up_first": {
+                    "earlier_hits_min": 1066,
+                    "earlier_risk_min": 22733,
+                    "full": {
+                      "brier_gain": 0.00015792504951436456,
+                      "log_gain": 0.0005332429550277684,
+                      "original": [
+                        0.13006350041571912,
+                        0.031119776805097844,
+                        0.03389721056098596
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.12953025746069136,
+                        0.03096185175558348,
+                        0.03227189106324387
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.0006357972970768982,
+                      "log_gain": 0.002146805909097549,
+                      "original": [
+                        0.2966562561489651,
+                        0.08100277115511673,
+                        0.09852105293954566
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.2945094502398676,
+                        0.08036697385803983,
+                        0.09197760877582033
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        20,
+                        25,
+                        35,
+                        45,
+                        55,
+                        60
+                      ],
+                      "abs_worse_minutes": [
+                        30,
+                        40,
+                        50
+                      ],
+                      "events": 15262,
+                      "observed": 0.08956047180329793,
+                      "original_gap": 0.00896058113624773,
+                      "risk": 170410,
+                      "trial_gap": 0.0024171369725223962
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.06664741920252593,
+                        "hits": 3110,
+                        "observed": 0.15549222538873056,
+                        "original": 0.22400563006995175,
+                        "risk": 20001,
+                        "trial": 0.15735821086742582
+                      },
+                      "60": {
+                        "absolute_gain": 0.0025027786396978127,
+                        "hits": 563,
+                        "observed": 0.045061629582199454,
+                        "original": 0.04072829824674191,
+                        "risk": 12494,
+                        "trial": 0.04689218227795919
+                      }
+                    }
+                  }
+                },
+                "2024": {
+                  "down_first": {
+                    "earlier_hits_min": 1615,
+                    "earlier_risk_min": 36086,
+                    "full": {
+                      "brier_gain": 0.0001244630658632645,
+                      "log_gain": 0.0004547104954218395,
+                      "original": [
+                        0.13577768077325347,
+                        0.033091066396281316,
+                        0.03421922644349875
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.13532297027783163,
+                        0.03296660333041805,
+                        0.03266386168651075
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.00048568419069212887,
+                      "log_gain": 0.0017743874251884284,
+                      "original": [
+                        0.30949178011800316,
+                        0.08562997291910218,
+                        0.0977768268148021
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.30771739269281473,
+                        0.08514428872841005,
+                        0.09170742728660235
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        30,
+                        35,
+                        40,
+                        45,
+                        50,
+                        55,
+                        60
+                      ],
+                      "abs_worse_minutes": [
+                        20,
+                        25
+                      ],
+                      "events": 15972,
+                      "observed": 0.09562125076331765,
+                      "original_gap": 0.002155576051484448,
+                      "risk": 167034,
+                      "trial_gap": -0.003913823476715303
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.05997531587416233,
+                        "hits": 3217,
+                        "observed": 0.15909203303496366,
+                        "original": 0.21991387189159495,
+                        "risk": 20221,
+                        "trial": 0.1582455100524947
+                      },
+                      "60": {
+                        "absolute_gain": 0.004769863067803699,
+                        "hits": 555,
+                        "observed": 0.0464746273656004,
+                        "original": 0.03998433728560868,
+                        "risk": 11942,
+                        "trial": 0.04475420035341238
+                      }
+                    }
+                  },
+                  "up_first": {
+                    "earlier_hits_min": 1629,
+                    "earlier_risk_min": 35227,
+                    "full": {
+                      "brier_gain": 0.0001371329824301909,
+                      "log_gain": 0.00044562124216562804,
+                      "original": [
+                        0.11693686414409617,
+                        0.027906314467931268,
+                        0.03122980760797639
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.11649124290193054,
+                        0.027769181485501077,
+                        0.029639392765475028
+                      ]
+                    },
+                    "hour": {
+                      "brier_gain": 0.0006049844960848288,
+                      "log_gain": 0.0019659307181881247,
+                      "original": [
+                        0.29530625130658544,
+                        0.08068857182281867,
+                        0.09822842426732109
+                      ],
+                      "passed": true,
+                      "trial": [
+                        0.2933403205883973,
+                        0.08008358732673385,
+                        0.09121205005153861
+                      ]
+                    },
+                    "hour_calibration": {
+                      "abs_improved_minutes": [
+                        15,
+                        20,
+                        25,
+                        35,
+                        50,
+                        60
+                      ],
+                      "abs_worse_minutes": [
+                        30,
+                        40,
+                        45,
+                        55
+                      ],
+                      "events": 15490,
+                      "observed": 0.08932896588313995,
+                      "original_gap": 0.008899458384181144,
+                      "risk": 173404,
+                      "trial_gap": 0.0018830841683986632
+                    },
+                    "points": {
+                      "15": {
+                        "absolute_gain": 0.06633857607766647,
+                        "hits": 3152,
+                        "observed": 0.15458558116723883,
+                        "original": 0.22304068961061033,
+                        "risk": 20390,
+                        "trial": 0.15670211353294386
+                      },
+                      "60": {
+                        "absolute_gain": 0.002987976980881428,
+                        "hits": 573,
+                        "observed": 0.044891883422124725,
+                        "original": 0.04055285179490628,
+                        "risk": 12764,
+                        "trial": 0.04624293806846174
+                      }
+                    }
+                  }
+                }
+              },
+              "base_commit": "57b1fe363bb6f51bb7af6f1eae04e00e0cb3e033",
+              "changed_files": {
+                "gx1/models/native_m5_ordered_passage_v1.py": "0cbec330c8ed95fac4108a876e98d2cf26d0ee28934a5cc29e64139b9d570d43",
+                "tests/test_native_m5_ordered_passage_v1.py": "677170f807257d3ff5dc60bc5cf7af3623106d43e0c2aa41adac84df82c97e74"
+              },
+              "checks": {
+                "focused_tests_passed": 63,
+                "independent_values": 72,
+                "matched_logits": 1716,
+                "max_abs_error": 1.1102230246251565e-16,
+                "test_files": [
+                  "tests/test_native_m5_ordered_passage_v1.py",
+                  "tests/test_native_m5_passage_ordered_check_v1.py",
+                  "tests/test_native_m5_passage_opposite_v1.py",
+                  "tests/test_native_m5_passage_solo_rank_v1.py",
+                  "tests/test_native_m5_passage_close_windows_v1.py"
+                ],
+                "verified_unchanged_later_logits": true,
+                "zero_residual": true
+              },
+              "decision": "PASS conditional proper scores, both first sides and all three TRAIN years. Keep separate only. Absolute hourly bias worsens after DOWN in 2024. Does not establish joint or directional value.",
+              "dev_scored": false,
+              "edge_proven": false,
+              "logits_sha256": {
+                "2022": "c03cafe7b6b8a5b17cc4ebf4cc9ec4c9c8b74a6a4ed1db6fb1b6c4ff5a21b4fb",
+                "2023": "e355c8200607d003b40a930df5aca597bd8e66da3a16663aac9d18eced0f8ebc",
+                "2024": "b2ed76d37c9af932794af920762788413f6ec3a6fe960f6a7b00405818aea73b"
+              },
+              "observed_utc": "2026-12-20T11:30:41.043388+00:00",
+              "optimizer_updates": 0,
+              "physical_payload_opens": 0,
+              "procedure": "log(events)-log(exposures-events) per first side and lead, FP32 logits and FP64 scoring. Both classes required on all changed historical cells. Original inverse-age and trial arrays contain [mean_log_loss,mean_brier,mean_probability]. Gains equal original minus trial loss or absolute error. Signed gaps equal mean forecast minus observed frequency.",
+              "question_policy_sha256": "76f91d4ee0848ea18c82550669ec0414d7629f1c9403689e2b90b03ebe836bc5",
+              "scope": "Earlier mature TRAIN years only, at risk after a first hit, recurrent overlapping cells. +15 to +60 inclusive from issue. All later logits unchanged.",
+              "side_order": [
+                "up_first",
+                "down_first"
+              ],
+              "sources": {
+                "opposite": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OPPOSITE_20261220_001/RESULT.json",
+                  "sha256": "e9d0b86da229b6203c355ad5a86b4500a513920a963fc24c0dbf57b63f57e34b"
+                },
+                "ordered_check": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001/RESULT.json",
+                  "sha256": "57d103fecf5efb964de30253367cd6b9e026b64d638c5a08e6674b7f91b1a792"
+                },
+                "plan": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001_PLAN.json",
+                  "sha256": "cbda8eddb92d14ea93fa8c1812ce3e0bf142fe035a1c6781dd67405352e8040a"
+                }
+              },
+              "test_data_used": false,
+              "training_authorized": false
+            },
             "fixes": "Verify the exact censored end through scheduled closure. Use direct survival and new-event probabilities to retain tiny mass. Verify zero residual before perturbing weights.",
             "focused_tests_passed": 45,
             "limits": "No reference, genuine labels or training route approved. Time since first passage is pooled within side at each issue lead. No change to original UP bias. No evidence of predictive or financial value.",
@@ -39518,7 +40019,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the original step-80 model frozen. Qualify one time reference for the second, opposite barrier after a known first side. Compare empirical event/exposure by lead and first side for +15 through +60 with the existing inverse-age reference, using only earlier mature OPPOSITE TRAIN counts, 2022, 2023 and 2024 in order. Keep every later lead through +1440 unchanged. Require both outcomes on every changed historical cell, no clipping, no smoothing, lower conditional mean log loss and Brier for each side each year and report absolute errors at +15 and +60 separately. Reject on failure. Time reference only, no parameter update, DEV, TEST, collection or trading.",
+    "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -39570,7 +40071,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:22:30.235851+00:00",
+    "observed_utc": "2026-12-20T11:30:41.043388+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -51046,8 +51547,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the original step-80 model frozen. Qualify one time reference for the second, opposite barrier after a known first side. Compare empirical event/exposure by lead and first side for +15 through +60 with the existing inverse-age reference, using only earlier mature OPPOSITE TRAIN counts, 2022, 2023 and 2024 in order. Keep every later lead through +1440 unchanged. Require both outcomes on every changed historical cell, no clipping, no smoothing, lower conditional mean log loss and Brier for each side each year and report absolute errors at +15 and +60 separately. Reject on failure. Time reference only, no parameter update, DEV, TEST, collection or trading.",
-  "observed_utc": "2026-12-20T11:22:30.235851+00:00",
+  "next_action": "Check the +60 six-state distribution before the first hit is known, on 2024 TRAIN from CLOSE_WINDOWS, OPPOSITE and LEAD_COVERAGE verified counts only. Restrict scoring to every eligible continuous nonzero +5 to +60 close, including no hit and same-bar ties. Prove the common declared weekly clock. Both arms use the same pooled first-event risk-cell prior over +10 to +1440 from mature 2021-23, per FirstPassageReadout, and integrate over first side and time. Change only the second reference. Compare six-state Brier (sum) and log loss, and binary Brier and log loss for close UP after projecting each arm through the same 2021-23 close frequencies by state. Report all months, quarters, recent Q4 and the year, prior close UP frequency and both first-side calibration gaps. Require both scores lower for both targets in Q4 and the year for transfer, otherwise reject transfer. A time-only reference has no within-clock ranking. No market payload access, retraining, DEV, TEST, collection or trading.",
+  "observed_utc": "2026-12-20T11:30:41.043388+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

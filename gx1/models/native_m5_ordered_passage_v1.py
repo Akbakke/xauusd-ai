@@ -59,6 +59,31 @@ def inverse_age_reference(exposures, events, *, last_maturity_ns, first_issue_ns
     return torch.logit(probability).float(), empty, single
 
 
+def empirical_first_hour_reference(
+    exposures, events, *, last_maturity_ns, first_issue_ns
+):
+    """Use previous TRAIN risk sets through +60, then the unchanged inverse age.
+
+    Column 0 is DOWN after UP, column 1 is UP after DOWN. Each probability
+    is conditional on still being at risk at this lead. Require both outcomes
+    in each changed cell. The clock is relative to issue, not to the first hit.
+    """
+    logits, empty, single = inverse_age_reference(
+        exposures,
+        events,
+        last_maturity_ns=last_maturity_ns,
+        first_issue_ns=first_issue_ns,
+    )
+    # OppositeReadout starts at +15. The +60 interval is included.
+    hour = slice(0, risk.HORIZONS.index(60) - risk.HORIZONS.index(15) + 1)
+    need(not (empty[hour] | single[hour]).any(), "SECOND_HOUR_SUPPORT")
+    observed = events[hour]
+    survived = exposures[hour] - observed
+    logits[hour] = (observed.double().log() - survived.double().log()).float()
+    need(torch.isfinite(logits).all(), "SECOND_HOUR_LOGITS")
+    return logits, empty, single
+
+
 class OppositeReadout(nn.Module):
     """Zero residual over a caller-supplied, frozen baseline from +15 through +1440.
 

@@ -261,13 +261,53 @@ resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
 197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.passage_side_anchor`.
 
-**Neste kontroll** er tidsreferansen for motsatt passering. Sammenlign
-tidligere observerte andeler per første side og tidspunkt fra +15 til
-+60 mot opprinnelig invers tid. Bruk bare modne TRAIN-tellinger fra
-tidligere år. Behold senere horisonter uendret til +1 440. Krev begge
-utfall i alle endrede kilderuter og lavere Brier og loggtap for begge
-sider hvert år fra 2022 til 2024. Oppgi feil ved +15 og +60. Ingen
-glatting, nye prognoser, modelloppdateringer, DEV eller TEST.
+### Andre passering i første time – bedre betinget tap, blandet kalibrering
+
+[Den separate tidsreferansen](gx1/models/native_m5_ordered_passage_v1.py)
+bruker andelen nye treff på motsatt side blant fortsatt utsatte forløp
+per første side og tidspunkt. Tid regnes fra utstedelse. Bare +15 til
+og med +60 endres. Alle ti tidspunkt på begge sider hadde både treff
+og uteblitte treff i tidligere modne TRAIN-år. Ingen glatting. Logittene
+fra +65 til +1 440 er identiske med opprinnelig invers tid.
+
+**2024.** Dette er risiko for nytt treff i den aktuelle femminuttersbaren,
+gitt at første side er kjent og at motsatt grense ennå ikke er truffet.
+
+| Først | Tid | Observert | Invers tid | Tidligere andel |
+|---|---:|---:|---:|---:|
+| OPP | +15 | 15,46 % | 22,30 % | 15,67 % |
+| NED | +15 | 15,91 % | 21,99 % | 15,82 % |
+| OPP | +60 | 4,49 % | 4,06 % | 4,62 % |
+| NED | +60 | 4,65 % | 4,00 % | 4,47 % |
+
+Brier og loggtap falt for begge første sider i 2022, 2023 og 2024.
+Det gjaldt både første time og alle tidspunktene samlet. I 2024 falt
+Brier i første time med 0,000605 etter OPP og 0,000486 etter NED.
+Loggtap falt med 0,001966 og 0,001774. Absolutt feil ble større på
+fire av ti tidspunkt etter OPP og to av ti etter NED. Over alle
+eksponeringer i første time gikk snittfeilen etter OPP fra +0,890
+til +0,188 prosentpoeng. Etter NED økte absoluttfeilen fra 0,216
+til 0,391 prosentpoeng og fortegnet gikk fra pluss til minus.
+
+**Beslutning.** Behold som separat kandidat for betinget risiko.
+Eksisterende modell, standardreferanse og trening er uendret. Ingen
+påvist bedre retningsprognose eller netto. Bare tidligere aggregerte
+TRAIN-tall og syntetiske innganger. 63 fokuserte tester. Alle 1 716
+logitter stemte nøyaktig, største avvik i 72 kontrollverdier var
+1,12 × 10⁻¹⁶ avrundet opp. Se
+`paired_path_goal.evidence.passage_ordered_synthetic.first_hour_reference`.
+
+**Neste kontroll** gjelder fordelingen ved +60 før første treff er
+kjent. Bruk bare bekreftede tellinger fra CLOSE_WINDOWS, OPPOSITE og
+LEAD_COVERAGE. Bevis felles klokkeforløp for alle målbare, ikke-flate
+sluttretninger. Ta med ingen treff og treff i samme bar. Bruk samme
+fordeling for første treff fra alle observerte risikoruter +10 til
++1 440 i 2021–2023 og samme historiske sluttandel OPP per tilstand.
+Endre bare tidsreferansen for andre treff. Krev lavere Brier og
+loggtap både for de seks forløpene samlet og for sluttretning i
+2024 og i Q4. Vis også alle måneder og kvartaler. Uten støtte eller
+med svikt beholdes den opprinnelige kontrollen. Ingen nye markedsdata,
+trening, DEV, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 

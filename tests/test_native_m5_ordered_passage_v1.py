@@ -355,3 +355,60 @@ def test_no_fallback_time_reference(case):
         hits[:, 0] = n[:, 0]
     with pytest.raises(ValueError, match="SECOND_"):
         model.inverse_age_reference(n, hits, **kw)
+
+
+def hour_counts():
+    n, hits, kw = prior_counts()
+    n[:10] = 1000
+    hits[:10] = torch.arange(20).reshape(10, 2) + 30
+    n[10] = 400
+    return n, hits, kw
+
+
+def test_empirical_first_hour_binds_to_opposite_readout_and_leaves_tail_identical():
+    n, hits, kw = hour_counts()
+    initial = n.clone(), hits.clone()
+    before = model.inverse_age_reference(n, hits, **kw)
+    z, empty, single = model.empirical_first_hour_reference(n, hits, **kw)
+    assert risk.HORIZONS[2:12] == tuple(range(15, 61, 5))
+    assert torch.equal(empty, before[1]) and torch.equal(single, before[2])
+    assert single[10].all() and empty[-1].all()
+    assert torch.equal(z[10:], before[0][10:])
+    torch.testing.assert_close(
+        z[:10].double().sigmoid(), hits[:10].double() / n[:10], atol=1e-8, rtol=0
+    )
+    head = model.OppositeReadout(3, z)
+    x = torch.ones((6, 3), requires_grad=True)
+    second = head(x)
+    assert torch.equal(second, z.expand_as(second))
+    use, event = model.observed(*examples())
+    loss = model.second_nll(second, *examples(), nominal_batch_rows=256)
+    grad, shared = torch.autograd.grad(loss, (second, x), allow_unused=True)
+    assert shared is None
+    torch.testing.assert_close(
+        grad,
+        ((second.detach().double().sigmoid() - event.double()) * use / 256).float(),
+    )
+    assert torch.equal(n, initial[0]) and torch.equal(hits, initial[1])
+
+
+@pytest.mark.parametrize("age,side", [(0, 0), (9, 1)])
+@pytest.mark.parametrize("missing", ["empty", "no_hit", "all_hit"])
+def test_unsupported_first_hour_cell_never_uses_a_fallback(age, side, missing):
+    n, hits, kw = hour_counts()
+    if missing == "empty":
+        n[age, side] = 0
+    hits[age, side] = n[age, side] if missing == "all_hit" else 0
+    with pytest.raises(ValueError, match="SECOND_HOUR_SUPPORT"):
+        model.empirical_first_hour_reference(n, hits, **kw)
+
+
+def test_first_hour_rejects_overlapping_counts_and_is_local_inside_hour():
+    n, hits, kw = hour_counts()
+    before = model.empirical_first_hour_reference(n, hits, **kw)[0]
+    hits[9, 1] += 1
+    after = model.empirical_first_hour_reference(n, hits, **kw)[0]
+    assert torch.nonzero(before[:10] != after[:10]).tolist() == [[9, 1]]
+    kw["last_maturity_ns"] = kw["first_issue_ns"]
+    with pytest.raises(ValueError, match="SECOND_MATURITY"):
+        model.empirical_first_hour_reference(n, hits, **kw)
