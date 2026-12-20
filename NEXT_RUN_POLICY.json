@@ -13134,7 +13134,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
+      "next_action": "Stop level-only and past-rank adjustments. Before any new fit, check alignment of the first-side +60 objective with direction at the +60 close in the latest 2024 TRAIN window. Use existing CLOSE_AGREEMENT, LEAD_COVERAGE and OPPOSITE receipts first. Verify common rows, count unknown and two-sided paths, separate first-hit and close-direction value and identify the finest supported time breakdown. No horizon search, no 2006-08 selection, no DEV, TEST, training, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13216,7 +13216,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T11:06:20.750344+00:00",
+      "observed_utc": "2026-12-20T11:08:57.028652+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13250,7 +13250,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
+        "current_milestone": "Stop level-only and past-rank adjustments. Before any new fit, check alignment of the first-side +60 objective with direction at the +60 close in the latest 2024 TRAIN window. Use existing CLOSE_AGREEMENT, LEAD_COVERAGE and OPPOSITE receipts first. Verify common rows, count unknown and two-sided paths, separate first-hit and close-direction value and identify the finest supported time breakdown. No horizon search, no 2006-08 selection, no DEV, TEST, training, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -31750,6 +31750,375 @@
             "training_authorized": false,
             "units": "Fractions. Conditional realized UP after UP minus after DOWN. Ties excluded from both groups and receive no directional credit. AUC pooled by eligible pairs. Brier and log gains are previous month reference minus model, actual previous forecast mean retained for omissions. Evaluating hard-call association is distinct from ranking original odds."
           },
+          "passage_recent_past_rank": {
+            "base_commit": "a855be6b87995e7a0664933c1b8d0b09498c2c8a",
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": {
+              "exact_rational_pair_identities": 20,
+              "independent_checks": 140,
+              "max_delta": 4.5102810375396984e-17,
+              "original_summary_reproduced": true,
+              "same_sign_month_groups": 94
+            },
+            "conclusion": "In Q3 and Q4 both sequence terms are negative for the hourly-spaced pairs. Compact has positive later contributions but larger negative earlier contributions. Neither passes the past-only criterion for both signs and all offsets. No selection or reversal.",
+            "dev_rescored": false,
+            "economic_edge_proven": false,
+            "metrics": "Exact split of AUC minus half, all eligible pairs and again for issue distance at least 60 minutes. Past-only rank separately uses earlier forecasts without requiring their outcomes. Positive signs or M5 offsets require positive association and positive separation simultaneously.",
+            "model_forwards": 0,
+            "observed_utc": "2026-12-20T11:08:57.028652+00:00",
+            "optimizer_updates": 0,
+            "periods": {
+              "2024": {
+                "compact": {
+                  "all": {
+                    "auc": 0.48552192642401765,
+                    "earlier": -0.01599872625600118,
+                    "later": 0.0015206526800188333
+                  },
+                  "at_least_60m": {
+                    "auc": 0.48757920788558506,
+                    "earlier": -0.014208795626546734,
+                    "later": 0.0017880035121317875
+                  },
+                  "past_only": {
+                    "association": 0.0015846648523768698,
+                    "separation": 0.005998260531660301
+                  },
+                  "stability": {
+                    "max_separation": 0.030223254964484483,
+                    "min_separation": -0.030876436210756076,
+                    "positive_offsets": 8,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      0.0044714677013928264,
+                      0.017064876169673834
+                    ],
+                    "prior_up": [
+                      -0.0012188400980322348,
+                      -0.004614966195033657
+                    ]
+                  }
+                },
+                "pairs": 1679298,
+                "pairs_60": 1546721,
+                "resolved": 56194,
+                "sequence": {
+                  "all": {
+                    "auc": 0.4988048577441288,
+                    "earlier": -0.0018172507996937642,
+                    "later": 0.0006221085438225609
+                  },
+                  "at_least_60m": {
+                    "auc": 0.4990318228045006,
+                    "earlier": -0.00133805562797712,
+                    "later": 0.00036987843247773773
+                  },
+                  "past_only": {
+                    "association": -0.00025783917061106894,
+                    "separation": -0.0008445593908519393
+                  },
+                  "stability": {
+                    "max_separation": 0.02390912232113096,
+                    "min_separation": -0.03255512858403687,
+                    "positive_offsets": 6,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      -0.0021789266633438636,
+                      -0.007826263710916572
+                    ],
+                    "prior_up": [
+                      0.0016078158733006714,
+                      0.006395765429317742
+                    ]
+                  }
+                },
+                "up_with_history": 26742,
+                "with_history": 53079
+              },
+              "Q1": {
+                "compact": {
+                  "all": {
+                    "auc": 0.4789348743525801,
+                    "earlier": -0.01984717275180828,
+                    "later": -0.0012179528956116324
+                  },
+                  "at_least_60m": {
+                    "auc": 0.4809509311808315,
+                    "earlier": -0.017861117456221876,
+                    "later": -0.0011879513629466315
+                  },
+                  "past_only": {
+                    "association": -0.0006158816394397318,
+                    "separation": -0.0024555701508968963
+                  },
+                  "stability": {
+                    "max_separation": 0.11481541719502852,
+                    "min_separation": -0.06626879177368585,
+                    "positive_offsets": 3,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      -0.0030775496767670267,
+                      -0.012374886429907394
+                    ],
+                    "prior_up": [
+                      0.0017814266320635309,
+                      0.007223375459112261
+                    ]
+                  }
+                },
+                "pairs": 417040,
+                "pairs_60": 384297,
+                "resolved": 13861,
+                "sequence": {
+                  "all": {
+                    "auc": 0.5041842509111836,
+                    "earlier": 0.0028826309489917152,
+                    "later": 0.0013016199621918641
+                  },
+                  "at_least_60m": {
+                    "auc": 0.5042714358946335,
+                    "earlier": 0.003750072737113771,
+                    "later": 0.0005213631575198065
+                  },
+                  "past_only": {
+                    "association": 0.0007195565601868235,
+                    "separation": 0.0028547273744278165
+                  },
+                  "stability": {
+                    "max_separation": 0.06279483698158071,
+                    "min_separation": -0.07550957658638077,
+                    "positive_offsets": 5,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      -0.0023387192550092598,
+                      -0.00913317215130783
+                    ],
+                    "prior_up": [
+                      0.0036978744312951162,
+                      0.01453943522521549
+                    ]
+                  }
+                },
+                "up_with_history": 6532,
+                "with_history": 13061
+              },
+              "Q2": {
+                "compact": {
+                  "all": {
+                    "auc": 0.487151199284804,
+                    "earlier": -0.015067166213024823,
+                    "later": 0.0022183654978288106
+                  },
+                  "at_least_60m": {
+                    "auc": 0.4894164515854008,
+                    "earlier": -0.01283751230711936,
+                    "later": 0.002253963892520186
+                  },
+                  "past_only": {
+                    "association": 0.003618616649052237,
+                    "separation": 0.014575600387383932
+                  },
+                  "stability": {
+                    "max_separation": 0.07057084109445379,
+                    "min_separation": -0.06295713557385717,
+                    "positive_offsets": 7,
+                    "positive_signs": 2,
+                    "prior_down": [
+                      0.006987859112778763,
+                      0.026186451327416337
+                    ],
+                    "prior_up": [
+                      0.0003120181401027226,
+                      0.00355876584031751
+                    ]
+                  }
+                },
+                "pairs": 420584,
+                "pairs_60": 387063,
+                "resolved": 14094,
+                "sequence": {
+                  "all": {
+                    "auc": 0.50462689973941,
+                    "earlier": 0.0020487554526722766,
+                    "later": 0.0025781442867376866
+                  },
+                  "at_least_60m": {
+                    "auc": 0.5054241815931774,
+                    "earlier": 0.002736404296507167,
+                    "later": 0.002687777296670171
+                  },
+                  "past_only": {
+                    "association": 0.0018715771768520186,
+                    "separation": 0.007418916812689708
+                  },
+                  "stability": {
+                    "max_separation": 0.06778200146199276,
+                    "min_separation": -0.057075128644102,
+                    "positive_offsets": 7,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      -0.0012787539325597125,
+                      -0.0030761702249465107
+                    ],
+                    "prior_up": [
+                      0.004963334526234527,
+                      0.01923551324509487
+                    ]
+                  }
+                },
+                "up_with_history": 6652,
+                "with_history": 13321
+              },
+              "Q3": {
+                "compact": {
+                  "all": {
+                    "auc": 0.48318260003728025,
+                    "earlier": -0.018023168294976098,
+                    "later": 0.001205768332256341
+                  },
+                  "at_least_60m": {
+                    "auc": 0.48401825314718266,
+                    "earlier": -0.017163409411233118,
+                    "later": 0.001181662558415763
+                  },
+                  "past_only": {
+                    "association": 1.9156442893019945e-05,
+                    "separation": -0.0018624189235692465
+                  },
+                  "stability": {
+                    "max_separation": 0.054603418726285,
+                    "min_separation": -0.06149647139061224,
+                    "positive_offsets": 5,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      0.0024998304109130906,
+                      0.007463969020075423
+                    ],
+                    "prior_up": [
+                      -0.0023326885250567623,
+                      -0.010775596147974319
+                    ]
+                  }
+                },
+                "pairs": 423817,
+                "pairs_60": 390508,
+                "resolved": 14279,
+                "sequence": {
+                  "all": {
+                    "auc": 0.4933332074928566,
+                    "earlier": -0.006077513265265088,
+                    "later": -0.0005892792418783253
+                  },
+                  "at_least_60m": {
+                    "auc": 0.4935750355946613,
+                    "earlier": -0.005791952217177315,
+                    "later": -0.000633012188161372
+                  },
+                  "past_only": {
+                    "association": -0.0018449003504060152,
+                    "separation": -0.004580816643899421
+                  },
+                  "stability": {
+                    "max_separation": 0.04485680404913288,
+                    "min_separation": -0.10580693495958958,
+                    "positive_offsets": 7,
+                    "positive_signs": 0,
+                    "prior_down": [
+                      -0.0006489294676807396,
+                      0.0013526089288977152
+                    ],
+                    "prior_up": [
+                      -0.0029787608006758524,
+                      -0.010025651045987426
+                    ]
+                  }
+                },
+                "up_with_history": 6918,
+                "with_history": 13504
+              },
+              "Q4": {
+                "compact": {
+                  "all": {
+                    "auc": 0.4928288864372261,
+                    "earlier": -0.011042126679762272,
+                    "later": 0.003871013116988404
+                  },
+                  "at_least_60m": {
+                    "auc": 0.4959633938153009,
+                    "earlier": -0.008942879532501835,
+                    "later": 0.0049062733478027415
+                  },
+                  "past_only": {
+                    "association": 0.0033119210797530434,
+                    "separation": 0.013015708775809659
+                  },
+                  "stability": {
+                    "max_separation": 0.10067246790815722,
+                    "min_separation": -0.04780831419810474,
+                    "positive_offsets": 7,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      0.011355407999017193,
+                      0.045117380153933795
+                    ],
+                    "prior_up": [
+                      -0.0045877595078716174,
+                      -0.0170716638350649
+                    ]
+                  }
+                },
+                "pairs": 417857,
+                "pairs_60": 384853,
+                "resolved": 13960,
+                "sequence": {
+                  "all": {
+                    "auc": 0.493125638675432,
+                    "earlier": -0.006078152018880878,
+                    "later": -0.0007962093056870969
+                  },
+                  "at_least_60m": {
+                    "auc": 0.49290768163428633,
+                    "earlier": -0.005997348653663826,
+                    "later": -0.0010949697120498359
+                  },
+                  "past_only": {
+                    "association": -0.0017510588047015812,
+                    "separation": -0.00703876542183549
+                  },
+                  "stability": {
+                    "max_separation": 0.06314261692598575,
+                    "min_separation": -0.06844100668020241,
+                    "positive_offsets": 5,
+                    "positive_signs": 1,
+                    "prior_down": [
+                      -0.004468169096710867,
+                      -0.0174305706270303
+                    ],
+                    "prior_up": [
+                      0.0009174733435653512,
+                      0.004171953454265613
+                    ]
+                  }
+                },
+                "up_with_history": 6640,
+                "with_history": 13193
+              }
+            },
+            "prior": 0.499952018261103,
+            "scope": "Step 80. Existing TRAIN ledgers only. First side at +60. Within a UTC day and fixed prior M5 direction. 2024 includes other training cases and shared normalization.",
+            "sources": {
+              "past_rank": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAST_RANK_20261220_001/RESULT.json",
+                "sha256": "756015eae07f3762c7652673d4564dfb938d7bd15666f22af19798b8a278bbd1"
+              },
+              "purged_side": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PURGED_SIDE_20261220_001/RESULT.json",
+                "sha256": "5da1b3d5cdb3201664fcb9b2532229360cf3b0197cfd9a821b490c186827205d"
+              }
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_recent_windows": {
             "accounting": "Reconstruct hit counts at fixed totals, actual UP, calls, ties and correct. Require a unique feasible integer table. A tie earns no directional credit. Average the recalls equally only when both classes are present. Compare with the archived 2024 class counts. Use exact fixed-marginal expected agreement for the descriptive excess count.",
             "age_days_at_2026_12_20_utc": 172,
@@ -38787,7 +39156,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
+    "next_action": "Stop level-only and past-rank adjustments. Before any new fit, check alignment of the first-side +60 objective with direction at the +60 close in the latest 2024 TRAIN window. Use existing CLOSE_AGREEMENT, LEAD_COVERAGE and OPPOSITE receipts first. Verify common rows, count unknown and two-sided paths, separate first-hit and close-direction value and identify the finest supported time breakdown. No horizon search, no 2006-08 selection, no DEV, TEST, training, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -38839,7 +39208,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T11:06:20.750344+00:00",
+    "observed_utc": "2026-12-20T11:08:57.028652+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -50270,8 +50639,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Locate the Q3/Q4 2024 loss of same-day, same-last-sign ranking at step 80 using only the archived PAST_RANK and PURGED_SIDE TRAIN aggregate receipts. Split earlier- and later-outcome terms and require exact identities for both arms. Compare non-overlapping pairs at least 60 minutes apart and the causal past-only rank if time resolution permits. No inversion, subset selection, rescore, fit, DEV, TEST, collection or trading.",
-  "observed_utc": "2026-12-20T11:06:20.750344+00:00",
+  "next_action": "Stop level-only and past-rank adjustments. Before any new fit, check alignment of the first-side +60 objective with direction at the +60 close in the latest 2024 TRAIN window. Use existing CLOSE_AGREEMENT, LEAD_COVERAGE and OPPOSITE receipts first. Verify common rows, count unknown and two-sided paths, separate first-hit and close-direction value and identify the finest supported time breakdown. No horizon search, no 2006-08 selection, no DEV, TEST, training, collection or trading.",
+  "observed_utc": "2026-12-20T11:08:57.028652+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

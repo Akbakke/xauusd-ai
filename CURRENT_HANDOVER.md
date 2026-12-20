@@ -80,6 +80,33 @@ månedene ble holdt ute av målingen. For kompakt snudde resultatet uten
 desember. Referansene var uendret ved hver utelatelse. Samme TRAIN
 og normalisering. Dette er diagnostikk med gjenbrukte data.
 
+**Rangering mot tidligere prognoser ved steg 80.** Samme Q3 og Q4
+etter avstandskravet ovenfor. Vi delte AUC minus 0,5 i bidrag fra
+senere og tidligere utfall i hvert par. Samme metode som PAST_RANK
+med felles startandel. Ved minst én time mellom utstedelsene hadde
+kompakt et positivt bidrag fra senere utfall i begge kvartaler.
+For sekvens var begge bidrag negative i begge kvartaler.
+Oppdelingen beskriver sammenheng, uten å påvise årsak.
+
+| Periode | Modell | AUC minst én time | Senere bidrag | Tidligere bidrag | Positive siste retninger | Positive tidsplasseringer |
+|---|---|---:|---:|---:|---:|---:|
+| Q3 | Kompakt | 0,484018 | +0,001182 | −0,017163 | 1 av 2 | 5 av 12 |
+| Q3 | Sekvens | 0,493575 | −0,000633 | −0,005792 | 0 av 2 | 7 av 12 |
+| Q4 | Kompakt | 0,495963 | +0,004906 | −0,008943 | 1 av 2 | 7 av 12 |
+| Q4 | Sekvens | 0,492908 | −0,001095 | −0,005997 | 1 av 2 | 5 av 12 |
+
+De to siste kolonnene bruker hver prognoses rang mot egne prognoser
+fra minst én time tidligere samme UTC-dag, med samme siste M5-retning.
+Tidligere prognoser inngikk uavhengig av utfall. 13 504 entydige utfall
+med historikk i Q3 og 13 193 i Q4. Krev både positiv sammenheng
+med utfallet relativt til startandelen og høyere gjennomsnittlig rang
+ved OPP enn NED. For kompakt i Q4 var forskjellen −0,0171 etter
+siste oppgang og +0,0451 etter siste nedgang. Ingen stabil forbedring.
+Begge modeller forkastes som grunnlag for denne justeringen. Vi brukte
+bare lagrede TRAIN-tall, gjenskapte 94 grupper og kontrollerte 140
+resultater med største avvik under 5 × 10⁻¹⁷. Se
+`paired_path_goal.evidence.passage_recent_past_rank`.
+
 **Målegrense for DEV.** Historiske `brier` og `mean_probability` i
 EXTEND gjelder treff på en av barrierene, også ved tvetydig side.
 Fra de gamle tellingene kan vi ikke gjenskape retningens Brier, loggtap
@@ -177,11 +204,13 @@ resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
 197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.passage_side_anchor`.
 
-**Neste kontroll** skiller bidrag fra tidligere og senere utfall i det
-svake retningsskillet i Q3 og Q4 2024. Bruk bare de lagrede TRAIN-tallene
-fra PAST_RANK og PURGED_SIDE. Sjekk par med minst 60 minutter mellom
-utstedelsene og rang mot egen forhistorie hvis tidsoppløsningen tillater
-det. Ingen snuing av signal, nytt utvalg, skåring eller trening.
+**Neste kontroll** gjelder målet for retningslæring. Kontroller i den
+nyeste tilgjengelige delen av 2024 TRAIN hvor ofte første side ved +60
+og retningen på sluttkursen ved +60 gir forskjellige svar. Se spesielt på
+passering av begge barrierene og ukjente utfall. Bruk eksisterende
+CLOSE_AGREEMENT, LEAD_COVERAGE og OPPOSITE og oppgi fineste dokumenterte
+tidsinndeling. Ingen leting etter en gunstig horisont. Ingen ny trening,
+DEV, TEST eller handel.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
