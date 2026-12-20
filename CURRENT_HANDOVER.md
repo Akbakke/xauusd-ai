@@ -6,6 +6,41 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### Betinget retning er testet gjennom begge modeller på syntetiske innganger
+
+Ingen aktiv eller klargjort plan. RANK er siste terminal. Den lille treningen
+MFIT er forbrukt og forkastet. Trening, DEV og TEST er stengt.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_paths`.
+
+**Kontroll av innganger og utgangslag.** [Integrasjonstesten](tests/test_native_m5_passage_conditional_paths_v1.py)
+bruker den virkelige tekniske sekvensmodellen og kompaktmodellen på CPU.
+Den tidligere testhjelperen brukte hele kontekstprofilen. Testen velger
+nå eksplisitt de 75 tekniske kontekstfeltene og sjekker at verdiene stemmer
+med signalene i samme tidssteg. Endringen gjelder bare syntetiske tester.
+
+Startfordelingen og de kumulative sannsynlighetene stemte innen
+2 × 10⁻¹⁵. Sekvensens delte representasjon var bitidentisk mellom
+variantene i samme beregningsmodus. Med og uten gradienter kan CPU gi
+litt forskjellig avrunding. Kontrollene sammenligner begge modi separat.
+Ukjent side ga null direkte retningsgradient. Feil utgangslagsformat ble
+avvist ved gjenoppretting. Original modell og tilfeldig tilstand var uendret.
+
+**Hva kan nå retningsmålet?** Null startvekter i utgangen gir først null
+gradient til delte lag. Med faste syntetiske utgangsvekter reagerte alle
+åtte MTF-enkodere. Ingen lokal enkoder reagerte før den nullstilte
+projeksjonen `specialist_out.weight` ble satt til 0,01 ganger identiteten
+i testkopien. Da ga én kontrollert parameter per enkoder utslag i alle åtte
+lokale og alle åtte MTF-enkodere. På én syntetisk sekvens ga 255 numeriske
+felt per tidsramme, alle fem kategoritabellene og de fire egne D1-feltene
+utslag. Tre fokuserte tester besto. Ingen vekter ble trent. Ingen påvist
+prognosegevinst for den nye varianten.
+
+**Neste kontroll.** Egen identitet og engangsplan for INITIAL og gradienter
+på TRAIN med samme opprinnelige delte vekter, prior, rader, klokke og masker.
+Bruk direkte tap og samme retningsverdi i skåringen. Ingen optimalisering.
+Egen WARM/COLD og særskilt godkjent plan kreves før ny sammenlignende
+trening. Ingen tilpasning på DEV, ingen TEST eller handel.
+
 ### RANK 001 er fullført. Ingen par endret rang ved +60
 
 Ingen aktiv eller klargjort plan. Trening stengt. RANK er siste terminal.
@@ -42,10 +77,7 @@ etterkontroller. 512 fremoverpass og 1 024 beregninger av utgangslaget.
 249,78 s og 160 vaktsmålinger, maks 51 °C GPU, 56 °C minne, 158,61 W
 og 3 396 MiB. Ingen DEV, TEST, ny trening eller handel.
 
-**Neste kontroll.** Prøv det separate betingede utgangslaget på syntetiske
-innganger gjennom både sekvens- og kompaktmodellen. Sjekk lik startfordeling,
-masker, tap, gradienter og at modelltilstander ikke kan blandes. Behold den
-aktive treneren uendret. Ingen flere treningsløp er åpnet.
+Den syntetiske kontrollen av begge modellene er gjennomført som beskrevet øverst.
 
 ### Rettet falsk rangering ved like retningsodds
 

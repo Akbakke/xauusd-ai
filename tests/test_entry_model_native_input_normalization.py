@@ -1084,19 +1084,28 @@ def test_unobserved_prefix_metadata_is_rejected_by_native_validator(metadata):
             field_names=kwargs["field_names"])
 
 
-def native_m5_normalization_fixture():
+def native_m5_normalization_fixture(*, technical_only=False):
     """Fresh synthetic native statistics without an Entry/Exit lineage packet."""
     from gx1.contracts import entry_model_native_input_normalization_v1 as owner
     from gx1.features import entry_specialist_feature_groups_v1 as groups
     from tests.test_entry_v10_ctx_model_shapes import _valid_range_observation_input
-    profile = groups.compile_full_ta_entry_execution_profile()
+    profile = (groups.compile_technical_only_entry_execution_profile() if technical_only
+               else groups.compile_full_ta_entry_execution_profile())
     fields = profile['physical_field_names']
     rows = 32
     axis = np.arange(rows, dtype=np.float32)
     surfaces, raw = {}, {}
     names_by_surface = {'signal': list(fields['signal']), 'ctx_cont': list(fields['ctx_cont']),
                         **{'mtf_' + tf.lower(): list(fields['mtf']) for tf in owner.EXPECTED_TFS}}
-    aliases = groups.model_native_context_temporal_alias_policy(fields['signal'])['aliases']
+    if technical_only:
+        # The technical profile uses its own projected context column indices.
+        aliases = [dict(signal_index=i, ctx_cont_index=j, signal_field=fields['signal'][i],
+                        ctx_cont_field=fields['ctx_cont'][j],
+                        specialist=groups.classify_entry_specialist_feature(fields['signal'][i]))
+                   for i, j in zip(profile['temporal_alias_signal_indices'],
+                                   profile['temporal_alias_ctx_cont_indices'], strict=True)]
+    else:
+        aliases = groups.model_native_context_temporal_alias_policy(fields['signal'])['aliases']
     for surface, names in names_by_surface.items():
         values = np.column_stack([axis * (.01 + (i + 1) / 1000) + i % 3 for i in range(len(names))])
         values = _valid_range_observation_input(torch.from_numpy(values.astype(np.float32)), names).numpy()
@@ -1133,9 +1142,11 @@ def native_m5_normalization_fixture():
         'per_tf': {tf: {'rows': rows, 'source_rows_sha256': '3' * 64,
                        'available_ns_sha256': '4' * 64} for tf in owner.EXPECTED_TFS}}
     from gx1.contracts.market_state_native_m5_feature_inputs_v1 import native_m5_feature_provider_contract
+    provider = native_m5_feature_provider_contract(technical_only=technical_only)
     normalization = owner.build_native_m5_input_normalization_contract(
         native_m5_manifest={'path': '/synthetic/NATIVE_M5_MANIFEST.json', 'sha256': '5' * 64},
-        feature_provider_contract_sha256=native_m5_feature_provider_contract()['contract_sha256'],
+        feature_provider_contract_sha256=provider['contract_sha256'],
+        execution_profile=provider['execution_profile'] if technical_only else None,
         source_axes_sha256='7' * 64,
         fit_population=population, surfaces=surfaces, ctx_cat=ctx_cat, temporal_aliases=aliases)
     return normalization, raw, cats
