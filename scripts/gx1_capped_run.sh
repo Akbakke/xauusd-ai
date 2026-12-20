@@ -2430,8 +2430,8 @@ configure_frozen_sequence_cuda_cache() {
       output="${output%/*}/M5_FIRST_PASSAGE_TIMING_ADAMW_20261220_001"
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_PAIR_SCALE_20261220_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_PAIR_SCALE_20261220_001"
-    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_001_PLAN.json" ]]; then
-      output="${output%/*}/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_001"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002"
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then

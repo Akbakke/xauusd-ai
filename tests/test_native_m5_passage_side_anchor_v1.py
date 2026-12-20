@@ -108,3 +108,65 @@ def test_all_omissions_required_and_quarters_visible():
     out = job.summarize(old, levels, 0.6)
     assert not out["passed"] and out["screens"]["Q4"]["01"]["passed"]
     assert len(out["screens"]["Q1"]) == 13
+
+
+def test_plan_uses_pair_specification_and_only_2023_inputs(monkeypatch):
+    shared = job.a.risk.SHARED_FUNCTION
+    binding = dict(
+        sha256="af65bb5a6c09b6d397e1867218457cc4225d28b6231f570d1f109b893dd0d515"
+    )
+    fields = dict.fromkeys(
+        ("snapshot", "data_result", "timeframes", "horizons"), "bound"
+    )
+    old = dict(
+        **fields,
+        runtime="r",
+        evidence=["r"],
+        parent_plan="timing",
+        years=[2023, 2024],
+        proposal=dict(optimizer=job.w.OPT, clip=job.w.CLIP),
+        axes={
+            "2023": dict(rows=70684, last_target_maturity_ns=8),
+            "2024": dict(first_issue_ns=9),
+        },
+        specification=dict(prior=dict(function=shared)),
+        cohort={},
+        scale_result={},
+        execution={},
+        inputs=dict.fromkeys(
+            (
+                "2023",
+                "2024",
+                "PASSAGE_2023.npz",
+                "PASSAGE_2024.npz",
+                "feature_archive",
+                "normalization",
+                "compact",
+                "sequence",
+            )
+        ),
+        train_masks={"2023": "mask"},
+    )
+    records = dict(
+        pair=old,
+        timing=dict(parent_result="forward", functions=[shared]),
+        forward=dict(years={"2023": dict(rows=70684)}),
+        live=dict(source_commit="test"),
+    )
+    monkeypatch.setattr(
+        job.ta.initial.session,
+        "admission",
+        lambda *args: dict(
+            **fields, source_commit="test", parent_plan="pair", parent_result=binding
+        ),
+    )
+    monkeypatch.setattr(job, "read", lambda k: {} if k == binding else records[k])
+    monkeypatch.setattr(job, "ref", lambda path: "live")
+    monkeypatch.setattr(job.parent, "check_result", lambda *_: True)
+    monkeypatch.setattr(job.ta.cuda.core, "future_cuda_require_runtime", lambda _: None)
+    p = job.plan()
+    assert p["years"] == [2023] and set(p["axes"]) == set(p["train_masks"]) == {"2023"}
+    assert len(p["inputs"]) == 6 and not any("2024" in k for k in p["inputs"])
+    old["specification"]["prior"]["function"] = "wrong"
+    with pytest.raises(ValueError, match="ANCHOR_LINEAGE"):
+        job.plan()

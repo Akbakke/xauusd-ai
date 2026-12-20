@@ -11,7 +11,7 @@ from gx1.audit import native_m5_passage_pair_scale_v1 as parent
 
 ta, ci, a, w, h = parent.parent, parent.ci, parent.a, parent.w, parent.h
 need, read, ref = parent.need, parent.read, parent.ref
-NAME = "M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_001"
+NAME = "M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = ci.g.runner.side(NAME, "PLAN")
 RUNTIME = ci.g.runner.side(NAME, "RUNTIME")
@@ -51,7 +51,9 @@ def plan():
         == 70684
         and old["axes"]["2023"]["last_target_maturity_ns"]
         < old["axes"]["2024"]["first_issue_ns"]
-        and old["functions"][0] == a.risk.SHARED_FUNCTION,
+        and old["specification"]["prior"]["function"]
+        == prior["functions"][0]
+        == a.risk.SHARED_FUNCTION,
         "ANCHOR_LINEAGE",
     )
     p.update(

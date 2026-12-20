@@ -79,7 +79,7 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### SIDE_ANCHOR 001 – plan for én fryst kontroll
+### SIDE_ANCHOR 002 – plan for én fryst kontroll
 
 [Kontrollen](gx1/audit/native_m5_passage_side_anchor_v1.py) gjenskaper
 de tolv opprinnelige AdamW-forslagene og sekvensens representasjon på
@@ -91,6 +91,10 @@ rang, retningsskille og trefftid til første orden. Bruk kun lagrede
 lavere og negative deriverte for Brier og loggtap, positivt skille
 og matchet AUC over 0,5 i året og Q4, også uten hver kilde etter tur.
 Ingen endring av modellen. Status styres av NEXT_RUN_POLICY.
+
+Første forberedelse 001 stoppet før plan, claim og modell fordi
+funksjonsnavnet i PAIR_SCALE står under `specification.prior`.
+002 verifiserer dette feltet mot både TIMING_ADAMW og modellkontrakten.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
