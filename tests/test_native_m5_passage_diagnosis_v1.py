@@ -141,6 +141,7 @@ def test_only_frozen_diagnosis(dry):
         run.side_anchor,
         run.close_windows,
         run.close_sign,
+        run.close_activity,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):

@@ -493,7 +493,7 @@ Vi kontrollerte 65 536 små tilfeller direkte, inkludert like skårer.
 5,56 × 10⁻¹⁷. Se `paired_path_goal.evidence.passage_close_rank_split`.
 Bare arkiverte TRAIN-tall. Ingen ny tilpasning eller påvist edge.
 
-**Neste kontroll** gjelder høyeste minus laveste pris i siste
+[CLOSE_ACTIVITY 001](gx1/audit/native_m5_passage_close_activity_v1.py) gjelder høyeste minus laveste pris i siste
 lukkede M5-bar ved utstedelse. Del etter om spennet er under eller
 minst 0,5 M5-ATR14, med samme beregning som i PATH_CONTEXT. Hold
 siste M5-retning og moden 2024-historikk gjennom måned t−2 fast.
@@ -501,6 +501,8 @@ Sammenlign mot referansen uten denne oppdelingen. Vis første side
 separat. Krev lavere Brier og loggtap og AUC over 0,5 innen samme
 måned og siste retning for sluttretning fra mars til desember, i
 Q4 og i desember. Ingen søk, trening, DEV eller TEST.
+Samme to låste kilder som ved CLOSE_SIGN og eksisterende beregning
+av kjent prisuro. Kilde klargjort før kvalifisering av egen engangsplan.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
