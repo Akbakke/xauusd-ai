@@ -12780,7 +12780,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
+      "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12862,7 +12862,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T07:08:26.144773+00:00",
+      "observed_utc": "2026-12-20T07:20:04.792314+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12896,13 +12896,110 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
+        "current_milestone": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
           "codex_host_check": "User-approved Windows sign-out completed. Whole host passed on boot 98 with zero blockers. Historical observation only, no reboot or training authority.",
           "economics": "Rechecked all 24 frozen historical cases, each net below zero. No economics for untrained passage.",
           "first_passage": "80 steps per arm, actual same partial visits. Frozen sequence improved overall prefix NLL but predicted UP on every common direction decision on both reused DEV periods. No promotion.",
+          "fresh_d1_history": {
+            "D1_ema_span": 200,
+            "D1_minimum_unavailable_prefix": 219,
+            "D1_slope_lag": 20,
+            "D1_width": 256,
+            "clock_probe": {
+              "path": "/home/andre2/GX1_RUNS/XAU_INPUT_PHYSICAL_CLOCK_20261105_003/ACTUAL_RESULT.json",
+              "sha256": "9539bd03872b6cd814d6d62921b60532617481d8e0aadca22f015df7002a98a2"
+            },
+            "compact_layout": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_LEARNING_DATA_20261218_001/RESULT.json",
+              "sha256": "bb4fb3c6c331697da17061804645260ebc6a8c35f2b2810e8d9a3677e6306f31"
+            },
+            "current_native_M5_manifest_paths_match_previous_inventory": true,
+            "daily_practice_schedule_qualified": false,
+            "decision": "No independent source qualified. 471 is necessary on a fresh source from scratch, never sufficient. Active V3, previously assessed sealed successor metadata and the 35-day ATR clock probe do not prove an eligible later evaluation. A clipped retained cache has already consumed older history.",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "feature": "ema200_slope_atr",
+            "input_snapshot": {
+              "path": "/home/andre2/GX1_RUNS/NATIVE_M5_TECHNICAL_ONLY_CACHE_20261129_001/FEATURE_INPUTS.json",
+              "sha256": "a01de76521d9c831302ff3f2509815fadc8f90448b1f997732307caa7ac1088c"
+            },
+            "minimum_closed_D1_from_scratch": 471,
+            "model_calls": 0,
+            "native_M5_manifest_paths": 10,
+            "new_broker_calls": 0,
+            "observed_35d_ATR_surface_rows": 25,
+            "observed_35d_M5_rows": 6888,
+            "observed_35d_full_input_readiness": "UNKNOWN",
+            "observed_utc": "2026-12-20T07:20:04.792314+00:00",
+            "operational_calendar_changed": false,
+            "optimizer_updates": 0,
+            "raw_payloads_opened": 0,
+            "required_usable_D1_rows": 252,
+            "retained_snapshot_D1_warmup": 0,
+            "sealed_manifests_opened": 0,
+            "session_result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_HISTORICAL_PATH_SESSION_20261218_002/RESULT.json",
+              "sha256": "b79659898f04284f5883fcf505f2d7b4eee35b74894cfc22beefd7b4c3f28e46"
+            },
+            "source_base_commit": "ee3d4f55c8b659b61686e140481780d1a8126e9b",
+            "source_review": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
+              "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
+            },
+            "source_sha256": {
+              "gx1/audit/native_m5_historical_path_session_v1.py": "e4896f224c38ab67d13f80689655c667c5923b05129750f0b92851a4029ebcf9",
+              "gx1/contracts/entry_dynamic_mtf_state_targets_v1.py": "42de2b1a774ec6be8c4de4a369cadcbee07d390048a8c3f950a78747cc323212",
+              "gx1/contracts/entry_exit_production_architecture_v1.py": "1b50abe785ebb888aad9693695eb61b80a2f0d2fe8f68c21eacb08e4384947cf",
+              "gx1/contracts/market_state_native_m5_feature_inputs_v1.py": "f7b5577b6f497c944a08a46e2a9d17a9426ca4e0866f16e8af62d668f7bfca78",
+              "gx1/contracts/xau_tape_provenance_v1.py": "402ccad76c08ae27f21d5bdbe315a8d087ba76bea706f0f058b886393183292d",
+              "gx1/features/htf_features.py": "3d13c1705c95ddd0e57d93e5c902ef33ed2e6cd24c59cafb24852023e0d0377b",
+              "gx1/features/technical_indicators_v1.py": "3a81bec825639e57a3071cc28d4dc2d3d394fef031dc89d71da3b468ca28ecad",
+              "tests/test_htf_v4_per_bar_contract.py": "c38ff042caa3a8c2a34f54359e48f08d8b014adb2a66a7df43e408fea8d5e36e"
+            },
+            "synthetic_checks": {
+              "first_synthetic_window_one_based": [
+                220,
+                471
+              ],
+              "focused_tests_passed": 9,
+              "insufficient_closed_D1": [
+                252,
+                470
+              ],
+              "maximum_35d_closed_D1": 24,
+              "synthetic_35d_weekly_only_M5": 7128,
+              "synthetic_ATR_finite": 12,
+              "synthetic_ATR_surface_rows": 25
+            },
+            "synthetic_upper_bound_through_exclusive_utc": "2026-12-20T00:00Z",
+            "test_data_used": false,
+            "training_authorized": false,
+            "weekly_clock_crosscheck": "All M5 starts outside Fri 17 through Sun 18 New York, UTC22 daily bins, drop partial leading and trailing bins. Independent zoneinfo enumeration and native V4 labels matched, including prefixes ending at 470 and 471. No observed future data.",
+            "weekly_only_hypothetical_axes": [
+              {
+                "closed_D1_upper_bound": 122,
+                "earliest_471_close_utc": "2028-04-20T22:00:00+00:00",
+                "earliest_M5_issue_utc": "2028-04-20T22:00:00+00:00",
+                "from_utc": "2026-07-01T00:00:00+00:00"
+              },
+              {
+                "closed_D1_upper_bound": 78,
+                "earliest_471_close_utc": "2028-06-21T22:00:00+00:00",
+                "earliest_M5_issue_utc": "2028-06-21T22:00:00+00:00",
+                "from_utc": "2026-09-01T00:00:00+00:00"
+              },
+              {
+                "closed_D1_upper_bound": 56,
+                "earliest_471_close_utc": "2028-07-21T22:00:00+00:00",
+                "earliest_M5_issue_utc": "2028-07-23T22:05:00+00:00",
+                "from_utc": "2026-10-01T13:25:00+00:00"
+              }
+            ],
+            "zero_based_D1_column": 12
+          },
           "frozen_sides": "Frozen A on reused DEV at one H1 ATR. Supplementary always-down check exposes direction imbalance. Historical votes lost in all 24 net scenarios. No new model fit, threshold selection or TEST.",
           "gc": "metadata only, 26-month isolated comparison pending",
           "old_direction": "0/287 then 268/287 wins vs both on reused DEV",
@@ -34223,7 +34320,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
+    "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -34275,7 +34372,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T07:08:26.144773+00:00",
+    "observed_utc": "2026-12-20T07:20:04.792314+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -45317,8 +45414,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep original AdamW and original swing coding as references. Close the whole-readout rescaling hypothesis. No new fit candidate qualified. Next evidence gate is a versioned historical OANDA practice XAU_USD M5 MBA calendar with proven as-of coverage and a physically disjoint, TEST-excluded evaluation source with 252 usable D1 bars after warmup. Verify any new evidence with the existing source owners before use. No automatic collection, reuse of sealed data or relaunch. A distinct learning mechanism requires measured justification and its own admission; no further tuning on the reused panel.",
-  "observed_utc": "2026-12-20T07:08:26.144773+00:00",
+  "next_action": "Keep the original AdamW and swing coding as references. No further tuning of the reused panel. No new fit candidate qualified. Seek admissible historical OANDA practice calendar evidence and a physically disjoint untouched source. For a fresh axis without prior history reject a source with fewer than 471 closed D1 bars before any payload access. This is a necessary bound only. Verify all 252 consecutive finite D1 rows after actual warmup, five TF, frozen compatibility, maturity and TEST exclusion through the existing owners. Keep the weekly mask and UNKNOWN until evidence qualifies. No automatic collection, new fit, DEV use, TEST access or relaunch.",
+  "observed_utc": "2026-12-20T07:20:04.792314+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

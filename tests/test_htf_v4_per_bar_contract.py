@@ -1100,6 +1100,80 @@ def test_v4_cache_surface_excludes_every_open_trailing_resample_bucket(
     assert built["D1"].index[-1] == pd.Timestamp("2021-01-04T22:00:00Z")
 
 
+def test_d1_atr_count_includes_the_partial_first_day_excluded_by_v4() -> None:
+    from gx1.contracts.entry_dynamic_mtf_state_targets_v1 import _build_input_tf_atr
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+
+    # Synthetic weekly-only upper bound for the 35-day clock probe. No candle reads.
+    stop = pd.Timestamp("2026-11-05T13:25Z")
+    grid = pd.date_range(
+        "2026-10-01T13:25Z", stop, freq="5min", inclusive="left"
+    ).as_unit("ns")
+    starts = grid[~scheduled_weekly_closure_mask(grid)]
+    tape = _bars(len(starts), seed=21).set_axis(starts).assign(time=starts)
+    atr = _build_input_tf_atr(tape, cutoff_ns=stop.value + 60_000_000_000)
+    daily = atr["surfaces"]["D1"]
+    shift = htf.MULTI_TF_SHIFT["D1"]
+    labels = pd.to_datetime(daily["available_ns"], utc=True) - shift
+    closed = htf.build_multi_tf_v4_closed_timestamp_indices(starts)["D1"]
+
+    assert len(labels) == 25 and np.isfinite(daily["atr"]).sum() == 12
+    assert labels[0] < starts[0] < labels[0] + shift
+    assert len(closed) == 24 and closed.equals(labels[1:])
+    assert closed[-1] + shift <= stop < closed[-1] + 2 * shift
+
+
+def test_d1_fresh_source_requires_ema_slope_history_before_the_full_window() -> None:
+    from gx1.contracts.entry_exit_production_architecture_v1 import (
+        PRODUCTION_MTF_PER_TF_WINDOW_BARS,
+    )
+    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
+
+    # Compute only the D1 lane. Supply the same synthetic M5 tape to all owners,
+    # without earlier prices or the padded reference history of _compute_v4.
+    grid = pd.date_range(
+        "2021-01-01T00:00Z", "2022-11-01T00:00Z", freq="5min", inclusive="left"
+    ).as_unit("ns")
+    starts = grid[~scheduled_weekly_closure_mask(grid)]
+    tape = _bars(len(starts), seed=19).set_axis(starts)
+    labels = htf.build_multi_tf_v4_closed_timestamp_indices(starts)["D1"]
+    bars = htf._resample_ohlcv(tape, "D1", require_quotes=True).loc[labels]
+    frame = htf.compute_per_bar_features_v4(
+        bars,
+        timeframe="D1",
+        context_m5=tape,
+        v29_registry_constants=V29_TEST_REGISTRY_CONSTANTS,
+        volatility_squeeze_artifacts=_SQUEEZE_TEST_ARTIFACTS,
+    )
+    width = htf.MULTI_TF_FEATURE_COUNT_V4
+    values = frame.to_numpy(dtype=np.float32, copy=False)
+    warmup = htf.validate_causal_feature_matrix(
+        values, expected_width=width, context="D1_FRESH_SOURCE"
+    )
+    n = dict(PRODUCTION_MTF_PER_TF_WINDOW_BARS)["D1"]
+    assert n == 252 and warmup == 200 - 1 + 20
+    assert frame["ema200_slope_atr"].first_valid_index() == labels[warmup]
+    # Use the same single float32 backing array as build_multi_tf_per_bar_features_v4.
+    frame = pd.DataFrame(values, index=frame.index, columns=frame.columns, copy=False)
+    frame.attrs.update(
+        feats_np=values,
+        ts_int64=labels.asi8,
+        causal_warmup_rows=warmup,
+        htf_feature_contract=htf.HTF_V4_MATRIX_CONTRACT,
+    )
+    shift = htf.MULTI_TF_SHIFT["D1"]
+    first = labels[warmup + n - 1] + shift
+    for issue in (labels[n - 1] + shift, first - pd.Timedelta(minutes=5)):
+        with pytest.raises(RuntimeError, match="HTF_WINDOW_WARMUP_INCOMPLETE"):
+            htf.slice_multi_tf_v4_window(frame, issue, n, shift)
+    window, indices = htf.slice_multi_tf_v4_window(
+        frame, first, n, shift, return_row_indices=True
+    )
+    assert window.shape == (252, 256) and np.isfinite(window).all()
+    np.testing.assert_array_equal(indices, np.arange(219, 471))
+    np.testing.assert_array_equal(window, values[219:471])
+
+
 def test_v4_closed_geometry_floors_friday_h4_and_d1_to_real_labels() -> None:
     source_index = pd.date_range(
         "2026-07-20T00:00:00Z",

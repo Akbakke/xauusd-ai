@@ -6,6 +6,46 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### En ny kilde må dekke minst 471 lukkede D1-barer
+
+**Ingen ny skåringsperiode er klar.** Kildekontrollen fant de samme ti
+native M5-manifeststiene som 17. desember. Ingen dokumentert historisk
+pauseplan er kvalifisert. Ukekalenderen står. Ingen nye rådata,
+modellkall, trening, DEV- eller TEST-lesing. Se
+`paired_path_goal.evidence.fresh_d1_history` i policy.
+
+**Hvorfor 471?** I den faktiske inngangen ved steg 80 er D1-kolonne
+12 (fra null) `ema200_slope_atr`. Første EMA trenger 200 observasjoner.
+Helningen bruker også EMA fra 20 barer tidligere. Dermed kan rad 220
+være første gyldige rad. 252 sammenhengende, gyldige rader krever
+minst 219 + 252 = 471 lukkede dagsbarer på en ny akse uten forhistorie.
+Andre felt og datagap kan kreve mer. Cachen `a01de76521d9` har null
+oppvarmingsrader i det beholdte utsnittet etter tidligere beregning.
+
+**Hva vi har.** Det separate opptaket 1. oktober–5. november inneholder
+6 888 M5-rader. Kvittering `9539bd03872b` oppgir 25 rader i ATR-flaten.
+ATR tar med første deldøgn. V4 utelater det og kan her ha høyst 24
+lukkede D1-barer. [To syntetiske tester](tests/test_htf_v4_per_bar_contract.py)
+gjenskapte forskjellen og prøvde vinduet med alle 256 D1-feltene.
+252 og 470 dagsbarer ble avvist. Ved 471 godtok vinduseieren rad
+220–471. Ni fokuserte tester besto.
+
+**Øvre grense ved 20. desember 2026 kl. 00 UTC.** Anta alle M5-starter
+utenfor ukestengingen, resampling kl. 22 UTC og ingen andre mangler.
+En uavhengig telling med lokal New York-tid ga samme D1-akse.
+
+| Hypotetisk start UTC | Høyst lukkede D1 | Tidligste M5-beslutning med 471 D1 i dette regnestykket |
+|---|---:|---|
+| 1. juli 2026 kl. 00 | 122 | 20. april 2028 kl. 22 UTC |
+| 1. september 2026 kl. 00 | 78 | 21. juni 2028 kl. 22 UTC |
+| 1. oktober 2026 kl. 13.25 | 56 | 23. juli 2028 kl. 22.05 UTC |
+
+Dette er regneeksempler for nye sammenhengende kilder. Ingen av datoene
+gir adgang til TEST eller bekrefter faktisk dekning. De 56 forutsetter
+fortsettelse etter 5. november. Før score må kilden i tillegg være
+fysisk atskilt fra TEST og kvalifisert etter
+[fem-TF-protokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md).
+
 ### Behold opprinnelig AdamW. Ingen ny trening eller påvist edge
 
 **Beslutning.** Avslutt forsøket med felles skalering av utgangslagets
@@ -2640,7 +2680,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    D1-felt og H=L-maskeringen for nye kompakte funksjoner. Eldre vekter
    mangler denne normaliseringsrettelsen og skal ikke ommerkes.
 4. Før uavhengig bekreftelse kreves en separat, urørt kilde med 252 brukbare
-   D1-barer etter oppvarming i [fem-TF-protokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md).
+   D1-barer etter oppvarming (minst 471 lukkede D1-barer ved start uten
+   forhistorie) i [fem-TF-protokollen](docs/NATIVE_FIVE_TF_PROSPECTIVE_DEV.md).
    Ingen slik periode er kvalifisert. M5/M15 og M15 første vending beholdes
    som utviklingskandidater. H4 første vending og sluttretning er ulike mål.
    Ingen ny radreplay av provider-HLC uten de manglende originale planene.
