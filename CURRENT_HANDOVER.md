@@ -6,6 +6,14 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### ORDERED_CHECK 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_ordered_check_v1.py) skal
+bekrefte alle risikobarer og treff mot OPPOSITE på TRAIN, kontrollere
+tap og gradienter på den faste referansen og telle de opprinnelige
++60-valgene på alle sammenlignbare rader. Ingen modellkall, gradient
+på modellvekter, trening, DEV eller TEST. Status står i policy.
+
 ### Tidsreferanse for andre passering er kontrollert på aggregerte TRAIN-tall
 
 **Ingen påvist retningsfordel.** Vi beholder én enkel referanse som en

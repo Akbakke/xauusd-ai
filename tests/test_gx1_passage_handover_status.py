@@ -70,6 +70,7 @@ def _passage(repo, role, stage):
         ("close_agreement", "M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001"),
         ("lead_coverage", "M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001"),
         ("opposite", "M5_FIRST_PASSAGE_OPPOSITE_20261220_001"),
+        ("ordered_check", "M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

@@ -130,6 +130,7 @@ def test_only_frozen_diagnosis(dry):
         run.agreement,
         run.leads,
         run.opposite,
+        run.ordered_check,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):

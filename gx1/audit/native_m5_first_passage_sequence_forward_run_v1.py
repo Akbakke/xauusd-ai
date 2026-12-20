@@ -42,6 +42,7 @@ from gx1.audit import native_m5_passage_hidden_center_v1 as center
 from gx1.audit import native_m5_passage_close_agreement_v1 as agreement
 from gx1.audit import native_m5_passage_lead_coverage_v1 as leads
 from gx1.audit import native_m5_passage_opposite_v1 as opposite
+from gx1.audit import native_m5_passage_ordered_check_v1 as ordered_check
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -75,7 +76,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is center
         or job is agreement
         or job is leads
-        or job is opposite,
+        or job is opposite
+        or job is ordered_check,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -323,7 +325,8 @@ def finalize(ref, *, job=f):
         or job is center
         or job is agreement
         or job is leads
-        or job is opposite,
+        or job is opposite
+        or job is ordered_check,
         "FROZEN_JOB",
     )
     h.capped()
@@ -405,6 +408,7 @@ def finalize(ref, *, job=f):
                             agreement,
                             leads,
                             opposite,
+                            ordered_check,
                         )
                         else (
                             result["gradient_panel"] is True
@@ -478,6 +482,7 @@ if __name__ == "__main__":
                 agreement,
                 leads,
                 opposite,
+                ordered_check,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
