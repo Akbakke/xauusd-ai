@@ -138,6 +138,7 @@ def test_only_frozen_diagnosis(dry):
         run.prefix_forward,
         run.timing_adamw,
         run.pair_scale,
+        run.side_anchor,
     ],
 )
 def test_protected_shell_only_uses_exact_fresh_output(tmp_path, job):

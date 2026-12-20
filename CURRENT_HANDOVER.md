@@ -79,6 +79,19 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### SIDE_ANCHOR 001 – plan for én fryst kontroll
+
+[Kontrollen](gx1/audit/native_m5_passage_side_anchor_v1.py) gjenskaper
+de tolv opprinnelige AdamW-forslagene og sekvensens representasjon på
+70 684 TRAIN-rader i 2023. Bruk gjennomsnittlig +60-endring på
+utstedelser med kjent retning ulik null og minst én åpen mulighet.
+Ingen utvelgelse på faktiske treff i dette gjennomsnittet. Behold
+rang, retningsskille og trefftid til første orden. Bruk kun lagrede
+2024-aggregater. Krev mindre gjennomsnittlig absolutt nivåendring,
+lavere og negative deriverte for Brier og loggtap, positivt skille
+og matchet AUC over 0,5 i året og Q4, også uten hver kilde etter tur.
+Ingen endring av modellen. Status styres av NEXT_RUN_POLICY.
+
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
 [Felles nevner](gx1/audit/native_m5_passage_pair_scale_v1.py) for
@@ -331,12 +344,6 @@ SOURCE og FINAL er verifisert på samme disk, 164 og 6 medlemmer.
 En separat prosess leste tilbake de seks tabellene i
 `PREFIX_NORMALIZATION.npz` og bekreftet identitet og normaliseringskontrakt.
 Ingen vekter ble åpnet. Se `paired_path_goal.evidence.passage_prefix`.
-
-**Neste kontroll** gjelder sekvens og vanlig AdamW. Beregn gjennomsnittet
-av den lokale endringen i P(OPP gitt entydig treff) ved +60 med
-utstedelsesdata fra 2023. Bruk det som én felles nivåjustering per
-kilde. Krev nøyaktig gjentakelse av alle 12 kilder. Bruk bare lagrede
-2024-resultater til sammenligning. Ingen oppdatering eller modellvalg.
 
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
