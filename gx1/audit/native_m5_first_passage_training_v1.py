@@ -97,6 +97,10 @@ def manifest(models, opts, cursor, contract):
         from gx1.audit import native_m5_post_hit_training_v1 as post
 
         bound = post.recipe()
+        if contract.get("post_hit_recipe", {}).get("full_epoch") is True:
+            from gx1.audit import native_m5_post_hit_epoch_v1 as epoch
+
+            bound = epoch.recipe()
         need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
     return dict(cursor=cursor, contract=contract, owners=owners, recipe=bound)
 

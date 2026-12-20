@@ -836,7 +836,8 @@ def momentum_boot(name):
 
 
 POST_HIT_STAGES = ["M5_FIRST_PASSAGE_PWARM_20261220_001",
-                   "M5_FIRST_PASSAGE_PCOLD_20261220_001"]
+                   "M5_FIRST_PASSAGE_PCOLD_20261220_001",
+                   "M5_FIRST_PASSAGE_PEPOCH_20261220_001"]
 POST_HIT_INITIAL = "M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001"
 POST_HIT_TERMINAL = {"path": str(EVIDENCE / POST_HIT_INITIAL / "TERMINAL.json"),
                      "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"}
@@ -853,7 +854,14 @@ def post_hit_boot(name):
          and t["relaunch_allowed"] is t["test_data_used"] is r["test_data_used"] is r["dev_scored"] is False
          and t["source_unchanged"] is r["source_unchanged"] is True and r["plan"] == t["plan"]
          and p["name"] == prior, "POST_HIT_PREDECESSOR")
-    if index:
+    if index == 2:
+        need(p["role"] == r["role"] == "pcold" and r["cursor"] == 4
+             and r["updates_per_arm"] == 2 and r["optimizer_updates"] == 8
+             and r["exact_replay"] and r["rows"] == 455
+             and terminal["sha256"] == "be4a9707b555438430ec3b9f78a76797da1afc3a4251a5c303e7615a88d0a274"
+             and t["result"]["sha256"] == "57b6d9f40d8df34f1604b65cb07de686106dccc3ab73a8a65dd924b553ff7b1b", "POST_HIT_COLD")
+        previous_boot = p["reboot"]
+    elif index == 1:
         need(p["role"] == r["role"] == "pwarm" and r["cursor"] == 4
              and r["updates_per_arm"] == 4 and r["optimizer_updates"] == 16
              and p["previous_terminal"] == POST_HIT_TERMINAL, "POST_HIT_WARM")

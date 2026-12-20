@@ -91,15 +91,28 @@ terminaler `bd8cbff8a483` og `be4a9707b555`. 66 fokuserte tester.
 Kilde og resultater er verifisert på samme disk. Se `post_hit_pwarm` og
 `post_hit_pcold` i `paired_path_goal.evidence`. Prediksjonsnytte gjenstår.
 
-**Før full trening.** Koble hele [rekkefølgen](gx1/audit/native_m5_first_passage_training_v1.py)
-til den [bevoktede treneren](gx1/audit/native_m5_first_passage_training_run_v1.py).
-Bruk samme INITIAL, tilfeldige masker og 1 109 oppdateringer på 283 363
-TRAIN-rader fra 2021–2024 per variant. Kontroller tidsbudsjett, alle fire
-sluttbatcher og lagret sluttilstand. Behold alle maskinvarevakter.
-Bind evaluering før trening. Kontroller første treff, sluttretning, lik kurs,
-manglende fasit og vending fra +5 til +60 separat, med hele M5–24t beholdt.
-Vis TRAIN og nyere gjenbrukt DEV hver for seg. Se
-[treningsbudsjett](#treningsbudsjett) og `paired_path_goal.evidence.full_epoch_readiness`.
+**Én kontrollert TRAIN-epoke.** [Treneren](gx1/audit/native_m5_post_hit_epoch_v1.py)
+binder 1 109 kronologiske steg over 283 363 rader fra 2021–2024 per
+variant. Original og kandidat får identisk INITIAL, rader og tilfeldige
+masker. Før første steg gjennomgås alle år, observerte utfall og støtte
+til hvert tapsledd. Etter hver årsslutt lagres og gjenopprettes tilstanden
+til de fire modellene, AdamW og tilfeldige generatorer. Ingen videreføring
+fra deltestene. Kun steget etter siste rad brukes i vurderingen.
+
+126 fokuserte tester besto. Bare `PEPOCH_20261220_001` har 21 600 s
+intern og 21 630 s ytre tidsramme. Maskinvaregrenser og standard
+tidsramme for deltestene er uendret. Admisjon og forbruk følger
+NEXT_RUN_POLICY. Ingen relansering av brukt plan.
+
+**Fastsatt vurdering.** Frys sluttmodellen. Rapportér TRAIN per år og
+nyere gjenbrukt DEV separat for 2025, første halvår 2026, andre kvartal
+og juni samt måned for måned. Primærmålet er sekvensmodellens retning
+fra +5 til +60 ved kjent ulik sluttkurs. Sammenlign Brier, loggtap,
+AUC, balansert treff, treff på begge sider og OPP-skjevhet med TRAIN-prior
+og relevante referanser. Se også første treff mot kontrollen, sannsynlighet
+for begge vendinger mot INITIAL, lik og manglende kurs og sluttretning
+etter tvetydig treff. Se `evaluation()` i treningskoden. Ingen automatisk
+oppskalering eller tilgang til TEST.
 
 **Hva modellen får tilbakemelding på.** Første treff innen +60 var
 entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628

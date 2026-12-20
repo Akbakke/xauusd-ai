@@ -1941,7 +1941,7 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
-    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD)_20261220_001)$ ]] || return 1
+    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD|PEPOCH)_20261220_001)$ ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
@@ -1994,6 +1994,7 @@ configure_m5_first_hit_training() {
       M5_FIRST_PASSAGE_MFIT_20261219_001) fact="mfit 900 870" ;;
       M5_FIRST_PASSAGE_PWARM_20261220_001) fact="pwarm 900 870" ;;
       M5_FIRST_PASSAGE_PCOLD_20261220_001) fact="pcold 900 870" ;;
+      M5_FIRST_PASSAGE_PEPOCH_20261220_001) fact="pepoch 21630 21600" ;;
       M5_FIRST_PASSAGE_EXTEND_20261219_002) fact="extension 900 870" ;;
       *) exit 75 ;;
     esac
@@ -2022,7 +2023,7 @@ configure_m5_first_hit_training() {
   fi
   read -r role outer inner <<< "$fact"
   [[ ( "$role" =~ ^(warm|cold|scientific)$ || ( "$role" == extension && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_EXTEND_20261219_002 )
-        || ( "$role" =~ ^(pwarm|pcold)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261220_001" )
+        || ( "$role" =~ ^(pwarm|pcold|pepoch)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261220_001" )
         || ( "$role" =~ ^(mwarm|mcold|mfit)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261219_001" ) ) && "$outer" =~ ^[0-9]+$ && "$inner" =~ ^[0-9]+$ ]] || {
     echo 'FATAL: malformed first-hit training role/deadline facts' >&2; exit 75;
   }

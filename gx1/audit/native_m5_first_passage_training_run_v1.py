@@ -17,6 +17,7 @@ if __name__ == "__main__":
 from gx1.audit import native_m5_first_passage_training_v1 as work
 from gx1.audit import native_m5_h1_linear_host_v1 as boot
 from gx1.audit import native_m5_post_hit_training_v1 as post
+from gx1.audit import native_m5_post_hit_epoch_v1 as epoch
 
 f = work.f
 a, h, cuda, need = f.a, f.h, f.cuda, f.need
@@ -29,6 +30,14 @@ ROLES.update(zip(MOMENTUM, boot.MOMENTUM_STAGES, strict=True))
 ROLES.update(zip(post.STEPS, boot.POST_HIT_STAGES, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
+
+
+def limits(role):
+    # The single full traversal has its own deadline. All hardware limits stay fixed.
+    need(role in ROLES, "REGISTERED_TRAINER")
+    if role == epoch.ROLE:
+        return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
+    return LIMITS
 
 
 def side(name, suffix):
@@ -172,7 +181,7 @@ def qualified(ctx):
         and q["real_models_or_data_loaded"] is False
         and q["cases_passed"] > 0
         and q["name"] == ctx.name
-        and q["recipe"] == (post.recipe() if ctx.name in boot.POST_HIT_STAGES else work.recipe())
+        and q["recipe"] == (epoch.recipe() if ctx.name == ROLES[epoch.ROLE] else post.recipe() if ctx.name in boot.POST_HIT_STAGES else work.recipe())
         and all(ref(h.typed(b)) == b for b in q["sources"]),
         "PAIRED_SOURCES",
     )
@@ -240,7 +249,7 @@ def make(role):
         if role == "extension"
         else work.STEPS[role] - (work.CURSOR if role == "cold" else 0),
         execution=dict(
-            guard_limits=LIMITS, memory="20G", swap="512M", job_class="trainer"
+            guard_limits=limits(role), memory="20G", swap="512M", job_class="trainer"
         ),
         full_epoch=False,
         TEST_authorized=False,
@@ -294,12 +303,14 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE))
+        and p["full_epoch"] is (p["role"] == epoch.ROLE)
+        and policy["full_epoch_training_allowed"] is (active and p["role"] == epoch.ROLE)
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
         is False
-        and all(policy[k] is False for k in h.FLAGS if k != "training_enabled")
+        and all(policy[k] is False for k in h.FLAGS if k not in ("training_enabled", "full_epoch_training_allowed"))
         and all(
             x["latest_terminal"] == p["previous_terminal"]
             and x["active_stage"] == (key if active else None)
@@ -325,7 +336,7 @@ def route(binding, role, dry, args, env):
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
         "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
     }
-    flags.update({"GX1_TRAINER_" + k: str(v) for k, v in LIMITS.items()})
+    flags.update({"GX1_TRAINER_" + k: str(v) for k, v in limits(role).items()})
     need(
         args == expect
         and binding["path"] == str(side(ROLES[role], "PLAN"))
@@ -428,10 +439,12 @@ def run(binding, role, dry):
         raise TimeoutError("PAIRED_DEADLINE")
 
     old = signal.signal(signal.SIGALRM, timeout)
-    signal.alarm(LIMITS["MODEL_MAX_WALL_SECONDS"])
+    signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role in post.STEPS:
+        if role == epoch.ROLE:
+            out = epoch.measure(p, guard)
+        elif role in post.STEPS:
             out = post.measure(p, guard)
         elif role in MOMENTUM:
             from gx1.audit import native_m5_passage_momentum_v1 as momentum
@@ -546,8 +559,10 @@ def archive(role, final):
         if role in post.STEPS:
             tr = p["trajectory"]
             refs.extend([tr["initial_plan"], p["order_result"], p["lead_result"]])
-            if role == "pcold":
+            if role in ("pcold", epoch.ROLE):
                 refs.append(tr["initial_result"])
+            if role == epoch.ROLE:
+                refs.extend([tr["dev_plan"], tr["dev_result"], tr["rehearsal"]])
         if role in MOMENTUM:
             tr = p["trajectory"]
             refs.extend([tr["start_result"], tr["control_result"], tr["early_plan"]])

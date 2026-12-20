@@ -1,4 +1,4 @@
-"""Matched post-hit rehearsal. Real ordered TRAIN visits, separate local optimizer cursor."""
+"""Paired post-hit updates. Rehearsal uses a separate local optimizer cursor."""
 
 import copy
 import time
@@ -15,7 +15,7 @@ ARMS = w.ARMS
 BASE = 274
 END = 278
 RESUME = 2
-STEPS = {"pwarm": 4, "pcold": 2}
+STEPS = {"pwarm": 4, "pcold": 2, "pepoch": 1109}
 INITIAL = "M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001"
 CK = w.CHECKPOINT
 
@@ -132,6 +132,10 @@ def inputs(role, policy, parent, full, lane):
         initial_sha256=init["initial_sha256"],
         reference_sha256=init["reference_sha256"],
     )
+    if role == "pepoch":
+        from gx1.audit import native_m5_post_hit_epoch_v1 as epoch
+
+        return epoch.bind(policy, lane, tr, original)
     if role == "pwarm":
         need(item == lane, "POST_WARM_BOOT")
     else:
@@ -152,9 +156,10 @@ def inputs(role, policy, parent, full, lane):
 
 def complete_plan(plan, q, policy):
     tr = plan["trajectory"]
-    need(
-        tr == q["trajectory"] and q["sources"] == sources(policy), "POST_SOURCE_FREEZE"
-    )
+    from gx1.audit import native_m5_post_hit_epoch_v1 as epoch
+
+    files = epoch.sources(policy) if plan["role"] == epoch.ROLE else sources(policy)
+    need(tr == q["trajectory"] and q["sources"] == files, "POST_SOURCE_FREEZE")
     original = read(tr["initial_plan"])
     plan.update(
         {
@@ -176,6 +181,8 @@ def complete_plan(plan, q, policy):
         stop="Stop on any label drift, nonfinite value, missing gradient contact, changed ordering, wrong optimizer or restart mismatch. No fit-state reuse, DEV or TEST.",
         estimate="Two TRAIN partitions. Four or two paired updates for each of control and candidate, 870 seconds internal.",
     )
+    if plan["role"] == epoch.ROLE:
+        epoch.complete_plan(plan)
 
 
 def rng_state(device):
@@ -217,10 +224,11 @@ def twins(models, reference):
     return joint, {k: w.optimizer(m) for k, m in joint.items()}
 
 
-def step(models, opts, data, cursor, position):
+def step(models, opts, data, cursor, position, *, full_epoch=False):
     """Dropout consumes the same random draws for matched control and candidate."""
     number, epoch, year, index, size = position
-    need(number == BASE + cursor and epoch == 1, "POST_STEP")
+    offset = 0 if full_epoch else BASE
+    need(number == offset + cursor and epoch == 1, "POST_STEP")
     dev = next(models["sequence"].parameters()).device
     control = group(models, False)
     trial = group(models, True)
@@ -355,6 +363,7 @@ def require_replay(actual, source):
 
 
 def measure(p, guard):
+    need(p["role"] in ("pwarm", "pcold"), "POST_REHEARSAL_ONLY")
     tr = p["trajectory"]
     initial = read(tr["initial_result"])
     reference, _, _ = task.year_reference(p, initial["labels"])
