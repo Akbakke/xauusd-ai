@@ -109,6 +109,12 @@ og `423c6d40d845`. SOURCE og FINAL verifisert på samme disk, 183 + 7 og
 og `passage_prefix_restore`. Begge planer er brukt opp. Ingen oppdatering
 eller bruk av 2024, DEV eller TEST i kjøringene.
 
+[Den avgrensede GPU-kontrollen](gx1/audit/native_m5_passage_prefix_forward_v1.py)
+krever de to gjenopprettede modellene, samme ti inputs og nøyaktig
+831 batcher før 2024. Den sammenligner alle logitter, tap og kumulative
+skårer mot de fryste kompaktskårene, også i årets siste delbatch.
+Den gir ingen adgang til å oppdatere modellen.
+
 ### PREFIX 001 fullført – felles startgrunnlag før 2024
 
 **Bruk det nye grunnlaget ved en egen kronologisk TRAIN-kontroll.**

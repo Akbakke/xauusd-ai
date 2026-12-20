@@ -215,8 +215,36 @@ def measure(p, guard):
         and not torch.cuda.is_initialized(),
         "FULL_CPU_RESTORE",
     )
+    return frozen_forward(
+        p,
+        provider,
+        model,
+        saved,
+        counts,
+        rows,
+        labels,
+        opened,
+        compact["years"],
+        p["basis"]["seed"],
+    )
+
+
+SCORE_FIELDS = (
+    "rows",
+    "batches",
+    "tail",
+    "sha256",
+    "prefix_nll_sum",
+    "prefix_nll_per_issue",
+)
+
+
+def frozen_forward(
+    p, provider, model, saved, counts, rows, labels, opened, compact, seed
+):
+    """Same inference, comparisons and final state checks for both bound cohorts."""
     runtime = cuda.core.future_cuda_seed_and_runtime(
-        dict(recipe=dict(seed=p["basis"]["seed"]), metadata=p["metadata"])
+        dict(recipe=dict(seed=seed), metadata=p["metadata"])
     )
     torch.set_num_threads(1)
     model.to(runtime["device"])
@@ -225,29 +253,19 @@ def measure(p, guard):
     gpu_state = torch.cuda.get_rng_state()
     need(all(not m.training for m in model.modules()), "FROZEN_MODES")
     reports = {}
-    print("BOUND", len(indices), counts.tolist(), flush=True)
-    for y, axis in zip(a.TRAIN, rows, strict=True):
+    print("BOUND", sum(map(len, rows)), counts.tolist(), flush=True)
+    for y, axis in zip(p["years"], rows, strict=True):
         wrapper = OrderedForward(provider, model, axis)
         with torch.inference_mode():
             score = a.population_score(
                 wrapper, axis, labels[y], opened[y], gradients=False
             )
-        compare(score, compact["years"][str(y)])
+        compare(score, compact[str(y)])
         need(
             wrapper.offset == len(axis) and wrapper.visits == score["batches"],
             "FULL_VISITS",
         )
-        reports[str(y)] = {
-            k: score[k]
-            for k in (
-                "rows",
-                "batches",
-                "tail",
-                "sha256",
-                "prefix_nll_sum",
-                "prefix_nll_per_issue",
-            )
-        }
+        reports[str(y)] = {k: score[k] for k in SCORE_FIELDS}
         reports[str(y)]["hidden_sha256"] = wrapper.hidden.hexdigest()
         print("MATCHED", y, wrapper.visits, len(axis), flush=True)
     a.bookend(model, saved)

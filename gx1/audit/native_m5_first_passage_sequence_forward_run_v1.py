@@ -47,6 +47,7 @@ from gx1.audit import native_m5_passage_solo_rank_v1 as solo_rank
 from gx1.audit import native_m5_passage_path_context_v1 as path_context
 from gx1.audit import native_m5_passage_path_history_v1 as path_history
 from gx1.audit import native_m5_passage_swing_v1 as swing
+from gx1.audit import native_m5_passage_prefix_forward_v1 as prefix_forward
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -85,7 +86,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is solo_rank
         or job is path_context
         or job is path_history
-        or job is swing,
+        or job is swing
+        or job is prefix_forward,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -338,7 +340,8 @@ def finalize(ref, *, job=f):
         or job is solo_rank
         or job is path_context
         or job is path_history
-        or job is swing,
+        or job is swing
+        or job is prefix_forward,
         "FROZEN_JOB",
     )
     h.capped()
@@ -386,7 +389,9 @@ def finalize(ref, *, job=f):
             and result["claim"] == t["claim"]
             and result["plan"] == ref
             and (
-                result["full_train_forward"]
+                prefix_forward.check_result(result, plan)
+                if job is prefix_forward
+                else result["full_train_forward"]
                 if job is f
                 else (
                     (
@@ -503,6 +508,7 @@ if __name__ == "__main__":
                 path_context,
                 path_history,
                 swing,
+                prefix_forward,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
