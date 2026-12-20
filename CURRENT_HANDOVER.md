@@ -6,15 +6,75 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### MONTHLY_SIDE 001 avventer kvalifisering
+### MONTHLY_SIDE 001 er fullført. Svakt retningsskille innen måned, ustabil gevinst
 
-[Kontrollen](gx1/audit/native_m5_passage_monthly_side_v1.py) skal
-sammenligne sekvens og kompakt ved fryst steg 80. Samme 239 936
-TRAIN-rader ved +60. Mål rangering innen utstedelsesmåned og tap
-mot modellens gjennomsnitt fra forrige måned, beregnet før utvalget
-av entydige treff. Gjenskap årsresultatene og logittene på det faste
-panelet med 8 192 rader. Ingen trening, utvelgelse, DEV eller TEST.
-Se policy for status og eventuell adgang.
+Ingen aktiv eller klargjort plan. Treningstesten MFIT er brukt og forkastet.
+Ingen ny trening. DEV og TEST er stengt. Ingen påvist edge. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_monthly_side`.
+
+[Kontrollen](gx1/audit/native_m5_passage_monthly_side_v1.py) gjenskapte
+årsresultatene på begge modeller og logittene for de 8 192 kontrollradene
+ved fryst steg 80. Samme 0,5 M5-ATR ved +60. AUC sammenligner entydige
+treff parvis innen samme UTC-måned etter utstedelsestid. Kjent, ulik
+tilstøtende M5-slutt. 239 936 rader utenfor vektoppdateringene. Brier
+viser gevinsten mot hver modells eget gjennomsnitt fra foregående måned
+i milliondeler. Positivt er bedre. 237 655 rader fra mars 2021 til
+desember 2024. Februar 2021 var første måned med gyldige prognoser.
+Månedsgjennomsnittet omfatter alle gyldige prognoser utenfor batchene
+før filtrering på utfall og siste bevegelse.
+
+| TRAIN | AUC sekvens | AUC kompakt | Brier sekvens | Brier kompakt |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | 0,502452 | 0,499505 | +12,123 | −0,351 |
+| 2022 | 0,502093 | 0,494902 | +3,964 | −9,652 |
+| 2023 | 0,502725 | 0,501133 | −0,004 | +10,109 |
+| 2024 | 0,500955 | 0,496161 | −7,435 | −1,456 |
+| Samlet | 0,502040 | 0,497859 | +1,738 | −0,349 |
+
+**Rangering.** Sekvensen rangerte bedre enn 0,5 i 27 av 47 måneder.
+Med lik vekt per måned ble AUC 0,501730. Ved å utelate ett kvartal
+om gangen ble laveste parvektede AUC 0,501267. Med 10 000 parede
+trekk av 16 hele kvartaler lå 2,5–97,5-persentilene på
+0,500036–0,504160. Forskjell mot kompakt +0,000796 til +0,007524.
+Nedre grense ligger svært nær 0,5. Dette er beskrivende tall på
+gjenbrukt TRAIN med overlappende vinduer. Sekvensen valgte fortsatt
+OPP på alle 239 936 rader.
+
+**Tap.** Sekvensen slo forrige måned i 25 av 46 måneder på både
+Brier og logaritmisk tap. Brier-spennet var −4,731 til +7,292
+milliondeler. Logaritmisk gevinst +3,468 med spenn −9,485 til
++14,589. Ingen av modellene besto det samlede kravet om positiv
+nedre grense og bedring hvert år for AUC og begge tapsmål.
+
+**Etterkontroll av nivå.** Vi beregnet Brier for sekvensens opprinnelige
+prognose minus gjennomsnittet fra foregående måned pluss TRAIN-prior.
+Alle vurderte sannsynligheter ville fortsatt vært mellom null og én.
+Kun lagrede månedssummer. Ingen justering av prognoser eller modell.
+
+| TRAIN | Rader | Gevinst mot prior | Gevinst mot uendret sekvens |
+| --- | ---: | ---: | ---: |
+| 2021 | 51 840 | +8,793 | +466,036 |
+| 2022 | 62 034 | +1,380 | +427,090 |
+| 2023 | 61 766 | −0,544 | +464,182 |
+| 2024 | 62 015 | −6,069 | +127,974 |
+| Samlet | 237 655 | +0,553 | +367,172 |
+
+Gevinsten i milliondeler mot prior spente fra −4,481 til +5,311
+over kvartalstrekkene. Bare 22 av 46 måneder slo prior. Forkast
+nivåjusteringen. Ingen ny trening eller endret beslutningsregel.
+
+Kilde `fea12a596`, plan `ca795c51c1ae`, terminal `cf9953a61110`, resultat
+`a204c7d1baec`, SOURCE `7119e281ab5f`, FINAL `03e215780c3d`. 160 og 10
+medlemmer verifisert på samme disk. 69 tester, 469 tallkontroller og
+234 for nivå. 1 365 fremoverpass per modell, ingen gradientberegning
+eller oppdatering. 704,79 s, 447 vaktsmålinger, maks 63 °C GPU, 72 °C
+minne, 198,64 W og 6 184 MiB.
+
+**Neste kontroll.** Undersøk om sekvensens svake rangering består innen
+samme måned og samme siste M5-retning og på alle tolv femminutters-
+posisjoner i timen. Kontroller 2023 og 2024 hver for seg. Ingen valg
+av tidspunkt eller fortegn. Gjenbruk arkivet først og krev ny eksakt
+admisjon ved behov for nye modellberegninger.
 
 ### SCHEDULE_COVERAGE 001 er fullført. De 48 siste batchene snudde startsignalet
 
@@ -1281,8 +1341,8 @@ DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
-COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001 og
-SCHEDULE_COVERAGE 001 er forbrukt.
+COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
+SCHEDULE_COVERAGE 001 og MONTHLY_SIDE 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1291,7 +1351,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se SCHEDULE_COVERAGE 001 og CLOSED_SIGNS 001 ovenfor.
+står uløst. Se MONTHLY_SIDE 001 og SCHEDULE_COVERAGE 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1770,8 +1830,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp OPP-skjevhet og retningsskille innen samme måned som
-   beskrevet øverst. Utvalget til de 80 stegene er kontrollert.
+2. Følg opp OPP-skjevhet og retningsskille innen samme måned og
+   samme siste M5-retning. Utvalget og månedsnivået er kontrollert.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.

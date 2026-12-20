@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_MONTHLY_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_MONTHLY_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
-        "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+        "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "SCHEDULE_COVERAGE 001 complete. Exact 80 supports and all annual circular TRAIN placements at INITIAL. No model load, fit, DEV, TEST, selection or promotion.",
+      "latest_terminal_evidence_scope": "MONTHLY_SIDE 001 complete. Step 80, 239936 common unvisited +60 TRAIN hits, 237655 also with preceding-month levels. No fitting, DEV, TEST, selection or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_schedule_coverage",
+      "latest_terminal_role": "paired_passage_monthly_side",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7428,6 +7428,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MFIT_20261219_001/TERMINAL.json",
           "sha256": "63d9dc981bce4e28e3314fe1bbd8b2c92a1e2e4325358cb9db12a63ca5f1dbd0"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_monthly_side_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/CLAIM.json",
+          "sha256": "44b96cdcc4211aac96ccac2bd29044c7e7c3fed47f07f0c3f28bcb3ba628f0fb"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "9db3b0dca0e04505a14e23957b0870af4370baa62583fa4e232b98f7803f1508"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_FINAL.receipt.json",
+          "sha256": "03e215780c3d8892a7cf9e5facadc90843e789fa093606dbfe153afb1143a86b"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PLAN.json",
+          "sha256": "ca795c51c1ae46a1ed40ec0ed517ce738c80ac2c2b80d604bdc7e48b111982b9"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PREFLIGHT.json",
+          "sha256": "e5cd50108eed3eda5572eb75f936c03b966ed93ebcd6c8f0b3880617085dc00b"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "acad286b0bd9e6f3103aaf04fafd737754a13e1f3e31fee3aa226c37beffe2d5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+          "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_SOURCE.receipt.json",
+          "sha256": "7119e281ab5fe4573d65447218e1e67b22328ed42f1b76777dd6d5d0bd5249db"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+          "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
         },
         "training_authorized": false
       },
@@ -12149,7 +12194,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
+      "next_action": "Before any fit, determine if the small frozen sequence +60 within-month ranking signal survives when compared within the same adjacent last M5 sign and across all twelve hourly offsets. Primary 0.5 M5 ATR on identical unvisited TRAIN observations, original step 80. Reconcile pooled membership and monthly pairs against MONTHLY_SIDE and compact controls. Predefine checks on 2023 and 2024, preserve overlaps as a limitation, do not select signs, hours or a forecast adjustment. Use archived evidence first. Require new exact admission if any payload evidence is missing. No training, DEV, TEST or deployment.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12231,7 +12276,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T03:40:17.039613+00:00",
+      "observed_utc": "2026-12-20T04:01:25.034393+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12265,7 +12310,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
+        "current_milestone": "Before any fit, determine if the small frozen sequence +60 within-month ranking signal survives when compared within the same adjacent last M5 sign and across all twelve hourly offsets. Primary 0.5 M5 ATR on identical unvisited TRAIN observations, original step 80. Reconcile pooled membership and monthly pairs against MONTHLY_SIDE and compact controls. Predefine checks on 2023 and 2024, preserve overlaps as a limitation, do not select signs, hours or a forecast adjustment. Use archived evidence first. Require new exact admission if any payload evidence is missing. No training, DEV, TEST or deployment.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -21262,6 +21307,366 @@
             "updates_per_arm": 48,
             "visited_rows_sha256": "43783a1d06c6dacdbb77f14217aa504840f949f56865afe37536f856758d5e45"
           },
+          "passage_monthly_side": {
+            "TEST_authorized": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "conclusion": "Sequence monthly AUC exceeds half every year and remains so omitting any single calendar quarter or year. The lower endpoint is near half and is descriptive only. Both arms miss the frozen criterion. No reliable Brier or log improvement over previous-month forecast levels. Neither forecast level nor ranking suffices for a trading or generalization claim.",
+            "decision": "WEAK_SEQUENCE_WITHIN_MONTH_RANK_NO_STABLE_SCORE_GAIN",
+            "definition": "Replay both models at the original batch sizes. Check the 8192 panel logit digests and all yearly +60 totals. Original 0.5 M5 ATR. Outside optimizer rows, use all available forecasts to form the next month's reference before selecting unique hits with an adjacent nonzero last movement. Pool within-month pairs. Compare Brier to same-month mean on scored rows (diagnostic only) and Brier and log loss to prior month's available mean. Verify compact month records. Use paired resamples of sixteen intact quarters. Require positive lower 2.5 percentiles for AUC minus 0.5 and both previous-month gains and positive effects each year. Report both arms without selection.",
+            "dev_scored": false,
+            "effects": [
+              "monthly_auc_minus_half",
+              "same_month_scored_mean_brier_gain",
+              "previous_issued_mean_brier_gain",
+              "previous_issued_mean_log_gain"
+            ],
+            "focused_tests": 69,
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_HOST_20261220T034602015676Z.json",
+              "sha256": "ae1f007eb6ff7703e63fd98e88b755833fff98effc115c117c4b69e0d8fbaa24"
+            },
+            "level_question": "Only from the 47 MONTHLY_SIDE aggregate records, test a single fixed Brier identity for the sequence UP bias. Measure the hypothetical residual around the mean of all valid forecasts from the strictly preceding calendar month plus the original TRAIN prior. March 2021 through December 2024 on the original 237655 unvisited matched rows. Verify probability bounds from signs and means, compare to unchanged forecasts and INITIAL by year and via the identical paired quarter resamples. Require improvement over both every year and positive lower endpoints. No correction applied, no parameter estimation, no other level, horizon or lag. No model calls, new payload, training, DEV, TEST or selection.",
+            "level_review": {
+              "all": {
+                "components": [
+                  2.715484131884656e-06,
+                  -2.1621782447557915e-06
+                ],
+                "gains": [
+                  5.533058871419883e-07,
+                  0.0003671724616304142
+                ],
+                "losses": [
+                  0.24999997585379136,
+                  0.2499994225479042,
+                  0.25036659500953456
+                ],
+                "months_better": [
+                  22,
+                  35
+                ],
+                "rows": 237655
+              },
+              "bounds": [
+                0.4800190813097013,
+                0.9819244054682565
+              ],
+              "checks": 234,
+              "conclusion": "Removes much of the pooled level error. Overall gain vs INITIAL is small and includes zero across quarter resamples. Loses to INITIAL in 2023 and 2024. Not a basis for another fit or a forecast change.",
+              "decision": "REJECT_PREVIOUS_MONTH_LEVEL_SHIFT",
+              "definition": "Sequence +60, March 2021 to December 2024. Brier identity with additive delta = original TRAIN prior minus previous month's mean across valid unvisited forecasts before outcome filtering. No forecast or weights changed. Gains relative to INITIAL and unchanged model. Loss order INITIAL, hypothetical, unchanged. Components are within-month gain and remaining mean term relative to INITIAL. Descriptive only.",
+              "lower": [
+                -4.4810712679475286e-06,
+                0.0002572187460477666
+              ],
+              "max_error": 1.7633227493474605e-16,
+              "passed": false,
+              "question_policy_sha256": "c723fad4f16bb4370d2820cd2c4562fb673c737433dce9b23c0d9cf17d68f369",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+                "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+              },
+              "upper": [
+                5.311342349846909e-06,
+                0.00047462236800563433
+              ],
+              "verification": "Probability bounds follow from all scored forecasts strictly above half and the range of the prior minus previous means. Computed Brier both by direct additive identity and by variance, covariance and mean error. Same 10000 quarter resamples independently reproduced by multiplicities.",
+              "years": {
+                "2021": {
+                  "components": [
+                    9.636423269405835e-06,
+                    -8.434025875665203e-07
+                  ],
+                  "gains": [
+                    8.79302068186177e-06,
+                    0.00046603642653371305
+                  ],
+                  "losses": [
+                    0.2499997375881785,
+                    0.24999094456749665,
+                    0.25045698099403035
+                  ],
+                  "months_better": [
+                    6,
+                    8
+                  ],
+                  "rows": 51840
+                },
+                "2022": {
+                  "components": [
+                    3.7068420912570835e-06,
+                    -2.326715421441344e-06
+                  ],
+                  "gains": [
+                    1.3801266698457086e-06,
+                    0.0004270896245908164
+                  ],
+                  "losses": [
+                    0.24999985070117647,
+                    0.24999847057450664,
+                    0.2504255601990975
+                  ],
+                  "months_better": [
+                    6,
+                    9
+                  ],
+                  "rows": 62034
+                },
+                "2023": {
+                  "components": [
+                    9.558146468683208e-07,
+                    -1.4998952695262708e-06
+                  ],
+                  "gains": [
+                    -5.440806226480242e-07,
+                    0.00046418174026078597
+                  ],
+                  "losses": [
+                    0.24999969778452474,
+                    0.2500002418651474,
+                    0.25046442360540816
+                  ],
+                  "months_better": [
+                    5,
+                    10
+                  ],
+                  "rows": 61766
+                },
+                "2024": {
+                  "components": [
+                    -2.3089718727801545e-06,
+                    -3.759614366632866e-06
+                  ],
+                  "gains": [
+                    -6.068586239421361e-06,
+                    0.00012797413329765388
+                  ],
+                  "losses": [
+                    0.2500005771701341,
+                    0.25000664575637355,
+                    0.2501346198896712
+                  ],
+                  "months_better": [
+                    5,
+                    8
+                  ],
+                  "rows": 62015
+                }
+              }
+            },
+            "native_forwards": 1365,
+            "optimizer_updates": 0,
+            "panel_logits_sha256": {
+              "compact": "b1091ac822850c53e7e1af59c0e39cc8a04ff2495622ce0a100bf58794d766fd",
+              "sequence": "01149adb4cdd691b2fac140b7c8b73a37386434e625964f2be8cf4b0729809af"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PLAN.json",
+              "sha256": "ca795c51c1ae46a1ed40ec0ed517ce738c80ac2c2b80d604bdc7e48b111982b9"
+            },
+            "prior": 0.499952018261103,
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+              "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+            },
+            "sequence_forwards": 1365,
+            "source_rows_sha256": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+            "sources": 140,
+            "summary": {
+              "compact": {
+                "all": [
+                  -0.0021413930920525237,
+                  -8.672922973438935e-06,
+                  -3.4866913762513737e-07,
+                  -6.975817938483636e-07
+                ],
+                "lower": [
+                  -0.004761360625941481,
+                  -1.6220719489972308e-05,
+                  -6.481789267081729e-06,
+                  -1.296438598010284e-05
+                ],
+                "positive_months": [
+                  21,
+                  21
+                ],
+                "previous_rows": 237655,
+                "rows": 239936,
+                "stable": false,
+                "upper": [
+                  0.00036268692581385985,
+                  -1.648679890512616e-06,
+                  5.721742551468301e-06,
+                  1.144338086400257e-05
+                ],
+                "years": {
+                  "2021": [
+                    -0.0004950320603899216,
+                    -3.3727862103431918e-06,
+                    -3.5127969481047634e-07,
+                    -7.02537288051921e-07
+                  ],
+                  "2022": [
+                    -0.005097870350211253,
+                    -1.842158458322111e-05,
+                    -9.651825816677817e-06,
+                    -1.9304478600370788e-05
+                  ],
+                  "2023": [
+                    0.0011327699723281404,
+                    -1.0606370591931054e-06,
+                    1.010899271671712e-05,
+                    2.021788505913871e-05
+                  ],
+                  "2024": [
+                    -0.003839087835857624,
+                    -1.1128468877390958e-05,
+                    -1.4561526397207934e-06,
+                    -2.9123297794369426e-06
+                  ]
+                }
+              },
+              "paired_effect_difference_interval": [
+                [
+                  0.0007958501402856366,
+                  2.0090887432247575e-06,
+                  -6.715542672599322e-06,
+                  -1.3452137379484386e-05
+                ],
+                [
+                  0.007523875050533076,
+                  2.107973252799921e-05,
+                  1.0219083777971492e-05,
+                  2.044406966618628e-05
+                ]
+              ],
+              "sequence": {
+                "all": [
+                  0.0020400797312648544,
+                  2.691680772845226e-06,
+                  1.7378016427757311e-06,
+                  3.4678858281122286e-06
+                ],
+                "lower": [
+                  3.561513446466169e-05,
+                  -2.4926864728575213e-06,
+                  -4.731254400086909e-06,
+                  -9.48524286926104e-06
+                ],
+                "positive_months": [
+                  25,
+                  25
+                ],
+                "previous_rows": 237655,
+                "rows": 239936,
+                "stable": false,
+                "upper": [
+                  0.004160431668604447,
+                  7.696558790396647e-06,
+                  7.292347839863111e-06,
+                  1.4589333470280627e-05
+                ],
+                "years": {
+                  "2021": [
+                    0.00245220817216929,
+                    9.239203245220205e-06,
+                    1.2122732978613948e-05,
+                    2.4259673898809314e-05
+                  ],
+                  "2022": [
+                    0.0020934799989389408,
+                    3.7068420912871765e-06,
+                    3.963510340677712e-06,
+                    7.927085662915201e-06
+                  ],
+                  "2023": [
+                    0.0027250320327506516,
+                    9.55814646883363e-07,
+                    -3.9661273660655314e-09,
+                    -2.4545952505902708e-08
+                  ],
+                  "2024": [
+                    0.0009551219070556005,
+                    -2.30897187279654e-06,
+                    -7.434856999890177e-06,
+                    -1.4894683788519954e-05
+                  ]
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+              "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
+            },
+            "training_authorized": false,
+            "validation": {
+              "checks": 469,
+              "max_error": 2.220446049250313e-16,
+              "sensitivity": {
+                "compact": {
+                  "above_half": 21,
+                  "distinct_periods": 47,
+                  "drop_quarter_max": [
+                    -0.0014104008064210853,
+                    -6.14544258771458e-06,
+                    1.3814943885963167e-06,
+                    2.762858349435321e-06
+                  ],
+                  "drop_quarter_min": [
+                    -0.0025196683398567366,
+                    -1.0156838945724555e-05,
+                    -1.6315023695620906e-06,
+                    -3.2632604179525517e-06
+                  ],
+                  "drop_year_max": [
+                    -0.0011023187714702166,
+                    -5.273588090744221e-06,
+                    2.9374528035420323e-06,
+                    5.8748681779314156e-06
+                  ],
+                  "drop_year_min": [
+                    -0.0032803738076357804,
+                    -1.1311865846978912e-05,
+                    -4.021030354606197e-06,
+                    -8.042354495040116e-06
+                  ],
+                  "equal_month_auc": 0.49807781190076733
+                },
+                "sequence": {
+                  "above_half": 27,
+                  "distinct_periods": 47,
+                  "drop_quarter_max": [
+                    0.00251543579897414,
+                    4.075530713952226e-06,
+                    3.7732321653226343e-06,
+                    7.543955378779251e-06
+                  ],
+                  "drop_quarter_min": [
+                    0.0012673051232653476,
+                    1.2018884059049339e-06,
+                    5.461124803856022e-07,
+                    1.0813570828831222e-06
+                  ],
+                  "drop_year_max": [
+                    0.0024212925079966606,
+                    4.43467611246506e-06,
+                    4.976485460386704e-06,
+                    9.951344919294854e-06
+                  ],
+                  "drop_year_min": [
+                    0.00180180587405417,
+                    7.846309451860026e-07,
+                    -1.1594609057212064e-06,
+                    -2.332756173810595e-06
+                  ],
+                  "equal_month_auc": 0.5017298208488202
+                }
+              }
+            },
+            "verification": "Full annual forecast summary replay, original 8192 panel logits and monthly compact measures. Independent calendar-quarter multiplicity matrix on the 47 monthly records with interpolated quantiles. Separate missing-quarter and missing-year sensitivity."
+          },
           "passage_mwarm": {
             "checkpoint_sha256": "c80218e6fcf12632f03ae7367a5f9212d7eb686f7eb7dfedc58926b743f61dac",
             "compact_parity": true,
@@ -24569,7 +24974,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_MONTHLY_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -25971,8 +26376,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
-      "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+      "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -25986,9 +26391,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "SCHEDULE_COVERAGE 001 complete. Exact 80 supports and all annual circular TRAIN placements at INITIAL. No model load, fit, DEV, TEST, selection or promotion.",
+    "latest_terminal_evidence_scope": "MONTHLY_SIDE 001 complete. Step 80, 239936 common unvisited +60 TRAIN hits, 237655 also with preceding-month levels. No fitting, DEV, TEST, selection or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_schedule_coverage",
+    "latest_terminal_role": "paired_passage_monthly_side",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -26001,7 +26406,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
+    "next_action": "Before any fit, determine if the small frozen sequence +60 within-month ranking signal survives when compared within the same adjacent last M5 sign and across all twelve hourly offsets. Primary 0.5 M5 ATR on identical unvisited TRAIN observations, original step 80. Reconcile pooled membership and monthly pairs against MONTHLY_SIDE and compact controls. Predefine checks on 2023 and 2024, preserve overlaps as a limitation, do not select signs, hours or a forecast adjustment. Use archived evidence first. Require new exact admission if any payload evidence is missing. No training, DEV, TEST or deployment.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -26053,7 +26458,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T03:40:17.039613+00:00",
+    "observed_utc": "2026-12-20T04:01:25.034393+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -26295,7 +26700,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_MONTHLY_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -28069,6 +28474,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MFIT_20261219_001/TERMINAL.json",
       "sha256": "63d9dc981bce4e28e3314fe1bbd8b2c92a1e2e4325358cb9db12a63ca5f1dbd0"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_monthly_side_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/CLAIM.json",
+      "sha256": "44b96cdcc4211aac96ccac2bd29044c7e7c3fed47f07f0c3f28bcb3ba628f0fb"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "9db3b0dca0e04505a14e23957b0870af4370baa62583fa4e232b98f7803f1508"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_FINAL.receipt.json",
+      "sha256": "03e215780c3d8892a7cf9e5facadc90843e789fa093606dbfe153afb1143a86b"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PLAN.json",
+      "sha256": "ca795c51c1ae46a1ed40ec0ed517ce738c80ac2c2b80d604bdc7e48b111982b9"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_PREFLIGHT.json",
+      "sha256": "e5cd50108eed3eda5572eb75f936c03b966ed93ebcd6c8f0b3880617085dc00b"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "acad286b0bd9e6f3103aaf04fafd737754a13e1f3e31fee3aa226c37beffe2d5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/RESULT.json",
+      "sha256": "a204c7d1baecefbb671be75d52a52208b0fcca80dfe4a0e5e25c20496f3f8046"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001_SOURCE.receipt.json",
+      "sha256": "7119e281ab5fe4573d65447218e1e67b22328ed42f1b76777dd6d5d0bd5249db"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MONTHLY_SIDE_20261220_001/TERMINAL.json",
+      "sha256": "cf9953a61110f5872cec15ae79380edae0a5f5d0667783e6006a2a7faf0127b2"
     },
     "training_authorized": false
   },
@@ -36464,14 +36914,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T03:40:17.039613+00:00",
+  "next_action": "Before any fit, determine if the small frozen sequence +60 within-month ranking signal survives when compared within the same adjacent last M5 sign and across all twelve hourly offsets. Primary 0.5 M5 ATR on identical unvisited TRAIN observations, original step 80. Reconcile pooled membership and monthly pairs against MONTHLY_SIDE and compact controls. Predefine checks on 2023 and 2024, preserve overlaps as a limitation, do not select signs, hours or a forecast adjustment. Use archived evidence first. Require new exact admission if any payload evidence is missing. No training, DEV, TEST or deployment.",
+  "observed_utc": "2026-12-20T04:01:25.034393+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_MONTHLY_SIDE_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }
