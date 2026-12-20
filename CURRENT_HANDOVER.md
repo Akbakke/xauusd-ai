@@ -75,34 +75,31 @@ Kilde `ff7fd302a`, terminal `fdc10b590da6`, resultat `ac9ca25ded56`.
 med 281 og 10 medlemmer på samme disk. Se `paired_path_goal.evidence.post_hit_initial`.
 Ingen DEV-skåring, TEST eller dokumentert økonomisk merverdi.
 
-**Fysisk kontroll før epoke.** [PWARM og PCOLD](gx1/audit/native_m5_post_hit_training_v1.py)
-bruker besøk 275–278 fra full TRAIN-rekkefølge. Lokal AdamW-teller starter
-på null, og de første 274 besøkene er ikke trent. Både original og kandidat
-starter med samme kompaktmodell og sekvensmodell. De får identiske rader
-og samme tilfeldige masker. Etter to oppdateringer lagres modellene,
-AdamW og tilfeldig tilstand. Etter ny fysisk omstart skal PCOLD gjenskape
-199-radershalen og første 2022-batch med bitlik sluttilstand og identiske
-målinger. Ved steg tre må hvert nytt tapsledd separat gi signal i alle
-åtte lokale og åtte flertidsrammefamilier. Ingen av disse vektene kan
-brukes som start på en hel epoke. Bare eksakt kvalifisert plan kan kjøres.
+**[PWARM og PCOLD](gx1/audit/native_m5_post_hit_training_v1.py) er fullført og forbrukt.**
+På Windows-oppstart 109 trente vi fire steg på 967 TRAIN-rader per
+variant. Besøk 275–278 brukte lokal AdamW-teller 1–4. Etter to steg
+lagret og leste vi tilbake alle fire modeller, AdamW og tilfeldig tilstand.
+Etter ny fysisk oppstart 110 ga 199 rader fra 2021 og 256 fra 2022
+identiske steg, tap og bitlik sluttilstand `7396deaea5af`.
+Begge nye tap ga hvert sitt målbare signal til alle åtte lokale og åtte
+flertidsrammefamilier og kompaktmodellen. Minste av 34 normer på de
+første 32 radene i steg tre var 2,37 × 10⁻⁸. Ingen av vektene videreføres.
 
-**Ikke klar for full trening.** Grunnlaget dekker 283 363 TRAIN-rader
-fra 2021–2024. Planen har 1 109 steg. Fysisk trening og gjenopptakelse gjenstår.
-Se `paired_path_goal.evidence.full_epoch_readiness`.
+Aktivt Windows-vedlikehold stengte to vertskontroller før kald omstart.
+Full ny kontroll besto etter at prosessene avsluttet. Kilde `3009bdf11`,
+terminaler `bd8cbff8a483` og `be4a9707b555`. 66 fokuserte tester.
+Kilde og resultater er verifisert på samme disk. Se `post_hit_pwarm` og
+`post_hit_pcold` i `paired_path_goal.evidence`. Prediksjonsnytte gjenstår.
 
-1. **Læringsmål.** Behold første treff som kontroll. Bekreft reell læring
-   av retningen også etter første treff. Bruk samme måling fra
-   +5 til +60 minutter. Bruk observerte sluttutfall også ved tvetydig
-   første side. Skill første bevegelse, vending, sluttretning, lik kurs,
-   lokal FLAT og manglende observasjoner. Hold framtidig pris og masker
-   utenfor modellens inndata. Bevar alle fem tidsrammer, åtte familier,
-   D1-kontekst og hele målet fra M5 til 24 timer.
-2. **Gjennomføring.** Koble [rekkefølgen](gx1/audit/native_m5_first_passage_training_v1.py)
-   til den [bevoktede treningsjobben](gx1/audit/native_m5_first_passage_training_run_v1.py).
-   Bare testene kaller `epoch_visits` i dag. Verifiser tidsbruk og identisk
-   gjenopptakelse med virkelige data over en kort sluttbatch og årsskiftet.
-   Følg kravene til maskinvare, omstart og ny plan. Se
-   [treningsbudsjett](#treningsbudsjett).
+**Før full trening.** Koble hele [rekkefølgen](gx1/audit/native_m5_first_passage_training_v1.py)
+til den [bevoktede treneren](gx1/audit/native_m5_first_passage_training_run_v1.py).
+Bruk samme INITIAL, tilfeldige masker og 1 109 oppdateringer på 283 363
+TRAIN-rader fra 2021–2024 per variant. Kontroller tidsbudsjett, alle fire
+sluttbatcher og lagret sluttilstand. Behold alle maskinvarevakter.
+Bind evaluering før trening. Kontroller første treff, sluttretning, lik kurs,
+manglende fasit og vending fra +5 til +60 separat, med hele M5–24t beholdt.
+Vis TRAIN og nyere gjenbrukt DEV hver for seg. Se
+[treningsbudsjett](#treningsbudsjett) og `paired_path_goal.evidence.full_epoch_readiness`.
 
 **Hva modellen får tilbakemelding på.** Første treff innen +60 var
 entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628
@@ -4056,13 +4053,10 @@ tilsvarer 33 270 steg og 8 500 890 radbesøk per modell. Ingen nye
 markedsrader ble trent. 71 tester besto. Syntetisk gjenopptakelse før
 en kort batch ga identisk kontrollsum etter neste fulle batch.
 
-To grove anslag fra tidligere jobber gir 2,2–3,0 timer per epoke og
-66–89 timer for 30, før ekstra oppstart, omstart og evaluering. En hel
-epoke er ikke tidtatt. Nåværende avgrensede trener har 870 sekunders
-intern tidsgrense. Den gamle kampanjen tilhører en annen modell.
-Ny kjørevei må beholde maskinvarevaktene og bekrefte gjenopptakelse
-på de faktiske inndataene. 30 epoker er et mulig budsjett. Første
-vurdering er én epoke, med fast TRAIN-panel og senere perioder separat.
+Med fire modeller tok de seks målte stegene 12,0–13,5 sekunder hver.
+Ved samme fart gir 1 109 steg ca. 3,7–4,2 timer pluss innlesing,
+lagring og evaluering. Utvalget er lite. Dagens 870 sekunder for
+deltester dekker ikke en hel epoke. Én epoke skal vurderes før videre valg.
 
 **Datadekning.** Tidligste faktiske M5-rad i manifestet som ba om
 2005-historikk er 19. mars 2006. Aktiv ukefiltrert kilde starter
