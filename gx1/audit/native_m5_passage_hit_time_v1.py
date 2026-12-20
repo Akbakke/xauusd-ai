@@ -293,7 +293,7 @@ def stratify(score, up, last, prior, year, lead, batch):
     )
 
 
-def reports(logits, target, clock, last, years, batches, prior):
+def reports(logits, target, clock, last, years, batches, prior, *, side=None):
     end, code = target
     a.risk._observed(end, code, clock)
     keep = (end <= INDEX + 1) & ((code == 1) | (code == 2)) & (last.abs() == 1)
@@ -306,8 +306,10 @@ def reports(logits, target, clock, last, years, batches, prior):
         ]
     )
     need(bool((cumulative[keep] > 0).all()), "TIME_MASS")
-    fixed = np.log(cumulative[keep].numpy())
-    gap = logits.double()[:, :, 1] - logits.double()[:, :, 2]
+    gap = ea.d.side.readout_gap(logits, side)
+    constant = ea.d.side.constant_gap(gap, clock, INDEX)
+    up, down = cumulative[keep].numpy().T
+    fixed = ea.d.side.side_log_odds(up, down, constant[keep.numpy()])
     diagnostic = gap[keep, end[keep] - 2].numpy()
     take = keep.numpy()
     args = (
@@ -319,7 +321,7 @@ def reports(logits, target, clock, last, years, batches, prior):
         batches[take],
     )
     return dict(
-        fixed=stratify(fixed[:, 0] - fixed[:, 1], *args),
+        fixed=stratify(fixed, *args),
         at_hit=stratify(diagnostic, *args),
     )
 

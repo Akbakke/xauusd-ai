@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_RANK_FIX_SYNTHETIC_AND_AGGREGATE_ONLY",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CROSS_COMPLETE_RANK_FIX_SYNTHETIC_AND_AGGREGATE_ONLY",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -11608,7 +11608,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
+      "next_action": "Qualify a separate frozen TRAIN check of the corrected ranking at +60 on the same 8192 rows, comparing exact original logits and previous AUC including 2023 and 2024. No fit, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11690,7 +11690,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T00:08:56.485840+00:00",
+      "observed_utc": "2026-12-20T00:15:16.801132+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11724,7 +11724,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
+        "current_milestone": "Qualify a separate frozen TRAIN check of the corrected ranking at +60 on the same 8192 rows, comparing exact original logits and previous AUC including 2023 and 2024. No fit, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -14352,6 +14352,154 @@
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
           },
+          "passage_side_rank": {
+            "TEST_authorized": false,
+            "all_six_minutes_checked": true,
+            "dev_scored": false,
+            "earlier_references": {
+              "cross": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CROSS_20261219_001/RESULT.json",
+                "sha256": "c3fc9372c3cd506d583016fd7348f73af2d46ce695b96eb20117fbc63cc169d9"
+              },
+              "hit_time": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HIT_TIME_20261219_001/RESULT.json",
+                "sha256": "3902403a75dcc8bbf38a703d17474ec7d0973f17ad9488738e56a502e7800448"
+              },
+              "mfit": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MFIT_20261219_001/RESULT.json",
+                "sha256": "437053a14e4eff870b03b1d0d869acb4e471477c20db0624b3d07e28871a43b3"
+              }
+            },
+            "edge_proven": false,
+            "finding": "When all open steps share one first-side logit difference, their cumulative UP/DOWN ratio is constant. Rounding two independently accumulated masses can create a false order.",
+            "focused_tests_passed": 99,
+            "limits": "Historical receipts immutable. No row-level reranking at +60 or other multi-step horizons here. Synthetic conditional head not connected to trainer. Neither edge nor improvement established.",
+            "method": "Exact common open-step gap, otherwise original cumulative ranking. No approximate tie threshold. Score the conditional variant with its emitted side coordinate and normalized log masses. Equal endpoints interpolate exactly.",
+            "optimizer_updates": 0,
+            "original_synthetic_gradient_and_adamw_checks_reproduced": true,
+            "parent_source_commit": "4f5e3acd66f971a8c64fb5c915b5e43a782f6f0c",
+            "probe": "Synthetic +60, one to eleven open risk steps, five vs six first hits, then reversed. Thirty pairs. Columns give legacy and corrected AUC. Constant initial odds, also constant conditional odds with variable timing and same-bar rates.",
+            "real_payloads_opened": 0,
+            "scope": "First observed risk step only. Same logits by hash, same 5378 common first hits per arm, original +10 MFIT grouped score vs exact direct margin from HIT_TIME for each year. CROSS direct10 by year already uses exact margins.",
+            "sources": [
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_passage_side_metrics_v1.py",
+                "sha256": "81d071d7566830af692b82d7a5576f5d0b12a0468f1f716da6f7eeeb112e0659"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/audit/native_m5_passage_hit_time_v1.py",
+                "sha256": "40ab495c539acc129a44ea2d4e0aacacd6c770d616c550be5adab158b6133025"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_passage_side_metrics_v1.py",
+                "sha256": "0627e9707ab7e25b3be4f28e29d46d4fa9ef51a4ef9f0fe46fdfde8d5cbf66ea"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/tests/test_native_m5_passage_hit_time_v1.py",
+                "sha256": "c898fd441aae91650c6aced67e2c6feb67f176fb5bee2584b50e501efccc91a7"
+              },
+              {
+                "path": "/home/andre2/src/GX1_CURRENT/gx1/models/native_m5_first_passage_conditional_v1.py",
+                "sha256": "0b78d09f166814b9be771b73544e40e45c039c7c71f25d9211bea38213307054"
+              }
+            ],
+            "stage": "SYNTHETIC_AND_AUTHENTICATED_AGGREGATES_ONLY",
+            "step80_first_10_common_by_year": {
+              "original80": {
+                "2021": {
+                  "delta_twice_wins": 0,
+                  "direct_auc": 0.48094488072160463,
+                  "old_auc": 0.48094488072160463,
+                  "pairs": 404432,
+                  "rows": 1272
+                },
+                "2022": {
+                  "delta_twice_wins": 0,
+                  "direct_auc": 0.49963396778916547,
+                  "old_auc": 0.49963396778916547,
+                  "pairs": 472636,
+                  "rows": 1375
+                },
+                "2023": {
+                  "delta_twice_wins": 0,
+                  "direct_auc": 0.5105385535231852,
+                  "old_auc": 0.5105385535231852,
+                  "pairs": 451580,
+                  "rows": 1344
+                },
+                "2024": {
+                  "delta_twice_wins": 0,
+                  "direct_auc": 0.4839557140176393,
+                  "old_auc": 0.4839557140176393,
+                  "pairs": 479610,
+                  "rows": 1387
+                }
+              },
+              "reset80": {
+                "2021": {
+                  "delta_twice_wins": -1,
+                  "direct_auc": 0.4629542172726194,
+                  "old_auc": 0.4629554535743957,
+                  "pairs": 404432,
+                  "rows": 1272
+                },
+                "2022": {
+                  "delta_twice_wins": -1,
+                  "direct_auc": 0.5041913861830246,
+                  "old_auc": 0.5041924440795876,
+                  "pairs": 472636,
+                  "rows": 1375
+                },
+                "2023": {
+                  "delta_twice_wins": 1,
+                  "direct_auc": 0.5111840648390097,
+                  "old_auc": 0.5111829576154834,
+                  "pairs": 451580,
+                  "rows": 1344
+                },
+                "2024": {
+                  "delta_twice_wins": 1,
+                  "direct_auc": 0.48812681136756947,
+                  "old_auc": 0.48812576885386044,
+                  "pairs": 479610,
+                  "rows": 1387
+                }
+              }
+            },
+            "synthetic_auc": {
+              "conditional": [
+                [
+                  0.6166666666666667,
+                  0.5
+                ],
+                [
+                  0.38333333333333336,
+                  0.5
+                ]
+              ],
+              "conditional_timing": [
+                [
+                  0.5166666666666667,
+                  0.5
+                ],
+                [
+                  0.48333333333333334,
+                  0.5
+                ]
+              ],
+              "original": [
+                [
+                  0.6166666666666667,
+                  0.5
+                ],
+                [
+                  0.38333333333333336,
+                  0.5
+                ]
+              ]
+            },
+            "training_authorized": false
+          },
           "passage_update_scope": "Complete. Four warm steps, exact replay of steps 3 and 4 after physical reboot from step 2. Separate boot for 32 steps per model from original INITIAL. No DEV, TEST, selection or scaling.",
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
@@ -15057,7 +15205,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
+      "status": "FIRST_PASSAGE_CROSS_COMPLETE_RANK_FIX_SYNTHETIC_AND_AGGREGATE_ONLY",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -16489,7 +16637,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
+    "next_action": "Qualify a separate frozen TRAIN check of the corrected ranking at +60 on the same 8192 rows, comparing exact original logits and previous AUC including 2023 and 2024. No fit, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -16541,7 +16689,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T00:08:56.485840+00:00",
+    "observed_utc": "2026-12-20T00:15:16.801132+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -16783,7 +16931,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
+    "status": "FIRST_PASSAGE_CROSS_COMPLETE_RANK_FIX_SYNTHETIC_AND_AGGREGATE_ONLY",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -26411,14 +26559,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Repair artificial direction ranks for constant first-side odds across different open clocks. Check both synthetic readouts and fixed-time grouping. No training, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-20T00:08:56.485840+00:00",
+  "next_action": "Qualify a separate frozen TRAIN check of the corrected ranking at +60 on the same 8192 rows, comparing exact original logits and previous AUC including 2023 and 2024. No fit, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T00:15:16.801132+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CROSS_COMPLETE_CONDITIONAL_SYNTHETIC_ONLY_NO_TRAINING",
+  "status": "FIRST_PASSAGE_CROSS_COMPLETE_RANK_FIX_SYNTHETIC_AND_AGGREGATE_ONLY",
   "tf32_allowed": false,
   "training_enabled": false
 }

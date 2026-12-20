@@ -6,9 +6,52 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Separat utgangslag for første treff er kontrollert syntetisk
+### Rettet falsk rangering ved like retningsodds
 
 Ingen aktiv eller klargjort plan. Trening stengt. CROSS er siste terminal.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_side_rank`.
+Ingen ny trening, DEV, TEST eller handel.
+
+**Feil og rettelse.** Når forholdet mellom OPP og NED er likt i alle
+åpne intervaller, skal forholdet også være likt etter summering. På 11
+syntetiske rader med én til elleve åpne perioder ga avrunding av de to
+summene AUC 0,61667 eller 0,38333 ved +60, avhengig av fasiten.
+[Skåringen](gx1/audit/native_m5_passage_side_metrics_v1.py) og
+[grupperingen](gx1/audit/native_m5_passage_hit_time_v1.py) bruker nå
+den eksakte logitforskjellen i slike tilfeller. Ved skiftende forhold
+brukes fortsatt de kumulative sannsynlighetene. Ingen toleranse for å
+slå sammen ulike skårer. Den nye betingede varianten leverer egen
+retningsverdi før felles tidsledd legges til. Like endepunkter bevares.
+
+Alle seks horisonter ga AUC 0,5 ved lik retning. Reelle forskjeller i
+syntetiske logitter ned til 10⁻¹⁷ ga fortsatt ulik rang. 99 tester besto.
+De 15 tidligere syntetiske gradientkontrollene og fem AdamW-beregningene
+ble gjenskapt på oppdatert kilde. Den gamle kilden finnes i `4f5e3acd6`.
+
+**Etterkontroll av +10 på reelle TRAIN-aggregater.** Samme logitter ved
+steg 80 i MFIT og HIT_TIME, verifisert med sjekksummer. Ved første mulighet
+er logitforskjellen eksakt retningsmål. På 5 378 felles treff i hvert løp
+var årlig AUC i originalen uendret i alle fire år. For den forkastede
+varianten endret rangeringen seg med et halvt par per år.
+
+| År | Antall | Original | MFIT før | MFIT korrigert |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | 1 272 | 0,48094488 | 0,46295545 | 0,46295422 |
+| 2022 | 1 375 | 0,49963397 | 0,50419244 | 0,50419139 |
+| 2023 | 1 344 | 0,51053855 | 0,51118296 | 0,51118406 |
+| 2024 | 1 387 | 0,48395571 | 0,48812577 | 0,48812681 |
+
+Ingen endret konklusjon for MFIT. CROSS brukte allerede direkte
+logitforskjell for de årlige +10-tallene. Originalkvitteringer beholdt.
++60-tallene nedenfor er tidligere målinger. De lagrede aggregatene
+avgjør ikke hvilke par som eventuelt endrer rang der.
+
+**Neste kontroll.** Kvalifiser en egen fryst TRAIN-kontroll av +60
+på de samme 8 192 radene med samsvar mot tidligere logitter og
+AUC, særlig i 2023 og 2024. Ingen relansering av gamle planer.
+
+### Separat utgangslag for første treff er kontrollert syntetisk
+
 Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_synthetic`.
 Den lille treningen MFIT er brukt opp. Ingen ny trening, DEV, TEST eller handel.
 
@@ -52,8 +95,7 @@ Seks utganger og FP64-loggsannsynligheter krever egen modellidentitet,
 INITIAL, ekte gradient og WARM/COLD før eventuell særskilt godkjent trening.
 Den aktive treneren er uendret.
 
-**Neste kontroll.** Fjern falske AUC-utslag ved identiske retningsodds
-og ulik åpningstid. Kontroller begge utgangslag og gruppering på trefftid.
+Rangeringen er korrigert som beskrevet øverst.
 
 ### CROSS 001 er fullført. Utgangslaget fra steg 80 gir ensidig OPP
 

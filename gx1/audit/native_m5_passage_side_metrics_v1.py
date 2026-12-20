@@ -47,8 +47,7 @@ def _distribution(x):
 
 
 def _gap(x, base, bias):
-    # The projected hidden term is inferred from the *emitted* F32 logits.
-    # Rounding in the original affine map is part of this remainder.
+    # Infer the hidden term from emitted scores, including affine rounding.
     return dict(
         prior=base,
         bias=bias,
@@ -104,12 +103,54 @@ def _loss(sums, counts, rows):
     )
 
 
-def _side_metrics(up, down, positive, last):
-    """Rank conditional UP odds, separating the occurrence probability."""
+def readout_gap(logits, side):
+    """Use the conditional coordinate before adding timing and ambiguity terms."""
+    gap = logits[:, :, 1].double() - logits[:, :, 2].double()
+    if side is None:
+        _need(logits.dtype == torch.float32, "JOINT_LOGITS")
+        return gap
+    _need(
+        isinstance(side, torch.Tensor)
+        and side.dtype == logits.dtype == torch.float64
+        and side.device == logits.device
+        and side.shape == gap.shape
+        and torch.isfinite(side).all(),
+        "SIDE_AXIS",
+    )
+    _need((torch.logsumexp(logits, -1).abs() < 1e-11).all(), "NORMALIZED_MASS")
+    # Roundoff bound checks consistency only. Ranking uses exact equality.
+    bound = 8 * torch.finfo(logits.dtype).eps * (1 + logits[:, :, 1:3].abs().sum(-1))
+    _need(((side - gap).abs() <= bound).all(), "SIDE_BINDING")
+    return side
+
+
+def constant_gap(gap, clock, k):
+    """Exact side log odds when every open risk step through k has the same gap.
+
+    Both cumulative masses then share a factor regardless of survival or clock.
+    Subtracting their separately rounded logs can invent rank differences.
+    NaN marks rows without a constant forecast ratio. No tolerance.
+    """
+    _need(1 <= k < risk.H, "HORIZON")
+    opened = risk._clock(clock)[:, :k]
+    gap = gap[:, :k]
+    lo = gap.masked_fill(~opened, torch.inf).amin(1)
+    hi = gap.masked_fill(~opened, -torch.inf).amax(1)
+    return lo.masked_fill(lo != hi, torch.nan).numpy()
+
+
+def side_log_odds(up, down, constant):
     _need((up > 0).all() and (down > 0).all(), "SIDE_MASS")
-    log_odds = np.log(up) - np.log(down)
-    probability = up / (up + down)
-    signal = up - down
+    return np.where(np.isnan(constant), np.log(up) - np.log(down), constant)
+
+
+def _side_metrics(up, down, positive, last, constant):
+    """Rank conditional UP odds, separating the occurrence probability."""
+    log_odds = side_log_odds(up, down, constant)
+    probability = np.where(
+        np.isnan(constant), up / (up + down), np.exp(-np.logaddexp(0.0, -log_odds))
+    )
+    signal = np.where(np.isnan(constant), up - down, constant)
     n = len(positive)
     tp = int(((signal > 0) & positive).sum())
     tn = int(((signal < 0) & ~positive).sum())
@@ -149,8 +190,21 @@ def _side_metrics(up, down, positive, last):
     return out
 
 
-@torch.no_grad()
 def summary(logits, end, outcome, clock, prior, last, bias):
+    """Original joint readout only. Keep its shape and dtype contract strict."""
+    return _summary(logits, end, outcome, clock, prior, last, bias, side=None)
+
+
+def conditional_summary(log_mass, end, outcome, clock, prior, last, bias, *, side):
+    """Synthetic conditional readout only. No training or checkpoint admission."""
+    _need(
+        isinstance(side, torch.Tensor) and side.shape == log_mass.shape[:2], "SIDE_AXIS"
+    )
+    return _summary(log_mass, end, outcome, clock, prior, last, bias, side=side)
+
+
+@torch.no_grad()
+def _summary(logits, end, outcome, clock, prior, last, bias, *, side):
     """Return JSON-ready sums and conditional scores. Null denotes no support.
 
     All inputs are CPU tensors. 'last' is pack.current_sign minus one.
@@ -163,13 +217,15 @@ def summary(logits, end, outcome, clock, prior, last, bias):
         ),
         "CPU",
     )
+    conditional = side is not None
     _need(
         logits.ndim == 3
         and len(logits) > 0
         and logits.shape[1:] == (risk.H - 1, 4)
         and prior.shape == (4,)
-        and bias.shape == (8,)
-        and logits.dtype == prior.dtype == bias.dtype == torch.float32
+        and bias.shape == ((6,) if conditional else (8,))
+        and prior.dtype == bias.dtype == torch.float32
+        and logits.dtype == (torch.float64 if conditional else torch.float32)
         and torch.isfinite(prior).all()
         and torch.isfinite(bias).all(),
         "READOUT",
@@ -188,22 +244,25 @@ def summary(logits, end, outcome, clock, prior, last, bias):
     # Retain only the selected UP and DOWN masses, and two raw margin vectors.
     curves = np.empty((n, len(INDEX), 2), dtype=np.float64)
     valid = np.empty((n, len(INDEX)), dtype=bool)
+    constant = np.empty_like(valid, dtype=np.float64)
     gaps = np.empty((n, 2), dtype=np.float64)
     for start in range(0, n, CHUNK):
         sl = slice(start, start + CHUNK)
         z, e, y, c = logits[sl], end[sl], outcome[sl], clock[sl]
         _need(torch.isfinite(z).all(), "NONFINITE_LOGITS")
+        gap = readout_gap(z, side[sl] if conditional else None)
         use, labels = risk._observed(e, y, c)
         actual = labels[use]
         counts += torch.bincount(actual, minlength=4).numpy()
         for key, v in (("model", z), ("prior", prior.expand_as(z))):
             sums[key] += _parts(v, use, actual, e, y, c)
         curves[sl] = risk.cumulative(z, c)[:, INDEX, 1:3].numpy()
+        for i, k in enumerate(INDEX):
+            constant[sl, i] = constant_gap(gap, c, k)
         valid[sl] = torch.stack(
             [c[:, 0] & c[:, 1 : j + 1].any(1) for j in INDEX], 1
         ).numpy()
-        endpoints = z[:, [0, -1], 1:3].double()
-        gaps[sl] = (endpoints[:, :, 0] - endpoints[:, :, 1]).numpy()
+        gaps[sl] = gap[:, [0, -1]].numpy()
     denominators = [int(counts.sum()), int(counts[1:].sum()), int(counts[1:3].sum())]
     nll = {k: _loss(v, denominators, n) for k, v in sums.items()}
     nll.update(
@@ -218,9 +277,14 @@ def summary(logits, end, outcome, clock, prior, last, bias):
     late = (j * final - first) / (j - 1)
     base = float(prior[1]) - float(prior[2])
     _need(abs(base) < np.log(np.finfo(np.float64).max), "PRIOR_LOG_ODDS")
+    if conditional:
+        early_bias, late_bias = float(bias[2]), float(bias[5])
+    else:
+        early_bias = float(bias[1]) - float(bias[2])
+        late_bias = float(bias[5]) - float(bias[6])
     margins = dict(
-        first=_gap(first, base, float(bias[1]) - float(bias[2])),
-        inferred_late=_gap(late, base, float(bias[5]) - float(bias[6])),
+        first=_gap(first, base, early_bias),
+        inferred_late=_gap(late, base, late_bias),
         both_positive=int(((first > 0) & (late > 0)).sum()),
         both_negative=int(((first < 0) & (late < 0)).sum()),
     )
@@ -234,18 +298,24 @@ def summary(logits, end, outcome, clock, prior, last, bias):
         common = known & (np.abs(previous) == 1)
         _need((~known | active).all() and not curves[~active, i].any(), "CLOCK")
         report = dict(
-            all_valid=_signs((up - down)[active]), ineligible_clock=int((~active).sum())
+            all_valid=_signs(
+                np.where(np.isnan(constant[:, i]), up - down, constant[:, i])[active]
+            ),
+            ineligible_clock=int((~active).sum()),
         )
         for name, take in (("known_side", known), ("common", common)):
             positive = observed[take] == 1
             prev = previous[take] if name == "common" else None
-            report[name] = _side_metrics(up[take], down[take], positive, prev)
+            report[name] = _side_metrics(
+                up[take], down[take], positive, prev, constant[take, i]
+            )
             # Constant prior conditional odds are common to all open leads.
             report[name]["prior"] = _side_metrics(
                 np.full(len(positive), np.exp(base)),
                 np.ones(len(positive)),
                 positive,
                 None,
+                np.full(len(positive), base),
             )
         by_minute[str(minute)] = report
     return dict(rows=n, nll=nll, gaps=margins, by_minute=by_minute)

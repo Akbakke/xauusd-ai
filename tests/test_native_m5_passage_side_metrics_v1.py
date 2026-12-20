@@ -113,3 +113,63 @@ def test_bad_logits_and_clock_fail_closed():
     args[3][1, 1] = False
     with pytest.raises(ValueError, match="CLOSED_HIT"):
         metrics.summary(*args)
+
+
+def test_constant_side_ratio_ignores_timing_closed_cells_and_future_changes():
+    args = _args(4)
+    z, end, y, clock, _, _, _ = args
+    y[:] = torch.tensor([1, 2, 1, 2])
+    z[:, :, 1] = 0.125
+    z[:, :, 0] = torch.tensor([0.65, -0.42, 0.17, 0.8])[:, None]
+    z[:, :, 3] = torch.tensor([-0.08, 0.21, -1.6, 0.4])[:, None]
+    clock[0, 1] = False
+    end[0] = 3
+    z[0, 0, 1] = 20.0
+    z[1, 11, 1] = 10.0  # first lead after +60
+    s = metrics.summary(*args)
+    for minute in ("15", "30", "60"):
+        report = s["by_minute"][minute]["common"]
+        assert report["auc"] == 0.5 and report["rank_spearman"] is None
+        assert report["mean_p_up"] == pytest.approx(1 / (1 + math.exp(-0.125)))
+    assert s["by_minute"]["240"]["common"]["auc"] < 0.5
+    # Preserve a genuine difference much smaller than a naive rounding cutoff.
+    z[:, :, 1] = 0.0
+    z[::2, :, 1] = 1e-17
+    check = metrics.summary(*args)["by_minute"]["60"]["common"]
+    assert check["auc"] == 1.0 and check["correct_up"] == 2
+
+
+def test_explicit_conditional_layout_and_loss_contract():
+    from gx1.models import native_m5_first_passage_conditional_v1 as alt
+
+    args = _args(6)
+    h = alt.ConditionalPassageReadout(1, torch.tensor([128043, 130279, 130304, 19622]))
+    with torch.no_grad():
+        h.bias[2] = 0.75
+        h.bias[5] = -0.25
+        h.weight[2, 0] = 0.5
+    args[1][:] = torch.tensor([2, 4, 2, 2, 5, 1])
+    args[2][:] = torch.tensor([1, 2, 3, 2, -1, -1])
+    args[0], side = h(
+        torch.tensor([[1.0], [-1.0], [0.0], [-2.0], [0.4], [0.0]]), with_side=True
+    )
+    args[4], args[6] = h.base_logits, h.bias
+    s = metrics.conditional_summary(*args, side=side)
+    assert s["gaps"]["first"]["bias"] == 0.75
+    assert s["gaps"]["inferred_late"]["bias"] == -0.25
+    assert s["by_minute"]["60"]["common"]["auc"] == 1.0
+    loss = alt.prefix_nll(*args[:4], nominal_batch_rows=6)
+    assert s["nll"]["model"]["prefix_nll_per_issue"] == pytest.approx(
+        loss.item(), abs=1e-13
+    )
+    with pytest.raises(ValueError, match="READOUT"):
+        metrics.summary(*args)
+    with pytest.raises(ValueError, match="READOUT"):
+        metrics.conditional_summary(*_args(), side=side)
+    with pytest.raises(ValueError, match="SIDE_BINDING"):
+        metrics.conditional_summary(*args, side=side + 1e-6)
+    with pytest.raises(ValueError, match="SIDE_AXIS"):
+        metrics.conditional_summary(*args, side=side[:1])
+    args[0] = args[0] + 0.5
+    with pytest.raises(ValueError, match="NORMALIZED_MASS"):
+        metrics.conditional_summary(*args, side=side)

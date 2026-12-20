@@ -29,8 +29,8 @@ class ConditionalPassageReadout(nn.Module):
         self.weight = nn.Parameter(base.new_zeros((6, hidden_width)))
         self.bias = nn.Parameter(base.new_zeros(6))
 
-    def forward(self, hidden):
-        """Return normalized joint log probabilities for risk.cumulative."""
+    def forward(self, hidden, *, with_side=False):
+        """Keep the raw side coordinate for ranking before adding common log mass."""
         risk._need(
             isinstance(hidden, torch.Tensor)
             and hidden.ndim == 2
@@ -64,7 +64,8 @@ class ConditionalPassageReadout(nn.Module):
         )
         age = torch.arange(1, risk.H, device=hidden.device, dtype=hidden.dtype)
         mix = age.reciprocal()[None, :, None]
-        residual = mix * first[:, None] + (1 - mix) * late[:, None]
+        # Equal endpoints must stay exactly equal at every age.
+        residual = torch.lerp(late[:, None], first[:, None], mix)
         hit, same, side = (offset + residual.double()).unbind(-1)
         crossed = F.logsigmoid(hit)
         unique = crossed + F.logsigmoid(-same)
@@ -78,7 +79,7 @@ class ConditionalPassageReadout(nn.Module):
             dim=-1,
         )
         risk._need(torch.isfinite(log_mass).all(), "NONFINITE_LOG_MASS")
-        return log_mass
+        return (log_mass, side) if with_side else log_mass
 
 
 def prefix_nll(log_mass, end, outcome, opened, *, nominal_batch_rows):

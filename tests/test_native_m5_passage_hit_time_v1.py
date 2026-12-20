@@ -123,3 +123,91 @@ def test_empty_or_invalid_scope():
         )
     with pytest.raises(ValueError, match="TIME_GROUP"):
         ht.group(np.array([np.nan]), np.ones(1, dtype=bool), np.array([1]), 0.0)
+
+
+@pytest.mark.parametrize("conditional", [False, True])
+@pytest.mark.parametrize("first", [1, 2])
+def test_identical_direction_under_different_clocks_is_an_exact_tie(conditional, first):
+    from gx1.models import native_m5_first_passage_conditional_v1 as alt
+
+    side = ht.ea.d.side
+    counts = torch.tensor([128043, 130279, 130304, 19622])
+    if conditional:
+        head, summary = (
+            alt.ConditionalPassageReadout(128, counts),
+            side.conditional_summary,
+        )
+    else:
+        head, summary = ht.a.risk.SharedTimePassageReadout(128, counts), side.summary
+    # At +60 there are one to eleven open risk steps. Every first side is known.
+    clock = torch.arange(288)[None, :] <= torch.arange(1, 12)[:, None]
+    end = torch.full((11,), 2)
+    code = torch.tensor([first] * 5 + [3 - first] * 6)
+    last = torch.ones_like(end)
+    extra = {}
+    with torch.no_grad():
+        if conditional:
+            z, raw = head(torch.zeros(11, 128), with_side=True)
+            extra = {"side": raw}
+        else:
+            z = head(torch.zeros(11, 128))
+    base = float(head.base_logits[1]) - float(head.base_logits[2])
+    ref = summary(z, end, code, clock, head.base_logits, last, head.bias, **extra)
+    for report in ref["by_minute"].values():
+        for tag in ("known_side", "common"):
+            v = report[tag]
+            assert v["auc"] == v["prior"]["auc"] == 0.5
+            assert v["rank_spearman"] is None
+            assert v["brier"] == v["prior"]["brier"]
+    fixed = ht.reports(
+        z,
+        (end, code),
+        clock,
+        last,
+        np.full(11, 2023),
+        np.zeros(11, dtype=int),
+        base,
+        **extra,
+    )["fixed"]
+    ht.check_ranks(fixed, ref["by_minute"]["60"]["common"])
+    assert fixed["matched"]["auc"] == 0.5 and fixed["matched"]["pairs"] == 30
+
+
+@pytest.mark.parametrize("offset", [0.125, 0.7])
+def test_constant_conditional_side_ignores_variable_timing_and_ambiguity(offset):
+    from gx1.models import native_m5_first_passage_conditional_v1 as alt
+
+    h = alt.ConditionalPassageReadout(1, torch.tensor([128043, 130279, 130304, 19622]))
+    x = torch.arange(-5, 6).float()[:, None]
+    clock = torch.arange(288)[None, :] <= torch.arange(1, 12)[:, None]
+    end = torch.full((11,), 2)
+    code = torch.tensor([1] * 5 + [2] * 6)
+    last = torch.ones_like(end)
+    with torch.no_grad():
+        h.bias[2::3] = offset
+        h.weight[[0, 1, 3, 4], 0] = torch.tensor([0.5, 0.8, -0.9, -1.2])
+        z, raw = h(x, with_side=True)
+    assert torch.unique(raw).numel() == 1
+    assert torch.unique(z[:, :, 0]).numel() > 1
+    assert torch.equal(z, h(x))
+    side = ht.ea.d.side
+    ref = side.conditional_summary(
+        z, end, code, clock, h.base_logits, last, h.bias, side=raw
+    )
+    for report in ref["by_minute"].values():
+        assert report["common"]["auc"] == 0.5
+        assert report["common"]["rank_spearman"] is None
+    args = (
+        z,
+        (end, code),
+        clock,
+        last,
+        np.full(11, 2023),
+        np.zeros(11, dtype=int),
+        float(h.base_logits[1]) - float(h.base_logits[2]),
+    )
+    with pytest.raises(ValueError, match="JOINT_LOGITS"):
+        ht.reports(*args)
+    out = ht.reports(*args, side=raw)
+    assert out["at_hit"]["matched"]["auc"] == out["fixed"]["matched"]["auc"] == 0.5
+    ht.check_ranks(out["fixed"], ref["by_minute"]["60"]["common"])
