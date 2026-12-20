@@ -68,6 +68,7 @@ def _passage(repo, role, stage):
         ("past_rank", "M5_FIRST_PASSAGE_PAST_RANK_20261220_001"),
         ("hidden_center", "M5_FIRST_PASSAGE_HIDDEN_CENTER_20261220_001"),
         ("close_agreement", "M5_FIRST_PASSAGE_CLOSE_AGREEMENT_20261220_001"),
+        ("lead_coverage", "M5_FIRST_PASSAGE_LEAD_COVERAGE_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

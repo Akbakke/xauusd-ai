@@ -6,6 +6,15 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### LEAD_COVERAGE 001 avventer kvalifisering
+
+[Kontrollen](gx1/audit/native_m5_passage_lead_coverage_v1.py) bruker
+samme prisgrunnlag og TRAIN-rader som CLOSE_AGREEMENT. Første M5-slutt
+ved +5 er anker. For alle 287 senere tidspunkt skilles kjent sluttkurs,
+sammenhengende forløp, observasjon under risiko og kjent første side.
+Krev uendret +60-resultat samlet og per år. Ingen modellkall, valg av
+horisont, trening, DEV-skåring eller TEST. Se policy for status.
+
 ### CLOSE_AGREEMENT 001 er fullført. Første treff og sluttretning skilte lag i 37,74 %
 
 **Ingen stabil retningsfordel påvist.** Ved fryst steg 80 ga sekvensen
