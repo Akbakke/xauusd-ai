@@ -370,7 +370,7 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
+def replay(p, guard):
     prior = read(p["agreement_result"])
     reference = read(p["parent_result"])
     axis = a.load_named(p["inputs"][offsets.SCORES], guard, offsets.FIELDS)
@@ -462,6 +462,14 @@ def measure(p, guard):
         replay = ordered_check.choices(axis, use, states, close)
         need(replay == {k: record[k] for k in replay}, "SOLO_CHOICES_" + y)
     eligible = keep & valid & (np.abs(axis["last"]) == 1)
+    return axis, keep, lower, close, states, eligible
+
+
+def measure(p, guard):
+    prior = read(p["agreement_result"])
+    reference = read(p["parent_result"])
+    axis, _, lower, close, states, eligible = replay(p, guard)
+    rows = axis["source_rows"]
     sides = {}
     for name, side in SIDES.items():
         item = diagnostic(axis, states, eligible, side)

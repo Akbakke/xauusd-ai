@@ -204,13 +204,16 @@ resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
 197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.passage_side_anchor`.
 
-**Neste kontroll** gjelder målet for retningslæring. Kontroller i den
-nyeste tilgjengelige delen av 2024 TRAIN hvor ofte første side ved +60
-og retningen på sluttkursen ved +60 gir forskjellige svar. Se spesielt på
-passering av begge barrierene og ukjente utfall. Bruk eksisterende
-CLOSE_AGREEMENT, LEAD_COVERAGE og OPPOSITE og oppgi fineste dokumenterte
-tidsinndeling. Ingen leting etter en gunstig horisont. Ingen ny trening,
-DEV, TEST eller handel.
+**Neste kontroll** er [CLOSE_WINDOWS](gx1/audit/native_m5_passage_close_windows_v1.py).
+Gjenskap steg 80 på TRAIN fra lagrede prognoser og samme før-TEST-arkiv
+avgrenset til TRAIN før beregning. Krev likhet med de eksisterende
+årstabellene før vi deler opp 2024 etter utstedelsesmåned og kvartal.
+Behold første side, sluttretning og sammenlignbare par hver for seg.
+Bruk bare tellinger fra 2021–2023 for to beskrivelser av samsvar med
+sluttretningen. Den første kjenner første side, den andre kjenner også
+om motsatt barriere senere ble truffet. Kontroller begge tap per side og
+periode. Tilstandene er etterpåkjente. Ingen prognose bruker framtidige
+treff. Ingen nye vekter, modellkall, DEV-skåring eller TEST.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
