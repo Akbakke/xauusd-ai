@@ -39,12 +39,48 @@ DEV-rader eller TEST. Kilde `6720126e4`, terminal `5cae69db0daf`,
 resultat `b8983d5da2e2`, SOURCE og FINAL verifisert med 270 og 10
 medlemmer på samme disk. Se `paired_path_goal.evidence.passage_pair_rank`.
 
-**Neste mål er en hel TRAIN-epoke.** Prioriter trening på det samlede
-kvalifiserte grunnlaget. Start fra den opprinnelige INITIAL-tilstanden
-med opprinnelig tap. Steg 80 er en separat kontroll. Kvalifiser fysisk
-gjenopptakelse over en kort sluttbatch og årsskiftet, bind rekkefølge
-og sjekkpunkter og mål faktisk tidsbruk under vaktene. Ingen aktiv jobb.
-Se [treningsbudsjett](#treningsbudsjett) og `paired_path_goal.evidence.full_epoch_schedule`.
+### Før første hele epoke
+
+**Ikke klar for full trening.** Grunnlaget dekker 283 363 TRAIN-rader
+fra 2021–2024. Planen har 1 109 steg. To forhold gjenstår før oppstart.
+Se `paired_path_goal.evidence.full_epoch_readiness`.
+
+1. **Læringsmål.** Behold første treff som kontroll. Kvalifiser læring
+   av retningen også etter første treff. Begynn med en kontroll fra
+   +5 til +60 minutter. Bruk observerte sluttutfall også ved tvetydig
+   første side. Skill første bevegelse, vending, sluttretning, lik kurs,
+   lokal FLAT og manglende observasjoner. Hold framtidig pris og masker
+   utenfor modellens inndata. Bevar alle fem tidsrammer, åtte familier,
+   D1-kontekst og hele målet fra M5 til 24 timer.
+2. **Gjennomføring.** Koble [rekkefølgen](gx1/audit/native_m5_first_passage_training_v1.py)
+   til den [bevoktede treningsjobben](gx1/audit/native_m5_first_passage_training_run_v1.py).
+   Bare testene kaller `epoch_visits` i dag. Verifiser tidsbruk og identisk
+   gjenopptakelse med virkelige data over en kort sluttbatch og årsskiftet.
+   Følg kravene til maskinvare, omstart og ny plan. Se
+   [treningsbudsjett](#treningsbudsjett).
+
+**Hva modellen får tilbakemelding på.** Første treff innen +60 var
+entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628
+avgjort ved +15. En uavhengig beregning fra utfallstallene gjenga
+starttapet for begge modeller i alle fire år med avvik under 10⁻⁷ per
+årssum. +10 og +15 til sammen sto for 88,74 % av starttapet. Dette
+er andel av tapet før trening. Gradientstyrken kan fordele seg annerledes.
+
+[Ny test](tests/test_native_m5_passage_close_agreement_v1.py) holder
+første treff ved +15 fast og endrer bare sluttkursen ved +60. Både ved
+første OPP og første NED ga motsatte sluttretninger identisk tap og
+identiske gradienter for vekter og bias i utgangslaget. 45 tester besto.
+På [sammenlignbare TRAIN-rader i 2024](#close_windows-001-fullført--første-side-og-sluttretning-i-2024)
+var retningene ulike i 20 465 av 54 142 tilfeller. I 19 557 av disse
+ble begge grensene truffet. Dette er observerte prisforløp.
+På det bredere utvalget etter avstandskravet i 2024 hadde 58 774
+en kjent sluttretning ulik null, derav 4 258 uten entydig første treff.
+
+**Beslutning.** Vis at motsatte sluttretninger gir ulike gradienter i kandidaten.
+Endre én mekanisme om gangen. Frys mål og sammenligningsgrunnlag
+før trening. Start fra sammenlignbar INITIAL når kvalifiseringen er
+bestått. Steg 80 er en separat kontroll. Vurder én hel epoke før
+videre trening. Ingen modellendring eller ny trening i denne kontrollen.
 
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 

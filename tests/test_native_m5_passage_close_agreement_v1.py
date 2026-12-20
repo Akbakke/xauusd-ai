@@ -6,6 +6,40 @@ import pytest
 from gx1.audit import native_m5_passage_close_agreement_v1 as c
 
 
+@pytest.mark.parametrize("first", [1, 2])
+def test_first_passage_control_cannot_distinguish_a_later_reversal(first):
+    """Hold the issue and +15 hit fixed. Only the +60 close changes side."""
+    import torch
+    from tests.test_native_m5_first_side_diagnostic_v1 import _cohort, _passage_tape
+
+    head = c.a.risk.SharedTimePassageReadout(2, torch.tensor([8, 5, 4, 1]))
+    hidden = torch.tensor([[1.0, -0.5]])
+    bar = (
+        [100.0, 100.75, 99.875, 100.0] if first == 1 else [100.0, 100.125, 99.25, 100.0]
+    )
+    results = []
+    for side, close in [(1, 100.75), (2, 99.25)]:
+        tape = _passage_tape(bars={33: bar, 42: [100.0, 100.75, 99.25, close]})
+        pack = _cohort(tape, [30])
+        labels = c.a.first.competing_passage(tape, pack, tape.cutoff_ns, delay=1)
+        end, outcome = c.a.tensors(labels)
+        assert (end.item(), outcome.item()) == (3, first)
+        opened = c.a.clock(pack["issue_ns"])
+        grid = pack["issue_ns"][:, None] + np.arange(1, 13) * c.a.first.hit.TICK_NS
+        at = np.searchsorted(tape.issue_ns, grid)
+        present = tape.issue_ns[at] == grid
+        assert present.all()
+        price = tape.ohlc[at, 3]
+        assert c.price_side(price, present, opened[:, :12].numpy()).item() == side
+        logits = head(hidden)
+        loss = c.a.risk.prefix_nll(logits, end, outcome, opened, nominal_batch_rows=256)
+        grad, dw, db = torch.autograd.grad(loss, (logits, head.weight, head.bias))
+        assert grad[:, :2].count_nonzero() and not grad[:, 2:].count_nonzero()
+        assert dw.count_nonzero() and db.count_nonzero()
+        results.append((loss.detach(), dw, db))
+    assert all(torch.equal(u, v) for u, v in zip(*results, strict=True))
+
+
 def test_missing_open_after_known_hit_still_censors_terminal_and_closed_slots_do_not():
     price = np.ones((7, 12), np.float64)
     price[:, -1] = [2, 0.5, 1, 2, 2, 2, 2]
