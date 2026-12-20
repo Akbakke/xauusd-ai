@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
-        "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+        "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "CLOSED_SIGNS 001 complete. All five observed clocks, exact adjacent M5 replay and ten matched TRAIN signs with a fixed +60 forecast. No fit, DEV, TEST, selection or promotion.",
+      "latest_terminal_evidence_scope": "SCHEDULE_COVERAGE 001 complete. Exact 80 supports and all annual circular TRAIN placements at INITIAL. No model load, fit, DEV, TEST, selection or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_closed_signs",
+      "latest_terminal_role": "paired_passage_schedule_coverage",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7649,6 +7649,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
           "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_schedule_coverage_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/CLAIM.json",
+          "sha256": "2d8ddc0260a0f219ff6fa3e7a294f7c7465a8cff0d2e16e96cf539723f4cb194"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "81a30761a38d008a8791a2907c996ec88b25cf56a0ec7c8553b3c96d18383562"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_FINAL.receipt.json",
+          "sha256": "e418126f9c21bd51b188d582a2a7a00f363cd905c0173e42a76511545faaad2e"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PLAN.json",
+          "sha256": "0f6624f9df042524040f16689ee851ffcb7a5d4a8460b4353664fe7b78fe30de"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PREFLIGHT.json",
+          "sha256": "39ed967bc7407b3b2b67867362abec465d3812de25f7e2f73732018059a9ed3d"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "039f0f077f792fbbb01472780425f5b4a9667866455f715effd9ccba6eb35f40"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+          "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_SOURCE.receipt.json",
+          "sha256": "8021251006d1bc6b6d3d12d14fa9c10b5f488ec6b9ccf0f05f62679028710ba7"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+          "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
         },
         "training_authorized": false
       },
@@ -12104,7 +12149,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
+      "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12186,7 +12231,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T03:18:45.784304+00:00",
+      "observed_utc": "2026-12-20T03:40:17.039613+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12220,7 +12265,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
+        "current_milestone": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -21744,6 +21789,1933 @@
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
           },
+          "passage_schedule_coverage": {
+            "TEST_authorized": false,
+            "bias_question": "On the SCHEDULE_COVERAGE archive only, separate pressure on the unconditional UP level of the conditional side log odds from pressure to continue the last adjacent M5 move. Apply the same +1440 INITIAL prior to all unique hits including equality and missing signs. Reconcile against pooled counts, replay both directions after centering the reference, and compare both effects jointly under the same circular placements and original prefix. Check sensitivity of the signs to each year and each single batch including 2023. No data or model loads, shift selection, fit, DEV, TEST or relaunch.",
+            "bias_review": {
+              "by_year": {
+                "2021": {
+                  "combined_without_year": {
+                    "centered_all": 0.016315787940558893,
+                    "centered_known": 0.016320643075145195,
+                    "continuation": 0.01643956741705923,
+                    "down": 4181,
+                    "level": 0.007151422407601128,
+                    "rows": 9216,
+                    "up": 4312
+                  },
+                  "extension": {
+                    "centered_all": -0.0025554199800452704,
+                    "centered_known": -0.0025533296599496223,
+                    "continuation": -0.0024421715837258957,
+                    "down": 1419,
+                    "level": -0.006466714549012456,
+                    "rows": 3072,
+                    "up": 1379
+                  },
+                  "extension_without_year": {
+                    "centered_all": 0.016315787940558893,
+                    "centered_known": 0.016320643075145195,
+                    "continuation": 0.01643956741705923,
+                    "down": 4181,
+                    "level": 0.007151422407601128,
+                    "rows": 9216,
+                    "up": 4312
+                  },
+                  "placement": {
+                    "both_positive": 22,
+                    "level_at_least_actual": 158,
+                    "mean_level": -0.003133954454660985,
+                    "placements": 244,
+                    "positive_level": 97,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 3,
+                    "positive_level": 1,
+                    "removed_one_of": 12,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  },
+                  "train": {
+                    "centered_all": -0.004670316360578226,
+                    "centered_known": -0.0046703078713709704,
+                    "continuation": -0.004678423314178776,
+                    "down": 32625,
+                    "level": -0.0024470556642552125,
+                    "rows": 70855,
+                    "up": 32272
+                  },
+                  "unvisited": {
+                    "centered_all": -0.003909690868630485,
+                    "centered_known": -0.003909869547179484,
+                    "continuation": -0.003918239249595554,
+                    "down": 27420,
+                    "level": -0.0027249838971107375,
+                    "rows": 59591,
+                    "up": 27090
+                  },
+                  "visited": {
+                    "centered_all": -0.00869595927383005,
+                    "centered_known": -0.008694609701019491,
+                    "continuation": -0.008700096662241525,
+                    "down": 5205,
+                    "level": -0.0009767057597724728,
+                    "rows": 11264,
+                    "up": 5182
+                  }
+                },
+                "2022": {
+                  "combined_without_year": {
+                    "centered_all": 0.00048410607361996856,
+                    "centered_known": 0.0004878174631662654,
+                    "continuation": 0.0005175494246496783,
+                    "down": 7992,
+                    "level": 0.002715498760124463,
+                    "rows": 17408,
+                    "up": 8085
+                  },
+                  "extension": {
+                    "centered_all": 0.014491774066476395,
+                    "centered_known": 0.014490995287253143,
+                    "continuation": 0.014485567749943919,
+                    "down": 1394,
+                    "level": 0.0024851864629323625,
+                    "rows": 3072,
+                    "up": 1409
+                  },
+                  "extension_without_year": {
+                    "centered_all": 0.01074543452684836,
+                    "centered_known": 0.010747116708839074,
+                    "continuation": 0.01079698763916929,
+                    "down": 4206,
+                    "level": 0.004167455403619522,
+                    "rows": 9216,
+                    "up": 4282
+                  },
+                  "placement": {
+                    "both_positive": 51,
+                    "level_at_least_actual": 101,
+                    "mean_level": -0.0013357226652153684,
+                    "placements": 276,
+                    "positive_level": 133,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 12,
+                    "positive_level": 9,
+                    "removed_one_of": 12,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  },
+                  "train": {
+                    "centered_all": -0.003170741674972364,
+                    "centered_known": -0.003170727602017136,
+                    "continuation": -0.003167401542462191,
+                    "down": 32739,
+                    "level": -0.0012184766077195089,
+                    "rows": 70881,
+                    "up": 32560
+                  },
+                  "unvisited": {
+                    "centered_all": -0.003970961982708925,
+                    "centered_known": -0.003970908647929893,
+                    "continuation": -0.003967146733606016,
+                    "down": 31345,
+                    "level": -0.001386266325206016,
+                    "rows": 67809,
+                    "up": 31151
+                  },
+                  "visited": {
+                    "centered_all": 0.014491774066476395,
+                    "centered_known": 0.014490995287253143,
+                    "continuation": 0.014485567749943919,
+                    "down": 1394,
+                    "level": 0.0024851864629323625,
+                    "rows": 3072,
+                    "up": 1409
+                  }
+                },
+                "2023": {
+                  "combined_without_year": {
+                    "centered_all": 0.0016414141631423212,
+                    "centered_known": 0.0016429437133207022,
+                    "continuation": 0.0016375614350704665,
+                    "down": 8020,
+                    "level": -0.00044411699205272213,
+                    "rows": 17408,
+                    "up": 8003
+                  },
+                  "extension": {
+                    "centered_all": 0.007767722370493525,
+                    "centered_known": 0.0077858706511518576,
+                    "continuation": 0.008138833024226121,
+                    "down": 1366,
+                    "level": 0.020389675725269747,
+                    "rows": 3072,
+                    "up": 1491
+                  },
+                  "extension_without_year": {
+                    "centered_all": 0.012922387146602375,
+                    "centered_known": 0.012921856354415276,
+                    "continuation": 0.012912565881075222,
+                    "down": 4234,
+                    "level": -0.001800707683826272,
+                    "rows": 9216,
+                    "up": 4200
+                  },
+                  "placement": {
+                    "both_positive": 54,
+                    "level_at_least_actual": 11,
+                    "mean_level": -0.0017037136031091405,
+                    "placements": 276,
+                    "positive_level": 133,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 12,
+                    "positive_level": 12,
+                    "removed_one_of": 12,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  },
+                  "train": {
+                    "centered_all": -0.0031835252773185748,
+                    "centered_known": -0.003183052967920078,
+                    "continuation": -0.0031900916247089273,
+                    "down": 32679,
+                    "level": -0.0017737584292918922,
+                    "rows": 70684,
+                    "up": 32422
+                  },
+                  "unvisited": {
+                    "centered_all": -0.0036963858558514756,
+                    "centered_known": -0.0036961182502745385,
+                    "continuation": -0.0037048294896075916,
+                    "down": 31313,
+                    "level": -0.002780770050347523,
+                    "rows": 67612,
+                    "up": 30931
+                  },
+                  "visited": {
+                    "centered_all": 0.007767722370493525,
+                    "centered_known": 0.0077858706511518576,
+                    "continuation": 0.008138833024226121,
+                    "down": 1366,
+                    "level": 0.020389675725269747,
+                    "rows": 3072,
+                    "up": 1491
+                  }
+                },
+                "2024": {
+                  "combined_without_year": {
+                    "centered_all": -0.0016558164733924978,
+                    "centered_known": -0.001653368557242926,
+                    "continuation": -0.0016369329977733323,
+                    "down": 7965,
+                    "level": 0.0034047543063005364,
+                    "rows": 17408,
+                    "up": 8082
+                  },
+                  "extension": {
+                    "centered_all": 0.026745448913107425,
+                    "centered_known": 0.02672808098070549,
+                    "continuation": 0.026694301477007645,
+                    "down": 1421,
+                    "level": -0.0014205949653987218,
+                    "rows": 3072,
+                    "up": 1412
+                  },
+                  "extension_without_year": {
+                    "centered_all": 0.006729996338115131,
+                    "centered_known": 0.006729807374338624,
+                    "continuation": 0.006727409730148048,
+                    "down": 4179,
+                    "level": 0.0054693825463965505,
+                    "rows": 9216,
+                    "up": 4279
+                  },
+                  "placement": {
+                    "both_positive": 51,
+                    "level_at_least_actual": 198,
+                    "mean_level": 0.005424062843174637,
+                    "placements": 277,
+                    "positive_level": 185,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 12,
+                    "positive_level": 4,
+                    "removed_one_of": 12,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  },
+                  "train": {
+                    "centered_all": -0.005117288044032656,
+                    "centered_known": -0.005114393834808342,
+                    "continuation": -0.005024405570636315,
+                    "down": 32261,
+                    "level": 0.005428760213208179,
+                    "rows": 70943,
+                    "up": 33025
+                  },
+                  "unvisited": {
+                    "centered_all": -0.006553336236031946,
+                    "centered_known": -0.006550111355549127,
+                    "continuation": -0.006460068343401741,
+                    "down": 30840,
+                    "level": 0.005738778028013918,
+                    "rows": 67871,
+                    "up": 31613
+                  },
+                  "visited": {
+                    "centered_all": 0.026745448913107425,
+                    "centered_known": 0.02672808098070549,
+                    "continuation": 0.026694301477007645,
+                    "down": 1421,
+                    "level": -0.0014205949653987218,
+                    "rows": 3072,
+                    "up": 1412
+                  }
+                }
+              },
+              "comparison": {
+                "combined": {
+                  "placement": {
+                    "both_positive": 13305833,
+                    "level_at_least_actual": 1321505243,
+                    "mean_level": 0.00032041983250538,
+                    "placements": 5148583488,
+                    "positive_level": 2791652092,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 80,
+                    "positive_level": 80,
+                    "removed_one_of": 80,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  }
+                },
+                "extension": {
+                  "placement": {
+                    "both_positive": 488758104,
+                    "level_at_least_actual": 1321505243,
+                    "mean_level": -0.00018733196995271428,
+                    "placements": 5148583488,
+                    "positive_level": 2552735179,
+                    "zero_level": 0
+                  },
+                  "removal": {
+                    "positive_continuation": 48,
+                    "positive_level": 48,
+                    "removed_one_of": 48,
+                    "zero_continuation": 0,
+                    "zero_level": 0
+                  }
+                }
+              },
+              "conclusion": "The combined level turns negative only when 2023 is omitted, while continuation turns negative only when 2024 is omitted. No single batch changes either combined sign. Centering the sign retains the conflict. This is an INITIAL loss diagnostic, with no changes to rows, no optimizer updates and no claim about realized model effects.",
+              "controls": 307,
+              "definition": "At fixed +1440 event mass, time and ambiguity, level = (UP - prior * unique)/issued. The continuation coordinate uses the signed last M5 change, with zero for equal or unavailable. Centered_all subtracts its mean among unique outcomes. Centered_known uses both coordinates on known nonzero signs. Both leave-out comparisons remove the designated year from the indicated group. All single-batch checks omit each batch in turn.",
+              "max_error": 2.4207120682961936e-12,
+              "numerical_checks": 174,
+              "overall": {
+                "combined": {
+                  "centered_all": 0.0025856302552304026,
+                  "centered_known": 0.0025886947549698877,
+                  "continuation": 0.0026127521734438147,
+                  "down": 9386,
+                  "level": 0.002680951915545648,
+                  "rows": 20480,
+                  "up": 9494
+                },
+                "extension": {
+                  "centered_all": 0.011686611628823102,
+                  "centered_known": 0.01168817437607733,
+                  "continuation": 0.011719132666862947,
+                  "down": 5600,
+                  "level": 0.003746888168447732,
+                  "rows": 12288,
+                  "up": 5691
+                },
+                "prefix": {
+                  "centered_all": -0.011060078603694491,
+                  "centered_known": -0.01105413238497085,
+                  "continuation": -0.011046818566684885,
+                  "down": 3786,
+                  "level": 0.0010820475361925214,
+                  "rows": 8192,
+                  "up": 3803
+                },
+                "train": {
+                  "centered_all": -0.00401581409962046,
+                  "centered_known": -0.004015422695847466,
+                  "continuation": -0.004015814038727631,
+                  "down": 130304,
+                  "level": 1.1382809294595934e-08,
+                  "rows": 283363,
+                  "up": 130279
+                },
+                "unused": {
+                  "centered_all": -0.004531175531882003,
+                  "centered_known": -0.004530899634841769,
+                  "continuation": -0.004532215008076243,
+                  "down": 120918,
+                  "level": -0.00020884830804344414,
+                  "rows": 262883,
+                  "up": 120785
+                }
+              },
+              "question_policy_sha256": "532d9a8cfae867ab887054a3e126dc801ab7731fe917fff017765c8fc8eff9cd",
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+              },
+              "verification": "Replay counts and signs by year and subset. Both first derivatives and the centered derivative checked with two central differences. Joint positive counts verified by independent pairing of years, exchanging coordinates and a direct small grid."
+            },
+            "checkpoint_loaded": false,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "checks": 408,
+            "conclusion": "Preserve the original 80 steps and masks for matched controls. The extension is unrepresentative for this directional component of the initial loss. Do not use it to choose the training distribution, invert signals, remove inputs or infer directional edge.",
+            "decision": "REJECT_ORIGINAL_EXTENSION_AS_REPRESENTATIVE_NO_SHIFT_SELECTION",
+            "definition": "Negative derivative per issued row at the pooled prior through +1440. Contingencies are UP and DOWN after a positive, negative or omitted adjacent move. All other cells contribute zero. Replay each ordered support, all ten archived controls and source order. Freeze the 32 original 2021 batches, exclude each partial tail from rotations, rotate each exact annual 12-batch pattern over all remaining full positions. Count all products of the four shifts with equal weight. Report positive, ties and at least observed for extension and total. Descriptive only, no phase choice or significance test.",
+            "dev_scored": false,
+            "focused_tests": 76,
+            "forecast_question": "On archived TRAIN receipts only, check if level vs separation survived at frozen step 80. On original M5_DISTANCE control, conditional UP by +1440 and previous +60, require reconciliation to adjacent unique rows by year for actual 80 batches and remaining TRAIN. For both arms decompose Brier vs the INITIAL prior into mean error, dispersion and separation. Verify pooled and within-year counts, log loss, AUC and UP bias, particularly 2023. Report the descriptive limit of a constant probability shift with labels known. Check what the original clip norms and beta1 time weights alone do to the two INITIAL scores. These cannot reconstruct real gradients. No corrections, model calls, new data loads, tuning, DEV, TEST or training.",
+            "forecast_review": {
+              "checks": 511,
+              "clip_reference": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ADAMW_20261219_001/RESULT.json",
+                "sha256": "8260b06c826ae589b3d517e2767de7c87f4899eddfde0b241be7515f548ef108"
+              },
+              "conclusion": "Sequence calls UP on every admissible row. Much of the Brier deficit is in mean forecast level, yet even the best unbounded pooled constant shift misses INITIAL outside the optimizer batches. In 2023 the actual training subset rewards a high level despite worse than chance ranking. On remaining rows, both horizons slightly favor compact against INITIAL overall but not in 2022. Keep the level and ranking questions distinct. Neither effect establishes causation, generalization or economic value.",
+              "definition": "At frozen step 80. Original adjacently signed unique observations from TRAIN control.available. Fixed forecasts conditional on a unique event by each horizon, evaluated only on observed unique outcomes. Excess = model minus INITIAL. Brier excess = (mean - observed)^2 - (prior - observed)^2 + forecast variance - 2 * observed * (1-observed) * separation. Oracle excess is the lower bound for a single unbounded additive shift with outcomes known. No calibration applied. AUC within years weights pairs.",
+              "influence": {
+                "compact": {
+                  "32": {
+                    "continuation": {
+                      "clipped": -0.011046818566684888,
+                      "clipped_time": -0.006139772573965704,
+                      "equal": -0.011046818566684888,
+                      "time": -0.006139772573965704
+                    },
+                    "level": {
+                      "clipped": 0.0010820475361925184,
+                      "clipped_time": -0.005530942390092342,
+                      "equal": 0.0010820475361925184,
+                      "time": -0.005530942390092342
+                    }
+                  },
+                  "44": {
+                    "continuation": {
+                      "clipped": -0.008700096662241526,
+                      "clipped_time": -0.0018219540653672901,
+                      "equal": -0.008700096662241526,
+                      "time": -0.0018219540653672901
+                    },
+                    "level": {
+                      "clipped": -0.0009767057597724767,
+                      "clipped_time": -0.005452517433798635,
+                      "equal": -0.0009767057597724767,
+                      "time": -0.005452517433798635
+                    }
+                  },
+                  "56": {
+                    "continuation": {
+                      "clipped": -0.003720958591129206,
+                      "clipped_time": 0.010149995528062061,
+                      "equal": -0.003731740002487502,
+                      "time": 0.010105860611999844
+                    },
+                    "level": {
+                      "clipped": -8.438446598061902e-05,
+                      "clipped_time": 0.0019875155292676675,
+                      "equal": -0.0002348717120500118,
+                      "time": 0.0013714791168739013
+                    }
+                  },
+                  "68": {
+                    "continuation": {
+                      "clipped": -0.001628054188419442,
+                      "clipped_time": 0.008202099523829024,
+                      "equal": -0.001636932997773333,
+                      "time": 0.008189659037296007
+                    },
+                    "level": {
+                      "clipped": 0.00352868497953415,
+                      "clipped_time": 0.01853620117057629,
+                      "equal": 0.0034047543063005325,
+                      "time": 0.018362556506079142
+                    }
+                  },
+                  "80": {
+                    "continuation": {
+                      "clipped": 0.002620299161394621,
+                      "clipped_time": 0.022393825542809033,
+                      "contributions": [
+                        -3.7732301367497354e-05,
+                        -2.924239682705535e-06,
+                        0.0008482445037432996,
+                        0.001507641072903374,
+                        0.02007859650721256
+                      ],
+                      "equal": 0.002612752173443814,
+                      "time": 0.022390313932695728
+                    },
+                    "level": {
+                      "clipped": 0.0027862929877942194,
+                      "clipped_time": 0.006068692897018174,
+                      "contributions": [
+                        -3.399070284690255e-05,
+                        -8.76811345984023e-05,
+                        0.0002798092092958153,
+                        0.005074126761874736,
+                        0.0008364287632929269
+                      ],
+                      "equal": 0.0026809519155456445,
+                      "time": 0.00601967774328196
+                    }
+                  },
+                  "clipped_32": 0,
+                  "clipped_48": 1
+                },
+                "sequence": {
+                  "32": {
+                    "continuation": {
+                      "clipped": -0.010683219841085145,
+                      "clipped_time": -0.006019169716046014,
+                      "equal": -0.011046818566684888,
+                      "time": -0.006139772573965704
+                    },
+                    "level": {
+                      "clipped": 0.0019721982720060554,
+                      "clipped_time": -0.003102821949259368,
+                      "equal": 0.0010820475361925184,
+                      "time": -0.005530942390092342
+                    }
+                  },
+                  "44": {
+                    "continuation": {
+                      "clipped": -0.007994007490904488,
+                      "clipped_time": -0.0013248672841649756,
+                      "equal": -0.008700096662241526,
+                      "time": -0.0018219540653672901
+                    },
+                    "level": {
+                      "clipped": 0.00018648226385800749,
+                      "clipped_time": -0.004098583297610248,
+                      "equal": -0.0009767057597724767,
+                      "time": -0.005452517433798635
+                    }
+                  },
+                  "56": {
+                    "continuation": {
+                      "clipped": -0.004596072575470599,
+                      "clipped_time": 0.006146586928553729,
+                      "equal": -0.003731740002487502,
+                      "time": 0.010105860611999844
+                    },
+                    "level": {
+                      "clipped": 0.0005681634271568907,
+                      "clipped_time": 0.0011680988854474118,
+                      "equal": -0.0002348717120500118,
+                      "time": 0.0013714791168739013
+                    }
+                  },
+                  "68": {
+                    "continuation": {
+                      "clipped": -0.003091566630477965,
+                      "clipped_time": 0.004127416111956685,
+                      "equal": -0.001636932997773333,
+                      "time": 0.008189659037296007
+                    },
+                    "level": {
+                      "clipped": 0.002674742905183212,
+                      "clipped_time": 0.012073430267787878,
+                      "equal": 0.0034047543063005325,
+                      "time": 0.018362556506079142
+                    }
+                  },
+                  "80": {
+                    "continuation": {
+                      "clipped": -0.000167539876294357,
+                      "clipped_time": 0.013783585124265155,
+                      "contributions": [
+                        -3.699113004136337e-05,
+                        7.4269812252045205e-06,
+                        0.0005186194987838336,
+                        0.00067600166947334,
+                        0.01261852810482414
+                      ],
+                      "equal": 0.002612752173443814,
+                      "time": 0.022390313932695728
+                    },
+                    "level": {
+                      "clipped": 0.002814795560203899,
+                      "clipped_time": 0.006902314850944788,
+                      "contributions": [
+                        -1.9068558561204126e-05,
+                        -7.239050907087423e-05,
+                        0.00018439926612915744,
+                        0.0033150599402506226,
+                        0.003494314712197088
+                      ],
+                      "equal": 0.0026809519155456445,
+                      "time": 0.00601967774328196
+                    }
+                  },
+                  "clipped_32": 16,
+                  "clipped_48": 46
+                }
+              },
+              "influence_definition": "Only a reweighting of the original +1440 INITIAL scores on the 80 batches, not the actual AdamW path. Equal, per-arm logged FP32 clip factors alone, normalized beta1 time weights alone, both. Contributions are first 32, then 12 per year 2021 to 2024. Active gradient directions, hidden features and second moments at each step are not reconstructed. No counterfactual optimizer or model calls.",
+              "inputs": {
+                "distance_result": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_M5_DISTANCE_20261220_001/RESULT.json",
+                  "sha256": "0c24022512c043b692db27843ff8381be901222231749a78f086e4b13d31fb88"
+                },
+                "long_result": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/RESULT.json",
+                  "sha256": "f7eb4fee1377f24263f4525c514a92c6b2afcbd494b1ad7b48c6dd2c97563cbe"
+                },
+                "short_result": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FIT_20261219_001/RESULT.json",
+                  "sha256": "102db00b45b21dec32ea2b67c3ea6039bafc95aa3cb0426a3789b1eee45f7434"
+                }
+              },
+              "max_discrepancy": 2.220446049250313e-16,
+              "question_policy_sha256": "220a56bf38d797b21abb241465e0a3a97e3e65b9d2966608eb0ce2738bd2d9dc",
+              "results": {
+                "unvisited": {
+                  "1440": {
+                    "2021": {
+                      "compact": {
+                        "auc": 0.5017946725874637,
+                        "balanced": 0.5014424066207579,
+                        "brier": 0.2499910999975361,
+                        "contrast": -4.434494279408141e-06,
+                        "correct": 27266,
+                        "excess": -8.617801724564167e-06,
+                        "level": -7.485924272323048e-06,
+                        "log_excess": -1.7236174073564925e-05,
+                        "mean": 0.49804590560280587,
+                        "oracle_excess": -9.639126756777472e-06,
+                        "positive": 6929,
+                        "separation": 8.869300383906875e-06,
+                        "ties": 0,
+                        "variance": 3.3026168271832468e-06
+                      },
+                      "last_accuracy": 0.4956868685002863,
+                      "last_auc": 0.49569608164477924,
+                      "prior_brier": 0.24999971779926067,
+                      "prior_log": 0.693146616158465,
+                      "rate": 0.49703529933317325,
+                      "rows": 54137,
+                      "sequence": {
+                        "auc": 0.5019055985433993,
+                        "balanced": 0.5,
+                        "brier": 0.25046706576443845,
+                        "contrast": -1.0343299145403977e-05,
+                        "correct": 26908,
+                        "excess": 0.0004673479651777779,
+                        "level": 0.0004750334507117843,
+                        "log_excess": 0.0009353298178375047,
+                        "mean": 0.5190248582195249,
+                        "oracle_excess": -1.6192734838549327e-05,
+                        "positive": 54137,
+                        "separation": 2.0687325611667973e-05,
+                        "ties": 0,
+                        "variance": 2.65781361136197e-06
+                      },
+                      "up": 26908
+                    },
+                    "2022": {
+                      "compact": {
+                        "auc": 0.5000339378638913,
+                        "balanced": 0.5019293952770951,
+                        "brier": 0.25000417641155664,
+                        "contrast": 2.2582336338727787e-06,
+                        "correct": 31182,
+                        "excess": 4.32103637210135e-06,
+                        "level": -2.000728339902004e-06,
+                        "log_excess": 8.64286751045551e-06,
+                        "mean": 0.498914831433336,
+                        "oracle_excess": 4.122205859991013e-06,
+                        "positive": 18521,
+                        "separation": -4.516509617857878e-06,
+                        "ties": 0,
+                        "variance": 4.063531078180027e-06
+                      },
+                      "last_accuracy": 0.49566464672511606,
+                      "last_auc": 0.4956603618272613,
+                      "prior_brier": 0.24999985537518454,
+                      "prior_log": 0.6931468913103134,
+                      "rate": 0.4984689272821042,
+                      "rows": 62048,
+                      "sequence": {
+                        "auc": 0.500269231174554,
+                        "balanced": 0.5,
+                        "brier": 0.2504237572460845,
+                        "contrast": -5.055116123520711e-07,
+                        "correct": 30929,
+                        "excess": 0.00042390187089996756,
+                        "level": 0.0004219981239786121,
+                        "log_excess": 0.0008484073436966222,
+                        "mean": 0.5190649871681746,
+                        "oracle_excess": -2.958119306450957e-07,
+                        "positive": 62048,
+                        "separation": 1.0110327048895584e-06,
+                        "ties": 0,
+                        "variance": 2.4092585337309735e-06
+                      },
+                      "up": 30929
+                    },
+                    "2023": {
+                      "compact": {
+                        "auc": 0.5046472685604213,
+                        "balanced": 0.5040923674199453,
+                        "brier": 0.2499921915625279,
+                        "contrast": -1.369439919434709e-05,
+                        "correct": 31099,
+                        "excess": -7.507082404101251e-06,
+                        "level": 2.8198587451473148e-06,
+                        "log_excess": -1.5014046974126671e-05,
+                        "mean": 0.5003756572767804,
+                        "oracle_excess": -2.003838601044583e-05,
+                        "positive": 38054,
+                        "separation": 2.7389895386864538e-05,
+                        "ties": 0,
+                        "variance": 3.36745804513372e-06
+                      },
+                      "last_accuracy": 0.4959454866225337,
+                      "last_auc": 0.49595500450914914,
+                      "prior_brier": 0.249999698644932,
+                      "prior_log": 0.6931465778498074,
+                      "rate": 0.49683569914054027,
+                      "rows": 61783,
+                      "sequence": {
+                        "auc": 0.5017774242898181,
+                        "balanced": 0.5,
+                        "brier": 0.25046417938436316,
+                        "contrast": -2.1000984780576624e-06,
+                        "correct": 30696,
+                        "excess": 0.0004644807394311723,
+                        "level": 0.0004640119197776678,
+                        "log_excess": 0.0009295680691571162,
+                        "mean": 0.5186008861289135,
+                        "oracle_excess": -9.242625207683819e-06,
+                        "positive": 61783,
+                        "separation": 4.200365185780264e-06,
+                        "ties": 0,
+                        "variance": 2.5689181314958454e-06
+                      },
+                      "up": 30696
+                    },
+                    "2024": {
+                      "compact": {
+                        "auc": 0.5004568573383139,
+                        "balanced": 0.5010796580284722,
+                        "brier": 0.2499959512235504,
+                        "contrast": 1.7641212744589145e-07,
+                        "correct": 31198,
+                        "excess": -4.624269761110966e-06,
+                        "level": -7.376522377955052e-06,
+                        "log_excess": -9.248550510321252e-06,
+                        "mean": 0.5005993871496156,
+                        "oracle_excess": -3.350012049069262e-05,
+                        "positive": 40770,
+                        "separation": -3.528746127523519e-07,
+                        "ties": 0,
+                        "variance": 2.575840489460468e-06
+                      },
+                      "last_accuracy": 0.492930725950765,
+                      "last_auc": 0.4928319647375524,
+                      "prior_brier": 0.2500005754933115,
+                      "prior_log": 0.6931483315465718,
+                      "rate": 0.5059730126231279,
+                      "rows": 62029,
+                      "sequence": {
+                        "auc": 0.4989670416776942,
+                        "balanced": 0.5,
+                        "brier": 0.25013540641936294,
+                        "contrast": 4.615209235573509e-06,
+                        "correct": 31385,
+                        "excess": 0.00013483092605143243,
+                        "level": 0.00012769754487511407,
+                        "log_excess": 0.0002699732164624935,
+                        "mean": 0.5187773055744255,
+                        "oracle_excess": -2.9118991931226246e-05,
+                        "positive": 62029,
+                        "separation": -9.231735909276395e-06,
+                        "ties": 0,
+                        "variance": 2.518171940801839e-06
+                      },
+                      "up": 31385
+                    },
+                    "all": {
+                      "compact": {
+                        "auc": 0.5028157891614431,
+                        "balanced": 0.5030665036670925,
+                        "brier": 0.24999601556812853,
+                        "contrast": -8.29249585730659e-06,
+                        "correct": 120745,
+                        "excess": -3.954545966550205e-06,
+                        "level": -6.458349166923328e-08,
+                        "log_excess": -7.908987680216306e-06,
+                        "mean": 0.49953027442605347,
+                        "oracle_by_year_excess": -1.4925475538575428e-05,
+                        "oracle_excess": -3.9725837228943295e-06,
+                        "positive": 104274,
+                        "separation": 1.6584999178337334e-05,
+                        "ties": 0,
+                        "variance": 4.402533382380502e-06,
+                        "within_year_auc": 0.5017228810702892
+                      },
+                      "last_accuracy": 0.49503535460859927,
+                      "last_auc": 0.4950370336931968,
+                      "prior_brier": 0.24999997011409508,
+                      "prior_log": 0.6931471207881352,
+                      "rate": 0.4996645791405726,
+                      "rows": 239997,
+                      "sequence": {
+                        "auc": 0.5006098222560028,
+                        "balanced": 0.5,
+                        "brier": 0.2503694060700143,
+                        "contrast": -1.5971194709615834e-06,
+                        "correct": 119918,
+                        "excess": 0.0003694359559192062,
+                        "level": 0.00036846245702376774,
+                        "log_excess": 0.0007394075837224845,
+                        "mean": 0.5188621070614217,
+                        "oracle_by_year_excess": -1.3634502466012384e-05,
+                        "oracle_excess": 8.908776474303437e-07,
+                        "positive": 239997,
+                        "separation": 3.1942403794227303e-06,
+                        "ties": 0,
+                        "variance": 2.5706183663376514e-06,
+                        "within_year_auc": 0.5006529637563945
+                      },
+                      "up": 119918
+                    }
+                  },
+                  "60": {
+                    "2021": {
+                      "compact": {
+                        "auc": 0.5018100234235738,
+                        "balanced": 0.5014750632308669,
+                        "brier": 0.24999111424943282,
+                        "contrast": -4.489264323124215e-06,
+                        "correct": 27259,
+                        "excess": -8.605238847464447e-06,
+                        "level": -7.419184975215607e-06,
+                        "log_excess": -1.721104747620661e-05,
+                        "mean": 0.49804572515079265,
+                        "oracle_excess": -9.59094066052546e-06,
+                        "positive": 6927,
+                        "separation": 8.978840585482928e-06,
+                        "ties": 0,
+                        "variance": 3.3032104509167493e-06
+                      },
+                      "last_accuracy": 0.49566711627649157,
+                      "last_auc": 0.4956762776819492,
+                      "prior_brier": 0.2499997194882803,
+                      "prior_log": 0.6931466195365041,
+                      "rate": 0.4970528999833706,
+                      "rows": 54121,
+                      "sequence": {
+                        "auc": 0.5019778551780781,
+                        "balanced": 0.5,
+                        "brier": 0.2504661609230419,
+                        "contrast": -1.0611377076385411e-05,
+                        "correct": 26901,
+                        "excess": 0.00046644143476162747,
+                        "level": 0.00047439524961329847,
+                        "log_excess": 0.0009335155298656472,
+                        "mean": 0.5190256134344121,
+                        "oracle_excess": -1.6358701639962447e-05,
+                        "positive": 54121,
+                        "separation": 2.1223491490696134e-05,
+                        "ties": 0,
+                        "variance": 2.6575622247837494e-06
+                      },
+                      "up": 26901
+                    },
+                    "2022": {
+                      "compact": {
+                        "auc": 0.5001576688716907,
+                        "balanced": 0.5020070221582276,
+                        "brier": 0.25000366715252087,
+                        "contrast": 1.8548965222575375e-06,
+                        "correct": 31181,
+                        "excess": 3.81645134434061e-06,
+                        "level": -2.1016793728639053e-06,
+                        "log_excess": 7.633681606944442e-06,
+                        "mean": 0.4989149159824315,
+                        "oracle_excess": 3.571728385942663e-06,
+                        "positive": 18516,
+                        "separation": -3.7098300790239236e-06,
+                        "ties": 0,
+                        "variance": 4.063234194884302e-06
+                      },
+                      "last_accuracy": 0.4956636683109263,
+                      "last_auc": 0.49565914290145474,
+                      "prior_brier": 0.24999985070117653,
+                      "prior_log": 0.6931468819622975,
+                      "rate": 0.49842022116903634,
+                      "rows": 62034,
+                      "sequence": {
+                        "auc": 0.5003123591915067,
+                        "balanced": 0.5,
+                        "brier": 0.25042556019909745,
+                        "contrast": -5.802302439464121e-07,
+                        "correct": 30919,
+                        "excess": 0.00042570949792092305,
+                        "level": 0.0004238799128250862,
+                        "log_excess": 0.0008520242705871706,
+                        "mean": 0.5190654703842033,
+                        "oracle_excess": -5.168172354241829e-07,
+                        "positive": 62034,
+                        "separation": 1.1604720726587914e-06,
+                        "ties": 0,
+                        "variance": 2.4098153398321998e-06
+                      },
+                      "up": 30919
+                    },
+                    "2023": {
+                      "compact": {
+                        "auc": 0.5046328257794874,
+                        "balanced": 0.5041031044507277,
+                        "brier": 0.24999219611990173,
+                        "contrast": -1.3695601427574885e-05,
+                        "correct": 31091,
+                        "excess": -7.501664623071891e-06,
+                        "level": 2.8260814669248806e-06,
+                        "log_excess": -1.5003215700248873e-05,
+                        "mean": 0.5003754636971298,
+                        "oracle_excess": -2.009515308964982e-05,
+                        "positive": 38040,
+                        "separation": 2.73923061758774e-05,
+                        "ties": 0,
+                        "variance": 3.3678553376104148e-06
+                      },
+                      "last_accuracy": 0.4958877052099861,
+                      "last_auc": 0.4958973013282047,
+                      "prior_brier": 0.2499996977845248,
+                      "prior_log": 0.693146576128993,
+                      "rate": 0.4968267331541625,
+                      "rows": 61766,
+                      "sequence": {
+                        "auc": 0.5018101520317038,
+                        "balanced": 0.5,
+                        "brier": 0.2504644236054082,
+                        "contrast": -2.2009437787730876e-06,
+                        "correct": 30687,
+                        "excess": 0.00046472582088341596,
+                        "level": 0.0004643573164173169,
+                        "log_excess": 0.0009300582748816844,
+                        "mean": 0.5186011383909762,
+                        "oracle_excess": -9.398902533569453e-06,
+                        "positive": 61766,
+                        "separation": 4.40206486607142e-06,
+                        "ties": 0,
+                        "variance": 2.5694482449489797e-06
+                      },
+                      "up": 30687
+                    },
+                    "2024": {
+                      "compact": {
+                        "auc": 0.5004422324355207,
+                        "balanced": 0.5010751772837881,
+                        "brier": 0.24999599198137962,
+                        "contrast": 2.362541670994961e-07,
+                        "correct": 31191,
+                        "excess": -4.585188754457903e-06,
+                        "level": -7.3972338784137235e-06,
+                        "log_excess": -9.170384622336769e-06,
+                        "mean": 0.5005992098079629,
+                        "oracle_excess": -3.3651049595434523e-05,
+                        "positive": 40759,
+                        "separation": -4.725761695301145e-07,
+                        "ties": 0,
+                        "variance": 2.5757909568047133e-06
+                      },
+                      "last_accuracy": 0.4929452551801983,
+                      "last_auc": 0.49284598873721064,
+                      "prior_brier": 0.2500005771701341,
+                      "prior_log": 0.693148334900217,
+                      "rate": 0.5059904861727001,
+                      "rows": 62015,
+                      "sequence": {
+                        "auc": 0.49901790446249006,
+                        "balanced": 0.5,
+                        "brier": 0.2501346198896712,
+                        "contrast": 4.4730889050736236e-06,
+                        "correct": 31379,
+                        "excess": 0.00013404271953709745,
+                        "level": 0.0001270510158218073,
+                        "log_excess": 0.0002683958244087403,
+                        "mean": 0.518777749779164,
+                        "oracle_excess": -2.947139100409335e-05,
+                        "positive": 62015,
+                        "separation": -8.947462161956743e-06,
+                        "ties": 0,
+                        "variance": 2.5186148100986294e-06
+                      },
+                      "up": 31379
+                    },
+                    "all": {
+                      "compact": {
+                        "auc": 0.5028472474367796,
+                        "balanced": 0.5030977068086958,
+                        "brier": 0.24999589895097082,
+                        "contrast": -8.403230846060213e-06,
+                        "correct": 120722,
+                        "excess": -4.070555009200172e-06,
+                        "level": -6.990253518094876e-08,
+                        "log_excess": -8.14100976476162e-06,
+                        "mean": 0.4995301725289158,
+                        "oracle_by_year_excess": -1.5110570182010677e-05,
+                        "oracle_excess": -4.086956849308487e-06,
+                        "positive": 104242,
+                        "separation": 1.6806469543995117e-05,
+                        "ties": 0,
+                        "variance": 4.4025783720036404e-06,
+                        "within_year_auc": 0.5017511852897226
+                      },
+                      "last_accuracy": 0.49501950520138704,
+                      "last_auc": 0.495021214968881,
+                      "prior_brier": 0.24999996950598002,
+                      "prior_log": 0.6931471195719052,
+                      "rate": 0.49965824219791943,
+                      "rows": 239936,
+                      "sequence": {
+                        "auc": 0.5006583833428374,
+                        "balanced": 0.5,
+                        "brier": 0.2503695249465539,
+                        "contrast": -1.7359619707152567e-06,
+                        "correct": 119886,
+                        "excess": 0.00036955544057387657,
+                        "level": 0.00036872039585991186,
+                        "log_excess": 0.000739646464267496,
+                        "mean": 0.5188625828592182,
+                        "oracle_by_year_excess": -1.386040635355266e-05,
+                        "oracle_excess": 7.487403386741143e-07,
+                        "positive": 239936,
+                        "separation": 3.471925563491851e-06,
+                        "ties": 0,
+                        "variance": 2.5710066846595936e-06,
+                        "within_year_auc": 0.5007012487731332
+                      },
+                      "up": 119886
+                    }
+                  }
+                },
+                "visited": {
+                  "1440": {
+                    "2021": {
+                      "compact": {
+                        "auc": 0.5260371789919878,
+                        "balanced": 0.5067958306660508,
+                        "brier": 0.24988966279619887,
+                        "contrast": -0.00011871745603994079,
+                        "correct": 5246,
+                        "excess": -0.00011020010529622093,
+                        "level": 2.345196187051588e-06,
+                        "log_excess": -0.00022042034356761775,
+                        "mean": 0.496469311018896,
+                        "oracle_excess": -0.00011451837702214362,
+                        "positive": 748,
+                        "separation": 0.0002374369162127521,
+                        "ties": 0,
+                        "variance": 6.1721545566717495e-06
+                      },
+                      "last_accuracy": 0.4905093937633159,
+                      "last_auc": 0.49051550355142476,
+                      "prior_brier": 0.2499998629014951,
+                      "prior_log": 0.6931469063629346,
+                      "rate": 0.4985473561882626,
+                      "rows": 10326,
+                      "sequence": {
+                        "auc": 0.5243983946185569,
+                        "balanced": 0.5,
+                        "brier": 0.25037604925526596,
+                        "contrast": -6.257652454926155e-05,
+                        "correct": 5148,
+                        "excess": 0.0003761863537708743,
+                        "level": 0.00043672298625163403,
+                        "log_excess": 0.0007528360890732833,
+                        "mean": 0.5194924286825394,
+                        "oracle_excess": -6.25097080196313e-05,
+                        "positive": 10326,
+                        "separation": 0.00012515410548630257,
+                        "ties": 0,
+                        "variance": 2.039892068483873e-06
+                      },
+                      "up": 5148
+                    },
+                    "2022": {
+                      "compact": {
+                        "auc": 0.5190901148728168,
+                        "balanced": 0.5111492232650202,
+                        "brier": 0.2499443140280709,
+                        "contrast": -6.753099492203507e-05,
+                        "correct": 1420,
+                        "excess": -5.5912246386652376e-05,
+                        "level": 7.258141138145918e-06,
+                        "log_excess": -0.00011182825339017821,
+                        "mean": 0.4987378709968631,
+                        "oracle_excess": -6.884389952382941e-05,
+                        "positive": 632,
+                        "separation": 0.00013506493276715936,
+                        "ties": 0,
+                        "variance": 4.360607397196903e-06
+                      },
+                      "last_accuracy": 0.5159784560143627,
+                      "last_auc": 0.5159846705593668,
+                      "prior_brier": 0.25000022627445756,
+                      "prior_log": 0.6931476331088617,
+                      "rate": 0.5023339317773788,
+                      "rows": 2785,
+                      "sequence": {
+                        "auc": 0.5075672480961974,
+                        "balanced": 0.5,
+                        "brier": 0.25026679470666763,
+                        "contrast": -1.1477153355472808e-05,
+                        "correct": 1399,
+                        "excess": 0.0002665684322100681,
+                        "level": 0.0002756240317419274,
+                        "log_excess": 0.0005335813263910305,
+                        "mean": 0.5191058590292168,
+                        "oracle_excess": -1.472911153088674e-05,
+                        "positive": 2785,
+                        "separation": 2.2954806872088618e-05,
+                        "ties": 0,
+                        "variance": 2.421553823517275e-06
+                      },
+                      "up": 1399
+                    },
+                    "2023": {
+                      "compact": {
+                        "auc": 0.5263024955125015,
+                        "balanced": 0.5173755743574644,
+                        "brier": 0.24986066376382746,
+                        "contrast": -0.0001271283965467337,
+                        "correct": 1485,
+                        "excess": -0.00014133495773924198,
+                        "level": -1.9148983533769754e-05,
+                        "log_excess": -0.00028267721891872544,
+                        "mean": 0.5004163539428519,
+                        "oracle_excess": -0.0005569889990977295,
+                        "positive": 1846,
+                        "separation": 0.0002546977301881581,
+                        "ties": 0,
+                        "variance": 4.94242234133635e-06
+                      },
+                      "last_accuracy": 0.5088152327221439,
+                      "last_auc": 0.5084484041045354,
+                      "prior_brier": 0.2500019987215667,
+                      "prior_log": 0.6931511780030909,
+                      "rate": 0.5208039492242595,
+                      "rows": 2836,
+                      "sequence": {
+                        "auc": 0.49463318591720085,
+                        "balanced": 0.5,
+                        "brier": 0.24959510741648402,
+                        "contrast": 1.9793229985889323e-05,
+                        "correct": 1477,
+                        "excess": -0.0004068913050826739,
+                        "level": -0.0004291250903828602,
+                        "log_excess": -0.0008139788440447715,
+                        "mean": 0.5184211075364034,
+                        "oracle_excess": -0.0004125692395920699,
+                        "positive": 2836,
+                        "separation": -3.965511158354751e-05,
+                        "ties": 0,
+                        "variance": 2.4405553143980185e-06
+                      },
+                      "up": 1477
+                    },
+                    "2024": {
+                      "compact": {
+                        "auc": 0.5264669311535445,
+                        "balanced": 0.5131874367892335,
+                        "brier": 0.24990131957546827,
+                        "contrast": -0.00010717516176703114,
+                        "correct": 1444,
+                        "excess": -9.858049296029847e-05,
+                        "level": 3.759466759248689e-06,
+                        "log_excess": -0.0001971698557164947,
+                        "mean": 0.5011242906673224,
+                        "oracle_excess": -0.0001033749794007166,
+                        "positive": 1941,
+                        "separation": 0.0002143512966471528,
+                        "ties": 0,
+                        "variance": 4.835202047359655e-06
+                      },
+                      "last_accuracy": 0.5291193181818182,
+                      "last_auc": 0.529158038896217,
+                      "prior_brier": 0.24999990006842857,
+                      "prior_log": 0.6931469806968018,
+                      "rate": 0.4989346590909091,
+                      "rows": 2816,
+                      "sequence": {
+                        "auc": 0.5065567692583186,
+                        "balanced": 0.5,
+                        "brier": 0.2503788093601041,
+                        "contrast": -1.2434121775696213e-05,
+                        "correct": 1405,
+                        "excess": 0.00037890929167552767,
+                        "level": 0.0003893017634354789,
+                        "log_excess": 0.0007583313821195592,
+                        "mean": 0.518691601747015,
+                        "oracle_excess": -1.142749144111832e-05,
+                        "positive": 2816,
+                        "separation": 2.4868356448881634e-05,
+                        "ties": 0,
+                        "variance": 2.04165001566059e-06
+                      },
+                      "up": 1405
+                    },
+                    "all": {
+                      "compact": {
+                        "auc": 0.5225147546958318,
+                        "balanced": 0.5125163722340363,
+                        "brier": 0.24989514102011728,
+                        "contrast": -0.00012730210482334053,
+                        "correct": 9595,
+                        "excess": -0.0001051042211693276,
+                        "level": 1.2973628614401817e-05,
+                        "log_excess": -0.00021022251558500127,
+                        "mean": 0.4981012555885782,
+                        "oracle_by_year_excess": -0.00017294525207792457,
+                        "oracle_excess": -0.00012473197877635456,
+                        "positive": 5167,
+                        "separation": 0.0002546107367331629,
+                        "ties": 0,
+                        "variance": 9.224255039713691e-06,
+                        "within_year_auc": 0.5256662747487683
+                      },
+                      "last_accuracy": 0.5028513563929009,
+                      "last_auc": 0.5028256583554336,
+                      "prior_brier": 0.2500002452412866,
+                      "prior_log": 0.69314767104252,
+                      "rate": 0.5025315781058466,
+                      "rows": 18763,
+                      "sequence": {
+                        "auc": 0.512159442363362,
+                        "balanced": 0.5,
+                        "brier": 0.25024220858386975,
+                        "contrast": -2.9985923159001135e-05,
+                        "correct": 9429,
+                        "excess": 0.00024196334258314023,
+                        "level": 0.00026961524855313403,
+                        "log_excess": 0.00048429497522295417,
+                        "mean": 0.5191529311658639,
+                        "oracle_by_year_excess": -0.00010066204764725961,
+                        "oracle_excess": -3.4306034962600096e-05,
+                        "positive": 18763,
+                        "separation": 5.997338376872996e-05,
+                        "ties": 0,
+                        "variance": 2.3340171889651984e-06,
+                        "within_year_auc": 0.5204778227172603
+                      },
+                      "up": 9429
+                    }
+                  },
+                  "60": {
+                    "2021": {
+                      "compact": {
+                        "auc": 0.5259306203995888,
+                        "balanced": 0.5068112317696758,
+                        "brier": 0.24988932319098975,
+                        "contrast": -0.00011837354851797225,
+                        "correct": 5246,
+                        "excess": -0.00011053038831634887,
+                        "level": 1.6702032075224237e-06,
+                        "log_excess": -0.00022108091535855134,
+                        "mean": 0.49646889485716333,
+                        "oracle_excess": -0.00011445601027870733,
+                        "positive": 748,
+                        "separation": 0.00023674937157186493,
+                        "ties": 0,
+                        "variance": 6.172956994066059e-06
+                      },
+                      "last_accuracy": 0.4904106935296397,
+                      "last_auc": 0.4904169062899826,
+                      "prior_brier": 0.2499998535793061,
+                      "prior_log": 0.6931468877185566,
+                      "rate": 0.49845021309569937,
+                      "rows": 10324,
+                      "sequence": {
+                        "auc": 0.5243993579821472,
+                        "balanced": 0.5,
+                        "brier": 0.25037987095707126,
+                        "contrast": -6.256725288695862e-05,
+                        "correct": 5146,
+                        "excess": 0.00038001737776516276,
+                        "level": 0.0004405441789311875,
+                        "log_excess": 0.0007605020938666884,
+                        "mean": 0.5194930170363823,
+                        "oracle_excess": -6.278221992087052e-05,
+                        "positive": 10324,
+                        "separation": 0.0001251357079974369,
+                        "ties": 0,
+                        "variance": 2.0404517209748896e-06
+                      },
+                      "up": 5146
+                    },
+                    "2022": {
+                      "compact": {
+                        "auc": 0.5187683084678792,
+                        "balanced": 0.5108767007908639,
+                        "brier": 0.24994539033127366,
+                        "contrast": -6.60090015561722e-05,
+                        "correct": 1419,
+                        "excess": -5.4818788813693065e-05,
+                        "level": 6.834692350987348e-06,
+                        "log_excess": -0.00010964131215041029,
+                        "mean": 0.498736315796223,
+                        "oracle_excess": -6.650736938518254e-05,
+                        "positive": 631,
+                        "separation": 0.00013202045592997091,
+                        "ties": 0,
+                        "variance": 4.355520391491341e-06
+                      },
+                      "last_accuracy": 0.5158045977011494,
+                      "last_auc": 0.5158110844806124,
+                      "prior_brier": 0.25000020912008736,
+                      "prior_log": 0.6931475988001212,
+                      "rate": 0.5021551724137931,
+                      "rows": 2784,
+                      "sequence": {
+                        "auc": 0.5073889312086737,
+                        "balanced": 0.5,
+                        "brier": 0.250274004301251,
+                        "contrast": -1.1100972221540103e-05,
+                        "correct": 1398,
+                        "excess": 0.00027379518116366075,
+                        "level": 0.00028247383045256456,
+                        "log_excess": 0.0005480426666822913,
+                        "mean": 0.5191059163111293,
+                        "oracle_excess": -1.3532537509408638e-05,
+                        "positive": 2784,
+                        "separation": 2.2202356942280232e-05,
+                        "ties": 0,
+                        "variance": 2.422322932627008e-06
+                      },
+                      "up": 1398
+                    },
+                    "2023": {
+                      "compact": {
+                        "auc": 0.5263019973167176,
+                        "balanced": 0.5173755743574644,
+                        "brier": 0.24986066332824455,
+                        "contrast": -0.00012712874166307184,
+                        "correct": 1485,
+                        "excess": -0.00014133539332214506,
+                        "level": -1.9149101254546728e-05,
+                        "log_excess": -0.00028267809015403156,
+                        "mean": 0.5004163568299208,
+                        "oracle_excess": -0.000556989316959855,
+                        "positive": 1846,
+                        "separation": 0.0002546984216178494,
+                        "ties": 0,
+                        "variance": 4.9424495954797365e-06
+                      },
+                      "last_accuracy": 0.5088152327221439,
+                      "last_auc": 0.5084484041045354,
+                      "prior_brier": 0.2500019987215667,
+                      "prior_log": 0.6931511780030909,
+                      "rate": 0.5208039492242595,
+                      "rows": 2836,
+                      "sequence": {
+                        "auc": 0.49464065885396036,
+                        "balanced": 0.5,
+                        "brier": 0.24959509527972115,
+                        "contrast": 1.9782719175522958e-05,
+                        "correct": 1477,
+                        "excess": -0.0004069034418455464,
+                        "level": -0.00042912707918945514,
+                        "log_excess": -0.0008140031559675798,
+                        "mean": 0.5184215248911924,
+                        "oracle_excess": -0.000412579387548323,
+                        "positive": 2836,
+                        "separation": -3.963405350670968e-05,
+                        "ties": 0,
+                        "variance": 2.440918168367112e-06
+                      },
+                      "up": 1477
+                    },
+                    "2024": {
+                      "compact": {
+                        "auc": 0.526469453278889,
+                        "balanced": 0.5131874367892335,
+                        "brier": 0.249901319723181,
+                        "contrast": -0.00010717504364472255,
+                        "correct": 1444,
+                        "excess": -9.858034524756754e-05,
+                        "level": 3.759450496320057e-06,
+                        "log_excess": -0.0001971695603047996,
+                        "mean": 0.5011242869536972,
+                        "oracle_excess": -0.00010337481542507798,
+                        "positive": 1941,
+                        "separation": 0.00021435106040146312,
+                        "ties": 0,
+                        "variance": 4.835247900736306e-06
+                      },
+                      "last_accuracy": 0.5291193181818182,
+                      "last_auc": 0.529158038896217,
+                      "prior_brier": 0.24999990006842857,
+                      "prior_log": 0.6931469806968018,
+                      "rate": 0.4989346590909091,
+                      "rows": 2816,
+                      "sequence": {
+                        "auc": 0.5065623179340767,
+                        "balanced": 0.5,
+                        "brier": 0.25037882628552877,
+                        "contrast": -1.24357351435275e-05,
+                        "correct": 1405,
+                        "excess": 0.0003789262171002006,
+                        "level": 0.00038932011172356044,
+                        "log_excess": 0.0007583652777246597,
+                        "mean": 0.518692066091949,
+                        "oracle_excess": -1.1428914304528748e-05,
+                        "positive": 2816,
+                        "separation": 2.4871583199193026e-05,
+                        "ties": 0,
+                        "variance": 2.041840520161653e-06
+                      },
+                      "up": 1405
+                    },
+                    "all": {
+                      "compact": {
+                        "auc": 0.5224644088575832,
+                        "balanced": 0.5125091319520643,
+                        "brier": 0.24989511177214413,
+                        "contrast": -0.0001270324660724039,
+                        "correct": 9594,
+                        "excess": -0.000105125835006048,
+                        "level": 1.2681946581495112e-05,
+                        "log_excess": -0.00021026574246707508,
+                        "mean": 0.4981009356990035,
+                        "oracle_by_year_excess": -0.00017257598878576177,
+                        "oracle_excess": -0.00012405781821384076,
+                        "positive": 5166,
+                        "separation": 0.0002540710424817072,
+                        "ties": 0,
+                        "variance": 9.22468448474878e-06,
+                        "within_year_auc": 0.5255602484905282
+                      },
+                      "last_accuracy": 0.502771855010661,
+                      "last_auc": 0.5027473485457595,
+                      "prior_brier": 0.2500002376071502,
+                      "prior_log": 0.6931476557742471,
+                      "rate": 0.5024520255863539,
+                      "rows": 18760,
+                      "sequence": {
+                        "auc": 0.5121173598994089,
+                        "balanced": 0.5,
+                        "brier": 0.25024536677872194,
+                        "contrast": -2.9890047965677105e-05,
+                        "correct": 9426,
+                        "excess": 0.0002451291715717674,
+                        "level": 0.000272684620035648,
+                        "log_excess": 0.0004906299612404963,
+                        "mean": 0.5191533625586432,
+                        "oracle_by_year_excess": -0.00010064483948069605,
+                        "oracle_excess": -3.38054850901881e-05,
+                        "positive": 18760,
+                        "separation": 5.978153366037464e-05,
+                        "ties": 0,
+                        "variance": 2.3345995018297927e-06,
+                        "within_year_auc": 0.5204681046576962
+                      },
+                      "up": 9426
+                    }
+                  }
+                }
+              }
+            },
+            "gradient_calls": 0,
+            "host_cleared": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_HOST_20261220T032830834008Z.json",
+              "sha256": "2707033889e33c1e5b757f2341938fe5307f63103b9c4a231a7844266ca97fae"
+            },
+            "interpretation": "The actual 48 batches reverse the sign of the first 32. The expected sign of the complete schedule over all shifts and the entire TRAIN sign are negative. The 2023 extension ranks in 16 of 276 at least as high and 2024 in 1 of 277. Overlapping deterministic placements, no iid or randomization claim. A positive score favors continuation of either side. At INITIAL only. No actual AdamW attribution or out-of-sample evidence.",
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PLAN.json",
+              "sha256": "0f6624f9df042524040f16689ee851ffcb7a5d4a8460b4353664fe7b78fe30de"
+            },
+            "prior": 0.499952018261103,
+            "reference_replay": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+              "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+            },
+            "sampling_question": "Before proposing any further experiment, use SCHEDULE_COVERAGE aggregate TRAIN counts only. Does changing only the sampling unit reduce coverage risk for both INITIAL scores? Match the fixed 32 prefix, 12 x 256 per year, identical eligible full rows and unused tails. Compare the observed circular design distribution with exact design means and finite-population variances under uniform sampling of 3072 distinct eligible issue rows in each year. No draw, seed, model or selection. Require lower total variance for both coordinates without an annual increase for either before treating the idea as a coverage improvement. Check both original arms and timing separately only as already recorded. No training proposal on a failed check.",
+            "sampling_review": {
+              "checks": 58,
+              "conclusion": "The level variance decreases every year, but the continuation variance increases every year including 2023. No sampler change or new training proposal.",
+              "decision": "REJECT_ROW_SAMPLING_AS_JOINT_IMPROVEMENT",
+              "definition": "Exact design comparison. Each annual circular shift has equal weight. Against it, uniform sampling without replacement of 3072 of the same eligible rows in each year. The first 8192 rows stay fixed and all four partial tails stay out. Variances are across hypothetical placements of known rows, with no assumptions about independence of market outcomes.",
+              "passed": false,
+              "question_policy_sha256": "8e8127eba1ccaeb364e714aae6ab02f24963c911faeec7d02a1d3543d0bc4748",
+              "results": {
+                "continuation": {
+                  "annual": {
+                    "2021": {
+                      "circular_sd": 0.007996610869737285,
+                      "mean": -0.0038501370696307604,
+                      "row_sd": 0.008382576127876556,
+                      "row_variance_lower": false,
+                      "variance_ratio": 1.0988618264347354
+                    },
+                    "2022": {
+                      "circular_sd": 0.008013616015739118,
+                      "mean": -0.0031774961009982073,
+                      "row_sd": 0.008437736095382859,
+                      "row_variance_lower": false,
+                      "variance_ratio": 1.108650911622202
+                    },
+                    "2023": {
+                      "circular_sd": 0.007244770849606647,
+                      "mean": -0.003184274520617549,
+                      "row_sd": 0.00843571032537078,
+                      "row_variance_lower": false,
+                      "variance_ratio": 1.355794941786677
+                    },
+                    "2024": {
+                      "circular_sd": 0.007821812439169832,
+                      "mean": -0.004998399429731637,
+                      "row_sd": 0.008435422502731035,
+                      "row_variance_lower": false,
+                      "variance_ratio": 1.1630513354800132
+                    }
+                  },
+                  "combined": {
+                    "circular_sd": 0.0023326388136181513,
+                    "mean": -0.006700273494820677,
+                    "row_sd": 0.002526868026843255,
+                    "row_variance_lower": false,
+                    "variance_ratio": 1.1734649571935925
+                  },
+                  "extension": {
+                    "circular_sd": 0.0038877313560302523,
+                    "mean": -0.0038025767802445385,
+                    "row_sd": 0.004211446711405425,
+                    "row_variance_lower": false,
+                    "variance_ratio": 1.1734649571935925
+                  },
+                  "passes": false
+                },
+                "level": {
+                  "annual": {
+                    "2021": {
+                      "circular_sd": 0.010818392619905172,
+                      "mean": -0.0031339544546609846,
+                      "row_sd": 0.008411583086236839,
+                      "row_variance_lower": true,
+                      "variance_ratio": 0.6045469029079209
+                    },
+                    "2022": {
+                      "circular_sd": 0.01035094149015784,
+                      "mean": -0.0013357226652153684,
+                      "row_sd": 0.008468257150235662,
+                      "row_variance_lower": true,
+                      "variance_ratio": 0.6693116241488873
+                    },
+                    "2023": {
+                      "circular_sd": 0.012677767480005764,
+                      "mean": -0.0017037136031091405,
+                      "row_sd": 0.008467195072859705,
+                      "row_variance_lower": true,
+                      "variance_ratio": 0.44606029418415466
+                    },
+                    "2024": {
+                      "circular_sd": 0.01302048279726825,
+                      "mean": 0.005424062843174636,
+                      "row_sd": 0.00846392716009962,
+                      "row_variance_lower": true,
+                      "variance_ratio": 0.4225612399203845
+                    }
+                  },
+                  "combined": {
+                    "circular_sd": 0.003531977251646469,
+                    "mean": 0.00032041983250537996,
+                    "row_sd": 0.002535832250451828,
+                    "row_variance_lower": true,
+                    "variance_ratio": 0.5154721975400232
+                  },
+                  "extension": {
+                    "circular_sd": 0.005886628752744115,
+                    "mean": -0.00018733196995271426,
+                    "row_sd": 0.00422638708408638,
+                    "row_variance_lower": true,
+                    "variance_ratio": 0.5154721975400232
+                  },
+                  "passes": true
+                }
+              },
+              "source": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+                "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+              },
+              "verification": "Per year and coordinate, identical expectation as a rational. For row sampling, compute sum variance m(N-m)/(N-1) times finite population variance with denominator N. Verify independently by joint inclusion probabilities on all original counts and against exact enumeration of all 84 subsets of a nine-row example. Circular moments verified against the independent enumeration. No draw or seed."
+            },
+            "sequence_forwards": 0,
+            "source_sha256": {
+              "unvisited": "6cdf35d9a2c9db26e8860a44cf1f88e88bc4e3f1295abb301365b9fee5fd4c7a",
+              "visited": "43783a1d06c6dacdbb77f14217aa504840f949f56865afe37536f856758d5e45"
+            },
+            "sources": 138,
+            "summary": {
+              "combined": {
+                "actual": {
+                  "counts": [
+                    4789,
+                    4688,
+                    4640,
+                    4646,
+                    65,
+                    52
+                  ],
+                  "descent": 0.0026127521734438143,
+                  "total_rows": 20480,
+                  "unique": 18880,
+                  "valid": 18763
+                },
+                "at_least_actual": 831921,
+                "equal_actual": 241,
+                "mean": -0.006700273494820677,
+                "placements": 5148583488,
+                "positive": 19591984,
+                "sd": 0.0023326388136181513,
+                "zero": 247
+              },
+              "extension": {
+                "actual": {
+                  "counts": [
+                    2922,
+                    2735,
+                    2729,
+                    2830,
+                    40,
+                    35
+                  ],
+                  "descent": 0.011719132666862947,
+                  "total_rows": 12288,
+                  "unique": 11291,
+                  "valid": 11216
+                },
+                "at_least_actual": 831921,
+                "equal_actual": 241,
+                "mean": -0.003802576780244539,
+                "placements": 5148583488,
+                "positive": 832249780,
+                "sd": 0.0038877313560302523,
+                "zero": 72489
+              },
+              "prefix": {
+                "counts": [
+                  1867,
+                  1953,
+                  1911,
+                  1816,
+                  25,
+                  17
+                ],
+                "descent": -0.011046818566684886,
+                "total_rows": 8192,
+                "unique": 7589,
+                "valid": 7547
+              },
+              "train": {
+                "counts": [
+                  64453,
+                  65624,
+                  64894,
+                  63789,
+                  932,
+                  891
+                ],
+                "descent": -0.00401581403872763,
+                "total_rows": 283363,
+                "unique": 260583,
+                "valid": 258760
+              },
+              "unvisited": {
+                "counts": [
+                  59664,
+                  60936,
+                  60254,
+                  59143,
+                  867,
+                  839
+                ],
+                "descent": -0.004532215008076243,
+                "total_rows": 262883,
+                "unique": 241703,
+                "valid": 239997
+              },
+              "years": {
+                "2021": {
+                  "extension": {
+                    "actual": {
+                      "counts": [
+                        669,
+                        696,
+                        701,
+                        713,
+                        9,
+                        10
+                      ],
+                      "descent": -0.002442171583725896,
+                      "total_rows": 3072,
+                      "unique": 2798,
+                      "valid": 2779
+                    },
+                    "at_least_actual": 107,
+                    "equal_actual": 1,
+                    "mean": -0.003850137069630761,
+                    "placements": 244,
+                    "positive": 72,
+                    "sd": 0.007996610869737285,
+                    "zero": 0
+                  },
+                  "full_batches": 276,
+                  "tail_rows": 199,
+                  "unvisited": {
+                    "counts": [
+                      13380,
+                      13774,
+                      13528,
+                      13455,
+                      182,
+                      191
+                    ],
+                    "descent": -0.003918239249595554,
+                    "total_rows": 59591,
+                    "unique": 54510,
+                    "valid": 54137
+                  },
+                  "visited": {
+                    "counts": [
+                      2536,
+                      2649,
+                      2612,
+                      2529,
+                      34,
+                      27
+                    ],
+                    "descent": -0.008700096662241525,
+                    "total_rows": 11264,
+                    "unique": 10387,
+                    "valid": 10326
+                  },
+                  "with_prefix": {
+                    "actual": {
+                      "counts": [
+                        2536,
+                        2649,
+                        2612,
+                        2529,
+                        34,
+                        27
+                      ],
+                      "descent": -0.008700096662241525,
+                      "total_rows": 11264,
+                      "unique": 10387,
+                      "valid": 10326
+                    },
+                    "at_least_actual": 107,
+                    "equal_actual": 1,
+                    "mean": -0.009084087249306488,
+                    "placements": 244,
+                    "positive": 0,
+                    "sd": 0.002180893873564714,
+                    "zero": 0
+                  }
+                },
+                "2022": {
+                  "extension": {
+                    "actual": {
+                      "counts": [
+                        720,
+                        669,
+                        679,
+                        717,
+                        10,
+                        8
+                      ],
+                      "descent": 0.014485567749943919,
+                      "total_rows": 3072,
+                      "unique": 2803,
+                      "valid": 2785
+                    },
+                    "at_least_actual": 6,
+                    "equal_actual": 1,
+                    "mean": -0.003177496100998207,
+                    "placements": 276,
+                    "positive": 93,
+                    "sd": 0.008013616015739118,
+                    "zero": 0
+                  },
+                  "full_batches": 276,
+                  "tail_rows": 225,
+                  "unvisited": {
+                    "counts": [
+                      15287,
+                      15651,
+                      15642,
+                      15468,
+                      222,
+                      226
+                    ],
+                    "descent": -0.003967146733606015,
+                    "total_rows": 67809,
+                    "unique": 62496,
+                    "valid": 62048
+                  },
+                  "visited": {
+                    "counts": [
+                      720,
+                      669,
+                      679,
+                      717,
+                      10,
+                      8
+                    ],
+                    "descent": 0.014485567749943919,
+                    "total_rows": 3072,
+                    "unique": 2803,
+                    "valid": 2785
+                  },
+                  "with_prefix": null
+                },
+                "2023": {
+                  "extension": {
+                    "actual": {
+                      "counts": [
+                        764,
+                        680,
+                        713,
+                        679,
+                        14,
+                        7
+                      ],
+                      "descent": 0.008138833024226121,
+                      "total_rows": 3072,
+                      "unique": 2857,
+                      "valid": 2836
+                    },
+                    "at_least_actual": 16,
+                    "equal_actual": 1,
+                    "mean": -0.0031842745206175486,
+                    "placements": 276,
+                    "positive": 79,
+                    "sd": 0.0072447708496066465,
+                    "zero": 0
+                  },
+                  "full_batches": 276,
+                  "tail_rows": 28,
+                  "unvisited": {
+                    "counts": [
+                      15270,
+                      15716,
+                      15426,
+                      15371,
+                      235,
+                      226
+                    ],
+                    "descent": -0.0037048294896075916,
+                    "total_rows": 67612,
+                    "unique": 62244,
+                    "valid": 61783
+                  },
+                  "visited": {
+                    "counts": [
+                      764,
+                      680,
+                      713,
+                      679,
+                      14,
+                      7
+                    ],
+                    "descent": 0.008138833024226121,
+                    "total_rows": 3072,
+                    "unique": 2857,
+                    "valid": 2836
+                  },
+                  "with_prefix": null
+                },
+                "2024": {
+                  "extension": {
+                    "actual": {
+                      "counts": [
+                        769,
+                        690,
+                        636,
+                        721,
+                        7,
+                        10
+                      ],
+                      "descent": 0.02669430147700765,
+                      "total_rows": 3072,
+                      "unique": 2833,
+                      "valid": 2816
+                    },
+                    "at_least_actual": 1,
+                    "equal_actual": 1,
+                    "mean": -0.004998399429731637,
+                    "placements": 277,
+                    "positive": 60,
+                    "sd": 0.007821812439169832,
+                    "zero": 0
+                  },
+                  "full_batches": 277,
+                  "tail_rows": 31,
+                  "unvisited": {
+                    "counts": [
+                      15727,
+                      15795,
+                      15658,
+                      14849,
+                      228,
+                      196
+                    ],
+                    "descent": -0.006460068343401741,
+                    "total_rows": 67871,
+                    "unique": 62453,
+                    "valid": 62029
+                  },
+                  "visited": {
+                    "counts": [
+                      769,
+                      690,
+                      636,
+                      721,
+                      7,
+                      10
+                    ],
+                    "descent": 0.02669430147700765,
+                    "total_rows": 3072,
+                    "unique": 2833,
+                    "valid": 2816
+                  },
+                  "with_prefix": null
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+              "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
+            },
+            "training_authorized": false,
+            "verification": "Recalculated counts with integer interpolation, explicit annual ring rotations, exact binary64 prior as a rational, two different pairs of years and bisect on the other pair. Verified ordered supports, counts, ties, first two moments and all comparison counts."
+          },
           "passage_side_rank": {
             "TEST_authorized": false,
             "all_six_minutes_checked": true,
@@ -22597,7 +24569,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -23999,8 +25971,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CLOSED_SIGNS_20261220_001/TERMINAL.json",
-      "sha256": "4708b710a84e13ef909099b9eb3d30607c18f83f13b186e7d49b7100c0e3d48f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+      "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -24014,9 +25986,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "CLOSED_SIGNS 001 complete. All five observed clocks, exact adjacent M5 replay and ten matched TRAIN signs with a fixed +60 forecast. No fit, DEV, TEST, selection or promotion.",
+    "latest_terminal_evidence_scope": "SCHEDULE_COVERAGE 001 complete. Exact 80 supports and all annual circular TRAIN placements at INITIAL. No model load, fit, DEV, TEST, selection or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_closed_signs",
+    "latest_terminal_role": "paired_passage_schedule_coverage",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -24029,7 +26001,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
+    "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -24081,7 +26053,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T03:18:45.784304+00:00",
+    "observed_utc": "2026-12-20T03:40:17.039613+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -24323,7 +26295,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -26318,6 +28290,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCALE_20261219_001/TERMINAL.json",
       "sha256": "bd83051c811692cbd8c90b66dbe5e6bd36cbb38f2a195b784733c380ef6a849f"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_schedule_coverage_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/CLAIM.json",
+      "sha256": "2d8ddc0260a0f219ff6fa3e7a294f7c7465a8cff0d2e16e96cf539723f4cb194"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "81a30761a38d008a8791a2907c996ec88b25cf56a0ec7c8553b3c96d18383562"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_FINAL.receipt.json",
+      "sha256": "e418126f9c21bd51b188d582a2a7a00f363cd905c0173e42a76511545faaad2e"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PLAN.json",
+      "sha256": "0f6624f9df042524040f16689ee851ffcb7a5d4a8460b4353664fe7b78fe30de"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_PREFLIGHT.json",
+      "sha256": "39ed967bc7407b3b2b67867362abec465d3812de25f7e2f73732018059a9ed3d"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "039f0f077f792fbbb01472780425f5b4a9667866455f715effd9ccba6eb35f40"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/RESULT.json",
+      "sha256": "731a0d4faf4e69dd71764bff82806cbfb204f706b3c4601d9ead94228a60ba70"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001_SOURCE.receipt.json",
+      "sha256": "8021251006d1bc6b6d3d12d14fa9c10b5f488ec6b9ccf0f05f62679028710ba7"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SCHEDULE_COVERAGE_20261220_001/TERMINAL.json",
+      "sha256": "83aa825c2ddc265e8fa48e99524e670a7376976a831f06231f17664a398b08ad"
     },
     "training_authorized": false
   },
@@ -34447,14 +36464,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Determine whether the adjacent M5 side-pressure mismatch reflects sparse coverage of the fixed TRAIN schedule. Before any fit, check the actual +1440 INITIAL conditional direction score on the 80 ordered batches, including the first 32 and next 48 separately. For each year compare the observed extension with all circular shifts of its exact 12 full-batch positions on the original eligible grid, retaining the prefix, tail and frozen grouping. No selected shift, seed, model, optimizer update, refit, DEV, TEST or relaunch. Reuse archived evidence first, require exact new admission for any missing payload check.",
-  "observed_utc": "2026-12-20T03:18:45.784304+00:00",
+  "next_action": "Check whether sequence ranking at frozen step 80 persists within issuance months on the same 239936 unvisited TRAIN observations at +60. Compare directly to the already checked compact model, ORIGINAL 0.5 M5 ATR, common adjacent mask and issue-time months. Separate level and within-month Brier from ranking and compare to the preceding month using forecasts available before outcome filtering. Check both arms by year including 2023. Require no future information for references, same prior, source rows, logits and previous totals. Archive first. Exact new admission for missing payload evidence only. No fit, blend, change to sampling, DEV, TEST or relaunch.",
+  "observed_utc": "2026-12-20T03:40:17.039613+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CLOSED_SIGNS_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SCHEDULE_COVERAGE_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

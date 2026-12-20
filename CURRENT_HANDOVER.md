@@ -6,16 +6,91 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### SCHEDULE_COVERAGE 001 avventer kvalifisering
+### SCHEDULE_COVERAGE 001 er fullført. De 48 siste batchene snudde startsignalet
 
-Ingen ny trening. [Kontrollen](gx1/audit/native_m5_passage_schedule_coverage_v1.py)
-binder bare de åtte opprinnelige TRAIN-filene for 2021–2024. Ingen
-modellinnlasting. Gjenskap støtte per steg og de ti summene ved INITIAL
-til +1 440 fra CLOSED_SIGNS. Skill første 32 batcher fra de neste 48.
-Hold de første 32 fast og de ufullstendige årsavslutningene utenfor.
-Sammenlign med alle sirkulære forskyvninger av de samme tolv posisjonene
-per år. Ingen valg av forskyvning, modell, DEV eller TEST. Se policy
-for eksakt status og gjenværende adgang.
+Ingen aktiv eller klargjort plan. MFIT er forbrukt og forkastet.
+Ingen ny trening, DEV eller TEST. Ingen påvist edge. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_schedule_coverage`.
+
+**Ved steg 80.** På entydige treff med kjent og ulik tilstøtende M5-slutt
+valgte sekvensmodellen OPP hver gang. Ved +60 var dette 239 936 av
+239 936 utenfor vektoppdateringene. Tabellen bruker de opprinnelige
+prognosene ved +1 440 for samme terskel på 0,5 M5-ATR. Brier viser
+modellens tap minus startmodellens i milliondeler. Lavere er bedre.
+
+| TRAIN | Antall | OPP observert | OPP sekvens | AUC sekvens | Brier sekvens | AUC kompakt | Brier kompakt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Brukt | 18 763 | 50,25 % | 51,92 % | 0,512159 | +241,96 | 0,522515 | −105,10 |
+| Øvrig | 239 997 | 49,97 % | 51,89 % | 0,500610 | +369,44 | 0,502816 | −3,95 |
+| 2023 brukt | 2 836 | 52,08 % | 51,84 % | 0,494633 | −406,89 | 0,526302 | −141,33 |
+| 2023 øvrig | 61 783 | 49,68 % | 51,86 % | 0,501777 | +464,48 | 0,504647 | −7,51 |
+
+I 2023 traff sekvensen nivået i batchene, selv om rangeringen var svak.
+På øvrig TRAIN samlet utgjorde feilen i gjennomsnittet +368,462
+milliondeler mot prior, prognosevariansen +2,571 og retningsskillet
+−1,597. Selv beste felles additive forskyvning uten avkorting med kjent
+fasit ga +0,891 mot prior. Ved +60 var tilsvarende +0,749 og AUC
+0,500658 mot kompakt 0,502847. Ingen korreksjon brukt. Kompakt tapte
+mot prior i 2022. Dette er gjenbrukt TRAIN med overlappende vinduer.
+
+**Ved INITIAL.** [Kontrollen](gx1/audit/native_m5_passage_schedule_coverage_v1.py)
+gjenskapte 80 batcher i rekkefølge, støtten i hver, radidentitet og alle
+ti tidligere summer. De to tallene er negative deriverte av tapet per
+utstedelse ved +1 440. Videreføring øker logaritmen av betinget OPP-odds
+etter oppgang og senker den etter nedgang. Nivå øker den likt ved alle
+entydige treff. Hold treffmasse, tid og tvetydighet fast.
+
+| Utvalg | Utstedelser | Videreføring | OPP-nivå |
+| --- | ---: | ---: | ---: |
+| Første 32 | 8 192 | −0,011047 | +0,001082 |
+| Neste 48 | 12 288 | +0,011719 | +0,003747 |
+| Alle 80 | 20 480 | +0,002613 | +0,002681 |
+| Øvrig TRAIN | 262 883 | −0,004532 | −0,000209 |
+| Hele TRAIN | 283 363 | −0,004016 | ≈0 |
+
+**Hvor spesielt var utvalget?** De første 32 batchene i 2021 sto fast.
+Vi forskjøv de tolv posisjonene samlet innen hvert års tillatte hele
+batcher. De fire ufullstendige sluttbatchene forble utenfor. Med lik
+vekt på alle 5 148 583 488 kombinasjoner var gjennomsnittlig videreføring
+for 80 batcher −0,006700. Bare 19 591 984 (0,381 %) var positive og
+831 921 (0,0162 %) var minst like høye som observert. Nivået var
+positivt i 54,22 %. Begge var positive i 0,258 %. Plasseringene
+overlapper. Dette er beskrivende andeler uten statistisk signifikanstest.
+
+| Tolv batcher | Videreføring | Snitt alle plasseringer | Minst like høy | OPP-nivå |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | −0,002442 | −0,003850 | 107 av 244 | −0,006467 |
+| 2022 | +0,014486 | −0,003177 | 6 av 276 | +0,002485 |
+| 2023 | +0,008139 | −0,003184 | 16 av 276 | +0,020390 |
+| 2024 | +0,026694 | −0,004998 | 1 av 277 | −0,001421 |
+
+Tar vi ut ett år om gangen fra de 80, snur OPP-nivå bare uten 2023.
+Videreføring snur bare uten 2024. Ingen enkeltbatch snur fortegnene.
+Kun i en etterberegning vektet vi de samme INITIAL-tallene med
+sekvensens loggede klippefaktorer og tidsvektene fra β₁ = 0,9.
+Videreføring ble −0,000168 med klipping alene og +0,013784 med begge.
+OPP-nivå ble +0,006902 med begge. Loggen har normer. Faktiske
+retningsgradienter underveis og årsaken til OPP-skjevheten er uavklart.
+
+**Beslutning.** Behold originalen som kontroll. Ikke velg en gunstig
+forskyvning. Kontrollert analytisk med samme antall rader uten
+tilbakelegging per år, uten å trekke noen utvalg. Enkeltradtrekk
+senket variansen i OPP-nivå med 48,5 %, men økte den for videreføring
+med 17,3 % samlet og 35,6 % i 2023. Kravet om bedring i begge falt.
+Ingen endring av sampler, vekter eller inndata.
+
+Kilde `cbdcce5cd`, plan `0f6624f9df04`, terminal `83aa825c2ddc`, resultat
+`731a0d4faf4e`, SOURCE `8021251006d1`, FINAL `e418126f9c21`. 156 og 10
+medlemmer verifisert på samme disk. 76 tester. Uavhengig kontroll av
+fordelingen med 408 sjekker. Nivå og videreføring 307, prognoser 511,
+trekkemetode 58. Åtte TRAIN-filer. Ingen ny modellinnlasting, fremoverpass,
+gradient eller oppdatering. 63,83 s, 45 vaktsmålinger, maks 36 °C GPU,
+44 °C minne, 25,37 W og 79 MiB.
+
+**Neste kontroll.** Undersøk sekvensens rangering og Brier innen samme
+utstedelsesmåned mot kompakt ved +60 på de 239 936 radene. Gjenbruk
+arkiver først. Kvalifiser egen fryst engangsplan for eventuelle manglende
+målinger. Ingen trening eller utvelgelse.
 
 ### CLOSED_SIGNS 001 er fullført. Utvalget til vektoppdateringene avviker fra resten av TRAIN
 
@@ -1201,7 +1276,8 @@ DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
 RANK 001, CONDITIONAL_INITIAL 001, CONDITIONAL_BATCHES 001, INTERLEAVE 001,
 M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
-COMPACT_D1 001, COMPACT_TIMING 001 og CLOSED_SIGNS 001 er forbrukt.
+COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001 og
+SCHEDULE_COVERAGE 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -1210,7 +1286,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se CLOSED_SIGNS 001 og COMPACT_TIMING 001 ovenfor.
+står uløst. Se SCHEDULE_COVERAGE 001 og CLOSED_SIGNS 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
@@ -1689,8 +1765,8 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Følg opp OPP-skjevhet og gradientkonflikt. Undersøk først dekningen av
-   treningsperiodene som beskrevet øverst.
+2. Følg opp OPP-skjevhet og retningsskille innen samme måned som
+   beskrevet øverst. Utvalget til de 80 stegene er kontrollert.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
