@@ -14,14 +14,44 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
 ### OPP-skjevhet ved +60
 
-Fryst kontroll [POST_HIT_LEVEL](gx1/audit/native_m5_post_hit_level_v1.py)
-bruker steg 1 109 og samme rader som POST_HIT_SCORE 002.
-[Retningsleddet](gx1/models/native_m5_close_level_v1.py) trekker fra
-middelavviket fra TRAIN-prior i tidligere tilgjengelige råprognoser på
-intervallet [t−7 døgn, t). Ingen etiketter i historikken. Samme terskel.
-Første treff, motsatt treff og lik kurs skal være bevart. Sammenlign
-månedlig absolutt skjevhet, Brier, loggtap, AUC og balansert treff før
-ny læring. Kjøringsstatus og engangsadgang følger policy.
+[POST_HIT_LEVEL](gx1/audit/native_m5_post_hit_level_v1.py) er fullført.
+Alle 388 678 utstedelser matchet steg 1 109. Rå sluttkurs ved +5 og +60
+ble kontrollert uavhengig mot hver fortegnsetikett. Tapet bruker rekkefølgen
+lik, høyere, lavere og deler på 288 horisonter og nominell batchstørrelse.
+Testen av gradientene skiller første treff, motsatt treff og endret sluttkurs.
+Fabrikk, normalisering og fryste vekter er gjenbrukt. Rekonstruksjon av
+LayerNorm, projeksjon, GELU og vektforskjell ga største avvik 1,26 × 10⁻⁷
+i loggodds. TRAIN-grunnleddet 0,012582 og bias 0,000150 er konstante.
+
+Faktisk OPP falt fra 55,53 % i januar til 45,99 % i juni 2026.
+Snittet av P(OPP gitt ulik kurs) steg fra 49,66 til 50,62 %.
+16 482 av 33 132 prognoser i H1 lå under ett prosentpoeng fra 50 %.
+Den faste terskelen forsterket nivådriften til 32,03 → 60,80 % OPP-valg.
+Av økningen på 0,03844 i gjennomsnittlige loggodds kom 74,77 % direkte fra
+global kontekst, 20,71 % fra basis, 11,42 % fra felles tidsrammer og −6,90 %
+fra M5-leddet. Avrunding og det gatede konstantleddet forklarer resten.
+Komponentene deler normalisering og aktivering. Dette isolerer bidrag til
+utgangen, ikke en årsak i én indikator. På TRAIN var globalleddets andel av
+månedlig samvariasjon med samlet loggodds 74,4 / 76,3 / 78,5 / 76,9 %.
+
+[Fratrekk av siste ukes nivåavvik](gx1/models/native_m5_close_level_v1.py)
+brukte bare tidligere råprognoser på [t−7 døgn, t), uten fasit.
+Lik kurs, første treff og ordnet vending var bevart. Ingen vektendring.
+
+| Gjenbrukt DEV | Månedlig absolutt OPP-avvik, pp | Treff % | Balansert % | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025 | 11,06 → 3,94 | 50,26 → 50,35 | 49,93 → 50,10 | 0,50268 → 0,50324 | 0,249865 → 0,249890 | 0,692877 → 0,692926 |
+| H1 2026 | 12,79 → 5,68 | 49,38 → 49,85 | 49,39 → 49,84 | 0,49453 → 0,50237 | 0,250301 → 0,250075 | 0,693749 → 0,693298 |
+| Q2 2026 | 8,49 → 7,70 | 49,88 → 50,02 | 50,15 → 50,27 | 0,50837 → 0,50915 | 0,250191 → 0,250115 | 0,693529 → 0,693378 |
+| Juni 2026 | 14,82 → 7,81 | 49,17 → 50,50 | 50,04 → 50,81 | 0,50748 → 0,50700 | 0,250616 → 0,250388 | 0,694382 → 0,693924 |
+
+**Forkastet.** I H1 endret bidraget til sannsynlighetsskillet mellom
+måneder seg fra −443 til −21 milliondeler. Innen måneder gikk bidraget
+fra +258 til +266. I 2025 svekket fratrekket skillet innen månedene
+fra +435 til +293 og begge tap økte. Bare Q2 slo TRAIN-prior på begge tap.
+Ingen ny edge eller skalering. Alle seks årsarkiver og 2 348 kontroller
+er bundet i `paired_path_goal.evidence.post_hit_level`. Neste avgrensning
+er det direkte globalleddet ved +60, uten å endre andre veier i modellen.
 
 ### Første hele epoke og fryst resultat
 
@@ -132,12 +162,7 @@ skillet innen måned med +258 milliondeler og nivåforskjeller mellom
 måneder med −443. Samlet forskjell i gjennomsnittlig P(OPP) mellom
 faktiske OPP og NED var −185 milliondeler. Beregnet ved å dele total
 kovarians i bidrag innen og mellom måneder, begge delt på variansen
-til fasiten. Årsaken til nivåendringene er uavklart.
-
-**Neste forskningsspørsmål.** Undersøk på TRAIN om det er mulig å
-skille endringer i modellens felles OPP-nivå fra reell rangering
-innen korte perioder. Bruk kun opplysninger som var kjent ved utstedelse.
-Hele månedens fasit er uegnet som korreksjon. Ingen ny epoke i dette målet.
+til fasiten. Nivåbidraget er undersøkt i POST_HIT_LEVEL ovenfor.
 
 <details>
 <summary>Retning gjennom første time på gjenbrukt DEV</summary>
