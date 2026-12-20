@@ -12,26 +12,37 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
-**RECENT 001 er fullført og forbrukt.** Begge modeller gjenskapte
-årstallene ved steg 80. Ingen oppdaterte vekter eller aktiv jobb.
-Se `paired_path_goal.evidence.passage_recent` og [månedstallene](#månedstall-ved-steg-80).
+**PAIR_RANK 001 er fullført og forbrukt.** Forkast det parvise
+tilleggstapet. De tolv utvalgene fra 2023 ga 2 790 rader med motpart
+av 2 818 sammenlignbare. Vi fant 93 032 OPP–NED-par med samme treffminutt
+innen samme batch. Parene deler rader. Begge startmodeller, alle
+kontrollresultater og kompaktmodellen stemte med referansen.
 
-**PAIR_RANK 001** prøver én ekstra tapskomponent i sekvensmodellens
-første gradient. [Kontrollen](gx1/audit/native_m5_passage_pair_rank_v1.py)
-bruker tolv opprinnelige utvalg fra 2023 ved samme INITIAL fra 2021–2023.
-Hvert par består av én OPP og én NED med samme treffminutt innen +60,
-kjent siste M5-retning og samme batch på 256 rader. Bidraget for hvert
-par er logistisk tap på forskjellen i logodds, ganget med 2 delt på
-antall treff i gruppen. Summen deles på 256 og legges til ordinært tap.
-Felles konstant kanselleres. Rader uten par beholder ordinært tap.
+[Kontrollen](gx1/audit/native_m5_passage_pair_rank_v1.py) gjaldt
+sekvensmodellens første foreslåtte endring fra samme INITIAL beregnet
+på 2021–2023. Tallene er gjennomsnitt over tolv separate beregninger.
+AUC sammenligner endringen i P(OPP) innen samme måned og treffminutt.
+Skille og Brier er endringstakt i milliondeler ved INITIAL. Positiv
+Brier betyr økende tap. Ingen ny modell ble trent.
 
-Krev motparter for over halvparten av de sammenlignbare radene og
-minst to treffminutter med par i hvert utvalg. Lås før 2024. Kontroller
-samme opprinnelige gradient, rader, dropout og kompaktmodell. Krev
-bedre positivt skille og rangering, bedre Brier og loggtap og ingen
-forverring i nivå, trefftid, tvetydighet eller samlet tap. Hele 2024
-og Q4 må bestå samlet og når hver kilde utelates etter tur.
-Mål lokale endringer ved INITIAL. Ingen oppdatering, DEV eller TEST.
+| Senere TRAIN | Rader | AUC før → med tillegg | Skille før → med tillegg | Brier før → med tillegg |
+|---|---:|---:|---:|---:|
+| 2024 | 64 831 | 0,500601 → 0,500303 | 0,519 → 0,173 | +1,146 → +0,753 |
+| Q4 | 15 992 | 0,501476 → 0,501053 | 1,360 → 1,094 | +0,419 → +0,118 |
+
+Tillegget dempet nivåbevegelsen. Rangering og skille ble svakere.
+Trefftid og samlet tap gikk mindre ned enn med originalen.
+Ingen av 13 kontroller besto for året eller Q4, heller ikke når ett
+utvalg ble utelatt. 160 tester og 2 902 numeriske etterkontroller
+besto, største regneavvik 1,12 × 10⁻¹⁶ eller mindre. Ingen tilgang til
+DEV-rader eller TEST. Kilde `6720126e4`, terminal `5cae69db0daf`,
+resultat `b8983d5da2e2`, SOURCE og FINAL verifisert med 270 og 10
+medlemmer på samme disk. Se `paired_path_goal.evidence.passage_pair_rank`.
+
+**Neste mål er en hel TRAIN-epoke.** Steg 80 brukte 20 480 av
+283 363 rader til oppdateringer. Av disse var 11 264 fra 2021 og
+3 072 fra hvert av 2022–2024. Behold opprinnelig tap som kontroll.
+Kontroller de fire sluttbatchene og gjenopptakelse før oppskalering.
 
 ### Nylig markedsretning fra 2024 – ingen påvist edge
 
