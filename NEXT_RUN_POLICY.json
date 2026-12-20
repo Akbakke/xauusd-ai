@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
-        "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
+        "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,8 +5520,8 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "SWING 001 stopped at SWING_STATE without result. Archived and consumed. Training closed.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_swing",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -8530,6 +8530,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
           "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_swing_20261220_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/CLAIM.json",
+          "sha256": "0f2dc103eae7e0c60c2621012bafc2b34bbed9a8f1c04dbaa52fc9255641f578"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_CUDA_PREFLIGHT.json",
+          "sha256": "4661fea516439fb5c161a65866a8f7c155e291268e7cacd50a14b8bcfcc59465"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_FINAL.receipt.json",
+          "sha256": "fa4f547935bd97ffcdaa664868fdd5f7ea0be7ae15f30016a7815cf1a41b6ce1"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_PLAN.json",
+          "sha256": "f3118f2d8c3e8d3737070d742e9021ca7cef458ec54c958c05d86bcb560c7844"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_PREFLIGHT.json",
+          "sha256": "edc0424c20ecceff1526939c33f1f5cdf2ee39687e039efca05c350e0996e0ed"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_SOURCE_QUALIFICATION.json",
+          "sha256": "33c06eb246657d23d3919ec349cd8a46f0e8a069ec8eb7b8773a4e6b398e020f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/RESULT.json",
+          "sha256": "733a95d884989af36483b3f54bc121a952a04f5b9832069d141aac5bf5c12354"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_SOURCE.receipt.json",
+          "sha256": "96ca3b2f2ac7a38f4bbac21dae2e0eb1487e6bda941c8ab382c5ed6f3e5c1af6"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
+          "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
         },
         "training_authorized": false
       },
@@ -12735,7 +12780,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
+      "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -12817,7 +12862,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T06:52:34.571589+00:00",
+      "observed_utc": "2026-12-20T07:04:33.794146+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -12851,7 +12896,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
+        "current_milestone": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -31683,6 +31728,183 @@
               "max_error": 0.0
             }
           },
+          "passage_swing": {
+            "all_observed_code_cells_have_directional_loss_contact": true,
+            "checkpoint_sha256": "0102b61a6f5d9c0976b834a87c0b0aa4ed90f7d48c2287455b26c9fad5aa721d",
+            "comparison": {
+              "2023": {
+                "original": {
+                  "actual_down": 934,
+                  "actual_up": 932,
+                  "all_valid": {
+                    "down": 0,
+                    "rows": 2048,
+                    "ties": 0,
+                    "up": 2048
+                  },
+                  "auc": 0.5189422484859068,
+                  "brier": 0.2503545360546526,
+                  "down": 0,
+                  "hit_brier": 0.0009910547189667593,
+                  "hits": 2015,
+                  "known_hit": 2017,
+                  "log_loss": 0.6938567104759662,
+                  "mean_hit": 0.9999528018170417,
+                  "mean_p_up": 0.5186786111984618,
+                  "prefix": 1.7331679667571822,
+                  "rows": 2048,
+                  "side": 0.6938807587227102,
+                  "unique": 1879,
+                  "up": 1866
+                },
+                "pooled": {
+                  "actual_down": 934,
+                  "actual_up": 932,
+                  "all_valid": {
+                    "down": 0,
+                    "rows": 2048,
+                    "ties": 0,
+                    "up": 2048
+                  },
+                  "auc": 0.5158049278106074,
+                  "brier": 0.25035736609902715,
+                  "down": 0,
+                  "hit_brier": 0.0009910489888399832,
+                  "hits": 2015,
+                  "known_hit": 2017,
+                  "log_loss": 0.6938623778547054,
+                  "mean_hit": 0.9999539678904636,
+                  "mean_p_up": 0.5185366112711483,
+                  "prefix": 1.7317388553191186,
+                  "rows": 2048,
+                  "side": 0.6938894652138475,
+                  "unique": 1879,
+                  "up": 1866
+                }
+              },
+              "all": {
+                "original": {
+                  "actual_down": 3739,
+                  "actual_up": 3768,
+                  "all_valid": {
+                    "down": 0,
+                    "rows": 8182,
+                    "ties": 0,
+                    "up": 8182
+                  },
+                  "auc": 0.48922323600040657,
+                  "brier": 0.25033180242991926,
+                  "down": 0,
+                  "hit_brier": 0.0005098980596236864,
+                  "hits": 8104,
+                  "known_hit": 8107,
+                  "log_loss": 0.6938113522792678,
+                  "mean_hit": 0.9994508522817525,
+                  "mean_p_up": 0.5188465410654166,
+                  "prefix": 1.7076447067510092,
+                  "rows": 8192,
+                  "side": 0.6937466937930837,
+                  "unique": 7553,
+                  "up": 7507
+                },
+                "pooled": {
+                  "actual_down": 3739,
+                  "actual_up": 3768,
+                  "all_valid": {
+                    "down": 0,
+                    "rows": 8182,
+                    "ties": 0,
+                    "up": 8182
+                  },
+                  "auc": 0.4853119752831945,
+                  "brier": 0.25033007334575147,
+                  "down": 0,
+                  "hit_brier": 0.0005089483128432392,
+                  "hits": 8104,
+                  "known_hit": 8107,
+                  "log_loss": 0.6938078895825264,
+                  "mean_hit": 0.9994555343043643,
+                  "mean_p_up": 0.5187458317412645,
+                  "prefix": 1.707286083151047,
+                  "rows": 8192,
+                  "side": 0.6937481629548939,
+                  "unique": 7553,
+                  "up": 7507
+                }
+              }
+            },
+            "decision": "Preserve the original swing definition. Neither model consistently benefits from distinguishing expansion and contraction in this reused TRAIN panel. Sequence forecasts UP for every valid issue in both variants. No improved model or economic inference.",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_FINAL.receipt.json",
+              "sha256": "fa4f547935bd97ffcdaa664868fdd5f7ea0be7ae15f30016a7815cf1a41b6ce1"
+            },
+            "missing_code_cells": [
+              "compact:history:D1:4",
+              "compact:history:H4:4",
+              "compact:snapshot:D1:4",
+              "compact:snapshot:H4:4",
+              "sequence:history:D1:4",
+              "sequence:history:H4:4",
+              "sequence:snapshot:D1:4",
+              "sequence:snapshot:H4:4"
+            ],
+            "observed_code_cells": 107,
+            "optimizer_updates": 0,
+            "original_better_side_nll_and_common_brier": {
+              "compact": [
+                "2021",
+                "2022",
+                "2024"
+              ],
+              "sequence": [
+                "2022",
+                "2023"
+              ]
+            },
+            "panel_rows": 8192,
+            "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_PLAN.json",
+              "sha256": "f3118f2d8c3e8d3737070d742e9021ca7cef458ec54c958c05d86bcb560c7844"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/RESULT.json",
+              "sha256": "733a95d884989af36483b3f54bc121a952a04f5b9832069d141aac5bf5c12354"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_SOURCE.receipt.json",
+              "sha256": "96ca3b2f2ac7a38f4bbac21dae2e0eb1487e6bda941c8ab382c5ed6f3e5c1af6"
+            },
+            "source_commit": "3957dbf2e8fee9c25f4d9af486dfe37f41fbd6c8",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
+              "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
+            },
+            "test_data_used": false,
+            "training_authorized": false,
+            "validation": {
+              "checks": 1962,
+              "control": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MFIT_20261219_001/RESULT.json",
+                "sha256": "437053a14e4eff870b03b1d0d869acb4e471477c20db0624b3d07e28871a43b3"
+              },
+              "current_scores": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RANK_20261220_001/RESULT.json",
+                "sha256": "b994e3d64e60a720e5fef7b5c35e22a324a44b709ab57a2a21a3f8be53492437"
+              },
+              "final_members": 10,
+              "focused_tests": 112,
+              "historical_scores": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_PRIMARY_20261219_001/RESULT.json",
+                "sha256": "bf1a8fcd7a1981365e77cc0238d3c72bc35ef8c9f04a0f7362eb43e70a7f33e7"
+              },
+              "maximum_abs_difference": 6.661338147750939e-16,
+              "separate_disk": false,
+              "source_members": 196
+            }
+          },
           "passage_swing_aborted": {
             "explanation": "RANK 80_80 and SIDE_PRIMARY have the same sequence logits but five different +10 summary fields after tie correction. Requiring corrected scores to equal the older dictionary cannot be a valid replay check. No inference from aborted run.",
             "final_archive": {
@@ -32422,9 +32644,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -33825,8 +34047,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
-      "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
+      "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -33840,8 +34062,8 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "SWING 001 stopped at SWING_STATE without result. Archived and consumed. Training closed.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "SWING 002 complete. Matched 8192 TRAIN issues, 107 of 115 code cells present and active. No consistent improvement. No training, DEV, TEST or promotion.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_swing",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -33855,7 +34077,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
+    "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -33907,7 +34129,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T06:52:34.571589+00:00",
+    "observed_utc": "2026-12-20T07:04:33.794146+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -34148,9 +34370,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -37025,6 +37247,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_001/TERMINAL.json",
       "sha256": "497cf7ffd5e05091826a7a41ecdf48ba06b585f06040215446c0033bb08dd217"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_swing_20261220_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/CLAIM.json",
+      "sha256": "0f2dc103eae7e0c60c2621012bafc2b34bbed9a8f1c04dbaa52fc9255641f578"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_CUDA_PREFLIGHT.json",
+      "sha256": "4661fea516439fb5c161a65866a8f7c155e291268e7cacd50a14b8bcfcc59465"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_FINAL.receipt.json",
+      "sha256": "fa4f547935bd97ffcdaa664868fdd5f7ea0be7ae15f30016a7815cf1a41b6ce1"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_PLAN.json",
+      "sha256": "f3118f2d8c3e8d3737070d742e9021ca7cef458ec54c958c05d86bcb560c7844"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_PREFLIGHT.json",
+      "sha256": "edc0424c20ecceff1526939c33f1f5cdf2ee39687e039efca05c350e0996e0ed"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_SOURCE_QUALIFICATION.json",
+      "sha256": "33c06eb246657d23d3919ec349cd8a46f0e8a069ec8eb7b8773a4e6b398e020f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/RESULT.json",
+      "sha256": "733a95d884989af36483b3f54bc121a952a04f5b9832069d141aac5bf5c12354"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002_SOURCE.receipt.json",
+      "sha256": "96ca3b2f2ac7a38f4bbac21dae2e0eb1487e6bda941c8ab382c5ed6f3e5c1af6"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SWING_20261220_002/TERMINAL.json",
+      "sha256": "c82b6a8dac602c67fb65637f30946e4d6471cdd0484b1c0d1167ad147f85f885"
     },
     "training_authorized": false
   },
@@ -44904,14 +45171,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Bind a separate frozen SWING comparison with exact historical score replay and corrected RANK 80_80 verification. Preserve exact logits and identical 8192 TRAIN rows. No training, DEV, TEST, selection or relaunch.",
-  "observed_utc": "2026-12-20T06:52:34.571589+00:00",
+  "next_action": "Use only the archived ADAMW 001 and READOUT 001 batch projections to rule in or out a single fixed nonnegative multiplier on the whole sequence readout step, relative to unchanged AdamW. Hold shared step, moment estimates and clipping fixed. Check the mean of the other-31 effects across all 32 proposals and proposals grouped by source year (not evaluation year). Require strictly improved separation60 relative to multiplier one and no worsening of side loss, prefix loss or UP surplus in every group. Use the sign of the linear slope, no grid, no tuning. A local projection cannot qualify training. No model or input access, fitting, DEV, TEST or trading.",
+  "observed_utc": "2026-12-20T07:04:33.794146+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SWING_ABORTED_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SWING_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

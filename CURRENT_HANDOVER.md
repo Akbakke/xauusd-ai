@@ -6,16 +6,63 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### SWING 002 avventer kvalifisering
+### SWING 002 er fullført. Behold dagens koding
 
-[Kontrollen](gx1/audit/native_m5_passage_swing_v1.py) bruker det samme
-fryste utgangspunktet og de 8 192 TRAIN-radene fra SIDE_PRIMARY. Etterprøv
-alle fem kategorier i `mtf_smc_swing_state`, inkludert M5-feltet
-`smc_swing_state`. Mål kontakt med retningstapet. Sammenlign originalen
-med lik representasjon av ekspansjon og sammentrekning, kun i minnet.
-Test identisk historisk skår i begge modeller og sammenhold korrigert
-sekvensmåling med RANK 80_80. Kun den korrigerte metoden brukes til vurdering.
-Ingen oppdateringer, nytt modellvalg, DEV-skåring, TEST eller handel.
+**Beslutning.** [Kontrollen](gx1/audit/native_m5_passage_swing_v1.py)
+gir ingen grunn til å endre modellen eller starte ny trening. Vi holdt
+kontrollpunkt, rader, koding av alle andre felt og hele dataflyten fast.
+I minnet erstattet vi ekspansjon og sammentrekning med middelverdien
+av de to oppslagene i sekvens og av de to råkolonnene i kompakt.
+Dette isolerer kodene 1 og 2 i dette feltet. Andre felt kan inneholde
+samme informasjon. Det var ingen vektoppdatering eller endring på disk
+av modell eller data. Ingen DEV, TEST eller handel.
+
+**Konsum.** 8 192 TRAIN-rader fra SIDE_PRIMARY ved steg 80. For hver av de
+23 kombinasjonene av modell, tidspunkt eller historikk og inngang ble
+fem koder fulgt. De 107 kombinasjonene som forekom på panelet, ga alle
+utslag i gradienten for entydige treff. For hver slik kode og inngang
+var antall rader med kontakt lik antall rader med entydig treff og den
+koden. Kode 4 (likhet eller oppvarming) manglet i både siste verdi og
+historikk på H4 og D1 i begge modeller. Kun syntetisk dekning for disse
+åtte kombinasjonene. M5 ved utstedelse er identisk med lokalt felt og
+inngår bare én gang i kompakt. Ikke summer radantall på tvers av historikk.
+
+**Virkning.** Endringen påvirket logitter på alle 8 192 rader i hver modell.
+For å vise jevn nytte av skillet måtte originalen gi både lavere tap
+per entydig treff og bedre retnings-Brier ved +60 i hvert år. Dette
+skjedde i 2022 og 2023 for sekvens og i 2021, 2022 og 2024 for kompakt.
+
+| Sekvens | Original | Slått sammen | Original 2023 | Slått sammen 2023 |
+|---|---:|---:|---:|---:|
+| AUC retning +60 | 0,489223 | 0,485312 | 0,518942 | 0,515805 |
+| Brier retning +60 | 0,25033180 | 0,25033007 | 0,25035454 | 0,25035737 |
+| Tap per entydig treff | 0,69374669 | 0,69374816 | 0,69388076 | 0,69388947 |
+| Samlet tap per utstedelse | 1,707645 | 1,707286 | 1,733168 | 1,731739 |
+| Gjennomsnittlig P(OPP) +60 | 51,885 % | 51,875 % | 51,868 % | 51,854 % |
+| Gjennomsnittlig P(treff) +60 | 99,945 % | 99,946 % | 99,995 % | 99,995 % |
+| Brier treff +60 | 0,00050990 | 0,00050895 | 0,00099105 | 0,00099105 |
+
+Begge sekvensvariantene valgte OPP i alle 8 182 gyldige tilfeller,
+inkludert 2 048 i 2023. Retning ved +60 bruker 7 507 felles utfall
+(3 768 OPP), derav 1 866 i 2023 (932 OPP). Tap for entydig side
+bruker 7 553 treff (1 879 i 2023). Treff uansett side ved +60 forekom
+i 8 104 av 8 107 kjente tilfeller (2 015 av 2 017 i 2023). Dette er
+første passering av 0,5 ATR etter ankeret ved +5, ingen treffrate
+for markedsretning. Gjenbrukt TRAIN gir ingen uavhengig bekreftelse.
+
+**Kontroll.** Begge logittstrømmer og hele den historiske skåren var
+identiske med SIDE_PRIMARY. Korrigerte sekvenstall var identiske med
+RANK 80_80. Vi brukte bare korrigert metode i tabellen. Årssummer,
+antall, gradientkontakt og kontrollen fra MFIT ble sammenholdt i 1 962
+tallkontroller med største avvik 6,67 × 10⁻¹⁶ eller mindre. Samlet AUC
+ble kontrollert direkte mot referansen. 112 fokuserte tester besto.
+
+Kilde `3957dbf2e`, plan `f3118f2d8c3e`, terminal `c82b6a8dac60`,
+resultat `733a95d88498`, SOURCE `96ca3b2f2ac7`, FINAL `fa4f547935bd`.
+196 og 10 medlemmer lest tilbake på samme disk. Radrekkefølge
+`a4bbd3dea07b`, kontrollpunkt `0102b61a6f5d` før og etter. 310,58 s,
+198 målinger, maks 55 °C GPU, 62 °C minne, 152,79 W og 3 430 MiB.
+Se `paired_path_goal.evidence.passage_swing`.
 
 ### SWING 001 er avbrutt og forbrukt
 
@@ -2055,7 +2102,8 @@ M5_DISTANCE 001, COMPACT_BLOCKS 001, COMPACT_BLOCKS 002, COMPACT_M5 001,
 COMPACT_D1 001, COMPACT_TIMING 001, CLOSED_SIGNS 001,
 SCHEDULE_COVERAGE 001, MONTHLY_SIDE 001, SIGN_OFFSETS 001, PURGED_SIDE 001,
 PAST_RANK 001, HIDDEN_CENTER 001, CLOSE_AGREEMENT 001, LEAD_COVERAGE 001,
-OPPOSITE 001, ORDERED_CHECK 001 og SOLO_RANK 001 er forbrukt.
+OPPOSITE 001, ORDERED_CHECK 001, SOLO_RANK 001, PATH_CONTEXT 001,
+PATH_HISTORY 001, SWING 001 og SWING 002 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -2543,11 +2591,10 @@ treningskvitteringer. Ingen tidligere engangsplan åpnes på nytt.
    med kjent publisering, mottak og gyldighet for hele perioden. Bruk
    `require_daily_evidence`. Behold ukekalender, gjenåpningsbar og UNKNOWN
    frem til en ny kalender er særskilt kvalifisert. Ingen automatisk innsamling.
-2. Verifiser hvordan `mtf_smc_swing_state` når begge modellene på fem
-   tidsrammer. Endret sjekksum for en tabell kan ikke alene bekrefte
-   bruk av hver kode. Begynn med domene, feltplassering, koding og
-   fokuserte syntetiske kontroller. Nye lesinger av TRAIN-filer eller
-   kontrollpunkt krever egen fryst admisjon.
+2. Bruk kun lagrede ADAMW- og READOUT-projeksjoner til å kontrollere om
+   én felles skalering av steget i sekvensens utgangslag kan bedre
+   retningsskillet uten å forverre tap eller OPP-overskudd. Hold delte
+   bidrag, klipping og momenter låst. Se eksakte krav i policy.
    Krever egen admisjon før trening.
    Gjenbruk kvalifiserte TRAIN-arkiver og den delte starttilstanden bare med
    identisk funksjon. Hold retning, bredde, tid, første side og preMAE atskilt.
