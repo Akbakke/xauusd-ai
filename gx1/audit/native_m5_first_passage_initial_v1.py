@@ -442,18 +442,23 @@ def population_score(model, values, labels, opened, *, gradients):
 
 
 def norm_inputs(p, packs):
-    # All unchanged columns reuse the exact original full-TRAIN moments.
-    stats = read(p["statistics"])
-    columns = read(p["data_result"])["columns"]
-    pairs = base.range_pairs(columns)
-    mean, scale, support = base.range_moments(
-        [packs[y]["values"] for y in TRAIN], pairs
+    need(set(packs) == set(TRAIN), "FULL_TRAIN_PACKS")
+    return compact_moments(
+        read(p["statistics"]),
+        read(p["data_result"])["columns"],
+        [packs[y]["values"] for y in TRAIN],
     )
+
+
+def compact_moments(stats, columns, blocks):
+    """Keep the bound population's moments except for support-aware range values."""
+    pairs = base.range_pairs(columns)
+    mean, scale, support = base.range_moments(blocks, pairs)
     current = {
         k: np.array(stats[k], dtype=float) for k in ("input_mean", "input_scale")
     }
     need(
-        stats["fit_rows"] == sum(len(x["values"]) for x in packs.values())
+        stats["fit_rows"] == sum(len(x) for x in blocks)
         and all(
             v.shape == (base.WIDTH,) and np.isfinite(v).all() for v in current.values()
         ),

@@ -79,6 +79,20 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Kontroll av grunnlaget før 2024
+
+**Kun fryst TRAIN-diagnose.** [PREFIX](gx1/audit/native_m5_passage_prefix_v1.py)
+er laget for å kontrollere om begge modellene kan få et felles startgrunnlag
+uten innslag fra 2024 i normalisering eller prior. Kvalifisering og forbruk
+følger policy. Ingen godkjenning av INITIAL, oppdateringer eller skåring.
+
+Kildegrunnlaget er den samme tekniske fem-TF-cachen med fysisk slutt før
+TEST. Den deles med senere perioder. Bare vinduer som tilhører de 212 420
+utstedelsene i 2021–2023 er til normalisering. Tre kompakte matriser må
+gjenskapes byte for byte. Startfordelingen kommer fra tidligere verifiserte
+risikotellinger. Ingen nye råpriser, utfall, vektfiler eller modellkall.
+2024 er allerede brukt TRAIN. Gamle sjekkpunkter kan ikke testes bakover.
+
 ### Kostnader og retningsskifter i den eldre prisbanemodellen
 
 **Ingen tilsvarende økonomimåling for steg 80.** Vi avstemte fire
