@@ -408,10 +408,8 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
-    prior = read(p["agreement_result"])
-    reference = read(p["ordered_result"])
-    original = read(p["parent_result"])
+def replay_cohort(p, guard, prior, reference, original):
+    """Recover the same frozen +60 issue cohort for paired and chronological checks."""
     axis = a.load_named(p["inputs"][offsets.SCORES], guard, offsets.FIELDS)
     offsets.check_arrays(axis, read(p["score_result"])["outputs"][offsets.SCORES], axis)
     used, rows = purged.positions(p["axes"], p["blocks"])
@@ -512,6 +510,17 @@ def measure(p, guard):
         and m.dx.sha(rows[ids]) == original["comparable_sha256"],
         "CONTEXT_SELECTION",
     )
+    return axis, ids, dates, states, slot, quiet, close, lower
+
+
+def measure(p, guard):
+    prior = read(p["agreement_result"])
+    reference = read(p["ordered_result"])
+    original = read(p["parent_result"])
+    axis, ids, dates, states, slot, quiet, close, lower = replay_cohort(
+        p, guard, prior, reference, original
+    )
+    rows = axis["source_rows"]
     ledger = {}
     for key in offsets.MONTHS:
         mask = dates == np.datetime64(key, "M")
@@ -534,9 +543,9 @@ def measure(p, guard):
         summary=summarize(ledger, original),
         slot_sha256=m.dx.sha(slot),
         quiet_sha256=m.dx.sha(quiet),
-        comparable=int(eligible.sum()),
-        comparable_sha256=m.dx.sha(rows[eligible]),
-        state_sha256=m.dx.sha(states[eligible]),
+        comparable=len(ids),
+        comparable_sha256=m.dx.sha(rows[ids]),
+        state_sha256=m.dx.sha(states[ids]),
         state_order=reference["state_order"],
         control_sha256=m.dx.sha(close),
         minimum_separation_ns=lower,

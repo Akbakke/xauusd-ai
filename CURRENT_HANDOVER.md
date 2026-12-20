@@ -6,6 +6,13 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### PATH_HISTORY 001 avventer kvalifisering
+
+[Den kronologiske kontrollen](gx1/audit/native_m5_passage_path_history_v1.py)
+gjenbruker radene, skårene og ni utfall fra PATH_CONTEXT. Bruk alle eldre
+skårer i samme gruppe, og bare disse. Skill tidligere fra senere utfall
+og mål konsekvensen av ukjent fasit. Ingen modellkall, trening, DEV eller TEST.
+
 ### PATH_CONTEXT 001 er fullført. NED-rangeringen holdt ikke ved samme klokkeslett
 
 **Ingen påvist retningsfordel.** Sekvens valgte fortsatt OPP på alle
