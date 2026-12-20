@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_CONDITIONAL_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_CONDITIONAL_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_INITIAL_20261220_001/TERMINAL.json",
-        "sha256": "5b1142b2a0063658ac25f5bca0b36a57b64e658e97ba6b29712a603ccec4d993"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
+        "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
       },
       "latest_terminal_evidence_gaps": [
         "authenticated past XAU practice schedule",
@@ -5520,9 +5520,9 @@
         "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
         "No evidence that changing the early readout momentum improves learned direction or generalizes."
       ],
-      "latest_terminal_evidence_scope": "CONDITIONAL_INITIAL 001. Restored and checked original and conditional INITIAL and measured first-gradient directions on 256 plus disjoint 8192 TRAIN rows. No optimizer steps, DEV, TEST or selection.",
+      "latest_terminal_evidence_scope": "CONDITIONAL_BATCHES 001. Tested 32 possible first gradients at fixed INITIAL on 8192 chronological 2021 TRAIN rows and a separate 8192 TRAIN panel. Rejected conditional head. No update, DEV, TEST or promotion.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_conditional_initial",
+      "latest_terminal_role": "paired_passage_conditional_batches",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -6447,6 +6447,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COLD_20261219_001/TERMINAL.json",
           "sha256": "6396f418374cf9cbd2f1f456aa6436788a886b7c7ad9ada6349e8d4c88ca5893"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_conditional_batches_20261220_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/CLAIM.json",
+          "sha256": "0cb3a7b80272729aacaeaca6b34ae4a7be2254368e4614c22ee9050ded3612b3"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_CUDA_PREFLIGHT.json",
+          "sha256": "76dc9f4a16204b7fe03049408dfdf6c37270fdc12047d755b21eb55e6d82a976"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_FINAL.receipt.json",
+          "sha256": "500fc8565ab5f5cd444c19823b2014c4f7dabf6087e80a70f038fac81a90ea45"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_PLAN.json",
+          "sha256": "f95f82237135a75226a2c9358ca5c07b4cdfca5479edf4ad93ff6f020fedbfc1"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_PREFLIGHT.json",
+          "sha256": "5f7507985f771dfe18ed25d5486f49462dac4fe141caaa586f835222ae63edc5"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_SOURCE_QUALIFICATION.json",
+          "sha256": "17c38660f1d63a459fc8bb798f8c22e0c35d20fba97d84080e5e94242b87240f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/RESULT.json",
+          "sha256": "f47eaef391ccf51bf91de08df47010cf62d600eeec8ec302aad9f94532c258d2"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_SOURCE.receipt.json",
+          "sha256": "fa1985693147b775566bfc37d6f2373b29062fd19fe7a7673c11bd77b920e03a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
+          "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
         },
         "training_authorized": false
       },
@@ -11698,7 +11743,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Determine if the first 256 rows are representative. Compare directional separation and mean shift of the original and conditional first AdamW directions from the original 32 chronological TRAIN batches at the same frozen INITIAL on the same disjoint 8192 TRAIN rows. Keep the annual breakdown, including 2023 and 2024. No updates, DEV, TEST or relaunch. A new training plan would require separate admission and WARM/COLD.",
+      "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -11780,7 +11825,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T00:52:21.549164+00:00",
+      "observed_utc": "2026-12-20T01:12:24.347632+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -11814,7 +11859,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Determine if the first 256 rows are representative. Compare directional separation and mean shift of the original and conditional first AdamW directions from the original 32 chronological TRAIN batches at the same frozen INITIAL on the same disjoint 8192 TRAIN rows. Keep the annual breakdown, including 2023 and 2024. No updates, DEV, TEST or relaunch. A new training plan would require separate admission and WARM/COLD.",
+        "current_milestone": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -12241,6 +12286,776 @@
             },
             "training_authorized": false,
             "unchanged_AdamW_weights_and_torch_RNG": true
+          },
+          "passage_conditional_batches": {
+            "TEST_authorized": false,
+            "batches": 32,
+            "checks": 6998,
+            "conclusion": "Do not train this readout. Sequence mean absolute shift falls 32.84%, but matched slope rank, separation and Brier slope are worse overall. Omitting any one batch preserves those results overall and preserves inferior rank and separation in 2023. Sequence mean direction follows the source majority in 30/32 batches for both heads. Preserve the joint head as control, no edge.",
+            "decision": "REJECT_CONDITIONAL_READOUT_FOR_FIT",
+            "definition": "32 independent alternatives at identical untrained weights and same dropout stream on chronological 2021 TRAIN rows. Each uses zero incoming AdamW moments. Equal weight per batch. Rank only +60 probability derivatives on the same disjoint TRAIN panel, within year and observed first hit lead for matched ranks. Better means smaller absolute mean shift, lower loss or higher separation and rank. Omit-one ranges are conditional minus reference, not confidence intervals. Correlated panel, no actual updates or out-of-sample evidence.",
+            "dev_scored": false,
+            "fit_rows": 8192,
+            "fit_rows_sha256": "c80d4c4076724addefa5f91220339abba1382830c649a59cbc2d79f51c1f149a",
+            "focused_tests": 78,
+            "gradient_calls_per_arm": 512,
+            "initial_sha256": "a0a696b5dc47816beff16046d6be5c8a3ade660e9e300492813c74813e145284",
+            "native_forwards": 768,
+            "optimizer_updates": 0,
+            "panel_overlap": 0,
+            "panel_rows": 8192,
+            "panel_rows_sha256": "a4bbd3dea07bbf90456a6384d02d602c61213eaf1681ff18ec4e3405cf3c87e4",
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_PLAN.json",
+              "sha256": "f95f82237135a75226a2c9358ca5c07b4cdfca5479edf4ad93ff6f020fedbfc1"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/RESULT.json",
+              "sha256": "f47eaef391ccf51bf91de08df47010cf62d600eeec8ec302aad9f94532c258d2"
+            },
+            "source_down": 3786,
+            "source_effects": {
+              "compact": {
+                "conditional": {
+                  "clipped": 0,
+                  "majority_matches": 30,
+                  "share_correlation": 0.8030916307640944
+                },
+                "reference": {
+                  "clipped": 0,
+                  "majority_matches": 29,
+                  "share_correlation": 0.7783220994413624
+                }
+              },
+              "sequence": {
+                "conditional": {
+                  "clipped": 1,
+                  "majority_matches": 30,
+                  "share_correlation": 0.9332140393354939
+                },
+                "reference": {
+                  "clipped": 3,
+                  "majority_matches": 30,
+                  "share_correlation": 0.9459714506955057
+                }
+              }
+            },
+            "source_up": 3803,
+            "source_up_fraction_range": [
+              0.4110169491525424,
+              0.6092436974789915
+            ],
+            "summaries": {
+              "compact": {
+                "2021": {
+                  "brier": {
+                    "better": 14,
+                    "conditional": 5.630062374436362e-07,
+                    "conditional_above": 21,
+                    "median_improvement": -2.4075840996797633e-07,
+                    "omit_one_max_delta": 4.563489936890977e-07,
+                    "omit_one_min_delta": 1.4509094927835113e-07,
+                    "reference": 2.479691717298934e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "matched_slope_auc": {
+                    "better": 8,
+                    "conditional": 0.49803511967983793,
+                    "conditional_above": 12,
+                    "median_improvement": -0.0012010558535787141,
+                    "omit_one_max_delta": -0.0013854500207958556,
+                    "omit_one_min_delta": -0.0024348559477491653,
+                    "reference": 0.5001628763943228,
+                    "reference_above": 15,
+                    "worse": 24
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 2.4359166209226683e-06,
+                    "reference": 4.769925567368036e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 4.4092155259264305e-05,
+                    "reference": 8.008389637198426e-05
+                  },
+                  "mean_up": {
+                    "better": 26,
+                    "conditional": 5.015988175644595e-06,
+                    "conditional_above": 17,
+                    "median_improvement": 3.211399094583362e-05,
+                    "reference": 7.919405948835587e-06,
+                    "reference_above": 16,
+                    "worse": 6
+                  },
+                  "separation": {
+                    "better": 15,
+                    "conditional": -1.2504861425031783e-06,
+                    "conditional_above": 13,
+                    "median_improvement": -3.4952708275219955e-07,
+                    "omit_one_max_delta": -1.8544525847483128e-07,
+                    "omit_one_min_delta": -8.473448906274564e-07,
+                    "reference": -6.922676992692284e-07,
+                    "reference_above": 14,
+                    "worse": 17
+                  },
+                  "side_nll": {
+                    "better": 14,
+                    "conditional": 1.1260124852567088e-06,
+                    "conditional_above": 21,
+                    "median_improvement": -4.815168243702339e-07,
+                    "reference": 4.959383480268783e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "slope_auc": {
+                    "better": 14,
+                    "conditional": 0.49565253197611964,
+                    "conditional_above": 11,
+                    "median_improvement": -0.0005605534908597054,
+                    "reference": 0.49866654267063454,
+                    "reference_above": 13,
+                    "worse": 18
+                  }
+                },
+                "2022": {
+                  "brier": {
+                    "better": 16,
+                    "conditional": 9.444996982017508e-07,
+                    "conditional_above": 21,
+                    "median_improvement": 1.0674708849763323e-07,
+                    "omit_one_max_delta": 1.6214040981839074e-07,
+                    "omit_one_min_delta": -1.1664705199718323e-07,
+                    "reference": 9.147186838262381e-07,
+                    "reference_above": 18,
+                    "worse": 16
+                  },
+                  "matched_slope_auc": {
+                    "better": 12,
+                    "conditional": 0.49435095488718833,
+                    "conditional_above": 10,
+                    "median_improvement": -0.003574280203013591,
+                    "omit_one_max_delta": -0.0019841563312705864,
+                    "omit_one_min_delta": -0.0030890793239204996,
+                    "reference": 0.4968288392137176,
+                    "reference_above": 14,
+                    "worse": 20
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 4.536917867684331e-06,
+                    "reference": 6.284702181900418e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 2.637077547833134e-05,
+                    "reference": 4.076437091191707e-05
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": 2.4487646188348324e-07,
+                    "conditional_above": 16,
+                    "median_improvement": 1.3126445228962821e-05,
+                    "reference": -4.154924266312636e-06,
+                    "reference_above": 16,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 18,
+                    "conditional": -1.8724812090474965e-06,
+                    "conditional_above": 9,
+                    "median_improvement": 9.088968987198495e-07,
+                    "omit_one_max_delta": 4.744055956148447e-07,
+                    "omit_one_min_delta": 2.2536242935041373e-08,
+                    "reference": -2.1637735829649887e-06,
+                    "reference_above": 11,
+                    "worse": 14
+                  },
+                  "side_nll": {
+                    "better": 16,
+                    "conditional": 1.8889994137992763e-06,
+                    "conditional_above": 21,
+                    "median_improvement": 2.1349417896133454e-07,
+                    "reference": 1.8294373844997453e-06,
+                    "reference_above": 18,
+                    "worse": 16
+                  },
+                  "slope_auc": {
+                    "better": 12,
+                    "conditional": 0.49310191074310017,
+                    "conditional_above": 9,
+                    "median_improvement": -0.00395742884571304,
+                    "reference": 0.4959637771856922,
+                    "reference_above": 12,
+                    "worse": 20
+                  }
+                },
+                "2023": {
+                  "brier": {
+                    "better": 14,
+                    "conditional": -4.379887010900144e-07,
+                    "conditional_above": 15,
+                    "median_improvement": -1.806110932310486e-07,
+                    "omit_one_max_delta": 4.412307487406878e-07,
+                    "omit_one_min_delta": 9.295895761163357e-08,
+                    "reference": -7.120745674617648e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "matched_slope_auc": {
+                    "better": 15,
+                    "conditional": 0.502062230175491,
+                    "conditional_above": 19,
+                    "median_improvement": -0.0006240097349671792,
+                    "omit_one_max_delta": -0.0008234610779830988,
+                    "omit_one_min_delta": -0.0022052519440560925,
+                    "reference": 0.5034639159362326,
+                    "reference_above": 19,
+                    "worse": 17
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 3.6080005740598837e-06,
+                    "reference": 5.7902988392982335e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 2.5992793002992046e-05,
+                    "reference": 3.6175122869316655e-05
+                  },
+                  "mean_up": {
+                    "better": 22,
+                    "conditional": -3.934493976447009e-06,
+                    "conditional_above": 14,
+                    "median_improvement": 7.894831618643733e-06,
+                    "reference": -8.686730928248943e-06,
+                    "reference_above": 13,
+                    "worse": 10
+                  },
+                  "separation": {
+                    "better": 14,
+                    "conditional": 8.68299464426354e-07,
+                    "conditional_above": 17,
+                    "median_improvement": -3.73574929769826e-07,
+                    "omit_one_max_delta": -1.7744715265802682e-07,
+                    "omit_one_min_delta": -8.733558510510508e-07,
+                    "reference": 1.4071968955025028e-06,
+                    "reference_above": 17,
+                    "worse": 18
+                  },
+                  "side_nll": {
+                    "better": 14,
+                    "conditional": -8.759774102468947e-07,
+                    "conditional_above": 15,
+                    "median_improvement": -3.6122218978858815e-07,
+                    "reference": -1.4241491480385032e-06,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "slope_auc": {
+                    "better": 15,
+                    "conditional": 0.5026472938168016,
+                    "conditional_above": 17,
+                    "median_improvement": -0.0002958110852763207,
+                    "reference": 0.5036505026490887,
+                    "reference_above": 18,
+                    "worse": 17
+                  }
+                },
+                "2024": {
+                  "brier": {
+                    "better": 16,
+                    "conditional": 1.538348155558233e-07,
+                    "conditional_above": 16,
+                    "median_improvement": -1.166752214148204e-07,
+                    "omit_one_max_delta": 2.9973002334036704e-07,
+                    "omit_one_min_delta": -5.100305256220439e-08,
+                    "reference": 5.865941750961158e-08,
+                    "reference_above": 16,
+                    "worse": 16
+                  },
+                  "matched_slope_auc": {
+                    "better": 18,
+                    "conditional": 0.4993047730455042,
+                    "conditional_above": 13,
+                    "median_improvement": 0.00029879135965690806,
+                    "omit_one_max_delta": 0.0010475651528009415,
+                    "omit_one_min_delta": -0.0005677854785131358,
+                    "reference": 0.49918406035976043,
+                    "reference_above": 11,
+                    "worse": 14
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 4.726543887083564e-06,
+                    "reference": 7.863470502407677e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 4.8057846117268715e-05,
+                    "reference": 8.194352999422021e-05
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": 3.3413021051486996e-06,
+                    "conditional_above": 15,
+                    "median_improvement": 2.7479446679816513e-05,
+                    "reference": 1.680178967740372e-06,
+                    "reference_above": 11,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 17,
+                    "conditional": -6.027858647480917e-07,
+                    "conditional_above": 16,
+                    "median_improvement": 4.650144829255974e-07,
+                    "omit_one_max_delta": -4.134481610943539e-08,
+                    "omit_one_min_delta": -6.238616534687762e-07,
+                    "reference": -2.6564631479263106e-07,
+                    "reference_above": 16,
+                    "worse": 15
+                  },
+                  "side_nll": {
+                    "better": 16,
+                    "conditional": 3.076696339449731e-07,
+                    "conditional_above": 16,
+                    "median_improvement": -2.3335044497856497e-07,
+                    "reference": 1.1731883609961098e-07,
+                    "reference_above": 16,
+                    "worse": 16
+                  },
+                  "slope_auc": {
+                    "better": 15,
+                    "conditional": 0.49974408040141305,
+                    "conditional_above": 16,
+                    "median_improvement": -0.0018234840537608155,
+                    "reference": 0.5004817186477303,
+                    "reference_above": 16,
+                    "worse": 17
+                  }
+                },
+                "all": {
+                  "brier": {
+                    "better": 17,
+                    "conditional": 3.0660907461838656e-07,
+                    "conditional_above": 18,
+                    "median_improvement": 8.705713332489353e-08,
+                    "omit_one_max_delta": 2.4256542060458447e-07,
+                    "omit_one_min_delta": 9.331887539827361e-08,
+                    "reference": 1.2853344116733121e-07,
+                    "reference_above": 17,
+                    "worse": 15
+                  },
+                  "matched_slope_auc": {
+                    "better": 10,
+                    "conditional": 0.4984078828764012,
+                    "conditional_above": 14,
+                    "median_improvement": -0.0017465141663702832,
+                    "omit_one_max_delta": -0.0010184980788816524,
+                    "omit_one_min_delta": -0.0017333100627238767,
+                    "reference": 0.4998553029586674,
+                    "reference_above": 18,
+                    "worse": 22
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 1.4131873173295167e-06,
+                    "reference": 2.587489049562262e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 2.858797102425867e-05,
+                    "reference": 4.6334929864170763e-05
+                  },
+                  "mean_up": {
+                    "better": 26,
+                    "conditional": 1.1751263180093478e-06,
+                    "conditional_above": 14,
+                    "median_improvement": 1.392074908239523e-05,
+                    "reference": -8.022000333349617e-07,
+                    "reference_above": 13,
+                    "worse": 6
+                  },
+                  "separation": {
+                    "better": 15,
+                    "conditional": -6.225321474852139e-07,
+                    "conditional_above": 13,
+                    "median_improvement": -8.467662910385221e-08,
+                    "omit_one_max_delta": -2.0061298365596488e-07,
+                    "omit_one_min_delta": -5.009477903449335e-07,
+                    "reference": -2.507187645058661e-07,
+                    "reference_above": 14,
+                    "worse": 17
+                  },
+                  "side_nll": {
+                    "better": 17,
+                    "conditional": 6.132181548838924e-07,
+                    "conditional_above": 18,
+                    "median_improvement": 1.7411426825320339e-07,
+                    "reference": 2.5706688470198833e-07,
+                    "reference_above": 17,
+                    "worse": 15
+                  },
+                  "slope_auc": {
+                    "better": 10,
+                    "conditional": 0.4985747027089796,
+                    "conditional_above": 14,
+                    "median_improvement": -0.0010866269294388942,
+                    "reference": 0.4998650500065585,
+                    "reference_above": 14,
+                    "worse": 22
+                  }
+                }
+              },
+              "sequence": {
+                "2021": {
+                  "brier": {
+                    "better": 15,
+                    "conditional": 4.318769373969491e-07,
+                    "conditional_above": 16,
+                    "median_improvement": -1.2048561416437261e-06,
+                    "omit_one_max_delta": 1.793760050892659e-06,
+                    "omit_one_min_delta": 1.0354139414994074e-06,
+                    "reference": -9.309232652219886e-07,
+                    "reference_above": 17,
+                    "worse": 17
+                  },
+                  "matched_slope_auc": {
+                    "better": 13,
+                    "conditional": 0.49913029887468235,
+                    "conditional_above": 15,
+                    "median_improvement": -0.0013164558096595558,
+                    "omit_one_max_delta": 0.00027185670831185763,
+                    "omit_one_min_delta": -0.0007061335239293797,
+                    "reference": 0.49940143275207605,
+                    "reference_above": 14,
+                    "worse": 19
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 4.086958888639529e-06,
+                    "reference": 7.420123145372849e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 0.0008362633565631881,
+                    "reference": 0.0012430270653607217
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": -3.5279329736990315e-05,
+                    "conditional_above": 14,
+                    "median_improvement": 0.00042251821929994385,
+                    "reference": 6.821125088657004e-05,
+                    "reference_above": 14,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 14,
+                    "conditional": 1.0388694878294183e-08,
+                    "conditional_above": 12,
+                    "median_improvement": -1.4697392377091686e-06,
+                    "omit_one_max_delta": 1.6215266491143507e-07,
+                    "omit_one_min_delta": -4.744316198242227e-07,
+                    "reference": 1.7175389463446625e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "side_nll": {
+                    "better": 15,
+                    "conditional": 8.637538827481972e-07,
+                    "conditional_above": 16,
+                    "median_improvement": -2.4097123054784754e-06,
+                    "reference": -1.8618465475897015e-06,
+                    "reference_above": 17,
+                    "worse": 17
+                  },
+                  "slope_auc": {
+                    "better": 16,
+                    "conditional": 0.500681406766412,
+                    "conditional_above": 13,
+                    "median_improvement": -5.828384920253393e-05,
+                    "reference": 0.5006030521309033,
+                    "reference_above": 16,
+                    "worse": 16
+                  }
+                },
+                "2022": {
+                  "brier": {
+                    "better": 17,
+                    "conditional": -8.49479312059496e-07,
+                    "conditional_above": 14,
+                    "median_improvement": 4.693764651008734e-06,
+                    "omit_one_max_delta": -2.5689060018057377e-06,
+                    "omit_one_min_delta": -4.842584990916644e-06,
+                    "reference": 2.7501617582856787e-06,
+                    "reference_above": 14,
+                    "worse": 15
+                  },
+                  "matched_slope_auc": {
+                    "better": 15,
+                    "conditional": 0.5001549604131421,
+                    "conditional_above": 18,
+                    "median_improvement": -0.0006334292535614405,
+                    "omit_one_max_delta": -0.0012178953279436374,
+                    "omit_one_min_delta": -0.003072311985217194,
+                    "reference": 0.5025749121499834,
+                    "reference_above": 19,
+                    "worse": 17
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 1.0790460233648609e-05,
+                    "reference": 1.5638348994053313e-05
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 0.0008110890523080891,
+                    "reference": 0.00121094671307562
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": -3.447738307545558e-05,
+                    "conditional_above": 14,
+                    "median_improvement": 0.00046465758636114523,
+                    "reference": 7.023517829384966e-05,
+                    "reference_above": 14,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 11,
+                    "conditional": -1.0484135962338029e-06,
+                    "conditional_above": 16,
+                    "median_improvement": -3.518823403446408e-06,
+                    "omit_one_max_delta": -7.302726716042549e-07,
+                    "omit_one_min_delta": -1.8009348062134168e-06,
+                    "reference": 9.319791910987583e-08,
+                    "reference_above": 19,
+                    "worse": 21
+                  },
+                  "side_nll": {
+                    "better": 17,
+                    "conditional": -1.698958639764683e-06,
+                    "conditional_above": 14,
+                    "median_improvement": 9.387529388467122e-06,
+                    "reference": 5.500323567223784e-06,
+                    "reference_above": 14,
+                    "worse": 15
+                  },
+                  "slope_auc": {
+                    "better": 15,
+                    "conditional": 0.5003314878570764,
+                    "conditional_above": 18,
+                    "median_improvement": -0.0008981519516507441,
+                    "reference": 0.5026088179457909,
+                    "reference_above": 19,
+                    "worse": 17
+                  }
+                },
+                "2023": {
+                  "brier": {
+                    "better": 12,
+                    "conditional": 2.2819527201113713e-09,
+                    "conditional_above": 18,
+                    "median_improvement": -5.798592088945093e-07,
+                    "omit_one_max_delta": 2.7115343316694697e-07,
+                    "omit_one_min_delta": -3.794483429501432e-08,
+                    "reference": -7.251838814708024e-08,
+                    "reference_above": 13,
+                    "worse": 20
+                  },
+                  "matched_slope_auc": {
+                    "better": 15,
+                    "conditional": 0.5021787777507823,
+                    "conditional_above": 18,
+                    "median_improvement": -0.00029383486688136506,
+                    "omit_one_max_delta": -0.0002820118065817078,
+                    "omit_one_min_delta": -0.0014136093003072811,
+                    "reference": 0.5029396465259998,
+                    "reference_above": 19,
+                    "worse": 17
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 2.638353776871402e-06,
+                    "reference": 3.7385133091934413e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 0.0008018127367473625,
+                    "reference": 0.0011972957806587338
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": -3.885902148627289e-05,
+                    "conditional_above": 14,
+                    "median_improvement": 0.00042356417791484055,
+                    "reference": 6.427432175708345e-05,
+                    "reference_above": 14,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 11,
+                    "conditional": -8.040498554506812e-08,
+                    "conditional_above": 13,
+                    "median_improvement": -1.1074672375901724e-06,
+                    "omit_one_max_delta": -1.7927278427214518e-07,
+                    "omit_one_min_delta": -7.533728512480694e-07,
+                    "reference": 2.7048100870527386e-07,
+                    "reference_above": 18,
+                    "worse": 21
+                  },
+                  "side_nll": {
+                    "better": 12,
+                    "conditional": 4.563905482251603e-09,
+                    "conditional_above": 18,
+                    "median_improvement": -1.1597184284688669e-06,
+                    "reference": -1.4503677762980202e-07,
+                    "reference_above": 13,
+                    "worse": 20
+                  },
+                  "slope_auc": {
+                    "better": 10,
+                    "conditional": 0.5014830761595794,
+                    "conditional_above": 18,
+                    "median_improvement": -0.0015169651965334374,
+                    "reference": 0.5021825042390016,
+                    "reference_above": 19,
+                    "worse": 22
+                  }
+                },
+                "2024": {
+                  "brier": {
+                    "better": 16,
+                    "conditional": 1.6955088684297912e-06,
+                    "conditional_above": 18,
+                    "median_improvement": -4.6089949688696883e-07,
+                    "omit_one_max_delta": 6.338842560680463e-06,
+                    "omit_one_min_delta": 3.140405050417965e-06,
+                    "reference": -2.855493796437484e-06,
+                    "reference_above": 18,
+                    "worse": 16
+                  },
+                  "matched_slope_auc": {
+                    "better": 13,
+                    "conditional": 0.5017781625503112,
+                    "conditional_above": 15,
+                    "median_improvement": -0.0005692658911110593,
+                    "omit_one_max_delta": 0.0007110390209672398,
+                    "omit_one_min_delta": -0.0007866975541631,
+                    "reference": 0.5019368954601289,
+                    "reference_above": 18,
+                    "worse": 19
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 6.148833772948663e-06,
+                    "reference": 1.0263279357179331e-05
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 0.0008380881440473125,
+                    "reference": 0.0012433967620061733
+                  },
+                  "mean_up": {
+                    "better": 24,
+                    "conditional": -4.341065772204744e-05,
+                    "conditional_above": 14,
+                    "median_improvement": 0.000422512204940287,
+                    "reference": 5.8906304415358435e-05,
+                    "reference_above": 14,
+                    "worse": 8
+                  },
+                  "separation": {
+                    "better": 15,
+                    "conditional": 4.289118907174496e-07,
+                    "conditional_above": 16,
+                    "median_improvement": -7.201675117414366e-07,
+                    "omit_one_max_delta": 3.7996930018861257e-07,
+                    "omit_one_min_delta": -4.560596503101437e-07,
+                    "reference": 5.296570475742696e-07,
+                    "reference_above": 14,
+                    "worse": 17
+                  },
+                  "side_nll": {
+                    "better": 16,
+                    "conditional": 3.391017768087425e-06,
+                    "conditional_above": 18,
+                    "median_improvement": -9.217990022627663e-07,
+                    "reference": -5.710987645467391e-06,
+                    "reference_above": 18,
+                    "worse": 16
+                  },
+                  "slope_auc": {
+                    "better": 13,
+                    "conditional": 0.5012177107709964,
+                    "conditional_above": 17,
+                    "median_improvement": -0.001279913207987038,
+                    "reference": 0.5020361491423909,
+                    "reference_above": 14,
+                    "worse": 19
+                  }
+                },
+                "all": {
+                  "brier": {
+                    "better": 14,
+                    "conditional": 3.22676903754677e-07,
+                    "conditional_above": 17,
+                    "median_improvement": -7.945955597692203e-07,
+                    "omit_one_max_delta": 8.434579023128126e-07,
+                    "omit_one_min_delta": 4.3930793721428e-07,
+                    "reference": -2.809726344421567e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "matched_slope_auc": {
+                    "better": 15,
+                    "conditional": 0.5008479632052607,
+                    "conditional_above": 18,
+                    "median_improvement": -0.0007392557388034571,
+                    "omit_one_max_delta": -0.0006266022719745015,
+                    "omit_one_min_delta": -0.0012616591489203449,
+                    "reference": 0.5017694633419602,
+                    "reference_above": 19,
+                    "worse": 17
+                  },
+                  "mean_abs_separation": {
+                    "conditional": 4.932321983059722e-06,
+                    "reference": 7.5288384981014435e-06
+                  },
+                  "mean_abs_shift": {
+                    "conditional": 0.0008218585742081618,
+                    "reference": 0.0012237231539658814
+                  },
+                  "mean_up": {
+                    "better": 25,
+                    "conditional": -3.801666665545047e-05,
+                    "conditional_above": 14,
+                    "median_improvement": 0.0004333241679251315,
+                    "reference": 6.539534520728343e-05,
+                    "reference_above": 14,
+                    "worse": 7
+                  },
+                  "separation": {
+                    "better": 12,
+                    "conditional": -3.443411076210204e-07,
+                    "conditional_above": 17,
+                    "median_improvement": -1.4699266583282863e-06,
+                    "omit_one_max_delta": -2.1451604747663523e-07,
+                    "omit_one_min_delta": -6.724883829909467e-07,
+                    "reference": 4.414236411826663e-08,
+                    "reference_above": 18,
+                    "worse": 20
+                  },
+                  "side_nll": {
+                    "better": 14,
+                    "conditional": 6.453538134524095e-07,
+                    "conditional_above": 17,
+                    "median_improvement": -1.5891911341732998e-06,
+                    "reference": -5.619452740592657e-07,
+                    "reference_above": 15,
+                    "worse": 18
+                  },
+                  "slope_auc": {
+                    "better": 13,
+                    "conditional": 0.500641021341299,
+                    "conditional_above": 17,
+                    "median_improvement": -0.0011353189454814117,
+                    "reference": 0.50142168176687,
+                    "reference_above": 20,
+                    "worse": 19
+                  }
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
+              "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
+            },
+            "training_authorized": false
           },
           "passage_conditional_initial": {
             "TEST_authorized": false,
@@ -15892,7 +16707,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_CONDITIONAL_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -17294,8 +18109,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_INITIAL_20261220_001/TERMINAL.json",
-      "sha256": "5b1142b2a0063658ac25f5bca0b36a57b64e658e97ba6b29712a603ccec4d993"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
+      "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
     },
     "latest_terminal_evidence_gaps": [
       "authenticated past XAU practice schedule",
@@ -17309,9 +18124,9 @@
       "Local projections do not establish improved ranking or explain the history of the UP bias. No changed-weight prediction.",
       "No evidence that changing the early readout momentum improves learned direction or generalizes."
     ],
-    "latest_terminal_evidence_scope": "CONDITIONAL_INITIAL 001. Restored and checked original and conditional INITIAL and measured first-gradient directions on 256 plus disjoint 8192 TRAIN rows. No optimizer steps, DEV, TEST or selection.",
+    "latest_terminal_evidence_scope": "CONDITIONAL_BATCHES 001. Tested 32 possible first gradients at fixed INITIAL on 8192 chronological 2021 TRAIN rows and a separate 8192 TRAIN panel. Rejected conditional head. No update, DEV, TEST or promotion.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_conditional_initial",
+    "latest_terminal_role": "paired_passage_conditional_batches",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -17324,7 +18139,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Determine if the first 256 rows are representative. Compare directional separation and mean shift of the original and conditional first AdamW directions from the original 32 chronological TRAIN batches at the same frozen INITIAL on the same disjoint 8192 TRAIN rows. Keep the annual breakdown, including 2023 and 2024. No updates, DEV, TEST or relaunch. A new training plan would require separate admission and WARM/COLD.",
+    "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -17376,7 +18191,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T00:52:21.549164+00:00",
+    "observed_utc": "2026-12-20T01:12:24.347632+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -17618,7 +18433,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_CONDITIONAL_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -18411,6 +19226,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_COLD_20261219_001/TERMINAL.json",
       "sha256": "6396f418374cf9cbd2f1f456aa6436788a886b7c7ad9ada6349e8d4c88ca5893"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_conditional_batches_20261220_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/CLAIM.json",
+      "sha256": "0cb3a7b80272729aacaeaca6b34ae4a7be2254368e4614c22ee9050ded3612b3"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_CUDA_PREFLIGHT.json",
+      "sha256": "76dc9f4a16204b7fe03049408dfdf6c37270fdc12047d755b21eb55e6d82a976"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_FINAL.receipt.json",
+      "sha256": "500fc8565ab5f5cd444c19823b2014c4f7dabf6087e80a70f038fac81a90ea45"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_PLAN.json",
+      "sha256": "f95f82237135a75226a2c9358ca5c07b4cdfca5479edf4ad93ff6f020fedbfc1"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_PREFLIGHT.json",
+      "sha256": "5f7507985f771dfe18ed25d5486f49462dac4fe141caaa586f835222ae63edc5"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_SOURCE_QUALIFICATION.json",
+      "sha256": "17c38660f1d63a459fc8bb798f8c22e0c35d20fba97d84080e5e94242b87240f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/RESULT.json",
+      "sha256": "f47eaef391ccf51bf91de08df47010cf62d600eeec8ec302aad9f94532c258d2"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001_SOURCE.receipt.json",
+      "sha256": "fa1985693147b775566bfc37d6f2373b29062fd19fe7a7673c11bd77b920e03a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_CONDITIONAL_BATCHES_20261220_001/TERMINAL.json",
+      "sha256": "b18787502cdc927c0e645d325c94ab6cb714cb311c0d7f22086702fabfd814ea"
     },
     "training_authorized": false
   },
@@ -27336,14 +28196,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Determine if the first 256 rows are representative. Compare directional separation and mean shift of the original and conditional first AdamW directions from the original 32 chronological TRAIN batches at the same frozen INITIAL on the same disjoint 8192 TRAIN rows. Keep the annual breakdown, including 2023 and 2024. No updates, DEV, TEST or relaunch. A new training plan would require separate admission and WARM/COLD.",
-  "observed_utc": "2026-12-20T00:52:21.549164+00:00",
+  "next_action": "Keep original joint readout. Test whether label-blind redistribution of the same chronological 8192 TRAIN rows across 32 batches at frozen INITIAL dampens majority-driven movement without sacrificing ranking, separation or calibration. Keep dropout position fixed per row and the same 8192 probe. No training, DEV, TEST or relaunch. WARM/COLD and separate admission remain required for any future training.",
+  "observed_utc": "2026-12-20T01:12:24.347632+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_CONDITIONAL_INITIAL_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_CONDITIONAL_BATCHES_COMPLETE_REJECT_HEAD_NO_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

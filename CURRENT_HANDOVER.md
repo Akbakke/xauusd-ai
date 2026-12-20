@@ -6,16 +6,59 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Representativitet av første gradient
+### CONDITIONAL_BATCHES 001 er fullført. Nytt utgangslag forkastes før trening
 
-[Koden for sammenligning av 32 batcher](gx1/audit/native_m5_passage_conditional_batches_v1.py)
-er klar for kvalifikasjon. Siste terminal er CONDITIONAL_INITIAL 001.
-Ingen aktiv plan. Bruk 32 alternative førstegradienter med identisk
-dropout og null AdamW-momenter på den opprinnelige kronologiske delen
-av 2021. Hver batch starter fra samme INITIAL. Undersøk retningsskille,
-nivå, tap og rangering av lokale utslag ved +60 på de samme 8 192
-kontrollradene. Hold år og trefftid like i egen rangkontroll.
-Ingen oppdateringer, vekttilpasning eller utvalg. 78 tester besto.
+Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt. Ingen
+påvist edge. Behold det opprinnelige felles utgangslaget som referanse.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_batches`.
+
+[Kontrollen](gx1/audit/native_m5_passage_conditional_batches_v1.py)
+beregnet 32 alternative førstegradienter fra de samme 8 192 kronologiske
+TRAIN-radene i 2021. Hver batch à 256 startet med identiske delte vekter,
+samme dropout og null momenttilstand. Første gradient og alle tilhørende
+utslag ble gjenskapt eksakt. Ingen optimeringssteg. Kontrollpanelet på
+8 192 andre rader var uendret. Ingen felles rad-ID. Vinduer kan overlappe.
+
+**OPP-utslag avhenger av batch.** 3 803 OPP og 3 786 NED i kildene.
+OPP-andelen var 55,19 % i første batch og 50,11 % samlet, med variasjon fra
+41,10 til 60,92 %. Begge sekvensvariantene flyttet gjennomsnittet i
+flertallets retning i 30 av 32 tilfeller. Korrelasjon 0,946 for originalen
+og 0,933 for ny variant. Dette forklarer ikke alene OPP-skjevheten ved steg 80.
+
+**Lokale utslag ved +60.** Tabellen gir gjennomsnitt over de 32 batchene
+med lik vekt. AUC rangerer deriverte av P(OPP gitt entydig treff) innen
+samme år og trefftid. Ved selve starttilstanden er prognosen konstant
+med AUC 0,5. Skille og Brier-utslag er i milliondeler.
+
+| Sekvens | AUC før | AUC ny | Skille før | Skille ny | Brier før | Brier ny |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 0,499401 | 0,499130 | +0,172 | +0,010 | −0,931 | +0,432 |
+| 2022 | 0,502575 | 0,500155 | +0,093 | −1,048 | +2,750 | −0,849 |
+| 2023 | 0,502940 | 0,502179 | +0,270 | −0,080 | −0,073 | +0,002 |
+| 2024 | 0,501937 | 0,501778 | +0,530 | +0,429 | −2,855 | +1,696 |
+| Alle | 0,501769 | 0,500848 | +0,044 | −0,344 | −0,281 | +0,323 |
+
+Ny variant dempet gjennomsnittlig absolutt nivåutslag fra 1 223,72 til
+821,86 milliondeler (32,84 %). Den bedret samlet rang i 15 av 32 batcher,
+skille i 12 og Brier i 14. Samlet gjennomsnitt gikk feil vei på alle tre
+mål også når én vilkårlig batch ble utelatt. I 2023 holdt dette for
+rang og skille, i 2024 var fortegnet for disse følsomt for enkeltbatcher.
+Kompaktmodellens tilsvarende AUC falt fra 0,499855 til 0,498408.
+Gjenbrukte rader og par er avhengige. Ingen ny treningsserie.
+
+Kilde `66fe1d8bd`, plan `f95f82237135`, terminal `b18787502cdc`, resultat
+`f47eaef391cc`, SOURCE `fa1985693147`, FINAL `500fc8565ab5`. 138 og 10
+medlemmer lest tilbake på samme disk. 78 tester, 6 998 tallkontroller.
+Windows-oppdatering stoppet første vertskontroll før plan. Ny kontroll
+besto da prosessene var ferdige. 768 parvise fremoverpass og 512
+gradientberegninger per modell. 597,93 s og 374 vaktsmålinger. Maks
+58 °C GPU, 66 °C minne, 158,21 W og 3 680 MiB.
+
+**Neste kontroll.** Isoler sammensetningen av batchene i originalmodellen
+ved fryst INITIAL. Fordel de samme 8 192 kilderadene på 32 batcher
+uten bruk av fasit. Behold hver rads plass innen batchen for identisk
+dropout og samme kontrollpanel. Mål om svakere flertallsutslag kan
+oppnås uten tap i skille, rang og kalibrering. Ingen oppdatering.
 
 ### CONDITIONAL_INITIAL 001 er fullført på ekte TRAIN
 
@@ -691,7 +734,7 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
 EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
-RANK 001 og CONDITIONAL_INITIAL 001 er forbrukt.
+RANK 001, CONDITIONAL_INITIAL 001 og CONDITIONAL_BATCHES 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -700,7 +743,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se CONDITIONAL_INITIAL 001 ovenfor.
+står uløst. Se CONDITIONAL_BATCHES 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
