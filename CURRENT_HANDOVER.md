@@ -117,6 +117,16 @@ for begge vendinger mot INITIAL, lik og manglende kurs og sluttretning
 etter tvetydig treff. Se `evaluation()` i treningskoden. Ingen automatisk
 oppskalering eller tilgang til TEST.
 
+**Fryst [evaluering](gx1/audit/native_m5_post_hit_score_v1.py).**
+Kun siste sjekkpunkt. Én gjennomgang av 283 363 TRAIN og 105 315
+gjenbrukte DEV-rader per variant. Ingen tilpasning. 3 044 sekvenskall,
+én kontroll og én kandidat per batch. Modell, AdamW og tilfeldig tilstand
+må være bitlike før og etter. Sammenlign samme utfall med INITIAL.
+Lokalt aktivitetsmål ved +60 beregnes separat fra sluttretning på alle
+fem tidsrammer etter den eksisterende native måldefinisjonen. Et kjent
+motsatt treff bevares ved senere hull. Uavklart rekkefølge sensureres.
+Målingene kan ikke bekrefte netto etter handelskostnader.
+
 **Hva modellen får tilbakemelding på.** Første treff innen +60 var
 entydig for 260 513 utstedelser i hele TRAIN. Av disse var 234 628
 avgjort ved +15. En uavhengig beregning fra utfallstallene gjenga
