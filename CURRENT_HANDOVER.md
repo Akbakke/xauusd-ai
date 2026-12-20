@@ -128,9 +128,36 @@ Dette illustrerer en mulig forklaring på ustabile valg. Sannsynlighetene
 for 2025 og 2026 kan ikke utledes fra disse tallene. Ingen ny terskel.
 Se `paired_path_goal.evidence.passage_recent_probability_spread`.
 
-**Neste kontroll** fordeler endringen fra oktober til desember 2024 på
-tidsrammene med lagrede COMPACT_M5-tall. Kontroller delperiodene og at
-utstedelsene stemmer. Ingen endring i indikatorer eller modell.
+### Hvor endret kompaktmodellens anslag seg i fjerde kvartal 2024?
+
+Vi fordelte endringen i utstedt P(OPP) ved +60 på alle fem tidsrammer.
+De 16 766 gyldige utstedelsene omfatter også ukjente og tvetydige
+utfall. Bidragene er prosentpoeng, med modellens beregnede trefftid
+og aktivering holdt fast. Summen inkluderer prior, konstantledd og
+avrunding. Alle 2 947 felt inngår nøyaktig én gang.
+
+| Fra – til | M5 | M15 | H1 | H4 | D1 | Samlet |
+|---|---:|---:|---:|---:|---:|---:|
+| Okt. – nov. | +0,0026 | −0,0196 | +0,0175 | −0,0902 | −0,0586 | −0,1481 |
+| Nov. – des. | −0,0007 | −0,0168 | −0,0544 | −0,0128 | −0,0029 | −0,0879 |
+| Okt. – des. | +0,0019 | −0,0364 | −0,0369 | −0,1030 | −0,0614 | −0,2359 |
+
+H4 og D1 sto for 69,7 % av nettoendringen. Fra oktober til november
+sto de sammen for litt mer enn hele fallet fordi andre bidrag trakk
+motsatt vei. Fra november til desember var andelen 17,8 %. H1 bidro
+mest da. Lagrede månedstall skiller ikke siste D1-verdi fra D1-historikk.
+
+Et kunstig bytte av M5-feltene med verdier 4 096 TRAIN-rader tilbake
+ga omtrent samme fall (0,2375 prosentpoeng). I Q4 endret det 2 287
+utstedte valg. På 15 294 sammenlignbare rader ga det 25 flere riktige,
+men AUC innen måned falt fra 0,50030 til 0,49271 og Brier ble svakere.
+Ingen bevis for å endre M5. Bidrag til sannsynlighetsnivået fastslår
+verken årsak eller nytte. 83 tallkontroller innen 1,6 × 10⁻¹⁶.
+Se `paired_path_goal.evidence.passage_recent_timeframes`.
+
+**Neste kontroll** skal gjenskape tidsbidragene mot den lagrede
+D1-kontrollen og sammenligne følsomheten i 2024, Q4 og hver av de tre
+siste månedene. Ingen ny avspilling, modellendring eller trening.
 
 **2024 kvartal for kvartal ved steg 80.** De to første AUC-kolonnene
 sammenligner innen samme måned på felles rader uten direkte oppdatering.
