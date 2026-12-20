@@ -6,18 +6,62 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
-### Betinget retning, kontroll før trening
+### CONDITIONAL_INITIAL 001 er fullført på ekte TRAIN
 
-Kilde til [CONDITIONAL_INITIAL](gx1/audit/native_m5_passage_conditional_initial_v1.py)
-er klar for kvalifikasjon. Siste terminal er RANK 001. Ingen aktiv plan.
-Den lille treningen MFIT er forbrukt og forkastet. Trening, DEV og TEST er stengt.
+Ingen aktiv eller klargjort plan. Trening, DEV og TEST er stengt.
+MFIT er forbrukt og forkastet. Ingen påvist retningsfordel eller økonomisk
+edge. Den nye varianten er ikke tatt i bruk.
+Se `current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_conditional_initial`.
 
-Samme startvekter, normalisering, klokke og masker. Reproduser første
-gradient på de opprinnelige 256 TRAIN-radene og kontroller gradient og
-startfordeling på de 8 192 andre TRAIN-radene. Mål lokalt utslag av den
-første AdamW-retningen på +60, inkludert 2023 og 2024. Ingen oppdatering
-av vekter. Kun ny starttilstand lagres. 118 fokuserte tester besto.
-Egen WARM/COLD og eksakt godkjent plan kreves før eventuell ny trening.
+[Startkontrollen](gx1/audit/native_m5_passage_conditional_initial_v1.py)
+gjenskapte første gradient på de samme 256 TRAIN-radene med lik dropout.
+Begge modeller startet fra samme delte vekter som før. Representasjon og
+tilfeldig tilstand stemte bit for bit. Tap på 387 aktive celler var
+1,8463774653 per rad for begge varianter. Opprinnelig sekvensnorm
+0,771729 ble gjenskapt, den nye var 0,619286. Ingen klipping slo inn.
+Ny starttilstand `a0a696b5dc47` ble lagret og lest tilbake. Ingen trente
+kontrollpunkter ble åpnet og ingen modell ble oppdatert.
+
+På de samme 8 192 kontrollradene var 0 rad-ID-er felles med første batch.
+11 736 observerte celler ga 3 787 OPP, 3 766 NED, 554 tvetydige treff og
+3 629 videreførte intervaller uten treff. De to siste gruppene ga eksakt
+null direkte gradient til ny retningskoordinat. Maks avvik fra uavhengig
+beregnet utgangsgradient var 2,61 × 10⁻⁸. Starthodene ga samme fordeling,
+tap 1,771931, AUC 0,5 og konstant P(OPP gitt entydig treff) på 49,9952 %.
+
+**Lokalt utslag av den første AdamW-retningen ved +60.** Alle utslag i
+milliondeler. Skillet er endringen i gjennomsnittlig betinget P(OPP) på
+faktiske OPP minus tilsvarende på NED. Lavere Brier er bedre. Tallene
+er deriverte ved start. Ingen endelig steglengde ble prøvd.
+
+| Sekvens | Rader | OPP før | OPP ny | Skille før | Skille ny | Brier før | Brier ny |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2021 | 1 871 | +1 762,35 | +1 040,13 | +8,35 | +4,07 | −26,01 | −14,92 |
+| 2022 | 1 879 | +1 602,34 | +931,95 | +25,58 | +13,15 | +51,04 | +30,55 |
+| 2023 | 1 866 | +1 638,36 | +962,84 | −2,96 | −2,13 | +3,08 | +2,01 |
+| 2024 | 1 891 | +1 719,14 | +1 004,99 | −3,48 | −6,37 | −73,89 | −41,03 |
+| Alle | 7 507 | +1 680,59 | +984,99 | +9,80 | +4,02 | −11,55 | −5,91 |
+
+Nytt utgangslag ga 41,4 % mindre OPP-utslag og 59,0 % mindre samlet
+skille. I 2024 skyldtes gunstig Brier-utslag bare at gjennomsnittet
+flyttet seg mot årets OPP-andel. Ny variant ga −44,21 fra nivået og
++3,18 fra skillet. Skillet bidro negativt til kvaliteten både i 2023 og
+2024. I kompaktmodellen gikk samlet skille fra +1,78 til −0,82.
+Panelet er gjenbrukt TRAIN med overlappende vinduer.
+
+Kilde `f1b5d021a`, plan `32d6c7a79eb3`, terminal `5b1142b2a006`, resultat
+`8b010fda18d1`, SOURCE `46de4acc2a1b`, FINAL `73a5ba199114`. 135 og 11
+medlemmer verifisert på samme disk. 118 tester og 176 tallkontroller.
+272 parvise fremoverpass og 528 gradientberegninger per modell. 200,24 s,
+130 vaktsmålinger, maks 50 °C GPU, 54 °C minne, 150,38 W og 6 324 MiB.
+Første sensorkall fikk tidsavbrudd før CLAIM. Kjør
+`scripts/gx1_passage_telemetry_ready.py` før CUDA-preflight. Begge signerte
+målinger tok 0,569 s og forhåndskontrollen besto med uendret grense.
+
+**Neste steg.** Undersøk om første batch er representativ ved å holde
+INITIAL fast og bruke hver av de 32 opprinnelige TRAIN-batchene som
+separat gradientkilde, med samme kontrollrader og årsinndeling.
+Ingen oppdatering. Egen WARM/COLD og eksakt admisjon før eventuell trening.
 
 ### Betinget retning er testet gjennom begge modeller på syntetiske innganger
 
@@ -640,7 +684,8 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
-EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001 og CROSS 001 er forbrukt.
+EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001, CROSS 001,
+RANK 001 og CONDITIONAL_INITIAL 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -649,7 +694,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se CROSS 001 ovenfor.
+står uløst. Se CONDITIONAL_INITIAL 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
