@@ -79,6 +79,16 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Samme AdamW-nevner for OPP og NED
+
+[Den fryste kontrollen](gx1/audit/native_m5_passage_pair_scale_v1.py)
+bruker ordinær startfordeling. Én mulig endring i AdamW beregnes uten
+oppdateringer. OPP og NED får felles nevner basert på gjennomsnittet
+av de to andremomentene. Alle andre koordinater, tellere og klipping
+er uendret. Begge modellene må bestå de samme kravene som TIMING_ADAMW
+for 2024 og Q4 på tvers av kildemånedene, også når hver kilde utelates.
+Ingen ny trening eller bruk av DEV og TEST.
+
 ### TIMING_ADAMW 001 fullført – forkast tidsvarianten for retningslæring
 
 **Sekvensens årsresultat skjulte svakere skille i siste kvartal.**

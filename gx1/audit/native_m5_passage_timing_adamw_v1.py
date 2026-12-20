@@ -256,7 +256,7 @@ def improves(control, trial):
     )
 
 
-def build(p, guard):
+def restore_pooled(p, guard):
     a.reset()
     guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
     provider = a.base.previous.cache.load_snapshot(p["snapshot"])
@@ -272,6 +272,10 @@ def build(p, guard):
         "TIME_RESTORE",
     )
     pooled = {k: models[f] for k, f in zip(w.ARMS, initial.STATES, strict=True)}
+    return pooled, provider
+
+
+def timing_variant(p, pooled):
     scale = read(p["scale_result"])["years"]
     ledger = sum(
         torch.tensor(scale[str(y)]["control"]["by_lead"]) for y in initial.prefix.YEARS
@@ -294,11 +298,18 @@ def build(p, guard):
         )
         m.readout = head.eval()
         a.restore_exact(m, a.state_arrays(m))
+    return split
+
+
+def build(p, guard, *, with_split=True):
+    pooled, provider = restore_pooled(p, guard)
+    groups = dict(pooled=pooled)
+    if with_split:
+        groups["split"] = timing_variant(p, pooled)
     runtime = cuda.core.future_cuda_seed_and_runtime(
         dict(recipe=dict(seed=a.base.SEED), metadata=p["metadata"])
     )
     torch.set_num_threads(1)
-    groups = dict(pooled=pooled, split=split)
     for group in groups.values():
         for model in group.values():
             before = a.state_arrays(model)
@@ -333,7 +344,9 @@ def evaluate(groups, moves, provider, pack, target, clock):
     prior = float(
         torch.sigmoid(offsets["pooled"][1].double() - offsets["pooled"][2].double())
     )
-    values = {k: {arm: [] for arm in w.ARMS} for k in ARMS}
+    single = set(groups) == {"pooled"}
+    need(single or set(groups) == set(moves) == set(ARMS), "TIME_GROUPS")
+    values = {k: {arm: [] for arm in w.ARMS} for k in moves}
     maximum = 0.0
     batches = 0
     for sl in a.batches(len(rows)):
@@ -346,23 +359,31 @@ def evaluate(groups, moves, provider, pack, target, clock):
         batches += 1
         t = tuple(v[sl] for v in target)
         for arm, hid in hidden.items():
-            # The two restored encoders are identical and in eval mode.
-            # Run the actual two heads on exactly the same representation.
-            out = groups["split"][arm].readout(hid)
             need(
-                torch.equal(out[:, :, 1:], logits[arm][:, :, 1:])
-                and torch.equal(
-                    out, groups["split"][arm].readout.base_logits.expand_as(out)
-                )
-                and torch.equal(
+                torch.equal(
                     logits[arm],
-                    groups["pooled"][arm].readout.base_logits.expand_as(out),
+                    groups["pooled"][arm].readout.base_logits.expand_as(logits[arm]),
                 ),
                 "TIME_LAWS",
             )
+            if not single:
+                out = groups["split"][arm].readout(hid)
+                need(
+                    torch.equal(out[:, :, 1:], logits[arm][:, :, 1:])
+                    and torch.equal(
+                        out, groups["split"][arm].readout.base_logits.expand_as(out)
+                    ),
+                    "TIME_LAWS",
+                )
             u = hid.cpu()
-            for k in ARMS:
-                args = (u, offsets[k], moves[k][arm], t, clock[sl])
+            for k in moves:
+                args = (
+                    u,
+                    offsets["pooled" if single else k],
+                    moves[k][arm],
+                    t,
+                    clock[sl],
+                )
                 obs = slopes(*args)
                 if sl.start == 0 or sl.stop == len(rows):
                     maximum = max(maximum, independent(*args, obs))

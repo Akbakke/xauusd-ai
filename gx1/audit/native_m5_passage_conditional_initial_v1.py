@@ -426,7 +426,7 @@ def proposal(gw, gb):
     return (direction(gw), direction(gb)), float(norm), float(scale)
 
 
-def first_batch(models, data, *, index=0):
+def first_batch(models, data, *, index=0, direction=proposal):
     records = {}
     accum = {}
     hashes = {k: hashlib.sha256() for k in models}
@@ -463,7 +463,7 @@ def first_batch(models, data, *, index=0):
     moves = {}
     for arm, m in models.items():
         m.eval()
-        moves[arm], norm, scale = proposal(*accum[arm])
+        moves[arm], norm, scale = direction(*accum[arm])
         records[arm].update(
             norm=norm,
             clip=scale,

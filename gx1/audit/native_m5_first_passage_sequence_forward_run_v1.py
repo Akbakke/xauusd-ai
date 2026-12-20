@@ -49,6 +49,7 @@ from gx1.audit import native_m5_passage_path_history_v1 as path_history
 from gx1.audit import native_m5_passage_swing_v1 as swing
 from gx1.audit import native_m5_passage_prefix_forward_v1 as prefix_forward
 from gx1.audit import native_m5_passage_timing_adamw_v1 as timing_adamw
+from gx1.audit import native_m5_passage_pair_scale_v1 as pair_scale
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -89,7 +90,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is path_history
         or job is swing
         or job is prefix_forward
-        or job is timing_adamw,
+        or job is timing_adamw
+        or job is pair_scale,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -344,7 +346,8 @@ def finalize(ref, *, job=f):
         or job is path_history
         or job is swing
         or job is prefix_forward
-        or job is timing_adamw,
+        or job is timing_adamw
+        or job is pair_scale,
         "FROZEN_JOB",
     )
     h.capped()
@@ -393,7 +396,7 @@ def finalize(ref, *, job=f):
             and result["plan"] == ref
             and (
                 job.check_result(result, plan)
-                if job in (prefix_forward, timing_adamw)
+                if job in (prefix_forward, timing_adamw, pair_scale)
                 else result["full_train_forward"]
                 if job is f
                 else (
@@ -513,6 +516,7 @@ if __name__ == "__main__":
                 swing,
                 prefix_forward,
                 timing_adamw,
+                pair_scale,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),
