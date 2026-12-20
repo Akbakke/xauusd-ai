@@ -6,14 +6,51 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 19. desember 2026 UTC
 
-### CROSS 001 skal skille delte lag fra utgangslag
+### CROSS 001 er fullført. Utgangslaget fra steg 80 gir ensidig OPP
 
-To fryste tilstander fra den opprinnelige sekvensmodellen. Beregn de
-fire kombinasjonene av representasjon og utgangslag fra steg 32 og 80
-på de samme 8 192 TRAIN-radene. Krev nøyaktige opprinnelige prognoser
-og vis begge rekkefølger og samspill. Undersøk den samlede rangeringen,
-samme år og treffminutt samt +10 i 2023 og 2024. Ingen oppdateringer,
-DEV, TEST eller bruk av blandede tilstander som kandidat. 130 tester.
+Ingen aktiv eller klargjort plan. Trening stengt. Se
+`current_work.direction_low_adverse_work.paired_path_goal.evidence.passage_cross`.
+På de samme 8 192 TRAIN-radene ble de fryste representasjonene fra
+steg 32 og 80 vurdert med begge originale utgangslag. Begge naturlige
+kombinasjoner gjenskapte logitter og skårer eksakt. Kombinasjonene
+på tvers ble bare regnet ut i minnet. De er ingen treningskandidater.
+
+| Delte lag / utgangslag | 32 / 32 | 80 / 32 | 32 / 80 | 80 / 80 |
+| --- | ---: | ---: | ---: | ---: |
+| OPP blant 8 182 gyldige ved +60 | 6 216 | 7 224 | 8 182 | 8 182 |
+| Gjennomsnittlig P(OPP) i prosent | 50,09 | 50,18 | 50,93 | 51,88 |
+| AUC +60 alle sammenlignbare | 0,49392 | 0,48586 | 0,49318 | 0,48922 |
+| AUC +60 samme år og treffminutt | 0,50417 | 0,49814 | 0,49934 | 0,49429 |
+| Samme mål i 2023 | 0,50944 | 0,50692 | 0,51292 | 0,51420 |
+| Samme mål i 2024 | 0,51094 | 0,50028 | 0,50411 | 0,47532 |
+| AUC +60 ved treff +10 i 2024 | 0,51318 | 0,50193 | 0,50648 | 0,47866 |
+| Retningsdel per entydig treff | 0,693252 | 0,693273 | 0,693171 | 0,693747 |
+| Samlet tap per utstedelse | 1,756504 | 1,742178 | 1,742476 | 1,707645 |
+
+**OPP-skjevhet.** Utgangslaget fra steg 80 ga bare OPP ved alle seks
+horisonter også med delte lag fra 32. Uten lært konstantledd var første
+logitgap positivt på samtlige 8 192 rader i begge kombinasjonene med
+utgangslag fra 80. Endring i gjennomsnittlig første gap var +0,086417.
+Fra 32/32 ga bare nye delte lag +0,004659 og bare nytt utgangslag
++0,047235. Samspill ga +0,034523. Endret konstantledd utgjorde bare
++0,000341 av hele endringen.
+
+**Rangering og tap.** På like år og treffminutter svekket både nye
+delte lag og nytt utgangslag AUC i begge rekkefølger. I 2024 ga delte
+lag alene −0,010661 og utgangslag alene −0,006829. Samspillet sto for
+ytterligere −0,018129. I 2023 var samspillet +0,003796. Ved vurdering
+på tvers av alle treffminutter avhenger fortegnet for utgangslaget av
+hvilke delte lag som brukes. Ingen entydig årsaksfordeling følger av
+byttet. På alle kontrollradene endret tapet per utstedelse seg med
+−0,042160 fra tid, −0,007156 fra tvetydighet og **+0,000457 fra retning**.
+
+Kilde `e00d5f564`, plan `83cfc4bc857d`, terminal `65a499385ec7`, resultat
+`c3fc9372c3cd`, SOURCE `93cc47c8d88b`, FINAL `3e62904170d4`.
+130 og 10 medlemmer kontrollert på samme disk. 130 tester og 3 280
+tallkontroller, maks avvik under 1,14 × 10⁻¹³. 512 fremoverpass og
+1 024 kontroller med utgangslaget. Null gradienter eller oppdateringer.
+247,30 s og 158 vaktsmålinger, maks 51 °C GPU, 56 °C minne, 152,97 W
+og 3 396 MiB. Uendret AdamW og RNG. Ingen DEV, TEST eller økonomisk bevis.
 
 ### HIT_TIME 001 er fullført. Tid til første treff forklarer ikke hele fallet
 
@@ -71,10 +108,7 @@ av blant annet gruppetall og rangering, maks avvik under 1,14 × 10⁻¹³.
 kontrollpunkter med AdamW og RNG uendret. 333,26 s, 214 vaktsmålinger.
 Maks 52 °C GPU-kjerne, 58 °C minne, 159,53 W og 6 254 MiB.
 
-**Neste faglige kontroll.** Skill endringen i delte lag fra endringen i
-utgangslaget mellom steg 32 og 80 på de samme fryste TRAIN-radene.
-Behold den samlede målingen og kontroller 2024 og 2023 separat.
-Ingen ny trening, DEV, TEST eller handel.
+CROSS 001 ovenfor målte endringene i delte lag og utgangslag.
 
 ### MFIT 001 er fullført. Endringen av AdamW er forkastet
 
@@ -446,7 +480,7 @@ betyr at avlesningen lyktes. Sjekk alltid faktisk tilstand før du skriver.
 `--verbose` inkluderer dette dokumentet.
 
 DIAGNOSIS 001, GRADIENT 001, SIDE_PRIMARY 001, ADAMW 001, READOUT 001,
-EARLY 001, MWARM 001, MCOLD 001, MFIT 001 og HIT_TIME 001 er forbrukt.
+EARLY 001, MWARM 001, MCOLD 001, MFIT 001, HIT_TIME 001 og CROSS 001 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
@@ -455,7 +489,7 @@ og faglig gjennomgang. Den lille treningstesten er forbrukt.
 Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
 eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
 i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se HIT_TIME 001 ovenfor.
+står uløst. Se CROSS 001 ovenfor.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
