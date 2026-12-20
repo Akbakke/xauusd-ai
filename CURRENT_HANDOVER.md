@@ -6,6 +6,20 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 20. desember 2026 UTC
 
+### To M5-avstander ved fryst steg 80
+
+[Kjøreplanen](gx1/audit/native_m5_passage_distance_v1.py) og
+[målingene](gx1/audit/native_m5_passage_distance_metrics_v1.py)
+er klare for kildekvalifikasjon. Siste terminal er INTERLEAVE 001.
+Ingen aktiv plan. 127 fokuserte tester besto.
+
+Sammenlign 0,5 og 1 M5-ATR fra samme anker ved +5. Primærkontroll
+ved +60 på felles entydige utfall med kjent siste M5-retning blant
+TRAIN-radene uten vektoppdateringer. Oppgi utfall utenfor snittet,
+retningsbytter, trefftid og motbevegelse. Kontroller mot prisbarene,
+DIAGNOSIS i batcher på 256 og RANK på 8 192 rader i grupper på 32.
+Ingen terskel velges. Ingen trening, DEV eller TEST.
+
 ### INTERLEAVE 001 er fullført. Ny batchfordeling forkastes
 
 Ingen aktiv eller klargjort plan. Den lille treningen MFIT er forbrukt og
@@ -71,11 +85,6 @@ Antall entydige treff ved +10 var 185 571 mot 69 890.
 1 051 manglende ankere inngår i ufullstendige forløp i begge rader.
 DIAGNOSIS skåret alternativ M15 og H1. Den isolerte sammenligningen
 0,5 mot 1 M5-ATR mangler på felles kjente utfall.
-
-**Neste steg.** Stopp eksperimenter med utgangslag og batchfordeling.
-Mål fryst rangering og siste M5-retning på samme rader ved de to
-M5-avstandene. Gjør rede for endret side, trefftid og alle rader som
-faller utenfor. Ingen terskel velges. Ingen ny trening eller DEV-skåring.
 
 ### CONDITIONAL_BATCHES 001 er fullført. Nytt utgangslag forkastes før trening
 
