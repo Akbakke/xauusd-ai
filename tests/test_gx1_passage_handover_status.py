@@ -78,6 +78,8 @@ def _passage(repo, role, stage):
         ("swing", "M5_FIRST_PASSAGE_SWING_20261220_002"),
         ("prehistory", "M5_FIRST_PASSAGE_PREHISTORY_20261220_001"),
         ("prefix", "M5_FIRST_PASSAGE_PREFIX_20261220_001"),
+        ("prefix_initial", "M5_FIRST_PASSAGE_PREFIX_INITIAL_20261220_001"),
+        ("prefix_restore", "M5_FIRST_PASSAGE_PREFIX_RESTORE_20261220_001"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):

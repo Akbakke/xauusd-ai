@@ -79,6 +79,18 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
+### Første kontroll av modellstart før 2024
+
+[Det nye oppsettet](gx1/audit/native_m5_passage_prefix_initial_v1.py)
+binder startfordelingen og normaliseringen til PREFIX 001.
+To egne CPU-planer krever hver sin kildekvalifisering og engangsadmisjon.
+INITIAL lager to nye starttilstander uten opplæring. RESTORE skal gjenta
+kontrollen i en ny prosess fra de lagrede tilstandene.
+Kompakt må dekke alle 212 420 radene i 2021–2023. Sekvensprøven bruker
+første, midtre og siste rad hvert år. En påstand om likhet på alle rader
+krever i tillegg gjennomkjøring av sekvensmodellen på hele utvalget.
+Ingen løpende adgang til modelltrening eller skåring av senere år.
+
 ### PREFIX 001 fullført – felles startgrunnlag før 2024
 
 **Bruk det nye grunnlaget ved en egen kronologisk TRAIN-kontroll.**
