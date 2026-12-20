@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_PAIR_SCALE_COMPLETE_NO_ACTIVE_TRAINING",
+    "current_activity": "FIRST_PASSAGE_SIDE_ANCHOR_COMPLETE_NO_ACTIVE_TRAINING",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_PAIR_SCALE_COMPLETE_NO_ACTIVE_TRAINING",
+      "current_activity": "FIRST_PASSAGE_SIDE_ANCHOR_COMPLETE_NO_ACTIVE_TRAINING",
       "current_stage": "FIRST_PASSAGE_GRADIENT_COMPLETE_NO_ACTIVE_TRAINING",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAIR_SCALE_20261220_001/TERMINAL.json",
-        "sha256": "064472081f8274c705ce7af2a67fe654026dbbae2b3c369a943b47ae754fc6ee"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/TERMINAL.json",
+        "sha256": "c4847f171b853c7216f6cb9672d40b27da098f02924407fcaf8ecac61542d7e8"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "PAIR_SCALE 001. Monthly paired denominator control fails direction screen across both 2024 and Q4 in both models. All December replay checks exact. No updates, DEV, TEST or trading.",
+      "latest_terminal_evidence_scope": "SIDE_ANCHOR 002. Smaller sequence level drift but unstable conditional direction loss and unchanged ranking. All source replays and the full 2023 representation exact. No fit, DEV, TEST or trade.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_pair_scale",
+      "latest_terminal_role": "paired_passage_side_anchor",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8613,6 +8613,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
           "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_side_anchor_20261220_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/CLAIM.json",
+          "sha256": "7a1daaac59a592509fef19876204b1a02f2107b081fca205af51838ab1d33358"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_CUDA_PREFLIGHT.json",
+          "sha256": "b2ba36b61b7cfdf64d03b6e560418454fae2550f0695027c533d078a029ac4c2"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_FINAL.receipt.json",
+          "sha256": "a9e967145538b16397c6e7f5b42ac23117bfbafbbe6bdfd3ee144a5074bb1494"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PLAN.json",
+          "sha256": "408532344fe533b6b6aee261f3fa184c99a205aa0adc786f3f1dba99c55c7f3f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PREFLIGHT.json",
+          "sha256": "4dc11ebb062da3908249bd7b3f1125171c2b6097bb4a7f19b0c2484bf98e0018"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_SOURCE_QUALIFICATION.json",
+          "sha256": "ccf56a10278d0898c0da1a117286f0da691d501693885c58e23fcad45520373b"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/RESULT.json",
+          "sha256": "d3c0ccc7e592608d96da6f98881f22afb71421c0927d3c262bc6d0f7bf90a383"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_SOURCE.receipt.json",
+          "sha256": "6bd55139d1dd785fb3c3db08d15cee656d71e72409fdcba26a1a418ccdda33da"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/TERMINAL.json",
+          "sha256": "c4847f171b853c7216f6cb9672d40b27da098f02924407fcaf8ecac61542d7e8"
         },
         "training_authorized": false
       },
@@ -13089,7 +13134,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep ordinary AdamW. Isolate only the common conditional-side shift in the original sequence first step. Estimate the mean +60 slope from all issue-time eligible 2023 TRAIN forecasts, without using outcomes in the mean. Subtract this one constant per source from all original 2024 slopes using the exact PAIR_SCALE receipts. Require all source gradients replayed and protect the original compact control. No optimizer step, tuning, DEV, TEST, collection or trading. No new fit is qualified.",
+      "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13171,7 +13216,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T10:37:36.530389+00:00",
+      "observed_utc": "2026-12-20T10:56:27.845706+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13205,7 +13250,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep ordinary AdamW. Isolate only the common conditional-side shift in the original sequence first step. Estimate the mean +60 slope from all issue-time eligible 2023 TRAIN forecasts, without using outcomes in the mean. Subtract this one constant per source from all original 2024 slopes using the exact PAIR_SCALE receipts. Require all source gradients replayed and protect the original compact control. No optimizer step, tuning, DEV, TEST, collection or trading. No new fit is qualified.",
+        "current_milestone": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
         "date": "2026-12-19",
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
@@ -33684,6 +33729,254 @@
             "training_authorized": false,
             "verification": "Recalculated counts with integer interpolation, explicit annual ring rotations, exact binary64 prior as a rational, two different pairs of years and bisect on the other pair. Verified ordered supports, counts, ties, first two moments and all comparison counts."
           },
+          "passage_side_anchor": {
+            "checks": {
+              "all_inputs_2023_or_prefix": true,
+              "final_members": 10,
+              "first_preparation": "001 blocked before plan or claim. 002 verifies the measured prior via specification.prior.function.",
+              "focused_tests": 158,
+              "host": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_HOST_20261220T104855033032Z.json",
+                "sha256": "4522a06329c72ffce9bd3a1491297aeedbc2c6fd14240b37a24afa2356736db2"
+              },
+              "identities": 1810,
+              "initial_and_probes_match": true,
+              "max_error": 1.1102230246251565e-16,
+              "max_timing_error": 6.505213034913027e-19,
+              "max_translation_error": 1.3010426069826053e-18,
+              "separate_disk": false,
+              "source_members": 247,
+              "telemetry": {
+                "child_status": "0",
+                "event": "exit",
+                "min_host_available_bytes": "55162515456",
+                "min_host_commit_headroom_bytes": "55342186496",
+                "peak_core_temp_c": "61",
+                "peak_cpu_package_power_w": "26.33592",
+                "peak_cpu_temp_c": "42",
+                "peak_memory_temp_c": "70",
+                "peak_memory_used_mib": "4534",
+                "peak_power_draw_w": "197.47",
+                "stage": "canonical",
+                "telemetry_samples": "156"
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/CLAIM.json",
+              "sha256": "7a1daaac59a592509fef19876204b1a02f2107b081fca205af51838ab1d33358"
+            },
+            "conclusion": "Abs shift decreased in every source for 2024 and Q4. January or June omission favors original loss in both. November omission makes the corrected 2024 loss slope positive. Q1 mean separation negative. Rank and separation invariant by construction, no trained skill inferred.",
+            "decision": "REJECT_LEVEL_ONLY_CORRECTION",
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "eligible": 70053,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_FINAL.receipt.json",
+              "sha256": "a9e967145538b16397c6e7f5b42ac23117bfbafbbe6bdfd3ee144a5074bb1494"
+            },
+            "hidden_sha256": "01a81c56394c8b43fc8af3105c0c0e0ef9fb5b53ba73a31198600446cab7872a",
+            "initial_population": 212420,
+            "issues": 70684,
+            "native_forwards": 373,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PLAN.json",
+              "sha256": "408532344fe533b6b6aee261f3fa184c99a205aa0adc786f3f1dba99c55c7f3f"
+            },
+            "prior": 0.4979800095783907,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/RESULT.json",
+              "sha256": "d3c0ccc7e592608d96da6f98881f22afb71421c0927d3c262bc6d0f7bf90a383"
+            },
+            "scope": "Exact 12-source original AdamW replay, sequence only for the level correction. 2023 TRAIN prior, normalization and source information as of end-2023, unweighted mean of issue-time eligible +60 slopes. Archived 2024 TRAIN metrics only. No choices on future outcomes.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_SOURCE.receipt.json",
+              "sha256": "6bd55139d1dd785fb3c3db08d15cee656d71e72409fdcba26a1a418ccdda33da"
+            },
+            "source_commit": "0f8efb812557e9eb4445e6578a355c9c09cc3c2f",
+            "states": "da22eed34177ec7e804322ccf79715ee378004742dea58e3282c1f483d024914",
+            "summary": {
+              "2024": {
+                "all_sources": {
+                  "anchored": {
+                    "abs_gap_slope": 4.43589832598675e-06,
+                    "absolute_shift": 3.720287452657067e-05,
+                    "brier": -1.9132178122910486e-07,
+                    "matched_auc": 0.5006072491328216,
+                    "separation": 5.194073224009636e-07,
+                    "side_nll": -3.826498078560886e-07,
+                    "up_slope": -4.43589832598675e-06
+                  },
+                  "original": {
+                    "abs_gap_slope": 9.120323255396034e-05,
+                    "absolute_shift": 0.0008720048511272238,
+                    "brier": 1.1455892376999314e-06,
+                    "matched_auc": 0.5006072491328216,
+                    "separation": 5.194073224009636e-07,
+                    "side_nll": 2.2912158713541752e-06,
+                    "up_slope": -9.120323255396034e-05
+                  },
+                  "passed": true
+                },
+                "damping": 0.9573363904128753,
+                "failed_omissions": [
+                  "01",
+                  "06",
+                  "11"
+                ],
+                "negative_brier": 7,
+                "passed_cases": 10,
+                "reduced_shifts": 12
+              },
+              "Q1": {
+                "all_sources": {
+                  "anchored": {
+                    "abs_gap_slope": 4.753360862574726e-06,
+                    "absolute_shift": 1.8510249708105925e-05,
+                    "brier": 2.3240188554309542e-07,
+                    "matched_auc": 0.4998597166192647,
+                    "separation": -3.845454955023799e-07,
+                    "side_nll": 4.6481135747929745e-07,
+                    "up_slope": -4.753360862574726e-06
+                  },
+                  "original": {
+                    "abs_gap_slope": 9.152069509054832e-05,
+                    "absolute_shift": 0.0008536378932847929,
+                    "brier": 9.649828625202323e-07,
+                    "matched_auc": 0.4998597166192647,
+                    "separation": -3.845454955023799e-07,
+                    "side_nll": 1.9299972253844413e-06,
+                    "up_slope": -9.152069509054832e-05
+                  },
+                  "passed": false
+                },
+                "damping": 0.9783160402628348,
+                "failed_omissions": [
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "negative_brier": 4,
+                "passed_cases": 1,
+                "reduced_shifts": 12
+              },
+              "Q2": {
+                "all_sources": {
+                  "anchored": {
+                    "abs_gap_slope": 1.7925522764843354e-06,
+                    "absolute_shift": 4.404430113137518e-05,
+                    "brier": -3.593939663593769e-07,
+                    "matched_auc": 0.5008191944033845,
+                    "separation": 7.536522159322144e-07,
+                    "side_nll": -7.187996645680994e-07,
+                    "up_slope": -1.7925522764843354e-06
+                  },
+                  "original": {
+                    "abs_gap_slope": 8.855988650445794e-05,
+                    "absolute_shift": 0.0008738273533885568,
+                    "brier": 4.838095267892454e-07,
+                    "matched_auc": 0.5008191944033845,
+                    "separation": 7.536522159322144e-07,
+                    "side_nll": 9.676348467776284e-07,
+                    "up_slope": -8.855988650445794e-05
+                  },
+                  "passed": true
+                },
+                "damping": 0.9495961061866756,
+                "failed_omissions": [
+                  "01",
+                  "03",
+                  "06",
+                  "08",
+                  "11"
+                ],
+                "negative_brier": 6,
+                "passed_cases": 8,
+                "reduced_shifts": 11
+              },
+              "Q3": {
+                "all_sources": {
+                  "anchored": {
+                    "abs_gap_slope": 5.7858618193659975e-06,
+                    "absolute_shift": 5.429361077496657e-05,
+                    "brier": -2.2534401438867206e-08,
+                    "matched_auc": 0.5002542732306484,
+                    "separation": 4.051284325853583e-07,
+                    "side_nll": -4.5069538477732125e-08,
+                    "up_slope": -5.7858618193659975e-06
+                  },
+                  "original": {
+                    "abs_gap_slope": 9.25531960473396e-05,
+                    "absolute_shift": 0.0008879045512499027,
+                    "brier": 2.6750493557507183e-06,
+                    "matched_auc": 0.5002542732306484,
+                    "separation": 4.051284325853583e-07,
+                    "side_nll": 5.35018603426968e-06,
+                    "up_slope": -9.25531960473396e-05
+                  },
+                  "passed": true
+                },
+                "damping": 0.9388519737864419,
+                "failed_omissions": [
+                  "01",
+                  "02",
+                  "03",
+                  "06",
+                  "08",
+                  "11",
+                  "12"
+                ],
+                "negative_brier": 6,
+                "passed_cases": 6,
+                "reduced_shifts": 12
+              },
+              "Q4": {
+                "all_sources": {
+                  "anchored": {
+                    "abs_gap_slope": 5.429535779762341e-06,
+                    "absolute_shift": 3.4097012228174876e-05,
+                    "brier": -6.152187996246504e-07,
+                    "matched_auc": 0.5014748103497014,
+                    "separation": 1.3599504304172667e-06,
+                    "side_nll": -1.230457682096944e-06,
+                    "up_slope": -5.429535779762341e-06
+                  },
+                  "original": {
+                    "abs_gap_slope": 9.219687000773593e-05,
+                    "absolute_shift": 0.0008719308327310749,
+                    "brier": 4.1895414280596944e-07,
+                    "matched_auc": 0.5014748103497014,
+                    "separation": 1.3599504304172667e-06,
+                    "side_nll": 8.379219617093332e-07,
+                    "up_slope": -9.219687000773593e-05
+                  },
+                  "passed": true
+                },
+                "damping": 0.9608948199235303,
+                "failed_omissions": [
+                  "01",
+                  "06"
+                ],
+                "negative_brier": 9,
+                "passed_cases": 11,
+                "reduced_shifts": 12
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/TERMINAL.json",
+              "sha256": "c4847f171b853c7216f6cb9672d40b27da098f02924407fcaf8ecac61542d7e8"
+            },
+            "test_data_used": false,
+            "training_authorized": false
+          },
           "passage_side_rank": {
             "TEST_authorized": false,
             "all_six_minutes_checked": true,
@@ -36440,7 +36733,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_PAIR_SCALE_COMPLETE_NO_ACTIVE_TRAINING",
+      "status": "FIRST_PASSAGE_SIDE_ANCHOR_COMPLETE_NO_ACTIVE_TRAINING",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -37842,8 +38135,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PAIR_SCALE_20261220_001/TERMINAL.json",
-      "sha256": "064472081f8274c705ce7af2a67fe654026dbbae2b3c369a943b47ae754fc6ee"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/TERMINAL.json",
+      "sha256": "c4847f171b853c7216f6cb9672d40b27da098f02924407fcaf8ecac61542d7e8"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -37851,9 +38144,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "PAIR_SCALE 001. Monthly paired denominator control fails direction screen across both 2024 and Q4 in both models. All December replay checks exact. No updates, DEV, TEST or trading.",
+    "latest_terminal_evidence_scope": "SIDE_ANCHOR 002. Smaller sequence level drift but unstable conditional direction loss and unchanged ranking. All source replays and the full 2023 representation exact. No fit, DEV, TEST or trade.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_pair_scale",
+    "latest_terminal_role": "paired_passage_side_anchor",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -37866,7 +38159,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep ordinary AdamW. Isolate only the common conditional-side shift in the original sequence first step. Estimate the mean +60 slope from all issue-time eligible 2023 TRAIN forecasts, without using outcomes in the mean. Subtract this one constant per source from all original 2024 slopes using the exact PAIR_SCALE receipts. Require all source gradients replayed and protect the original compact control. No optimizer step, tuning, DEV, TEST, collection or trading. No new fit is qualified.",
+    "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -37918,7 +38211,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T10:37:36.530389+00:00",
+    "observed_utc": "2026-12-20T10:56:27.845706+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -38189,7 +38482,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_PAIR_SCALE_COMPLETE_NO_ACTIVE_TRAINING",
+    "status": "FIRST_PASSAGE_SIDE_ANCHOR_COMPLETE_NO_ACTIVE_TRAINING",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -41154,6 +41447,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SHARED_RESTORE_20261218_001/TERMINAL.json",
       "sha256": "73784b1c73f98bb7f1ef786f0cae17616f605dc64597146d349999a0d32487c2"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_side_anchor_20261220_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/CLAIM.json",
+      "sha256": "7a1daaac59a592509fef19876204b1a02f2107b081fca205af51838ab1d33358"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_CUDA_PREFLIGHT.json",
+      "sha256": "b2ba36b61b7cfdf64d03b6e560418454fae2550f0695027c533d078a029ac4c2"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_FINAL.receipt.json",
+      "sha256": "a9e967145538b16397c6e7f5b42ac23117bfbafbbe6bdfd3ee144a5074bb1494"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PLAN.json",
+      "sha256": "408532344fe533b6b6aee261f3fa184c99a205aa0adc786f3f1dba99c55c7f3f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_PREFLIGHT.json",
+      "sha256": "4dc11ebb062da3908249bd7b3f1125171c2b6097bb4a7f19b0c2484bf98e0018"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_SOURCE_QUALIFICATION.json",
+      "sha256": "ccf56a10278d0898c0da1a117286f0da691d501693885c58e23fcad45520373b"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/RESULT.json",
+      "sha256": "d3c0ccc7e592608d96da6f98881f22afb71421c0927d3c262bc6d0f7bf90a383"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002_SOURCE.receipt.json",
+      "sha256": "6bd55139d1dd785fb3c3db08d15cee656d71e72409fdcba26a1a418ccdda33da"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SIDE_ANCHOR_20261220_002/TERMINAL.json",
+      "sha256": "c4847f171b853c7216f6cb9672d40b27da098f02924407fcaf8ecac61542d7e8"
     },
     "training_authorized": false
   },
@@ -49304,14 +49642,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep ordinary AdamW. Isolate only the common conditional-side shift in the original sequence first step. Estimate the mean +60 slope from all issue-time eligible 2023 TRAIN forecasts, without using outcomes in the mean. Subtract this one constant per source from all original 2024 slopes using the exact PAIR_SCALE receipts. Require all source gradients replayed and protect the original compact control. No optimizer step, tuning, DEV, TEST, collection or trading. No new fit is qualified.",
-  "observed_utc": "2026-12-20T10:37:36.530389+00:00",
+  "next_action": "Retain ordinary AdamW and the unmodified model. Audit the most recent available 2025 and January-June 2026 step-80 summary receipts and producer to distinguish barrier-hit probability from conditional direction. Assess whether direction probability quality can be measured, with 2024 TRAIN separate. Resolve any concrete reporting gap with focused synthetic checks. No raw DEV or TEST, rescore, training, tuning, collection or trading.",
+  "observed_utc": "2026-12-20T10:56:27.845706+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_PAIR_SCALE_COMPLETE_NO_ACTIVE_TRAINING",
+  "status": "FIRST_PASSAGE_SIDE_ANCHOR_COMPLETE_NO_ACTIVE_TRAINING",
   "tf32_allowed": false,
   "training_enabled": false
 }

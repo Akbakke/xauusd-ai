@@ -79,22 +79,52 @@ tester besto. Se `passage_schedule_coverage.recent_forward_question`
 og `recent_forward_review`. Samme ti manifeststier og ett separat M5-opptak.
 Ingen ny uavhengig måned kvalifisert.
 
-### SIDE_ANCHOR 002 – plan for én fryst kontroll
+### SIDE_ANCHOR 002 fullført – mindre nivåbevegelse, ustabil virkning på tap
 
-[Kontrollen](gx1/audit/native_m5_passage_side_anchor_v1.py) gjenskaper
-de tolv opprinnelige AdamW-forslagene og sekvensens representasjon på
-70 684 TRAIN-rader i 2023. Bruk gjennomsnittlig +60-endring på
-utstedelser med kjent retning ulik null og minst én åpen mulighet.
-Ingen utvelgelse på faktiske treff i dette gjennomsnittet. Behold
-rang, retningsskille og trefftid til første orden. Bruk kun lagrede
-2024-aggregater. Krev mindre gjennomsnittlig absolutt nivåendring,
-lavere og negative deriverte for Brier og loggtap, positivt skille
-og matchet AUC over 0,5 i året og Q4, også uten hver kilde etter tur.
-Ingen endring av modellen. Status styres av NEXT_RUN_POLICY.
+[Den fryste kontrollen](gx1/audit/native_m5_passage_side_anchor_v1.py)
+gjenskapte alle tolv kildene fra PAIR_SCALE og hele sekvensens representasjon
+for 70 684 TRAIN-rader i 2023. Første forberedelse 001 stoppet før plan
+og claim ved oppslag av funksjonsnavnet. 002 bekreftet
+`specification.prior.function` mot TIMING_ADAMW og modellkontrakten.
 
-Første forberedelse 001 stoppet før plan, claim og modell fordi
-funksjonsnavnet i PAIR_SCALE står under `specification.prior`.
-002 verifiserer dette feltet mot både TIMING_ADAMW og modellkontrakten.
+Per kilde trakk vi fra én konstant i den lokale endringen i P(OPP gitt
+entydig treff) ved +60. Konstanten var gjennomsnittet over 70 053
+utstedelser i 2023 med kjent siste retning ulik null og minst én åpen
+mulighet. Ingen filtrering på senere utfall i gjennomsnittet. Utgangsmodell
+og normalisering fra 2021–2023. Bare lagrede TRAIN-resultater fra 2024
+inngikk i sammenligningen. Skillet og matchet rang er uendret ved konstant
+forskyvning. Trefftid er bevart til første orden.
+
+| Periode | Matchet AUC | Skille | Absolutt nivå før → etter | Brier før → etter | Bestått av 13 |
+|---|---:|---:|---:|---:|---:|
+| 2024 | 0,500607 | +0,519 | 872,0 → 37,2 | +1,146 → −0,191 | 10 |
+| Q1 | 0,499860 | −0,385 | 853,6 → 18,5 | +0,965 → +0,232 | 1 |
+| Q2 | 0,500819 | +0,754 | 873,8 → 44,0 | +0,484 → −0,359 | 8 |
+| Q3 | 0,500254 | +0,405 | 887,9 → 54,3 | +2,675 → −0,023 | 6 |
+| Q4 | 0,501475 | +1,360 | 871,9 → 34,1 | +0,419 → −0,615 | 11 |
+
+Tabellen viser gjennomsnitt fra tolv separate forslag til første steg
+fra samme starttilstand. Kildene kan være statistisk avhengige. Skille,
+absolutt nivåbevegelse og Brier er deriverte i milliondeler. AUC gjelder
+rang av endringer innen kvartal og treffminutt. Ingen vekter ble endret.
+
+**Forkastet.** Nivåbevegelsen ble mindre for alle tolv kilder i 2024
+og Q4. De to periodene måtte bestå både samlet og uten hver kilde etter tur.
+Uten batchen som endte i januar eller juni 2023 var vanlig AdamW bedre
+på Brier og loggtap i begge perioder. Uten novemberbatchen ble begge
+justerte tapsderiverte positive for året. Q1 hadde negativt skille.
+
+158 fokuserte tester og 1 810 numeriske etterkontroller med største avvik
+1,12 × 10⁻¹⁶ eller mindre. Kilde `0f8efb812`, terminal `c4847f171b85`,
+resultat `d3c0ccc7e592`. Begge arkiver verifisert på samme disk, 247 og
+10 medlemmer. 242,89 s og 156 målinger. Maks GPU 61 °C, minne 70 °C,
+197,47 W og 4 534 MiB. Ingen DEV eller TEST. Se
+`paired_path_goal.evidence.passage_side_anchor`.
+
+**Neste kontroll** skiller treff på en av barrierene fra korrekt retning
+i de lagrede resultatene for 2025 og januar–juni 2026. Undersøk
+hvilke sannsynlighetsmål som finnes og rett konkrete rapporteringshull
+med syntetiske tester. Ingen ny skåring eller trening.
 
 ### PAIR_SCALE 001 fullført – behold opprinnelig AdamW
 
