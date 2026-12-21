@@ -38,6 +38,57 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Spredningen forklarer 71 % av økningen i OPP-valg
+
+[DI_SCALE](gx1/audit/native_m5_post_hit_di_scale_v1.py) er avsluttet
+og forbrukt. Forkast gjenopprettet spredning. 24 av 77 krav feilet.
+
+På 67 788 ulike sluttkurspar fra TRAIN 2024 økte DI_BLEND antall
+OPP-valg fra 62 045 til 65 929 mot WALK. Vi byttet grunnnivå, spredning
+og standardisert avvik i logodds i alle seks rekkefølger. Hver historikk
+brukte utstedte prognoser i [t−7 døgn, t) i samme år. Første uke beholdt
+hver variant sin egen prognose. Restleddet omfatter også kald start.
+Tallene under er gjennomsnittlige bidrag til forskjellen.
+
+| Bytte fra WALK til DI_BLEND | OPP-valg | NED-treff | Riktige | Endring AUC |
+|---|---:|---:|---:|---:|
+| Grunnnivå | +13,5 | −5,2 | +3,2 | −0,000064 |
+| Spredning | +2 747,0 | −1 343,2 | +60,7 | −0,000047 |
+| Standardisert avvik | +1 123,5 | −497,7 | +128,2 | +0,004789 |
+
+**Eneste kandidat.** Behold DI_BLEND og bytt bare spredningen tilbake
+til WALK. Av 4 331 NED-valg traff 2 180, mot 1 022 av 1 859 i DI_BLEND
+og 2 868 av 5 743 i WALK. Kandidaten traff 93,93 % av OPP og 6,73 %
+av NED. Avviket i OPP-valg ble +41,37 prosentpoeng mot +39,29 for WALK.
+
+| TRAIN | Riktige mot WALK | Balansert | AUC | Brier | Loggtap | Δ riktige med timesavstand |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | +115 | 50,55 % | 0,50528 | 0,249983 | 0,693114 | +24 |
+| 2023 | −11 | 50,67 % | 0,51059 | 0,250238 | 0,693624 | −13 |
+| 2024 | +36 | 50,33 % | 0,51450 | 0,249329 | 0,691805 | −5 |
+
+I 2024 fikk kandidaten 35 441 mot alltid OPP 35 412, WALK 35 405,
+steg 1 109 med 35 303 og PCONTRAST 34 858. Ukeintervall for forskjell
+mot WALK [−0,311 til +0,417] prosentpoeng. Q4 ga 60 flere enn WALK.
+Lokal videreføring fikk 33 509 på 67 334 felles par mot 35 199.
+Månedsavviket ble verre enn WALK i alle år. Ingen økonomisk måling.
+
+**Kontrollspor.** Tre fryste filer, 203 026 par, 116 tester, 72
+uavhengige kontroller ved månedsgrenser. Første etterkontroll antok
+likt AUC-bidrag uten kaldstart. Ulike pargrunnlag gjør dette ugyldig.
+Verifiserte AUC per støtte, like tellingsbidrag og vektede tapsbidrag
+separat. Ingen gjentatt kjøring. Kilde `e07e4f6c4`, terminal
+`191ed8f81cbc`, resultat `5a3c86f9ea09`. Arkiv 316 og 10.
+Oppstart 113, tre bekreftet inaktive oppgaver. Ingen omstart,
+vektendring, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_di_scale`.
+
+**Neste steg.** Stopp justering av prognosene. Undersøk gradientene ved
+fryst steg 1 109 på TRAIN. Test om 276 sluttkurser etter første time
+fortrenger retningslæring ved +60. Sammenlikn opprinnelige vekter med
+lik samlet vekt til første time og resten av døgnet. Bevar alle mål
+og masker. Mål første treff, vendinger og begge retninger før eventuell
+pilot. Ingen oppskalering, DEV eller TEST.
+
 ### Forkast kombinasjonen med M5-DI
 
 [DI_BLEND](gx1/audit/native_m5_post_hit_di_blend_v1.py) er avsluttet og
@@ -79,14 +130,6 @@ Kilde `f20cc0fac`, terminal `103496fd830a`, resultat `06bd80b20aac`.
 Se `paired_path_goal.evidence.post_hit_di_blend`. Oppstart 113 gjenbrukt
 med tre bekreftet inaktive køoppgaver. Ingen ny omstart, trening, DEV,
 TEST, utvelgelse eller økonomisk måling.
-
-[DI_SCALE](gx1/audit/native_m5_post_hit_di_scale_v1.py) isolerer
-grunnnivå, spredning og standardisert avvik i logodds for WALK og DI_BLEND.
-Bytt hvert ledd i alle seks rekkefølger. Bruk bare tidligere planlagte
-utstedelser i [t−7 døgn, t) i samme TRAIN-år. Etter en hel uke er eneste
-kandidat å gi kombinasjonen samme historiske spredning som WALK. Behold
-blandingsvekt og alle andre utganger. Mål AUC separat, bevar samme støtte,
-timesavstand, begge retninger, måneder og Q4. Ingen trening, DEV eller TEST.
 
 ### Styrken i M5-DI tilfører rangering innen fortegn
 

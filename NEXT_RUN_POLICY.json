@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_BLEND_20261221_001/TERMINAL.json",
-        "sha256": "103496fd830aef34e1b8edd5793235987b43f36ade00de0010b3c1561c6680f3"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
+        "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Frozen WALK on TRAIN 2022-24, 25 of 66 gates failed. Shrinkage of forecast dispersion, larger absolute UP bias all years, +192 in 2024 and -200 in 2023. No DEV, TEST or new fit.",
+      "latest_terminal_evidence_scope": "TRAIN 2022-24 only, 24/77 failed. Smaller dispersion explains 2747 of 3884 extra 2024 UP calls but historical rescaling still missed 688 DOWN outcomes vs WALK. No scaling.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_di_blend",
+      "latest_terminal_role": "paired_passage_post_hit_di_scale",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8733,6 +8733,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_RANK_20261221_001/TERMINAL.json",
           "sha256": "76ce488f3a2eacdfbbecd435de393f513fe02f6a82e644606515a92d378dd7c5"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_di_scale_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/CLAIM.json",
+          "sha256": "504f1d7fb45f1619571739096dde7c6dea2bbfd9091cbfdf6a5a7e7b8c503107"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "7e368a4efc69b529c703d515b79a5284d9614778bce136cf39f1325ad69fd849"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_FINAL.receipt.json",
+          "sha256": "92665ad7653a3a7b5c12ec46e96c626e2c84b7ec28f90174bab070fcbe17e8e8"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_PLAN.json",
+          "sha256": "d67ab5edb7f2130999033b676b848a71ac543672204f02de565f004e3bb00e1d"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_PREFLIGHT.json",
+          "sha256": "d94ea2779067cc8827cec24a1b71aaa9808ae08c87b776f36ff1a1708b4277b1"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "b370a5eba5e8a764b905051e5c3bb4541fa041b87483f96f8bb71d79ff10bbbe"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/RESULT.json",
+          "sha256": "5a3c86f9ea095f43c5783c58d3036e45bf4e8a88ea231e1b51f4fa7ae00c8db5"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE.receipt.json",
+          "sha256": "06d620020e168e034980747cd7029e730b218b3492deb391e59a1a60ce1068b6"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
+          "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
         },
         "training_authorized": false
       },
@@ -14865,7 +14910,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject DI blend and signed auxiliary objective. No 3-epoch run or further tuning. Prebind a TRAIN-only paired diagnosis of whether raw WALK dispersion and shifted UP baseline account for the gain over always-UP and loss of DOWN recall before another learning change. Require both sides, matched controls, hourly checks and Q4. Keep 1109 and PCONTRAST separate, no DEV fitting, TEST or scaling. Independent confirmation unavailable.",
+      "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14947,7 +14992,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T11:29:11.318766+00:00",
+      "observed_utc": "2026-12-21T11:38:04.050007+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -14991,7 +15036,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject DI blend and signed auxiliary objective. No 3-epoch run or further tuning. Prebind a TRAIN-only paired diagnosis of whether raw WALK dispersion and shifted UP baseline account for the gain over always-UP and loss of DOWN recall before another learning change. Require both sides, matched controls, hourly checks and Q4. Keep 1109 and PCONTRAST separate, no DEV fitting, TEST or scaling. Independent confirmation unavailable.",
+        "current_milestone": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -48995,6 +49040,793 @@
             "training_authorized": false,
             "wall_seconds": 74.21451504500146
           },
+          "post_hit_di_scale": {
+            "analysis": {
+              "2022": {
+                "attribution": {
+                  "annual": {
+                    "dispersion": {
+                      "auc": -0.0011084461374865628,
+                      "balanced": -0.0009678523467570402,
+                      "brier": -2.1292785355083352e-06,
+                      "correct": -57.833333333333336,
+                      "down_hits": 197.5,
+                      "log_loss": -4.305258788972477e-06,
+                      "mean_p_up": -3.093468750794045e-05,
+                      "ties": 0.0,
+                      "up_calls": -452.8333333333333,
+                      "up_hits": -255.33333333333334
+                    },
+                    "level": {
+                      "auc": 0.001150199031523802,
+                      "balanced": 0.0011864636007518266,
+                      "brier": -2.059121151489392e-05,
+                      "correct": 85.66666666666667,
+                      "down_hits": 200.5,
+                      "log_loss": -4.120016433101226e-05,
+                      "mean_p_up": -3.0245621663473516e-05,
+                      "ties": 0.0,
+                      "up_calls": -315.3333333333333,
+                      "up_hits": -114.83333333333333
+                    },
+                    "residual": {
+                      "auc": 0.00015231393961062656,
+                      "balanced": 0.0006788250804382797,
+                      "brier": -3.151918647119797e-05,
+                      "correct": 58.166666666666664,
+                      "down_hits": 389.0,
+                      "log_loss": -6.310115591567911e-05,
+                      "mean_p_up": -8.306655619565635e-05,
+                      "ties": 0.0,
+                      "up_calls": -719.8333333333334,
+                      "up_hits": -330.8333333333333
+                    }
+                  },
+                  "quarter": {
+                    "dispersion": {
+                      "auc": 0.000278869627747295,
+                      "balanced": -0.00016089911589341663,
+                      "brier": -2.817707068452265e-05,
+                      "correct": -4.666666666666667,
+                      "down_hits": 117.16666666666667,
+                      "log_loss": -5.641831147534804e-05,
+                      "mean_p_up": 2.6708350828778354e-05,
+                      "ties": 0.0,
+                      "up_calls": -239.0,
+                      "up_hits": -121.83333333333333
+                    },
+                    "level": {
+                      "auc": 0.0006903699835199376,
+                      "balanced": -0.00040096339911323736,
+                      "brier": -1.3106230362066226e-05,
+                      "correct": -6.666666666666667,
+                      "down_hits": -7.833333333333333,
+                      "log_loss": -2.6249531144939553e-05,
+                      "mean_p_up": 0.000133313108268344,
+                      "ties": 0.0,
+                      "up_calls": 9.0,
+                      "up_hits": 1.1666666666666667
+                    },
+                    "residual": {
+                      "auc": 0.003591571331033198,
+                      "balanced": -0.0019260127313892779,
+                      "brier": -6.92570714656467e-05,
+                      "correct": -33.666666666666664,
+                      "down_hits": 61.666666666666664,
+                      "log_loss": -0.0001386796081419006,
+                      "mean_p_up": -0.00019679051548389856,
+                      "ties": 0.0,
+                      "up_calls": -157.0,
+                      "up_hits": -95.33333333333333
+                    }
+                  },
+                  "vs_mix": {
+                    "delta": 0.00042827817405815725,
+                    "hi": 0.001347473806489024,
+                    "lo": -0.0004909174583727097,
+                    "weeks_higher": 29,
+                    "weeks_lower": 18
+                  }
+                },
+                "changed_to_down": 5466,
+                "changed_to_up": 4477,
+                "control": {
+                  "auc": 0.5039649022376747,
+                  "balanced": 0.5040755540390265,
+                  "brier": 0.250038277175419,
+                  "correct": 34244,
+                  "log_loss": 0.6932239124357974,
+                  "mean_p_up": 0.49795126460480277,
+                  "n": 67713,
+                  "recall_down": 0.6011443176207487,
+                  "recall_up": 0.40700679045730426,
+                  "sd": 0.011213860564845801,
+                  "up": 33282,
+                  "up_bias": -0.08865358203003854,
+                  "up_calls": 27279,
+                  "within": 0.4992943857789308
+                },
+                "decomposition": {
+                  "auc_change": 0.0013097223832919669,
+                  "balanced_component": 98.21797882238134,
+                  "brier_change": -5.495524635773519e-05,
+                  "call_rate_component": 16.78202117761735,
+                  "correct_delta": 115,
+                  "down_hits": 552,
+                  "mean_error_sq": -1.4660873010839535e-06,
+                  "n": 67713,
+                  "separation_term": -5.079717114626845e-05,
+                  "spread": -2.6919879103827905e-06,
+                  "up_hits": -437
+                },
+                "down_calls": 41423,
+                "down_correct": 21250,
+                "failures": [
+                  "bias",
+                  "di_brier",
+                  "di_log_loss",
+                  "month_bias",
+                  "positive",
+                  "vs_mix_down"
+                ],
+                "hourly_delta": {
+                  "delta": 0.004250044271294493,
+                  "hi": 0.013963470439383865,
+                  "lo": -0.005463381896794879,
+                  "weeks_higher": 26,
+                  "weeks_lower": 21
+                },
+                "monthly": {
+                  "fixed": 0.14567228321108974,
+                  "walk": 0.13705033597024063
+                },
+                "months_beat_up": 7,
+                "paired": {
+                  "accuracy": {
+                    "delta": 0.0016983444833340718,
+                    "hi": 0.00709316798886409,
+                    "lo": -0.0036964790221959464,
+                    "weeks_higher": 27,
+                    "weeks_lower": 25
+                  },
+                  "brier": {
+                    "delta": -5.495524635773685e-05,
+                    "hi": 2.896120049038096e-05,
+                    "lo": -0.00013887169320585466,
+                    "weeks_higher": 27,
+                    "weeks_lower": 26
+                  },
+                  "log_loss": {
+                    "delta": -0.00011000660748538807,
+                    "hi": 5.788440058271541e-05,
+                    "lo": -0.0002778976155534916,
+                    "weeks_higher": 27,
+                    "weeks_lower": 26
+                  },
+                  "weeks": 53
+                },
+                "ranks": {
+                  "auc": {
+                    "delta": 0.0013097223832919669,
+                    "hi": 0.005805442267924356,
+                    "lo": -0.0031859975013404226,
+                    "weeks": 53
+                  },
+                  "negative": {
+                    "delta": 0.0025898490991752565,
+                    "hi": 0.008280040930513221,
+                    "lo": -0.003100342732162708,
+                    "weeks": 53
+                  },
+                  "positive": {
+                    "delta": 0.00017227998465085825,
+                    "hi": 0.008740697928998781,
+                    "lo": -0.008396137959697065,
+                    "weeks": 53
+                  },
+                  "within": {
+                    "delta": 0.0013810645419130574,
+                    "hi": 0.006361271957204865,
+                    "lo": -0.00359914287337875,
+                    "weeks": 53
+                  }
+                },
+                "restored": {
+                  "auc": 0.5052746246209666,
+                  "balanced": 0.5055264758333392,
+                  "brier": 0.24998332192906125,
+                  "correct": 34359,
+                  "log_loss": 0.6931139058283121,
+                  "mean_p_up": 0.4978363339308289,
+                  "n": 67713,
+                  "recall_down": 0.6171763817490052,
+                  "recall_up": 0.3938765699176732,
+                  "sd": 0.011093181728314966,
+                  "up": 33282,
+                  "up_bias": -0.10325934458671154,
+                  "up_calls": 26290,
+                  "within": 0.5006754503208439
+                },
+                "vs_up": {
+                  "delta": 0.015905365291746045,
+                  "hi": 0.03179510225188986,
+                  "lo": 1.5628331602225015e-05,
+                  "weeks_higher": 35,
+                  "weeks_lower": 17
+                }
+              },
+              "2023": {
+                "attribution": {
+                  "annual": {
+                    "dispersion": {
+                      "auc": -0.0014944340263820706,
+                      "balanced": -0.0021322230901664554,
+                      "brier": 3.5501261805293005e-07,
+                      "correct": -161.0,
+                      "down_hits": -1296.0,
+                      "log_loss": 2.1995504612126737e-07,
+                      "mean_p_up": -4.2248056816314904e-05,
+                      "ties": 0.0,
+                      "up_calls": 2431.0,
+                      "up_hits": 1135.0
+                    },
+                    "level": {
+                      "auc": 0.002080297566000459,
+                      "balanced": 0.00035333779226905576,
+                      "brier": -7.419133263314448e-05,
+                      "correct": 21.0,
+                      "down_hits": -193.5,
+                      "log_loss": -0.0001486897922047814,
+                      "mean_p_up": -1.0968193948820055e-06,
+                      "ties": 0.0,
+                      "up_calls": 408.0,
+                      "up_hits": 214.5
+                    },
+                    "residual": {
+                      "auc": -0.002707295302079545,
+                      "balanced": -0.0008542648989589933,
+                      "brier": 8.054453917918925e-05,
+                      "correct": -60.0,
+                      "down_hits": -195.5,
+                      "log_loss": 0.00016130507571288089,
+                      "mean_p_up": -0.00015369295985330952,
+                      "ties": 0.0,
+                      "up_calls": 331.0,
+                      "up_hits": 135.5
+                    }
+                  },
+                  "quarter": {
+                    "dispersion": {
+                      "auc": -0.001812882130809379,
+                      "balanced": -0.00040034686083014376,
+                      "brier": 2.0784966632445927e-05,
+                      "correct": 4.5,
+                      "down_hits": -256.8333333333333,
+                      "log_loss": 4.132092769724519e-05,
+                      "mean_p_up": 7.87708949735455e-05,
+                      "ties": 0.0,
+                      "up_calls": 518.1666666666666,
+                      "up_hits": 261.3333333333333
+                    },
+                    "level": {
+                      "auc": 0.003976605128914457,
+                      "balanced": 0.0006741356256835621,
+                      "brier": -0.0001523441706178704,
+                      "correct": 17.5,
+                      "down_hits": -133.83333333333334,
+                      "log_loss": -0.00030524573400804905,
+                      "mean_p_up": 0.000264316401877962,
+                      "ties": 0.0,
+                      "up_calls": 285.1666666666667,
+                      "up_hits": 151.33333333333334
+                    },
+                    "residual": {
+                      "auc": -0.0036704233493498606,
+                      "balanced": -0.003209653146728405,
+                      "brier": 0.00010206582972805782,
+                      "correct": -55.0,
+                      "down_hits": -2.3333333333333335,
+                      "log_loss": 0.0002037448103673715,
+                      "mean_p_up": -0.00018944133783360684,
+                      "ties": 0.0,
+                      "up_calls": -50.333333333333336,
+                      "up_hits": -52.666666666666664
+                    }
+                  },
+                  "vs_mix": {
+                    "delta": 0.0027989633469085525,
+                    "hi": 0.00520606850638462,
+                    "lo": 0.0003918581874324846,
+                    "weeks_higher": 28,
+                    "weeks_lower": 18
+                  }
+                },
+                "changed_to_down": 4710,
+                "changed_to_up": 5537,
+                "control": {
+                  "auc": 0.5112717187851079,
+                  "balanced": 0.5067511052331237,
+                  "brier": 0.25022571613037337,
+                  "correct": 34123,
+                  "log_loss": 0.6935999549480835,
+                  "mean_p_up": 0.5121105201539802,
+                  "n": 67525,
+                  "recall_down": 0.3051266213712168,
+                  "recall_up": 0.7083755890950307,
+                  "sd": 0.018902928568042675,
+                  "up": 33526,
+                  "up_bias": 0.2050796001480933,
+                  "up_calls": 47374,
+                  "within": 0.5073843300659086
+                },
+                "decomposition": {
+                  "auc_change": -0.0006789987087376659,
+                  "balanced_component": -5.207019622358717,
+                  "brier_change": 1.216295298839265e-05,
+                  "call_rate_component": -5.792980377637955,
+                  "correct_delta": -11,
+                  "down_hits": -419,
+                  "mean_error_sq": -4.772331060004173e-06,
+                  "n": 67525,
+                  "separation_term": 2.4163342082243885e-05,
+                  "spread": -7.228058033847062e-06,
+                  "up_hits": 408
+                },
+                "down_calls": 19324,
+                "down_correct": 9955,
+                "failures": [
+                  "bias",
+                  "di_brier",
+                  "di_log_loss",
+                  "month_bias",
+                  "prior_brier",
+                  "prior_log_loss",
+                  "raw_auc",
+                  "raw_balance",
+                  "raw_brier",
+                  "raw_correct",
+                  "raw_log_loss",
+                  "within"
+                ],
+                "hourly_delta": {
+                  "delta": -0.0023078288656133497,
+                  "hi": 0.008801088781987734,
+                  "lo": -0.013416746513214433,
+                  "weeks_higher": 23,
+                  "weeks_lower": 22
+                },
+                "monthly": {
+                  "fixed": 0.2162360495292476,
+                  "walk": 0.20401681288894868
+                },
+                "months_beat_up": 8,
+                "paired": {
+                  "accuracy": {
+                    "delta": -0.0001629026286560533,
+                    "hi": 0.00459790109136031,
+                    "lo": -0.0049237063486724155,
+                    "weeks_higher": 28,
+                    "weeks_lower": 24
+                  },
+                  "brier": {
+                    "delta": 1.2162952988388019e-05,
+                    "hi": 0.00019953196249353788,
+                    "lo": -0.00017520605651676185,
+                    "weeks_higher": 29,
+                    "weeks_lower": 23
+                  },
+                  "log_loss": {
+                    "delta": 2.429096026467065e-05,
+                    "hi": 0.0003998601796576681,
+                    "lo": -0.00035127825912832677,
+                    "weeks_higher": 29,
+                    "weeks_lower": 23
+                  },
+                  "weeks": 52
+                },
+                "ranks": {
+                  "auc": {
+                    "delta": -0.0006789987087376659,
+                    "hi": 0.004896581921406381,
+                    "lo": -0.006254579338881713,
+                    "weeks": 52
+                  },
+                  "negative": {
+                    "delta": 0.0036997977699410045,
+                    "hi": 0.012504465633345526,
+                    "lo": -0.005104870093463517,
+                    "weeks": 52
+                  },
+                  "positive": {
+                    "delta": -0.006033169772509117,
+                    "hi": 0.0021277487186843937,
+                    "lo": -0.014194088263702628,
+                    "weeks": 52
+                  },
+                  "within": {
+                    "delta": -0.0011666860012840563,
+                    "hi": 0.005347968811992855,
+                    "lo": -0.007681340814560967,
+                    "weeks": 52
+                  }
+                },
+                "restored": {
+                  "auc": 0.5105927200763702,
+                  "balanced": 0.5066739889779613,
+                  "brier": 0.25023787908336176,
+                  "correct": 34112,
+                  "log_loss": 0.6936242459083481,
+                  "mean_p_up": 0.5119569320255485,
+                  "n": 67525,
+                  "recall_down": 0.2928027294920439,
+                  "recall_up": 0.7205452484638788,
+                  "sd": 0.018710762956509197,
+                  "up": 33526,
+                  "up_bias": 0.21732691595705295,
+                  "up_calls": 48201,
+                  "within": 0.5062176440646244
+                },
+                "vs_up": {
+                  "delta": 0.008678267308404295,
+                  "hi": 0.018535027215553883,
+                  "lo": -0.001178492598745291,
+                  "weeks_higher": 34,
+                  "weeks_lower": 17
+                }
+              },
+              "2024": {
+                "attribution": {
+                  "annual": {
+                    "dispersion": {
+                      "auc": -4.725662283629658e-05,
+                      "balanced": -0.0009218107308592108,
+                      "brier": 1.3789478892634044e-06,
+                      "correct": 60.666666666666664,
+                      "down_hits": -1343.1666666666667,
+                      "log_loss": 2.8518594315148547e-06,
+                      "mean_p_up": -4.7434172529540554e-05,
+                      "ties": 0.0,
+                      "up_calls": 2747.0,
+                      "up_hits": 1403.8333333333333
+                    },
+                    "level": {
+                      "auc": -6.44319553149882e-05,
+                      "balanced": 3.7870947408276866e-05,
+                      "brier": -7.204118550180327e-07,
+                      "correct": 3.1666666666666665,
+                      "down_hits": -5.166666666666667,
+                      "log_loss": -1.4614767407753841e-06,
+                      "mean_p_up": -2.1615733658867747e-05,
+                      "ties": 0.0,
+                      "up_calls": 13.5,
+                      "up_hits": 8.333333333333334
+                    },
+                    "residual": {
+                      "auc": 0.00478900919648965,
+                      "balanced": 0.0011507241622223015,
+                      "brier": -9.762284714683045e-05,
+                      "correct": 128.16666666666666,
+                      "down_hits": -497.6666666666667,
+                      "log_loss": -0.00019535959610548584,
+                      "mean_p_up": -0.00012981355222616933,
+                      "ties": 0.0,
+                      "up_calls": 1123.5,
+                      "up_hits": 625.8333333333334
+                    }
+                  },
+                  "quarter": {
+                    "dispersion": {
+                      "auc": -0.0009044854690171874,
+                      "balanced": -0.002491645705963469,
+                      "brier": 3.661815117184571e-05,
+                      "correct": -21.666666666666668,
+                      "down_hits": -322.6666666666667,
+                      "log_loss": 7.336375336567762e-05,
+                      "mean_p_up": -7.233471476157198e-05,
+                      "ties": 0.0,
+                      "up_calls": 623.6666666666666,
+                      "up_hits": 301.0
+                    },
+                    "level": {
+                      "auc": 0.0006380236683614463,
+                      "balanced": 3.20654727037073e-05,
+                      "brier": -1.111168165021196e-05,
+                      "correct": 0.3333333333333333,
+                      "down_hits": 3.3333333333333335,
+                      "log_loss": -2.2245766734670564e-05,
+                      "mean_p_up": -9.318554379037873e-05,
+                      "ties": 0.0,
+                      "up_calls": -6.333333333333333,
+                      "up_hits": -3.0
+                    },
+                    "residual": {
+                      "auc": 4.056818461310267e-06,
+                      "balanced": 0.003725649220012839,
+                      "brier": -1.612680359259581e-05,
+                      "correct": 69.33333333333333,
+                      "down_hits": -72.66666666666667,
+                      "log_loss": -3.190932378479191e-05,
+                      "mean_p_up": -9.322641588708584e-05,
+                      "ties": 0.0,
+                      "up_calls": 214.66666666666666,
+                      "up_hits": 142.0
+                    }
+                  },
+                  "vs_mix": {
+                    "delta": -0.002301292264117543,
+                    "hi": 0.0001323225461082214,
+                    "lo": -0.0047349070743433076,
+                    "weeks_higher": 19,
+                    "weeks_lower": 31
+                  }
+                },
+                "changed_to_down": 1675,
+                "changed_to_up": 3087,
+                "control": {
+                  "auc": 0.5097850681606229,
+                  "balanced": 0.503698484102879,
+                  "brier": 0.24943762525154128,
+                  "correct": 35405,
+                  "log_loss": 0.6920217284880207,
+                  "mean_p_up": 0.5205578421485662,
+                  "n": 67788,
+                  "recall_down": 0.08858413639733136,
+                  "recall_up": 0.9188128318084265,
+                  "sd": 0.013525274712267,
+                  "up": 35412,
+                  "up_bias": 0.39288664660411865,
+                  "up_calls": 62045,
+                  "within": 0.5084574766339476
+                },
+                "decomposition": {
+                  "auc_change": 0.004719679140873012,
+                  "balanced_component": -27.238803328023184,
+                  "brier_change": -0.00010837308776429078,
+                  "call_rate_component": 63.23880332802278,
+                  "correct_delta": 36,
+                  "down_hits": -688,
+                  "mean_error_sq": 6.391750611067971e-07,
+                  "n": 67788,
+                  "separation_term": -0.00011005679835749652,
+                  "spread": 1.0445355320989305e-06,
+                  "up_hits": 724
+                },
+                "down_calls": 4331,
+                "down_correct": 2180,
+                "failures": [
+                  "bias",
+                  "hourly",
+                  "hourly_balanced",
+                  "month_bias",
+                  "raw_balance",
+                  "within_lower"
+                ],
+                "hourly_delta": {
+                  "delta": -0.0008849557522123894,
+                  "hi": 0.005005457655297439,
+                  "lo": -0.006775369159722218,
+                  "weeks_higher": 19,
+                  "weeks_lower": 23
+                },
+                "monthly": {
+                  "fixed": 0.41421212567334526,
+                  "walk": 0.39361639432783196
+                },
+                "months_beat_up": 7,
+                "paired": {
+                  "accuracy": {
+                    "delta": 0.0005310674455655868,
+                    "hi": 0.004169943268657991,
+                    "lo": -0.003107808377526818,
+                    "weeks_higher": 28,
+                    "weeks_lower": 24
+                  },
+                  "brier": {
+                    "delta": -0.00010837308776427393,
+                    "hi": 2.8021592130350254e-05,
+                    "lo": -0.0002447677676588981,
+                    "weeks_higher": 23,
+                    "weeks_lower": 30
+                  },
+                  "log_loss": {
+                    "delta": -0.00021690866764601058,
+                    "hi": 5.638258961777949e-05,
+                    "lo": -0.0004901999249098006,
+                    "weeks_higher": 23,
+                    "weeks_lower": 30
+                  },
+                  "weeks": 53
+                },
+                "ranks": {
+                  "auc": {
+                    "delta": 0.004719679140873012,
+                    "hi": 0.010584411591320599,
+                    "lo": -0.0011450533095745752,
+                    "weeks": 53
+                  },
+                  "negative": {
+                    "delta": 0.0031989055531953525,
+                    "hi": 0.010591899375920734,
+                    "lo": -0.004194088269530028,
+                    "weeks": 53
+                  },
+                  "positive": {
+                    "delta": 0.0038751088495623254,
+                    "hi": 0.01402049447101065,
+                    "lo": -0.0062702767718859995,
+                    "weeks": 53
+                  },
+                  "within": {
+                    "delta": 0.003537007201378839,
+                    "hi": 0.009434144203222597,
+                    "lo": -0.002360129800464919,
+                    "weeks": 53
+                  }
+                },
+                "restored": {
+                  "auc": 0.5145047473014959,
+                  "balanced": 0.5032958531058772,
+                  "brier": 0.249329252163777,
+                  "correct": 35441,
+                  "log_loss": 0.6918048198203748,
+                  "mean_p_up": 0.5203912845296496,
+                  "n": 67788,
+                  "recall_down": 0.06733382752656289,
+                  "recall_up": 0.9392578786851915,
+                  "sd": 0.013563833955574216,
+                  "up": 35412,
+                  "up_bias": 0.41371629196908,
+                  "up_calls": 63457,
+                  "within": 0.5119944838353264
+                },
+                "vs_up": {
+                  "delta": 0.00042780433115005605,
+                  "hi": 0.00388280178551455,
+                  "lo": -0.003027193123214438,
+                  "weeks_higher": 28,
+                  "weeks_lower": 20
+                }
+              }
+            },
+            "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "checkpoints": {
+              "2021": "07a1f47366fc269d9a93f17a900ee03e7385065ce799e526a3719d875e6d6d5b",
+              "2022": "907c42f9815e296528b40a0fa076fdc403e3f7c2aa10ee99ac08277e05f27369",
+              "2023": "a952339c11540c53147ad0bec78f3d3ea0e5b67811fe38b4516cb0fe8a3adb14",
+              "2024": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793"
+            },
+            "decision": "REJECT_DI_SCALE_NO_SCALE",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_FINAL.receipt.json",
+              "sha256": "92665ad7653a3a7b5c12ec46e96c626e2c84b7ec28f90174bab070fcbe17e8e8"
+            },
+            "final_members": 10,
+            "gates": {
+              "all_pass": false,
+              "checks": {
+                "2022": {
+                  "always_up": true,
+                  "auc": true,
+                  "balanced": true,
+                  "bias": false,
+                  "both": true,
+                  "di_brier": false,
+                  "di_log_loss": false,
+                  "local": true,
+                  "month_bias": false,
+                  "negative": true,
+                  "positive": false,
+                  "prior_brier": true,
+                  "prior_log_loss": true,
+                  "raw_auc": true,
+                  "raw_balance": true,
+                  "raw_brier": true,
+                  "raw_correct": true,
+                  "raw_log_loss": true,
+                  "same_week_sign": true,
+                  "vs_mix_bias": true,
+                  "vs_mix_down": false,
+                  "vs_mix_month": true,
+                  "within": true
+                },
+                "2023": {
+                  "always_up": true,
+                  "auc": true,
+                  "balanced": true,
+                  "bias": false,
+                  "both": true,
+                  "di_brier": false,
+                  "di_log_loss": false,
+                  "local": true,
+                  "month_bias": false,
+                  "negative": true,
+                  "positive": true,
+                  "prior_brier": false,
+                  "prior_log_loss": false,
+                  "raw_auc": false,
+                  "raw_balance": false,
+                  "raw_brier": false,
+                  "raw_correct": false,
+                  "raw_log_loss": false,
+                  "same_week_sign": true,
+                  "vs_mix_bias": true,
+                  "vs_mix_down": true,
+                  "vs_mix_month": true,
+                  "within": false
+                },
+                "2024": {
+                  "always_up": true,
+                  "auc": true,
+                  "balanced": true,
+                  "bias": false,
+                  "both": true,
+                  "di_brier": true,
+                  "di_log_loss": true,
+                  "hourly": false,
+                  "hourly_balanced": false,
+                  "local": true,
+                  "month_bias": false,
+                  "negative": true,
+                  "positive": true,
+                  "prior_brier": true,
+                  "prior_log_loss": true,
+                  "q4_auc": true,
+                  "q4_balanced": true,
+                  "q4_brier": true,
+                  "q4_correct": true,
+                  "q4_log_loss": true,
+                  "raw_auc": true,
+                  "raw_balance": false,
+                  "raw_brier": true,
+                  "raw_correct": true,
+                  "raw_log_loss": true,
+                  "same_week_sign": true,
+                  "vs_mix_bias": true,
+                  "vs_mix_down": true,
+                  "vs_mix_month": true,
+                  "within": true,
+                  "within_lower": false
+                }
+              }
+            },
+            "independent_confirmation": false,
+            "latest_train_times": {
+              "last_issue_ns": "2024-12-30T23:55:00+00:00",
+              "last_target_maturity_ns": "2024-12-31T23:55:00+00:00"
+            },
+            "limitation": "No next-year AdamW visits. Normalization and original priors use all four TRAIN years. Step 1109 and PCONTRAST also trained on all years. No independent or economic inference.",
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_PLAN.json",
+              "sha256": "d67ab5edb7f2130999033b676b848a71ac543672204f02de565f004e3bb00e1d"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "7e368a4efc69b529c703d515b79a5284d9614778bce136cf39f1325ad69fd849"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "b370a5eba5e8a764b905051e5c3bb4541fa041b87483f96f8bb71d79ff10bbbe"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/RESULT.json",
+              "sha256": "5a3c86f9ea095f43c5783c58d3036e45bf4e8a88ea231e1b51f4fa7ae00c8db5"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE.receipt.json",
+              "sha256": "06d620020e168e034980747cd7029e730b218b3492deb391e59a1a60ce1068b6"
+            },
+            "source_commit": "e07e4f6c4f37290f5b798fa16b736db34ebaa768",
+            "source_members": 316,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
+              "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
+            },
+            "test_data_used": false,
+            "wall_seconds": 13.437979043999803
+          },
           "post_hit_drpilot": {
             "checkpoint_sha256": "466a4a35261b0aff0d568096b81da3ca3045f6c90bb1c82597b9f6989006d53c",
             "claim": {
@@ -54727,7 +55559,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -56129,8 +56961,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_BLEND_20261221_001/TERMINAL.json",
-      "sha256": "103496fd830aef34e1b8edd5793235987b43f36ade00de0010b3c1561c6680f3"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
+      "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -56138,9 +56970,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Frozen WALK on TRAIN 2022-24, 25 of 66 gates failed. Shrinkage of forecast dispersion, larger absolute UP bias all years, +192 in 2024 and -200 in 2023. No DEV, TEST or new fit.",
+    "latest_terminal_evidence_scope": "TRAIN 2022-24 only, 24/77 failed. Smaller dispersion explains 2747 of 3884 extra 2024 UP calls but historical rescaling still missed 688 DOWN outcomes vs WALK. No scaling.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_di_blend",
+    "latest_terminal_role": "paired_passage_post_hit_di_scale",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -56153,7 +56985,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject DI blend and signed auxiliary objective. No 3-epoch run or further tuning. Prebind a TRAIN-only paired diagnosis of whether raw WALK dispersion and shifted UP baseline account for the gain over always-UP and loss of DOWN recall before another learning change. Require both sides, matched controls, hourly checks and Q4. Keep 1109 and PCONTRAST separate, no DEV fitting, TEST or scaling. Independent confirmation unavailable.",
+    "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -56205,7 +57037,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T11:29:11.318766+00:00",
+    "observed_utc": "2026-12-21T11:38:04.050007+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -56476,7 +57308,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -59561,6 +60393,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_RANK_20261221_001/TERMINAL.json",
       "sha256": "76ce488f3a2eacdfbbecd435de393f513fe02f6a82e644606515a92d378dd7c5"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_di_scale_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/CLAIM.json",
+      "sha256": "504f1d7fb45f1619571739096dde7c6dea2bbfd9091cbfdf6a5a7e7b8c503107"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "7e368a4efc69b529c703d515b79a5284d9614778bce136cf39f1325ad69fd849"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_FINAL.receipt.json",
+      "sha256": "92665ad7653a3a7b5c12ec46e96c626e2c84b7ec28f90174bab070fcbe17e8e8"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_PLAN.json",
+      "sha256": "d67ab5edb7f2130999033b676b848a71ac543672204f02de565f004e3bb00e1d"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_PREFLIGHT.json",
+      "sha256": "d94ea2779067cc8827cec24a1b71aaa9808ae08c87b776f36ff1a1708b4277b1"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "b370a5eba5e8a764b905051e5c3bb4541fa041b87483f96f8bb71d79ff10bbbe"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/RESULT.json",
+      "sha256": "5a3c86f9ea095f43c5783c58d3036e45bf4e8a88ea231e1b51f4fa7ae00c8db5"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001_SOURCE.receipt.json",
+      "sha256": "06d620020e168e034980747cd7029e730b218b3492deb391e59a1a60ce1068b6"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
+      "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
     },
     "training_authorized": false
   },
@@ -69367,14 +70244,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject DI blend and signed auxiliary objective. No 3-epoch run or further tuning. Prebind a TRAIN-only paired diagnosis of whether raw WALK dispersion and shifted UP baseline account for the gain over always-UP and loss of DOWN recall before another learning change. Require both sides, matched controls, hourly checks and Q4. Keep 1109 and PCONTRAST separate, no DEV fitting, TEST or scaling. Independent confirmation unavailable.",
-  "observed_utc": "2026-12-21T11:29:11.318766+00:00",
+  "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
+  "observed_utc": "2026-12-21T11:38:04.050007+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_DI_BLEND_REJECTED_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }
