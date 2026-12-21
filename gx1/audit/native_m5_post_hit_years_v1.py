@@ -1,5 +1,7 @@
 """Diagnose direction at saved annual boundaries without training or checkpoint selection."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import torch
 from gx1.audit import native_m5_post_hit_drscore_v1 as score
@@ -334,8 +336,7 @@ def check_result(out, p):
 
 
 @torch.no_grad()
-def measure(p, guard):
-    saved = read(p["train"])
+def window_2024(p, guard):
     tr = p["trajectory"]
     reference = base.checked_reference(p)
     loaded, provider, *remaining = w.build(p, guard)
@@ -379,26 +380,67 @@ def measure(p, guard):
     )
     ctx, clocks = score.r.closed_context(provider, t, 2024)
     di = np.sign(ctx[:, 0, 0])
+    return SimpleNamespace(
+        models=models,
+        opts=opts,
+        provider=provider,
+        pack=pack,
+        clock=clock,
+        origin=origin,
+        pred=pred,
+        prior=prior,
+        di=di,
+        clocks=clocks,
+    )
+
+
+@torch.no_grad()
+def frozen_year(p, guard, saved, window, year):
+    models, opts, origin = window.models, window.opts, window.origin
+    tr = p["trajectory"]
+    filename = ep.checkpoint(year)
+    issued = origin["issued"]
+    calls = 0
+    end = ep.TAILS[year][0]
+    digest = saved["year_checkpoints"][str(year)]
+    item = saved["outputs"][filename]
+    need(item["arrays"] == p["inputs"][filename], "YEARS_STATE")
+    arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
+    w.restore(models, opts, arrays, end, tr, digest)
+    del arrays
+    for m in models.values():
+        m.eval()
+    if year == 2024:
+        values = origin
+    else:
+        values, calls = level.unroll(
+            models["sequence"], window.provider, window.pack, window.clock
+        )
+    head = endpoints(models["sequence"], values, issued, window.prior)
+    need(w.digest(w.snapshot(models, opts, end, tr)) == digest, "YEARS_IMMUTABLE")
+    return values, head, calls
+
+
+@torch.no_grad()
+def measure(p, guard):
+    saved = read(p["train"])
+    window = window_2024(p, guard)
+    origin, pred, prior, di, clocks = (
+        window.origin,
+        window.pred,
+        window.prior,
+        window.di,
+        window.clocks,
+    )
+    issued, t = origin["issued"], origin["issue"]
     slices = w._issue_months(t, 2024)
     pages, shifts = {}, {}
     total = 0
     previous = None
-    for year, filename in zip(a.TRAIN, FILES, strict=True):
+    for year in a.TRAIN:
         end = ep.TAILS[year][0]
-        digest = saved["year_checkpoints"][str(year)]
-        item = saved["outputs"][filename]
-        need(item["arrays"] == p["inputs"][filename], "YEARS_STATE")
-        arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
-        w.restore(models, opts, arrays, end, tr, digest)
-        del arrays
-        for m in models.values():
-            m.eval()
-        if year == 2024:
-            values = origin
-        else:
-            values, calls = level.unroll(models["sequence"], provider, pack, clock)
-            total += calls
-        head = endpoints(models["sequence"], values, issued, prior)
+        values, head, calls = frozen_year(p, guard, saved, window, year)
+        total += calls
         if previous is not None:
             shifts[str(year)] = shift(previous, head)
         previous = head
@@ -427,7 +469,6 @@ def measure(p, guard):
                 values["raw"][use],
                 origin["raw"][use],
             )
-        need(w.digest(w.snapshot(models, opts, end, tr)) == digest, "YEARS_IMMUTABLE")
         del values, arms, summarize
         print("YEAR_REPLAY", year, end, total, flush=True)
     last = pages["2023"]

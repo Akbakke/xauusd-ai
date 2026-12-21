@@ -76,9 +76,14 @@ blant alle 70 343 planlagte utstedelser, uavhengig av senere fasit.
 | 831 → 1 109 | −0,038064 | −0,058986 | +0,021620 | −0,000697 |
 
 Dette er en identitet. Endringen i snitt sier lite om rangeringen.
-Neste kontroll isolerer endringen i vektene for +60 på hver av de
-fryste representasjonene ved 554 og 831. Hold resten fast, bruk samme
-TRAIN-utstedelser og vis nivå, rangering og terskel hver for seg.
+[SWAP](gx1/audit/native_m5_post_hit_swap_v1.py) isolerer endringen i
+vektene for +60 ved 554 og 831. Hold representasjon og konstantledd
+fast i hvert par. Mål W831 minus W554 ved identisk terskel. Primært
+tester vi om W554 ved steg 831 reduserer absolutt OPP-avvik samlet
+og som månedssnitt, bedrer balansert treff, AUC samlet og innen begge
+M5-fortegn samt begge tap, og består alle ti krav ovenfor. Krev like
+prognoser for første og ordnet treff og minst like mange riktige ved
+dobbeltreff. Forkast ved svekkelse. Steg 554 er en følsomhetskontroll.
 Ingen valg på DEV, tilgang til TEST eller ny trening i kontrollen.
 
 **Kontrollspor.** Kilde `1a78730f0`, 110 kvalifiserte tester. Før start
