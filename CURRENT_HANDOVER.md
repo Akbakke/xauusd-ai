@@ -38,6 +38,44 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Styrken i M5-DI tilfører rangering innen fortegn
+
+[DI_MAGNITUDE](gx1/audit/native_m5_post_hit_di_magnitude_v1.py) er brukt
+og stengt. 11 av 12 vilkår besto. Forkast som erstatning for WALK.
+Mer negativ DI ga høyere rang for OPP. Retningsvalgene var helt like
+som ved rent fortegn. Målte +5 til +60 på 203 026 ulike sluttkurspar.
+Tabellen viser gjennomsnitt av AUC for hvert M5-fortegn med lik vekt.
+
+| TRAIN | Motsatt DI | WALK | Steg 1 109 | PCONTRAST | Motsatt DI med timesavstand |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 0,50565 | 0,49929 | 0,50668 | 0,51056 | 0,51212 |
+| 2023 | 0,50919 | 0,50738 | 0,50913 | 0,51613 | 0,50266 |
+| 2024 | 0,51184 | 0,50846 | 0,51551 | 0,51490 | 0,51687 |
+
+I 2024 var gevinsten mot fortegn +0,01184 [0,00388 til 0,01980], mot
+WALK +0,00338 [−0,00957 til 0,01633] ved parvis utelatelse av én uke.
+AUC var over 0,5 i 11 måneder og 0,50658 i Q4. Ved ordnede vendinger var
+AUC for rekkefølgen 0,50035. Ingen bekreftet fordel over nettverket.
+
+| Grense låst per retning på 2022–23 | Dekning 2024 | Ulike par | Treff | Beskrivende ukeintervall | Riktige mot WALK |
+|---|---:|---:|---:|---:|---:|
+| 1 % | 1,19 % | 815 | 54,23 % | 46,94–61,52 % | 442 mot 379 |
+| 5 % | 5,30 % | 3 654 | 51,51 % | 48,53–54,48 % | 1 882 mot 1 856 |
+| 10 % | 10,38 % | 7 133 | 51,97 % | 49,81–54,13 % | 3 707 mot 3 785 |
+| 20 % | 20,32 % | 13 905 | 52,00 % | 50,36–53,63 % | 7 230 mot 7 317 |
+
+Alle 70 343 planlagte utstedelser inngår i dekningen. Undergruppene
+overlapper. Ingen rang eller delgruppe valgt. Kilde `35aefa128`, terminal
+`bfc4cdaf9f07`, resultat `7b489f78ce55`. 107 tester, arkiv 312 og 10,
+oppstart 113 med tre verifisert inaktive oppgaver. Bare tre fryste filer.
+Ingen modellkall, vektoppdatering, DEV, TEST eller økonomisk måling.
+
+Kvalifiser én separat kontroll av om styrken gir tilleggsverdi sammen
+med WALK. Ta gjennomsnittet av WALK-logodds og kvantilen av tidligere
+WALK-logodds som tilsvarer rang for motsatt M5-DI. Bruk samme fortegn
+og bare utstedelser siste sju døgn før t i hvert TRAIN-år. Behold WALK
+ved kald start. Ingen tilpasning av vekt, DEV, TEST eller oppskalering.
+
 ### Forkast ekstra tap for vendingsretning
 
 [TSSCORE](gx1/audit/native_m5_post_hit_tsscore_v1.py) er avsluttet
@@ -78,13 +116,6 @@ var 0,49228. Alltid OPP fikk 35 412 riktige i 2024, WALK 35 405, steg
 arkiv 320 og 10. Oppstart 113, tre inaktive oppgaver. Ingen ny omstart,
 vektendring, DEV eller TEST. Kilde `7d42240be`, terminal `ec73f486a350`,
 resultat `a340a95454e2`. Se `paired_path_goal.evidence.post_hit_tsscore`.
-
-[DI_MAGNITUDE](gx1/audit/native_m5_post_hit_di_magnitude_v1.py) måler
-om sterkere M5-DI i motsatt retning gir bedre rangering innen hvert
-fortegn. Bruk de tre fryste WALK-filene, målinger med timesavstand,
-ukegrupper og Q4. Lås grenser for hver side ved 1, 5, 10 og 20 % på
-alle tidligere utstedelser i WALK før neste år åpnes. Ingen tilpasning,
-DEV, TEST, utvelgelse eller ny trening.
 
 ### Par fra steg 554 er fryst ved steg 586
 

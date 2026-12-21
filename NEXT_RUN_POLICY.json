@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TSSCORE_20261221_001/TERMINAL.json",
-        "sha256": "ec73f486a3509b1b5582b53637d219b19b0c4bae83c3ac7707afac66429252dd"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/TERMINAL.json",
+        "sha256": "bfc4cdaf9f07087520379baae684c96b2fab1f0c1f5a9953148587cd04019e0f"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Frozen TRAIN step 586 pair. Reject increased signed risk in 11 of 12 months and Q4, 7/19 failed. No scale.",
+      "latest_terminal_evidence_scope": "TRAIN only. 11 of 12 gates. M5 magnitude helped ranking within sign vs sign only. No robust superiority over preyear WALK.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_tsscore",
+      "latest_terminal_role": "paired_passage_post_hit_di_magnitude",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8598,6 +8598,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_20261221_001/TERMINAL.json",
           "sha256": "92e1577b923cfaa208c194571d311bee3d7dd20e34a6f0558d20cc9e8cec0931"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_di_magnitude_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/CLAIM.json",
+          "sha256": "98e09eb3ed2ecd90ba1e9b1aea7fd1454681d74313b115ac7eac8461a64b3a35"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "76e0a3d817219dd0640b6c681db01361a999275b6ea31eba9938700fb9382bfa"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_FINAL.receipt.json",
+          "sha256": "19f68739b1c8611be780e35919495b087f817065c1a0e1662cf72dc7364add08"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_PLAN.json",
+          "sha256": "a9d4c8379866ea30647019b783533957b1ea1de5d491742411566f322ca60569"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_PREFLIGHT.json",
+          "sha256": "89dff86914e3610b194254e4fc8ed84afaf9cd12f08e7f6ac9e469978941e12f"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "fb2f41641447821f9606861812b1f9c27a223a7218f932f3defc8d3ca21436bf"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/RESULT.json",
+          "sha256": "7b489f78ce5513ee09f3a48efd3be088e44bef4a33ff54eae41351cca63ca889"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE.receipt.json",
+          "sha256": "88a4035d080330334adaf44222868f0c6274d4f9ba16817228f920433885ac43"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/TERMINAL.json",
+          "sha256": "bfc4cdaf9f07087520379baae684c96b2fab1f0c1f5a9953148587cd04019e0f"
         },
         "training_authorized": false
       },
@@ -14775,7 +14820,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Test whether stronger opposite signed M5 DI ranks +60 within each M5 sign better than sign alone on WALK TRAIN 2022-24. All eligible issues, paired weekly blocks, prior-year strength cutoffs, hourly support and Q4. Preserve WALK, 1109 and PCONTRAST separately. No refit, selection, scale, DEV or TEST.",
+      "next_action": "Test complementarity only. Combine frozen WALK conditional endpoint log odds equally with a causal matching quantile of opposite DI magnitude within M5 sign. Use same sign issued history [t-7d,t) in each TRAIN year 2022-24, unchanged WALK on cold start. Prior gates failed for standalone dominance. Require gains in rank, proper scores, stability, and both directions without increased UP bias before considering any follow-up. No tuning, scale, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14857,7 +14902,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T11:14:47.810537+00:00",
+      "observed_utc": "2026-12-21T11:22:05.103315+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -14901,7 +14946,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Test whether stronger opposite signed M5 DI ranks +60 within each M5 sign better than sign alone on WALK TRAIN 2022-24. All eligible issues, paired weekly blocks, prior-year strength cutoffs, hourly support and Q4. Preserve WALK, 1109 and PCONTRAST separately. No refit, selection, scale, DEV or TEST.",
+        "current_milestone": "Test complementarity only. Combine frozen WALK conditional endpoint log odds equally with a causal matching quantile of opposite DI magnitude within M5 sign. Use same sign issued history [t-7d,t) in each TRAIN year 2022-24, unchanged WALK on cold start. Prior gates failed for standalone dominance. Require gains in rank, proper scores, stability, and both directions without increased UP bias before considering any follow-up. No tuning, scale, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -47549,6 +47594,619 @@
             "training_authorized": false,
             "wall_seconds": 98.83469630699983
           },
+          "post_hit_di_magnitude": {
+            "analysis": {
+              "2022": {
+                "bounds": null,
+                "combined": {},
+                "delta": {
+                  "sign": {
+                    "auc": {
+                      "delta": 0.002873570545656179,
+                      "hi": 0.006156913696024811,
+                      "lo": -0.0004097726047124525,
+                      "weeks": 53
+                    },
+                    "negative": {
+                      "delta": 0.00972232090703562,
+                      "hi": 0.021399439089630733,
+                      "lo": -0.001954797275559495,
+                      "weeks": 53
+                    },
+                    "positive": {
+                      "delta": 0.0015850416145075652,
+                      "hi": 0.011760714490746026,
+                      "lo": -0.008590631261730895,
+                      "weeks": 53
+                    },
+                    "within": {
+                      "delta": 0.0056536812607715925,
+                      "hi": 0.012148260817603038,
+                      "lo": -0.0008408982960598534,
+                      "weeks": 53
+                    }
+                  },
+                  "walk": {
+                    "auc": {
+                      "delta": 0.006797025317394345,
+                      "hi": 0.016720372209988486,
+                      "lo": -0.0031263215751997954,
+                      "weeks": 53
+                    },
+                    "negative": {
+                      "delta": 0.006217837603264109,
+                      "hi": 0.018833657132799327,
+                      "lo": -0.006397981926271109,
+                      "weeks": 53
+                    },
+                    "positive": {
+                      "delta": 0.006500753360417388,
+                      "hi": 0.026054329521021356,
+                      "lo": -0.013052822800186579,
+                      "weeks": 53
+                    },
+                    "within": {
+                      "delta": 0.006359295481840749,
+                      "hi": 0.01765652607028284,
+                      "lo": -0.004937935106601343,
+                      "weeks": 53
+                    }
+                  }
+                },
+                "hourly": {
+                  "auc": 0.5061914228199375,
+                  "negative": 0.5201414282848855,
+                  "positive": 0.5041078019467204,
+                  "within": 0.512124615115803
+                },
+                "issued": 70281,
+                "magnitude": {
+                  "auc": 0.510761927555069,
+                  "negative": 0.5097223209070356,
+                  "positive": 0.5015850416145076,
+                  "within": 0.5056536812607716
+                },
+                "months_higher": 8,
+                "n": 67713,
+                "q4": {
+                  "auc": 0.510656642050949,
+                  "negative": 0.4947420558265172,
+                  "positive": 0.5154540010202715,
+                  "within": 0.5050980284233944
+                },
+                "right": 34384,
+                "week_sign": {
+                  "magnitude": {
+                    "auc": 0.511071896290084,
+                    "hi": 0.5177733269816112,
+                    "lo": 0.5043704655985568
+                  },
+                  "pairs": 11043727,
+                  "pcontrast": {
+                    "auc": 0.5129666823527963,
+                    "hi": 0.5218534723567554,
+                    "lo": 0.5040798923488372
+                  },
+                  "rows": 67713,
+                  "sign": {
+                    "auc": 0.5,
+                    "hi": 0.5,
+                    "lo": 0.5
+                  },
+                  "step1109": {
+                    "auc": 0.5167619137995715,
+                    "hi": 0.5255503427765382,
+                    "lo": 0.5079734848226047
+                  },
+                  "usable_rows": 67709,
+                  "walk": {
+                    "auc": 0.5204061998272865,
+                    "hi": 0.5317937842314411,
+                    "lo": 0.509018615423132
+                  },
+                  "weeks": 53
+                }
+              },
+              "2023": {
+                "bounds": {
+                  "down": {
+                    "levels": {
+                      "1": 0.7279494404792786,
+                      "10": 0.49825263023376465,
+                      "20": 0.3952683210372925,
+                      "5": 0.5828882455825806
+                    },
+                    "n": 34704
+                  },
+                  "up": {
+                    "levels": {
+                      "1": 0.7201675176620483,
+                      "10": 0.4958330988883972,
+                      "20": 0.3954061269760132,
+                      "5": 0.5792605876922607
+                    },
+                    "n": 35577
+                  }
+                },
+                "combined": {
+                  "1": {
+                    "accuracy": 0.503731343283582,
+                    "common_right": 402,
+                    "correct": 405,
+                    "coverage": 0.011557559500028538,
+                    "eligible": 70084,
+                    "interval": {
+                      "delta": 0.503731343283582,
+                      "hi": 0.564079187910322,
+                      "lo": 0.44338349865684207,
+                      "weeks": 50
+                    },
+                    "issued": 810,
+                    "local_n": 799,
+                    "local_right": 402,
+                    "n": 804,
+                    "pcontrast": 403,
+                    "step1109": 397,
+                    "up": 418,
+                    "walk": 400
+                  },
+                  "10": {
+                    "accuracy": 0.5142974979378608,
+                    "common_right": 3720,
+                    "correct": 3741,
+                    "coverage": 0.10534501455396382,
+                    "eligible": 70084,
+                    "interval": {
+                      "delta": 0.5142974979378608,
+                      "hi": 0.5386738412314623,
+                      "lo": 0.48992115464425934,
+                      "weeks": 52
+                    },
+                    "issued": 7383,
+                    "local_n": 7236,
+                    "local_right": 3608,
+                    "n": 7274,
+                    "pcontrast": 3685,
+                    "step1109": 3619,
+                    "up": 3697,
+                    "walk": 3618
+                  },
+                  "20": {
+                    "accuracy": 0.5212235158001302,
+                    "common_right": 7165,
+                    "correct": 7208,
+                    "coverage": 0.2010159237486445,
+                    "eligible": 70084,
+                    "interval": {
+                      "delta": 0.5212235158001302,
+                      "hi": 0.5400961964959534,
+                      "lo": 0.5023508351043069,
+                      "weeks": 52
+                    },
+                    "issued": 14088,
+                    "local_n": 13752,
+                    "local_right": 6886,
+                    "n": 13829,
+                    "pcontrast": 7112,
+                    "step1109": 7033,
+                    "up": 7091,
+                    "walk": 6993
+                  },
+                  "5": {
+                    "accuracy": 0.509090909090909,
+                    "common_right": 1920,
+                    "correct": 1932,
+                    "coverage": 0.05491981051309857,
+                    "eligible": 70084,
+                    "interval": {
+                      "delta": 0.509090909090909,
+                      "hi": 0.54274927559564,
+                      "lo": 0.4754325425861781,
+                      "weeks": 52
+                    },
+                    "issued": 3849,
+                    "local_n": 3773,
+                    "local_right": 1894,
+                    "n": 3795,
+                    "pcontrast": 1933,
+                    "step1109": 1877,
+                    "up": 1969,
+                    "walk": 1854
+                  }
+                },
+                "delta": {
+                  "sign": {
+                    "auc": {
+                      "delta": 0.004469648972572182,
+                      "hi": 0.008294871246816238,
+                      "lo": 0.0006444266983281267,
+                      "weeks": 52
+                    },
+                    "negative": {
+                      "delta": 0.017386879098436614,
+                      "hi": 0.031003016338165088,
+                      "lo": 0.0037707418587081386,
+                      "weeks": 52
+                    },
+                    "positive": {
+                      "delta": 0.0009851260810325169,
+                      "hi": 0.012605165602607212,
+                      "lo": -0.010634913440542178,
+                      "weeks": 52
+                    },
+                    "within": {
+                      "delta": 0.009186002589734565,
+                      "hi": 0.01689247546383516,
+                      "lo": 0.0014795297156339716,
+                      "weeks": 52
+                    }
+                  },
+                  "walk": {
+                    "auc": {
+                      "delta": 0.0038454434155896777,
+                      "hi": 0.01645181448232779,
+                      "lo": -0.008760927651148437,
+                      "weeks": 52
+                    },
+                    "negative": {
+                      "delta": 0.009209901168633294,
+                      "hi": 0.024573518073246606,
+                      "lo": -0.006153715735980017,
+                      "weeks": 52
+                    },
+                    "positive": {
+                      "delta": -0.005606556120981265,
+                      "hi": 0.013300666688716926,
+                      "lo": -0.024513778930679457,
+                      "weeks": 52
+                    },
+                    "within": {
+                      "delta": 0.0018016725238260145,
+                      "hi": 0.016340754541040815,
+                      "lo": -0.012737409493388785,
+                      "weeks": 52
+                    }
+                  }
+                },
+                "hourly": {
+                  "auc": 0.509249491847115,
+                  "negative": 0.509832263421032,
+                  "positive": 0.49549120770279925,
+                  "within": 0.5026617355619156
+                },
+                "issued": 70084,
+                "magnitude": {
+                  "auc": 0.5151171622006976,
+                  "negative": 0.5173868790984366,
+                  "positive": 0.5009851260810325,
+                  "within": 0.5091860025897346
+                },
+                "months_higher": 10,
+                "n": 67525,
+                "q4": {
+                  "auc": 0.5091188155182618,
+                  "negative": 0.5193096289573932,
+                  "positive": 0.4916486457150711,
+                  "within": 0.5054791373362322
+                },
+                "right": 34485,
+                "week_sign": {
+                  "magnitude": {
+                    "auc": 0.5151510946465555,
+                    "hi": 0.5234065113600858,
+                    "lo": 0.5068956779330253
+                  },
+                  "pairs": 11025705,
+                  "pcontrast": {
+                    "auc": 0.524198316570233,
+                    "hi": 0.5346482301208407,
+                    "lo": 0.5137484030196252
+                  },
+                  "rows": 67525,
+                  "sign": {
+                    "auc": 0.5,
+                    "hi": 0.5,
+                    "lo": 0.5
+                  },
+                  "step1109": {
+                    "auc": 0.5251767120560544,
+                    "hi": 0.5361226152411193,
+                    "lo": 0.5142308088709896
+                  },
+                  "usable_rows": 67525,
+                  "walk": {
+                    "auc": 0.5299917329549448,
+                    "hi": 0.5416975238311761,
+                    "lo": 0.5182859420787136
+                  },
+                  "weeks": 52
+                }
+              },
+              "2024": {
+                "bounds": {
+                  "down": {
+                    "levels": {
+                      "1": 0.7327026128768921,
+                      "10": 0.5026068687438965,
+                      "20": 0.39838042855262756,
+                      "5": 0.589024543762207
+                    },
+                    "n": 70105
+                  },
+                  "up": {
+                    "levels": {
+                      "1": 0.7277319431304932,
+                      "10": 0.4982001483440399,
+                      "20": 0.39293691515922546,
+                      "5": 0.5846196413040161
+                    },
+                    "n": 70260
+                  }
+                },
+                "combined": {
+                  "1": {
+                    "accuracy": 0.5423312883435583,
+                    "common_right": 439,
+                    "correct": 442,
+                    "coverage": 0.011884622492643191,
+                    "eligible": 70343,
+                    "interval": {
+                      "delta": 0.5423312883435583,
+                      "hi": 0.6152276751024738,
+                      "lo": 0.46943490158464274,
+                      "weeks": 52
+                    },
+                    "issued": 836,
+                    "local_n": 812,
+                    "local_right": 387,
+                    "n": 815,
+                    "pcontrast": 430,
+                    "step1109": 431,
+                    "up": 360,
+                    "walk": 379
+                  },
+                  "10": {
+                    "accuracy": 0.5196971821113137,
+                    "common_right": 3688,
+                    "correct": 3707,
+                    "coverage": 0.1038056380876562,
+                    "eligible": 70343,
+                    "interval": {
+                      "delta": 0.5196971821113137,
+                      "hi": 0.5412563719225277,
+                      "lo": 0.4981379923000996,
+                      "weeks": 53
+                    },
+                    "issued": 7302,
+                    "local_n": 7096,
+                    "local_right": 3507,
+                    "n": 7133,
+                    "pcontrast": 3717,
+                    "step1109": 3856,
+                    "up": 3646,
+                    "walk": 3785
+                  },
+                  "20": {
+                    "accuracy": 0.5199568500539374,
+                    "common_right": 7192,
+                    "correct": 7230,
+                    "coverage": 0.20319008287960422,
+                    "eligible": 70343,
+                    "interval": {
+                      "delta": 0.5199568500539374,
+                      "hi": 0.5363459157193741,
+                      "lo": 0.5035677843885008,
+                      "weeks": 53
+                    },
+                    "issued": 14293,
+                    "local_n": 13834,
+                    "local_right": 6777,
+                    "n": 13905,
+                    "pcontrast": 7252,
+                    "step1109": 7479,
+                    "up": 7191,
+                    "walk": 7317
+                  },
+                  "5": {
+                    "accuracy": 0.5150519978106185,
+                    "common_right": 1875,
+                    "correct": 1882,
+                    "coverage": 0.05302588743727166,
+                    "eligible": 70343,
+                    "interval": {
+                      "delta": 0.5150519978106185,
+                      "hi": 0.5447868012418998,
+                      "lo": 0.4853171943793372,
+                      "weeks": 53
+                    },
+                    "issued": 3730,
+                    "local_n": 3640,
+                    "local_right": 1803,
+                    "n": 3654,
+                    "pcontrast": 1880,
+                    "step1109": 1929,
+                    "up": 1788,
+                    "walk": 1856
+                  }
+                },
+                "delta": {
+                  "sign": {
+                    "auc": {
+                      "delta": 0.006079555267820447,
+                      "hi": 0.010099661798793451,
+                      "lo": 0.0020594487368474435,
+                      "weeks": 53
+                    },
+                    "negative": {
+                      "delta": 0.00666983816948552,
+                      "hi": 0.01899864045622238,
+                      "lo": -0.0056589641172513395,
+                      "weeks": 53
+                    },
+                    "positive": {
+                      "delta": 0.01700532008625466,
+                      "hi": 0.02957481253872043,
+                      "lo": 0.004435827633788891,
+                      "weeks": 53
+                    },
+                    "within": {
+                      "delta": 0.01183757912787009,
+                      "hi": 0.01979976354633084,
+                      "lo": 0.003875394709409343,
+                      "weeks": 53
+                    }
+                  },
+                  "walk": {
+                    "auc": {
+                      "delta": 0.0034784642691401135,
+                      "hi": 0.017372725304805575,
+                      "lo": -0.01041579676652535,
+                      "weeks": 53
+                    },
+                    "negative": {
+                      "delta": 0.0059902993429579166,
+                      "hi": 0.022341734599108053,
+                      "lo": -0.01036113591319222,
+                      "weeks": 53
+                    },
+                    "positive": {
+                      "delta": 0.0007699056448871033,
+                      "hi": 0.020725331622340377,
+                      "lo": -0.01918552033256617,
+                      "weeks": 53
+                    },
+                    "within": {
+                      "delta": 0.00338010249392251,
+                      "hi": 0.016328003113184233,
+                      "lo": -0.009567798125339214,
+                      "weeks": 53
+                    }
+                  }
+                },
+                "hourly": {
+                  "auc": 0.5074893344709898,
+                  "negative": 0.5064958809460537,
+                  "positive": 0.527244890692872,
+                  "within": 0.5168703858194628
+                },
+                "issued": 70343,
+                "magnitude": {
+                  "auc": 0.513263532429763,
+                  "negative": 0.5066698381694855,
+                  "positive": 0.5170053200862547,
+                  "within": 0.5118375791278701
+                },
+                "months_higher": 11,
+                "n": 67788,
+                "q4": {
+                  "auc": 0.5141045827301722,
+                  "negative": 0.5020971689893698,
+                  "positive": 0.5110692753909665,
+                  "within": 0.5065832221901682
+                },
+                "right": 34335,
+                "week_sign": {
+                  "magnitude": {
+                    "auc": 0.5195738752287804,
+                    "hi": 0.527723681749138,
+                    "lo": 0.5114240687084228
+                  },
+                  "pairs": 11008372,
+                  "pcontrast": {
+                    "auc": 0.5207225010201326,
+                    "hi": 0.5311569005577076,
+                    "lo": 0.5102881014825577
+                  },
+                  "rows": 67788,
+                  "sign": {
+                    "auc": 0.5,
+                    "hi": 0.5,
+                    "lo": 0.5
+                  },
+                  "step1109": {
+                    "auc": 0.5240926178730152,
+                    "hi": 0.5352100094020018,
+                    "lo": 0.5129752263440286
+                  },
+                  "usable_rows": 67788,
+                  "walk": {
+                    "auc": 0.5147003117263842,
+                    "hi": 0.5259209279684826,
+                    "lo": 0.5034796954842858
+                  },
+                  "weeks": 53
+                }
+              }
+            },
+            "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "checkpoints": {
+              "2021": "07a1f47366fc269d9a93f17a900ee03e7385065ce799e526a3719d875e6d6d5b",
+              "2022": "907c42f9815e296528b40a0fa076fdc403e3f7c2aa10ee99ac08277e05f27369",
+              "2023": "a952339c11540c53147ad0bec78f3d3ea0e5b67811fe38b4516cb0fe8a3adb14",
+              "2024": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793"
+            },
+            "decision": "NO_STANDALONE_DOMINANCE_OVER_WALK",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_FINAL.receipt.json",
+              "sha256": "19f68739b1c8611be780e35919495b087f817065c1a0e1662cf72dc7364add08"
+            },
+            "final_members": 10,
+            "gates": {
+              "all_pass": false,
+              "checks": {
+                "2022": {
+                  "hourly": true,
+                  "negative": true,
+                  "positive": true
+                },
+                "2023": {
+                  "hourly": true,
+                  "negative": true,
+                  "positive": true
+                },
+                "2024": {
+                  "hourly": true,
+                  "negative": true,
+                  "positive": true,
+                  "q4": true,
+                  "sign": true,
+                  "walk": false
+                }
+              }
+            },
+            "limitation": "No next-year AdamW visits. Normalization and original priors use all four TRAIN years. Step 1109 and PCONTRAST also trained on all years. No independent or economic inference.",
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_PLAN.json",
+              "sha256": "a9d4c8379866ea30647019b783533957b1ea1de5d491742411566f322ca60569"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "76e0a3d817219dd0640b6c681db01361a999275b6ea31eba9938700fb9382bfa"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "fb2f41641447821f9606861812b1f9c27a223a7218f932f3defc8d3ca21436bf"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/RESULT.json",
+              "sha256": "7b489f78ce5513ee09f3a48efd3be088e44bef4a33ff54eae41351cca63ca889"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE.receipt.json",
+              "sha256": "88a4035d080330334adaf44222868f0c6274d4f9ba16817228f920433885ac43"
+            },
+            "source_commit": "35aefa128c7e0a84552a92c5015ce611aa1d0d80",
+            "source_members": 312,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/TERMINAL.json",
+              "sha256": "bfc4cdaf9f07087520379baae684c96b2fab1f0c1f5a9953148587cd04019e0f"
+            },
+            "test_data_used": false,
+            "wall_seconds": 10.43977680900025
+          },
           "post_hit_di_rank": {
             "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
             "decision": "MECHANICS_PASS_MIXED_LOCAL_LOSS_DIRECTION_NO_SCALE",
@@ -53502,7 +54160,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -54904,8 +55562,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TSSCORE_20261221_001/TERMINAL.json",
-      "sha256": "ec73f486a3509b1b5582b53637d219b19b0c4bae83c3ac7707afac66429252dd"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/TERMINAL.json",
+      "sha256": "bfc4cdaf9f07087520379baae684c96b2fab1f0c1f5a9953148587cd04019e0f"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -54913,9 +55571,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Frozen TRAIN step 586 pair. Reject increased signed risk in 11 of 12 months and Q4, 7/19 failed. No scale.",
+    "latest_terminal_evidence_scope": "TRAIN only. 11 of 12 gates. M5 magnitude helped ranking within sign vs sign only. No robust superiority over preyear WALK.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_tsscore",
+    "latest_terminal_role": "paired_passage_post_hit_di_magnitude",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -54928,7 +55586,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Test whether stronger opposite signed M5 DI ranks +60 within each M5 sign better than sign alone on WALK TRAIN 2022-24. All eligible issues, paired weekly blocks, prior-year strength cutoffs, hourly support and Q4. Preserve WALK, 1109 and PCONTRAST separately. No refit, selection, scale, DEV or TEST.",
+    "next_action": "Test complementarity only. Combine frozen WALK conditional endpoint log odds equally with a causal matching quantile of opposite DI magnitude within M5 sign. Use same sign issued history [t-7d,t) in each TRAIN year 2022-24, unchanged WALK on cold start. Prior gates failed for standalone dominance. Require gains in rank, proper scores, stability, and both directions without increased UP bias before considering any follow-up. No tuning, scale, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -54980,7 +55638,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T11:14:47.810537+00:00",
+    "observed_utc": "2026-12-21T11:22:05.103315+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -55251,7 +55909,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -58201,6 +58859,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_20261221_001/TERMINAL.json",
       "sha256": "92e1577b923cfaa208c194571d311bee3d7dd20e34a6f0558d20cc9e8cec0931"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_di_magnitude_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/CLAIM.json",
+      "sha256": "98e09eb3ed2ecd90ba1e9b1aea7fd1454681d74313b115ac7eac8461a64b3a35"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "76e0a3d817219dd0640b6c681db01361a999275b6ea31eba9938700fb9382bfa"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_FINAL.receipt.json",
+      "sha256": "19f68739b1c8611be780e35919495b087f817065c1a0e1662cf72dc7364add08"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_PLAN.json",
+      "sha256": "a9d4c8379866ea30647019b783533957b1ea1de5d491742411566f322ca60569"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_PREFLIGHT.json",
+      "sha256": "89dff86914e3610b194254e4fc8ed84afaf9cd12f08e7f6ac9e469978941e12f"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "fb2f41641447821f9606861812b1f9c27a223a7218f932f3defc8d3ca21436bf"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/RESULT.json",
+      "sha256": "7b489f78ce5513ee09f3a48efd3be088e44bef4a33ff54eae41351cca63ca889"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001_SOURCE.receipt.json",
+      "sha256": "88a4035d080330334adaf44222868f0c6274d4f9ba16817228f920433885ac43"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001/TERMINAL.json",
+      "sha256": "bfc4cdaf9f07087520379baae684c96b2fab1f0c1f5a9953148587cd04019e0f"
     },
     "training_authorized": false
   },
@@ -68052,14 +68755,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Test whether stronger opposite signed M5 DI ranks +60 within each M5 sign better than sign alone on WALK TRAIN 2022-24. All eligible issues, paired weekly blocks, prior-year strength cutoffs, hourly support and Q4. Preserve WALK, 1109 and PCONTRAST separately. No refit, selection, scale, DEV or TEST.",
-  "observed_utc": "2026-12-21T11:14:47.810537+00:00",
+  "next_action": "Test complementarity only. Combine frozen WALK conditional endpoint log odds equally with a causal matching quantile of opposite DI magnitude within M5 sign. Use same sign issued history [t-7d,t) in each TRAIN year 2022-24, unchanged WALK on cold start. Prior gates failed for standalone dominance. Require gains in rank, proper scores, stability, and both directions without increased UP bias before considering any follow-up. No tuning, scale, DEV or TEST.",
+  "observed_utc": "2026-12-21T11:22:05.103315+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_TSSCORE_REJECTED_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }
