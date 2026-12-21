@@ -38,6 +38,31 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Ti års modellinnganger er verifisert
+
+[DECADE](gx1/audit/native_m5_post_hit_decade_v1.py) er avsluttet og
+forbrukt. Vi bruker TRAIN 2015–2024, med 2009–2014 til historikk.
+Av 708 731 M5-stolper har 708 466 utstedelser plass til hele det
+neste døgnet før 2025. De siste 265 ble tatt ut. Alle utstedelsene
+har komplette modellinnganger. De seks nye årene gir 425 103 flere.
+På 283 363 felles utstedelser i 2021–2024 er alle 27 delte dataserier
+byte for byte identiske med aktivt grunnlag. Dette omfatter også de
+lukkede vinduene for M5, M15, H1, H4 og D1. Åtte spesialistfamilier og
+fire tekniske D1-felt er beholdt. Alle lagrede tabeller ble lest tilbake.
+
+Kilde `93654113b`, terminal `7f0c6247a4c3`, kildearkiv 345 og sluttarkiv 9.
+108 tester. CPU-jobben tok 1 254 sekunder på oppstart 113 med tre
+verifisert inaktive oppgaver. Se `paired_path_goal.evidence.post_hit_decade`.
+Ingen trening, DEV-skåring, ny omstart eller tilgang til TEST.
+Kontrollen viser at inngangene er klare. Fasit og læring gjenstår.
+
+Neste steg er å kvalifisere fasit på ti år for første treff, vendinger
+og retning. Lås målet og sammenlign seks ekstra år mot nyere historikk
+med samme modell. Normalisering, grunnrater, startvekter og regimegrenser
+må bygge på tidligere TRAIN for hver tidsdeling i 2022–2024. Forhåndsbind
+krav og stopp før 1, 3, 5, 10 og inntil 30 epoker. Ingen automatisk
+opptrapping eller nye varianter på de 48 parene.
+
 ### Overtilpasning og skiftende markeder
 
 **Ingen robust retningsfordel er påvist.** De 48 parene i 2024 er brukt
@@ -102,14 +127,6 @@ gradientberegninger. Ingen endring av modell eller AdamW. Én vertssjekk
 stanset før kvalifisering på ukjent PowerShell. Ny full sjekk etter at
 prosessen forsvant viste bare tre verifisert inaktive oppgaver på samme
 fysiske oppstart 113. Ingen omstart.
-
-Neste steg er å bygge [ti års inngangsdata](gx1/audit/native_m5_post_hit_decade_v1.py)
-for TRAIN 2015–2024. Kontroller alle felles felt mot 2021–2024. Ingen flere
-varianter på de samme 48 parene. Mål deretter effekten av seks ekstra år
-med fast oppsett. Kvalifiser fasit, normalisering, grunnrater, startvekter
-og regimegrenser på tidligere TRAIN før tidsdelte kontroller i 2022–2024.
-Lås krav og stopp før resultater. Planlegg inntil 30 epoker med kontroll
-etter 1, 3, 5 og 10. Ingen treningsadgang fra databyggingen.
 
 ### Første time ga ingen stabil overføring
 

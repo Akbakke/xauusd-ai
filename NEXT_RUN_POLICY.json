@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SHIFT_20261221_001/TERMINAL.json",
-        "sha256": "32c311241afc04ea857476a57011d775ff8509981cbcb9cae543a849365b92b6"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/TERMINAL.json",
+        "sha256": "7f0c6247a4c355bf5cc3663a02f87530f64289c1c5792e055847fc19aa0b0d90"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Reused TRAIN 2024. Four of 15 requirements failed. Local projected gradient reduced mean motion but weakened DOWN and first passage. No model update or generalization claim.",
+      "latest_terminal_evidence_scope": "TRAIN 2015-24. All 708466 native inputs ready. 27 exact shared array prefixes for 283363 issues. No labels or training in this scope.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_shift",
+      "latest_terminal_role": "paired_passage_post_hit_decade",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8553,6 +8553,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CONTEXT_20261220_001/TERMINAL.json",
           "sha256": "12c1fe52d8c97f3c662ed68ba51a2e131d17b6d788c47acff2a5ba7ab8c17d88"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_decade_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/CLAIM.json",
+          "sha256": "10c8e8b90d03e0ee47d972dab5f57b15892efa29545dd5ecb5c6cbb6333d5f09"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_FINAL.receipt.json",
+          "sha256": "8843c5c3afd9d48c7eaa87cc8174aca64be39381e1be3a835813255266079994"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PLAN.json",
+          "sha256": "b76b1edc82b7471cb656838378be5154df01ab3ea88a1409c7591015e3db8eec"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PREFLIGHT.json",
+          "sha256": "44e1caa98098bde878989bf336796cd104ae075c487fa8570c552a7768341cfe"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "61b16d03ffd30f2cdfb505dada2456ff56378ab136d94f46e4b5a4be24a7bd4f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/RESULT.json",
+          "sha256": "8eae4ec454b303b080a12a8bfc359b109b1743540a9e1d1d6c4660f5f363a901"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE.receipt.json",
+          "sha256": "687d376c3e0c6798ea23ab3c612c8b0bc6963e6e2bf0b88be0d4933e1386cf50"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/TERMINAL.json",
+          "sha256": "7f0c6247a4c355bf5cc3663a02f87530f64289c1c5792e055847fc19aa0b0d90"
         },
         "training_authorized": false
       },
@@ -15086,7 +15127,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "No more tuning on the 48 pairs. TRAIN 2022, 2023 and 2024 boundaries permit time separation. Before any cross-year validation qualify normalization, priors, calibration, regime cuts and initialization anew from each earlier TRAIN prefix. Full-fit assets fail that scope. Lock all three folds, one comparison and vetoes before results. No new training authorized by this check. TEST sealed.",
+      "next_action": "Qualify 2015-24 labels, first passage, opposite turn, post-hit direction, purged chronological validation and earlier-only starting statistics. Test added history with unchanged model, 30-epoch ceiling. Freeze stop criteria before 1, 3, 5, 10 and 30. No tuning on 48 pairs. No automatic scaling. TEST sealed.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -15168,7 +15209,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T12:20:30.886078+00:00",
+      "observed_utc": "2026-12-21T13:04:12.816156+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -15212,10 +15253,45 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "No more tuning on the 48 pairs. TRAIN 2022, 2023 and 2024 boundaries permit time separation. Before any cross-year validation qualify normalization, priors, calibration, regime cuts and initialization anew from each earlier TRAIN prefix. Full-fit assets fail that scope. Lock all three folds, one comparison and vetoes before results. No new training authorized by this check. TEST sealed.",
+        "current_milestone": "Qualify 2015-24 labels, first passage, opposite turn, post-hit direction, purged chronological validation and earlier-only starting statistics. Test added history with unchanged model, 30-epoch ceiling. Freeze stop criteria before 1, 3, 5, 10 and 30. No tuning on 48 pairs. No automatic scaling. TEST sealed.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
+          "decade": {
+            "comparison": "Keep the original +5 to +60 post-hit objective and all genuine inputs. Test additional years against a recent-only control on the same later issues, holding preprocessing scope causal, seed, architecture, optimizer, effective batch, scoring and checkpoint schedule fixed. Report both data passes and optimizer updates. No tuning on the 48 diagnostic pairs.",
+            "date": "2026-12-21",
+            "eligibility": "Qualify labels, starting states and earlier-only normalization independently before training. Validate in order on 2022, 2023, 2024 with fresh prefix statistics. Reused DEV 2025 and H1 2026 remain outside TRAIN. First epoch before any escalation. Freeze score and overfit gates before each separately qualified stage. Never infer edge from TRAIN.",
+            "evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/RESULT.json",
+              "sha256": "8eae4ec454b303b080a12a8bfc359b109b1743540a9e1d1d6c4660f5f363a901"
+            },
+            "limitation": "Input coverage and bit parity cannot establish target support, learned skill, current edge or scale authorization.",
+            "max_epochs": 30,
+            "reference": "The active immutable archive is a parity witness only. Read only overlapping decoded prefixes through the final eligible 2024 issue. Check every stored field, owner row and native window, including technical D1.",
+            "scale_authority": false,
+            "schedule": [
+              1,
+              3,
+              5,
+              10,
+              30
+            ],
+            "scope": "Create a native M5 feature archive only. Earlier 2009-14 raw bars for history. 2015-24 TRAIN. Require full 24-hour maturity strictly before 2025. No decoded 2025 or later raw data. No external macro, GC, M1, new data, normalization, model, labels, or trades.",
+            "status": "INPUTS_READY",
+            "training_authority": false,
+            "years": [
+              2015,
+              2016,
+              2017,
+              2018,
+              2019,
+              2020,
+              2021,
+              2022,
+              2023,
+              2024
+            ]
+          },
           "first_comparison": {
             "boundaries": "Fit the four cutoffs only on eligible TRAIN issue scores before any DEV payload. Keep boundary ties together. Apply fixed cutoffs to all later windows. Report observed coverage, missing and equal closes, counts by side, and matched accuracy on known unequal pairs.",
             "diagnostics": "Report UP and DOWN recall, pooled and monthly call bias, balanced accuracy, AUC, Brier, log loss, change vs baseline on common rows, week-level uncertainty and overlap. Report unsupported metrics as unknown. No threshold, period or subgroup selection from DEV.",
@@ -47290,6 +47366,59 @@
             "training_authorized": false,
             "wall_seconds": 5.654820308001945
           },
+          "post_hit_decade": {
+            "TRAIN_issues": 708466,
+            "additional_issues": 425103,
+            "archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/FEATURE_INPUTS.npz",
+              "sha256": "88d78a2e87ca107118a175f76138c573a3d9f828c9ef262aac04db48a54e4643"
+            },
+            "decision": "INPUTS_ONLY",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_FINAL.receipt.json",
+              "sha256": "8843c5c3afd9d48c7eaa87cc8174aca64be39381e1be3a835813255266079994"
+            },
+            "final_members": 9,
+            "independent_confirmation": false,
+            "limitation": "Input coverage and bit parity cannot establish target support, learned skill, current edge or scale authorization.",
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "overlap_arrays": 27,
+            "overlap_issues": 283363,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PLAN.json",
+              "sha256": "b76b1edc82b7471cb656838378be5154df01ab3ea88a1409c7591015e3db8eec"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PREFLIGHT.json",
+              "sha256": "44e1caa98098bde878989bf336796cd104ae075c487fa8570c552a7768341cfe"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "61b16d03ffd30f2cdfb505dada2456ff56378ab136d94f46e4b5a4be24a7bd4f"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/RESULT.json",
+              "sha256": "8eae4ec454b303b080a12a8bfc359b109b1743540a9e1d1d6c4660f5f363a901"
+            },
+            "snapshot": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/FEATURE_INPUTS.json",
+              "sha256": "9c42ad51168fc181257388bce621a8dd07b78c25bd1d68da139c3cc18f0f32df"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE.receipt.json",
+              "sha256": "687d376c3e0c6798ea23ab3c612c8b0bc6963e6e2bf0b88be0d4933e1386cf50"
+            },
+            "source_commit": "93654113bee7b995101b11d9d11146a7747adebc",
+            "source_members": 345,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/TERMINAL.json",
+              "sha256": "7f0c6247a4c355bf5cc3663a02f87530f64289c1c5792e055847fc19aa0b0d90"
+            },
+            "test_data_used": false,
+            "wall_seconds": 1254.4248423239987
+          },
           "post_hit_di": {
             "checkpoint_sha256": "844cfb70676ed8939dafd85ce56a47aac202b7254c29d9ab83e9ac24e2494c35",
             "decision": "NO_STABLE_WITHIN_SIGN_SKILL_DO_NOT_SUPPRESS_CONTEXT_BY_CALL_COUNTS",
@@ -56327,7 +56456,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -57729,8 +57858,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SHIFT_20261221_001/TERMINAL.json",
-      "sha256": "32c311241afc04ea857476a57011d775ff8509981cbcb9cae543a849365b92b6"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/TERMINAL.json",
+      "sha256": "7f0c6247a4c355bf5cc3663a02f87530f64289c1c5792e055847fc19aa0b0d90"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -57738,9 +57867,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Reused TRAIN 2024. Four of 15 requirements failed. Local projected gradient reduced mean motion but weakened DOWN and first passage. No model update or generalization claim.",
+    "latest_terminal_evidence_scope": "TRAIN 2015-24. All 708466 native inputs ready. 27 exact shared array prefixes for 283363 issues. No labels or training in this scope.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_shift",
+    "latest_terminal_role": "paired_passage_post_hit_decade",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -57753,7 +57882,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "No more tuning on the 48 pairs. TRAIN 2022, 2023 and 2024 boundaries permit time separation. Before any cross-year validation qualify normalization, priors, calibration, regime cuts and initialization anew from each earlier TRAIN prefix. Full-fit assets fail that scope. Lock all three folds, one comparison and vetoes before results. No new training authorized by this check. TEST sealed.",
+    "next_action": "Qualify 2015-24 labels, first passage, opposite turn, post-hit direction, purged chronological validation and earlier-only starting statistics. Test added history with unchanged model, 30-epoch ceiling. Freeze stop criteria before 1, 3, 5, 10 and 30. No tuning on 48 pairs. No automatic scaling. TEST sealed.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -57805,7 +57934,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T12:20:30.886078+00:00",
+    "observed_utc": "2026-12-21T13:04:12.816156+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -58076,7 +58205,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -60981,6 +61110,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CONTEXT_20261220_001/TERMINAL.json",
       "sha256": "12c1fe52d8c97f3c662ed68ba51a2e131d17b6d788c47acff2a5ba7ab8c17d88"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_decade_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/CLAIM.json",
+      "sha256": "10c8e8b90d03e0ee47d972dab5f57b15892efa29545dd5ecb5c6cbb6333d5f09"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_FINAL.receipt.json",
+      "sha256": "8843c5c3afd9d48c7eaa87cc8174aca64be39381e1be3a835813255266079994"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PLAN.json",
+      "sha256": "b76b1edc82b7471cb656838378be5154df01ab3ea88a1409c7591015e3db8eec"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_PREFLIGHT.json",
+      "sha256": "44e1caa98098bde878989bf336796cd104ae075c487fa8570c552a7768341cfe"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "61b16d03ffd30f2cdfb505dada2456ff56378ab136d94f46e4b5a4be24a7bd4f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/RESULT.json",
+      "sha256": "8eae4ec454b303b080a12a8bfc359b109b1743540a9e1d1d6c4660f5f363a901"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001_SOURCE.receipt.json",
+      "sha256": "687d376c3e0c6798ea23ab3c612c8b0bc6963e6e2bf0b88be0d4933e1386cf50"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/TERMINAL.json",
+      "sha256": "7f0c6247a4c355bf5cc3663a02f87530f64289c1c5792e055847fc19aa0b0d90"
     },
     "training_authorized": false
   },
@@ -71188,14 +71358,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "No more tuning on the 48 pairs. TRAIN 2022, 2023 and 2024 boundaries permit time separation. Before any cross-year validation qualify normalization, priors, calibration, regime cuts and initialization anew from each earlier TRAIN prefix. Full-fit assets fail that scope. Lock all three folds, one comparison and vetoes before results. No new training authorized by this check. TEST sealed.",
-  "observed_utc": "2026-12-21T12:20:30.886078+00:00",
+  "next_action": "Qualify 2015-24 labels, first passage, opposite turn, post-hit direction, purged chronological validation and earlier-only starting statistics. Test added history with unchanged model, 30-epoch ceiling. Freeze stop criteria before 1, 3, 5, 10 and 30. No tuning on 48 pairs. No automatic scaling. TEST sealed.",
+  "observed_utc": "2026-12-21T13:04:12.816156+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_SHIFT_REJECTED_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_DECADE_INPUTS_ONLY",
   "tf32_allowed": false,
   "training_enabled": false
 }
