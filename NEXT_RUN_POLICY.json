@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_003/TERMINAL.json",
-        "sha256": "5b4775b627623ef2b11cf3e6cd42cddcea61f44dd3f8bf3b7f489c8363660be8"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
+        "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "8192 TRAIN 2021 issues per arm, 32 paired steps, archived after exact restore. Historical control matched every loss and update summary. No DEV or TEST.",
+      "latest_terminal_evidence_scope": "Frozen pilot, TRAIN 2021 prefix and TRAIN 2024. Rejected on proper losses and ordered opposite Brier. No update, DEV, TEST or scale.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_drpilot",
+      "latest_terminal_role": "paired_passage_post_hit_drscore",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8643,6 +8643,91 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_RANK_20261221_001/TERMINAL.json",
           "sha256": "76ce488f3a2eacdfbbecd435de393f513fe02f6a82e644606515a92d378dd7c5"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_drscore_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/CLAIM.json",
+          "sha256": "b0a2a9a872e8e56ab49e8dd0726721ed1a7620a3c34ab642b5a2809e20047096"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "cfd9577e78d5e877e6be0c90734268edac3c32625dd225d0717f424d08c26e6a"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_FINAL.receipt.json",
+          "sha256": "1cf3b403b9dd223809bc289922b0cca47f3ed1814fe6e3bef9aa24b8c0bfe647"
+        },
+        "latest_idle": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_HOST_20261221T083723280062Z.json",
+          "sha256": "21377fe884b1aa74bbadfac2e659874a08a8c1f5109dbc618e19243e69025648"
+        },
+        "latest_inactive": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-21T08:37:28.597277+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PLAN.json",
+          "sha256": "efde28fdd31b05cf8df5311890efe5f655e2b64605092aee51a25ff6144044f0"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PREFLIGHT.json",
+          "sha256": "2bbe72d179323737fa9d73413af3e9db8c5ec79f8f2e8ea4e068eaa30f748599"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "572dab3f2d82e33f38a0b961d7c8d0d5520d2485afb4d935a769b9cddfc11da7"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/RESULT.json",
+          "sha256": "de808c459e88ed700e0975863f9aba1040c1a4a895442fdfe8f8b961f4e81574"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE.receipt.json",
+          "sha256": "7a27bbca08c5c5bc7574e30ed0e7f984273090fa2e93cf0a717c64e7dfd7b124"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
+          "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
         },
         "training_authorized": false
       },
@@ -14216,7 +14301,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a frozen comparison of the two saved sequences on the identical 8192 TRAIN rows and all TRAIN 2024. Use bound criteria and paired UTC week intervals with separate step 1109 and PCONTRAST references. No training, scaling, DEV, TEST or restart.",
+      "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14298,7 +14383,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T08:18:56.935141+00:00",
+      "observed_utc": "2026-12-21T08:47:08.018404+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -14342,7 +14427,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a frozen comparison of the two saved sequences on the identical 8192 TRAIN rows and all TRAIN 2024. Use bound criteria and paired UTC week intervals with separate step 1109 and PCONTRAST references. No training, scaling, DEV, TEST or restart.",
+        "current_milestone": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -47305,6 +47390,149 @@
               "sha256": "41379559544c31d69c083db9df3676fefb672c71e2353cf0b837c5277e1b1617"
             }
           },
+          "post_hit_drscore": {
+            "analysis": {
+              "2021": {
+                "actual_rate": 0.49023861171366595,
+                "centered_delta": -2.596689294019279e-05,
+                "level_fraction": 2.951133107084011,
+                "mean_bias_squared_delta": 3.927551491268373e-05,
+                "separation_contribution": -4.783999894767521e-05,
+                "stdev": {
+                  "control_sequence": 0.002318905488594659,
+                  "pcontrast": 0.012985351892321357,
+                  "sequence": 0.005220194313674596,
+                  "step1109": 0.01612380148561137
+                },
+                "variance_delta": 2.187310600748615e-05,
+                "worse_months": {
+                  "brier": 1,
+                  "log_loss": 1
+                }
+              },
+              "2024": {
+                "actual_rate": 0.5223933439546823,
+                "centered_delta": 1.5834424186769638e-05,
+                "level_fraction": 0.9092539949317572,
+                "mean_bias_squared_delta": 0.00015865727023946794,
+                "separation_contribution": -8.293293939812342e-06,
+                "stdev": {
+                  "control_sequence": 0.0024956066829687953,
+                  "pcontrast": 0.01365079672402997,
+                  "sequence": 0.005509607140505112,
+                  "step1109": 0.016556483633380605
+                },
+                "variance_delta": 2.41277181266264e-05,
+                "worse_months": {
+                  "brier": 12,
+                  "log_loss": 12
+                }
+              }
+            },
+            "auc_delta_2024": {
+              "auc": {
+                "delta": 0.0022439511045955207,
+                "hi": 0.005839690553338968,
+                "lo": -0.0013517883441479268,
+                "weeks": 53
+              },
+              "negative": {
+                "delta": 0.0023298002213000824,
+                "hi": 0.00782404424760946,
+                "lo": -0.0031644438050092948,
+                "weeks": 53
+              },
+              "positive": {
+                "delta": 0.002053429084524161,
+                "hi": 0.006051334688689629,
+                "lo": -0.001944476519641307,
+                "weeks": 53
+              },
+              "within": {
+                "delta": 0.0021916146529121217,
+                "hi": 0.005873343631151727,
+                "lo": -0.0014901143253274836,
+                "weeks": 53
+              }
+            },
+            "checkpoint_sha256": "466a4a35261b0aff0d568096b81da3ca3045f6c90bb1c82597b9f6989006d53c",
+            "decision": "REJECT_WITHIN_SIGN_TERM_32_NO_SCALE",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_FINAL.receipt.json",
+              "sha256": "1cf3b403b9dd223809bc289922b0cca47f3ed1814fe6e3bef9aa24b8c0bfe647"
+            },
+            "final_members": 10,
+            "gates": {
+              "checks": {
+                "auc": true,
+                "balanced": true,
+                "both": true,
+                "brier": false,
+                "first": true,
+                "log_loss": false,
+                "ordered": false,
+                "up_bias": true,
+                "within": true
+              },
+              "encouraging": false
+            },
+            "limitation": "Both arms chose DOWN for all 67788 unequal outcomes. Same fitted 8192-row TRAIN 2021 prefix. No 2024 AdamW steps in either pilot but 2024 in priors and normalization. Step 1109 and PCONTRAST fitted on all four TRAIN years. No claim of independent, economic or current edge.",
+            "native_forwards": 620,
+            "optimizer_updates": 0,
+            "paired_2024": {
+              "accuracy": {
+                "delta": 0.0,
+                "hi": 0.0,
+                "lo": 0.0,
+                "weeks_higher": 0,
+                "weeks_lower": 0
+              },
+              "brier": {
+                "delta": 0.0001744916944262691,
+                "hi": 0.0002514269748109194,
+                "lo": 9.75564140416188e-05,
+                "weeks_higher": 40,
+                "weeks_lower": 13
+              },
+              "log_loss": {
+                "delta": 0.0003496923511050784,
+                "hi": 0.0005038545006235569,
+                "lo": 0.00019553020158659997,
+                "weeks_higher": 40,
+                "weeks_lower": 13
+              },
+              "weeks": 53
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PLAN.json",
+              "sha256": "efde28fdd31b05cf8df5311890efe5f655e2b64605092aee51a25ff6144044f0"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "cfd9577e78d5e877e6be0c90734268edac3c32625dd225d0717f424d08c26e6a"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "572dab3f2d82e33f38a0b961d7c8d0d5520d2485afb4d935a769b9cddfc11da7"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/RESULT.json",
+              "sha256": "de808c459e88ed700e0975863f9aba1040c1a4a895442fdfe8f8b961f4e81574"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE.receipt.json",
+              "sha256": "7a27bbca08c5c5bc7574e30ed0e7f984273090fa2e93cf0a717c64e7dfd7b124"
+            },
+            "source_commit": "c6e30d96a0fc592f9acad4842b3a0b2bf36c6355",
+            "source_members": 301,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
+              "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
+            },
+            "test_data_used": false,
+            "wall_seconds": 421.09418172999995
+          },
           "post_hit_initial": {
             "anchor_5_to_60_close_equal_up_down": [
               232,
@@ -50546,7 +50774,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -51948,8 +52176,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_003/TERMINAL.json",
-      "sha256": "5b4775b627623ef2b11cf3e6cd42cddcea61f44dd3f8bf3b7f489c8363660be8"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
+      "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -51957,9 +52185,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "8192 TRAIN 2021 issues per arm, 32 paired steps, archived after exact restore. Historical control matched every loss and update summary. No DEV or TEST.",
+    "latest_terminal_evidence_scope": "Frozen pilot, TRAIN 2021 prefix and TRAIN 2024. Rejected on proper losses and ordered opposite Brier. No update, DEV, TEST or scale.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_drpilot",
+    "latest_terminal_role": "paired_passage_post_hit_drscore",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -51972,7 +52200,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a frozen comparison of the two saved sequences on the identical 8192 TRAIN rows and all TRAIN 2024. Use bound criteria and paired UTC week intervals with separate step 1109 and PCONTRAST references. No training, scaling, DEV, TEST or restart.",
+    "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -52024,7 +52252,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T08:18:56.935141+00:00",
+    "observed_utc": "2026-12-21T08:47:08.018404+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -52295,7 +52523,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -55290,6 +55518,91 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_RANK_20261221_001/TERMINAL.json",
       "sha256": "76ce488f3a2eacdfbbecd435de393f513fe02f6a82e644606515a92d378dd7c5"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_drscore_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/CLAIM.json",
+      "sha256": "b0a2a9a872e8e56ab49e8dd0726721ed1a7620a3c34ab642b5a2809e20047096"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "cfd9577e78d5e877e6be0c90734268edac3c32625dd225d0717f424d08c26e6a"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_FINAL.receipt.json",
+      "sha256": "1cf3b403b9dd223809bc289922b0cca47f3ed1814fe6e3bef9aa24b8c0bfe647"
+    },
+    "latest_idle": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_HOST_20261221T083723280062Z.json",
+      "sha256": "21377fe884b1aa74bbadfac2e659874a08a8c1f5109dbc618e19243e69025648"
+    },
+    "latest_inactive": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-21T08:37:28.597277+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PLAN.json",
+      "sha256": "efde28fdd31b05cf8df5311890efe5f655e2b64605092aee51a25ff6144044f0"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PREFLIGHT.json",
+      "sha256": "2bbe72d179323737fa9d73413af3e9db8c5ec79f8f2e8ea4e068eaa30f748599"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "572dab3f2d82e33f38a0b961d7c8d0d5520d2485afb4d935a769b9cddfc11da7"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/RESULT.json",
+      "sha256": "de808c459e88ed700e0975863f9aba1040c1a4a895442fdfe8f8b961f4e81574"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_SOURCE.receipt.json",
+      "sha256": "7a27bbca08c5c5bc7574e30ed0e7f984273090fa2e93cf0a717c64e7dfd7b124"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
+      "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
     },
     "training_authorized": false
   },
@@ -64537,14 +64850,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a frozen comparison of the two saved sequences on the identical 8192 TRAIN rows and all TRAIN 2024. Use bound criteria and paired UTC week intervals with separate step 1109 and PCONTRAST references. No training, scaling, DEV, TEST or restart.",
-  "observed_utc": "2026-12-21T08:18:56.935141+00:00",
+  "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
+  "observed_utc": "2026-12-21T08:47:08.018404+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_DRPILOT_COMPLETE_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }

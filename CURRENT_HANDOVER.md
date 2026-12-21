@@ -38,9 +38,61 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forkast rangeringstillegget etter den parede piloten
+
+[DRSCORE](gx1/audit/native_m5_post_hit_drscore_v1.py) er avsluttet
+og forbrukt. De to fryste 32-stegsmodellene valgte NED ved alle 70 343
+planlagte utstedelser i TRAIN 2024. Av 70 943 rader manglet 600 åpen
+klokke for oppgaven. Blant planlagte var 2 496 ukjente og 59 like.
+Av 67 788 avgjørbare var 35 412 OPP (52,24 %). Begge fikk 0 % treff
+på OPP, 100 % på NED og 50 % balansert treff. Ingen endrede valg.
+Sammenlign retning fra +5 til +60 minutter på identiske utstedelser.
+
+| TRAIN 2024 | OPP-valg | Snitt P(OPP) | Treff | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Kontroll 32 | 0 | 48,35 % | 47,76 % | 50,00 % | 0,49838 | 0,251025 | 0,695198 |
+| Med tillegg 32 | 0 | 48,15 % | 47,76 % | 50,00 % | 0,50062 | 0,251200 | 0,695548 |
+| Steg 1 109 | 47 961 | 51,13 % | 52,08 % | 51,15 % | 0,51753 | 0,249413 | 0,691972 |
+| PCONTRAST | 37 104 | 50,35 % | 51,42 % | 51,21 % | 0,51729 | 0,249644 | 0,692435 |
+
+**Avtalte krav.** Tre av ni feilet. Brier og loggtap steg alle tolv
+måneder. Forskjell mot kontroll og beskrivende 95 % intervaller ved å
+utelate én av 53 UTC-uker om gangen var +0,0001745 [0,0000976, 0,0002514]
+og +0,0003497 [0,0001955, 0,0005039]. Brier for ordnet motsatt treff
+steg bare 1,54 × 10⁻⁸. Dette feiler den strenge grensen uten å etablere
+en praktisk svekkelse. Første treff endret seg ubetydelig. Begge hadde
+16 978 riktige av 35 655 kjente sluttretninger med ordnet dobbeltreff.
+Samme utfall kunne ikke brukes til utvalg ved utstedelse.
+
+**Forklaring.** Kvadrert avvik i gjennomsnittlig OPP-sannsynlighet
+forklarer 90,93 % av økningen i Brier. Standardavviket i sannsynlighet
+ble mer enn doblet fra 0,25 til 0,55 prosentpoeng. Selv etter fratrekk
+av nivåleddet var økningen +0,0000158. Dette er en identitet i skåren,
+ingen tilpasning på 2024. AUC innen M5-fortegn steg i snitt fra 0,49557
+til 0,49776, endring +0,00219 [−0,00149, +0,00587]. Også på de 8 192
+innlærte radene valgte begge bare NED. Der falt tilsvarende AUC fra
+0,52351 til 0,50786. Vinduet dekker bare starten av 2021.
+
+**Avgrensning.** 32-stegsmodellene fikk ingen parameteroppdateringer på
+2024, men året inngår i normalisering og opprinnelige grunnsannsynligheter.
+Begge lengre referanser har sett 2024 under trening. Alltid OPP ga 35 412
+riktige, motsatt M5-DI 34 335 og siste lokale fortegn 33 640 av 67 592.
+Ingen uavhengig fordel eller økonomisk test. 21. desember var de ti
+kjente native M5-kildemappene uendret. Manifestene for aktiv V3 og
+det separate opptaket på 6 888 rader stemte med kvalifiseringen.
+Sistnevnte mangler nødvendig D1-forhistorie. Se `fresh_d1_history`.
+Ingen tilgang til TEST.
+
+**Kontroll.** Kilde `c6e30d96a`, 123 tester, terminal `af4ec4692379`
+og resultat `de808c459e88`. 620 fryste fremoverpass på 421,09 s,
+ingen oppdateringer. 301 og 10 arkivmedlemmer kontrollert lokalt.
+Se `paired_path_goal.evidence.post_hit_drscore`. Hold treningsporten
+lukket. Neste arbeid er samme 2024-kontroll ved de opprinnelige
+årssjekkpunktene, med separat måling av nivå og rangering.
+
 ### Læringsmål for retning innen samme M5-fortegn
 
-**Teknisk kontroll og kort trening bestått. Prognoseeffekt uavklart.**
+**Teknisk kontroll og kort trening bestått. Tillegget er forkastet.**
 [POST_HIT_DI_RANK](gx1/audit/native_m5_post_hit_di_rank_v1.py) er avsluttet og
 forbrukt. Se `paired_path_goal.evidence.post_hit_di_rank`. Fryst steg 1 109,
 bare TRAIN, ingen ny trening eller måling på DEV. TEST forblir forseglet.
@@ -88,8 +140,8 @@ omfatter verken AdamW-oppdatering eller endring i hele nettverket.
 DRPILOT 003 fullførte 32 oppdateringer per variant på de samme 8 192
 radene. Kontrollen gjenskapte tap og registrerte oppdateringsmål
 eksakt for alle 32 opprinnelige steg. Bare kandidaten fikk nytt tapsledd.
-Prognoseeffekt uavklart. Neste arbeid er en separat fryst sammenligning
-på disse radene og hele TRAIN 2024. Ingen oppskalering eller valg på DEV.
+Den separate fryste sammenligningen over omfatter disse radene og hele
+TRAIN 2024. Ingen oppskalering eller valg på DEV.
 
 **Vertskontroll 21. desember.** Maks én planlagt omstart i rullerende
 24 timer. Kontroller alle aktive jobber og oppdateringer. Bare de tre
@@ -129,7 +181,7 @@ samme normalisering, hoder, AdamW, dropout og rader. Bare kandidaten
 fikk tillegget for sluttretning innen M5-fortegn. Ingen DEV eller TEST.
 
 **Fryst måling.** [DRSCORE](gx1/audit/native_m5_post_hit_drscore_v1.py)
-skal sammenligne den innlærte starten i 2021 og hele TRAIN 2024 hver
+sammenlignet den innlærte starten i 2021 og hele TRAIN 2024 hver
 for seg. Behold alle tidspunkter og masker, vis både mulig og målbar
 dekning. Behandle første kjente treff og ordnet motsatt treff separat.
 Mål samme sluttretning på begge modeller, fryst steg 1 109 og
