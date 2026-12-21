@@ -38,6 +38,22 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Gjenoppretting over nyttår ga identiske oppdateringer
+
+[H22C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Ny prosess gjenskapte begge oppdateringene fra lokalt steg 2.
+De siste 36 radene i 2019 og de første 256 i 2020 ga identiske
+oppdateringer og sluttkontrollsum `4625ba189736` for modell, AdamW og
+tilfeldig tilstand. Terminal `905dd8e91893`, resultat `8f4e70642c81`,
+arkiv 382 og 10. Samme 352 kildefiler som ved H22W. Begge kontrollene på
+oppstart 113 bekreftet tre inaktive køoppgaver. Ingen senere prognoser.
+
+**Neste steg på TRAIN.** Kvalifiser én kronologisk gjennomgang på
+495 693 modne 2015–2021-rader, 1 939 oppdateringer og sju årsrester.
+Bruk opprinnelige vekter, egen normalisering og tom AdamW fra
+`2022_history`. Hold 2021-kontrollen og PCONTRAST fryst. Ingen
+utvelgelse av mellomresultat, DEV-tilpasning, TEST eller oppskalering.
+
 ### Prøveoppdateringer over den korteste årsresten
 
 [H22W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -52,11 +68,6 @@ Kontrollvektene er utelukket fra hovedtreningen.
 `de0c6bd5a5dc`, slutt `4625ba189736`. Arkiv 379 og 11. Begge
 vertskontroller bestod på oppstart 113 med tre inaktive køoppgaver.
 Se `paired_path_goal.evidence.post_hit_h22w`.
-
-**Neste steg på TRAIN.** Gjenopprett det lagrede steg 2 i egen prosess.
-Krev identiske oppdateringer på de siste 292 radene. Først etterpå
-kvalifiseres én gjennomgang fra opprinnelige vekter. Ingen oppskalering,
-DEV-tilpasning eller TEST.
 
 ### Starten i 2015 er kontrollert fram til 2022
 
