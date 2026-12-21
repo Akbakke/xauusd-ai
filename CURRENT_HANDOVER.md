@@ -78,11 +78,15 @@ Oppstart 113, tre kjente køoppgaver med null instanser. Ingen ny
 omstart. Avstemt år, måneder, historiske rater, retninger og referanser.
 Ingen vektoppdatering, DEV, TEST, utvelgelse eller økonomisk måling.
 
-**Neste steg.** Isoler nivådrift innen hvert M5-fortegn med én fast,
-kausal regel på de tre fryste årene. Bruk bare utstedte råprognoser
-fra siste uke før t og fortegnsrater fra tidligere år. Behold første
-treff, vendinger og beslutningsgrense. Ingen trening, DEV, TEST eller
-oppskalering.
+[RECENTER](gx1/audit/native_m5_post_hit_recenter_v1.py) bruker bare
+de tre fryste WALK-filene. For hvert M5-DI-fortegn trekk fra gjennomsnittet
+av utstedte rålogiter på [t−7 døgn, t) og legg til logit for fortegnets
+OPP-rate i tidligere år. Ved kaldstart bruk bare denne raten. Behold
+50 % terskel, sannsynlighet for lik pris, første treff og vendinger.
+Krev alle WALK-krav i hvert år, mindre absolutt OPP-avvik samlet og per
+måned i snitt, økt balansert treff og AUC, lavere Brier og loggtap,
+minst like mange riktige samlet og ved ordnet dobbeltreff. I Q4 2024
+må treff og begge tap holde. Ingen trening, DEV, TEST eller skalering.
 
 ### Forkast korreksjonen til PCONTRAST
 
