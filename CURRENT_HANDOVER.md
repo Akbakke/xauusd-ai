@@ -38,6 +38,59 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Læringsmål for retning innen samme M5-fortegn
+
+**Teknisk kontroll bestått. Virkning på læring uavklart.**
+[POST_HIT_DI_RANK](gx1/audit/native_m5_post_hit_di_rank_v1.py) er avsluttet og
+forbrukt. Se `paired_path_goal.evidence.post_hit_di_rank`. Fryst steg 1 109,
+bare TRAIN, ingen ny trening eller måling på DEV. TEST forblir forseglet.
+
+I TRAIN 2024 var AUC 50,59 % ved negativ M5-DI og 52,39 % ved positiv.
+[Det nye tapsleddet](gx1/models/native_m5_post_hit_di_rank_v1.py) øver
+sekvensmodellen på å rangere en faktisk OPP høyere enn en faktisk NED
+fra +5 til +60 når M5-DI har samme fortegn. Bruk opprinnelig mikrogruppe
+på 32 og minst én time mellom utstedelsene. Lås antall mulige motparter
+før fasit. Lik kurs og manglende data øker aldri vekten til andre par.
+Behold nominell nevner 256 × 288 og hele tapet for første treff,
+ordnet motsatt treff og alle sluttkurser. Ingen endring i utstedelsen.
+Dette skiller seg fra den eldre kontrollen av første treffminutt.
+
+**Kontroll av kjeden.** 119 tester inkludert syntetisk tilbakeføring
+til inndata for alle fem tidsrammer. Gjenskapte utgangslaget fra lagrede
+representasjoner og sjekkpunkt på alle 283 363 TRAIN-rader i opprinnelig
+rekkefølge. Maksimalt avvik i loggodds 1,16 × 10⁻⁷. Automatisk derivasjon
+mot uavhengig formel for hver av 8 857 mikrogrupper ga største avvik
+4,45 × 10⁻¹⁶ eller mindre. 513 789 par dekket 191 942 av 270 719 ulike
+kurspar (70,90 %). 280 mikrogrupper hadde ingen motparter. Par deler
+rader. Det nye leddet flytter ikke et felles konstantledd innen samme
+M5-retning direkte. Delte nettverksvekter kan likevel endre nivået.
+
+**Lokal kontroll.** Ta negativ gradient for +60-utgangslaget på
+2021–2023 med og uten tillegget. Sammenlign begge enhetsretningene med
+normalisert tapsgradient i TRAIN 2024. Negativt betyr lokalt lavere
+tap og positivt høyere. Tallene er retningsderiverte etter normalisering.
+
+| TRAIN 2024 | Opprinnelig | Med tillegg |
+|---|---:|---:|
+| Par ved negativ M5-DI | −0,3383 | −0,5686 |
+| Par ved positiv M5-DI | 0,1112 | −0,0468 |
+| Par samlet | −0,1309 | −0,3586 |
+| Loggtap for sluttretning | 0,6188 | 0,5815 |
+| Brier for sluttretning | 0,6182 | 0,5810 |
+| Loggtap for sluttretning ved ordnet dobbeltreff | 0,7005 | 0,6658 |
+
+Tillegget ga bedre lokal retning for parene. For sluttretning samlet
+og ved kjente dobbeltreff pekte begge retningene fortsatt mot høyere
+tap. Sjekkpunktet hadde allerede sett alle årene. Denne kontrollen
+omfatter verken AdamW-oppdatering eller endring i hele nettverket.
+
+**Neste arbeid.** Kvalifiser en paret øvelse på TRAIN fra identisk
+INITIAL med og uten rangeringstillegget i sekvensmodellen. Hold
+rekkefølge, masker, dropout, AdamW, rader og budsjett like. Kontroller
+første treff, ordnet motsatt treff og kalibrering eksplisitt. Separat
+engangsplan og verifisert fysisk omstart før trening. Ingen automatisk
+oppskalering eller valg på DEV.
+
 ### Sannsynlighet og rangering innen hver M5-retning
 
 **Den store forskjellen i OPP-valg betyr ikke tilsvarende overvurdering
@@ -83,25 +136,6 @@ PCONTRAST fikk 16 510 riktige mot 16 275 for siste lokale fortegn på
 de 32 979 sammenlignbare parene i H1. På 17 435 kjente dobbeltreff
 fikk PCONTRAST 8 728 riktige mot 8 928 for motsatt M5-DI. Dobbeltreff
 er bare etterkontroll. Disse tallene måler sluttretning.
-
-**Neste arbeid.** Bruk TRAIN til å forbedre skillet mellom utfall med
-samme retning på M5 ved +60. Bevar kalibrering, alle opprinnelige mål,
-første treff, ordnet vending og alle indikatorfamilier og tidsrammer.
-Hold steg 1 109, PCONTRAST og M5-referansene adskilt. Samme start og
-budsjett for nettverket, ingen oppskalering på teknisk suksess.
-
-**Prøve av læringsmålet.** I TRAIN 2024 var AUC 50,59 % ved negativ
-M5-DI og 52,39 % ved positiv. Samme retningsindikator gir begrenset
-informasjon om hvilke enkelttilfeller som faktisk ender OPP. Legg til
-[ett tapsledd](gx1/models/native_m5_post_hit_di_rank_v1.py) for sekvensmodellens
-sluttretning fra +5 til +60. Sammenlign OPP og NED innen samme M5-fortegn
-med minst én time mellom utstedelser i opprinnelig mikrogruppe på 32.
-Behold hele originaltapet. Parvekten bruker bare planlagt støtte.
-[Kontroller faktisk gradient](gx1/audit/native_m5_post_hit_di_rank_v1.py)
-på fryst TRAIN uten parameteroppdatering. Sammenlign også lokale retninger
-for utgangslaget på 2021–2023 mot 2024 ved samme norm. Modellens
-sjekkpunkt har sett alle fire årene. Ingen generaliseringsmåling eller
-adgang til oppskalering. Bare policy gir kjørestatus.
 
 ### Markedsforhold og tendens til å forutsi rekyl
 
