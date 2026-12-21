@@ -76,11 +76,15 @@ verifisert. Oppstart 113, tre inaktive oppgaver. 10,25 s. Ingen
 nettverksberegning, vektendring, DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_recenter`.
 
-**Neste steg.** Bruk fryste sannsynligheter ved utstedelse for første
-treff og ordnet motsatt treff. Kontroller om den forutsagte rekkefølgen
-gir tilleggsinformasjon om sluttretningen utover første treff alene.
-Bruk bare tidligere TRAIN-år til utfallsrater. Ingen utvelgelse på
-realisert prisbane, ny trening, DEV, TEST eller oppskalering.
+[PATH_SIDE](gx1/audit/native_m5_post_hit_path_side_v1.py) veier
+observerte sluttkursrater fra tidligere år med fryste sannsynligheter
+ved utstedelsen. Sammenlign første treff alene med full fordeling over
+seks mulige forløp. Hold lik sluttkurs og samtidig dobbelttreff separat.
+Krev WALK-krav, bedre AUC, balanse, treff og begge tap mot første alene
+og WALK hvert år og minst like mange riktige ved ordnet dobbeltreff.
+Krev også positiv nedre grense for AUC-endringen mot første alene i 2024
+og ingen svekkelse i Q4 på treff eller tap. Ingen utvelgelse på framtidig
+forløp, trening, DEV, TEST eller skalering.
 
 ### Rangering innen samme uke ga ingen robust prognosefordel
 

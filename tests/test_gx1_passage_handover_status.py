@@ -104,6 +104,7 @@ def _passage(repo, role, stage):
         ("post_hit_swap", "M5_FIRST_PASSAGE_POST_HIT_SWAP_20261221_001"),
         ("post_hit_walk", "M5_FIRST_PASSAGE_POST_HIT_WALK_20261221_001"),
         ("post_hit_recenter", "M5_FIRST_PASSAGE_POST_HIT_RECENTER_20261221_001"),
+        ("post_hit_path_side", "M5_FIRST_PASSAGE_POST_HIT_PATH_SIDE_20261221_001"),
         ("pwarm", "M5_FIRST_PASSAGE_PWARM_20261220_001"),
         ("pcold", "M5_FIRST_PASSAGE_PCOLD_20261220_001"),
         ("pepoch", "M5_FIRST_PASSAGE_PEPOCH_20261220_001"),
