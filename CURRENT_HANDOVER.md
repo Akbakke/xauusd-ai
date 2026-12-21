@@ -38,6 +38,41 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Tiårsmodellen strøk på nyere markedsretning
+
+[TEN_SCORE](gx1/audit/native_m5_post_hit_ten_score_v1.py) er avsluttet og
+forbrukt. Låsen fra før treningen i `direction_program.decade.one_epoch_gate`
+stopper oppskalering. Én epoke med start i 2015 ved steg 2 772 mot den
+fryste 2021-starten ved 1 109. PCONTRAST er egen referanse. Samme 105 315
+utstedelser på gjenbrukt DEV. Hverken tilpasning eller nye grenser.
+Siste utstedelse 29.06.2026 kl. 23.55 UTC. Seneste modne døgnutfall
+30.06 kl. 23.55 UTC, nær 174 døgn gammelt ved kontroll 21.12.
+
+| DEV | Ulike par | Balansert treff 2 772 | AUC | OPP-avvik i prosentpoeng | Brier 2 772 / 1 109 / PCONTRAST |
+|---|---:|---:|---:|---:|---:|
+| 2025 | 67 523 | 50,38 % | 0,50891 | +11,41 | 0,249667 / 0,249865 / 0,249822 |
+| H1 2026 | 33 132 | 50,00 % | 0,50533 | +14,58 | 0,250233 / 0,250301 / 0,249967 |
+| Q2 2026 | 16 550 | 50,66 % | 0,51791 | +26,25 | 0,250501 / 0,250191 / 0,250010 |
+| Juni 2026 | 5 493 | 51,72 % | 0,52073 | +33,35 | 0,251083 / 0,250616 / 0,250395 |
+
+H1 balansert treff var 0,499965, under 0,5. Samlet og månedlig absolutt
+OPP-avvik forverret i alle tre beslutningsvinduene. H1 og Q2 strøk også
+på Brier og loggtap mot kravet om å slå både fireårsmodellen og eget
+grunnnivå. Juni ga 4 358 OPP-valg mot 2 526 faktiske OPP og 22,24 %
+treff på NED. Første treff med konkurrerende utfall ved +60 og Brier
+for hver vendingsretning ble litt bedre i alle tre vinduene. Punktestimater.
+Tidligere TRAIN-grenser ble gjenskapt før DEV-prognosene ble lest.
+133 tester. 413 nye modellkall. Kilde `937b5eb8b`, terminal `44a7f2f8764c`,
+arkiv 373 og 12. Se `paired_path_goal.evidence.post_hit_ten_score`.
+
+**Neste kontroll.** Bruk de to lagrede prognosefilene for å måle utslag
+av nivå og terskel, usikkerhet i sammenhengende ukeblokker, signalstyrke
+og svakeste støttede regimer. Ingen justering på DEV. Sammenligning av
+startår med egne kutt og fersk normalisering før 2022, 2023 og 2024
+er fortsatt uavklart. Årspunkter med senere statistikk er uegnet.
+Ingen automatisk oppskalering. Uavhengig nyere bekreftelse utenfor TEST
+og netto mot FLAT, HOLD, LONG og lokal videreføring gjenstår.
+
 ### Fryste modeller på to datagrunnlag
 
 [TEN_PROVIDER](gx1/audit/native_m5_post_hit_ten_provider_v1.py) er avsluttet
@@ -55,24 +90,6 @@ gjenskapte TEN_AUDIT. På den nyere kilden ble 70 657 tidsstempler i
 stolpe. Ingen senere prognoser, utfallsfiler eller TEST i denne kontrollen.
 191 tester, kilde `a55873f91`, terminal `e604f926db72`, 331 kildefiler
 uendret, arkiv 356 og 5. Se `paired_path_goal.evidence.post_hit_ten_provider`.
-
-**Klar for videre trening?** Én hel tiårsepoke er teknisk verifisert.
-Ingen oppskalering eller påvist edge. Behold kravene som ble låst før
-treningen i `paired_path_goal.direction_program.decade.one_epoch_gate`.
-
-1. Kontroller målingen av første treff med konkurrerende utfall ved +60
-   og Brier for ordnet vending per side på samme rader. Bind tidligere
-   TRAIN-grenser og PCONTRAST separat fra sekvensmodellen ved steg 1 109.
-2. Sammenlign start i 2015 og 2021 før hvert av årene 2022, 2023 og 2024.
-   Kutt både inndata og utfall, tilpass normalisering på nytt innenfor
-   hvert kutt. Årspunkter fra full trening har sett statistikk fra senere
-   tid. Mål +5 til +60, første treff med konkurrerende utfall ved +60 og
-   Brier for vending per side. Løpende tap over 288 horisonter er utilstrekkelig.
-   Sjekk OPP-skjevhet, begge retninger og regimer med usikkerhet i ukeblokker.
-3. Bruk bare fryste sluttmodeller og like rader i gjenbrukt DEV 2025 og
-   første halvår 2026, med andre kvartal og juni særskilt. Ingen ny
-   tiårsscore på DEV ennå. Urørt nyere bekreftelse utenfor TEST og netto
-   mot FLAT, HOLD, LONG og lokal videreføring gjenstår. TEST er forseglet.
 
 ### Tiårsperioden har ulike handelspauser
 
