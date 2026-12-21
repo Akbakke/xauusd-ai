@@ -109,6 +109,10 @@ def manifest(models, opts, cursor, contract):
             from gx1.audit import native_m5_post_hit_signed_pilot_v1 as signed
 
             bound = signed.recipe()
+        if contract.get("post_hit_recipe", {}).get("role") in ("ten_mechanics", "tepoch"):
+            from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
+            bound = ten.recipe(contract["post_hit_recipe"]["role"] == "tepoch")
+            need(set(models) == {"sequence"}, "TEN_SEQUENCE_ONLY")
         need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
     return dict(cursor=cursor, contract=contract, owners=owners, recipe=bound)
 
@@ -277,7 +281,7 @@ def epoch_visits(basis, *, completed, stop):
         yield done + 1, epoch + 1, *visits[offset]
 
 
-def batches(provider, pack, targets, opened, index, device, *, expected_rows=a.B):
+def batches(provider, pack, targets, opened, index, device, *, expected_rows=a.B, sequence_only=False):
     start = index * a.B
     n = len(opened)
     # Legacy fixed-budget callers still require a full batch. Only a declared
@@ -290,7 +294,8 @@ def batches(provider, pack, targets, opened, index, device, *, expected_rows=a.B
         "FULL_BATCH",
     )
     need(
-        len(pack["source_rows"]) == len(pack["values"]) == n
+        len(pack["source_rows"]) == n
+        and (("values" not in pack) if sequence_only else len(pack["values"]) == n)
         and all(len(x) == n for x in targets),
         "BATCH_AXES",
     )
@@ -303,14 +308,19 @@ def batches(provider, pack, targets, opened, index, device, *, expected_rows=a.B
         t = slice(start + left, start + right)
         features = {k: torch.from_numpy(v[s]).to(device) for k, v in raw.items()}
         yield (
-            torch.from_numpy(pack["values"][t]).to(device),
+            None if sequence_only else torch.from_numpy(pack["values"][t]).to(device),
             features,
-            tuple(v[t].to(device) for v in targets),
+            tuple(v[t].to(device=device, dtype=torch.long)
+                  if sequence_only and v.dtype != torch.bool else v[t].to(device)
+                  for v in targets),
             opened[t].to(device),
         )
 
 
 def forward(m, x, features):
+    if x is None:
+        need(set(m) == {"sequence"}, "TEN_FORWARD")
+        return {"sequence": m["sequence"](**features)[0]}
     return {"compact": m["compact"](x), "sequence": m["sequence"](**features)[0]}
 
 

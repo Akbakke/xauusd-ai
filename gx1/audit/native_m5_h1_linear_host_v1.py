@@ -973,7 +973,44 @@ def signed_pilot_boot():
     return BootContext(SIGNED_PILOT, terminal, previous, SIGNED_PILOT.lower(), origin)
 
 
+TEN_STAGES = ["M5_FIRST_PASSAGE_TWARM_20261221_001",
+              "M5_FIRST_PASSAGE_TCOLD_20261221_001",
+              "M5_FIRST_PASSAGE_TEPOCH_20261221_001"]
+
+
+def ten_year_boot(name):
+    index = TEN_STAGES.index(name)
+    prior = TEN_STAGES[index-1] if index else "M5_FIRST_PASSAGE_POST_HIT_TEN_INITIAL_20261221_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
+         and t["plan"] == r["plan"] and t["claim"] == r["claim"] and p["name"] == prior
+         and not r["dev_scored"] and not r["test_data_used"], "TEN_YEAR_PREDECESSOR")
+    if index == 0:
+        previous = host.file_ref(EVIDENCE / (SIGNED_PILOT + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        need(terminal["sha256"] == "de961cd1bcc3ca15193c3f3b832123567a15f44b0a636ff02b9d90cfdd206d86"
+             and previous["sha256"] == "a2b1aa87267d04db683f2d286fa84cf27fa8ac8c22c3a154e4533ad1241e0256"
+             and r["optimizer_updates"] == 0 and r["full_train_forward"] and r["model_weights_unchanged"],
+             "TEN_YEAR_INITIAL")
+    else:
+        previous = p["reboot"]
+        need(previous == host.file_ref(EVIDENCE / (prior + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+             and r["role"] == ("twarm" if index == 1 else "tcold")
+             and r["optimizer_updates"] == (4 if index == 1 else 2)
+             and r["cursor"] == 4 and (index != 2 or r["replay_exact"]), "TEN_YEAR_MECHANICS")
+    proof = host.read(previous)
+    need(proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and all(proof["after"][k] == p["metadata"]["runtime"][k]
+                 for k in ("physical_windows_boot_id", "wsl_boot_id")), "TEN_YEAR_BOOT")
+    return BootContext(name, terminal, previous, name.lower(), signed_pilot_boot().shared_boot)
+
+
 def passage_boot(name):
+    if name in TEN_STAGES:
+        return ten_year_boot(name)
     if name == SIGNED_PILOT:
         return signed_pilot_boot()
     if name == POST_RESIDUAL:
@@ -1083,7 +1120,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1105,7 +1142,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

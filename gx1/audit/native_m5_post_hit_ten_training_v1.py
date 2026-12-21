@@ -1,0 +1,222 @@
+"""One native sequence model on the verified 2015-24 TRAIN issues."""
+
+from pathlib import Path
+import time
+import torch
+
+from gx1.audit import native_m5_first_passage_training_run_v1 as run
+from gx1.audit import native_m5_post_hit_ten_initial_v1 as init
+
+post, boot, h, need = run.post, run.boot, run.h, run.need
+a, w, ref, read = init.a, init.w, run.ref, run.read
+YEARS, TOTAL = init.decade.YEARS, init.STEPS
+BUDGET = dict(twarm=4, tcold=2, tepoch=TOTAL)
+
+
+def recipe(full):
+    return dict(
+        post.recipe(),
+        role="tepoch" if full else "ten_mechanics",
+        arms=["sequence"],
+        versions=["post_hit"],
+        order="2015-24 once, chronological with true tails" if full else
+              "Last three batches of 2015 and first of 2016, local AdamW cursor",
+        full_epoch=full,
+        checkpoint_after=list(YEARS) if full else post.RESUME,
+        checkpoint_unit="year" if full else "update",
+    )
+
+
+def evaluation():
+    return dict(
+        hypothesis="One pass from 2015 improves +5 to +60 sequence direction over one pass from 2021. This changes history, count of updates, rates and normalization together.",
+        control="Same initialization of parameters, features, loss, learning rate, AdamW, order and true tails. Match the recent trajectory before reusing it. Report step 1109 and PCONTRAST separately.",
+        chronology="Train 2015 or 2021 to strictly before each of 2022, 2023 and 2024. Purge immature labels and refit all preprocessing per cutoff. Compare on the subsequent year only. Full 2024 fit cannot validate those years.",
+        primary="All identical known unequal +5 to +60 pairs. Lower conditional Brier and log loss than recent and own TRAIN prior, AUC and balanced accuracy above 0.5, both recalls positive. Fixed 0.5 cutoff. Report equality, gaps and coverage.",
+        support="For each direction require at least 100 outcomes, 100 calls and observations in at least 8 UTC weeks per group. Otherwise unresolved. Report weakest supported period and group. No future filter at issue.",
+        uncertainty="Paired differences on whole UTC weeks, contiguous four-week moving blocks within each year, 10000 draws, seed 20261221. One-sided 95% upper bounds below zero on both pooled primary loss deltas vs recent. Require point improvement on 2024 and at least one earlier fold. No subgroup selection.",
+        preserve="On pooled folds and 2024 require no increase vs recent in first-hit +60 competing NLL, ordered opposite +60 Brier for each side, absolute pooled and mean absolute monthly UP call bias. Require no supported regime loss worsening with one-sided 95% lower bound above zero after Holm correction across groups and losses.",
+        regimes="Frozen issue-time trend up, down, range, transition, volatility, Asia, Europe, US and M5/M15/H1/H4/D1 interactions. Report both recalls, separation, AUC, Brier, log loss, reversal and first hit on common rows. Use fixed TRAIN cutoffs for top 1/5/10/20 percent. Account for overlapping blocks and all attempts.",
+        later="Only final weights. Separately require primary point improvement and preservation on reused DEV 2025, H1 2026 and Q2 2026. Report latest month, other months, timestamp and age. No tuning on DEV. No independent claim.",
+        stop="Any failed gate, unsupported required comparison, weight or input drift, nonfinite state, missing contact, replay or guard failure stops escalation. No seed retries or intermediate selection. Separate decisions at 1, 3, 5, 10 and up to 30. TEST sealed.",
+    )
+
+
+def visits(schedule, full):
+    need([x["year"] for x in schedule] == list(YEARS), "TEN_YEARS")
+    rows, seq, stop = 0, [], None
+    for item in schedule:
+        y, n, count = item["year"], item["rows"], item["batches"]
+        need(count == (n + a.B - 1) // a.B and n > 0
+             and item["tail"] == n % a.B
+             and item["stop"] - item["first"] == n
+             and (stop is None or item["first"] == stop), "TEN_PARTITION")
+        stop = item["stop"]
+        for index in range(count):
+            size = min(a.B, n - index * a.B)
+            seq.append([len(seq) + 1, 1, y, index, size])
+            rows += size
+    need(len(seq) == TOTAL and rows == init.decade.ROWS, "TEN_COVERAGE")
+    sample = seq[275:279]
+    need([v[2:] for v in sample] == [
+        [2015, 275, 256], [2015, 276, 256], [2015, 277, 195], [2016, 0, 256]
+    ], "TEN_BOUNDARY")
+    return seq if full else sample
+
+
+def previous(ctx, policy):
+    key = Path(ctx.previous_terminal["path"]).parent.name.lower()
+    lane = policy[key]
+    t = read(ctx.previous_terminal)
+    need(lane == policy["current_work"]["direction_low_adverse_work"][key]
+         and lane["terminal"] == ctx.previous_terminal and lane["plan"] == t["plan"]
+         and lane["result"] == t["result"] and lane["state"] == "COMPLETE_CONSUMED"
+         and lane["remaining_invocations"] == 0
+         and not any(lane[k] for k in ("relaunch_allowed", "execution_authorized",
+                                       "training_authorized", "TEST_authorized")), "TEN_PREVIOUS")
+    init.diag.context.archive_verified(lane["final_archive"], t["plan"], "FINAL",
+                                       name=read(t["plan"])["name"])
+    return lane
+
+
+def make(role):
+    name = run.ROLES[role]
+    full = role == "tepoch"
+    ctx = boot.passage_boot(name)
+    qref = ref(ctx.qual_path)
+    q = read(qref)
+    head = q["source_commit"]
+    h.head_clear(head)
+    need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+         and q["real_models_or_data_loaded"] is False and q["cases_passed"] > 0
+         and q["name"] == name and q["recipe"] == recipe(full)
+         and q["evaluation"] == evaluation() and q["sources"]
+         and all(ref(h.typed(x)) == x for x in q["sources"]), "TEN_SOURCES")
+    reboot = ref(ctx.post_path)
+    proof = boot.require_current_boot(reboot, source_commit=head, source_qualification=qref, context=ctx)
+    runtime = ref(run.side(name, "RUNTIME"))
+    live = read(runtime)
+    run.cuda.core.future_cuda_require_runtime(live)
+    policy = read(ref(h.POLICY))
+    goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    lane = previous(ctx, policy)
+    last = read(lane["result"])
+    item = goal["evidence"]["post_hit_ten_initial"]
+    bound = boot.ten_year_boot(boot.TEN_STAGES[0]).previous_terminal
+    origin = read(bound)
+    base = read(item["plan"], init.PLAN)
+    initial = read(item["result"], init.ROOT / "RESULT.json")
+    need(item["terminal"] == bound and item["result"] == origin["result"]
+         and item["plan"] == origin["plan"] == initial["plan"]
+         and init.check_result(initial, base)
+         and live["source_commit"] == head
+         and all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id"))
+         and all(live[k] == base["metadata"]["runtime"][k] for k in ("library_versions", "gpu"))
+         and base["cublas_workspace_config"] == ":4096:8", "TEN_BASELINE")
+    tr = dict(initial_plan=item["plan"], initial_result=item["result"],
+              post_hit_recipe=recipe(full), visits=visits(base["schedule"], full),
+              initial_sha256=base["initial_sha256"], evaluation=evaluation())
+    files = {k: base["inputs"][k] for k in ("archive", init.KEY, *map(str, YEARS if full else YEARS[:2]))}
+    if role == "tcold":
+        need(tr == last["trajectory"] and last["cursor"] == 4, "TEN_WARM_LOCK")
+        files[post.CK] = last["outputs"][post.CK]["arrays"]
+    if full:
+        warm = read(read(lane["plan"])["previous_result"])
+        post.require_replay(last, warm)
+        need(last["replay_exact"] and last["rows"] == 451 and warm["rows"] == 963
+             and last["trajectory"] == dict(tr, post_hit_recipe=recipe(False),
+                                             visits=visits(base["schedule"], False))
+             and post.CK not in files and files == base["inputs"], "TEN_FRESH_FIT")
+    refs = [bound, item["plan"], item["result"], ctx.previous_terminal, lane["plan"],
+            lane["result"], lane["final_archive"], base["starts"], base["snapshot"], base["label_result"]]
+    outputs = ([init.epoch.checkpoint(y) for y in YEARS] if full else
+               [post.CK] if role == "twarm" else [])
+    return dict(
+        {k: base[k] for k in ("axes", "factory", "snapshot", "starts", "schedule", "chronology",
+                              "initial_sha256", "label_result", "years", "cublas_workspace_config")},
+        schema="gx1_ten_year_sequence_train_v1", name=name, role=role, source_commit=head,
+        qualification=qref, previous_terminal=ctx.previous_terminal, previous_result=lane["result"],
+        parent_final=lane["final_archive"], reboot=reboot, runtime=runtime, metadata=dict(runtime=live),
+        trajectory=tr, inputs=files, output_root=str(h.EVIDENCE / name), output_names=outputs,
+        updates_per_arm=BUDGET[role], full_epoch=full, maximum_invocations=1,
+        evidence=list({x["path"]: x for x in refs}.values()),
+        execution=dict(guard_limits=run.limits(role), memory="20G", swap="512M", job_class="trainer"),
+        TEST_authorized=False, scaling_authorized=False, dev_scored=False, selection=False,
+    )
+
+
+def measure(p, guard):
+    role, tr = p["role"], p["trajectory"]
+    cold, full = role == "tcold", role == "tepoch"
+    need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold
+         and tr["visits"] == visits(p["schedule"], full)
+         and tr["post_hit_recipe"] == recipe(full), "TEN_ORDER")
+    provider, model = init.build(p, guard)
+    models, opts = {"sequence": model}, {"sequence": w.optimizer(model)}
+    need(not opts["sequence"].state and w.digest(a.state_arrays(model)) == tr["initial_sha256"],
+         "TEN_INITIAL_WEIGHTS")
+    outputs, states, steps, times = {}, {}, [], []
+    checkpoint = None
+    if cold:
+        prior = read(p["previous_result"])
+        item = prior["outputs"][post.CK]
+        need(item["arrays"] == p["inputs"][post.CK], "TEN_COLD_FILE")
+        arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
+        checkpoint = prior["checkpoint_sha256"]
+        w.restore(models, opts, arrays, post.RESUME, tr, checkpoint)
+        del arrays
+    records = read(p["label_result"])["years"]
+    baseline = read(tr["initial_result"])["years"]
+    cursor = post.RESUME if cold else 0
+    for year in YEARS if full else YEARS[:2]:
+        key = str(year)
+        rows, target, clock = init.partition(p, guard, year, records[key], provider)
+        data = (provider, dict(source_rows=rows), target, clock)
+        for visit in tr["visits"]:
+            number, _, y, index, size = visit
+            if y != year or (cold and number <= 277):
+                continue
+            start = time.monotonic()
+            cursor += 1
+            support = init.epoch.support(target, clock, index, size)
+            need(support == baseline[key]["support"][index]
+                 and cursor == (number if full else number - 275), "TEN_SCHEDULE")
+            step = post.update(models, opts, data, cursor, index, size)
+            need(step["support"] == support[0] and set(step["arms"]) == {"sequence"}, "TEN_SUPPORT")
+            torch.cuda.synchronize()
+            times.append(time.monotonic() - start)
+            steps.append(dict(step, visit=visit, support_by_loss=support))
+            if role == "twarm" and cursor == post.RESUME:
+                saved = w.snapshot(models, opts, cursor, tr)
+                checkpoint = w.digest(saved)
+                outputs[post.CK] = a.save(p, post.CK, saved)
+                back = a.load_named(outputs[post.CK]["arrays"], guard, tuple(saved))
+                need(w.digest(back) == checkpoint, "TEN_SAVE")
+                del saved, back
+            if cursor <= 4 or cursor % 25 == 0:
+                print("TEN_TRAIN", cursor, year, size, round(times[-1], 3), round(sum(times), 1), flush=True)
+        del data, rows, target, clock
+        if full:
+            name, output, state = init.epoch.save(p, guard, models, opts, cursor, year)
+            outputs[name], states[key] = output, state
+            print("TEN_CHECKPOINT", cursor, year, state, flush=True)
+    final = w.digest(w.snapshot(models, opts, cursor, tr))
+    rows = sum(step["visit"][4] for step in steps)
+    peak = torch.cuda.max_memory_reserved()
+    need(cursor == (TOTAL if full else 4)
+         and len(steps) == p["updates_per_arm"] == BUDGET[role]
+         and rows == (init.decade.ROWS if full else 451 if cold else 963)
+         and set(outputs) == set(p["output_names"])
+         and (len(set(states.values())) == len(YEARS) and final == states["2024"]
+              if full else checkpoint and checkpoint != final)
+         and 0 < peak <= run.cuda.core.LARGER_VRAM_MAX, "TEN_COMPLETE")
+    result = dict(role=role, trajectory=tr, steps=steps, cursor=cursor,
+                  updates_per_arm=len(steps), optimizer_updates=len(steps),
+                  checkpoint_sha256=checkpoint, annual_sha256=states, final_sha256=final,
+                  replay_exact=cold, outputs=outputs, step_seconds=times, rows=rows,
+                  full_epoch=full, cuda_peak_reserved_bytes=peak, dev_scored=False,
+                  test_data_used=False, economic_edge_proven=False, selection=False,
+                  scaling_authorized=False)
+    if cold:
+        post.require_replay(result, prior)
+    return result

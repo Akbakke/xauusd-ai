@@ -26,7 +26,7 @@ def test_every_real_visit_and_its_tail():
             ep.visits(bad)
 
 
-def test_deadline_changes_only_for_single_registered_epoch():
+def test_deadline_changes_only_for_registered_epochs():
     changed = run.limits(ep.ROLE)
     assert {k for k, v in changed.items() if run.LIMITS[k] != v} == {
         "MODEL_MAX_WALL_SECONDS",
@@ -36,7 +36,9 @@ def test_deadline_changes_only_for_single_registered_epoch():
         21630,
         21600,
     )
-    for role in set(run.ROLES) - {ep.ROLE}:
+    assert run.limits("tepoch") == changed
+    assert run.ROLES["tepoch"] == "M5_FIRST_PASSAGE_TEPOCH_20261221_001"
+    for role in set(run.ROLES) - {ep.ROLE, "tepoch"}:
         assert run.limits(role) == run.LIMITS
     assert run.ROLES[ep.ROLE] == "M5_FIRST_PASSAGE_PEPOCH_20261220_001"
     with pytest.raises(ValueError, match="REGISTERED_TRAINER"):

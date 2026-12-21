@@ -37,6 +37,8 @@ ROLES[residual.ROLE] = boot.POST_RESIDUAL
 READOUTS = {contrast.ROLE: contrast, residual.ROLE: residual}
 ROLES[pilot.ROLE] = boot.RANK_PILOT
 ROLES[signed.ROLE] = boot.SIGNED_PILOT
+TEN = ("twarm", "tcold", "tepoch")
+ROLES.update(zip(TEN, boot.TEN_STAGES, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -44,7 +46,7 @@ PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 def limits(role):
     # The single full traversal has its own deadline. All hardware limits stay fixed.
     need(role in ROLES, "REGISTERED_TRAINER")
-    if role == epoch.ROLE:
+    if role in (epoch.ROLE, "tepoch"):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
 
@@ -214,6 +216,9 @@ def qualified(ctx):
 
 
 def make(role):
+    if role in TEN:
+        from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
+        return ten.make(role)
     ctx, full, trajectory, files, lane = qualify_inputs(role)
     qref, q = qualified(ctx)
     name = ctx.name
@@ -345,9 +350,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE))
-        and p["full_epoch"] is (p["role"] == epoch.ROLE)
-        and policy["full_epoch_training_allowed"] is (active and p["role"] == epoch.ROLE)
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch"))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch"))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -484,7 +489,10 @@ def run(binding, role, dry):
     signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role == signed.ROLE:
+        if role in TEN:
+            from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
+            out = ten.measure(p, guard)
+        elif role == signed.ROLE:
             out = signed.measure(p, guard)
         elif role == pilot.ROLE:
             out = pilot.measure(p, guard)
@@ -506,7 +514,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (1 if role in READOUTS else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (1 if role in READOUTS or role in TEN else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -604,6 +612,10 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
+        if role in TEN:
+            refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
+                     *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
+            return a.diag.bundle("SOURCE", binding, refs, name=name)
         if role in READOUTS:
             refs.extend(p["trajectory"]["evidence"])
         if role == signed.ROLE:

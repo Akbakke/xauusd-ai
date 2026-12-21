@@ -57,11 +57,12 @@ fortsatt. Alle fem berørte tester bestod med korrigert eksempel.
 Se `paired_path_goal.evidence.post_hit_ten_initial`. Ingen trening eller
 dokumentert retningsfordel fra INITIAL.
 
-Neste steg er å kontrollere AdamW, lagring og gjenopptak ved første
-årsgrense i tiårsoppsettet. Lås krav før en full epoke på 2 772 steg.
-Behold arkitektur, tapsfunksjon, læringsrate og alle innganger.
-Vurder tidsdelte TRAIN-par og nyere markeder før opptrapping til
-3, 5, 10 og eventuelt 30 epoker. Ingen finjustering på de 48 parene.
+Tiårsløpet bruker [samme sekvensmodell og tap](gx1/audit/native_m5_post_hit_ten_training_v1.py).
+Krev identisk gjenopptak ved årsskiftet 2015–16 før én epoke på 2 772 steg.
+Start fra INITIAL med ny AdamW. Mekanikkvekter skal aldri inn i treningen.
+Låste sammenligninger og stoppkrav i `evaluation()` gjelder før videre
+skalering. Vurder to tidsdelte armer i 2022, 2023 og 2024, deretter
+gjenbrukt DEV separat. Tak 30 epoker. Ingen automatisk opptrapping.
 
 ### Identisk gjenoppretting og bekreftet bruk av kategorier
 

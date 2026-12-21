@@ -293,11 +293,13 @@ def contact(model, loss):
 def update(models, opts, data, cursor, index, size):
     for model in models.values():
         model.train()
-    totals = {arm: np.zeros(3) for arm in ARMS}
+    need(set(models) == set(opts) and set(models) in (set(ARMS), {"sequence"}), "POST_ARMS")
+    totals = {arm: np.zeros(3) for arm in models}
+    extra = {"sequence_only": True} if set(models) == {"sequence"} else {}
     support = 0
     probes = {}
     for j, (x, features, values, clock) in enumerate(
-        w.batches(*data, index, "cuda:0", expected_rows=size)
+        w.batches(*data, index, "cuda:0", expected_rows=size, **extra)
     ):
         end, outcome, present, crossings, close = values
         support += int(a.risk._observed(end, outcome, clock)[0].sum())

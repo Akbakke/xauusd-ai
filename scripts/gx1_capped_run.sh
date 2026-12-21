@@ -1941,7 +1941,7 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
-    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD|PEPOCH|PCONTRAST)_20261220_001|M5_FIRST_PASSAGE_DRPILOT_20261221_003|M5_FIRST_PASSAGE_PRESID_20261221_001|M5_FIRST_PASSAGE_TSPILOT_20261221_001)$ ]] || return 1
+    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD|PEPOCH|PCONTRAST)_20261220_001|M5_FIRST_PASSAGE_DRPILOT_20261221_003|M5_FIRST_PASSAGE_PRESID_20261221_001|M5_FIRST_PASSAGE_(TSPILOT|TWARM|TCOLD|TEPOCH)_20261221_001)$ ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
@@ -1999,6 +1999,9 @@ configure_m5_first_hit_training() {
       M5_FIRST_PASSAGE_DRPILOT_20261221_003) fact="drpilot 900 870" ;;
       M5_FIRST_PASSAGE_PRESID_20261221_001) fact="presid 900 870" ;;
       M5_FIRST_PASSAGE_TSPILOT_20261221_001) fact="tspilot 900 870" ;;
+      M5_FIRST_PASSAGE_TWARM_20261221_001) fact="twarm 900 870" ;;
+      M5_FIRST_PASSAGE_TCOLD_20261221_001) fact="tcold 900 870" ;;
+      M5_FIRST_PASSAGE_TEPOCH_20261221_001) fact="tepoch 21630 21600" ;;
       M5_FIRST_PASSAGE_EXTEND_20261219_002) fact="extension 900 870" ;;
       *) exit 75 ;;
     esac
@@ -2027,6 +2030,7 @@ configure_m5_first_hit_training() {
   fi
   read -r role outer inner <<< "$fact"
   [[ ( "$role" =~ ^(warm|cold|scientific)$ || ( "$role" == extension && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_EXTEND_20261219_002 )
+        || ( "$role" =~ ^(twarm|tcold|tepoch)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261221_001" )
         || ( "$role" == tspilot && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_TSPILOT_20261221_001 )
         || ( "$role" == presid && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_PRESID_20261221_001 )
         || ( "$role" == drpilot && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_DRPILOT_20261221_003 )
