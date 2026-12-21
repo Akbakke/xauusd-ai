@@ -61,10 +61,11 @@ Komplette per-steg-målinger før 2024 mangler etter avbruddet.
 Separat vektkrymping med lr 1e−4 og decay 1e−4 rundes bort i FP32.
 Bekreftet med nullgradient mot FP64. Ingen automatisk endring i oppskrift.
 
-Etterprøv siste modell og dekning på TRAIN, inkludert faktiske M5-hull.
-Kvalifiser senere innganger og referansene separat. Gjenbruk aldri årsvekter
-med full normalisering til å påstå fremovervalidering 2022–2024.
-Ingen automatisk opptrapping fra én epoke.
+Etterprøv den fryste [sluttmodellen og TRAIN-dekningen](gx1/audit/native_m5_post_hit_ten_audit_v1.py).
+Kontroller årsakene til ukjente utfall og faktisk dekning innen hver
+tidsramme. 30 forhåndsvalgte utstedelser er bare en funksjonskontroll.
+Kvalifiser senere innganger og referansene separat. Årsvekter fra hele
+TRAIN kan ikke dokumentere fremovervalidering. Ingen automatisk skalering.
 
 ### Tiårsepoken ble avbrutt etter ni sikre kontrollpunkter
 
