@@ -63,6 +63,31 @@ Bevar nødvendig eldre kontekst, referanser og stresstester. Bruk ikke
 2006–2008 til modellvalg for dagens marked. Skill alltid TRAIN, gjenbrukt
 DEV og urørt bekreftelse. Alle krav til TEST, kausalitet og netto består.
 
+## Varig regel 21.12.2026 om overtilpasning og skiftende markeder
+
+Forhåndsbind én hypotese, kontroll, perioder, datadekning, usikkerhet,
+forbedringskrav og stoppkriterier før utfallene undersøkes. Før oversikt
+over alle varianter og forkastelser. Et vindu brukt til å utforme neste
+forsøk er utviklingsdata. Ikke juster grensene etter resultatet.
+
+Prøv generalisering i tidsrekkefølge. Alle utfall brukt til læring skal
+være modne før første prognose i neste vindu. Normalisering, grunnrater,
+kalibrering, terskler og modellvekter skal bare bygge på tidligere TRAIN
+i den aktuelle delingen. Bevar kausal historikk og D1. Et tidlig
+kontrollpunkt med statistikk fra hele perioden kan ikke dokumentere
+generalisering i deler av samme periode.
+
+Vis både samlet resultat og svakeste tilstrekkelig dekkede perioder og
+markedsforhold. Bruk kjente forhold ved utstedelse. Kontroller opptrend,
+nedtrend, sidelengs marked, overgang, volatilitet, økter og tidsrammer.
+Vis begge retninger, rangering, sannsynlighetsfeil, første og motsatt
+treff på sammenlignbare rader. Ta hensyn til avhengige utfall og antall
+forsøk. Tynn eller manglende dekning betyr uavklart. Ikke la snitt skjule
+vesentlig svikt i et dekket regime. Ingen oppskalering på grunnlag av
+ett godt vindu. Lås kandidaten og referansene før én urørt bekreftelse
+utenfor forseglet TEST. Historikk kan aldri garantere alle framtidige
+regimer.
+
 ## Operatørvedtak 21.12.2026 om døgnsgrense og kontrollert kø
 
 Maksimalt én planlagt fysisk GX1-omstart per rullerende 24 timer på

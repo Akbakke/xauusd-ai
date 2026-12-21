@@ -38,6 +38,76 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Overtilpasning og skiftende markeder
+
+**Ingen robust retningsfordel er påvist.** De 48 parene i 2024 er brukt
+til diagnostikk og lukkes for videre finjustering. Se den varige regelen
+i [GX1_RULES.md](GX1_RULES.md) og
+`paired_path_goal.direction_program.regime_robustness`. Ingen ny trening
+eller måling på DEV. TEST er forseglet.
+
+**Endret fordeling av markedsforhold.** Vi kontrollerte den fryste oppdelingen
+fra [POST_HIT_REGIME](gx1/audit/native_m5_post_hit_regime_v1.py) mot
+originalresultat og TRAIN-grenser. Alle prognoser inngår før filtrering
+på kjent utfall. Balansert treff gjelder kjente ulike sluttkurspar i
+nedtrend. Høy volatilitet gjelder alle planlagte utstedelser i perioden.
+
+| Periode | Høy volatilitet | Nedtrend, kjente par | Steg 1 109 | PCONTRAST |
+|---|---:|---:|---:|---:|
+| TRAIN 2024 | 25 349 av 70 343 | 8 730 | 51,80 % | 52,81 % |
+| Gjenbrukt DEV 2025 | 45 113 av 70 069 | 10 530 | 49,98 % | 49,87 % |
+| Gjenbrukt DEV H1 2026 | 34 370 av 34 370 | 8 212 | 48,76 % | 49,12 % |
+
+Gruppene ble definert på forhånd med H1 ADX, DI og ATR ved utstedelse.
+H1 2026 mangler lav og middels volatilitet etter TRAIN-grensene.
+Tallene er beskrivende. De gir ingen sikker konklusjon om årsaken.
+Siste DEV-utstedelse var 29. juni 2026 kl. 23.55 UTC, siste modne utfall
+30. juni kl. 23.55 UTC. Det er omtrent 174 og 173 dager før kontrollen.
+
+**Tidsgrenser for videre TRAIN-kontroll.** Årsgrensene har positiv
+margin fra siste modne døgnutfall til neste utstedelse. Radnumrene ble
+kontrollert både mot årshashene og normaliseringens samlede hash.
+Tallene bygger på fryste metadata. Ingen nye prognoser i denne tabellen.
+
+| Tidligere TRAIN | Rader | Neste TRAIN-år | Rader | Margin |
+|---|---:|---:|---:|---:|
+| 2021 | 70 855 | 2022 | 70 881 | 25 t 05 min |
+| 2021–2022 | 141 736 | 2023 | 70 684 | 49 t 05 min |
+| 2021–2023 | 212 420 | 2024 | 70 943 | 49 t 05 min |
+
+Statistikken for alle 283 363 rader og grunnratene fra fire års fasit
+er gyldige for den opprinnelige epoken. De omfatter også prøveåret
+i alle tre delingene. Dette gjelder selv om vektene er tatt fra et
+tidlig steg. Kontroll av tidspunkt er bestått. Nye delinger er ikke
+klare til trening. Årene er gjenbrukt og gir ingen urørt bekreftelse.
+
+### Fjerning av felles nivåforskyvning forkastes
+
+[SHIFT](gx1/audit/native_m5_post_hit_shift_v1.py) er avsluttet og forbrukt.
+4 av 15 krav feilet. Ved lik vekt på alle sluttkurser fjernet vi bare
+gradientkomponenten som flytter snittet av +60-logodds i første del.
+Utstedelseskalenderen bestemte hvilke rader som inngikk i snittet.
+Alle 48 kontroller fra TRANSFER ble gjenskapt på samme tidsstempler.
+
+Den absolutte bevegelsen i gjennomsnittet i senere rader falt 91,58 %
+fra 0,08017 til 0,00675 per enhet gradientretning. Det er en lokal
+følsomhet. Prognosene er uendret. Effekten på retningstap gikk fra
+−0,001882 til −0,000413, fortsatt ugunstig. For NED gikk den fra
++0,002903 til −0,000428. Første treff gikk fra +0,031489 til +0,031402.
+Bedring i 8 av 12 måneder mot kravet på 9. Positivt betyr lavere tap.
+
+Kilde `a34c669bd`, terminal `32c311241afc`, arkiv 332 og 10. 118 tester.
+96 kjøringer gjennom modellen, 96 kontroller av utgangslaget og 528
+gradientberegninger. Ingen endring av modell eller AdamW. Én vertssjekk
+stanset før kvalifisering på ukjent PowerShell. Ny full sjekk etter at
+prosessen forsvant viste bare tre verifisert inaktive oppgaver på samme
+fysiske oppstart 113. Ingen omstart.
+
+Neste steg er å kvalifisere normalisering, grunnrater, startvekter og
+regimegrenser fra bare tidligere TRAIN for hver deling. Lås alle tre
+sammenligningene og stoppreglene før første resultat. Ingen flere
+varianter på de samme 48 parene.
+
 ### Første time ga ingen stabil overføring
 
 [TRANSFER](gx1/audit/native_m5_post_hit_transfer_v1.py) er avsluttet og
@@ -80,15 +150,6 @@ retning. Begge ble bedre i bare ett par. Det siste er utforskende.
 og 576 gradientberegninger. Identiske prognoser og kontrollsum for
 modell og AdamW-tilstand. Håndregnet gradient avvek under 4,6 × 10⁻⁹.
 Steg 1 109 har sett 2024. Ingen ny pilot, DEV, TEST eller økonomisk måling.
-
-Neste kontroll er [SHIFT](gx1/audit/native_m5_post_hit_shift_v1.py).
-Bruk opprinnelig lik vekt og fjern kun gradientkomponenten som flytter
-gjennomsnittet i +60-logodds på planlagte utstedelser i første del.
-Gjenskap kontrollen i TRANSFER på de samme 48 parene. Sammenlikn både
-med lik lengde på gradientsteget og med opprinnelig skala. Krev bedre
-skille, positiv retningsvirkning, lavere absolutt nivåbevegelse og ingen
-svekkelse av første, motsatt eller senere mål. Ingen oppdatering,
-DEV eller TEST.
 
 ### Første time og retningsgradienten
 
