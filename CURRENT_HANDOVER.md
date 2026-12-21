@@ -79,10 +79,12 @@ arkiv 320 og 10. Oppstart 113, tre inaktive oppgaver. Ingen ny omstart,
 vektendring, DEV eller TEST. Kilde `7d42240be`, terminal `ec73f486a350`,
 resultat `a340a95454e2`. Se `paired_path_goal.evidence.post_hit_tsscore`.
 
-Prøv om sterkere M5-DI i motsatt retning gir bedre rangering innen
-hvert fortegn enn fortegnet alene. Bruk kun fryste WALK-filer på TRAIN
-2022–24. Lås støtte, undergrupper og krav før målingen. Ingen tilpasning,
-DEV, TEST eller ny trening.
+[DI_MAGNITUDE](gx1/audit/native_m5_post_hit_di_magnitude_v1.py) måler
+om sterkere M5-DI i motsatt retning gir bedre rangering innen hvert
+fortegn. Bruk de tre fryste WALK-filene, målinger med timesavstand,
+ukegrupper og Q4. Lås grenser for hver side ved 1, 5, 10 og 20 % på
+alle tidligere utstedelser i WALK før neste år åpnes. Ingen tilpasning,
+DEV, TEST, utvelgelse eller ny trening.
 
 ### Par fra steg 554 er fryst ved steg 586
 
