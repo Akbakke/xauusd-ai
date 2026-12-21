@@ -227,11 +227,22 @@ def make(role):
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
     resume = role == "tresume"
-    cold, full = role == "tcold", role == "tepoch" or resume
-    need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold
-         and tr["visits"] == visits(p["schedule"], full)
-         and tr["post_hit_recipe"] == recipe(full), "TEN_ORDER")
-    provider, model = init.build(p, guard)
+    history = role in run.HISTORY22
+    cold, full = role in ("tcold", "h22c"), role in ("tepoch", "h22r") or resume
+    need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
+    if history:
+        from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+        need(tr["visits"] == fold.visits(p["schedule"], full, history=True)
+             and tr["post_hit_recipe"] == fold.recipe(full, history=True), "H22_ORDER")
+        years, total, budget = fold.earlier.YEARS, fold.earlier.STEPS, fold.BUDGET[role]
+        expected_rows = fold.earlier.ROWS if full else 292 if cold else 804
+        provider, model = fold.init.build(p, guard, key=fold.earlier.KEY)
+    else:
+        need(tr["visits"] == visits(p["schedule"], full)
+             and tr["post_hit_recipe"] == recipe(full), "TEN_ORDER")
+        years, total, budget = YEARS, TOTAL, BUDGET[role]
+        expected_rows = 70943 if resume else init.decade.ROWS if full else 451 if cold else 963
+        provider, model = init.build(p, guard)
     models, opts = {"sequence": model}, {"sequence": w.optimizer(model)}
     need(not opts["sequence"].state and w.digest(a.state_arrays(model)) == tr["initial_sha256"],
          "TEN_INITIAL_WEIGHTS")
@@ -250,25 +261,31 @@ def measure(p, guard):
     if resume:
         states = restore_prefix(p, guard, models, opts)
     cursor = PREFIX if resume else post.RESUME if cold else 0
-    for year in (RESUME_YEAR,) if resume else YEARS if full else YEARS[:2]:
+    offset = tr["visits"][0][0] - 1
+    visit_years = tuple(dict.fromkeys(v[2] for v in tr["visits"]))
+    for year in (RESUME_YEAR,) if resume else visit_years:
         key = str(year)
-        rows, target, clock = init.partition(p, guard, year, records[key], provider)
+        if history:
+            item = p["schedule"][years.index(year)]
+            rows, target, clock = fold.earlier.partition(p, guard, item, provider)
+        else:
+            rows, target, clock = init.partition(p, guard, year, records[key], provider)
         data = (provider, dict(source_rows=rows), target, clock)
         for visit in tr["visits"]:
             number, _, y, index, size = visit
-            if y != year or (cold and number <= 277):
+            if y != year or (cold and number <= offset + post.RESUME):
                 continue
             start = time.monotonic()
             cursor += 1
             support = init.epoch.support(target, clock, index, size)
             need(support == baseline[key]["support"][index]
-                 and cursor == (number if full else number - 275), "TEN_SCHEDULE")
+                 and cursor == number - offset, "TEN_SCHEDULE")
             step = post.update(models, opts, data, cursor, index, size)
             need(step["support"] == support[0] and set(step["arms"]) == {"sequence"}, "TEN_SUPPORT")
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role == "twarm" and cursor == post.RESUME:
+            if role in ("twarm", "h22w") and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)
@@ -290,11 +307,11 @@ def measure(p, guard):
     if resume:
         need([x["visit"] for x in steps] == suffix(tr, p["resume"])
              and states["2023"] == LAST_STATE, "TEN_RESUME_SUFFIX")
-    need(cursor == (TOTAL if full else 4)
-         and len(steps) == p["updates_per_arm"] == BUDGET[role]
-         and rows == (70943 if resume else init.decade.ROWS if full else 451 if cold else 963)
+    need(cursor == (total if full else 4)
+         and len(steps) == p["updates_per_arm"] == budget
+         and rows == expected_rows
          and set(outputs) == set(p["output_names"])
-         and (len(set(states.values())) == len(YEARS) and final == states["2024"]
+         and (len(set(states.values())) == len(years) and final == states[str(years[-1])]
               if full else checkpoint and checkpoint != final)
          and 0 < peak <= run.cuda.core.LARGER_VRAM_MAX, "TEN_COMPLETE")
     result = dict(role=role, trajectory=tr, steps=steps, cursor=cursor,

@@ -1,16 +1,26 @@
-"""One strictly purged 2021 sequence control plus isolated two-step cold replay."""
+"""Paired sequence starts before 2022 and their isolated two-step cold replays."""
 
 import time
 import torch
 from gx1.audit import native_m5_post_hit_prefix_initial_v1 as init
+from gx1.audit import native_m5_post_hit_h22_initial_v1 as earlier
 
 ten, a, h, w, need, read, ref = init.ten, init.a, init.h, init.w, init.need, init.read, init.ref
 run, boot, post, epoch = ten.run, ten.boot, ten.post, ten.init.epoch
-BUDGET = dict(f22w=4, f22c=2, f22r=init.STEPS)
+BUDGET = dict(f22w=4, f22c=2, f22r=init.STEPS, h22w=4, h22c=2, h22r=earlier.STEPS)
 YEAR = 2021
 
 
-def recipe(full):
+def recipe(full, *, history=False):
+    if history:
+        return dict(
+            ten.recipe(full),
+            role="h22r" if full else "h22_mechanics",
+            order="Mature 2015-21 TRAIN once in chronological order, 495693 rows"
+            if full
+            else "Last three groups of 2019 and first of 2020, local AdamW cursor only",
+            checkpoint_after=list(earlier.YEARS) if full else post.RESUME,
+        )
     return dict(
         ten.recipe(full),
         role="f22r" if full else "f22_mechanics",
@@ -21,8 +31,19 @@ def recipe(full):
     )
 
 
-def visits(schedule, full):
+def visits(schedule, full, *, history=False):
     order = init.prefix.visits(schedule)
+    if history:
+        need(
+            [z["year"] for z in schedule] == list(earlier.YEARS)
+            and len(order) == earlier.STEPS
+            and sum(v[-1] for v in order) == earlier.ROWS
+            and order[-1] == [1939, 1, 2021, 275, 190]
+            and [v[2:] for v in order[1382:1386]]
+            == [[2019, 274, 256], [2019, 275, 256], [2019, 276, 36], [2020, 0, 256]],
+            "H22_ORDER",
+        )
+        return order if full else order[1382:1386]
     need(
         len(schedule) == 1
         and len(order) == init.STEPS
@@ -33,7 +54,15 @@ def visits(schedule, full):
     return order if full else order[-4:]
 
 
-def evaluation():
+def evaluation(*, history=False):
+    if history:
+        return dict(
+            gate=ten.evaluation(),
+            role=earlier.KEY,
+            scope="Train 2015 to 2021 once from the purged INITIAL. Preserve the frozen recent and PCONTRAST references. Hold out 2022. Never initialize from the ten-year fit.",
+            mechanics="Replay the 36-row 2019 tail and first 2020 group in a new process from local step two. Require identical outputs, weights, optimizer and random state. No mechanics state for the one-pass fit.",
+            limits="No intermediate selection, held-year prediction, DEV, TEST, scaling or economic conclusion.",
+        )
     return dict(
         gate=ten.evaluation(),
         role="2022_recent",
@@ -44,7 +73,11 @@ def evaluation():
 
 
 def make(role):
-    full = role == "f22r"
+    history = role in run.HISTORY22
+    source = earlier if history else init
+    stages = boot.HISTORY22 if history else boot.FOLD22
+    warm_role, cold_role, fit_role = run.HISTORY22 if history else run.FOLD22
+    full = role == fit_role
     name = run.ROLES[role]
     ctx = boot.passage_boot(name)
     qref = ref(ctx.qual_path)
@@ -57,8 +90,8 @@ def make(role):
         and not q["real_models_or_data_loaded"]
         and q["cases_passed"] > 0
         and q["name"] == name
-        and q["recipe"] == recipe(full)
-        and q["evaluation"] == evaluation()
+        and q["recipe"] == recipe(full, history=history)
+        and q["evaluation"] == evaluation(history=history)
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"]),
         "FOLD22_SOURCES",
@@ -75,17 +108,20 @@ def make(role):
     program = goal["direction_program"]
     lane = ten.previous(ctx, policy)
     last = read(lane["result"])
-    item = goal["evidence"]["post_hit_prefix_initial"]
-    bound = boot.fold22_boot(boot.FOLD22[0]).previous_terminal
-    base = read(item["plan"], init.PLAN)
-    initial = read(item["result"], init.ROOT / "RESULT.json")
+    key = "h22_initial" if history else "prefix_initial"
+    item = goal["evidence"]["post_hit_" + key]
+    bound = boot.fold22_boot(stages[0]).previous_terminal
+    base = read(item["plan"], source.PLAN)
+    initial = read(item["result"], source.ROOT / "RESULT.json")
     need(
         item["terminal"] == bound
-        and item["result"] == read(bound)["result"] == program["decade"]["prefix_initial_evidence"]
+        and item["result"] == read(bound)["result"] == program["decade"][key + "_evidence"]
         and item["plan"] == initial["plan"] == read(bound)["plan"]
-        and init.check_result(initial, base)
-        and base["protocol"] == init.protocol()
-        and base["parent_result"] == program["decade"]["prefix_evidence"]
+        and source.check_result(initial, base)
+        and base["protocol"] == source.protocol()
+        and base["parent_result"]
+        == program["decade"]["f22pc_evidence" if history else "prefix_evidence"]
+        and not program["launch_authority"]
         and program["decade"]["one_epoch_gate"] == ten.evaluation()
         and not program["regime_robustness"]["scale_authority"]
         and live["source_commit"] == head
@@ -97,13 +133,21 @@ def make(role):
     tr = dict(
         initial_plan=item["plan"],
         initial_result=item["result"],
-        post_hit_recipe=recipe(full),
-        visits=visits(base["schedule"], full),
+        post_hit_recipe=recipe(full, history=history),
+        visits=visits(base["schedule"], full, history=history),
         initial_sha256=base["initial_sha256"],
-        evaluation=evaluation(),
+        evaluation=evaluation(history=history),
     )
-    inputs = base["inputs"].copy()
-    need(set(inputs) == {"archive", init.KEY, "2021"}, "FOLD22_FILES")
+    years = earlier.YEARS if history else (YEAR,)
+    need(
+        tuple(base["years"]) == years
+        and set(base["inputs"]) == {"archive", source.KEY, *map(str, years)},
+        "FOLD22_FILES",
+    )
+    inputs = {
+        k: base["inputs"][k]
+        for k in ("archive", source.KEY, *sorted({str(v[2]) for v in tr["visits"]}))
+    }
     refs = [
         bound,
         item["plan"],
@@ -118,8 +162,13 @@ def make(role):
         base["snapshot"],
         base["label_result"],
     ]
-    if role == "f22c":
-        need(tr == last["trajectory"] and last["cursor"] == 4 and last["role"] == "f22w", "FOLD22_WARM")
+    if history:
+        refs.extend([base["recent_initial"], base["support_source"]])
+    if role == cold_role:
+        need(
+            tr == last["trajectory"] and last["cursor"] == 4 and last["role"] == warm_role,
+            "FOLD22_WARM",
+        )
         inputs[post.CK] = last["outputs"][post.CK]["arrays"]
     elif full:
         warmref = read(lane["plan"])["previous_result"]
@@ -127,15 +176,21 @@ def make(role):
         post.require_replay(last, warm)
         need(
             last["replay_exact"]
-            and last["rows"] == 446
-            and warm["rows"] == 958
+            and last["role"] == cold_role
+            and warm["role"] == warm_role
+            and last["rows"] == (292 if history else 446)
+            and warm["rows"] == (804 if history else 958)
             and last["trajectory"]
-            == dict(tr, post_hit_recipe=recipe(False), visits=visits(base["schedule"], False))
+            == dict(
+                tr,
+                post_hit_recipe=recipe(False, history=history),
+                visits=visits(base["schedule"], False, history=history),
+            )
             and post.CK not in inputs,
             "FOLD22_FRESH",
         )
         refs.append(warmref)
-    outputs = [epoch.checkpoint(YEAR)] if full else [post.CK] if role == "f22w" else []
+    outputs = [epoch.checkpoint(y) for y in years] if full else [post.CK] if role == warm_role else []
     return dict(
         {
             k: base[k]
@@ -150,10 +205,10 @@ def make(role):
                 "label_result",
                 "years",
                 "cublas_workspace_config",
-                "support",
+                *(() if history else ("support",)),
             )
         },
-        schema="gx1_2022_recent_train_v1",
+        schema="gx1_2022_history_train_v1" if history else "gx1_2022_recent_train_v1",
         name=name,
         role=role,
         source_commit=head,

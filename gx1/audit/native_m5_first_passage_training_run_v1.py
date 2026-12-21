@@ -44,6 +44,8 @@ ROLES["tresume"] = boot.TEN_RESUME
 ROLES["f22pc"] = boot.F22PC
 FOLD22 = ("f22w", "f22c", "f22r")
 ROLES.update(zip(FOLD22, boot.FOLD22, strict=True))
+HISTORY22 = ("h22w", "h22c", "h22r")
+ROLES.update(zip(HISTORY22, boot.HISTORY22, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -53,7 +55,7 @@ def limits(role):
     need(role in ROLES, "REGISTERED_TRAINER")
     if role in ("tresume", "f22r"):
         return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
-    if role in (epoch.ROLE, "tepoch"):
+    if role in (epoch.ROLE, "tepoch", "h22r"):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
 
@@ -226,7 +228,7 @@ def make(role):
     if role == "f22pc":
         from gx1.audit import native_m5_post_hit_f22_contrast_v1 as fold_contrast
         return fold_contrast.make()
-    if role in FOLD22:
+    if role in FOLD22 + HISTORY22:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         return fold.make(role)
     if role in TEN:
@@ -363,9 +365,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc"))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r"))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "h22r"))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r"))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -508,7 +510,7 @@ def run(binding, role, dry):
         elif role in FOLD22:
             from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
             out = fold.measure(p, guard)
-        elif role in TEN:
+        elif role in TEN + HISTORY22:
             from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
             out = ten.measure(p, guard)
         elif role == signed.ROLE:
@@ -533,7 +535,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (1 if role in READOUTS or role in TEN + FOLD22 + ("f22pc",) else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + ("f22pc",) else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -631,7 +633,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in TEN + FOLD22 + ("f22pc",):
+        if role in TEN + FOLD22 + HISTORY22 + ("f22pc",):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)
