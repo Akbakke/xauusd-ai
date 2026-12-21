@@ -94,6 +94,7 @@ def _passage(repo, role, stage):
         ("post_hit_score", "M5_FIRST_PASSAGE_POST_HIT_SCORE_20261220_002"),
         ("post_hit_level", "M5_FIRST_PASSAGE_POST_HIT_LEVEL_20261220_001"),
         ("post_hit_context", "M5_FIRST_PASSAGE_POST_HIT_CONTEXT_20261220_001"),
+        ("post_hit_strength", "M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001"),
         ("pwarm", "M5_FIRST_PASSAGE_PWARM_20261220_001"),
         ("pcold", "M5_FIRST_PASSAGE_PCOLD_20261220_001"),
         ("pepoch", "M5_FIRST_PASSAGE_PEPOCH_20261220_001"),

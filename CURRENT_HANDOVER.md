@@ -54,6 +54,16 @@ kontroller samsvar med de fryste resultatene før delgrupper tolkes.
 Markedsregimer og samspill mellom tidsrammer krever separat kontroll av
 kildedata kjent ved utstedelse. Ingen ny måling er utført ved målsettingen.
 
+### Fryst kontroll av signalstyrke
+
+[POST_HIT_STRENGTH](gx1/audit/native_m5_post_hit_strength_v1.py) skal
+gjenskape PCONTRAST fra de seks årsarkivene og fryste vekter. Lagre
+grensene på bare TRAIN før DEV-arkivene åpnes. Sammenlign på samme rader
+med råmodell og TRAIN-prior. Vis også første signal og deretter minst
+én time mellom valgte utstedelser. Tidsvinduer kl. 08–17 lokal tid i
+Tokyo, London og New York er analytiske inndelinger som kan overlappe.
+Gjeldende status og eventuell engangsadgang finnes bare i policy.
+
 ### To vekter for sluttretning ved +60
 
 **Bedre på gjenbrukt DEV. Ingen uavhengig retningsfordel påvist.**
