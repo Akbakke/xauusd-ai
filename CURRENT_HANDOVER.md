@@ -90,6 +90,19 @@ første treff, ordnet vending og alle indikatorfamilier og tidsrammer.
 Hold steg 1 109, PCONTRAST og M5-referansene adskilt. Samme start og
 budsjett for nettverket, ingen oppskalering på teknisk suksess.
 
+**Prøve av læringsmålet.** I TRAIN 2024 var AUC 50,59 % ved negativ
+M5-DI og 52,39 % ved positiv. Samme retningsindikator gir begrenset
+informasjon om hvilke enkelttilfeller som faktisk ender OPP. Legg til
+[ett tapsledd](gx1/models/native_m5_post_hit_di_rank_v1.py) for sekvensmodellens
+sluttretning fra +5 til +60. Sammenlign OPP og NED innen samme M5-fortegn
+med minst én time mellom utstedelser i opprinnelig mikrogruppe på 32.
+Behold hele originaltapet. Parvekten bruker bare planlagt støtte.
+[Kontroller faktisk gradient](gx1/audit/native_m5_post_hit_di_rank_v1.py)
+på fryst TRAIN uten parameteroppdatering. Sammenlign også lokale retninger
+for utgangslaget på 2021–2023 mot 2024 ved samme norm. Modellens
+sjekkpunkt har sett alle fire årene. Ingen generaliseringsmåling eller
+adgang til oppskalering. Bare policy gir kjørestatus.
+
 ### Markedsforhold og tendens til å forutsi rekyl
 
 **Modellen velger ofte motsatt retning av M5-indikatoren.** Den faktiske
