@@ -80,11 +80,13 @@ Se `paired_path_goal.evidence.post_hit_di_blend`. Oppstart 113 gjenbrukt
 med tre bekreftet inaktive køoppgaver. Ingen ny omstart, trening, DEV,
 TEST, utvelgelse eller økonomisk måling.
 
-**Neste beslutning.** Ingen økning til tre epoker. Før ny endring i
-læringsmålet, isoler hvor mye av gevinsten i 2024 og tapet av NED-treff
-som kan forklares av endret spredning rundt grunnnivået. Lås kontroll
-på TRAIN, bevar samme støtte og mål begge retninger, timesavstand og Q4.
-Ikke juster blandingsvekten. Nyere urørt bekreftelse mangler fortsatt.
+[DI_SCALE](gx1/audit/native_m5_post_hit_di_scale_v1.py) isolerer
+grunnnivå, spredning og standardisert avvik i logodds for WALK og DI_BLEND.
+Bytt hvert ledd i alle seks rekkefølger. Bruk bare tidligere planlagte
+utstedelser i [t−7 døgn, t) i samme TRAIN-år. Etter en hel uke er eneste
+kandidat å gi kombinasjonen samme historiske spredning som WALK. Behold
+blandingsvekt og alle andre utganger. Mål AUC separat, bevar samme støtte,
+timesavstand, begge retninger, måneder og Q4. Ingen trening, DEV eller TEST.
 
 ### Styrken i M5-DI tilfører rangering innen fortegn
 
