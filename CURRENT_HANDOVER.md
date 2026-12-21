@@ -38,6 +38,55 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Første time ga ingen stabil overføring
+
+[TRANSFER](gx1/audit/native_m5_post_hit_transfer_v1.py) er avsluttet og
+forbrukt. Forkast ekstra vekt på første time. 4 av 15 krav feilet.
+Kilde `e4963879b`, terminal `0eccb0dff97b`, arkiv 329 og 10. Vert 113,
+tre verifisert inaktive køoppgaver. 111 tester. Samme steg 1 109.
+
+**Metode.** Fire par per måned i TRAIN 2024. Ta 256 rader, hopp over
+288 og mål på de neste 256. Minste avstand mellom siste utstedelse i
+første del og første utstedelse i andre del var 1 505 minutter.
+Alle utfall var modne før neste del. I de 12 288 senere radene var
+6 379 OPP og 5 446 NED ved +60 mot +5. Av disse hadde 6 235 ordnet
+dobbeltreff. Valg av rader brukte bare utstedelsestid og radnummer.
+
+For hver første del tok vi gradienten for vekter og bias i siste felles
+projeksjon. Tabellen viser lokal effekt på senere rader per enhet i
+negativ gradientretning. Positive tall betyr lavere tap eller større
+skille i logodds. Ingen modellvekter ble endret.
+
+| Mål | Lik vekt | Halv vekt på første time |
+|---|---:|---:|
+| Retning | −0,001882 | −0,001628 |
+| Retning uten eget +60-bidrag i første del | −0,001883 | −0,001644 |
+| OPP | −0,004785 | −0,005800 |
+| NED | +0,002903 | +0,004171 |
+| Skille | −0,000731 | +0,000456 |
+| Retning ved ordnet dobbeltreff | −0,000596 | −0,000416 |
+| Første treff | +0,031489 | +0,034618 |
+| Motsatt treff | +0,001305 | +0,001489 |
+| Senere sluttkurser | −0,003445 | −0,001734 |
+
+Retning ble bedre i 24 av 48 par og 9 måneder, men var fortsatt negativ
+med og uten eget bidrag. OPP ble svakere. Gjennomsnittlig bedring var
+0,000253 med beskrivende 95 % intervall [−0,000487 til +0,000970] fra
+sirkulære tremånedersblokker. Etterkontroll av alle 20 736 kombinasjoner
+ga samme intervall. I 46 av 48 par endret OPP og NED seg i motsatt
+retning. Begge ble bedre i bare ett par. Det siste er utforskende.
+
+96 kjøringer gjennom sekvensmodellen, 96 gjentakelser av utgangslaget
+og 576 gradientberegninger. Identiske prognoser og kontrollsum for
+modell og AdamW-tilstand. Håndregnet gradient avvek under 4,6 × 10⁻⁹.
+Steg 1 109 har sett 2024. Ingen ny pilot, DEV, TEST eller økonomisk måling.
+
+Neste kontroll skal isolere hvor mye av gradienten med opprinnelig lik
+vekt som flytter hele nivået i +60-logodds. Fjern kun denne komponenten
+beregnet på utstedte rader i første del av hvert par. Kontroller senere
+nivå, retningsskille, begge sider, første og motsatt treff og sene mål
+mot uendret kontroll før eventuell pilot.
+
 ### Første time og retningsgradienten
 
 [LEAD_GRAD 002](gx1/audit/native_m5_post_hit_lead_grad_v1.py) er
@@ -64,15 +113,6 @@ På alle 70 943 rader i 2024 økte samsvaret med første og motsatt treff
 litt. Samsvaret med senere sluttkurser falt fra 0,20916 til 0,12985.
 Begge deler gjelder lokale gradienter i skjult representasjon.
 Prognosegevinst, effekt av AdamW og økonomisk fordel er uavklart.
-
-Neste kontroll er [TRANSFER](gx1/audit/native_m5_post_hit_transfer_v1.py).
-Den bruker 48 par i TRAIN 2024 med 256 rader per del og mer enn ett døgn
-mellom delene. Første del gir en gradient for vekter og bias i siste
-felles projeksjon. Andre del måler lokalt utslag på retningsskille og
-tap. Samme vekter i tapet som i LEAD_GRAD. Ingen endring av vekter i
-modellen. Krev bedring på begge sider og ordnede treff, stabilitet over
-måneder og ingen svekkelse for første, motsatt eller senere mål.
-Steg 1 109 har sett 2024. Ingen uavhengig bekreftelse, DEV eller TEST.
 
 ### Gradientkontroll 001 stanset før første årsresultat
 
