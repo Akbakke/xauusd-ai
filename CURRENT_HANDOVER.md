@@ -80,11 +80,18 @@ på aktivitet i Codex-tjenesten. Ny full kontroll bestod på oppstart 113
 med tre verifisert inaktive køoppgaver. Ingen modellkall, oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_ten_moments`.
 
-**Neste steg på TRAIN.** Kvalifiser de parvise tidsdelingene med start
-i 2015 og 2021 før hvert av årene 2022, 2023 og 2024. Bruk de fryste
-startene med egen normalisering og grunnrater. Kontroller modenhet,
-terskler og felles prognosetidspunkt før trening. Tidlige vekter fra
-hele epoken har allerede brukt statistikk fra sammenligningsåret.
+**Tidsdelingene i TRAIN.** Begge startårene bruker samme siste rad
+før hver grense. De seks utvalgene fra LABELS stemmer med kontrollsummene
+for rader og tidspunkter i normaliseringen fra STARTS. Samme trenbare
+startvekter og tilfeldig starttilstand. Før 2022 gir det 70 590 rader
+fra 2021 og 495 693 fra 2015. Siste døgnutfall var modent 31.12.2021
+kl. 23.55 UTC. Første utstedelse i 2022 var 02.01 kl. 23.05 UTC.
+Se `regime_robustness.train_prefix_reconciliation`.
+
+**Neste steg på TRAIN.** Bruk de seks startene og reelle årsrester.
+Kontroller beregning av terskler fra tidligere data i hver deling,
+rekkefølge og måling på felles rader før trening. Vekter, grunnrater
+og terskler fra hele epoken omfatter prøveåret og er utelukket her.
 Bevar første treff og vendinger. De 48 diagnoseparene forblir lukket.
 Ingen oppskalering av tiårsmodellen, tilpasning på DEV eller åpning
 av TEST. Uavhengig bekreftelse og økonomisk fordel gjenstår.
@@ -425,10 +432,12 @@ Tallene er beskrivende. De gir ingen sikker konklusjon om årsaken.
 Siste DEV-utstedelse var 29. juni 2026 kl. 23.55 UTC, siste modne utfall
 30. juni kl. 23.55 UTC. Det er omtrent 174 og 173 dager før kontrollen.
 
-**Tidsgrenser for videre TRAIN-kontroll.** Årsgrensene har positiv
-margin fra siste modne døgnutfall til neste utstedelse. Radnumrene ble
-kontrollert både mot årshashene og normaliseringens samlede hash.
-Tallene bygger på fryste metadata. Ingen nye prognoser i denne tabellen.
+**Opprinnelig kalenderkontroll av hele årsfiler.** Denne tabellen
+viser avstand til første utstedelse året etter. I 2021-filen har 265
+av 70 855 rader siste døgnutfall på eller etter 1. januar 2022 UTC.
+De inngår i hele epoken. Ved validering mot 2022 bruker begge startene
+den strengere januargrensen fra LABELS. For 2021 alene gir det 70 590
+rader med en margin på 47 t 10 min. De to øvrige radtallene er uendret.
 
 | Tidligere TRAIN | Rader | Neste TRAIN-år | Rader | Margin |
 |---|---:|---:|---:|---:|

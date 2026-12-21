@@ -15988,7 +15988,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
+      "next_action": "Bind TRAIN-only chronological validation to the 6 STARTS and LABELS.chronology. Use strict per-year tails and fold-local thresholds, only earlier normalization, priors and calibration. Verify scheduling and scoring before any fit. No full-fit weights as validation, DEV tuning, scale, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -16070,7 +16070,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T21:38:19.680782+00:00",
+      "observed_utc": "2026-12-21T21:41:11.634718+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -16114,7 +16114,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
+        "current_milestone": "Bind TRAIN-only chronological validation to the 6 STARTS and LABELS.chronology. Use strict per-year tails and fold-local thresholds, only earlier normalization, priors and calibration. Verify scheduling and scoring before any fit. No full-fit weights as validation, DEV tuning, scale, TEST or trading.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -16282,6 +16282,73 @@
             "thresholds": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_REGIME_20261221_001/TRAIN_REGIMES.json",
               "sha256": "6560a84b2df9f831ff6f22f9f743a6fb3e779c38383495943d1055f92271dbd8"
+            },
+            "train_prefix_reconciliation": {
+              "batch_size": 256,
+              "fit_ready": false,
+              "folds": [
+                {
+                  "history": {
+                    "batches": 1939,
+                    "last_batch": 190,
+                    "rows": 495693
+                  },
+                  "purged_training_tail": 265,
+                  "recent": {
+                    "batches": 276,
+                    "last_batch": 190,
+                    "rows": 70590
+                  },
+                  "strict_margin_minutes": 2830,
+                  "validation_rows": 70881,
+                  "validation_year": 2022
+                },
+                {
+                  "history": {
+                    "batches": 2217,
+                    "last_batch": 225,
+                    "rows": 566839
+                  },
+                  "purged_training_tail": 0,
+                  "recent": {
+                    "batches": 554,
+                    "last_batch": 225,
+                    "rows": 141736
+                  },
+                  "strict_margin_minutes": 2945,
+                  "validation_rows": 70684,
+                  "validation_year": 2023
+                },
+                {
+                  "history": {
+                    "batches": 2494,
+                    "last_batch": 28,
+                    "rows": 637523
+                  },
+                  "purged_training_tail": 0,
+                  "recent": {
+                    "batches": 831,
+                    "last_batch": 28,
+                    "rows": 212420
+                  },
+                  "strict_margin_minutes": 2945,
+                  "validation_rows": 70943,
+                  "validation_year": 2024
+                }
+              ],
+              "full_fit_thresholds_eligible": false,
+              "labels": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LABELS_20261221_001/RESULT.json",
+                "sha256": "ee7c5c025e590f411078618c468af8b9fe7d8b68326b5412fb859d140163fef7"
+              },
+              "normalization_issue_and_source_hashes_matched": true,
+              "scope": "Aggregate verification of 6 STARTS versus LABELS. train_time_audit describes the unpurged annual files. For chronological validation only use LABELS.chronology with full 24h maturity strictly before 1 January UTC, in both arms.",
+              "shared_parameters_and_rng": true,
+              "starts": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STARTS_20261221_001/RESULT.json",
+                "sha256": "a29b28dcc57b38db23d07c59ddba34491097883f5479112d3b9acabd6d805eee"
+              },
+              "training_authority": false
             },
             "train_time_audit": {
               "decision": "TIMES_SEPARATED_REBUILD_TRAIN_PREFIX_STATISTICS_AND_INITIALIZATION",
@@ -61151,7 +61218,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
+    "next_action": "Bind TRAIN-only chronological validation to the 6 STARTS and LABELS.chronology. Use strict per-year tails and fold-local thresholds, only earlier normalization, priors and calibration. Verify scheduling and scoring before any fit. No full-fit weights as validation, DEV tuning, scale, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -61203,7 +61270,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T21:38:19.680782+00:00",
+    "observed_utc": "2026-12-21T21:41:11.634718+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -75488,8 +75555,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
-  "observed_utc": "2026-12-21T21:38:19.680782+00:00",
+  "next_action": "Bind TRAIN-only chronological validation to the 6 STARTS and LABELS.chronology. Use strict per-year tails and fold-local thresholds, only earlier normalization, priors and calibration. Verify scheduling and scoring before any fit. No full-fit weights as validation, DEV tuning, scale, TEST or trading.",
+  "observed_utc": "2026-12-21T21:41:11.634718+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
