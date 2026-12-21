@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
+    "current_activity": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
-      "current_stage": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
+      "current_activity": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
+      "current_stage": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22W_20261221_001/TERMINAL.json",
-        "sha256": "5bcaf8960adaafd8fbea43b748b9c571c09ae9b938a08f9ef98b7e79b2eff09d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/TERMINAL.json",
+        "sha256": "304069a4bcf5bfaced663afb85f8a3f4d9aeefb6e325dabb5630ea15c131c30a"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Warm replay test on 958 2021 TRAIN rows at prefix positions 273-276. Save local step 2. No validation, extra fit, DEV, TEST, scale or relaunch.",
+      "latest_terminal_evidence_scope": "Cold verification from warm step 2 in a fresh process. Exactly 446 rows, 2 updates and the same final state. No fit, validation, DEV, TEST or scaling.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_f22w",
+      "latest_terminal_role": "paired_passage_f22c",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7408,6 +7408,106 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/TERMINAL.json",
           "sha256": "baab01edbaf22cf0fded92c779abe214f54a09baacf5a5e07a650bf7222e2d1f"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_f22c_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/CLAIM.json",
+          "sha256": "4501fb3ed53b37d8e402075d15e9f1b51b3c2c6b0daad73cc71d0cc681570aa8"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_FINAL.receipt.json",
+          "sha256": "d339b5aff54817652d2a9e953cb7fe342745853273a34d459bf1ee04012a0978"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_HOST_SCOPE.json",
+          "sha256": "f0c13ce80172f0ecfb7d22827fd455575cf1a9d964b73f8a469af331fdcdfec7"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PLAN.json",
+          "sha256": "c8fb12b98078cee6c52961751d2bacc65e50dede842278755456352d2d79db56"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "d4960031f3ae47c4ffd6ac08dba2fd070d21a1ca68c4672d03f47052b810b87c"
+        },
+        "postboot_qualified": true,
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PREFLIGHT.json",
+          "sha256": "d162cd23a09f889f6b079730b38403e74cb710cfe4b25b5bf33b6dd8a420854d"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "5eb005eeb503fa82461869e86adf7a7a313fe048f67476692e10514ef89a66a6"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/RESULT.json",
+          "sha256": "0caeb71a01a14c79119dfd2c4169f58bf6896037fd591356df51a8e702bfcf83"
+        },
+        "second_queue_proof": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-21T22:16:02.032004+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "dd3d2bc0ec66f889862fbd9a54ecaacf266e4dd856476b55300914430dd837c4"
+        },
+        "shared_boot": {
+          "dispatch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+            "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+          },
+          "observation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+            "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+          }
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE.receipt.json",
+          "sha256": "563c4d12d9317d94a3f9a6937b622854d6a0e940873273cee149adc79966d41d"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/TERMINAL.json",
+          "sha256": "304069a4bcf5bfaced663afb85f8a3f4d9aeefb6e325dabb5630ea15c131c30a"
         },
         "training_authorized": false
       },
@@ -16174,7 +16274,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a separate cold process to compare positions 275 and 276 including the 190-row tail against the consumed 2022_recent warm test. No DEV tuning, TEST, escalation, trading or relaunch.",
+      "next_action": "Qualify one fresh 276-step 2022_recent control from the original STARTS state and 70590 mature TRAIN issues. Do not seed from either mechanics job. No DEV tuning, TEST, escalation, trading or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -16256,7 +16356,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T22:11:32.256423+00:00",
+      "observed_utc": "2026-12-21T22:17:57.122403+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -16300,7 +16400,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a separate cold process to compare positions 275 and 276 including the 190-row tail against the consumed 2022_recent warm test. No DEV tuning, TEST, escalation, trading or relaunch.",
+        "current_milestone": "Qualify one fresh 276-step 2022_recent control from the original STARTS state and 70590 mature TRAIN issues. Do not seed from either mechanics job. No DEV tuning, TEST, escalation, trading or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -16317,6 +16417,10 @@
             "evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/RESULT.json",
               "sha256": "8eae4ec454b303b080a12a8bfc359b109b1743540a9e1d1d6c4660f5f363a901"
+            },
+            "f22c_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/RESULT.json",
+              "sha256": "0caeb71a01a14c79119dfd2c4169f58bf6896037fd591356df51a8e702bfcf83"
             },
             "f22w_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22W_20261221_001/RESULT.json",
@@ -51673,6 +51777,51 @@
             "test_data_used": false,
             "wall_seconds": 421.09418172999995
           },
+          "post_hit_f22c": {
+            "TRAIN_issues": 446,
+            "checkpoint_sha256": "a354c1723f5236672343f5ef77c9d17f8911b13d95f2ea00a11577f0ac9f2abf",
+            "decision": "EXACT_SHORT_TAIL_REPLAY_ONLY",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_FINAL.receipt.json",
+              "sha256": "d339b5aff54817652d2a9e953cb7fe342745853273a34d459bf1ee04012a0978"
+            },
+            "final_members": 10,
+            "final_sha256": "b0c26757a8c66f7a9ad475ce3590fa648bd855a4a46d84b346f7e5ff54d68f88",
+            "independent_confirmation": false,
+            "optimizer_updates": 2,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PLAN.json",
+              "sha256": "c8fb12b98078cee6c52961751d2bacc65e50dede842278755456352d2d79db56"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PREFLIGHT.json",
+              "sha256": "d162cd23a09f889f6b079730b38403e74cb710cfe4b25b5bf33b6dd8a420854d"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "5eb005eeb503fa82461869e86adf7a7a313fe048f67476692e10514ef89a66a6"
+            },
+            "replay_exact": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/RESULT.json",
+              "sha256": "0caeb71a01a14c79119dfd2c4169f58bf6896037fd591356df51a8e702bfcf83"
+            },
+            "scaling_authorized": false,
+            "scope": "Cold verification from warm step 2 in a fresh process. Exactly 446 rows, 2 updates and the same final state. No fit, validation, DEV, TEST or scaling.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE.receipt.json",
+              "sha256": "563c4d12d9317d94a3f9a6937b622854d6a0e940873273cee149adc79966d41d"
+            },
+            "source_commit": "9cea932760fd84b6a2358c371efa6d470c44c862",
+            "source_members": 373,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/TERMINAL.json",
+              "sha256": "304069a4bcf5bfaced663afb85f8a3f4d9aeefb6e325dabb5630ea15c131c30a"
+            },
+            "test_data_used": false,
+            "wall_seconds": 59.953950093004096
+          },
           "post_hit_f22w": {
             "TRAIN_issues": 958,
             "checkpoint_sha256": "a354c1723f5236672343f5ef77c9d17f8911b13d95f2ea00a11577f0ac9f2abf",
@@ -60228,7 +60377,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
+      "status": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -61630,8 +61779,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22W_20261221_001/TERMINAL.json",
-      "sha256": "5bcaf8960adaafd8fbea43b748b9c571c09ae9b938a08f9ef98b7e79b2eff09d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/TERMINAL.json",
+      "sha256": "304069a4bcf5bfaced663afb85f8a3f4d9aeefb6e325dabb5630ea15c131c30a"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -61639,9 +61788,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Warm replay test on 958 2021 TRAIN rows at prefix positions 273-276. Save local step 2. No validation, extra fit, DEV, TEST, scale or relaunch.",
+    "latest_terminal_evidence_scope": "Cold verification from warm step 2 in a fresh process. Exactly 446 rows, 2 updates and the same final state. No fit, validation, DEV, TEST or scaling.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_f22w",
+    "latest_terminal_role": "paired_passage_f22c",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -61654,7 +61803,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a separate cold process to compare positions 275 and 276 including the 190-row tail against the consumed 2022_recent warm test. No DEV tuning, TEST, escalation, trading or relaunch.",
+    "next_action": "Qualify one fresh 276-step 2022_recent control from the original STARTS state and 70590 mature TRAIN issues. Do not seed from either mechanics job. No DEV tuning, TEST, escalation, trading or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -61706,7 +61855,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T22:11:32.256423+00:00",
+    "observed_utc": "2026-12-21T22:17:57.122403+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -61977,7 +62126,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
+    "status": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -63737,6 +63886,106 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_EXTEND_20261219_002/TERMINAL.json",
       "sha256": "baab01edbaf22cf0fded92c779abe214f54a09baacf5a5e07a650bf7222e2d1f"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_f22c_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/CLAIM.json",
+      "sha256": "4501fb3ed53b37d8e402075d15e9f1b51b3c2c6b0daad73cc71d0cc681570aa8"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_FINAL.receipt.json",
+      "sha256": "d339b5aff54817652d2a9e953cb7fe342745853273a34d459bf1ee04012a0978"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_HOST_SCOPE.json",
+      "sha256": "f0c13ce80172f0ecfb7d22827fd455575cf1a9d964b73f8a469af331fdcdfec7"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PLAN.json",
+      "sha256": "c8fb12b98078cee6c52961751d2bacc65e50dede842278755456352d2d79db56"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "d4960031f3ae47c4ffd6ac08dba2fd070d21a1ca68c4672d03f47052b810b87c"
+    },
+    "postboot_qualified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PREFLIGHT.json",
+      "sha256": "d162cd23a09f889f6b079730b38403e74cb710cfe4b25b5bf33b6dd8a420854d"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "5eb005eeb503fa82461869e86adf7a7a313fe048f67476692e10514ef89a66a6"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/RESULT.json",
+      "sha256": "0caeb71a01a14c79119dfd2c4169f58bf6896037fd591356df51a8e702bfcf83"
+    },
+    "second_queue_proof": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-21T22:16:02.032004+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "dd3d2bc0ec66f889862fbd9a54ecaacf266e4dd856476b55300914430dd837c4"
+    },
+    "shared_boot": {
+      "dispatch": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+        "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+      },
+      "observation": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+        "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+      }
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001_SOURCE.receipt.json",
+      "sha256": "563c4d12d9317d94a3f9a6937b622854d6a0e940873273cee149adc79966d41d"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22C_20261221_001/TERMINAL.json",
+      "sha256": "304069a4bcf5bfaced663afb85f8a3f4d9aeefb6e325dabb5630ea15c131c30a"
     },
     "training_authorized": false
   },
@@ -76177,14 +76426,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a separate cold process to compare positions 275 and 276 including the 190-row tail against the consumed 2022_recent warm test. No DEV tuning, TEST, escalation, trading or relaunch.",
-  "observed_utc": "2026-12-21T22:11:32.256423+00:00",
+  "next_action": "Qualify one fresh 276-step 2022_recent control from the original STARTS state and 70590 mature TRAIN issues. Do not seed from either mechanics job. No DEV tuning, TEST, escalation, trading or relaunch.",
+  "observed_utc": "2026-12-21T22:17:57.122403+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_F22W_COMPLETE_CONSUMED",
+  "status": "FIRST_PASSAGE_F22C_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -38,6 +38,21 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Ny prosess gjenskapte begge siste oppdateringer
+
+[F22C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Ny prosess gjenopprettet modell, AdamW og tilfeldige tilstander
+fra steg 2. De siste 256 og 190 radene ga nøyaktig samme to oppdateringer
+og sluttkontrollsum `b0c26757a8c6` som F22W. Terminal `304069a4bcf5`,
+arkiv 373 og 10. To vertskontroller stoppet på WmiApSrv før oppstart.
+Etter at tjenesten forsvant bestod ny full kontroll på oppstart 113.
+Ingen endring av Windows, DEV eller TEST.
+
+**Neste steg på TRAIN.** Kvalifiser én epoke med 70 590 modne rader fra
+2021 for kontrollen før 2022. Bruk opprinnelige startvekter og tom AdamW.
+Bevar første treff og vendinger. Ingen oppskalering av tiårsmodellen,
+tilpasning på DEV eller åpning av TEST. Uavhengig bekreftelse gjenstår.
+
 ### Lagring etter to oppdateringer før den korte årsresten
 
 [F22W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -49,10 +64,6 @@ Kilde `5838875be`, terminal `5bcaf8960ada`, slutt `b0c26757a8c6`,
 arkiv 370 og 11. 235 tester. Første vertskontroll stanset på
 `sppsvc.exe` før plan. Begge deretter bestått på oppstart 113 med tre
 verifisert inaktive køoppgaver. Ingen ny omstart, DEV eller TEST.
-
-**Neste steg på TRAIN.** Kontroller de siste 446 radene i en fersk
-prosess fra F22W steg 2 før eventuell full kontroll med ubrukte
-startvekter. Ingen oppskalering, tilpasning på DEV eller tilgang til TEST.
 
 ### Første årsstart er kontrollert på alle 70 590 rader
 
