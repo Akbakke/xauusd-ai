@@ -38,6 +38,38 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Første time og retningsgradienten
+
+[LEAD_GRAD 002](gx1/audit/native_m5_post_hit_lead_grad_v1.py) er
+avsluttet og forbrukt. 22 av 22 lokale krav bestod. Samme protokoll og
+14 innganger som i 001. Deterministisk cuBLAS ble kontrollert før
+oppstart. Kilde `3cd13a682`, terminal `8b4d1fb3a0ff`, arkiv 323 og 10.
+104 tester. Vert 113 med tre verifisert inaktive køoppgaver.
+
+Vi gjenskapte utgangslaget ved steg 1 109 på alle 283 363 TRAIN-rader.
+Lagrede prognoser ble gjenskapt eksakt. Største absolutte avvik mot
+håndregnet gradient var under 1,2 × 10⁻¹⁰. Vi kontrollerte alle summer
+og cosinusverdier på nytt fra skalarproduktene. Ingen oppdateringer.
+
+Med lik vekt på 288 sluttkurser var gradientnormen for de siste 276
+tidspunktene 31 ganger normen for de første 12 i 2024. Vi ga første
+time og de neste 23 timene halvparten hver av nominell vekt. Første
+og motsatt treff beholdt samme tap. På de 67 788 ulike sluttkursparene
+i 2024 økte cosinus mot retningsgradienten for +60 fra 0,09874 til
+0,13331. Uten bidraget fra +60 økte den fra 0,09794 til 0,12372.
+Begge mål økte i alle 48 måneder fra 2021 til 2024, også for hver
+retning, ordnede treff, timeutvalget og Q4 i årsanalysen for 2024.
+
+På alle 70 943 rader i 2024 økte samsvaret med første og motsatt treff
+litt. Samsvaret med senere sluttkurser falt fra 0,20916 til 0,12985.
+Begge deler gjelder lokale gradienter i skjult representasjon.
+Prognosegevinst, effekt av AdamW og økonomisk fordel er uavklart.
+
+Neste kontroll skal bruke samme vekter i tapet og måle overføring via
+siste felles parametere til senere TRAIN-rader uten overlapp i utfall.
+Kontroller begge retninger, første og ordnet motsatt treff og de senere
+sluttkursene før eventuell pilot. Ingen oppskalering, DEV eller TEST.
+
 ### Gradientkontroll 001 stanset før første årsresultat
 
 LEAD_GRAD 001 er avsluttet og forbrukt. Første tilbakeføring på GPU
@@ -45,11 +77,6 @@ krevde innstilling av cuBLAS før PyTorch-start for deterministiske
 beregninger. Ingen resultatfil eller modellendring. Bevar kravet til
 determinisme og rett kun oppstarten i denne ruten. Kilde `ae07c2f04`,
 terminal `05e5fd58cc0f`, arkiv 323 og 9. Ingen omstart, DEV eller TEST.
-
-[LEAD_GRAD 002](gx1/audit/native_m5_post_hit_lead_grad_v1.py) krever
-deterministisk cuBLAS med `:4096:8` før oppstart av Python. Samme
-låste protokoll og 14 innganger som i 001. Kun utgangslaget ved steg
-1 109 med lagrede TRAIN-representasjoner. Ingen oppdatering, DEV eller TEST.
 
 ### Spredningen forklarer 71 % av økningen i OPP-valg
 

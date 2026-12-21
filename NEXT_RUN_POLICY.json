@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
-        "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/TERMINAL.json",
+        "sha256": "8b4d1fb3a0ffdb1f2f27e659ff113d9096f8cb5f2bd3ea220f66a7523514229e"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,8 +5514,8 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "No metric. Deterministic GPU gradient requires cuBLAS workspace configured before PyTorch startup. Original consumed, no relaunch.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "TRAIN 2021-24 only. 22/22 local hidden gradient gates passed incl. removing own lead. Later alignment weaker but positive. No parameter transfer or optimizer tested.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_post_hit_lead_grad",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -8949,6 +8949,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
           "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_lead_grad_20261221_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/CLAIM.json",
+          "sha256": "61d727c9ed901b4cdc5474f1e382c903c4a8f28e500c1555287f612b35850baf"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_CUDA_PREFLIGHT.json",
+          "sha256": "198b54850338973ded197175397f671c1d0749df699b0ae6cd8c22d61f02cb35"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_FINAL.receipt.json",
+          "sha256": "4381d79e08e9cdbd7f8f2470f80317c54df21a203e8ca9a4496f127dbee638ce"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_PLAN.json",
+          "sha256": "e059c8c0c057e227c39ce98ba11e80e12854946794ca46e529e5070e5774003e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_PREFLIGHT.json",
+          "sha256": "7c81fe24fb53ebea8d1be9c56e9de252025aed7a28df7735f69b32adb24afa32"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE_QUALIFICATION.json",
+          "sha256": "f9feae4f0b664a9444646b3d103bd398c69379a28dfdce19cc89466bf94fefb8"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/RESULT.json",
+          "sha256": "fb49b778e362897cfc0aaf9da60fbdbce5f49ee2b3596155f3a868efbd672a09"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE.receipt.json",
+          "sha256": "3722165045b35ec3ecde4211aff4cc586b272910e76badca1c6ff84c658bd6e9"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/TERMINAL.json",
+          "sha256": "8b4d1fb3a0ffdb1f2f27e659ff113d9096f8cb5f2bd3ea220f66a7523514229e"
         },
         "training_authorized": false
       },
@@ -14951,7 +14996,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
+      "next_action": "Test whether the same fixed hourly emphasis transfers to subsequent non-overlapping TRAIN rows through actual last shared parameters, against equal lead weights. Check both sides, ordered events and later leads. No training, scaling or DEV before a new qualified comparison. TEST sealed.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -15033,7 +15078,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T11:47:30.932994+00:00",
+      "observed_utc": "2026-12-21T11:57:09.668947+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -15077,7 +15122,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
+        "current_milestone": "Test whether the same fixed hourly emphasis transfers to subsequent non-overlapping TRAIN rows through actual last shared parameters, against equal lead weights. Check both sides, ordered events and later leads. No training, scaling or DEV before a new qualified comparison. TEST sealed.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -50176,6 +50221,203 @@
             ],
             "wall_seconds": 686.1975807830022
           },
+          "post_hit_lead_grad": {
+            "analysis": {
+              "2021": {
+                "all_rows": {
+                  "first": [
+                    0.8688081838807962,
+                    0.8753376133779752
+                  ],
+                  "later": [
+                    0.19815262271236508,
+                    0.122173031393662
+                  ],
+                  "opposite": [
+                    0.4655958056666909,
+                    0.4704814326323784
+                  ]
+                },
+                "full": [
+                  0.0923974619299629,
+                  0.12470799993402906
+                ],
+                "later_over_near": 31.782388346095058,
+                "months_both_better": 12,
+                "n": 70855,
+                "unequal": 67693,
+                "without": [
+                  0.09164349892682858,
+                  0.11567290289519103
+                ]
+              },
+              "2022": {
+                "all_rows": {
+                  "first": [
+                    0.8537432394783361,
+                    0.8613831266767287
+                  ],
+                  "later": [
+                    0.21090225760225187,
+                    0.12994520726087785
+                  ],
+                  "opposite": [
+                    0.4884675312277836,
+                    0.49368877180597115
+                  ]
+                },
+                "full": [
+                  0.09732195610796672,
+                  0.131443262889382
+                ],
+                "later_over_near": 32.16242688179139,
+                "months_both_better": 12,
+                "n": 70881,
+                "unequal": 67713,
+                "without": [
+                  0.0965245055498302,
+                  0.12188427931287409
+                ]
+              },
+              "2023": {
+                "all_rows": {
+                  "first": [
+                    0.8678879857171978,
+                    0.8740236244212358
+                  ],
+                  "later": [
+                    0.19626826011833376,
+                    0.12165919553094896
+                  ],
+                  "opposite": [
+                    0.47011735129616017,
+                    0.4750104523377188
+                  ]
+                },
+                "full": [
+                  0.09677453482905077,
+                  0.12947546980959776
+                ],
+                "later_over_near": 31.245307457045065,
+                "months_both_better": 12,
+                "n": 70684,
+                "unequal": 67525,
+                "without": [
+                  0.09601688642605827,
+                  0.1204036563742159
+                ]
+              },
+              "2024": {
+                "all_rows": {
+                  "first": [
+                    0.8463828244006034,
+                    0.8535834398379331
+                  ],
+                  "later": [
+                    0.20915933320858385,
+                    0.1298465274074889
+                  ],
+                  "opposite": [
+                    0.5019460347633421,
+                    0.5068675174835808
+                  ]
+                },
+                "full": [
+                  0.09873700983777703,
+                  0.1333104631598367
+                ],
+                "later_over_near": 30.988631021491422,
+                "months_both_better": 12,
+                "n": 70943,
+                "unequal": 67788,
+                "without": [
+                  0.09793574020225504,
+                  0.12371525108494237
+                ]
+              }
+            },
+            "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "decision": "QUALIFY_FROZEN_PARAMETER_TRANSFER_ONLY",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_FINAL.receipt.json",
+              "sha256": "4381d79e08e9cdbd7f8f2470f80317c54df21a203e8ca9a4496f127dbee638ce"
+            },
+            "final_members": 10,
+            "gates": {
+              "all_pass": true,
+              "checks": {
+                "2021": {
+                  "align": true,
+                  "first": true,
+                  "later": true,
+                  "opposite": true
+                },
+                "2022": {
+                  "align": true,
+                  "first": true,
+                  "later": true,
+                  "opposite": true
+                },
+                "2023": {
+                  "align": true,
+                  "first": true,
+                  "later": true,
+                  "opposite": true
+                },
+                "2024": {
+                  "align": true,
+                  "down": true,
+                  "first": true,
+                  "hourly": true,
+                  "later": true,
+                  "months": true,
+                  "opposite": true,
+                  "ordered": true,
+                  "q4": true,
+                  "up": true
+                }
+              }
+            },
+            "gradient_calls": 7763,
+            "independent_confirmation": false,
+            "latest_train_times": {
+              "last_issue_ns": "2024-12-30T23:55:00+00:00",
+              "last_target_maturity_ns": "2024-12-31T23:55:00+00:00"
+            },
+            "limitation": "Local derivatives in hidden coordinates on reused TRAIN. No parameter Jacobian, optimizer, out-of-sample or economic claim.",
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_PLAN.json",
+              "sha256": "e059c8c0c057e227c39ce98ba11e80e12854946794ca46e529e5070e5774003e"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_CUDA_PREFLIGHT.json",
+              "sha256": "198b54850338973ded197175397f671c1d0749df699b0ae6cd8c22d61f02cb35"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE_QUALIFICATION.json",
+              "sha256": "f9feae4f0b664a9444646b3d103bd398c69379a28dfdce19cc89466bf94fefb8"
+            },
+            "readout_forwards": 1109,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/RESULT.json",
+              "sha256": "fb49b778e362897cfc0aaf9da60fbdbce5f49ee2b3596155f3a868efbd672a09"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE.receipt.json",
+              "sha256": "3722165045b35ec3ecde4211aff4cc586b272910e76badca1c6ff84c658bd6e9"
+            },
+            "source_commit": "3cd13a682ec660965ba10a5fa09416169346324c",
+            "source_members": 323,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/TERMINAL.json",
+              "sha256": "8b4d1fb3a0ffdb1f2f27e659ff113d9096f8cb5f2bd3ea220f66a7523514229e"
+            },
+            "test_data_used": false,
+            "wall_seconds": 183.45257935299924
+          },
           "post_hit_lead_grad_abort": {
             "decision": "ABORTED_CONSUMED_NO_METRIC",
             "dev_scored": false,
@@ -55638,9 +55880,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -57041,8 +57283,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
-      "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/TERMINAL.json",
+      "sha256": "8b4d1fb3a0ffdb1f2f27e659ff113d9096f8cb5f2bd3ea220f66a7523514229e"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -57050,8 +57292,8 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "No metric. Deterministic GPU gradient requires cuBLAS workspace configured before PyTorch startup. Original consumed, no relaunch.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "TRAIN 2021-24 only. 22/22 local hidden gradient gates passed incl. removing own lead. Later alignment weaker but positive. No parameter transfer or optimizer tested.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_post_hit_lead_grad",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -57065,7 +57307,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
+    "next_action": "Test whether the same fixed hourly emphasis transfers to subsequent non-overlapping TRAIN rows through actual last shared parameters, against equal lead weights. Check both sides, ordered events and later leads. No training, scaling or DEV before a new qualified comparison. TEST sealed.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -57117,7 +57359,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T11:47:30.932994+00:00",
+    "observed_utc": "2026-12-21T11:57:09.668947+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57387,9 +57629,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -60689,6 +60931,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
       "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_lead_grad_20261221_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/CLAIM.json",
+      "sha256": "61d727c9ed901b4cdc5474f1e382c903c4a8f28e500c1555287f612b35850baf"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_CUDA_PREFLIGHT.json",
+      "sha256": "198b54850338973ded197175397f671c1d0749df699b0ae6cd8c22d61f02cb35"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_FINAL.receipt.json",
+      "sha256": "4381d79e08e9cdbd7f8f2470f80317c54df21a203e8ca9a4496f127dbee638ce"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_PLAN.json",
+      "sha256": "e059c8c0c057e227c39ce98ba11e80e12854946794ca46e529e5070e5774003e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_PREFLIGHT.json",
+      "sha256": "7c81fe24fb53ebea8d1be9c56e9de252025aed7a28df7735f69b32adb24afa32"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE_QUALIFICATION.json",
+      "sha256": "f9feae4f0b664a9444646b3d103bd398c69379a28dfdce19cc89466bf94fefb8"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/RESULT.json",
+      "sha256": "fb49b778e362897cfc0aaf9da60fbdbce5f49ee2b3596155f3a868efbd672a09"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002_SOURCE.receipt.json",
+      "sha256": "3722165045b35ec3ecde4211aff4cc586b272910e76badca1c6ff84c658bd6e9"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002/TERMINAL.json",
+      "sha256": "8b4d1fb3a0ffdb1f2f27e659ff113d9096f8cb5f2bd3ea220f66a7523514229e"
     },
     "training_authorized": false
   },
@@ -70365,14 +70652,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
-  "observed_utc": "2026-12-21T11:47:30.932994+00:00",
+  "next_action": "Test whether the same fixed hourly emphasis transfers to subsequent non-overlapping TRAIN rows through actual last shared parameters, against equal lead weights. Check both sides, ordered events and later leads. No training, scaling or DEV before a new qualified comparison. TEST sealed.",
+  "observed_utc": "2026-12-21T11:57:09.668947+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+  "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_COMPLETE_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }
