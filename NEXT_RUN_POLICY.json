@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
-        "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/TERMINAL.json",
+        "sha256": "41bb38053a1884ddc24dee6c42ccc6ee0280aca2563e3808840eee310946c013"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "All 708466 TRAIN labels in original 2772 batches. Exact INITIAL close-bias contrast gradients and analytic no-permutation baseline. No forward, optimizer, DEV or TEST.",
+      "latest_terminal_evidence_scope": "Ten original annual TRAIN checkpoints and one start. AdamW slots and net directional changes in the close head. No forward, optimizer step, DEV or TEST.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_ten_overlap",
+      "latest_terminal_role": "paired_passage_post_hit_ten_moments",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -9727,6 +9727,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_INITIAL_20261221_001/TERMINAL.json",
           "sha256": "de961cd1bcc3ca15193c3f3b832123567a15f44b0a636ff02b9d90cfdd206d86"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_ten_moments_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/CLAIM.json",
+          "sha256": "211ada831d48921589ffe4167ae6ab376fa995a754588ca28f4f24e52600e9f3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_FINAL.receipt.json",
+          "sha256": "f0e88de37d17d0a13da14fb6cb4f71b7323dcfe4050bdb825dfd1433c70c3923"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PLAN.json",
+          "sha256": "d001206cc0a9c34d454f8a749ead6e905ea09986fd0d61d5cc99b4bf9c18e91a"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PREFLIGHT.json",
+          "sha256": "19a21e1b38d76c686f5b446021c4f5b6998049cf99cf2c56db7710ee3a8bf4ff"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "83d6eea09708e13afa1cf9c270b1567dfbe35ea714d7a2863840e6bf5370009b"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/RESULT.json",
+          "sha256": "1747f37587955e694c588bf8c2145a573526bb2e20beda489cca63309e0e3881"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE.receipt.json",
+          "sha256": "6839c33328954f72bc513661e8c3e92196d1d4911ce01f054c23105fc33ae4a0"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/TERMINAL.json",
+          "sha256": "41bb38053a1884ddc24dee6c42ccc6ee0280aca2563e3808840eee310946c013"
         },
         "training_authorized": false
       },
@@ -15947,7 +15988,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
+      "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -16029,7 +16070,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T21:28:43.916604+00:00",
+      "observed_utc": "2026-12-21T21:38:19.680782+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -16073,7 +16114,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
+        "current_milestone": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -16156,6 +16197,10 @@
             "ten_clock_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
               "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
+            },
+            "ten_moments_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/RESULT.json",
+              "sha256": "1747f37587955e694c588bf8c2145a573526bb2e20beda489cca63309e0e3881"
             },
             "ten_overlap_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/RESULT.json",
@@ -56706,6 +56751,111 @@
             "test_data_used": false,
             "wall_seconds": 1455.7258230379994
           },
+          "post_hit_ten_moments": {
+            "annual_endpoints": 10,
+            "conditional_constant_only_60": 0.5036722581293287,
+            "conditional_prior_60": 0.5035160200383337,
+            "constant_gap_60": 0.014689296644064598,
+            "cursor": 2772,
+            "decision": "LARGE_MARGINAL_GRADIENT_ENERGY_DOES_NOT_TRANSLATE_PROPORTIONALLY_TO_ANNUAL_WEIGHT_MOVEMENT",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_FINAL.receipt.json",
+              "sha256": "f0e88de37d17d0a13da14fb6cb4f71b7323dcfe4050bdb825dfd1433c70c3923"
+            },
+            "final_members": 5,
+            "fixed_hidden_max_abs_probability_effect_of_learned_bias_60": 0.00015624616571585648,
+            "limitation": "Ten endpoint samples. Annual displacement includes cancellation. Marginal energies do not supply cross moments or the effect through hidden inputs. No causality or generalization inference. No DEV, TEST, selection or scale.",
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PLAN.json",
+              "sha256": "d001206cc0a9c34d454f8a749ead6e905ea09986fd0d61d5cc99b4bf9c18e91a"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PREFLIGHT.json",
+              "sha256": "19a21e1b38d76c686f5b446021c4f5b6998049cf99cf2c56db7710ee3a8bf4ff"
+            },
+            "prior_gap_60": 0.014064311981201172,
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "83d6eea09708e13afa1cf9c270b1567dfbe35ea714d7a2863840e6bf5370009b"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/RESULT.json",
+              "sha256": "1747f37587955e694c588bf8c2145a573526bb2e20beda489cca63309e0e3881"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE.receipt.json",
+              "sha256": "6839c33328954f72bc513661e8c3e92196d1d4911ce01f054c23105fc33ae4a0"
+            },
+            "source_commit": "931a6ae9996c93a49e847d3d778303ec946c1fd4",
+            "source_members": 354,
+            "summary": {
+              "close_bias": {
+                "annual_change": {
+                  "first_hour": 6.677342316646656e-07,
+                  "later": 4.1174510177006915e-06,
+                  "ratio": 6.166302134062919
+                },
+                "cumulative": {
+                  "first_hour": 6.301908247696606e-07,
+                  "later": 6.132794931257292e-06,
+                  "ratio": 9.73164744742019
+                },
+                "first_moment": {
+                  "first_hour": 6.752869926225697e-09,
+                  "later": 7.286083444057032e-08,
+                  "ratio": 10.789610230400747
+                },
+                "gradient_marginals": {
+                  "first_hour": 1.9868705426206997e-08,
+                  "later": 3.5900666524549154e-07,
+                  "ratio": 18.068951023450104
+                },
+                "normalized_step": {
+                  "first_hour": 7.405939938444113e-09,
+                  "later": 4.829264333328216e-09,
+                  "ratio": 0.6520798674398618
+                }
+              },
+              "close_weight": {
+                "annual_change": {
+                  "first_hour": 4.916354710661863e-06,
+                  "later": 5.2859266983958335e-06,
+                  "ratio": 1.0751719535070359
+                },
+                "cumulative": {
+                  "first_hour": 1.835667212333277e-05,
+                  "later": 1.617760516486077e-05,
+                  "ratio": 0.881292919335731
+                },
+                "first_moment": {
+                  "first_hour": 7.788057604415813e-09,
+                  "later": 6.56596989857501e-08,
+                  "ratio": 8.430818353028254
+                },
+                "gradient_marginals": {
+                  "first_hour": 3.922208311793563e-08,
+                  "later": 4.5352142082420336e-07,
+                  "ratio": 11.562910094818887
+                },
+                "normalized_step": {
+                  "first_hour": 3.3881736120928592e-09,
+                  "later": 2.472891789621463e-09,
+                  "ratio": 0.7298598220573382
+                }
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/TERMINAL.json",
+              "sha256": "41bb38053a1884ddc24dee6c42ccc6ee0280aca2563e3808840eee310946c013"
+            },
+            "test_data_used": false,
+            "train_rows": 708466,
+            "wall_seconds": 19.96102621799946,
+            "weight_contrast_norm_60": 0.054581573939496766
+          },
           "post_hit_ten_overlap": {
             "annual_ratio_60": {
               "2015": 5.071526763245226,
@@ -59575,7 +59725,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+      "status": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -60977,8 +61127,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
-      "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/TERMINAL.json",
+      "sha256": "41bb38053a1884ddc24dee6c42ccc6ee0280aca2563e3808840eee310946c013"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -60986,9 +61136,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "All 708466 TRAIN labels in original 2772 batches. Exact INITIAL close-bias contrast gradients and analytic no-permutation baseline. No forward, optimizer, DEV or TEST.",
+    "latest_terminal_evidence_scope": "Ten original annual TRAIN checkpoints and one start. AdamW slots and net directional changes in the close head. No forward, optimizer step, DEV or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_ten_overlap",
+    "latest_terminal_role": "paired_passage_post_hit_ten_moments",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -61001,7 +61151,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
+    "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -61053,7 +61203,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T21:28:43.916604+00:00",
+    "observed_utc": "2026-12-21T21:38:19.680782+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -61324,7 +61474,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+    "status": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -65403,6 +65553,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_INITIAL_20261221_001/TERMINAL.json",
       "sha256": "de961cd1bcc3ca15193c3f3b832123567a15f44b0a636ff02b9d90cfdd206d86"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_ten_moments_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/CLAIM.json",
+      "sha256": "211ada831d48921589ffe4167ae6ab376fa995a754588ca28f4f24e52600e9f3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_FINAL.receipt.json",
+      "sha256": "f0e88de37d17d0a13da14fb6cb4f71b7323dcfe4050bdb825dfd1433c70c3923"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PLAN.json",
+      "sha256": "d001206cc0a9c34d454f8a749ead6e905ea09986fd0d61d5cc99b4bf9c18e91a"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_PREFLIGHT.json",
+      "sha256": "19a21e1b38d76c686f5b446021c4f5b6998049cf99cf2c56db7710ee3a8bf4ff"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "83d6eea09708e13afa1cf9c270b1567dfbe35ea714d7a2863840e6bf5370009b"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/RESULT.json",
+      "sha256": "1747f37587955e694c588bf8c2145a573526bb2e20beda489cca63309e0e3881"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001_SOURCE.receipt.json",
+      "sha256": "6839c33328954f72bc513661e8c3e92196d1d4911ce01f054c23105fc33ae4a0"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001/TERMINAL.json",
+      "sha256": "41bb38053a1884ddc24dee6c42ccc6ee0280aca2563e3808840eee310946c013"
     },
     "training_authorized": false
   },
@@ -75297,14 +75488,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
-  "observed_utc": "2026-12-21T21:28:43.916604+00:00",
+  "next_action": "Qualify the matched chronological TRAIN folds with starts already frozen strictly before 2022, 2023 and 2024. Check fold-specific normalization, priors, cutoffs, mature clocks and common labels. No reuse of full-epoch states as validation, no DEV tuning, scaling, TEST or trading.",
+  "observed_utc": "2026-12-21T21:38:19.680782+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+  "status": "FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_COMPLETE_NO_FIT",
   "tf32_allowed": false,
   "training_enabled": false
 }

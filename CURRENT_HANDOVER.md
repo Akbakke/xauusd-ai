@@ -38,6 +38,57 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### AdamW og de faktiske vektendringene gjennom ti år
+
+[TEN_MOMENTS](gx1/audit/native_m5_post_hit_ten_moments_v1.py) er avsluttet
+og forbrukt. Start og ti årsavslutninger fra den ene TRAIN-epoken.
+Kontrollsummene stemte for alle årene på begge sider av avbruddet.
+De årlige endringene summerte til sluttverdien ved steg 2 772.
+
+**Effekt på retning fra +5 til +60.** Med skjult bidrag satt til null
+gir grunnraten 50,3516 % OPP blant ulike utfall. Med innlært konstantledd
+blir det 50,3672 %. Endringen i logodds var +0,000625. For en vilkårlig
+fast skjult representasjon kan dette leddet alene flytte sannsynligheten
+med høyst 0,01563 prosentpoeng, siden den deriverte av sigmoid er høyst
+1/4. Grensen gjelder sannsynlighet. Selv små endringer kan snu mange
+valg ved 50 %. Den sier heller ingenting om bidraget fra de 128 vektene
+ganger de faktiske skjulte verdiene.
+
+**Tidshorisonter.** Hver faktor er gjennomsnittet for de 276 horisontene
+etter første time delt på gjennomsnittet for de første 12. Lik vekt per
+år og per koordinat. Første rad bygger på summen av OPP og NED sine
+eksponentielt vektede middelkvadrater etter klipping, utledet fra to
+påfølgende AdamW-tilstander. De øvrige radene gjelder kvadrert forskjell
+mellom OPP og NED.
+
+| Størrelse | Konstantledd | Vekter |
+|---|---:|---:|
+| Marginale gradienter | 18,07 | 11,56 |
+| Første moment ved årsslutt | 10,79 | 8,43 |
+| Beregnet adaptivt steg ved årsslutt | 0,65 | 0,73 |
+| Målt nettoendring gjennom året | 6,17 | 1,08 |
+| Målt endring fra start til hvert årsskifte | 9,73 | 0,88 |
+
+Kvadrerte endringer måler størrelse og kan skjule motgående steg.
+Ti siste steg er ikke et gjennomsnitt av alle 2 772. Kryssmomentet
+mellom sidene er ukjent. Målingen begrunner ingen automatisk omvekting
+av tidshorisontene og isolerer ingen årsak til OPP-skjevhet på DEV.
+
+128 tester. Kilde `931a6ae99`, terminal `41bb38053a18`, resultat
+`1747f3758795`, arkiv 354 og 5. Første vertskontroll stanset før plan
+på aktivitet i Codex-tjenesten. Ny full kontroll bestod på oppstart 113
+med tre verifisert inaktive køoppgaver. Ingen modellkall, oppdatering,
+DEV eller TEST. Se `paired_path_goal.evidence.post_hit_ten_moments`.
+
+**Neste steg på TRAIN.** Kvalifiser de parvise tidsdelingene med start
+i 2015 og 2021 før hvert av årene 2022, 2023 og 2024. Bruk de fryste
+startene med egen normalisering og grunnrater. Kontroller modenhet,
+terskler og felles prognosetidspunkt før trening. Tidlige vekter fra
+hele epoken har allerede brukt statistikk fra sammenligningsåret.
+Bevar første treff og vendinger. De 48 diagnoseparene forblir lukket.
+Ingen oppskalering av tiårsmodellen, tilpasning på DEV eller åpning
+av TEST. Uavhengig bekreftelse og økonomisk fordel gjenstår.
+
 ### Overlapp forsterker gradientene for retningsnivået
 
 [TEN_OVERLAP](gx1/audit/native_m5_post_hit_ten_overlap_v1.py) er avsluttet
@@ -67,15 +118,6 @@ per tidshorisont 17,46 ganger større etter første time. Disse tallene
 gjelder bare retning i utgangslagets konstant ved start. Ingen årsaksdom
 om den ferdigtrente modellen. Kilde `4d28b835e`, terminal `31771338bc3a`,
 arkiv 350 og 5. 129 tester. Se `paired_path_goal.evidence.post_hit_ten_overlap`.
-
-**Neste steg på TRAIN.** Kontroller endringer i lagrede AdamW-momenter
-og faktiske retningsvekter ved årsgrensene. Avklar hvor mye av forskjellen
-mellom kort og lang horisont som følger med videre før endring av tapsmål.
-Bevar første treff og vendinger. Ikke gjenta den forkastede flettingen
-eller tilpass på de 48 lukkede diagnoseparene. Ingen oppskalering av
-tiårsmodellen. Sammenligninger med egen normalisering og modne utfall
-før 2022, 2023 og 2024, uavhengig bekreftelse og netto mot referansene
-gjenstår. Ingen tilpasning på DEV eller åpning av TEST.
 
 ### Terskelen forsterker nivåfeilen
 
