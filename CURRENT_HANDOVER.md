@@ -38,6 +38,40 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Starten i 2015 er kontrollert fram til 2022
+
+[H22_INITIAL](gx1/audit/native_m5_post_hit_h22_initial_v1.py) er avsluttet
+og forbrukt. Fryst `2022_history` med egne grunnrater og normalisering.
+Samme trenbare startvekter og tilfeldige tilstand som `2022_recent`.
+495 693 modne TRAIN-rader fra 2015 til 2021. 265 utstedelser utelatt
+ved siste årsskifte. Siste gjenværende utfall modnet 31.12.2021 kl.
+23.55 UTC. Alle 1 939 grupper stemte med tellingene, også årsrestene
+195, 217, 168, 174, 36, 121 og 190.
+
+| Tap | Ledd | Tap per utstedelse |
+|---|---:|---:|
+| Første treff | 729 459 | 1,821428 |
+| Ordnet motsatt treff | 11 470 508 | 2,913054 |
+| Sluttkurs | 121 837 874 | 0,592658 |
+
+Alle 42 gradientnormer på de første og siste gruppene per år var positive.
+Største absolutte avvik fra separat tapsberegning var 2,04 × 10⁻¹⁰.
+Den separate beregningen bruker nå 2022 som grense for begge starter.
+Tidligere kontroll av 2021 alene brukte tiårsgrensen i denne delberegningen.
+De avkortede tellingene og alle tre forventede tap er verifisert identiske.
+Ingen endring i læring, modell eller lagrede resultater.
+
+156 tester. Kilde `9e676c5f6`, terminal `92c257eb4e73`, resultat
+`7e26ff347a04`, uendret start `4e0c875df1b6`. Arkiv 368 og 10.
+Ingen oppdatering eller senere prognoser. Se
+`paired_path_goal.evidence.post_hit_h22_initial`.
+
+**Neste steg på TRAIN.** Kontroller lagring og identisk AdamW-replay i ny
+prosess på denne starten. Deretter egen plan for én gjennomgang fra
+opprinnelige vekter. Hold 2021-starten, PCONTRAST og grensene fryst.
+Begge modeller låses før eventuell måling på de samme radene i 2022.
+Ingen oppskalering av tiårsmodellen, DEV-tilpasning eller TEST.
+
 ### PCONTRAST demper skjevheten samlet, men de sterkeste signalene er nesten bare OPP
 
 [F22PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
@@ -82,14 +116,6 @@ tilstand `90eaf745cb04`, arkiv 372 og 11. Begge vertskontroller
 bestod på oppstart 113, tre køoppgaver uten aktive instanser.
 Se `paired_path_goal.evidence.post_hit_f22pc`. Ingen måling i
 2022, DEV eller TEST.
-
-**Neste steg på TRAIN.** Kvalifiser starten i 2015 med 495 693 modne
-rader før 2022. Kontroller egne grunnrater, normalisering, årsrester,
-gradienter og gjenoppretting før egen plan for én gjennomgang.
-Behold 2021-starten med PCONTRAST og signalgrenser fryst. Mål på
-identiske utstedelser i 2022 først når begge startene er fryst.
-Ingen gjenbruk av tiårsvekter, oppskalering, DEV-tilpasning eller
-TEST. Uavhengig bekreftelse og økonomisk fordel gjenstår.
 
 ### Fryst sluttmodell har lavere tap og for få OPP-valg
 
