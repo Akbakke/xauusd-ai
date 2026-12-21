@@ -98,11 +98,16 @@ kan ikke utledes nøyaktig fra summene og utgår. De parede intervallene
 i YEARS og SWAP og hele PRESID brukte gyldige fortegn fra før.
 Ingen endring i modellprognoser, hovedutvalg eller avvisninger.
 
-**Neste steg.** Undersøk overføring i kronologiske TRAIN-perioder med
-en representasjon trent før hvert måleår. Bruk tidligere årsgrenser,
-bevar de to separat tilpassede referansene og mål variasjon i
-retningsskillet på tvers av markedsforhold. Ingen ny epoke, videre
-tilpasning av forkastet korreksjon, valg på DEV eller tilgang til TEST.
+[WALK](gx1/audit/native_m5_post_hit_walk_v1.py) låser steg 277, 554 og 831
+før henholdsvis 2022, 2023 og 2024 i TRAIN. Sammenlign med grunnraten
+og M5-rater fra tidligere år, alltid OPP og siste sammenhengende fortegn.
+Behold steg 1 109 og PCONTRAST som separate tilpassede referanser.
+Kontroller rangering innen samme UTC-uke, M5-fortegn og H1-tilstand.
+Krev de ti kriteriene fra YEARS i hvert år med tidligere års rater.
+Krev i tillegg AUC over 0,5 innen samme uke og M5-fortegn, også ved
+nedre beskrivende intervallgrense i 2024. Ingen gruppeseleksjon.
+Normalisering og nettverkets startprior bruker hele TRAIN. Ingen ny
+trening, tilpasning av forkastet korreksjon, DEV eller TEST.
 
 ### Vektendringen løftet alle prognosene
 
