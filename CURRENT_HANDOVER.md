@@ -38,31 +38,50 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
-**Neste kontroll.** Bruk avstanden fra 50 % i PCONTRASTs betingede
-OPP-sannsynlighet ved utstedelse. Fastsett grensene på planlagte TRAIN-rader
-med åpne tidspunkter ved +5 og +60. Ikke bruk senere kjennskap til
-sluttkurs eller vending. Behold like verdier ved grensen samlet. Bruk
-de samme grensene på gjenbrukt DEV og vis faktisk dekning, ukjent utfall
-og lik kurs separat. Sammenlign kandidat og referanser på de samme
-kursparene. Vis usikkerhet per uke og begrensninger ved overlapp.
-Ingen valg av terskel eller delgruppe ut fra DEV.
-
-Koblingen mellom seks årsarkiver og PCONTRAST er kontrollert i metadata.
-Arkivene har råprognoser og modellbidrag. Feltet `fixed` gjelder den
-tidligere ukesjusteringen. Gjenskap PCONTRAST med de lagrede vektene og
-kontroller samsvar med de fryste resultatene før delgrupper tolkes.
-Markedsregimer og samspill mellom tidsrammer krever separat kontroll av
-kildedata kjent ved utstedelse. Ingen ny måling er utført ved målsettingen.
-
 ### Fryst kontroll av signalstyrke
 
-[POST_HIT_STRENGTH](gx1/audit/native_m5_post_hit_strength_v1.py) skal
-gjenskape PCONTRAST fra de seks årsarkivene og fryste vekter. Lagre
-grensene på bare TRAIN før DEV-arkivene åpnes. Sammenlign på samme rader
-med råmodell og TRAIN-prior. Vis også første signal og deretter minst
-én time mellom valgte utstedelser. Tidsvinduer kl. 08–17 lokal tid i
-Tokyo, London og New York er analytiske inndelinger som kan overlappe.
-Gjeldende status og eventuell engangsadgang finnes bare i policy.
+**Ingen stabil fordel i begge retninger påvist.** I første halvår 2026
+var alle prognosene som passerte hver av de tre strengeste grensene OPP.
+Det kan ha verdi å velge tidspunkt. Treffprosenten her sier ingenting om
+evnen til å velge NED. Ingen terskel eller handelsøkt er valgt på DEV.
+
+[POST_HIT_STRENGTH](gx1/audit/native_m5_post_hit_strength_v1.py) er
+avsluttet og forbrukt. Gjenskapte PCONTRAST med fryste vekter og kausal
+historikk på tvers av år. Alle seks årsresultater og månedsmålingene
+samsvarte med originalen. Feltet `fixed` i årsarkivene er den tidligere
+ukesjusteringen. Ingen ny trening eller modellkjøring. Se
+`paired_path_goal.evidence.post_hit_strength` for kvitteringer og lås.
+
+Avstand fra 50 % i prosentpoeng, låst på 280 975 planlagte TRAIN-prognoser
+før DEV ble åpnet. Gruppene overlapper. H1 2026 på gjenbrukt DEV, andeler
+i prosent. Dekning og side gjelder alle utstedelser. Treff gjelder bare
+kjent og ulik kurs fra +5 til +60, med identisk utvalg for referansene.
+
+| Topp på TRAIN | Avstand | Dekning | OPP / NED | Vurdert | Treff | Alltid OPP | Balansert |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3,3197 | 0,57 | 196 / 0 | 196 | 43,37 | 43,37 | 50,00 |
+| 5 | 2,7638 | 2,76 | 947 / 0 | 945 | 53,65 | 53,65 | 50,00 |
+| 10 | 2,3963 | 5,11 | 1758 / 0 | 1752 | 53,94 | 53,94 | 50,00 |
+| 20 | 1,9178 | 9,53 | 3248 / 27 | 3237 | 53,75 | 53,48 | 50,32 |
+
+Ved 10 %-grensen manglet fem utfall og ett var likt. Fra januar til juni
+var treffet 60,94, 62,56, 45,80, 57,06, 57,64 og 43,86 %. Q2 ga 52,84 %
+på 1 022 kurspar. Kl. 08–17 lokalt ga Tokyo 47,31 % på 651, London 57,79 %
+på 1 085 og New York 61,00 % på 300. Vinduene overlapper. Alle valgte OPP.
+I 2025 ga samme grense sju flere riktige enn alltid OPP på 5 159 par,
+men én færre ved minst 60 minutter mellom valgte utstedelser.
+
+Ved 20 %-grensen i H1 2026 hadde bare 19 NED-prognoser kjente, ulike
+sluttkurser. Ni ekstra riktige mot alltid OPP. Ukeintervallene for
+Brier-forskjell mot TRAIN-grunnnivået omfattet null for alle fire
+grensene i halvåret. I juni var Brier dårligere ved alle fire.
+Ingen uavhengig bekreftelse eller måling av økonomisk gevinst.
+
+**Neste kontroll.** Skill grunnnivå, rangering og terskel på de samme
+utstedelsene. Mål hvilke bidrag som flytter fordelingen mot OPP, med
+råmodell, TRAIN-grunnnivå og PCONTRAST hver for seg. Kvalifiser også
+trend, sidelengs marked, volatilitet og samspill M5/M15/H1/H4/D1 fra
+modellens faktiske kilder kjent ved utstedelse. Ingen oppskalering.
 
 ### To vekter for sluttretning ved +60
 
