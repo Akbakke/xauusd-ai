@@ -59,9 +59,9 @@ lagret som null og korrekt maskert. Finitt er ikke nok til å telle feltet
 som observert. D1-feltet `session_change_flag` er konstant null etter
 definisjonen. Gradient i et felt beviser ikke variasjon i data.
 
-Avklar konsentrasjonen av hull mot den tidligere definerte daglige
-NY-pausen på TRAIN. Ingen kalenderendring ut fra hull. Før opptrapping
-må sammenlignbare prognoser og tidsdelte TRAIN-par verifiseres.
+Mål [sammenfall med NY-pause](gx1/audit/native_m5_post_hit_ten_clock_v1.py)
+på eksisterende TRAIN-klokke. Bruk bare stolpenes starttider. Kalenderen
+ligger fast. Vurder deretter sammenlignbare prognoser og tidsdelte prøver.
 
 ### Én hel tiårsepoke er fullført og fryst
 
