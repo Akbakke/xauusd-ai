@@ -56,12 +56,10 @@ verifisert inaktive oppgaver. Se `paired_path_goal.evidence.post_hit_decade`.
 Ingen trening, DEV-skåring, ny omstart eller tilgang til TEST.
 Kontrollen viser at inngangene er klare. Fasit og læring gjenstår.
 
-Neste steg er å kvalifisere fasit på ti år for første treff, vendinger
-og retning. Lås målet og sammenlign seks ekstra år mot nyere historikk
-med samme modell. Normalisering, grunnrater, startvekter og regimegrenser
-må bygge på tidligere TRAIN for hver tidsdeling i 2022–2024. Forhåndsbind
-krav og stopp før 1, 3, 5, 10 og inntil 30 epoker. Ingen automatisk
-opptrapping eller nye varianter på de 48 parene.
+Neste steg er å bygge og kontrollere [fasiten for ti år](gx1/audit/native_m5_post_hit_labels_v1.py)
+for første treff, vendinger og retning på alle 708 466 utstedelsene.
+Krev samme fasit som før i 2021–2024. Hold hele døgnet til fasit innenfor
+hver tidsdeling. Ingen ny trening fra denne planen.
 
 ### Overtilpasning og skiftende markeder
 
