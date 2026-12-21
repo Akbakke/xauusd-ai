@@ -86,8 +86,8 @@ def qualify_inputs(role):
     need(
         lane["terminal"] == ctx.previous_terminal
         and (
-            (role == "warm" and "result" not in previous and "result" not in lane)
-            or (role != "warm" and previous["result"] == lane["result"])
+            (role in ("warm", pilot.ROLE) and "result" not in previous and "result" not in lane)
+            or (role not in ("warm", pilot.ROLE) and previous["result"] == lane["result"])
         )
         and previous["plan"] == lane["plan"]
         and lane["remaining_invocations"] == 0
@@ -115,7 +115,14 @@ def qualify_inputs(role):
         basis=full["basis"],
     )
     if role == pilot.ROLE:
-        tr, selected = pilot.inputs(policy, full, lane, origins)
+        failed = read(lane["plan"])
+        tr, selected = pilot.inputs(policy, full, failed["previous_result"], origins)
+        need(lane["state"] == "ABORTED_CONSUMED" and not lane["training_authorized"]
+             and lane["claim"] == previous["claim"]
+             and lane["final_archive"]["sha256"] == "7120f0850ad185d873d4638f5ce06efbbde4784a2e03991fcac28820c572030f"
+             and failed["trajectory"] == tr and failed["inputs"] == selected
+             and failed["role"] == role and failed["name"] != ctx.name
+             and failed["reboot"] == ctx.previous_boot, "DRPILOT_FRESH_INITIAL")
         return ctx, full, tr, selected, lane
     if role == contrast.ROLE:
         tr, selected = contrast.inputs(policy, full, lane, origins)
@@ -230,7 +237,7 @@ def make(role):
         source_commit=q["source_commit"],
         qualification=qref,
         previous_terminal=ctx.previous_terminal,
-        previous_result=lane["result"]
+        previous_result=None if role == pilot.ROLE else lane["result"]
         if role != "warm"
         else trajectory["initial"]["sequence"],
         parent_final=lane["final_archive"],
@@ -298,6 +305,8 @@ def make(role):
                     stop="One TRAIN fit, freeze before reused DEV. No backbone updates, TEST, threshold tuning or selection.",
                     estimate="Six cached archives and four two-dimensional Newton updates. Hard limit 870 seconds.")
     if role == pilot.ROLE:
+        plan.update(stopped_plan=lane["plan"], rank_reference=read(lane["plan"])["previous_result"],
+                    probe="At step 2 require signal on the projection and eight MTF families, zero local. At step 3 require all sixteen directly.")
         pilot.complete_plan(plan, q)
     if role in post.STEPS:
         post.complete_plan(plan, q, read(ref(h.POLICY)))
@@ -581,7 +590,7 @@ def archive(role, final):
             refs.extend(p["trajectory"]["evidence"])
         if role == pilot.ROLE:
             tr = p["trajectory"]
-            refs.extend([tr["initial_plan"], tr["initial_result"], tr["epoch_result"], p["order_result"], p["lead_result"]])
+            refs.extend([p["stopped_plan"], tr["initial_plan"], tr["initial_result"], tr["epoch_result"], p["order_result"], p["lead_result"]])
         if role in post.STEPS:
             tr = p["trajectory"]
             refs.extend([tr["initial_plan"], p["order_result"], p["lead_result"]])
@@ -602,7 +611,7 @@ def archive(role, final):
                 p["qualification"],
                 *read(p["qualification"])["sources"],
                 p["runtime"],
-                p["previous_result"],
+                p["rank_reference"] if role == pilot.ROLE else p["previous_result"],
                 p["parent_final"],
                 *p["origins"].values(),
                 p["sequence_result"],

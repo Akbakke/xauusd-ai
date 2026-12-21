@@ -98,8 +98,23 @@ kø når separat identitetskontroll bekrefter null aktive instanser,
 også skjulte. Uendrede Windows- og Defender-innstillinger.
 DRPILOT 001 bestilte oppstart 113. To observasjoner fant aktive
 oppdateringsprosesser og den tredje fant køen. Ingen plan, CLAIM
-eller trening i 001. Bevar bevisene. Kvalifiser 002 med ny kilde og
-egen helvertkontroll på samme oppstart uten ny omstart.
+eller trening i 001. 002 besto ny helvertkontroll på oppstart 113,
+med alle tre oppgavene verifisert inaktive. Ingen ny omstart.
+
+**Stoppet på steg 2.** DRPILOT 002 er avsluttet og forbrukt. Første
+oppdatering hadde identisk opprinnelig tap. Direkte krav om alle
+16 grupper før andre oppdatering stoppet kjøringen etter 67,15 s.
+Ingen lagret tilstand eller konklusjon om modellen. Terminal
+`8bf55368517c`, arkiver med 308 og 9 medlemmer. Se
+`paired_path_goal.evidence.post_hit_drpilot_abort`.
+
+Syntetisk kontroll med sekvensmodellen gjenskapte feilen. Første
+oppdatering åpner utgangslaget. Den andre åpner projeksjonen fra
+lokale spesialister. Mål på steg 2 null direkte signal til lokale
+og positivt til alle åtte flertidsrammegrupper og projeksjonen.
+Krev positivt signal fra tilleggstapet til alle 16 på steg 3.
+Kvalifiser 003 fra INITIAL med samme læringsmål, rader, AdamW,
+dropout og målekrav på prognosene. Ny vertskontroll, ingen ny omstart.
 
 **Paret pilot.** [DRPILOT](gx1/audit/native_m5_post_hit_rank_pilot_v1.py)
 bruker de første 32 oppdateringene fra opprinnelig TRAIN-plan, 8 192

@@ -32,10 +32,10 @@ def data():
     neg = old.data(old.down, 99.25, old.up)
 
     def repeat(a, b):
-        return torch.cat([a, b] * 256, dim=0)
+        return torch.cat([a, b] * 384, dim=0)
 
     y = tuple(repeat(a, b) for a, b in zip(pos[0], neg[0], strict=True))
-    rows = np.arange(512)
+    rows = np.arange(768)
     pack = dict(source_rows=rows, values=rows[:, None], issue_ns=rows * p.rank.TICK)
     return Provider(), pack, y, repeat(pos[1], neg[1])
 
@@ -55,14 +55,64 @@ def test_same_rng_only_one_arm_changes_and_checkpoint_replays():
     saved = p.w.snapshot(models, opts, 1, tr)
     sha = p.w.digest(saved)
     report = p.train_step(models, opts, batch, [2, 1, 2021, 1, 256], probes)
-    assert probes["step"] == 2 and probes["norms"]["shared"] > 0
+    assert not probes
     digest = p.w.digest(p.w.snapshot(models, opts, 2, tr))
     second = p.twins(Tiny())
     p.w.restore(*second, saved, 1, tr, sha)
     assert p.train_step(*second, batch, [2, 1, 2021, 1, 256], {}) == report
     assert p.w.digest(p.w.snapshot(*second, 2, tr)) == digest
+    p.train_step(models, opts, batch, [3, 1, 2021, 2, 256], probes)
+    assert probes["step"] == 3 and probes["norms"]["shared"] > 0
     with pytest.raises(ValueError, match="POST_CHECKPOINT_CONTRACT"):
         p.w.snapshot(*second, 2, dict(post_hit_recipe={**p.recipe(), "steps": 99}))
+
+
+def test_zero_projection_then_direct_contact_in_real_sequence():
+    with torch.random.fork_rng(devices=[]):
+        from tests.test_native_m5_passage_conditional_paths_v1 import sequence
+
+        torch.manual_seed(808)
+        model, go, x = sequence()
+        _, go2, z = sequence()
+        model.train()
+        old.task.attach(model, old.refs())
+        with torch.no_grad():
+            x[1][0, -1, p.rank.DI_INDEX] = 0.2
+            z[1][0, -1, p.rank.DI_INDEX] = 0.7
+        t = torch.tensor([0, 12]) * p.rank.TICK
+        head = model.readout.close_weight
+        proj = model.backbone.specialist_out.weight
+        assert not proj.count_nonzero() and not head.count_nonzero()
+
+        def aux():
+            vals = torch.cat((go(model)[0].close, go2(model)[0].close))
+            return p.rank.pairs(
+                vals[:, 11],
+                torch.tensor([1, 2]),
+                torch.ones(2, dtype=torch.bool),
+                t,
+                torch.tensor([0.2, 0.7]),
+                nominal_batch_rows=256,
+            )[0]
+
+        for w in (head, proj):
+            loss = aux()
+            if w is proj:
+                with pytest.raises(ValueError, match="POST_DIRECT_GRADIENTS"):
+                    p.post.contact(model, loss)
+                step2 = p.projection_contact(model, loss)
+                assert (
+                    step2["projection"] > 0
+                    and sum(v > 0 for v in step2["norms"].values()) == 8
+                )
+            change = torch.autograd.grad(loss, w)[0]
+            assert torch.isfinite(change).all() and change.count_nonzero()
+            with torch.no_grad():
+                w.add_(change / float(change.norm()), alpha=-0.001)
+        loss = aux()
+        assert len(p.post.contact(model, loss)) == 16
+        with pytest.raises(ValueError, match="EXPECT_ZERO_PROJECTION"):
+            p.projection_contact(model, loss)
 
 
 def test_shifted_cursor_and_wrong_partition_fail_before_training():

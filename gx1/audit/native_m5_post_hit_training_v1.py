@@ -257,8 +257,8 @@ def step(models, opts, data, cursor, position, *, full_epoch=False):
     return dict(cursor=cursor, visit=position, control=original, candidate=scores)
 
 
-def contact(model, loss):
-    """Independently test each new term on a single shared microbatch."""
+def contact_norms(model, loss):
+    """Direct term gradients for each family on a single microbatch."""
     groups = {}
     if hasattr(model, "backbone"):
         for scope in ("specialist_encoder", "mtf_family_encoder"):
@@ -281,6 +281,11 @@ def contact(model, loss):
         k: float(torch.stack([active[id(t)] for t in group if id(t) in active]).norm())
         for k, group in groups.items()
     }
+    return norms
+
+
+def contact(model, loss):
+    norms = contact_norms(model, loss)
     need(all(np.isfinite(v) and v > 0 for v in norms.values()), "POST_DIRECT_GRADIENTS")
     return norms
 

@@ -42,12 +42,12 @@ def recipe():
     )
 
 
-def inputs(policy, full, lane, origins):
+def inputs(policy, full, rank_result, origins):
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     previous = goal["evidence"]["post_hit_di_rank"]
-    result = read(lane["result"])
+    result = read(rank_result)
     need(
-        lane["result"] == previous["result"]
+        rank_result == previous["result"]
         and result["checkpoint_sha256"] == previous["checkpoint_sha256"]
         and result["gradient_calls"] == 8857
         and result["optimizer_updates"] == 0
@@ -190,6 +190,26 @@ def twins(model):
     return models, opts
 
 
+def projection_contact(model, loss):
+    # At update two the zero local output projection first receives a gradient.
+    weight = model.backbone.specialist_out.weight
+    need(not weight.detach().count_nonzero(), "DRPILOT_EXPECT_ZERO_PROJECTION")
+    projection = torch.autograd.grad(loss, weight, retain_graph=True)[0].detach().norm()
+    norms = post.contact_norms(model, loss)
+    need(
+        torch.isfinite(projection)
+        and projection > 0
+        and len(norms) == 16
+        and all(
+            np.isfinite(v)
+            and (v == 0 if k.startswith("specialist_encoder.") else v > 0)
+            for k, v in norms.items()
+        ),
+        "DRPILOT_PROJECTION_GRADIENTS",
+    )
+    return dict(norms=norms, projection=float(projection))
+
+
 def train_step(models, opts, data, visit, contacts):
     cursor, _, year, index, size = visit
     need(year == 2021 and size == a.B and cursor == index + 1, "DRPILOT_ORDER")
@@ -217,7 +237,20 @@ def train_step(models, opts, data, visit, contacts):
                     seq_m5=features["seq_m5"],
                     nominal_batch_rows=a.B,
                 )
-                if not contacts and cursor > 1 and costs[-1].detach().item() > 0:
+                if (
+                    cursor == 2
+                    and "second" not in contacts
+                    and hasattr(model, "backbone")
+                    and costs[-1].detach().item() > 0
+                ):
+                    contacts["second"] = dict(
+                        micro_end=rows, **projection_contact(model, costs[-1])
+                    )
+                if (
+                    cursor == 3
+                    and "norms" not in contacts
+                    and costs[-1].detach().item() > 0
+                ):
                     contacts.update(
                         step=cursor,
                         micro_end=rows,
@@ -340,6 +373,8 @@ def measure(p, guard):
         )
     need(
         len(records) == STEPS
+        and contacts["step"] == 3
+        and len(contacts["second"]["norms"]) == 16
         and len(contacts["norms"]) == 16
         and records[0]["original_loss_delta"] == 0
         and torch.cuda.max_memory_reserved() <= w.f.cuda.core.LARGER_VRAM_MAX,

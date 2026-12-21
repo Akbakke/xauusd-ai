@@ -103,7 +103,7 @@ def _passage(repo, role, stage):
         ("pcold", "M5_FIRST_PASSAGE_PCOLD_20261220_001"),
         ("pepoch", "M5_FIRST_PASSAGE_PEPOCH_20261220_001"),
         ("pcontrast", "M5_FIRST_PASSAGE_PCONTRAST_20261220_001"),
-        ("drpilot", "M5_FIRST_PASSAGE_DRPILOT_20261221_002"),
+        ("drpilot", "M5_FIRST_PASSAGE_DRPILOT_20261221_003"),
     ],
 )
 def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stage):
