@@ -38,6 +38,59 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### PCONTRAST demper skjevheten samlet, men de sterkeste signalene er nesten bare OPP
+
+[F22PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
+og forbrukt. Fire forhåndsbestemte Newton-steg for to koeffisienter,
+basert kun på 67 440 kjente ulike utfall fra +5 til +60 i 2021.
+Samme terskel 0,5. Ingen oppdatering av sekvensmodellen eller endring
+av første treff, ordnet motsatt treff eller sannsynlighet for lik kurs.
+Kontroll uten tilpassede koeffisienter bruker begge helninger lik én.
+Alle tall i denne delen er på treningsgrunnlaget.
+
+| Mål | Fryst steg 276 | Begge lik én | PCONTRAST |
+|---|---:|---:|---:|
+| OPP-valg minus 50,16 % faktisk OPP, prosentpoeng | −20,20 | +2,00 | −0,03 |
+| Snitt absolutt månedsavvik, prosentpoeng | 20,33 | 5,19 | 4,87 |
+| Treff ved OPP | 31,71 % | 53,61 % | 51,71 % |
+| Treff ved NED | 71,79 % | 49,28 % | 51,45 % |
+| Balansert treff | 51,75 % | 51,45 % | 51,58 % |
+| AUC | 0,52144 | 0,51982 | 0,51982 |
+| Brier | 0,249742 | 0,249728 | 0,249689 |
+| Loggtap | 0,692632 | 0,692603 | 0,692524 |
+
+Det meste av utjevningen kom allerede med helningene lik én.
+PCONTRAST ga 34 786 riktige mot 34 855 med rå prognoser.
+Største gjenværende månedsavvik var −11,46 prosentpoeng i mai.
+Grensene under er låst på avstand fra 0,5 blant alle 70 014
+planlagte prognoser. Antall treff sammenlignes på identiske kjente,
+ulike utfall. Gruppene overlapper.
+
+| Sterkeste | Avstand i prosentpoeng | OPP / NED-valg | Ulike | Treff | Alltid OPP | Balansert treff |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 % | 4,62290 | 692 / 9 | 700 | 390 | 397 | 49,16 % |
+| 5 % | 3,68283 | 3 099 / 402 | 3 469 | 1 844 | 1 799 | 51,71 % |
+| 10 % | 3,08794 | 5 697 / 1 305 | 6 876 | 3 622 | 3 557 | 51,55 % |
+| 20 % | 2,39179 | 9 882 / 4 121 | 13 602 | 7 256 | 6 930 | 52,92 % |
+
+Kun ett av ni NED-valg var riktig i øverste prosent. Utilstrekkelig
+støtte for NED. Ingen valg av gruppe eller oppskalering. Bruk
+eksakte grenser fra resultatet, aldri avrundinger fra tabellen.
+239 unike tester etter retting av nedre kalendergrense. Kilde
+`cd2a5d85a`, terminal `b43bf8541f92`, resultat `dd5f64e21c9e`,
+tilstand `90eaf745cb04`, arkiv 372 og 11. Begge vertskontroller
+bestod på oppstart 113, tre køoppgaver uten aktive instanser.
+Se `paired_path_goal.evidence.post_hit_f22pc`. Ingen måling i
+2022, DEV eller TEST.
+
+**Neste steg på TRAIN.** Kvalifiser starten i 2015 med 495 693 modne
+rader før 2022. Kontroller egne grunnrater, normalisering, årsrester,
+gradienter og gjenoppretting før egen plan for én gjennomgang.
+Behold 2021-starten med PCONTRAST og signalgrenser fryst. Mål på
+identiske utstedelser i 2022 først når begge startene er fryst.
+Ingen gjenbruk av tiårsvekter, oppskalering, DEV-tilpasning eller
+TEST. Uavhengig bekreftelse og økonomisk fordel gjenstår.
+
 ### Fryst sluttmodell har lavere tap og for få OPP-valg
 
 [F22_SCORE](gx1/audit/native_m5_post_hit_f22_score_v1.py) er avsluttet
@@ -72,12 +125,6 @@ lesing av binærfilen. Kun bundet F22_TRAIN.npz ble deretter åpnet
 skrivebeskyttet for arkivering. Bekreftet medlemskontroll uten ny
 modellkjøring. Se `paired_path_goal.evidence.post_hit_f22_score`.
 Ingen måling i 2022, DEV eller TEST.
-
-**Neste steg på TRAIN.** Bruk F22_TRAIN fra 2021 til en egen
-PCONTRAST med fire faste Newton-steg. Lås grensene for de sterkeste
-1, 5, 10 og 20 prosentene på planlagte prognoser før måling i 2022.
-Start i 2015 er egen kontroll. Ingen oppskalering av tiårsmodellen,
-DEV-tilpasning eller TEST. Uavhengig bekreftelse og økonomi gjenstår.
 
 ### Kontrollen før 2022 er trent én epoke
 
