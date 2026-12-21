@@ -128,7 +128,15 @@ rader i 2021. To sekvensmodeller starter fra samme verifiserte INITIAL med
 samme normalisering, hoder, AdamW, dropout og rader. Bare kandidaten
 fikk tillegget for sluttretning innen M5-fortegn. Ingen DEV eller TEST.
 
-Bind separat fryst sammenligning av hele TRAIN 2024 og innlærte rader.
+**Fryst måling.** [DRSCORE](gx1/audit/native_m5_post_hit_drscore_v1.py)
+skal sammenligne den innlærte starten i 2021 og hele TRAIN 2024 hver
+for seg. Behold alle tidspunkter og masker, vis både mulig og målbar
+dekning. Behandle første kjente treff og ordnet motsatt treff separat.
+Mål samme sluttretning på begge modeller, fryst steg 1 109 og
+PCONTRAST. Kontrollene omfatter også lokal retning, videreført og
+motsatt M5-DI, alltid OPP og historiske TRAIN-frekvenser. Beregn
+gruppevis usikkerhet ved å utelate samme UTC-uke fra begge varianter.
+Ingen parameteroppdatering, DEV eller TEST.
 2024 inngår i opprinnelige normaliseringsverdier og grunnsannsynligheter.
 Krev på 2024 lavere loggtap og Brier, høyere gjennomsnittlig AUC innen
 M5-retning og ingen svekkelse i samlet AUC, balansert treff, absolutt
