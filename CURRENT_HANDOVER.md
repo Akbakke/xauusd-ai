@@ -38,6 +38,58 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
+
+[PATH_SIDE](gx1/audit/native_m5_post_hit_path_side_v1.py) er avsluttet
+og forbrukt. Forkast den avledede sluttretningen. 36 av 72 krav feilet.
+Den fikk 107, 201 og 1 113 færre riktige enn den direkte prognosen ved
+steg 277, 554 og 831. Behold prognosene for første treff og vending.
+
+For hvert måleår brukte vi utfallsrater fra avsluttede TRAIN-år, fra
+2021. Begge varianter brukte samme historiske rader med kjent forløp
+og kjent sluttkurs. Vi vektet ratene med sannsynligheter beregnet ved
+utstedelse. Kontroll brukte bare første treff. Kandidaten skilte i
+tillegg OPP etter NED og NED etter OPP. Samtidige treff fikk egen
+kategori. Alle avgjørbare sluttkurser ble skåret, også ved ukjent
+rekkefølge. Likhetsmassen og prognosene for første og motsatt treff
+var uendret. Ingen vekter i nettverket ble endret.
+
+| TRAIN | Første alene | Med rekkefølge | OPP-valg | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 33 282 | 34 137 | 65,16 % | 65,84 / 35,50 % | 50,67 % | 0,50479 | 0,250046 | 0,693239 |
+| 2023 | 34 034 | 33 922 | 82,36 % | 82,83 / 18,10 % | 50,46 % | 0,51016 | 0,250065 | 0,693278 |
+| 2024 | 33 059 | 34 292 | 63,75 % | 63,72 / 36,22 % | 49,97 % | 0,50278 | 0,249883 | 0,692913 |
+
+**2024.** De to første tallkolonnene viser riktige. Resten gjelder
+varianten med rekkefølge. Av 25 693 endringer var 25 671 til OPP,
+22 til NED. Det ga 13 441 flere OPP-treff og 12 208 færre NED-treff.
+Av økningen i samlet treff på 1,819 prosentpoeng kom 0,125 fra endret
+balansert treff. Resten, 1,694 prosentpoeng, kom fra endret forskjell
+i treff OPP mot NED ganget med faktisk OPP-andel minus 0,5. Denne
+regnskapsmessige oppdelingen forklarer 93,15 % med retningsskjevheten.
+AUC steg 0,00794 med beskrivende 95 % intervall [−0,00043, +0,01632]
+ved paret utelatelse av én av 53 UTC-uker om gangen.
+
+På samme 67 788 fikk alltid OPP 35 412 riktige, steg 831 fikk 35 405,
+steg 1 109 fikk 35 303 og PCONTRAST fikk 34 858. De to siste har trent
+på 2024. Ved ordnet dobbeltreff fikk kandidaten 18 118 riktige mot
+17 391 for første alene og 18 580 for direkte prognose. Dette er en
+etterkontroll. I Q4 var tallene for alle avgjørbare 8 535, 8 281 og
+8 629 av 16 772. Felles TRAIN-normalisering og startprior består.
+
+**Kontrollspor.** Tre WALK-filer og 2021 for tellinger, samme 203 026
+avgjørbare og 36 måneder. 107 tester. Kilde `4cf721bf0`, terminal
+`827f8540df91`, resultat `b6e2b1eb6fae`. 305 og 10 verifiserte
+arkivmedlemmer. 11,02 s på oppstart 113 med tre inaktive køoppgaver.
+Ingen ny epoke, DEV, TEST eller økonomisk måling. Se
+`paired_path_goal.evidence.post_hit_path_side`.
+
+**Neste steg.** Skill modellens sannsynlighet for en vending fra dens
+evne til å forutsi hvilken vei vendingen går. Mål OPP etter NED mot NED
+etter OPP på de tre fryste TRAIN-årene, med historiske rater gitt første
+side som kontroll. Avklar om det er grunnlag for et eget retningsmål
+før treningskoden endres. Ingen oppskalering, DEV eller TEST.
+
 ### Forkast nivåjustering innen M5-fortegn
 
 [RECENTER](gx1/audit/native_m5_post_hit_recenter_v1.py) er avsluttet
@@ -75,16 +127,6 @@ Samme 203 026 avgjørbare, 36 måneder, 299 og 10 arkivmedlemmer
 verifisert. Oppstart 113, tre inaktive oppgaver. 10,25 s. Ingen
 nettverksberegning, vektendring, DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_recenter`.
-
-[PATH_SIDE](gx1/audit/native_m5_post_hit_path_side_v1.py) veier
-observerte sluttkursrater fra tidligere år med fryste sannsynligheter
-ved utstedelsen. Sammenlign første treff alene med full fordeling over
-seks mulige forløp. Hold lik sluttkurs og samtidig dobbelttreff separat.
-Krev WALK-krav, bedre AUC, balanse, treff og begge tap mot første alene
-og WALK hvert år og minst like mange riktige ved ordnet dobbeltreff.
-Krev også positiv nedre grense for AUC-endringen mot første alene i 2024
-og ingen svekkelse i Q4 på treff eller tap. Ingen utvelgelse på framtidig
-forløp, trening, DEV, TEST eller skalering.
 
 ### Rangering innen samme uke ga ingen robust prognosefordel
 
