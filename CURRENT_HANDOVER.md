@@ -38,6 +38,51 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Vektendringen løftet alle prognosene
+
+[SWAP](gx1/audit/native_m5_post_hit_swap_v1.py) er avsluttet og
+forbrukt. Forkast å hente tilbake vektene fra 554. Ved både 554 og 831
+holdt vi nettverket, konstantleddet og terskelen fast. Vi byttet bare
+vektene for forskjellen mellom OPP og NED ved +60. W831 ga høyere
+betinget sannsynlighet for OPP enn W554 på samtlige 70 343 planlagte
+utstedelser i hvert par. Samme 67 788 avgjørbare TRAIN-rader fra 2024.
+
+| Fast nettverk | Vekter | OPP-valg | Snitt P(OPP) | Riktige | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 554 | W554 | 58,10 % | 50,60 % | 34 726 | 58,93 / 42,80 % | 50,87 % | 0,50950 | 0,249832 | 0,692811 |
+| 554 | W831 | 91,03 % | 52,35 % | 35 127 | 91,01 / 8,95 % | 49,98 % | 0,51044 | 0,249541 | 0,692231 |
+| 831 | W554 | 49,07 % | 49,89 % | 34 371 | 49,78 / 51,71 % | 50,75 % | 0,50908 | 0,249988 | 0,693123 |
+| 831 | W831 | 91,53 % | 52,06 % | 35 405 | 91,88 / 8,86 % | 50,37 % | 0,50979 | 0,249438 | 0,692022 |
+
+**Ved steg 831.** Fra W554 til W831 snudde 28 782 avgjørbare valg
+til OPP, ingen til NED. 14 908 var OPP og 13 874 NED. Gevinsten på
+1 034 riktige kom samtidig med dårligere balanse. Gjennomsnittlig
+absolutt månedsavvik i OPP-valg økte fra 6,79 til 39,36 prosentpoeng.
+Avviket økte i alle tolv måneder, også på den fryste tilstanden ved 554.
+Første og ordnet motsatt treff var identiske innen hvert par. Blant
+35 655 med ordnet dobbeltreff steg riktige sluttretninger ved 831 fra
+17 994 til 18 580. Ti av tjue krav for tilbakeføring feilet.
+
+**Nivå og rangering.** Endret kvadrert gjennomsnittsfeil forklarer
+99,50 % av Brier-forbedringen ved 831. Uten nivåleddet er forskjellen
+−0,0000028. Endring W831 minus W554 med beskrivende 95 % intervaller
+fra 53 UTC-uker var −0,000550 [−0,001057, −0,000043] for Brier,
+−0,001101 [−0,002117, −0,000085] for loggtap og +0,00070
+[−0,00209, +0,00350] for AUC. AUC-endringene innen begge M5-fortegn
+omfatter også null. Ved 554 skiftet 22 323 valg i samme retning og
+91,73 % av Brier-forbedringen kom fra nivåleddet. Dette isolerer
+vektbidraget på disse radene. Årsaken i treningsforløpet er fortsatt åpen.
+
+**Kontroll og neste steg.** Kilde `47421171a`, 107 tester. Fersk
+helvertkontroll på Windows-oppstart 113 med tre verifisert inaktive
+oppgaver. 556 fryste fremoverpass på 402,18 s, null oppdateringer.
+Terminal `f54e2389911d`, resultat `0f321a08c9e0`, 308 og 10
+arkivmedlemmer verifisert. Identiske opprinnelige månedsresultater.
+Se `paired_path_goal.evidence.post_hit_swap`. Undersøk om en enkelt
+regularisert beregning av sluttretning fra lagrede skjulte tilstander
+gir bedre rangering senere i TRAIN. Lås underperioder, kontroll og
+avvisningskrav før tilpasning. Ingen ny epoke eller bruk av TEST.
+
 ### Årsskillet viser nivådrift og svakt retningsskille
 
 [YEARS](gx1/audit/native_m5_post_hit_years_v1.py) er avsluttet og forbrukt.
@@ -76,15 +121,7 @@ blant alle 70 343 planlagte utstedelser, uavhengig av senere fasit.
 | 831 → 1 109 | −0,038064 | −0,058986 | +0,021620 | −0,000697 |
 
 Dette er en identitet. Endringen i snitt sier lite om rangeringen.
-[SWAP](gx1/audit/native_m5_post_hit_swap_v1.py) isolerer endringen i
-vektene for +60 ved 554 og 831. Hold representasjon og konstantledd
-fast i hvert par. Mål W831 minus W554 ved identisk terskel. Primært
-tester vi om W554 ved steg 831 reduserer absolutt OPP-avvik samlet
-og som månedssnitt, bedrer balansert treff, AUC samlet og innen begge
-M5-fortegn samt begge tap, og består alle ti krav ovenfor. Krev like
-prognoser for første og ordnet treff og minst like mange riktige ved
-dobbeltreff. Forkast ved svekkelse. Steg 554 er en følsomhetskontroll.
-Ingen valg på DEV, tilgang til TEST eller ny trening i kontrollen.
+Den avsluttede kontrollen av utgangsvektene står ovenfor.
 
 **Kontrollspor.** Kilde `1a78730f0`, 110 kvalifiserte tester. Før start
 rettet vi forventet årsslutt fra 832 til 831 etter kontroll av faktisk
