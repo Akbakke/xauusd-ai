@@ -70,11 +70,12 @@ overlapper. Ingen rang eller delgruppe valgt. Kilde `35aefa128`, terminal
 oppstart 113 med tre verifisert inaktive oppgaver. Bare tre fryste filer.
 Ingen modellkall, vektoppdatering, DEV, TEST eller økonomisk måling.
 
-Kvalifiser én separat kontroll av om styrken gir tilleggsverdi sammen
-med WALK. Ta gjennomsnittet av WALK-logodds og kvantilen av tidligere
-WALK-logodds som tilsvarer rang for motsatt M5-DI. Bruk samme fortegn
-og bare utstedelser siste sju døgn før t i hvert TRAIN-år. Behold WALK
-ved kald start. Ingen tilpasning av vekt, DEV, TEST eller oppskalering.
+[DI_BLEND](gx1/audit/native_m5_post_hit_di_blend_v1.py) prøver ett
+likt vektet gjennomsnitt av WALK-logodds og kvantilen av tidligere
+WALK-logodds som tilsvarer rang for motsatt M5-DI. Bruk bare utstedte
+råverdier innen samme fortegn i [t−7 døgn, t) i hvert TRAIN-år. Behold
+WALK ved kald start. Krev alle vilkår i planen. Ingen vektjustering,
+DEV, TEST, utvelgelse eller oppskalering.
 
 ### Forkast ekstra tap for vendingsretning
 

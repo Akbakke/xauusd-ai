@@ -206,12 +206,22 @@ def recenter(t, issued, sign, raw, probs, history):
 
 
 def evaluate(record, old, year):
-    t, issued, y, raw, probs = (
-        record[k] for k in ("issue", "issued", "side", "walk", "probs")
+    gaps = recenter(
+        record["issue"],
+        record["issued"],
+        np.sign(record["ctx"][:, 0, 0]),
+        record["walk"],
+        record["probs"],
+        old["history"],
     )
+    return compare_gaps(record, old, year, *gaps)
+
+
+def compare_gaps(record, old, year, z, updated, count):
+    """Score a frozen endpoint intervention on exactly the WALK support."""
+    t, issued, y, raw = (record[k] for k in ("issue", "issued", "side", "walk"))
     history = old["history"]
     sign = np.sign(record["ctx"][:, 0, 0])
-    z, updated, count = recenter(t, issued, sign, raw, probs, history)
     control = dict(record, raw=raw)
     candidate = dict(record, raw=z, probs=updated)
     arms = dict(zip(score.pilot.KEYS, (control, candidate), strict=True))
@@ -367,6 +377,10 @@ def check_result(out, p):
         and out["decision"] == verdict(pages, original["pages"]),
         "RECENTER_CHECK",
     )
+    return check_pages(pages, original)
+
+
+def check_pages(pages, original):
     for k, pg in pages.items():
         old = original["pages"][k]
         v = pg["fixed"]
