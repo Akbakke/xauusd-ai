@@ -38,6 +38,37 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Kontrollen før 2022 er trent én epoke
+
+[F22R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Kun `2022_recent` med opprinnelige vekter og tom AdamW.
+70 590 modne utstedelser fra 2021 én gang i rekkefølge. Alle tre
+støttetall stemte i hver av de 276 gruppene, inklusive siste 190
+rader. Alle åtte lokale familier hadde kontakt fra steg 3 og alle
+åtte på tvers av tidsrammer fra steg 2. Median norm 2,475 før
+klipping ved 1. Klipping i 266 grupper. Kontrollsum etter lagring
+og gjenoppretting `842689023812`.
+
+| Tap per utstedelse | INITIAL | Under trening | Relativ endring |
+|---|---:|---:|---:|
+| Første treff | 1,831486 | 1,772113 | −3,24 % |
+| Ordnet motsatt treff | 2,866454 | 2,852953 | −0,47 % |
+| Sluttkurs, alle 288 tidspunkter | 0,595346 | 0,598230 | +0,48 % |
+
+Tap underveis gjelder vektene rett før hver oppdatering. Ingen
+sluttmåling med fryste vekter her. Årsaken til økningen i sluttkurstap
+er uavklart. Ingen prognoser i 2022, DEV eller TEST. Kilde `50e684121`,
+terminal `e2e2aa331b1b`, resultat `83441807c2fe`, arkiv 374 og 11,
+1 802 sekunder. Begge vertskontroller på oppstart 113 med tre verifisert
+inaktive køoppgaver. Se `paired_path_goal.evidence.post_hit_f22r`.
+
+**Neste steg på TRAIN.** Gjenopprett fryst steg 276 i en ny prosess.
+Beregn tap på de samme 70 590 radene og mål +5 til +60 separat. Bevar
+grunnlaget for PCONTRAST fra denne delingen. Beregn sterkeste 1, 5, 10
+og 20 prosent fra tidligere prognoser før måling i 2022. Ingen oppskalering
+av tiårsmodellen, DEV-tilpasning eller TEST. Uavhengig bekreftelse og
+økonomisk fordel gjenstår.
+
 ### Ny prosess gjenskapte begge siste oppdateringer
 
 [F22C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -47,11 +78,6 @@ og sluttkontrollsum `b0c26757a8c6` som F22W. Terminal `304069a4bcf5`,
 arkiv 373 og 10. To vertskontroller stoppet på WmiApSrv før oppstart.
 Etter at tjenesten forsvant bestod ny full kontroll på oppstart 113.
 Ingen endring av Windows, DEV eller TEST.
-
-**Neste steg på TRAIN.** Kvalifiser én epoke med 70 590 modne rader fra
-2021 for kontrollen før 2022. Bruk opprinnelige startvekter og tom AdamW.
-Bevar første treff og vendinger. Ingen oppskalering av tiårsmodellen,
-tilpasning på DEV eller åpning av TEST. Uavhengig bekreftelse gjenstår.
 
 ### Lagring etter to oppdateringer før den korte årsresten
 
