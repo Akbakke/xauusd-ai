@@ -38,6 +38,58 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Sannsynlighet og rangering innen hver M5-retning
+
+**Den store forskjellen i OPP-valg betyr ikke tilsvarende overvurdering
+av rekyler.** [POST_HIT_DI](gx1/audit/native_m5_post_hit_di_v1.py)
+er fullført og forbrukt. Se `paired_path_goal.evidence.post_hit_di`.
+Ingen modellendring, utvelgelse, TEST, handel eller oppskalering.
+
+Ved negativ M5-DI i H1 2026 valgte PCONTRAST OPP i 75,86 % av tilfellene.
+Gjennomsnittlig OPP-sannsynlighet var 50,84 % og observert OPP 51,36 %.
+Ved positiv M5-DI var tallene 30,44 %, 49,75 % og 48,51 %. Mange svake
+utslag rundt 50 % bytter side. Forskjellen i andel OPP-valg kom med
+44,33 prosentpoeng fra direkte globalledd og 1,09 fra resten, mot 0,96 og
+0,13 for gjennomsnittlig sannsynlighet. Regnet i snitt over begge
+rekkefølger av leddene. Dette fordeler modellutslaget mekanisk.
+
+Tabellen viser negativ minus positiv M5-DI i prosentpoeng. AUC vises
+i prosent innen hvert fortegn, negativ først. Δ treff er PCONTRAST
+minus motsatt M5-DI på identiske rader, med beskrivende ukeintervall.
+
+| Vindu | Faktisk OPP | Snitt P(OPP) | OPP-valg | AUC − / + | Δ treff |
+|---|---:|---:|---:|---:|---:|
+| TRAIN 2024 | 1,44 | 1,42 | 41,09 | 50,59 / 52,39 | 0,77 [−0,25 til 1,79] |
+| DEV 2025 | 1,76 | 1,31 | 46,15 | 50,58 / 49,57 | −0,44 [−1,25 til 0,37] |
+| H1 2026 | 2,85 | 1,09 | 45,42 | 50,93 / 48,26 | −1,35 [−2,27 til −0,43] |
+| Q2 2026 | 2,88 | 1,19 | 45,42 | 52,17 / 48,54 | −1,05 [−1,93 til −0,16] |
+| Juni 2026 | 3,61 | 1,29 | 47,70 | 47,64 / 51,68 | −1,17 [−2,24 til −0,10] |
+
+**Ustabil rangering.** Ved positiv M5-DI var AUC 52,39 % i TRAIN 2024
+og 48,26 % i H1 2026 med ukeintervall 46,62–49,90 %. Ved negativ M5-DI
+var AUC 50,93 % i H1 med intervall 48,64–53,21 %. Behold globalleddet.
+Ingen dokumentert grunn til å snu retningen eller justere terskelen.
+
+**Forhåndsbundet oppfølging på de samme dataene.** Låste de tidligere
+observerte TRAIN-andelene 69 242/135 239 og 66 969/135 480 før målingen.
+Motsatt M5-DI fikk 447 flere riktige enn PCONTRAST i H1. Med minst én
+time mellom utstedelsene var forskjellen i treff −1,27 prosentpoeng
+for PCONTRAST [−3,13 til +0,60] på 2 763 par. Brier og loggtap mot
+TRAIN-andelene i H1 var henholdsvis 129 og 258 milliondeler dårligere.
+Begge ukeintervallene omfattet null. Ukegrupper fjerner ikke all
+avhengighet. Samme DEV er brukt tidligere og i denne målingen.
+
+PCONTRAST fikk 16 510 riktige mot 16 275 for siste lokale fortegn på
+de 32 979 sammenlignbare parene i H1. På 17 435 kjente dobbeltreff
+fikk PCONTRAST 8 728 riktige mot 8 928 for motsatt M5-DI. Dobbeltreff
+er bare etterkontroll. Disse tallene måler sluttretning.
+
+**Neste arbeid.** Bruk TRAIN til å forbedre skillet mellom utfall med
+samme retning på M5 ved +60. Bevar kalibrering, alle opprinnelige mål,
+første treff, ordnet vending og alle indikatorfamilier og tidsrammer.
+Hold steg 1 109, PCONTRAST og M5-referansene adskilt. Samme start og
+budsjett for nettverket, ingen oppskalering på teknisk suksess.
+
 ### Markedsforhold og tendens til å forutsi rekyl
 
 **Modellen velger ofte motsatt retning av M5-indikatoren.** Den faktiske
@@ -110,23 +162,6 @@ utstedelser. Ukeintervallene er beskrivende og omfatter avhengige utfall.
 Siste utstedelse 29. juni 2026 kl. 23.55 UTC og siste modne 24-timersutfall
 30. juni kl. 23.55 UTC var henholdsvis 174 og 173 hele døgn gamle
 21. desember 2026 kl. 06.42 UTC. Dagens marked er ukjent.
-
-**Neste kontroll.** Isoler på TRAIN hva som driver forskjellen mellom de
-to M5-retningene i det direkte globalleddet og resten. Lås videreføring
-og motsatt M5-DI som enkle referanser. Mål hvor mye modellen skiller
-riktige fra feil innen hver retning, med paret usikkerhet per uke.
-Prøv deretter én begrunnet endring av læringsmålet. Bevar første treff,
-ordnet vending, samtlige indikatorfamilier og tidsrammer. Ingen valg
-på DEV, ingen TEST og ingen automatisk oppskalering.
-
-**Kontroll innen hvert M5-fortegn.** [POST_HIT_DI](gx1/audit/native_m5_post_hit_di_v1.py)
-sammenligner uendrede prognoser mot både videreføring og motsatt M5-DI,
-samt siste lokale fortegn på felles støtte. For sannsynligheter brukes
-de to observerte TRAIN-andelene fra POST_HIT_REGIME. Skill OPP-valg
-fra gjennomsnittlig sannsynlighet og beregn rangering innen hvert fortegn.
-Fordel endringen i begge mål mellom direkte globalledd og rest ved å
-beregne snittet av begge rekkefølgene. Vis ukeusikkerhet, timeavstand og
-kjente dobbeltreff separat. Ingen tilpasning, utvalg eller oppskalering.
 
 ### OPP-skjevhet og beslutningsgrense
 
