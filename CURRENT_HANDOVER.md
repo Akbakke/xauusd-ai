@@ -38,6 +38,23 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Identisk AdamW og sluttmodell i ny prosess
+
+[TCOLD](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
+forbrukt. Kontrollpunktet etter to TWARM-steg ble åpnet i en ny prosess.
+195 rader fra 2015 og 256 fra 2016 ga identiske tap, gradientmålinger,
+oppdateringer, modell, optimizer og RNG. Sluttilstanden har kontrollsum
+`4820e93dec7f` i begge kjøringer. Kilde `2da9709b4`, terminal
+`1743c85f1bda`, arkiv 351 og 10, 325 kildefiler uendret. Ingen DEV,
+TEST, omstart eller dokumentert prognosefordel. Bare teknisk kvalifisering.
+
+Kvalifiser én full kronologisk epoke 2015–2024 fra INITIAL, ny AdamW.
+708 466 TRAIN-rader gir 2 772 steg. Hele batcher tok ca. 6,3–6,5 sekunder
+etter oppvarming. Estimat ca. fem timer, grense seks timer. Frys siste
+modell. Ingen valg av mellomvekter. Bruk de låste kravene i
+`paired_path_goal.direction_program.decade.one_epoch_gate`. Kontroller
+sammenlignbarhet med 2021–2024 og fremoverprøver før mer trening.
+
 ### Fire kontrollerte steg ved første årsskifte
 
 [TWARM](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
@@ -50,11 +67,6 @@ bestod først. Den siste bestod etter at testen ble rettet til å kreve
 samme tidsgrenser for begge epoker. Ingen endring i maskinvaregrenser.
 Vert 113 ble gjenbrukt etter at WmiApSrv avsluttet. Begge godkjente
 kontroller viste bare tre kjente køoppgaver med null aktive instanser.
-
-Bekreft nøyaktig gjenopptak på 195 og 256 rader i ny prosess.
-Mekanikkvekter skal aldri inn i hovedtreningen. Bruk bare INITIAL.
-Låste krav ligger i `paired_path_goal.direction_program.decade.one_epoch_gate`.
-Ingen automatisk opptrapping eller påvist fordel.
 
 ### Full INITIAL for alle ti år er godkjent
 
