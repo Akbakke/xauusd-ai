@@ -2483,6 +2483,8 @@ configure_frozen_sequence_cuda_cache() {
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_RECENTER_20261221_001"
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_PATH_SIDE_20261221_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_PATH_SIDE_20261221_001"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_TURN_SIDE_20261221_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_TURN_SIDE_20261221_001"
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then

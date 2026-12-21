@@ -84,11 +84,15 @@ arkivmedlemmer. 11,02 s på oppstart 113 med tre inaktive køoppgaver.
 Ingen ny epoke, DEV, TEST eller økonomisk måling. Se
 `paired_path_goal.evidence.post_hit_path_side`.
 
-**Neste steg.** Skill modellens sannsynlighet for en vending fra dens
-evne til å forutsi hvilken vei vendingen går. Mål OPP etter NED mot NED
-etter OPP på de tre fryste TRAIN-årene, med historiske rater gitt første
-side som kontroll. Avklar om det er grunnlag for et eget retningsmål
-før treningskoden endres. Ingen oppskalering, DEV eller TEST.
+[TURN_SIDE](gx1/audit/native_m5_post_hit_turn_side_v1.py) holder første
+treff og samlet sannsynlighet for en vending fast. Fordel vendingsmassen
+etter tidligere års rater gitt modellens første side som kontroll.
+Sammenlign med nettverkets fordeling. Mål retning for alle kjente forløp,
+og undersøk kjente vendinger separat i etterkant. Mål også alle avgjørbare
+sluttkurser. Krev bedring hvert år på retningsfeil, loggtap, balanse,
+AUC og sluttretning. I 2024 kreves også mindre retningsfeil med minst en
+time mellom utstedelser, negativ øvre ukegrense og ingen svekkelse i Q4.
+Ingen trening, DEV, TEST eller skalering.
 
 ### Forkast nivåjustering innen M5-fortegn
 
