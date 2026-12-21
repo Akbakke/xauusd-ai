@@ -38,6 +38,47 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Fryst sluttmodell har lavere tap og for få OPP-valg
+
+[F22_SCORE](gx1/audit/native_m5_post_hit_f22_score_v1.py) er avsluttet
+og forbrukt. Ny prosess gjenopprettet steg 276 på de samme 70 590 modne
+TRAIN-radene fra 2021. Modell, AdamW og tilfeldige tilstander ga samme
+kontrollsum `842689023812` før og etter 276 grupper uten oppdatering.
+
+| Tap per utstedelse | INITIAL | Fryst slutt | Endring |
+|---|---:|---:|---:|
+| Første treff | 1,831486 | 1,756790 | −4,08 % |
+| Ordnet motsatt treff | 2,866454 | 2,845804 | −0,72 % |
+| Sluttkurs over 288 tidspunkter | 0,595346 | 0,593785 | −0,26 % |
+
+Sluttkurstapet falt i snitt med 0,000363 for de første 12 tidspunktene
+og 0,001613 for de øvrige 276. Dette er treningsresultater. For retning
+fra +5 til +60 var 70 014 prognoser planlagt, 67 440 utfall kjent og
+ulike. 47 like og 3 103 uten sammenlignbar fasit i hele radsettet.
+
+- 34 855 riktige (51,68 %), balansert 51,75 %, AUC 0,52144.
+  Treff ved faktisk OPP 31,71 %, ved NED 71,79 %.
+- 50,16 % faktisk OPP, 49,40 % gjennomsnittlig sannsynlighet og
+  29,96 % OPP-valg ved 0,5. Nivåavvik −0,77 prosentpoeng og forskjell
+  fra snitt til valg −19,43 gir samlet −20,20. Ingen terskellikhet.
+  For få OPP-valg i alle 12 måneder. Dette er en oppdeling av avviket.
+  Den sier ikke hvilken terskel som vil virke senere.
+- Brier 0,249742 mot 0,249997 for grunnraten. Loggtap 0,692632 mot
+  0,693142. Bedre Brier i 8 måneder, AUC over 0,5 i 11 måneder.
+
+163 tester. Kilde `711497bf5`, terminal `ef9885563a18`, resultat
+`235a15f4edab`, arkiv 362 og 11. Ved arkivering avviste metadatavakten
+lesing av binærfilen. Kun bundet F22_TRAIN.npz ble deretter åpnet
+skrivebeskyttet for arkivering. Bekreftet medlemskontroll uten ny
+modellkjøring. Se `paired_path_goal.evidence.post_hit_f22_score`.
+Ingen måling i 2022, DEV eller TEST.
+
+**Neste steg på TRAIN.** Bruk F22_TRAIN fra 2021 til en egen
+PCONTRAST med fire faste Newton-steg. Lås grensene for de sterkeste
+1, 5, 10 og 20 prosentene på planlagte prognoser før måling i 2022.
+Start i 2015 er egen kontroll. Ingen oppskalering av tiårsmodellen,
+DEV-tilpasning eller TEST. Uavhengig bekreftelse og økonomi gjenstår.
+
 ### Kontrollen før 2022 er trent én epoke
 
 [F22R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -55,19 +96,12 @@ og gjenoppretting `842689023812`.
 | Ordnet motsatt treff | 2,866454 | 2,852953 | −0,47 % |
 | Sluttkurs, alle 288 tidspunkter | 0,595346 | 0,598230 | +0,48 % |
 
-Tap underveis gjelder vektene rett før hver oppdatering. Ingen
-sluttmåling med fryste vekter her. Årsaken til økningen i sluttkurstap
-er uavklart. Ingen prognoser i 2022, DEV eller TEST. Kilde `50e684121`,
+Tap underveis gjelder vektene rett før hver oppdatering. Fryst
+sluttmåling i F22_SCORE ovenfor viste lavere sluttkurstap enn INITIAL.
+Ingen prognoser i 2022, DEV eller TEST. Kilde `50e684121`,
 terminal `e2e2aa331b1b`, resultat `83441807c2fe`, arkiv 374 og 11,
 1 802 sekunder. Begge vertskontroller på oppstart 113 med tre verifisert
 inaktive køoppgaver. Se `paired_path_goal.evidence.post_hit_f22r`.
-
-**Neste steg på TRAIN.** Gjenopprett fryst steg 276 i en ny prosess.
-Beregn tap på de samme 70 590 radene og mål +5 til +60 separat. Bevar
-grunnlaget for PCONTRAST fra denne delingen. Beregn sterkeste 1, 5, 10
-og 20 prosent fra tidligere prognoser før måling i 2022. Ingen oppskalering
-av tiårsmodellen, DEV-tilpasning eller TEST. Uavhengig bekreftelse og
-økonomisk fordel gjenstår.
 
 ### Ny prosess gjenskapte begge siste oppdateringer
 
