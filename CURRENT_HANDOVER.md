@@ -83,6 +83,19 @@ råmodell, TRAIN-grunnnivå og PCONTRAST hver for seg. Kvalifiser også
 trend, sidelengs marked, volatilitet og samspill M5/M15/H1/H4/D1 fra
 modellens faktiske kilder kjent ved utstedelse. Ingen oppskalering.
 
+**Kontroll av OPP-grensen.** [POST_HIT_BIAS](gx1/audit/native_m5_post_hit_bias_v1.py)
+sammenligner 50 % og den opprinnelige OPP-andelen i TRAIN som grense
+for sidevalget. Ingen søking etter terskel. Behold de samme prognosene,
+rader, sannsynligheter og grenser for signalstyrke. Tell separat hva
+som skjer med sterke utslag uten grunnnivå, uten direkte globalbidrag
+og uten restleddet. Disse mekaniske utslagene kan overlappe.
+
+Krev lavere absolutt OPP-avvik både samlet og i snitt per måned, minst
+like mange riktige, minst like godt balansert treff og minst like mange
+riktige på kjente ordnede dobbeltreff i hvert av 2025, H1 2026 og Q2.
+Dobbeltreffene brukes bare i etterkontroll. Ellers forkastes endringen.
+Ingen ny trening eller oppskalering. Bare policy eier status og adgang.
+
 ### To vekter for sluttretning ved +60
 
 **Bedre på gjenbrukt DEV. Ingen uavhengig retningsfordel påvist.**

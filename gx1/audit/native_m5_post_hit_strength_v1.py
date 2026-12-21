@@ -399,6 +399,37 @@ def train_paths(p):
     return {p["inputs"][k]["path"] for k in (pc.CK, *c.src.FILES[: len(a.TRAIN)])}
 
 
+def replay_year(p, guard, year, name, archives, control, out, beta, tail):
+    k = str(year)
+    prior = archives["prior"]
+    data = a.load_named(
+        p["inputs"][name], guard, tuple(archives["outputs"][name]["array_headers"])
+    )
+    t = data["issue"]
+    end = t[-1] + 288 * c.src.task.TICK
+    need(
+        end < a.first.hit.TEST_START_NS
+        and (end < p["start_dev"] if year in a.TRAIN else t[0] >= p["start_dev"])
+        and t[-1] == control[k]["last_issue_ns"]
+        and len(t) == control[k]["rows"]
+        and np.all(np.diff(t) > 0)
+        and not ((data["side"] >= 0) & ~data["issued"]).any(),
+        "STRENGTH_CLOCK",
+    )
+    opened = a.clock(t)
+    need(
+        np.array_equal(
+            data["issued"], (opened[:, 0] & opened[:, level.AT]).numpy()
+        ),
+        "STRENGTH_ELIGIBLE",
+    )
+    x, tail = pc.design(data, prior, tail)
+    replay = pc.score(data, x, beta, prior, year, archives["years"][k], control[k])
+    need(replay == out["years"][k], "STRENGTH_ORIGINAL")
+    pred, _ = level.conditional_close(x, beta, prior, data["probs"])
+    return data, pred, x, tail
+
+
 def measure(p, guard):
     out = read(p["parent_result"])
     archives = read(p["source"])
@@ -442,41 +473,18 @@ def measure(p, guard):
             )
             need(read(lock, LIMITS_FILE)["cuts"] == cuts, "STRENGTH_PERSIST")
             print("TRAIN_CUTOFFS_LOCKED", len(population), lock["sha256"], flush=True)
-        k = str(year)
         need(year in a.TRAIN or (year in a.DEV and lock is not None), "STRENGTH_ORDER")
-        data = a.load_named(
-            p["inputs"][name], guard, tuple(archives["outputs"][name]["array_headers"])
+        data, pred, _, tail = replay_year(
+            p, guard, year, name, archives, control, out, beta, tail
         )
-        t = data["issue"]
-        end = t[-1] + 288 * c.src.task.TICK
-        need(
-            end < a.first.hit.TEST_START_NS
-            and (end < p["start_dev"] if year in a.TRAIN else t[0] >= p["start_dev"])
-            and t[-1] == control[k]["last_issue_ns"]
-            and len(t) == control[k]["rows"]
-            and np.all(np.diff(t) > 0)
-            and not ((data["side"] >= 0) & ~data["issued"]).any(),
-            "STRENGTH_CLOCK",
-        )
-        opened = a.clock(t)
-        need(
-            np.array_equal(
-                data["issued"], (opened[:, 0] & opened[:, level.AT]).numpy()
-            ),
-            "STRENGTH_ELIGIBLE",
-        )
-        x, tail = pc.design(data, prior, tail)
-        replay = pc.score(data, x, beta, prior, year, archives["years"][k], control[k])
-        need(replay == out["years"][k], "STRENGTH_ORIGINAL")
-        pred, _ = level.conditional_close(x, beta, prior, data["probs"])
         data_by_year[year] = dict(
-            issue=t,
+            issue=data["issue"],
             raw=data["raw"],
             side=data["side"],
             issued=data["issued"],
             pred=pred,
         )
-        del data, opened
+        del data
     for year, d in data_by_year.items():
         years[str(year)] = periods(d, year, prior, cuts, out["years"][str(year)])
     need(w.digest(state) == signature, "STRENGTH_STATE")
