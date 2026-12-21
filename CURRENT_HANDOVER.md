@@ -38,6 +38,35 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Første årsstart er kontrollert på alle 70 590 rader
+
+[PREFIX_INITIAL](gx1/audit/native_m5_post_hit_prefix_initial_v1.py)
+er avsluttet og forbrukt. Starten `2022_recent` har egen normalisering
+og grunnrater fra modne utfall i 2021. 276 GPU-grupper, siste 190 rader.
+Uendrede vekter og tilfeldige tilstander. Alle tre tap har støtte i hver
+gruppe. Alle seks målte gradientnormer i utgangslaget var positive ved
+første og siste gruppe.
+
+| Tap | Ledd | Sum per utstedelse |
+|---|---:|---:|
+| Første treff | 104 087 | 1,831486 |
+| Ordnet motsatt treff | 1 599 257 | 2,866454 |
+| Sluttkurs | 17 404 213 | 0,595346 |
+
+Avvik mellom summer fra nettverket og tellingene var høyst 3 × 10⁻¹¹.
+Fra +5 til +60 forekom 33 830 OPP, 33 610 NED og 47 like.
+Ingen måling av prognosefordel. 139 tester. Kilde `6f74f25f8`,
+terminal `c240c169f430`, resultat `5e002a358841`, arkiv 358 og 10.
+Se `paired_path_goal.evidence.post_hit_prefix_initial`. Ingen
+vektoppdateringer, senere årsprognoser, DEV eller TEST.
+
+**Neste steg på TRAIN.** Kvalifiser kontrollen `2022_recent`. Bruk
+samme start og rekkefølge, 276 oppdateringer og en siste gruppe på 190.
+Kontroller gjenopptak og lagring. PCONTRAST og signalgrensene skal
+beregnes på de samme tidligere utstedelsene før måling i 2022.
+Ingen oppskalering av tiårsmodellen eller finjustering på DEV.
+TEST forblir forseglet. Uavhengig bekreftelse og økonomisk fordel gjenstår.
+
 ### Felles markedsgrenser før hvert av tre prøveår
 
 [PREFIX](gx1/audit/native_m5_post_hit_prefix_v1.py) er avsluttet og
@@ -68,15 +97,6 @@ motsatt treff og sluttkurs er 265, 4 446 og 52 098 ledd. Flere ledd
 kan høre til samme rad. 151 tester. Kilde `945b808a3`, terminal
 `772de3c7468a`, resultat `668cf2774697`, arkiv 357 og 5.
 Ingen modellkall, oppdatering, DEV eller TEST.
-
-**Neste steg på TRAIN.** Kvalifiser 2022_recent fra STARTS på 70 590
-modne rader fra 2021 med 276 oppdateringer i én epoke. Bekreft tap
-ved start og den forkortede siste gruppen. PCONTRAST og grensene for
-1, 5, 10 og 20 prosent krever de tidligere prognosene i hver deling.
-Modellene med hele 2024 i statistikken er utelukket i disse delingene.
-Bevar første treff og vendinger. Ingen oppskalering av tiårsmodellen,
-tilpasning på DEV eller åpning av TEST. Uavhengig bekreftelse og
-økonomisk fordel gjenstår.
 
 ### AdamW og de faktiske vektendringene gjennom ti år
 
