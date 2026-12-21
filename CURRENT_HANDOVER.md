@@ -38,6 +38,18 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Par fra steg 554 er fryst ved steg 586
+
+[TSPILOT](gx1/audit/native_m5_post_hit_signed_pilot_v1.py) fullførte
+32 oppdateringer per variant på de samme 8 192 TRAIN-radene fra 2023.
+Begge startet med samme sekvensmodell og AdamW. Bare kandidaten fikk
+halve kvadratfeilen på forskjellen mellom de to vendingsretningene ved
++60. Kontrollen gjenskapte tap og gradientmål ved samtlige 32 steg.
+Alle 16 gradientgruppene fikk signal. Største avvik fra analytisk
+gradient var 1,39e−16. Engangsplan brukt og stengt, arkiv 328 og 11,
+oppstart 113 gjenbrukt etter ny vertskontroll med tre bekreftet inaktive
+oppgaver. Ingen ny omstart, DEV, TEST eller oppskalering.
+
 ### Modellen skiller vendinger bedre enn retningen på dem
 
 [TURN_SIDE](gx1/audit/native_m5_post_hit_turn_side_v1.py) er avsluttet
@@ -80,18 +92,10 @@ Codex-tjenesten. Ny helkontroll besto på samme oppstart 113, med tre
 inaktive køoppgaver. 4,66 s på fryste TRAIN-filer, ingen oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_turn_side`.
 
-[TSPILOT](gx1/audit/native_m5_post_hit_signed_pilot_v1.py) låser to
-identiske kopier av sekvensmodell og AdamW ved steg 554. Begge bruker
-de første 8 192 TRAIN-radene fra 2023 og samme dropout per mikrobatch.
-Bare kandidaten får halve kvadratfeilen for P(NED så OPP) minus
-P(OPP så NED) mot +1, −1 eller 0 for kjent forløp ved +60. Bruk fast
-batchnevner. Behold uavklarte som ukjent og samtidige som egen kategori.
-Ekstratapet går gjennom motsatt treff og delt representasjon.
-Krev lik kontroll som opprinnelig steg 555–586 og gradient til alle
-16 grupper. Frys før separat måling på TRAIN 2024. Krev bedre retning
-for vending og sluttkurs, bevar første treff og vending, forkast økt
-absolutt OPP-avvik eller svekkelse i Q4. Fullstendige krav i oppskriften.
-Ingen oppskalering, DEV eller TEST.
+Kvalifiser separat fryst sammenlikning av de 8 192 tilpasningsradene og
+hele TRAIN 2024 med måneder, Q4 og parvis usikkerhet per uke. Følg alle
+forhåndskrav i TSPILOT. Behold WALK, 1 109 og PCONTRAST som separate
+referanser. Ingen nye vektendringer, DEV eller TEST.
 
 ### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
 
