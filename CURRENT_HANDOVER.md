@@ -56,9 +56,9 @@ Kilde `08d5be95a`, terminal `da56685d4672`, arkiv 333 og 15. 115 tester.
 347 sekunder på CPU. 16 kjøringer uten endring av vekter. Ingen omstart.
 Se `paired_path_goal.evidence.post_hit_starts`. Ingen DEV eller TEST.
 
-Neste steg er uavhengig gjenoppretting med kontroll av kategoriske felt.
-Lås kriteriene for én sammenligning av historikk, full INITIAL og oppskalering.
-Behold målet og oppsettet. Ingen nye varianter på de samme 48 parene.
+Neste steg er [uavhengig gjenoppretting](gx1/audit/native_m5_post_hit_restore_v1.py).
+Kontroller samme inngangsfelt og faktisk bruk av kategoriene. Bekreft
+batchene og årsgrensene for hele tiårsgrunnlaget uten vektoppdateringer.
 
 ### Fasit og tidsdeling for ti år
 
