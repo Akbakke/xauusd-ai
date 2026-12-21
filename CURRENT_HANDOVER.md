@@ -40,7 +40,7 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
 
 ### Læringsmål for retning innen samme M5-fortegn
 
-**Teknisk kontroll bestått. Virkning på læring uavklart.**
+**Teknisk kontroll og kort trening bestått. Prognoseeffekt uavklart.**
 [POST_HIT_DI_RANK](gx1/audit/native_m5_post_hit_di_rank_v1.py) er avsluttet og
 forbrukt. Se `paired_path_goal.evidence.post_hit_di_rank`. Fryst steg 1 109,
 bare TRAIN, ingen ny trening eller måling på DEV. TEST forblir forseglet.
@@ -84,12 +84,12 @@ og ved kjente dobbeltreff pekte begge retningene fortsatt mot høyere
 tap. Sjekkpunktet hadde allerede sett alle årene. Denne kontrollen
 omfatter verken AdamW-oppdatering eller endring i hele nettverket.
 
-**Neste arbeid.** Kvalifiser en paret øvelse på TRAIN fra identisk
-INITIAL med og uten rangeringstillegget i sekvensmodellen. Hold
-rekkefølge, masker, dropout, AdamW, rader og budsjett like. Kontroller
-første treff, ordnet motsatt treff og kalibrering eksplisitt. Separat
-engangsplan og ny vertskontroll før trening. Ingen automatisk
-oppskalering eller valg på DEV.
+**Gjennomført på TRAIN.** To fryste sekvensmodeller fra samme INITIAL.
+DRPILOT 003 fullførte 32 oppdateringer per variant på de samme 8 192
+radene. Kontrollen gjenskapte tap og registrerte oppdateringsmål
+eksakt for alle 32 opprinnelige steg. Bare kandidaten fikk nytt tapsledd.
+Prognoseeffekt uavklart. Neste arbeid er en separat fryst sammenligning
+på disse radene og hele TRAIN 2024. Ingen oppskalering eller valg på DEV.
 
 **Vertskontroll 21. desember.** Maks én planlagt omstart i rullerende
 24 timer. Kontroller alle aktive jobber og oppdateringer. Bare de tre
@@ -113,15 +113,20 @@ oppdatering åpner utgangslaget. Den andre åpner projeksjonen fra
 lokale spesialister. Mål på steg 2 null direkte signal til lokale
 og positivt til alle åtte flertidsrammegrupper og projeksjonen.
 Krev positivt signal fra tilleggstapet til alle 16 på steg 3.
-Kvalifiser 003 fra INITIAL med samme læringsmål, rader, AdamW,
-dropout og målekrav på prognosene. Ny vertskontroll, ingen ny omstart.
+003 bekreftet dette på sekvensmodellen. Norm for projeksjonen
+3,00 × 10⁻⁸ på steg 2 og minste direkte norm 2,14 × 10⁻¹¹ på steg 3.
+Egen helvertkontroll på samme oppstart 113. 182 tester. Kilde
+`4b0c72ad1`, terminal `5b4775b62762`, resultat `bbe204fb87ac`.
+466,98 s, 309 kildemedlemmer og 11 sluttmedlemmer lest tilbake lokalt.
+Se `paired_path_goal.evidence.post_hit_drpilot`. Tilstand
+`466a4a35261b` omfatter begge modeller, AdamW og tilfeldig tilstand.
+Engangsplanen er forbrukt og treningsporten lukket.
 
 **Paret pilot.** [DRPILOT](gx1/audit/native_m5_post_hit_rank_pilot_v1.py)
 bruker de første 32 oppdateringene fra opprinnelig TRAIN-plan, 8 192
 rader i 2021. To sekvensmodeller starter fra samme verifiserte INITIAL med
 samme normalisering, hoder, AdamW, dropout og rader. Bare kandidaten
-får tillegget for sluttretning innen M5-fortegn. Lagre og les tilbake
-begge med optimizer og tilfeldighetstilstand. Ingen DEV eller TEST.
+fikk tillegget for sluttretning innen M5-fortegn. Ingen DEV eller TEST.
 
 Bind separat fryst sammenligning av hele TRAIN 2024 og innlærte rader.
 2024 inngår i opprinnelige normaliseringsverdier og grunnsannsynligheter.
