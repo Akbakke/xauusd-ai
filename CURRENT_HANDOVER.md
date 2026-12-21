@@ -92,10 +92,11 @@ Codex-tjenesten. Ny helkontroll besto på samme oppstart 113, med tre
 inaktive køoppgaver. 4,66 s på fryste TRAIN-filer, ingen oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_turn_side`.
 
-Kvalifiser separat fryst sammenlikning av de 8 192 tilpasningsradene og
-hele TRAIN 2024 med måneder, Q4 og parvis usikkerhet per uke. Følg alle
-forhåndskrav i TSPILOT. Behold WALK, 1 109 og PCONTRAST som separate
-referanser. Ingen nye vektendringer, DEV eller TEST.
+[TSSCORE](gx1/audit/native_m5_post_hit_tsscore_v1.py) sammenlikner det
+fryste paret på tilpasningsradene og hele TRAIN 2024. Behold første treff,
+vendingsrisiko og vendingsretning på hver sin kjente støtte. Krev alle
+19 avtalte vilkår, med måneder, Q4 og parvis usikkerhet per uke. Rapporter
+WALK, 1 109 og PCONTRAST separat. Ingen vektendring, DEV eller TEST.
 
 ### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
 
