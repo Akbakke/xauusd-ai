@@ -67,6 +67,7 @@ from gx1.audit import native_m5_post_hit_regime_v1 as post_hit_regime
 from gx1.audit import native_m5_post_hit_di_v1 as post_hit_di
 from gx1.audit import native_m5_post_hit_di_rank_v1 as post_hit_di_rank
 from gx1.audit import native_m5_post_hit_drscore_v1 as post_hit_drscore
+from gx1.audit import native_m5_post_hit_years_v1 as post_hit_years
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
 
@@ -125,7 +126,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is post_hit_regime
         or job is post_hit_di
         or job is post_hit_di_rank
-        or job is post_hit_drscore,
+        or job is post_hit_drscore
+        or job is post_hit_years,
         "FROZEN_JOB",
     )
     expected = ["--plan-json", str(job.PLAN), "--plan-sha256", ref["sha256"]] + (
@@ -399,7 +401,8 @@ def finalize(ref, *, job=f):
         or job is post_hit_regime
         or job is post_hit_di
         or job is post_hit_di_rank
-        or job is post_hit_drscore,
+        or job is post_hit_drscore
+        or job is post_hit_years,
         "FROZEN_JOB",
     )
     h.capped()
@@ -448,7 +451,7 @@ def finalize(ref, *, job=f):
             and result["plan"] == ref
             and (
                 job.check_result(result, plan)
-                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore)
+                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore, post_hit_years)
                 else result["full_train_forward"]
                 if job is f
                 else (
@@ -594,6 +597,7 @@ if __name__ == "__main__":
                 post_hit_di,
                 post_hit_di_rank,
                 post_hit_drscore,
+                post_hit_years,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
         ),

@@ -87,8 +87,17 @@ Ingen tilgang til TEST.
 og resultat `de808c459e88`. 620 fryste fremoverpass på 421,09 s,
 ingen oppdateringer. 301 og 10 arkivmedlemmer kontrollert lokalt.
 Se `paired_path_goal.evidence.post_hit_drscore`. Hold treningsporten
-lukket. Neste arbeid er samme 2024-kontroll ved de opprinnelige
-årssjekkpunktene, med separat måling av nivå og rangering.
+lukket. [YEARS](gx1/audit/native_m5_post_hit_years_v1.py) måler
+på samme 2024-rader ved opprinnelig steg 277, 554 og 831. Gjenbruk
+steg 1 109 og PCONTRAST. Primært steg 831 er siste oppdatering før
+2024. Alle år inngår i de opprinnelige grunnsannsynlighetene og
+normaliseringen. Skill nivå og rangering. Fordel skift i gjennomsnittlig
+loggodds symmetrisk på endret utgangsvekt og endret representasjon,
+med konstantleddet separat. Dette er en regnskapsidentitet.
+Krev på 831 lavere Brier og loggtap enn både TRAIN-prior og empiriske
+M5-rater, bedre treff enn alltid OPP og lokalt fortegn samt balansert
+treff og AUC over 50 %, også AUC innen begge M5-fortegn. Ingen valg
+av sjekkpunkt, DEV, TEST, videre trening eller skalering.
 
 ### Læringsmål for retning innen samme M5-fortegn
 

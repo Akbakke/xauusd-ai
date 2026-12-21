@@ -2471,6 +2471,8 @@ configure_frozen_sequence_cuda_cache() {
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_DI_RANK_20261221_001"
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001"
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then
