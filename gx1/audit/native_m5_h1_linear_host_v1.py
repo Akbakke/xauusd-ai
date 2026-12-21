@@ -950,7 +950,32 @@ def residual_boot():
     return BootContext(POST_RESIDUAL, terminal, previous, POST_RESIDUAL.lower(), origin)
 
 
+SIGNED_PILOT = "M5_FIRST_PASSAGE_TSPILOT_20261221_001"
+
+
+def signed_pilot_boot():
+    prior = "M5_FIRST_PASSAGE_POST_HIT_TURN_SIDE_20261221_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    previous = host.file_ref(EVIDENCE / (POST_RESIDUAL + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+    proof = host.read(previous)
+    origin = rank_pilot_boot().shared_boot
+    need(terminal["sha256"] == "10acf6c7d36653dfe2090c3b043a49f2878990098f17f06803f55d6c834b49df"
+         and t["result"]["sha256"] == "75aad3ca073bb3dac7ad052926ce7fb95ca39f2bab20387d984e7834d77ff986"
+         and t["plan"]["sha256"] == "4f30d8bd9e9c8126c50b8faa0c9ebf1e3f8af4836edf1c634388fd5caf8d208b"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
+         and previous["sha256"] == "c886b38455241d819cfed5dc22f44ae79587b2df37813a46b2f80924df287831"
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and all(proof["after"][k] == p["metadata"]["runtime"][k]
+                 for k in ("physical_windows_boot_id", "wsl_boot_id")), "SIGNED_PILOT_PREDECESSOR")
+    return BootContext(SIGNED_PILOT, terminal, previous, SIGNED_PILOT.lower(), origin)
+
+
 def passage_boot(name):
+    if name == SIGNED_PILOT:
+        return signed_pilot_boot()
     if name == POST_RESIDUAL:
         return residual_boot()
     if name == RANK_PILOT:
@@ -1058,7 +1083,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1080,7 +1105,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + [POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

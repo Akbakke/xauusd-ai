@@ -80,12 +80,17 @@ Codex-tjenesten. Ny helkontroll besto på samme oppstart 113, med tre
 inaktive køoppgaver. 4,66 s på fryste TRAIN-filer, ingen oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_turn_side`.
 
-**Neste steg.** Prøv ett ekstra tapsledd for forskjellen i sannsynlighet
-mellom de to mulige rekkefølgene ved +60. Gjenopprett samme sekvens og
-AdamW fra steg 554 i begge armer. Lås 32 oppdateringer på de første
-8 192 TRAIN-radene fra 2023. Kontroller gradienter og samsvar med det
-opprinnelige løpet. Frys før sammenligning på TRAIN 2024. Krev bedre
-retning uten svekkelse på første treff, vending eller i siste kvartal.
+[TSPILOT](gx1/audit/native_m5_post_hit_signed_pilot_v1.py) låser to
+identiske kopier av sekvensmodell og AdamW ved steg 554. Begge bruker
+de første 8 192 TRAIN-radene fra 2023 og samme dropout per mikrobatch.
+Bare kandidaten får halve kvadratfeilen for P(NED så OPP) minus
+P(OPP så NED) mot +1, −1 eller 0 for kjent forløp ved +60. Bruk fast
+batchnevner. Behold uavklarte som ukjent og samtidige som egen kategori.
+Ekstratapet går gjennom motsatt treff og delt representasjon.
+Krev lik kontroll som opprinnelig steg 555–586 og gradient til alle
+16 grupper. Frys før separat måling på TRAIN 2024. Krev bedre retning
+for vending og sluttkurs, bevar første treff og vending, forkast økt
+absolutt OPP-avvik eller svekkelse i Q4. Fullstendige krav i oppskriften.
 Ingen oppskalering, DEV eller TEST.
 
 ### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
