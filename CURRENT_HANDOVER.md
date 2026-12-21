@@ -38,6 +38,31 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Full INITIAL for alle ti år er godkjent
+
+[TEN_INITIAL](gx1/audit/native_m5_post_hit_ten_initial_v1.py) er avsluttet
+og forbrukt. Sekvensmodellen gikk gjennom alle 708 466 TRAIN-rader i 2015–2024
+på GPU med fryste vekter. Alle 2 772 batcher hadde støtte for alle tapsledd.
+Minste antall observerte ledd per batch var 44 for første treff, 273 for
+motsatt treff og 378 for sluttkursretning. Flere observasjoner kan tilhøre
+samme utstedelse. Gjennomsnittlige bidrag til tap per utstedelse var
+1,805773, 2,904274 og 0,593010. Årssummene stemte med de uavhengige
+telleverkene for alle ti år. Første og siste batch i alle år ga gradient
+på hvert utgangshode. RNG og vekter var uendret. Ingen DEV eller TEST.
+
+Kilde `50ae72609`, terminal `de961cd1bcc3`, arkiv 337 og 10. 120 tester
+bestod først. En syntetisk sannsynlighet var ugyldig, og den avvises
+fortsatt. Alle fem berørte tester bestod med korrigert eksempel.
+1 456 sekunder på GPU, samme oppstart 113 uten omstart.
+Se `paired_path_goal.evidence.post_hit_ten_initial`. Ingen trening eller
+dokumentert retningsfordel fra INITIAL.
+
+Neste steg er å kontrollere AdamW, lagring og gjenopptak ved første
+årsgrense i tiårsoppsettet. Lås krav før en full epoke på 2 772 steg.
+Behold arkitektur, tapsfunksjon, læringsrate og alle innganger.
+Vurder tidsdelte TRAIN-par og nyere markeder før opptrapping til
+3, 5, 10 og eventuelt 30 epoker. Ingen finjustering på de 48 parene.
+
 ### Identisk gjenoppretting og bekreftet bruk av kategorier
 
 [RESTORE](gx1/audit/native_m5_post_hit_restore_v1.py) er avsluttet og
@@ -58,10 +83,6 @@ Alle 708 466 rader inngår én gang i planen for en full epoke.
 `paired_path_goal.direction_program.decade.first_pass`. Kilde `2dd794b81`,
 terminal `514c2f4ce35e`, arkiv 334 og 7. 113 tester. 169 sekunder på CPU.
 Samme oppstart 113. Ingen omstart.
-
-Neste steg er [full INITIAL](gx1/audit/native_m5_post_hit_ten_initial_v1.py)
-for 2015–2024 med alle 708 466 utstedelser. Kontroller tap, årsgrenser,
-gradienter og reell støtte i alle 2 772 batcher før en treningsplan.
 
 ### Åtte starttilstander med identiske trenbare vekter
 
