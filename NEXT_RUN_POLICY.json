@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
-        "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/TERMINAL.json",
+        "sha256": "12be34c828fe6c4d9299f567e0e1911ec8ff0552500a86c0a1229c0ce0c5b644"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Frozen pilot, TRAIN 2021 prefix and TRAIN 2024. Rejected on proper losses and ordered opposite Brier. No update, DEV, TEST or scale.",
+      "latest_terminal_evidence_scope": "TRAIN 2024 fixed year boundaries, primary step 831 lost to always UP by seven. No updates, DEV, TEST or scale.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_drscore",
+      "latest_terminal_role": "paired_passage_post_hit_years",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8994,6 +8994,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001/TERMINAL.json",
           "sha256": "9e526aed94e8de8f363ee1b3e3d3a2d7378632c009f53e4f226ccb88a9b63cc3"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_years_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/CLAIM.json",
+          "sha256": "7e8aea96fd00365f8d8b43130492bc031af870b1c9360a6b5836d06bc848ce70"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "8295e23c95e96edf9370231ae0e8a3bfc038d63fd0a94104fd07a4ac1c535dce"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_FINAL.receipt.json",
+          "sha256": "e1e1ee8d3930ab827ccab6861a686f4b5868f6b3fa8fbeb6a1e92bdf6bf8185d"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PLAN.json",
+          "sha256": "b5bf2e1c1516910d8497535e441b0eed4f0047497dcd865b4c467723f5a9184f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PREFLIGHT.json",
+          "sha256": "96aba80925d49e7d4da618b802ae3cc17a5dede21d86c2103c87c3cfbba8a53b"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "b633313bebcf7a51c20a887af3f89b890d1ed4894f4136349e8e98dcd576f773"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/RESULT.json",
+          "sha256": "ccc6facc44aa439f34bbcd22f760fa15ca4cb4be9d71fa779953010c89a6d039"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE.receipt.json",
+          "sha256": "5767bc807aac0004179f9d553875e256c0cbc18f09dc9835432eab77e6f14317"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/TERMINAL.json",
+          "sha256": "12be34c828fe6c4d9299f567e0e1911ec8ff0552500a86c0a1229c0ce0c5b644"
         },
         "training_authorized": false
       },
@@ -14301,7 +14346,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
+      "next_action": "Isolate the +60 direction readout weight change between 554 and 831 on identical TRAIN 2024 issues at each frozen representation. Check level, discrimination and threshold separately before proposing another training intervention. Keep first and ordered heads intact and 1109 and PCONTRAST separate. No scale, DEV tuning or sealed TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14383,7 +14428,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T08:47:08.018404+00:00",
+      "observed_utc": "2026-12-21T09:09:11.208519+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -14427,7 +14472,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
+        "current_milestone": "Isolate the +60 direction readout weight change between 554 and 831 on identical TRAIN 2024 issues at each frozen representation. Check level, discrimination and threshold separately before proposing another training intervention. Keep first and ordered heads intact and 1109 and PCONTRAST separate. No scale, DEV tuning or sealed TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -50006,6 +50051,338 @@
             "training_authorized": false,
             "wall_seconds": 66.14926891999858
           },
+          "post_hit_years": {
+            "analysis": {
+              "2021": {
+                "both_correct": 17677,
+                "both_n": 35655,
+                "first_brier": 0.2500041735015106,
+                "mean_log_odds": -0.020209138659942297,
+                "monthly_call_range": [
+                  0.18074905011760448,
+                  0.43927893738140417
+                ],
+                "ordered_brier": 0.24783157825973506,
+                "step": 277,
+                "summary": {
+                  "accuracy": 0.49433528058063375,
+                  "auc": 0.5065368875814511,
+                  "balanced": 0.5035219379257465,
+                  "brier": 0.25024164422482004,
+                  "correct": 33510,
+                  "issued_up": 20252,
+                  "local_common_right": 33423,
+                  "log_loss": 0.6936306846405297,
+                  "mean_bias": -0.027222840835169182,
+                  "mean_p_up": 0.4951705031195131,
+                  "n": 67788,
+                  "recall_down": 0.7086422041018038,
+                  "recall_up": 0.29840167174968935,
+                  "separation": 0.00020589491535905058,
+                  "ties": 0,
+                  "up": 35412,
+                  "up_bias": -0.22735587419602293,
+                  "up_calls": 20000,
+                  "within": 0.5039916382972522
+                }
+              },
+              "2022": {
+                "both_correct": 18135,
+                "both_n": 35655,
+                "first_brier": 0.2500946063684834,
+                "mean_log_odds": 0.02299703010193545,
+                "monthly_call_range": [
+                  0.4594175426503533,
+                  0.7315538608198284
+                ],
+                "ordered_brier": 0.249449819730035,
+                "step": 554,
+                "summary": {
+                  "accuracy": 0.5122735587419602,
+                  "auc": 0.509503804047221,
+                  "balanced": 0.5086624382247996,
+                  "brier": 0.2498317571504866,
+                  "correct": 34726,
+                  "issued_up": 40375,
+                  "local_common_right": 34630,
+                  "log_loss": 0.6928108254324398,
+                  "mean_bias": -0.016360691109405412,
+                  "mean_p_up": 0.5060326528452769,
+                  "n": 67788,
+                  "recall_down": 0.42803311094638,
+                  "recall_up": 0.5892917655032193,
+                  "separation": 0.0005281202035342103,
+                  "ties": 0,
+                  "up": 35412,
+                  "up_bias": 0.05862394524104553,
+                  "up_calls": 39386,
+                  "within": 0.5066731124936291
+                }
+              },
+              "2023": {
+                "both_correct": 18580,
+                "both_n": 35655,
+                "first_brier": 0.2501153171435513,
+                "mean_log_odds": 0.0807220318752507,
+                "monthly_call_range": [
+                  0.8976234003656307,
+                  0.9519056261343013
+                ],
+                "ordered_brier": 0.24971340492509242,
+                "step": 831,
+                "summary": {
+                  "accuracy": 0.5222900808402667,
+                  "auc": 0.5097850681606229,
+                  "balanced": 0.503698484102879,
+                  "brier": 0.24943762525154128,
+                  "correct": 35405,
+                  "issued_up": 64599,
+                  "local_common_right": 35296,
+                  "log_loss": 0.6920217284880207,
+                  "mean_bias": -0.0018355018061161354,
+                  "mean_p_up": 0.5205578421485662,
+                  "n": 67788,
+                  "recall_down": 0.08858413639733136,
+                  "recall_up": 0.9188128318084265,
+                  "separation": 0.0004954237803256323,
+                  "ties": 0,
+                  "up": 35412,
+                  "up_bias": 0.39288664660411865,
+                  "up_calls": 62045,
+                  "within": 0.5084574766339476
+                }
+              },
+              "2024": {
+                "both_correct": 18456,
+                "both_n": 35655,
+                "first_brier": 0.24999692782383803,
+                "mean_log_odds": 0.04265845856366199,
+                "monthly_call_range": [
+                  0.5119765638462864,
+                  0.8593466424682396
+                ],
+                "ordered_brier": 0.2475378745529771,
+                "step": 1109,
+                "summary": {
+                  "accuracy": 0.5207853897444975,
+                  "auc": 0.5175303977959641,
+                  "balanced": 0.5115145944421097,
+                  "brier": 0.24941274793828305,
+                  "correct": 35303,
+                  "issued_up": 48784,
+                  "local_common_right": 35205,
+                  "log_loss": 0.6919717870968906,
+                  "mean_bias": -0.011132896825420735,
+                  "mean_p_up": 0.5112604471292616,
+                  "n": 67788,
+                  "recall_down": 0.3045156906350383,
+                  "recall_up": 0.7185134982491811,
+                  "separation": 0.0009696424553556904,
+                  "ties": 0,
+                  "up": 35412,
+                  "up_bias": 0.18512126040007082,
+                  "up_calls": 47961,
+                  "within": 0.5155085476165067
+                }
+              }
+            },
+            "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
+            "checkpoints": {
+              "2021": "07a1f47366fc269d9a93f17a900ee03e7385065ce799e526a3719d875e6d6d5b",
+              "2022": "907c42f9815e296528b40a0fa076fdc403e3f7c2aa10ee99ac08277e05f27369",
+              "2023": "a952339c11540c53147ad0bec78f3d3ea0e5b67811fe38b4516cb0fe8a3adb14",
+              "2024": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793"
+            },
+            "comparisons_831": {
+              "always_up": {
+                "delta": -0.00010326311441553078,
+                "hi": 0.004829233896782309,
+                "lo": -0.005035760125613371,
+                "weeks_higher": 27,
+                "weeks_lower": 25
+              },
+              "auc95": {
+                "hi": 0.5208681567615691,
+                "lo": 0.49870197955967666,
+                "weeks": 53
+              },
+              "di": {
+                "accuracy": {
+                  "delta": 0.015784504632088275,
+                  "hi": 0.029974224150191124,
+                  "lo": 0.0015947851139854283,
+                  "weeks_higher": 33,
+                  "weeks_lower": 20
+                },
+                "brier": {
+                  "delta": -0.000392588285123201,
+                  "hi": 0.00011074296478359854,
+                  "lo": -0.0008959195350300006,
+                  "weeks_higher": 25,
+                  "weeks_lower": 28
+                },
+                "log_loss": {
+                  "delta": -0.0007857962141003955,
+                  "hi": 0.00022236660263987604,
+                  "lo": -0.001793959030840667,
+                  "weeks_higher": 25,
+                  "weeks_lower": 28
+                },
+                "weeks": 53
+              },
+              "local": {
+                "delta": 0.024593815902812843,
+                "hi": 0.035514861876768514,
+                "lo": 0.01367276992885717,
+                "weeks_higher": 39,
+                "weeks_lower": 14
+              },
+              "prior": {
+                "accuracy": {
+                  "delta": -0.00010326311441553078,
+                  "hi": 0.004829233896782309,
+                  "lo": -0.005035760125613371,
+                  "weeks_higher": 27,
+                  "weeks_lower": 25
+                },
+                "brier": {
+                  "delta": -0.0004313985390043491,
+                  "hi": 4.3652952150404834e-05,
+                  "lo": -0.0009064500301591031,
+                  "weeks_higher": 20,
+                  "weeks_lower": 33
+                },
+                "log_loss": {
+                  "delta": -0.0008634963280525776,
+                  "hi": 8.822448862759404e-05,
+                  "lo": -0.0018152171447327493,
+                  "weeks_higher": 20,
+                  "weeks_lower": 33
+                },
+                "weeks": 53
+              }
+            },
+            "decision": "NO_SCALE_831_BELOW_ALWAYS_UP",
+            "delta_to_1109": {
+              "auc": {
+                "delta": 0.007745329635341247,
+                "hi": 0.014324284036093458,
+                "lo": 0.0011663752345890373,
+                "weeks": 53
+              },
+              "negative": {
+                "delta": 0.005781117838586369,
+                "hi": 0.013812510884750523,
+                "lo": -0.0022502752075777843,
+                "weeks": 53
+              },
+              "positive": {
+                "delta": 0.008321024126531906,
+                "hi": 0.01702085580863516,
+                "lo": -0.000378807555571346,
+                "weeks": 53
+              },
+              "within": {
+                "delta": 0.007051070982559138,
+                "hi": 0.01353024223710658,
+                "lo": 0.000571899728011695,
+                "weeks": 53
+              }
+            },
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_FINAL.receipt.json",
+              "sha256": "e1e1ee8d3930ab827ccab6861a686f4b5868f6b3fa8fbeb6a1e92bdf6bf8185d"
+            },
+            "final_members": 10,
+            "gates": {
+              "all_pass": false,
+              "checks": {
+                "always_up": false,
+                "auc": true,
+                "balanced": true,
+                "di_brier": true,
+                "di_log_loss": true,
+                "local": true,
+                "negative": true,
+                "positive": true,
+                "prior_brier": true,
+                "prior_log_loss": true
+              }
+            },
+            "limitation": "Same TRAIN 2024 issues. Steps 277, 554 and 831 have no 2024 optimizer rows but normalization and priors include 2024. Step 1109 and PCONTRAST were fitted on it. Readout decomposition is descriptive. No independent or economic conclusion.",
+            "native_forwards": 834,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PLAN.json",
+              "sha256": "b5bf2e1c1516910d8497535e441b0eed4f0047497dcd865b4c467723f5a9184f"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "8295e23c95e96edf9370231ae0e8a3bfc038d63fd0a94104fd07a4ac1c535dce"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "b633313bebcf7a51c20a887af3f89b890d1ed4894f4136349e8e98dcd576f773"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/RESULT.json",
+              "sha256": "ccc6facc44aa439f34bbcd22f760fa15ca4cb4be9d71fa779953010c89a6d039"
+            },
+            "shifts": {
+              "2022": {
+                "bias": 0.00015384453581646085,
+                "channel_deltas": {
+                  "attended_m5": 0.006864880461799042,
+                  "base": 0.015125617007753498,
+                  "fused": 0.015008575478050915,
+                  "gated_intercept": 0.00013626963912705364,
+                  "global": 0.0059169825580246286
+                },
+                "delta": 0.043206168761877745,
+                "hidden": 0.014517005368584874,
+                "weights": 0.028535318748396956
+              },
+              "2023": {
+                "bias": 0.0013554499601013958,
+                "channel_deltas": {
+                  "attended_m5": 0.006505832641783466,
+                  "base": 0.004044501015679708,
+                  "fused": 0.0202777273232087,
+                  "gated_intercept": 0.00015112343840542332,
+                  "global": 0.025390368660139922
+                },
+                "delta": 0.05772500177331526,
+                "hidden": -0.021411717611165778,
+                "weights": 0.07778127013772809
+              },
+              "2024": {
+                "bias": -0.0006970321537664859,
+                "channel_deltas": {
+                  "attended_m5": -0.005919549459201614,
+                  "base": -0.010079903109284563,
+                  "fused": -0.012104663657944896,
+                  "gated_intercept": -4.00512977839334e-05,
+                  "global": -0.009222374028977628
+                },
+                "delta": -0.038063573311588716,
+                "hidden": 0.02161968519987146,
+                "weights": -0.05898622708338916
+              }
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE.receipt.json",
+              "sha256": "5767bc807aac0004179f9d553875e256c0cbc18f09dc9835432eab77e6f14317"
+            },
+            "source_commit": "1a78730f0c6c43bbdbc57fd5d0c3a067168d452a",
+            "source_members": 305,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/TERMINAL.json",
+              "sha256": "12be34c828fe6c4d9299f567e0e1911ec8ff0552500a86c0a1229c0ce0c5b644"
+            },
+            "test_data_used": false,
+            "wall_seconds": 555.3724529989995
+          },
           "references": "Frozen pooled TRAIN law and DEV LONG and adjacent M5 direction on common known-side rows. Per-lead risk, observed cumulative outcomes and common side counts reconciled. No new DEV forward or independent confirmation.",
           "scale": "TRAIN 2021-2024, 283363 issues. Exact original 0.5 M5 ATR replay. Ordered masks and separate 1 ATR per native TF. Unambiguous first hits after 60 minutes: 70 control, 10374 M5, 65800 M15, 163461 H1, 162331 H4, 33299 D1. No model selection or training.",
           "sequence": "Native Transformer pass and independent restore exact on 12 boundary probes. TRAIN normalization, occurrence counts and ordered masks verified on 283363 rows. Eight families on all five timeframes reached the hidden representation on probes. No full forward or updates.",
@@ -50774,7 +51151,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -52176,8 +52553,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DRSCORE_20261221_001/TERMINAL.json",
-      "sha256": "af4ec4692379fb3214fc7ac3a0347b8e6894e930cba17f641a3392b7947488d4"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/TERMINAL.json",
+      "sha256": "12be34c828fe6c4d9299f567e0e1911ec8ff0552500a86c0a1229c0ce0c5b644"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -52185,9 +52562,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Frozen pilot, TRAIN 2021 prefix and TRAIN 2024. Rejected on proper losses and ordered opposite Brier. No update, DEV, TEST or scale.",
+    "latest_terminal_evidence_scope": "TRAIN 2024 fixed year boundaries, primary step 831 lost to always UP by seven. No updates, DEV, TEST or scale.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_drscore",
+    "latest_terminal_role": "paired_passage_post_hit_years",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -52200,7 +52577,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
+    "next_action": "Isolate the +60 direction readout weight change between 554 and 831 on identical TRAIN 2024 issues at each frozen representation. Check level, discrimination and threshold separately before proposing another training intervention. Keep first and ordered heads intact and 1109 and PCONTRAST separate. No scale, DEV tuning or sealed TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -52252,7 +52629,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T08:47:08.018404+00:00",
+    "observed_utc": "2026-12-21T09:09:11.208519+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -52523,7 +52900,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -55869,6 +56246,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001/TERMINAL.json",
       "sha256": "9e526aed94e8de8f363ee1b3e3d3a2d7378632c009f53e4f226ccb88a9b63cc3"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_years_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/CLAIM.json",
+      "sha256": "7e8aea96fd00365f8d8b43130492bc031af870b1c9360a6b5836d06bc848ce70"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "8295e23c95e96edf9370231ae0e8a3bfc038d63fd0a94104fd07a4ac1c535dce"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_FINAL.receipt.json",
+      "sha256": "e1e1ee8d3930ab827ccab6861a686f4b5868f6b3fa8fbeb6a1e92bdf6bf8185d"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PLAN.json",
+      "sha256": "b5bf2e1c1516910d8497535e441b0eed4f0047497dcd865b4c467723f5a9184f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_PREFLIGHT.json",
+      "sha256": "96aba80925d49e7d4da618b802ae3cc17a5dede21d86c2103c87c3cfbba8a53b"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "b633313bebcf7a51c20a887af3f89b890d1ed4894f4136349e8e98dcd576f773"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/RESULT.json",
+      "sha256": "ccc6facc44aa439f34bbcd22f760fa15ca4cb4be9d71fa779953010c89a6d039"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001_SOURCE.receipt.json",
+      "sha256": "5767bc807aac0004179f9d553875e256c0cbc18f09dc9835432eab77e6f14317"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_YEARS_20261221_001/TERMINAL.json",
+      "sha256": "12be34c828fe6c4d9299f567e0e1911ec8ff0552500a86c0a1229c0ce0c5b644"
     },
     "training_authorized": false
   },
@@ -64850,14 +65272,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep step 1109 and PCONTRAST separate. Diagnose the level and weak ranking of the original objective across the already saved TRAIN year-end checkpoints, measuring each against the same TRAIN 2024 window and local continuation. Use TRAIN only. No further pair loss, DEV tuning, sealed TEST or automatic scale.",
-  "observed_utc": "2026-12-21T08:47:08.018404+00:00",
+  "next_action": "Isolate the +60 direction readout weight change between 554 and 831 on identical TRAIN 2024 issues at each frozen representation. Check level, discrimination and threshold separately before proposing another training intervention. Keep first and ordered heads intact and 1109 and PCONTRAST separate. No scale, DEV tuning or sealed TEST.",
+  "observed_utc": "2026-12-21T09:09:11.208519+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_DRSCORE_REJECTED_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_YEARS_COMPLETE_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }

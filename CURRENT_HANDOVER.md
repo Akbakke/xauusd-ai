@@ -38,6 +38,56 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Årsskillet viser nivådrift og svakt retningsskille
+
+[YEARS](gx1/audit/native_m5_post_hit_years_v1.py) er avsluttet og forbrukt.
+Ingen oppskalering. Vi målte samme +5 til +60 på 67 788 avgjørbare
+TRAIN-rader fra 2024. 35 412 var OPP (52,24 %). Planen valgte steg 831
+på forhånd som siste steg uten oppdateringer på 2024. Året inngår i
+normalisering og grunnsannsynligheter. Steg 1 109 og PCONTRAST har
+begge trent på 2024. Se egen sammenligning nedenfor.
+
+| Steg | OPP-valg | Snitt P(OPP) | Riktige | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 277 | 29,50 % | 49,52 % | 33 510 | 29,84 / 70,86 % | 50,35 % | 0,50654 | 0,250242 | 0,693631 |
+| 554 | 58,10 % | 50,60 % | 34 726 | 58,93 / 42,80 % | 50,87 % | 0,50950 | 0,249832 | 0,692811 |
+| 831 | 91,53 % | 52,06 % | 35 405 | 91,88 / 8,86 % | 50,37 % | 0,50979 | 0,249438 | 0,692022 |
+| 1 109 | 70,75 % | 51,13 % | 35 303 | 71,85 / 30,45 % | 51,15 % | 0,51753 | 0,249413 | 0,691972 |
+
+**Ett av ti krav feilet.** Ved 831 fikk alltid OPP sju flere treff.
+OPP-valg varierte fra 89,76 til 95,19 % per måned. AUC innen negativt
+og positivt M5-fortegn var 0,50068 og 0,51624. Ved å utelate én av 53
+UTC-uker om gangen fikk vi beskrivende 95 % intervaller for AUC
+[0,49870, 0,52087], treff mot alltid OPP −0,010 [−0,504, +0,483]
+og treff mot siste lokale fortegn +2,459 [+1,367, +3,551] prosentpoeng
+på felles rader. Alle fire intervaller for Brier og loggtap mot
+TRAIN-grunnrate og M5-rater omfatter null. Etter trening på 2024 steg
+AUC med 0,00775. Brier for første og ordnet motsatt treff ble bedre,
+men riktige sluttretninger ved ordnet dobbeltreff falt fra 18 580 til
+18 456 av 35 655. Ingen uavhengig bekreftelse.
+
+**Hvor flyttet loggodds seg?** Symmetrisk oppdeling av endret snitt
+blant alle 70 343 planlagte utstedelser, uavhengig av senere fasit.
+
+| Steg | Endring | Utgangsvekter | Skjult representasjon | Konstantledd |
+|---|---:|---:|---:|---:|
+| 277 → 554 | +0,043206 | +0,028535 | +0,014517 | +0,000154 |
+| 554 → 831 | +0,057725 | +0,077781 | −0,021412 | +0,001355 |
+| 831 → 1 109 | −0,038064 | −0,058986 | +0,021620 | −0,000697 |
+
+Dette er en identitet. Endringen i snitt sier lite om rangeringen.
+Neste kontroll isolerer endringen i vektene for +60 på hver av de
+fryste representasjonene ved 554 og 831. Hold resten fast, bruk samme
+TRAIN-utstedelser og vis nivå, rangering og terskel hver for seg.
+Ingen valg på DEV, tilgang til TEST eller ny trening i kontrollen.
+
+**Kontrollspor.** Kilde `1a78730f0`, 110 kvalifiserte tester. Før start
+rettet vi forventet årsslutt fra 832 til 831 etter kontroll av faktisk
+plan. Terminal `12be34c828fe`, resultat `ccc6facc44aa`. 834 nye fryste
+fremoverpass på 555,37 s. Ingen oppdateringer. 305 og 10 arkivmedlemmer,
+månedssummer og begge oppdelinger kontrollert separat.
+Se `paired_path_goal.evidence.post_hit_years`.
+
 ### Forkast rangeringstillegget etter den parede piloten
 
 [DRSCORE](gx1/audit/native_m5_post_hit_drscore_v1.py) er avsluttet
@@ -86,18 +136,7 @@ Ingen tilgang til TEST.
 **Kontroll.** Kilde `c6e30d96a`, 123 tester, terminal `af4ec4692379`
 og resultat `de808c459e88`. 620 fryste fremoverpass på 421,09 s,
 ingen oppdateringer. 301 og 10 arkivmedlemmer kontrollert lokalt.
-Se `paired_path_goal.evidence.post_hit_drscore`. Hold treningsporten
-lukket. [YEARS](gx1/audit/native_m5_post_hit_years_v1.py) måler
-på samme 2024-rader ved opprinnelig steg 277, 554 og 831. Gjenbruk
-steg 1 109 og PCONTRAST. Primært steg 831 er siste oppdatering før
-2024. Alle år inngår i de opprinnelige grunnsannsynlighetene og
-normaliseringen. Skill nivå og rangering. Fordel skift i gjennomsnittlig
-loggodds symmetrisk på endret utgangsvekt og endret representasjon,
-med konstantleddet separat. Dette er en regnskapsidentitet.
-Krev på 831 lavere Brier og loggtap enn både TRAIN-prior og empiriske
-M5-rater, bedre treff enn alltid OPP og lokalt fortegn samt balansert
-treff og AUC over 50 %, også AUC innen begge M5-fortegn. Ingen valg
-av sjekkpunkt, DEV, TEST, videre trening eller skalering.
+Se `paired_path_goal.evidence.post_hit_drscore`.
 
 ### Læringsmål for retning innen samme M5-fortegn
 
