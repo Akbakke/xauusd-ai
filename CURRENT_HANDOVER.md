@@ -119,6 +119,15 @@ Prøv deretter én begrunnet endring av læringsmålet. Bevar første treff,
 ordnet vending, samtlige indikatorfamilier og tidsrammer. Ingen valg
 på DEV, ingen TEST og ingen automatisk oppskalering.
 
+**Kontroll innen hvert M5-fortegn.** [POST_HIT_DI](gx1/audit/native_m5_post_hit_di_v1.py)
+sammenligner uendrede prognoser mot både videreføring og motsatt M5-DI,
+samt siste lokale fortegn på felles støtte. For sannsynligheter brukes
+de to observerte TRAIN-andelene fra POST_HIT_REGIME. Skill OPP-valg
+fra gjennomsnittlig sannsynlighet og beregn rangering innen hvert fortegn.
+Fordel endringen i begge mål mellom direkte globalledd og rest ved å
+beregne snittet av begge rekkefølgene. Vis ukeusikkerhet, timeavstand og
+kjente dobbeltreff separat. Ingen tilpasning, utvalg eller oppskalering.
+
 ### OPP-skjevhet og beslutningsgrense
 
 **Forkast grensen på 50,3145 %.** Behold fryst PCONTRAST med 50 %
