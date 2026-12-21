@@ -38,6 +38,42 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Fryste modeller på to datagrunnlag
+
+[TEN_PROVIDER](gx1/audit/native_m5_post_hit_ten_provider_v1.py) er avsluttet
+og forbrukt. Gjenoppretting på CPU bevarte sluttvekter, AdamW og lagret
+RNG ved steg 2 772 og 1 109. Hver modell beholdt sin egen normalisering.
+På de 283 363 felles TRAIN-radene i 2021–2024 stemte klokke og vindusgrenser
+på alle fem tidsrammer. Samme 1 109 planlagte oppdateringer med ekte
+årsrester og felles læringsinnstillinger. Ingen ny avspilling av trening.
+
+Første, midtre og siste rad per år ga identiske ni inndata fra begge
+kilder og, for hver modell, identisk skjult representasjon, alle tre
+utganger og utstedte sannsynligheter. Tiårsmodellens sluttkursutgang
+gjenskapte TEN_AUDIT. På den nyere kilden ble 70 657 tidsstempler i
+2025 og 34 658 i 2026 kontrollert for inndatadekning og siste lukkede
+stolpe. Ingen senere prognoser, utfallsfiler eller TEST i denne kontrollen.
+191 tester, kilde `a55873f91`, terminal `e604f926db72`, 331 kildefiler
+uendret, arkiv 356 og 5. Se `paired_path_goal.evidence.post_hit_ten_provider`.
+
+**Klar for videre trening?** Én hel tiårsepoke er teknisk verifisert.
+Ingen oppskalering eller påvist edge. Behold kravene som ble låst før
+treningen i `paired_path_goal.direction_program.decade.one_epoch_gate`.
+
+1. Kontroller målingen av første treff med konkurrerende utfall ved +60
+   og Brier for ordnet vending per side på samme rader. Bind tidligere
+   TRAIN-grenser og PCONTRAST separat fra sekvensmodellen ved steg 1 109.
+2. Sammenlign start i 2015 og 2021 før hvert av årene 2022, 2023 og 2024.
+   Kutt både inndata og utfall, tilpass normalisering på nytt innenfor
+   hvert kutt. Årspunkter fra full trening har sett statistikk fra senere
+   tid. Mål +5 til +60, første treff med konkurrerende utfall ved +60 og
+   Brier for vending per side. Løpende tap over 288 horisonter er utilstrekkelig.
+   Sjekk OPP-skjevhet, begge retninger og regimer med usikkerhet i ukeblokker.
+3. Bruk bare fryste sluttmodeller og like rader i gjenbrukt DEV 2025 og
+   første halvår 2026, med andre kvartal og juni særskilt. Ingen ny
+   tiårsscore på DEV ennå. Urørt nyere bekreftelse utenfor TEST og netto
+   mot FLAT, HOLD, LONG og lokal videreføring gjenstår. TEST er forseglet.
+
 ### Tiårsperioden har ulike handelspauser
 
 [TEN_CLOCK](gx1/audit/native_m5_post_hit_ten_clock_v1.py) er avsluttet og
@@ -51,27 +87,6 @@ Ingen imputering eller nye filtre. Blant de 2 134 delvis dekkede siste
 D1-stolpene har 279 også hull utenfor pausen. Årsakene er uavklart.
 108 tester bestod. 329 kildefiler uendret, arkiv 338 og 7. Terminal
 `1587056908d2`, kilde `894031959`. Se `paired_path_goal.evidence.post_hit_ten_clock`.
-
-**Klar for videre trening?** Én hel tiårsepoke er teknisk verifisert.
-Ingen oppskalering eller påvist edge. Behold kravene som ble låst før
-treningen i `paired_path_goal.direction_program.decade.one_epoch_gate`.
-
-1. [Tidligere scoring](gx1/audit/native_m5_post_hit_score_v1.py) krever
-   steg 1 109 og samme datagrunnlag. Bind de nye vektene ved 2 772 til
-   den opprinnelige tiårsnormaliseringen. Verifiser separate nyere inndata
-   på felles TRAIN-tider helt til modellens utdata på alle fem tidsrammer.
-   Ingen ny tilpasning. Kontroller fireårsbanen før gjenbruk. Rapporter
-   steg 1 109 og PCONTRAST separat.
-2. Sammenlign start i 2015 og 2021 før hvert av årene 2022, 2023 og 2024.
-   Kutt både inndata og utfall, tilpass normalisering på nytt innenfor
-   hvert kutt. Årspunkter fra full trening har sett statistikk fra senere
-   tid. Mål +5 til +60, første treff med konkurrerende utfall ved +60 og
-   Brier for vending per side. Løpende tap over 288 horisonter er utilstrekkelig.
-   Sjekk OPP-skjevhet, begge retninger og regimer med usikkerhet i ukeblokker.
-3. Bruk bare fryste sluttmodeller og like rader i gjenbrukt DEV 2025 og
-   første halvår 2026, med andre kvartal og juni særskilt. Ingen ny
-   tiårsscore på DEV ennå. Urørt nyere bekreftelse utenfor TEST og netto
-   mot FLAT, HOLD, LONG og lokal videreføring gjenstår. TEST er forseglet.
 
 ### Fryst sluttmodell og faktisk TRAIN-dekning
 
