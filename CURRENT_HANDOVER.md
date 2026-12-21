@@ -78,10 +78,19 @@ helvertkontroll på Windows-oppstart 113 med tre verifisert inaktive
 oppgaver. 556 fryste fremoverpass på 402,18 s, null oppdateringer.
 Terminal `f54e2389911d`, resultat `0f321a08c9e0`, 308 og 10
 arkivmedlemmer verifisert. Identiske opprinnelige månedsresultater.
-Se `paired_path_goal.evidence.post_hit_swap`. Undersøk om en enkelt
-regularisert beregning av sluttretning fra lagrede skjulte tilstander
-gir bedre rangering senere i TRAIN. Lås underperioder, kontroll og
-avvisningskrav før tilpasning. Ingen ny epoke eller bruk av TEST.
+Se `paired_path_goal.evidence.post_hit_swap`. [PRESID](gx1/audit/native_m5_post_hit_residual_v1.py)
+tester én lineær korreksjon til fryst PCONTRAST. Bruk alle 128 skjulte
+koordinater relativt til siste uke før utstedelsen. Tilpass bare på
+TRAIN 2021–2023 med samme månedsvekting og fire Newton-steg. Ingen
+justering av konstantledd. L2-styrken er gjennomsnittlig diagonal
+i startens Hesse-matrise. Lagre og kontroller før TRAIN 2024 åpnes.
+Begge referansene har lært på 2024. Ingen uavhengig bekreftelse.
+Krev bedre AUC, balansert treff, vanlig treff, Brier, loggtap og absolutt
+OPP-avvik samlet og som månedssnitt mot PCONTRAST. Bevar første og
+ordnet treff og minst like mange riktige sluttretninger ved dobbeltreff.
+Krev begge tap under TRAIN-prior, treff over alltid OPP og lokalt fortegn
+samt AUC og balansert treff over 0,5. Forkast ved avvik. Ingen ny epoke,
+DEV eller TEST.
 
 ### Årsskillet viser nivådrift og svakt retningsskille
 
