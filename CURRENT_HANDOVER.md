@@ -38,6 +38,31 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Fryst sluttmodell og faktisk TRAIN-dekning
+
+[TEN_AUDIT](gx1/audit/native_m5_post_hit_ten_audit_v1.py) er forbrukt.
+En separat CPU-prosess gjenskapte hele sluttilstanden med CUDA-RNG bevart
+som bytes. Prognosene på tre faste punkter per år bestod sjekker av
+sannsynlighet, retning og utstedelsesklokke. Dette er ingen prestasjonsmåling.
+Kilde `47327d076`, terminal `715a38219eb1`, arkiv 342 og 7, 130 tester.
+Se `paired_path_goal.evidence.post_hit_ten_audit`.
+
+31 052 av 708 466 utfall mangler. 5 935 overlapper ukestenging. På øvrige
+mangler +5 alene 352 ganger, begge endepunkter 1 992 ganger og +60 alene
+22 773 ganger. Alle 2 288 tilfeller med bare +60 ukjent i 2024 ligger i
+New York-økten. Økter kan overlappe. Blant ulike sist brukte barer mangler
+minst ett M5-intervall utenfor ukestenging i 290 av 236 262 M15, 434 av
+59 200 H1, 2 295 av 15 437 H4 og 2 134 av 2 582 D1. En daglig pause er
+ikke nødvendigvis en kildefeil. Ingen felt eller rader er fjernet.
+Ved H=L er 260 av 708 466 kontekstverdier for andel av prisintervallet
+lagret som null og korrekt maskert. Finitt er ikke nok til å telle feltet
+som observert. D1-feltet `session_change_flag` er konstant null etter
+definisjonen. Gradient i et felt beviser ikke variasjon i data.
+
+Avklar konsentrasjonen av hull mot den tidligere definerte daglige
+NY-pausen på TRAIN. Ingen kalenderendring ut fra hull. Før opptrapping
+må sammenlignbare prognoser og tidsdelte TRAIN-par verifiseres.
+
 ### Én hel tiårsepoke er fullført og fryst
 
 [TRESUME](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
@@ -60,12 +85,6 @@ Komplette per-steg-målinger før 2024 mangler etter avbruddet.
 én arm og tidligere paret kode. Faktiske AdamW-grupper kontrolleres nå.
 Separat vektkrymping med lr 1e−4 og decay 1e−4 rundes bort i FP32.
 Bekreftet med nullgradient mot FP64. Ingen automatisk endring i oppskrift.
-
-Etterprøv den fryste [sluttmodellen og TRAIN-dekningen](gx1/audit/native_m5_post_hit_ten_audit_v1.py).
-Kontroller årsakene til ukjente utfall og faktisk dekning innen hver
-tidsramme. 30 forhåndsvalgte utstedelser er bare en funksjonskontroll.
-Kvalifiser senere innganger og referansene separat. Årsvekter fra hele
-TRAIN kan ikke dokumentere fremovervalidering. Ingen automatisk skalering.
 
 ### Tiårsepoken ble avbrutt etter ni sikre kontrollpunkter
 
