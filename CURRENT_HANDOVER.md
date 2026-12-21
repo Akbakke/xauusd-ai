@@ -38,6 +38,24 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Gradientkontroll 001 stanset før første årsresultat
+
+LEAD_GRAD 001 er avsluttet og forbrukt. Første tilbakeføring på GPU
+krevde innstilling av cuBLAS før PyTorch-start for deterministiske
+beregninger. Ingen resultatfil eller modellendring. Bevar kravet til
+determinisme og rett kun oppstarten i denne ruten. Kilde `ae07c2f04`,
+terminal `05e5fd58cc0f`, arkiv 323 og 9. Ingen omstart, DEV eller TEST.
+
+Kvalifiser en ny engangsplan med samme faglige protokoll og data.
+[LEAD_GRAD](gx1/audit/native_m5_post_hit_lead_grad_v1.py) isolerer
+gradientene inn i den delte representasjonen på alle TRAIN-rader ved
+fryst steg 1 109. Bruk de lagrede representasjonene og det opprinnelige
+utgangslaget. Sammenlikn like vekter med halv samlet vekt til første time
+og halv til resten av døgnet. Behold samme masker og nevner. Krev at bedre
+lokal retning også vises uten eget +60-bidrag. Mål første treff, vendinger,
+begge sider, måneder, Q4 og timesavstand. Ingen vektoppdatering, DEV eller
+TEST. En lokal gradient kan ikke dokumentere prognosegevinst.
+
 ### Spredningen forklarer 71 % av økningen i OPP-valg
 
 [DI_SCALE](gx1/audit/native_m5_post_hit_di_scale_v1.py) er avsluttet
@@ -81,15 +99,6 @@ separat. Ingen gjentatt kjøring. Kilde `e07e4f6c4`, terminal
 `191ed8f81cbc`, resultat `5a3c86f9ea09`. Arkiv 316 og 10.
 Oppstart 113, tre bekreftet inaktive oppgaver. Ingen omstart,
 vektendring, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_di_scale`.
-
-[LEAD_GRAD](gx1/audit/native_m5_post_hit_lead_grad_v1.py) isolerer
-gradientene inn i den delte representasjonen på alle TRAIN-rader ved
-fryst steg 1 109. Bruk de lagrede representasjonene og det opprinnelige
-utgangslaget. Sammenlikn like vekter med halv samlet vekt til første time
-og halv til resten av døgnet. Behold samme masker og nevner. Krev at bedre
-lokal retning også vises uten eget +60-bidrag. Mål første treff, vendinger,
-begge sider, måneder, Q4 og timesavstand. Ingen vektoppdatering, DEV eller
-TEST. En lokal gradient kan ikke dokumentere prognosegevinst.
 
 ### Forkast kombinasjonen med M5-DI
 

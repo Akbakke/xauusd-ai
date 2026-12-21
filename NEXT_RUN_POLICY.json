@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
-        "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
+        "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "TRAIN 2022-24 only, 24/77 failed. Smaller dispersion explains 2747 of 3884 extra 2024 UP calls but historical rescaling still missed 688 DOWN outcomes vs WALK. No scaling.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_di_scale",
+      "latest_terminal_evidence_scope": "No metric. Deterministic GPU gradient requires cuBLAS workspace configured before PyTorch startup. Original consumed, no relaunch.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_post_hit_lead_grad",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8908,6 +8908,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
           "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_lead_grad_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/CLAIM.json",
+          "sha256": "6c70a5bb2e731ec8776dc143bdab7e371746deaac6ae2cae1227e3d1b1be1082"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "19564c8f045ca21e423cb36c672ac9302bb001d71517b14fa05e7f0870ab0931"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_FINAL.receipt.json",
+          "sha256": "7f18f90acf8e95be1eed7c5ab240cd2ae85c24e0446e8d3a20310374cddbe45a"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_PLAN.json",
+          "sha256": "18efe3074bf13a83d56151fe32a05d1c7be6bac4393f0398d9101be1cecf72d2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_PREFLIGHT.json",
+          "sha256": "52524e248bca8748bd8cd97638521a27065ae472f0ad21e5910f568f7641cbb4"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "11476ffe3224d3f0d66cc78d0abb59e2b56805a32715adbe77b9273b679d1326"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE.receipt.json",
+          "sha256": "30a88a5ece7048ad15c2aa78854cb5d91b063c20b70608809a66d4cf9ba484a3"
+        },
+        "state": "ABORTED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
+          "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
         },
         "training_authorized": false
       },
@@ -14910,7 +14951,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
+      "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14992,7 +15033,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T11:38:04.050007+00:00",
+      "observed_utc": "2026-12-21T11:47:30.932994+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -15036,7 +15077,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
+        "current_milestone": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -50135,6 +50176,45 @@
             ],
             "wall_seconds": 686.1975807830022
           },
+          "post_hit_lead_grad_abort": {
+            "decision": "ABORTED_CONSUMED_NO_METRIC",
+            "dev_scored": false,
+            "failure": "Deterministic behavior was enabled with either `torch.use_deterministic_algorithms(True)` or `at::Context::setDeterministicAlgorithms(true)`, but this operation is not deterministic because it uses CuBLAS and you have CUDA >= 10.2. To enable deterministic behavior in this case, you must set an environment variable before running your PyTorch application: CUBLAS_WORKSPACE_CONFIG=:4096:8 or CUBLAS_WORKSPACE_CONFIG=:16:8. For more information, go to https://docs.nvidia.com/cuda/cublas/index.html#results-reproducibility",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_FINAL.receipt.json",
+              "sha256": "7f18f90acf8e95be1eed7c5ab240cd2ae85c24e0446e8d3a20310374cddbe45a"
+            },
+            "final_members": 9,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_PLAN.json",
+              "sha256": "18efe3074bf13a83d56151fe32a05d1c7be6bac4393f0398d9101be1cecf72d2"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "19564c8f045ca21e423cb36c672ac9302bb001d71517b14fa05e7f0870ab0931"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "11476ffe3224d3f0d66cc78d0abb59e2b56805a32715adbe77b9273b679d1326"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE.receipt.json",
+              "sha256": "30a88a5ece7048ad15c2aa78854cb5d91b063c20b70608809a66d4cf9ba484a3"
+            },
+            "source_commit": "ae07c2f0455f07e14199416ca472a29574263c39",
+            "source_members": 323,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
+              "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
+            },
+            "test_data_used": false,
+            "trainer_log": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001.trainer.ATsmr9Ce.log",
+              "sha256": "e28ce2319eb8b79b891bba5066f93a64bf38f0bba0450125d42e8a9f7beb0192"
+            },
+            "wall_seconds": 24.44840498299891
+          },
           "post_hit_level": {
             "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
             "decision": "REJECT_WHOLE_GAP_CENTERING_2025_LOSS_WORSE",
@@ -55558,9 +55638,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -56961,8 +57041,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001/TERMINAL.json",
-      "sha256": "191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
+      "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -56970,9 +57050,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "TRAIN 2022-24 only, 24/77 failed. Smaller dispersion explains 2747 of 3884 extra 2024 UP calls but historical rescaling still missed 688 DOWN outcomes vs WALK. No scaling.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_di_scale",
+    "latest_terminal_evidence_scope": "No metric. Deterministic GPU gradient requires cuBLAS workspace configured before PyTorch startup. Original consumed, no relaunch.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_post_hit_lead_grad",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -56985,7 +57065,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
+    "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -57037,7 +57117,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T11:38:04.050007+00:00",
+    "observed_utc": "2026-12-21T11:47:30.932994+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -57307,9 +57387,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -60568,6 +60648,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INITIAL_20261220_001/TERMINAL.json",
       "sha256": "fdc10b590da64292e93e1b77063c2dc40fb979a2d4487b54d00617367bbe8e76"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_lead_grad_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/CLAIM.json",
+      "sha256": "6c70a5bb2e731ec8776dc143bdab7e371746deaac6ae2cae1227e3d1b1be1082"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "19564c8f045ca21e423cb36c672ac9302bb001d71517b14fa05e7f0870ab0931"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_FINAL.receipt.json",
+      "sha256": "7f18f90acf8e95be1eed7c5ab240cd2ae85c24e0446e8d3a20310374cddbe45a"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_PLAN.json",
+      "sha256": "18efe3074bf13a83d56151fe32a05d1c7be6bac4393f0398d9101be1cecf72d2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_PREFLIGHT.json",
+      "sha256": "52524e248bca8748bd8cd97638521a27065ae472f0ad21e5910f568f7641cbb4"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "11476ffe3224d3f0d66cc78d0abb59e2b56805a32715adbe77b9273b679d1326"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001_SOURCE.receipt.json",
+      "sha256": "30a88a5ece7048ad15c2aa78854cb5d91b063c20b70608809a66d4cf9ba484a3"
+    },
+    "state": "ABORTED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001/TERMINAL.json",
+      "sha256": "05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470"
     },
     "training_authorized": false
   },
@@ -70244,14 +70365,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject rescaling and stop output adjustments. Measure +60 directional gradients against early and later close targets in the shared sequence representation, frozen step 1109 TRAIN only. Prebind uniform 288-lead control vs equal total scheduled weight on first hour and remaining 23 hours, keeping unknowns masked and no new forward training. Check both sides and gradients for first and opposite before any pilot. No scale, DEV, TEST or economic claims.",
-  "observed_utc": "2026-12-21T11:38:04.050007+00:00",
+  "next_action": "Qualify a distinct exact plan with deterministic cuBLAS configuration in this frozen route and identical study protocol. No training, DEV or TEST.",
+  "observed_utc": "2026-12-21T11:47:30.932994+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_DI_SCALE_REJECTED_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_LEAD_GRAD_ABORTED_NO_METRIC",
   "tf32_allowed": false,
   "training_enabled": false
 }
