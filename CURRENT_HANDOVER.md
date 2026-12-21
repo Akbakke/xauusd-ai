@@ -38,6 +38,55 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Terskelen forsterker nivåfeilen
+
+[TEN_BLOCKS](gx1/audit/native_m5_post_hit_ten_blocks_v1.py) er avsluttet og
+forbrukt. Hele utvalget og 49 grupper per vindu. Begge retninger, faktisk
+dekning, alle fem tidsrammer, regimer, volatilitet og økter. Alle 18
+månedsresultater gjenskapt fra de to fryste filene. Ingen refit.
+Kilde `34a10f8ea`, terminal `e86c9ed833af`, arkiv 346 og 5, 126 tester.
+Se `paired_path_goal.evidence.post_hit_ten_blocks`.
+
+**Nivå og valg.** Ved steg 2 772 i Q2 var 47,65 % av ulike par OPP.
+TRAIN-grunnnivået var 50,35 %, gjennomsnittlig prognose 51,14 % og
+OPP-valgene 73,90 %. Avviket på +26,25 prosentpoeng består av +2,70 fra
+grunnnivået, +0,78 fra modellens endring i sannsynlighet og +22,76 fra
+overgangen til valg ved 50 %. I juni var bidragene +4,37, +1,05 og
++27,94. Dette er en oppdeling av avviket. Den viser ikke hva som skapte
+det. Rangeringen hjalp i Q2, men feil i nivå og spredning ga høyere Brier.
+
+**Usikkerhet.** Felles fireukersblokker innen hvert vindu, 10 000 trekk.
+Ujusterte 95 % intervaller for Brier ved 2 772 minus 1 109. Negative
+forskjeller er bedre. Støtte krever 100 utfall og 100 valg per side
+over minst åtte uker. Udefinerte trekk gir uavklarte intervaller.
+
+| DEV | Brier-differanse | 95 % intervall | 95 % intervall, balansert treff 2 772 |
+|---|---:|---:|---:|
+| 2025 | −0,000198 | [−0,000340, −0,000069] | 49,76–51,02 % |
+| H1 2026 | −0,000068 | [−0,000456, +0,000189] | 49,56–50,95 % |
+| Q2 2026 | +0,000311 | [+0,000039, +0,000480] | 49,60–51,77 % |
+
+I Q2 var AUC 0,51791 med intervall [0,50919, 0,52670]. Tap for første
+treff gikk ned i alle tre perioder med intervaller helt under null.
+Ingen enkeltforverring bestod Holm-korreksjon over 750 sammenligninger.
+Det opphever ingen stoppkrav. Juni dekker bare fem kalenderuker.
+Regimene med størst støttet økning i Brier var M5–D1-mønstrene DUUDU
+i 2025 og DUUUD i H1 og Q2 2026. Hele H1 lå i høy volatilitet etter
+de fryste TRAIN-grensene. Ingen påstand om andre regimer i 2026.
+
+**Sterke signaler.** Den fryste PCONTRAST-grensen for 10 % dekket
+1 758 av 34 370 planlagte H1-utstedelser, 5,11 %. På alle 1 752 kjente
+ulike par valgte samtlige tre OPP. 945 gikk opp og 807 ned. Manglende
+NED-valg gjør fordelen uavklart. Ingen endring av grenser på DEV.
+
+**Videre arbeid på TRAIN.** Mål hvor mye overlappende utfall samler
+retningsgradienter innen hver kronologiske oppdatering. Bevar alle
+rader, fasit, grunnrater og årsrester. De 48 tidligere diagnoseparene
+er lukket for justering. Tiårsmodellen er forkastet for oppskalering.
+Årsdelte sammenligninger med egne tidligere normaliseringer før 2022,
+2023 og 2024 gjenstår. Ingen tilpasning på DEV, uavhengig bekreftelse,
+økonomisk fordel eller tilgang til TEST.
+
 ### Tiårsmodellen strøk på nyere markedsretning
 
 [TEN_SCORE](gx1/audit/native_m5_post_hit_ten_score_v1.py) er avsluttet og
@@ -64,14 +113,6 @@ for hver vendingsretning ble litt bedre i alle tre vinduene. Punktestimater.
 Tidligere TRAIN-grenser ble gjenskapt før DEV-prognosene ble lest.
 133 tester. 413 nye modellkall. Kilde `937b5eb8b`, terminal `44a7f2f8764c`,
 arkiv 373 og 12. Se `paired_path_goal.evidence.post_hit_ten_score`.
-
-**Neste kontroll.** Bruk de to lagrede prognosefilene for å måle utslag
-av nivå og terskel, usikkerhet i sammenhengende ukeblokker, signalstyrke
-og svakeste støttede regimer. Ingen justering på DEV. Sammenligning av
-startår med egne kutt og fersk normalisering før 2022, 2023 og 2024
-er fortsatt uavklart. Årspunkter med senere statistikk er uegnet.
-Ingen automatisk oppskalering. Uavhengig nyere bekreftelse utenfor TEST
-og netto mot FLAT, HOLD, LONG og lokal videreføring gjenstår.
 
 ### Fryste modeller på to datagrunnlag
 
