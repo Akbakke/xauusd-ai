@@ -81,11 +81,14 @@ og 576 gradientberegninger. Identiske prognoser og kontrollsum for
 modell og AdamW-tilstand. Håndregnet gradient avvek under 4,6 × 10⁻⁹.
 Steg 1 109 har sett 2024. Ingen ny pilot, DEV, TEST eller økonomisk måling.
 
-Neste kontroll skal isolere hvor mye av gradienten med opprinnelig lik
-vekt som flytter hele nivået i +60-logodds. Fjern kun denne komponenten
-beregnet på utstedte rader i første del av hvert par. Kontroller senere
-nivå, retningsskille, begge sider, første og motsatt treff og sene mål
-mot uendret kontroll før eventuell pilot.
+Neste kontroll er [SHIFT](gx1/audit/native_m5_post_hit_shift_v1.py).
+Bruk opprinnelig lik vekt og fjern kun gradientkomponenten som flytter
+gjennomsnittet i +60-logodds på planlagte utstedelser i første del.
+Gjenskap kontrollen i TRANSFER på de samme 48 parene. Sammenlikn både
+med lik lengde på gradientsteget og med opprinnelig skala. Krev bedre
+skille, positiv retningsvirkning, lavere absolutt nivåbevegelse og ingen
+svekkelse av første, motsatt eller senere mål. Ingen oppdatering,
+DEV eller TEST.
 
 ### Første time og retningsgradienten
 

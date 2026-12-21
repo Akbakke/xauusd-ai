@@ -275,7 +275,14 @@ def losses(out, y, clock, ordered):
     )
 
 
-def gradients(layer, head, x, y, clock, ordered, hidden):
+def level_loss(out, clock):
+    issued = clock[:, 0] & clock[:, g.AT]
+    need(issued.any(), "TRANSFER_ISSUED")
+    logits = out.close[:, g.AT].double()
+    return (logits[issued, 2] - logits[issued, 1]).mean()
+
+
+def gradients(layer, head, x, y, clock, ordered, hidden, *, level=False):
     weights = [
         p.detach().clone().requires_grad_(True) for p in (layer.weight, layer.bias)
     ]
@@ -284,6 +291,8 @@ def gradients(layer, head, x, y, clock, ordered, hidden):
     need(torch.allclose(u, hidden, rtol=2e-5, atol=5e-6), "TRANSFER_PROJECT")
     out = head(u)
     costs = losses(out, y, clock, ordered)
+    if level:
+        costs = (costs[:1] if ordered is None else costs) + (level_loss(out, clock),)
     vectors = []
     for i, v in enumerate(costs):
         dw, db = torch.autograd.grad(v, weights, retain_graph=i + 1 < len(costs))
@@ -294,6 +303,9 @@ def gradients(layer, head, x, y, clock, ordered, hidden):
             first, opp, early, at, late, _ = m.unbind(1)
             ref = first + opp + g.NEAR * (early + at) + g.FAR * late
             check = vectors[1]
+            if level:
+                ref = first + opp + early + at + late
+                check = vectors[0]
         else:
             ref = m[:, 5]
             check = vectors[0]
@@ -308,6 +320,16 @@ def gradients(layer, head, x, y, clock, ordered, hidden):
         exact = (ref * slope).T @ F.pad(x.double(), (0, 1), value=1.0)
         error = (check - exact).abs().max().item()
         need(torch.allclose(check, exact, atol=2e-8, rtol=1e-4), "TRANSFER_BACKWARD")
+        if level:
+            issued = clock[:, 0] & clock[:, g.AT]
+            r = head.close_weight.double().reshape(path.H, 3, -1)[g.AT]
+            d = (r[2] - r[1]) * issued[:, None] / issued.sum()
+            expected = (d * slope).T @ F.pad(x.double(), (0, 1), value=1.0)
+            error = max(error, (vectors[-1] - expected).abs().max().item())
+            need(
+                torch.allclose(vectors[-1], expected, atol=2e-8, rtol=1e-4),
+                "TRANSFER_LEVEL",
+            )
         mat = torch.stack(vectors).flatten(1)
         need(
             torch.isfinite(mat).all() and (mat.norm(dim=1) > 0).all(), "TRANSFER_FINITE"
@@ -315,7 +337,7 @@ def gradients(layer, head, x, y, clock, ordered, hidden):
         return mat, error
 
 
-def batch(model, provider, record, y, clock, sl, probe):
+def batch(model, provider, record, y, clock, sl, probe, *, level=False):
     layer = model.backbone.entry_q_joint_in
     rows = record["rows"][sl]
     captured = []
@@ -366,6 +388,7 @@ def batch(model, provider, record, y, clock, sl, probe):
         clock[sl].to("cuda:0"),
         ordered,
         hid[:, 0],
+        level=level,
     )
     return mat, float(max(errors)), err
 
@@ -471,7 +494,7 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
+def measure_pairs(p, guard, *, level_effects=None):
     refs = base.checked_reference(p)
     origins, provider, *remaining = w.build(p, guard)
     del remaining
@@ -513,10 +536,16 @@ def measure(p, guard):
         "TRANSFER_INPUT",
     )
     rows = []
+    level = level_effects is not None
+    compare = level_effects if level else effects
     for month, left, right in pairs:
-        source, e1, b1 = batch(model, provider, record, y, clock, left, False)
-        probe, e2, b2 = batch(model, provider, record, y, clock, right, True)
-        scores, norms = effects(source, probe)
+        source, e1, b1 = batch(
+            model, provider, record, y, clock, left, False, level=level
+        )
+        probe, e2, b2 = batch(
+            model, provider, record, y, clock, right, True, level=level
+        )
+        scores, norms = compare(source, probe)
         target = side[right]
         rows.append(
             dict(
@@ -539,6 +568,11 @@ def measure(p, guard):
         and all(p.grad is None for m in models.values() for p in m.parameters()),
         "TRANSFER_UNCHANGED",
     )
+    return rows
+
+
+def measure(p, guard):
+    rows = measure_pairs(p, guard)
     out = dict(
         pairs=rows,
         decision=verdict(rows),

@@ -2501,6 +2501,9 @@ configure_frozen_sequence_cuda_cache() {
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_TRANSFER_20261221_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_TRANSFER_20261221_001"
       export CUBLAS_WORKSPACE_CONFIG=:4096:8
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_SHIFT_20261221_001_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_SHIFT_20261221_001"
+      export CUBLAS_WORKSPACE_CONFIG=:4096:8
     fi
   fi
   if [[ $# -eq 8 && "$8" == --preflight ]]; then
