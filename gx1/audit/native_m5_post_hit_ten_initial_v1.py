@@ -223,7 +223,7 @@ def partition(p, guard, year, record, provider):
     return rows, targets, clock
 
 
-def expected(records, axes):
+def expected(records, axes, *, first_issue_ns=decade.END):
     def total(key):
         return torch.as_tensor(
             np.asarray([r[key] for r in records.values()], dtype=np.int64).sum(0),
@@ -235,7 +235,7 @@ def expected(records, axes):
         total("exposures"),
         total("events"),
         last_maturity_ns=max(x["last_target_maturity_ns"] for x in axes.values()),
-        first_issue_ns=decade.END,
+        first_issue_ns=first_issue_ns,
     )
     logp = torch.log_softmax(
         a.risk.pooled_prior(total("first_risk")).log().float().double(), dim=-1

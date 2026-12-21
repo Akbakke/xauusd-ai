@@ -136,11 +136,11 @@ def plan():
     )
 
 
-def build(p, guard):
+def build(p, guard, *, key=KEY):
     a.reset()
     provider = prefix.s.check.load_provider(p, "archive", guard)
-    start = read(p["starts"])["starts"][KEY]
-    model, before = init.cold.restore(p, KEY, start, guard, provider)
+    start = read(p["starts"])["starts"][key]
+    model, before = init.cold.restore(p, key, start, guard, provider)
     need(
         w.digest(before) == p["initial_sha256"]
         and not torch.cuda.is_initialized()
@@ -211,7 +211,7 @@ def check_result(out, p):
         observed.tolist() == [int(np.sum(counts[k])) for k in ("first_risk", "exposures", "counts")],
         "PREFIX_INITIAL_EVENTS",
     )
-    want = init.expected({"2021": counts}, {"2021": axis})["2021"]
+    want = init.expected({"2021": counts}, {"2021": axis}, first_issue_ns=init.warm.cut_ns(CUT))["2021"]
     init.check_year(r, p["schedule"][0], want)
     need(
         set(out["years"]) == {"2021"}
