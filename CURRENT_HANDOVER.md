@@ -38,6 +38,45 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Overlapp forsterker gradientene for retningsnivået
+
+[TEN_OVERLAP](gx1/audit/native_m5_post_hit_ten_overlap_v1.py) er avsluttet
+og forbrukt. Beregnet ved den opprinnelige tiårsmodellens INITIAL med
+708 466 TRAIN-rader i 2 772 oppdateringsgrupper, alle faktiske årsrester.
+For hvert av 288 tidspunkter målte vi endringen i tap ved lik og motsatt
+endring av OPP- og NED-konstanten. Autograd og håndberegning avvek
+maksimalt 2,2 × 10⁻¹⁸. Alle ti års tap stemte med tidligere GPU-måling
+innen 1,5 × 10⁻¹¹. Ingen endring av rekkefølge eller vekter.
+
+Tabellen viser summen av kvadrerte gradienter per batch etter sentrering
+innen året, delt på eksakt forventning ved tilfeldig fordeling av kjente
+utfall på de samme plassene. Ingen tilfeldig omfordeling ble kjørt.
+
+| Minutter | Faktor | Andel overlappende par i samme batch |
+|---|---:|---:|
+| 5 | 0,82 | 0 % |
+| 10 | 0,83 | 0 % |
+| 60 | 6,63 | 7,85 % |
+| 240 | 26,56 | 32,52 % |
+| 1 440 | 123,18 | 99,98 % |
+
+Ved +60 var faktoren mellom 5,07 og 7,82 i hvert av de ti årene.
+Grunnverdi 1 pluss 6,37 fra overlapp og minus 0,73 fra øvrige par,
+avrundet separat. Uten sentrering var gjennomsnittlig kvadrert gradient
+per tidshorisont 17,46 ganger større etter første time. Disse tallene
+gjelder bare retning i utgangslagets konstant ved start. Ingen årsaksdom
+om den ferdigtrente modellen. Kilde `4d28b835e`, terminal `31771338bc3a`,
+arkiv 350 og 5. 129 tester. Se `paired_path_goal.evidence.post_hit_ten_overlap`.
+
+**Neste steg på TRAIN.** Kontroller endringer i lagrede AdamW-momenter
+og faktiske retningsvekter ved årsgrensene. Avklar hvor mye av forskjellen
+mellom kort og lang horisont som følger med videre før endring av tapsmål.
+Bevar første treff og vendinger. Ikke gjenta den forkastede flettingen
+eller tilpass på de 48 lukkede diagnoseparene. Ingen oppskalering av
+tiårsmodellen. Sammenligninger med egen normalisering og modne utfall
+før 2022, 2023 og 2024, uavhengig bekreftelse og netto mot referansene
+gjenstår. Ingen tilpasning på DEV eller åpning av TEST.
+
 ### Terskelen forsterker nivåfeilen
 
 [TEN_BLOCKS](gx1/audit/native_m5_post_hit_ten_blocks_v1.py) er avsluttet og
@@ -78,14 +117,6 @@ de fryste TRAIN-grensene. Ingen påstand om andre regimer i 2026.
 1 758 av 34 370 planlagte H1-utstedelser, 5,11 %. På alle 1 752 kjente
 ulike par valgte samtlige tre OPP. 945 gikk opp og 807 ned. Manglende
 NED-valg gjør fordelen uavklart. Ingen endring av grenser på DEV.
-
-**Videre arbeid på TRAIN.** Mål hvor mye overlappende utfall samler
-retningsgradienter innen hver kronologiske oppdatering. Bevar alle
-rader, fasit, grunnrater og årsrester. De 48 tidligere diagnoseparene
-er lukket for justering. Tiårsmodellen er forkastet for oppskalering.
-Årsdelte sammenligninger med egne tidligere normaliseringer før 2022,
-2023 og 2024 gjenstår. Ingen tilpasning på DEV, uavhengig bekreftelse,
-økonomisk fordel eller tilgang til TEST.
 
 ### Tiårsmodellen strøk på nyere markedsretning
 

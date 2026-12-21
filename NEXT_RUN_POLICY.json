@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_20261221_001/TERMINAL.json",
-        "sha256": "e86c9ed833afedad425c43b654f27e10267921a562add6db8597329efbd9ec1f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
+        "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Paired 4-week intervals and bias accounting on 105315 reused DEV issues. Only UP calls on 1752 known unequal top-10-percent pairs in H1 2026. AUC and first-hit improvements do not qualify scaling. No refit or TEST.",
+      "latest_terminal_evidence_scope": "All 708466 TRAIN labels in original 2772 batches. Exact INITIAL close-bias contrast gradients and analytic no-permutation baseline. No forward, optimizer, DEV or TEST.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_ten_blocks",
+      "latest_terminal_role": "paired_passage_post_hit_ten_overlap",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -9727,6 +9727,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_INITIAL_20261221_001/TERMINAL.json",
           "sha256": "de961cd1bcc3ca15193c3f3b832123567a15f44b0a636ff02b9d90cfdd206d86"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_ten_overlap_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/CLAIM.json",
+          "sha256": "d68d57dac4634b7700f068ac8b275aebed80a19842ead8efd933541377c06743"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_FINAL.receipt.json",
+          "sha256": "9d42a23ba9f1c570ace99256b0e4193100dd217f810f212c3e7bb6949113ad1c"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PLAN.json",
+          "sha256": "7736404316eb9cf6bef11b14f9b6c1cd90701cf17feac28d2a6b53d7b6b78487"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PREFLIGHT.json",
+          "sha256": "4390ea64c013e3b97ad84b25955a28f84185803d8291b6d43f80874d91e0c69a"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "78b0cb1f257dc467319c1c6cd770a11a46dbf804b93d4c02c3ba8421968ae525"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/RESULT.json",
+          "sha256": "3072bfa471a95ae4cae51217884c8efb1dd9fa56c42766e2b0e3056c4ea79f86"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE.receipt.json",
+          "sha256": "db96961eea4ce0bb5ab4529bd97d62e2a39b4a47cfd37ba797debe8309bc1cd5"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
+          "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
         },
         "training_authorized": false
       },
@@ -15906,7 +15947,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the ten-year endpoint rejected for escalation. Use TRAIN alone to test whether overlapping horizons concentrate direction gradients within chronological updates. Preserve the 48 closed pairs. No tuning on DEV, TEST, trading or spending. Fresh earlier-only cuts required before any scale.",
+      "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -15988,7 +16029,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T21:19:46.508061+00:00",
+      "observed_utc": "2026-12-21T21:28:43.916604+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -16032,7 +16073,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the ten-year endpoint rejected for escalation. Use TRAIN alone to test whether overlapping horizons concentrate direction gradients within chronological updates. Preserve the 48 closed pairs. No tuning on DEV, TEST, trading or spending. Fresh earlier-only cuts required before any scale.",
+        "current_milestone": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -16115,6 +16156,10 @@
             "ten_clock_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
               "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
+            },
+            "ten_overlap_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/RESULT.json",
+              "sha256": "3072bfa471a95ae4cae51217884c8efb1dd9fa56c42766e2b0e3056c4ea79f86"
             },
             "ten_provider_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_PROVIDER_20261221_001/RESULT.json",
@@ -56661,6 +56706,118 @@
             "test_data_used": false,
             "wall_seconds": 1455.7258230379994
           },
+          "post_hit_ten_overlap": {
+            "annual_ratio_60": {
+              "2015": 5.071526763245226,
+              "2016": 6.432887360676063,
+              "2017": 6.653378501612677,
+              "2018": 6.667350917047256,
+              "2019": 6.338714254776002,
+              "2020": 6.2504370952858945,
+              "2021": 7.408061861801936,
+              "2022": 7.8199680007471635,
+              "2023": 6.971278561849273,
+              "2024": 6.710136874469005
+            },
+            "close_gradient_calls": 2772,
+            "decision": "OVERLAP_CONCENTRATES_INITIAL_CLOSE_BIAS_GRADIENTS",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_FINAL.receipt.json",
+              "sha256": "9d42a23ba9f1c570ace99256b0e4193100dd217f810f212c3e7bb6949113ad1c"
+            },
+            "final_members": 5,
+            "later_to_first_hour_power_ratio_per_lead": 17.46210682552127,
+            "limitation": "Exact finite-population description of the INITIAL directional bias parameter. No new ordering, forward, update or proof of learned weight motion, threshold behavior, generalization or improvement. Never reuse the closed 48 pairs.",
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PLAN.json",
+              "sha256": "7736404316eb9cf6bef11b14f9b6c1cd90701cf17feac28d2a6b53d7b6b78487"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PREFLIGHT.json",
+              "sha256": "4390ea64c013e3b97ad84b25955a28f84185803d8291b6d43f80874d91e0c69a"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "78b0cb1f257dc467319c1c6cd770a11a46dbf804b93d4c02c3ba8421968ae525"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/RESULT.json",
+              "sha256": "3072bfa471a95ae4cae51217884c8efb1dd9fa56c42766e2b0e3056c4ea79f86"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE.receipt.json",
+              "sha256": "db96961eea4ce0bb5ab4529bd97d62e2a39b4a47cfd37ba797debe8309bc1cd5"
+            },
+            "source_commit": "4d28b835e3da17c53bcdd01abf622ea856783eb5",
+            "source_members": 350,
+            "summary": {
+              "10": {
+                "expected": 698568.6165281681,
+                "known": 702801,
+                "observed": 579952.5397078976,
+                "other_excess": -118616.07682027051,
+                "overlap_excess": 0.0,
+                "overlap_pairs": 0,
+                "overlap_share": null,
+                "pairs": 88838789,
+                "variance_ratio": 0.8302012515108634
+              },
+              "1440": {
+                "expected": 553863.5091956838,
+                "known": 560122,
+                "observed": 68226843.49460377,
+                "other_excess": 2.0229405304417014,
+                "overlap_excess": 67672977.96246755,
+                "overlap_pairs": 65410715,
+                "overlap_share": 0.9999999701071162,
+                "pairs": 65424725,
+                "variance_ratio": 123.18349622577999
+              },
+              "240": {
+                "expected": 650615.0740316676,
+                "known": 654254,
+                "observed": 17282269.7588885,
+                "other_excess": -1617548.8025607571,
+                "overlap_excess": 18249203.487417594,
+                "overlap_pairs": 25133379,
+                "overlap_share": 1.0972572382730832,
+                "pairs": 77284793,
+                "variance_ratio": 26.562971638199883
+              },
+              "5": {
+                "expected": 701368.0661460739,
+                "known": 705622,
+                "observed": 574841.7569277321,
+                "other_excess": -126526.30921834172,
+                "overlap_excess": 0.0,
+                "overlap_pairs": 0,
+                "overlap_share": null,
+                "pairs": 89553157,
+                "variance_ratio": 0.8196006985125694
+              },
+              "60": {
+                "expected": 674270.0737387022,
+                "known": 677414,
+                "observed": 4471321.3759756535,
+                "other_excess": -494864.3041771265,
+                "overlap_excess": 4291915.606414078,
+                "overlap_pairs": 6483315,
+                "overlap_share": 1.1303285799392775,
+                "pairs": 82542904,
+                "variance_ratio": 6.631350774895003
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
+              "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
+            },
+            "test_data_used": false,
+            "train_rows": 708466,
+            "wall_seconds": 145.81452082099713
+          },
           "post_hit_ten_provider": {
             "common_rows": 283363,
             "common_updates": 1109,
@@ -59418,7 +59575,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -60820,8 +60977,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_20261221_001/TERMINAL.json",
-      "sha256": "e86c9ed833afedad425c43b654f27e10267921a562add6db8597329efbd9ec1f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
+      "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -60829,9 +60986,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Paired 4-week intervals and bias accounting on 105315 reused DEV issues. Only UP calls on 1752 known unequal top-10-percent pairs in H1 2026. AUC and first-hit improvements do not qualify scaling. No refit or TEST.",
+    "latest_terminal_evidence_scope": "All 708466 TRAIN labels in original 2772 batches. Exact INITIAL close-bias contrast gradients and analytic no-permutation baseline. No forward, optimizer, DEV or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_ten_blocks",
+    "latest_terminal_role": "paired_passage_post_hit_ten_overlap",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -60844,7 +61001,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the ten-year endpoint rejected for escalation. Use TRAIN alone to test whether overlapping horizons concentrate direction gradients within chronological updates. Preserve the 48 closed pairs. No tuning on DEV, TEST, trading or spending. Fresh earlier-only cuts required before any scale.",
+    "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -60896,7 +61053,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T21:19:46.508061+00:00",
+    "observed_utc": "2026-12-21T21:28:43.916604+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -61167,7 +61324,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -65246,6 +65403,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_INITIAL_20261221_001/TERMINAL.json",
       "sha256": "de961cd1bcc3ca15193c3f3b832123567a15f44b0a636ff02b9d90cfdd206d86"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_ten_overlap_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/CLAIM.json",
+      "sha256": "d68d57dac4634b7700f068ac8b275aebed80a19842ead8efd933541377c06743"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_FINAL.receipt.json",
+      "sha256": "9d42a23ba9f1c570ace99256b0e4193100dd217f810f212c3e7bb6949113ad1c"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PLAN.json",
+      "sha256": "7736404316eb9cf6bef11b14f9b6c1cd90701cf17feac28d2a6b53d7b6b78487"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_PREFLIGHT.json",
+      "sha256": "4390ea64c013e3b97ad84b25955a28f84185803d8291b6d43f80874d91e0c69a"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "78b0cb1f257dc467319c1c6cd770a11a46dbf804b93d4c02c3ba8421968ae525"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/RESULT.json",
+      "sha256": "3072bfa471a95ae4cae51217884c8efb1dd9fa56c42766e2b0e3056c4ea79f86"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001_SOURCE.receipt.json",
+      "sha256": "db96961eea4ce0bb5ab4529bd97d62e2a39b4a47cfd37ba797debe8309bc1cd5"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001/TERMINAL.json",
+      "sha256": "31771338bc3a7ca721e04f065dc4a6dd961953afdbf3d9f0805967cb6226094c"
     },
     "training_authorized": false
   },
@@ -75099,14 +75297,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the ten-year endpoint rejected for escalation. Use TRAIN alone to test whether overlapping horizons concentrate direction gradients within chronological updates. Preserve the 48 closed pairs. No tuning on DEV, TEST, trading or spending. Fresh earlier-only cuts required before any scale.",
-  "observed_utc": "2026-12-21T21:19:46.508061+00:00",
+  "next_action": "Check measured transmission into stored AdamW moments and actual directional close parameters on TRAIN checkpoints before any objective change. Do not conflate INITIAL gradient concentration with a trained prediction effect. No interleave rerun, DEV tuning, scale, TEST, trading or spending.",
+  "observed_utc": "2026-12-21T21:28:43.916604+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_COMPLETE_REJECT_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_COMPLETE_NO_FIT",
   "tf32_allowed": false,
   "training_enabled": false
 }
