@@ -38,6 +38,54 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forkast kombinasjonen med M5-DI
+
+[DI_BLEND](gx1/audit/native_m5_post_hit_di_blend_v1.py) er avsluttet og
+forbrukt. 25 av 66 vilkår feilet. Brukte rang for motsatt M5-DI innen
+samme fortegn på planlagte utstedelser i [t−7 døgn, t). Hentet tilsvarende
+kvantil av tidligere WALK-logodds og tok gjennomsnittet med WALK ved t.
+Ingen utfall i beregningen. Ved kald start beholdt vi WALK. Uendret
+sannsynlighet for lik sluttkurs, første treff og ordnet vending.
+
+| TRAIN | Ulike par | Riktige mot WALK | OPP-valg | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 67 713 | +86 | 38,09 % | 38,59 / 62,40 % | 50,50 % | 0,50416 | 0,249984 | 0,693115 |
+| 2023 | 67 525 | −200 | 74,85 % | 75,27 / 25,56 % | 50,41 % | 0,50915 | 0,250232 | 0,693613 |
+| 2024 | 67 788 | +192 | 97,26 % | 97,64 / 3,16 % | 50,40 % | 0,51446 | 0,249341 | 0,691828 |
+
+**2024.** 35 597 riktige mot 35 412 for alltid OPP, 35 405 for WALK,
+35 303 for steg 1 109 og 34 858 for PCONTRAST. Av 1 859 NED-valg var
+1 022 riktige. Det tilsvarer 185 ekstra treff mot alltid OPP, +0,273
+prosentpoeng med et beskrivende ukeintervall på [0,105 til 0,441].
+Mot WALK var forskjellen +0,283 [−0,129 til 0,696]. Ved timesavstand
+ble det sju flere treff på 5 650 par. På 67 334 felles par hadde vi
+35 356 mot 33 509 for lokal videreføring. I Q4 ble det 48 flere treff
+enn WALK, men lavere AUC og høyere Brier og loggtap.
+
+**Skjevhet.** I alle tre år sank spredningen i P(OPP) og både absolutt
+årsavvik og gjennomsnittlig absolutt månedsavvik i OPP-valg økte.
+I 2024 var snitt P(OPP) 52,06 % for WALK og 52,04 % for kombinasjonen.
+Standardavviket sank fra 1,35 til 1,10 prosentpoeng. Avviket i OPP-valg
+økte fra +39,29 til +45,02 prosentpoeng. Vi vant 2 038 OPP-treff og
+tapte 1 846 NED-treff. Årsregnskapet fordeler økningen på 173,95 treff
+fra endret OPP-andel ved fast balansert treff og 18,05 fra endret
+balansert treff. Regnestykket alene fastslår ingen årsak.
+
+**Avgrensning.** Siste TRAIN-utstedelse 30.12.2024 kl. 23.55 UTC,
+full modning 31.12.2024 kl. 23.55 UTC, 720 og 719 hele døgn før
+kontrollen. Bare tre fryste WALK-filer. Uavhengig kontroll av 72
+månedspunkter, 114 tester og arkiv med 314 og 10 verifiserte medlemmer.
+Kilde `f20cc0fac`, terminal `103496fd830a`, resultat `06bd80b20aac`.
+Se `paired_path_goal.evidence.post_hit_di_blend`. Oppstart 113 gjenbrukt
+med tre bekreftet inaktive køoppgaver. Ingen ny omstart, trening, DEV,
+TEST, utvelgelse eller økonomisk måling.
+
+**Neste beslutning.** Ingen økning til tre epoker. Før ny endring i
+læringsmålet, isoler hvor mye av gevinsten i 2024 og tapet av NED-treff
+som kan forklares av endret spredning rundt grunnnivået. Lås kontroll
+på TRAIN, bevar samme støtte og mål begge retninger, timesavstand og Q4.
+Ikke juster blandingsvekten. Nyere urørt bekreftelse mangler fortsatt.
+
 ### Styrken i M5-DI tilfører rangering innen fortegn
 
 [DI_MAGNITUDE](gx1/audit/native_m5_post_hit_di_magnitude_v1.py) er brukt
@@ -69,13 +117,6 @@ overlapper. Ingen rang eller delgruppe valgt. Kilde `35aefa128`, terminal
 `bfc4cdaf9f07`, resultat `7b489f78ce55`. 107 tester, arkiv 312 og 10,
 oppstart 113 med tre verifisert inaktive oppgaver. Bare tre fryste filer.
 Ingen modellkall, vektoppdatering, DEV, TEST eller økonomisk måling.
-
-[DI_BLEND](gx1/audit/native_m5_post_hit_di_blend_v1.py) prøver ett
-likt vektet gjennomsnitt av WALK-logodds og kvantilen av tidligere
-WALK-logodds som tilsvarer rang for motsatt M5-DI. Bruk bare utstedte
-råverdier innen samme fortegn i [t−7 døgn, t) i hvert TRAIN-år. Behold
-WALK ved kald start. Krev alle vilkår i planen. Ingen vektjustering,
-DEV, TEST, utvelgelse eller oppskalering.
 
 ### Forkast ekstra tap for vendingsretning
 
