@@ -38,6 +38,46 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Felles markedsgrenser før hvert av tre prøveår
+
+[PREFIX](gx1/audit/native_m5_post_hit_prefix_v1.py) er avsluttet og
+forbrukt. For hver sammenligning brukes felles terskler fra den tidligere
+delen av TRAIN med start i 2021. Disse grensene er låst før neste år
+tas inn. Begge startår må måles på nøyaktig samme utstedelser. Første
+rad i tabellen bruker 70 590 rader, hvorav 70 014 har planlagt åpent
+ved både +5 og +60 minutter. Ingen sortering etter framtidig utfall.
+
+| Prøveår | Tidligere planlagte | H1 ADX, grenser | H1 ATR i bp, grenser | Planlagte i prøveår | Ulike kjente | Høy volatilitet |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 70 014 | 20,31 og 29,17 | 20,94 og 25,63 | 70 281 | 67 713 | 34 032 |
+| 2023 | 140 548 | 20,73 og 29,48 | 21,77 og 27,03 | 70 084 | 67 525 | 12 361 |
+| 2024 | 210 632 | 20,55 og 29,59 | 20,71 og 25,93 | 70 343 | 67 788 | 25 866 |
+
+Eksakte grenser i `paired_path_goal.evidence.post_hit_prefix.locks`.
+Ved separat etterkontroll med alle fire årene ble de gamle grensene
+gjenskapt nøyaktig. De ga 25 349 i høy volatilitet i 2024. Bruk de
+tidligere, delingsvise grensene ved tidsvalidering. Alle kjente OPP,
+NED, like og ukjente er avstemt mot LABELS og de tre oppdelingene
+av markedet. Økter kan overlappe. 96 oppslag ved månedsgrensene stemte
+på alle fem tidsrammene. Ingen modellprognoser eller konklusjon om edge.
+
+Alle seks rekkefølger stemte med STARTS og RESTORE. For det korte
+2021-utvalget er siste gruppe på 190 rader kontrollert med samme
+avkorting av tidsmasker og fasit. Støtte for første treff, ordnet
+motsatt treff og sluttkurs er 265, 4 446 og 52 098 ledd. Flere ledd
+kan høre til samme rad. 151 tester. Kilde `945b808a3`, terminal
+`772de3c7468a`, resultat `668cf2774697`, arkiv 357 og 5.
+Ingen modellkall, oppdatering, DEV eller TEST.
+
+**Neste steg på TRAIN.** Kvalifiser 2022_recent fra STARTS på 70 590
+modne rader fra 2021 med 276 oppdateringer i én epoke. Bekreft tap
+ved start og den forkortede siste gruppen. PCONTRAST og grensene for
+1, 5, 10 og 20 prosent krever de tidligere prognosene i hver deling.
+Modellene med hele 2024 i statistikken er utelukket i disse delingene.
+Bevar første treff og vendinger. Ingen oppskalering av tiårsmodellen,
+tilpasning på DEV eller åpning av TEST. Uavhengig bekreftelse og
+økonomisk fordel gjenstår.
+
 ### AdamW og de faktiske vektendringene gjennom ti år
 
 [TEN_MOMENTS](gx1/audit/native_m5_post_hit_ten_moments_v1.py) er avsluttet
@@ -79,22 +119,6 @@ av tidshorisontene og isolerer ingen årsak til OPP-skjevhet på DEV.
 på aktivitet i Codex-tjenesten. Ny full kontroll bestod på oppstart 113
 med tre verifisert inaktive køoppgaver. Ingen modellkall, oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_ten_moments`.
-
-**Tidsdelingene i TRAIN.** Begge startårene bruker samme siste rad
-før hver grense. De seks utvalgene fra LABELS stemmer med kontrollsummene
-for rader og tidspunkter i normaliseringen fra STARTS. Samme trenbare
-startvekter og tilfeldig starttilstand. Før 2022 gir det 70 590 rader
-fra 2021 og 495 693 fra 2015. Siste døgnutfall var modent 31.12.2021
-kl. 23.55 UTC. Første utstedelse i 2022 var 02.01 kl. 23.05 UTC.
-Se `regime_robustness.train_prefix_reconciliation`.
-
-**Neste steg på TRAIN.** Bruk de seks startene og reelle årsrester.
-Kontroller beregning av terskler fra tidligere data i hver deling,
-rekkefølge og måling på felles rader før trening. Vekter, grunnrater
-og terskler fra hele epoken omfatter prøveåret og er utelukket her.
-Bevar første treff og vendinger. De 48 diagnoseparene forblir lukket.
-Ingen oppskalering av tiårsmodellen, tilpasning på DEV eller åpning
-av TEST. Uavhengig bekreftelse og økonomisk fordel gjenstår.
 
 ### Overlapp forsterker gradientene for retningsnivået
 
