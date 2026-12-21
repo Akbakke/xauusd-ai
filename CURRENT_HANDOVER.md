@@ -38,6 +38,34 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Én hel tiårsepoke er fullført og fryst
+
+[TRESUME](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
+og forbrukt. Fra det siste verifiserte 2023-punktet ved steg 2 494 ble
+2024 spilt på nytt i en egen prosess. Den bevarte banen har 708 466 rader
+én gang hver. 637 523 med verifisert tilstand og 70 943 i 278 nye steg.
+Siste batch var 31. Ingen justering av vekter, frø eller optimizer ved
+gjenopptak. Siste tilstand ved 2 772 er `4e92b6b6ce46`. Terminal
+`3d6a92e6b429`, kilde `9036344bb`, arkiv 353 og 11. Se
+`paired_path_goal.evidence.post_hit_tresume`. Ingen DEV eller TEST.
+
+**Kontroll av læringen.** Alle 278 oppdateringene har samme 2024-rader
+og støtte som fireårsmodellen. Gradientklipp ved 1 slo inn på 275 av 278
+mot 276. Median norm før klipp gikk fra 2,060 til 1,723. Løpende tap per
+utstedelse for første treff, vending og sluttkurs var henholdsvis
+1,66309, 2,85677 og 0,58893 mot 1,66907, 2,85875 og 0,58984 på fire år.
+Dette er TRAIN under oppdatering, ikke effekt på framtidige prognoser.
+Komplette per-steg-målinger før 2024 mangler etter avbruddet.
+186 tester bestod. Samme sekvensresultat i syntetisk sammenligning av
+én arm og tidligere paret kode. Faktiske AdamW-grupper kontrolleres nå.
+Separat vektkrymping med lr 1e−4 og decay 1e−4 rundes bort i FP32.
+Bekreftet med nullgradient mot FP64. Ingen automatisk endring i oppskrift.
+
+Etterprøv siste modell og dekning på TRAIN, inkludert faktiske M5-hull.
+Kvalifiser senere innganger og referansene separat. Gjenbruk aldri årsvekter
+med full normalisering til å påstå fremovervalidering 2022–2024.
+Ingen automatisk opptrapping fra én epoke.
+
 ### Tiårsepoken ble avbrutt etter ni sikre kontrollpunkter
 
 [TEPOCH](gx1/audit/native_m5_post_hit_ten_training_v1.py) er stanset og
@@ -48,13 +76,6 @@ med 21 medlemmer. 10 801 målinger, maks GPU 61 °C, minne 68 °C og 172,2 W.
 Siste loggførte steg var 2 750. Eksakt sluttsteg er ukjent. Alle ni lagrede
 tilstander er verifisert mot opprinnelig logg, sist steg 2 494 etter 2023.
 Det omfatter 637 523 rader. Ingen DEV, TEST eller vurdering av prognosene.
-
-Kvalifiser kun TRESUME fra den låste tilstanden ved steg 2 494. Spill
-2024 på nytt, 70 943 rader og 278 steg. Bare siste tilstand etter steg
-2 772 kan vurderes. Samme normalisering, tapsledd, læringsrate og vakter.
-Beregn ca. 31 minutter ved 6,3 sekunder per steg. Uferdige oppdateringer
-fra 2024 er forkastet. Én ny plan, aldri relanser TEPOCH. Etterpå må
-dekning, kontrollmodell og tidsdelte tester avklares før flere epoker.
 
 ### Identisk AdamW og sluttmodell i ny prosess
 
