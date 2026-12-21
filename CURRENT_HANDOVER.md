@@ -38,6 +38,41 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Tiårsperioden har ulike handelspauser
+
+[TEN_CLOCK](gx1/audit/native_m5_post_hit_ten_clock_v1.py) er avsluttet og
+forbrukt. Kontrollen av starttider gjenskaper årsfordelingen av ukjente
+utfall for +5 og +60. Utenom ukestenging faller alle manglende endepunkter
+i 23 691 av 25 117 utfall innenfor kl. 17–18 mandag til torsdag i New York.
+37 har hull både innenfor og utenfor, 1 389 bare utenfor. I 2024 var
+fordelingen 2 388, 0 og 108. Det finnes 436 faktiske M5-stolper i de
+25 044 mulige intervallene i pausen over ti år. Behold ukekalenderen.
+Ingen imputering eller nye filtre. Blant de 2 134 delvis dekkede siste
+D1-stolpene har 279 også hull utenfor pausen. Årsakene er uavklart.
+108 tester bestod. 329 kildefiler uendret, arkiv 338 og 7. Terminal
+`1587056908d2`, kilde `894031959`. Se `paired_path_goal.evidence.post_hit_ten_clock`.
+
+**Klar for videre trening?** Én hel tiårsepoke er teknisk verifisert.
+Ingen oppskalering eller påvist edge. Behold kravene som ble låst før
+treningen i `paired_path_goal.direction_program.decade.one_epoch_gate`.
+
+1. [Tidligere scoring](gx1/audit/native_m5_post_hit_score_v1.py) krever
+   steg 1 109 og samme datagrunnlag. Bind de nye vektene ved 2 772 til
+   den opprinnelige tiårsnormaliseringen. Verifiser separate nyere inndata
+   på felles TRAIN-tider helt til modellens utdata på alle fem tidsrammer.
+   Ingen ny tilpasning. Kontroller fireårsbanen før gjenbruk. Rapporter
+   steg 1 109 og PCONTRAST separat.
+2. Sammenlign start i 2015 og 2021 før hvert av årene 2022, 2023 og 2024.
+   Kutt både inndata og utfall, tilpass normalisering på nytt innenfor
+   hvert kutt. Årspunkter fra full trening har sett statistikk fra senere
+   tid. Mål +5 til +60, første treff med konkurrerende utfall ved +60 og
+   Brier for vending per side. Løpende tap over 288 horisonter er utilstrekkelig.
+   Sjekk OPP-skjevhet, begge retninger og regimer med usikkerhet i ukeblokker.
+3. Bruk bare fryste sluttmodeller og like rader i gjenbrukt DEV 2025 og
+   første halvår 2026, med andre kvartal og juni særskilt. Ingen ny
+   tiårsscore på DEV ennå. Urørt nyere bekreftelse utenfor TEST og netto
+   mot FLAT, HOLD, LONG og lokal videreføring gjenstår. TEST er forseglet.
+
 ### Fryst sluttmodell og faktisk TRAIN-dekning
 
 [TEN_AUDIT](gx1/audit/native_m5_post_hit_ten_audit_v1.py) er forbrukt.
@@ -58,10 +93,6 @@ Ved H=L er 260 av 708 466 kontekstverdier for andel av prisintervallet
 lagret som null og korrekt maskert. Finitt er ikke nok til å telle feltet
 som observert. D1-feltet `session_change_flag` er konstant null etter
 definisjonen. Gradient i et felt beviser ikke variasjon i data.
-
-Mål [sammenfall med NY-pause](gx1/audit/native_m5_post_hit_ten_clock_v1.py)
-på eksisterende TRAIN-klokke. Bruk bare stolpenes starttider. Kalenderen
-ligger fast. Vurder deretter sammenlignbare prognoser og tidsdelte prøver.
 
 ### Én hel tiårsepoke er fullført og fryst
 

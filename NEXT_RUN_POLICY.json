@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_AUDIT_20261221_001/TERMINAL.json",
-        "sha256": "715a38219eb14bc5cbaaf595d228b920f88ce307e2bc89e87f96b7b99d1d0fcb"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/TERMINAL.json",
+        "sha256": "1587056908d24460e0e1e6ab489f8c1ca8482459d7a40e8681f82eccc2902cbe"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Final CPU restore reproduced full state with CUDA RNG bytes preserved. 30 TRAIN probes, endpoint coverage and observed bars only. No optimization or DEV.",
+      "latest_terminal_evidence_scope": "Reconciled TRAIN timestamps only. 436 observed M5 bars in the retrospective daily pause. No calendar change, model, outcomes or DEV opened.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_ten_audit",
+      "latest_terminal_role": "paired_passage_post_hit_ten_clock",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -9600,6 +9600,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_AUDIT_20261221_001/TERMINAL.json",
           "sha256": "715a38219eb14bc5cbaaf595d228b920f88ce307e2bc89e87f96b7b99d1d0fcb"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_ten_clock_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/CLAIM.json",
+          "sha256": "d6f1d43dddb1bb076fc4e8deb7de032416d52852be17c5b6a2b3d10f681fe4d5"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_FINAL.receipt.json",
+          "sha256": "b8a62788850d037480064164c4e7824a5122d5ea665a94b6c725231d4a2b7b33"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PLAN.json",
+          "sha256": "80aff2818655068f78216cf6104ec06719328faa1da12f4763a7b3ad6660de0f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PREFLIGHT.json",
+          "sha256": "9aadb2cc4d4721cc1d421a770df53f304fd24c4d260828ce2682b3e52bc7cda7"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c5c69530a65c8562930d2e82a52d2cd0467d729c9ca34d6c780338ba00423393"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
+          "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE.receipt.json",
+          "sha256": "51cd8ba34d1a25508e2b66e60ef9ee33da5d3906ac40bf512a9a10c855ded310"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/TERMINAL.json",
+          "sha256": "1587056908d24460e0e1e6ab489f8c1ca8482459d7a40e8681f82eccc2902cbe"
         },
         "training_authorized": false
       },
@@ -15738,7 +15779,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Quantify whether unknown TRAIN endpoints outside weekly closure line up with the documented retrospective NY pause. Never change the active clock from gaps. Verify paired chronological scoring and the bridge to later inputs separately. Keep TEST sealed.",
+      "next_action": "Keep the weekly clock. Verify the frozen model on a separate later provider using identical TRAIN probes. Bind the control trajectory, competing NLL at +60 and identical later rows before any independent claim. No year-checkpoint shortcuts for purged TRAIN pairs. No automatic scaling, TEST, trading or spending.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -15820,7 +15861,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T20:37:01.055604+00:00",
+      "observed_utc": "2026-12-21T20:42:49.804192+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -15864,7 +15905,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Quantify whether unknown TRAIN endpoints outside weekly closure line up with the documented retrospective NY pause. Never change the active clock from gaps. Verify paired chronological scoring and the bridge to later inputs separately. Keep TEST sealed.",
+        "current_milestone": "Keep the weekly clock. Verify the frozen model on a separate later provider using identical TRAIN probes. Bind the control trajectory, competing NLL at +60 and identical later rows before any independent claim. No year-checkpoint shortcuts for purged TRAIN pairs. No automatic scaling, TEST, trading or spending.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -15930,7 +15971,7 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STARTS_20261221_001/RESULT.json",
               "sha256": "a29b28dcc57b38db23d07c59ddba34491097883f5479112d3b9acabd6d805eee"
             },
-            "status": "FINAL_TRAIN_COVERAGE_CHECKED",
+            "status": "TRAIN_CALENDAR_DIAGNOSTIC_COMPLETE",
             "tcold_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TCOLD_20261221_001/RESULT.json",
               "sha256": "0de0060719420c6e00cb91dc0b8e4ecadcd12e6ab6c491e28e043f33bca3405f"
@@ -15938,6 +15979,10 @@
             "ten_audit_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_AUDIT_20261221_001/RESULT.json",
               "sha256": "63b4b255c62b233bdbe7f6eff7af03bef00821ba578c0823099e746022cdd9c5"
+            },
+            "ten_clock_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
+              "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
             },
             "tepoch_guard_stop": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
@@ -55701,6 +55746,113 @@
             "test_data_used": false,
             "wall_seconds": 147.797305513006
           },
+          "post_hit_ten_clock": {
+            "decision": "KEEP_WEEKLY_CLOCK",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_FINAL.receipt.json",
+              "sha256": "b8a62788850d037480064164c4e7824a5122d5ea665a94b6c725231d4a2b7b33"
+            },
+            "final_members": 7,
+            "frames": {
+              "D1": {
+                "distinct_tails": 2582,
+                "missing_slots": 28872,
+                "partial": 2134,
+                "partial_only_pause": 1855,
+                "partial_other": 279,
+                "pause_slots": 24497
+              },
+              "H1": {
+                "distinct_tails": 59200,
+                "missing_slots": 1937,
+                "partial": 434,
+                "partial_only_pause": 148,
+                "partial_other": 286,
+                "pause_slots": 1342
+              },
+              "H4": {
+                "distinct_tails": 15437,
+                "missing_slots": 26497,
+                "partial": 2295,
+                "partial_only_pause": 2001,
+                "partial_other": 294,
+                "pause_slots": 24260
+              },
+              "M15": {
+                "distinct_tails": 236262,
+                "missing_slots": 330,
+                "partial": 290,
+                "partial_only_pause": 10,
+                "partial_other": 280,
+                "pause_slots": 13
+              },
+              "M5": {
+                "distinct_tails": 708466,
+                "missing_slots": 0,
+                "partial": 0,
+                "partial_only_pause": 0,
+                "partial_other": 0,
+                "pause_slots": 0
+              }
+            },
+            "independent_confirmation": false,
+            "limitation": "Descriptive overlap only. No evidence of a universally scheduled pause. Never modify the calendar or exclude rows based on observed gaps.",
+            "model_forwards": 0,
+            "observed_pause_slots": 436,
+            "optimizer_updates": 0,
+            "pause_slots": 25044,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PLAN.json",
+              "sha256": "80aff2818655068f78216cf6104ec06719328faa1da12f4763a7b3ad6660de0f"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PREFLIGHT.json",
+              "sha256": "9aadb2cc4d4721cc1d421a770df53f304fd24c4d260828ce2682b3e52bc7cda7"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "c5c69530a65c8562930d2e82a52d2cd0467d729c9ca34d6c780338ba00423393"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
+              "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE.receipt.json",
+              "sha256": "51cd8ba34d1a25508e2b66e60ef9ee33da5d3906ac40bf512a9a10c855ded310"
+            },
+            "source_commit": "894031959b33dabd29a5ec28a3f9fa8211b51bba",
+            "source_members": 338,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/TERMINAL.json",
+              "sha256": "1587056908d24460e0e1e6ab489f8c1ca8482459d7a40e8681f82eccc2902cbe"
+            },
+            "test_data_used": false,
+            "total": {
+              "anchor_absent": 352,
+              "both_absent": 1992,
+              "close_absent": 22773,
+              "mixed": 37,
+              "observed_endpoint_in_pause": 861,
+              "outside": 1389,
+              "pause_only": 23691,
+              "rows": 708466,
+              "weekly": 5935
+            },
+            "wall_seconds": 9.766889207996428,
+            "year_2024": {
+              "anchor_absent": 0,
+              "both_absent": 208,
+              "close_absent": 2288,
+              "mixed": 0,
+              "observed_endpoint_in_pause": 0,
+              "outside": 108,
+              "pause_only": 2388,
+              "rows": 70943,
+              "weekly": 600
+            }
+          },
           "post_hit_ten_initial": {
             "TRAIN_issues": 708466,
             "decision": "FULL_INITIAL_COMPLETE",
@@ -57889,7 +58041,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
+      "status": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -59291,8 +59443,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_AUDIT_20261221_001/TERMINAL.json",
-      "sha256": "715a38219eb14bc5cbaaf595d228b920f88ce307e2bc89e87f96b7b99d1d0fcb"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/TERMINAL.json",
+      "sha256": "1587056908d24460e0e1e6ab489f8c1ca8482459d7a40e8681f82eccc2902cbe"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -59300,9 +59452,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Final CPU restore reproduced full state with CUDA RNG bytes preserved. 30 TRAIN probes, endpoint coverage and observed bars only. No optimization or DEV.",
+    "latest_terminal_evidence_scope": "Reconciled TRAIN timestamps only. 436 observed M5 bars in the retrospective daily pause. No calendar change, model, outcomes or DEV opened.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_ten_audit",
+    "latest_terminal_role": "paired_passage_post_hit_ten_clock",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -59315,7 +59467,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Quantify whether unknown TRAIN endpoints outside weekly closure line up with the documented retrospective NY pause. Never change the active clock from gaps. Verify paired chronological scoring and the bridge to later inputs separately. Keep TEST sealed.",
+    "next_action": "Keep the weekly clock. Verify the frozen model on a separate later provider using identical TRAIN probes. Bind the control trajectory, competing NLL at +60 and identical later rows before any independent claim. No year-checkpoint shortcuts for purged TRAIN pairs. No automatic scaling, TEST, trading or spending.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -59367,7 +59519,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T20:37:01.055604+00:00",
+    "observed_utc": "2026-12-21T20:42:49.804192+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -59638,7 +59790,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
+    "status": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -63590,6 +63742,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_AUDIT_20261221_001/TERMINAL.json",
       "sha256": "715a38219eb14bc5cbaaf595d228b920f88ce307e2bc89e87f96b7b99d1d0fcb"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_ten_clock_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/CLAIM.json",
+      "sha256": "d6f1d43dddb1bb076fc4e8deb7de032416d52852be17c5b6a2b3d10f681fe4d5"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_FINAL.receipt.json",
+      "sha256": "b8a62788850d037480064164c4e7824a5122d5ea665a94b6c725231d4a2b7b33"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PLAN.json",
+      "sha256": "80aff2818655068f78216cf6104ec06719328faa1da12f4763a7b3ad6660de0f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_PREFLIGHT.json",
+      "sha256": "9aadb2cc4d4721cc1d421a770df53f304fd24c4d260828ce2682b3e52bc7cda7"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c5c69530a65c8562930d2e82a52d2cd0467d729c9ca34d6c780338ba00423393"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/RESULT.json",
+      "sha256": "1b166a3ad3ab1530787da3a380ef9f8731e9a717b53e48da6797dea1cd703610"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001_SOURCE.receipt.json",
+      "sha256": "51cd8ba34d1a25508e2b66e60ef9ee33da5d3906ac40bf512a9a10c855ded310"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_CLOCK_20261221_001/TERMINAL.json",
+      "sha256": "1587056908d24460e0e1e6ab489f8c1ca8482459d7a40e8681f82eccc2902cbe"
     },
     "training_authorized": false
   },
@@ -73402,14 +73595,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Quantify whether unknown TRAIN endpoints outside weekly closure line up with the documented retrospective NY pause. Never change the active clock from gaps. Verify paired chronological scoring and the bridge to later inputs separately. Keep TEST sealed.",
-  "observed_utc": "2026-12-21T20:37:01.055604+00:00",
+  "next_action": "Keep the weekly clock. Verify the frozen model on a separate later provider using identical TRAIN probes. Bind the control trajectory, competing NLL at +60 and identical later rows before any independent claim. No year-checkpoint shortcuts for purged TRAIN pairs. No automatic scaling, TEST, trading or spending.",
+  "observed_utc": "2026-12-21T20:42:49.804192+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_TEN_AUDIT_COMPLETE_NO_FIT",
+  "status": "FIRST_PASSAGE_POST_HIT_TEN_CLOCK_COMPLETE_NO_FIT",
   "tf32_allowed": false,
   "training_enabled": false
 }
