@@ -38,6 +38,50 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forkast nivåjustering innen M5-fortegn
+
+[RECENTER](gx1/audit/native_m5_post_hit_recenter_v1.py) er avsluttet
+og forbrukt. Ti av 60 krav feilet. For hvert M5-DI-fortegn erstattet
+vi gjennomsnittlig rålogit på [t−7 døgn, t) med fortegnets logit for
+observert OPP-andel i tidligere TRAIN-år. Bare tidligere utstedelser
+inngikk i snittet. Usikker retning og lik sluttkurs påvirket ingen
+utvelgelse. To kalde starter per år fikk kun den historiske raten.
+
+| TRAIN | OPP-valg | Riktige | Δ mot WALK | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 51,98 % | 34 355 | +111 | 52,76 / 48,78 % | 50,77 % | 0,51112 | 0,249983 | 0,693113 |
+| 2023 | 44,48 % | 34 741 | +618 | 45,90 / 56,93 % | 51,41 % | 0,51865 | 0,249725 | 0,692597 |
+| 2024 | 38,73 % | 34 032 | −1 373 | 39,41 / 62,01 % | 50,71 % | 0,51220 | 0,250091 | 0,693329 |
+
+**2024.** Alle 35 789 endrede valg gikk fra OPP til NED ved uendret
+terskel. Vi tapte 18 581 OPP-treff og vant 17 208 NED-treff. Snitt
+P(OPP) falt fra 52,06 til 49,67 % mot faktisk 52,24 %. Avvik i
+OPP-valg gikk fra +39,29 til −13,51 prosentpoeng. Gjennomsnittlig
+absolutt månedsavvik falt fra 39,36 til 13,45 prosentpoeng. Bare to
+måneder fikk flere treff. I Q4 ble det 25 færre. Første treff og
+ordnet vending var uendret. Ved 35 655 ordnede dobbeltreff falt
+riktige sluttretninger fra 18 580 til 17 827.
+
+**Usikkerhet.** Ved paret utelatelse av én UTC-uke om gangen var
+endring i treff −2,03 prosentpoeng [−3,48, −0,57] og i AUC +0,00241
+[−0,00290, +0,00772]. Brier økte 653,22 milliondeler [96,62, 1 209,82].
+I etterkontroll bidro kvadrert snittfeil med +654,24 og resten med
+−1,02 milliondeler. Ingen korreksjon med fasit. 2023 besto alle krav.
+I 2022 slo fortegnsratene korreksjonen på begge tap.
+
+**Kontrollspor.** Kilde `0d4356596`, 124 tester, terminal
+`0641721282a7`, resultat `b7b941614f16`. Kun tre WALK-filer.
+Samme 203 026 avgjørbare, 36 måneder, 299 og 10 arkivmedlemmer
+verifisert. Oppstart 113, tre inaktive oppgaver. 10,25 s. Ingen
+nettverksberegning, vektendring, DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_recenter`.
+
+**Neste steg.** Bruk fryste sannsynligheter ved utstedelse for første
+treff og ordnet motsatt treff. Kontroller om den forutsagte rekkefølgen
+gir tilleggsinformasjon om sluttretningen utover første treff alene.
+Bruk bare tidligere TRAIN-år til utfallsrater. Ingen utvelgelse på
+realisert prisbane, ny trening, DEV, TEST eller oppskalering.
+
 ### Rangering innen samme uke ga ingen robust prognosefordel
 
 [WALK](gx1/audit/native_m5_post_hit_walk_v1.py) er avsluttet og
@@ -77,16 +121,6 @@ Kilde `db1b10ee5`, 127 tester, terminal `25bd1a76436c`, resultat
 Oppstart 113, tre kjente køoppgaver med null instanser. Ingen ny
 omstart. Avstemt år, måneder, historiske rater, retninger og referanser.
 Ingen vektoppdatering, DEV, TEST, utvelgelse eller økonomisk måling.
-
-[RECENTER](gx1/audit/native_m5_post_hit_recenter_v1.py) bruker bare
-de tre fryste WALK-filene. For hvert M5-DI-fortegn trekk fra gjennomsnittet
-av utstedte rålogiter på [t−7 døgn, t) og legg til logit for fortegnets
-OPP-rate i tidligere år. Ved kaldstart bruk bare denne raten. Behold
-50 % terskel, sannsynlighet for lik pris, første treff og vendinger.
-Krev alle WALK-krav i hvert år, mindre absolutt OPP-avvik samlet og per
-måned i snitt, økt balansert treff og AUC, lavere Brier og loggtap,
-minst like mange riktige samlet og ved ordnet dobbeltreff. I Q4 2024
-må treff og begge tap holde. Ingen trening, DEV, TEST eller skalering.
 
 ### Forkast korreksjonen til PCONTRAST
 
