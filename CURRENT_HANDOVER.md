@@ -38,6 +38,28 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Åtte starttilstander med identiske trenbare vekter
+
+[STARTS](gx1/audit/native_m5_post_hit_starts_v1.py) er avsluttet og
+forbrukt. To startår 2015 og 2021, hver med fire eksklusive årsgrenser
+2022–2025. Grunnrater og normalisering er beregnet separat på alle modne
+utstedelser før hver grense. Det siste paret dekker 708 466 og 283 363
+rader. TRAIN 2021–2024 gjenskaper den opprinnelige normaliseringen,
+grunnratene og startvektene. Identiteten til den utvidede tidsaksen er ny.
+Alle åtte starter har samme trenbare vekter `a767a6bfcd90` og RNG.
+Tre TRAIN-rader per start ga gradienter for alle tre tapsledd i utgangene
+og alle åtte familier i alle fem tidsrammene i den interne representasjonen.
+260 av 261 lokale og 255 av 256 felt per tidsramme ga kontinuerlig gradient.
+Hver gruppe har ett kategorisk swing-felt. Faktisk bruk må etterprøves.
+
+Kilde `08d5be95a`, terminal `da56685d4672`, arkiv 333 og 15. 115 tester.
+347 sekunder på CPU. 16 kjøringer uten endring av vekter. Ingen omstart.
+Se `paired_path_goal.evidence.post_hit_starts`. Ingen DEV eller TEST.
+
+Neste steg er uavhengig gjenoppretting med kontroll av kategoriske felt.
+Lås kriteriene for én sammenligning av historikk, full INITIAL og oppskalering.
+Behold målet og oppsettet. Ingen nye varianter på de samme 48 parene.
+
 ### Fasit og tidsdeling for ti år
 
 [LABELS](gx1/audit/native_m5_post_hit_labels_v1.py) er avsluttet og
@@ -61,11 +83,6 @@ for hvert år gir 2 772 oppdateringer per epoke ved full dekning.
 Kilde `d82c2a372`, terminal `539bf24c7e34`, arkiv 332 og 17. 118 tester.
 897 sekunder på CPU uten omstart. Se `paired_path_goal.evidence.post_hit_labels`.
 Ingen ny modell, DEV-skåring eller tilgang til TEST.
-
-Neste steg er å [kvalifisere åtte starttilstander](gx1/audit/native_m5_post_hit_starts_v1.py)
-med fryst oppsett og identiske trenbare startvekter. Beregn normalisering og
-grunnrater fra tidligere modne TRAIN-utstedelser i hvert oppsett. Kontroller
-2021–2024 mot den gamle referansen før ny trening.
 
 ### Ti års modellinnganger er verifisert
 
