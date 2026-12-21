@@ -59,12 +59,9 @@ Alle 708 466 rader inngår én gang i planen for en full epoke.
 terminal `514c2f4ce35e`, arkiv 334 og 7. 113 tester. 169 sekunder på CPU.
 Samme oppstart 113. Ingen omstart.
 
-Prioriter nå tiårsmodellen med fryst oppsett. Neste steg er full INITIAL
-før første oppdatering og kontroll av treningsforløpet på samme modell.
-Lås stoppkrav før én full epoke. Skill fra gammel fireårsreferanse ved
-steg 1 109 og fra PCONTRAST. Deretter skal tidsdelte TRAIN-kontroller
-og nyere markeder vurderes før eventuell opptrapping. Inntil 30 epoker
-med krav ved 1, 3, 5 og 10. Ingen flere justeringer på de 48 parene.
+Neste steg er [full INITIAL](gx1/audit/native_m5_post_hit_ten_initial_v1.py)
+for 2015–2024 med alle 708 466 utstedelser. Kontroller tap, årsgrenser,
+gradienter og reell støtte i alle 2 772 batcher før en treningsplan.
 
 ### Åtte starttilstander med identiske trenbare vekter
 
