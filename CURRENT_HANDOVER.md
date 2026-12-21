@@ -38,6 +38,52 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forkast ekstra tap for vendingsretning
+
+[TSSCORE](gx1/audit/native_m5_post_hit_tsscore_v1.py) er avsluttet
+og forbrukt. 7 av 19 vilkår feilet. Ingen oppskalering. Begge modeller
+ble fryst ved 586 før 2024. Felles normalisering og priorer fra TRAIN
+gjør dette til utviklingsdata. Sammenlikningen bruker samme tidspunkt
+og egne masker for sluttkurs, første treff og vending.
+
+| TRAIN 2024 | Kontroll | Kandidat |
+|---|---:|---:|
+| Treff på 67 788 ulike sluttkurser | 33 938 | 33 961 |
+| Treff OPP / NED | 41,04 / 59,94 % | 41,72 / 59,26 % |
+| Andel OPP-valg minus virkelig OPP | −11,67 pp | −10,99 pp |
+| Gjennomsnittlig absolutt månedsavvik | 14,96 pp | 14,72 pp |
+| Balansert treff | 50,488 % | 50,492 % |
+| AUC sluttretning | 0,508722 | 0,508645 |
+| Brier / loggtap sluttretning | 0,250230 / 0,693608 | 0,250214 / 0,693575 |
+| AUC første side | 0,502415 | 0,502347 |
+| Brier for vending | 0,249362 | 0,249370 |
+| AUC / Brier retning på 36 126 vendinger | 0,503645 / 0,250214 | 0,503386 / 0,250240 |
+
+**Forklaring.** Av 467 endrede sluttvalg gikk 465 til OPP og to til NED.
+243 flere OPP-treff og 220 færre NED-treff. Av 23 netto treff kan 20,74
+regnes tilbake til endringen i OPP-andel ved fast balansert treff, resten
+til endret balansert treff. Beskrivende ukeintervall for treffendringen
+[−0,021 til +0,089] prosentpoeng. Brier falt 16,69 milliondeler, der
+18,51 skyldes mindre kvadrert avvik i snittet. Retningsskillet ble svakere.
+
+**Overføring.** Kvadratfeilen på forskjellen i vendingssannsynligheter
+falt 65,93 milliondeler på 7 875 kjente forløp blant 8 192 tilpasningsrader.
+På 68 320 kjente forløp i 2024 økte den 30,22 [16,25 til 44,18] med
+53 ukegrupper. Økning i 11 måneder og i Q4, der sluttretningens AUC
+var 0,49228. Alltid OPP fikk 35 412 riktige i 2024, WALK 35 405, steg
+1 109 fikk 35 303 og PCONTRAST 34 858. På 67 334 felles par fikk kandidaten
+33 745 riktige mot 33 509 for lokal videreføring. Ingen økonomisk måling.
+
+**Kontrollspor.** 127 tester, 620 fryste beregninger, 379,23 s,
+arkiv 320 og 10. Oppstart 113, tre inaktive oppgaver. Ingen ny omstart,
+vektendring, DEV eller TEST. Kilde `7d42240be`, terminal `ec73f486a350`,
+resultat `a340a95454e2`. Se `paired_path_goal.evidence.post_hit_tsscore`.
+
+Prøv om sterkere M5-DI i motsatt retning gir bedre rangering innen
+hvert fortegn enn fortegnet alene. Bruk kun fryste WALK-filer på TRAIN
+2022–24. Lås støtte, undergrupper og krav før målingen. Ingen tilpasning,
+DEV, TEST eller ny trening.
+
 ### Par fra steg 554 er fryst ved steg 586
 
 [TSPILOT](gx1/audit/native_m5_post_hit_signed_pilot_v1.py) fullførte
@@ -91,12 +137,6 @@ arkivmedlemmer. Første vertskontroll stanset på CPU-aktivitet i
 Codex-tjenesten. Ny helkontroll besto på samme oppstart 113, med tre
 inaktive køoppgaver. 4,66 s på fryste TRAIN-filer, ingen oppdatering,
 DEV eller TEST. Se `paired_path_goal.evidence.post_hit_turn_side`.
-
-[TSSCORE](gx1/audit/native_m5_post_hit_tsscore_v1.py) sammenlikner det
-fryste paret på tilpasningsradene og hele TRAIN 2024. Behold første treff,
-vendingsrisiko og vendingsretning på hver sin kjente støtte. Krev alle
-19 avtalte vilkår, med måneder, Q4 og parvis usikkerhet per uke. Rapporter
-WALK, 1 109 og PCONTRAST separat. Ingen vektendring, DEV eller TEST.
 
 ### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
 
