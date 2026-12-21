@@ -213,18 +213,8 @@ def partition(p, guard, year, *, keep_price_targets=False):
     return pack, z, opened
 
 
-def build(p, guard):
-    a.reset()
-    pack, z, opened = partition(p, guard, a.TRAIN[0])
-    verified = read(p["sequence_result"])
-    counts = torch.tensor(verified["train_counts"], dtype=torch.int64)
-    guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
-    provider = a.base.previous.cache.load_snapshot(p["snapshot"])
-    guard["active_inputs"] = []
-    need(
-        np.array_equal(provider.issue_ns[pack["source_rows"]], pack["issue_ns"]),
-        "NATIVE_CLOCK",
-    )
+def restore_initial_models(p, guard, provider, verified, counts):
+    """Load the two original starts before any device or optimizer setup."""
     models = {}
     for key, filename in zip(ARMS, (a.SHARED_STATE, seq.STATE), strict=True):
         rec = read(p["origins"][key])["outputs"][filename]
@@ -250,6 +240,22 @@ def build(p, guard):
         a.restore_exact(model, saved)
         need(np.array_equal(rng, torch.get_rng_state().numpy()), "INITIAL_RNG")
         models[key] = model
+    return models
+
+
+def build(p, guard):
+    a.reset()
+    pack, z, opened = partition(p, guard, a.TRAIN[0])
+    verified = read(p["sequence_result"])
+    counts = torch.tensor(verified["train_counts"], dtype=torch.int64)
+    guard["active_inputs"] = [p["inputs"]["feature_archive"]["path"]]
+    provider = a.base.previous.cache.load_snapshot(p["snapshot"])
+    guard["active_inputs"] = []
+    need(
+        np.array_equal(provider.issue_ns[pack["source_rows"]], pack["issue_ns"]),
+        "NATIVE_CLOCK",
+    )
+    models = restore_initial_models(p, guard, provider, verified, counts)
     need(not torch.cuda.is_initialized(), "NO_EARLY_CUDA")
     runtime = f.cuda.core.future_cuda_seed_and_runtime(
         dict(recipe=dict(seed=a.base.SEED), metadata=p["metadata"])
