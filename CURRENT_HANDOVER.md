@@ -38,6 +38,24 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Fire kontrollerte steg ved første årsskifte
+
+[TWARM](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
+forbrukt. 963 TRAIN-rader, fire lokale AdamW-steg. Halene ble beholdt.
+Kontrollpunktet etter steg to ble lest tilbake. Steg to oppdaterte åtte
+MTF-familier, steg tre også åtte lokale familier. Begge nye tapsledd
+ga direkte gradienter. Ingen ny læringsinnstilling, DEV eller TEST.
+Kilde `ba5293d22`, terminal `5e2246bb9923`, arkiv 348 og 11. 182 tester
+bestod først. Den siste bestod etter at testen ble rettet til å kreve
+samme tidsgrenser for begge epoker. Ingen endring i maskinvaregrenser.
+Vert 113 ble gjenbrukt etter at WmiApSrv avsluttet. Begge godkjente
+kontroller viste bare tre kjente køoppgaver med null aktive instanser.
+
+Bekreft nøyaktig gjenopptak på 195 og 256 rader i ny prosess.
+Mekanikkvekter skal aldri inn i hovedtreningen. Bruk bare INITIAL.
+Låste krav ligger i `paired_path_goal.direction_program.decade.one_epoch_gate`.
+Ingen automatisk opptrapping eller påvist fordel.
+
 ### Full INITIAL for alle ti år er godkjent
 
 [TEN_INITIAL](gx1/audit/native_m5_post_hit_ten_initial_v1.py) er avsluttet
@@ -56,13 +74,6 @@ fortsatt. Alle fem berørte tester bestod med korrigert eksempel.
 1 456 sekunder på GPU, samme oppstart 113 uten omstart.
 Se `paired_path_goal.evidence.post_hit_ten_initial`. Ingen trening eller
 dokumentert retningsfordel fra INITIAL.
-
-Tiårsløpet bruker [samme sekvensmodell og tap](gx1/audit/native_m5_post_hit_ten_training_v1.py).
-Krev identisk gjenopptak ved årsskiftet 2015–16 før én epoke på 2 772 steg.
-Start fra INITIAL med ny AdamW. Mekanikkvekter skal aldri inn i treningen.
-Låste sammenligninger og stoppkrav i `evaluation()` gjelder før videre
-skalering. Vurder to tidsdelte armer i 2022, 2023 og 2024, deretter
-gjenbrukt DEV separat. Tak 30 epoker. Ingen automatisk opptrapping.
 
 ### Identisk gjenoppretting og bekreftet bruk av kategorier
 
