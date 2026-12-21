@@ -38,6 +38,52 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Rangering innen samme uke ga ingen robust prognosefordel
+
+[WALK](gx1/audit/native_m5_post_hit_walk_v1.py) er avsluttet og
+forbrukt. Åtte av 33 krav feilet. År for år frøs vi nettverket før
+første oppdatering på måleåret. Startprior og normalisering bruker
+hele TRAIN. Steg 1 109 og PCONTRAST har også trent på måleårene.
+Resultatene er utviklingstall. Se `paired_path_goal.evidence.post_hit_walk`.
+
+| TRAIN | Steg | Avgjørbare | Faktisk OPP | OPP-valg | Δ riktige mot alltid OPP | AUC | AUC samme uke og M5-fortegn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 277 | 67 713 | 49,15 % | 40,29 % | +962 | 0,50396 | 0,52041 |
+| 2023 | 554 | 67 525 | 49,65 % | 70,16 % | +597 | 0,51127 | 0,52999 |
+| 2024 | 831 | 67 788 | 52,24 % | 91,53 % | −7 | 0,50979 | 0,51470 |
+
+**2024.** 35 405 riktige mot 35 412 for alltid OPP, 35 303 ved steg
+1 109 og 34 858 for PCONTRAST. Av de 5 743 NED-valgene var 2 868
+riktige og 2 875 feil. Gjennomsnittlig P(OPP) var 52,06 %. Terskelen
+ga 91,88 % treff på OPP og 8,86 % på NED. Balansert treff var 50,37 %,
+Brier 0,249438 og loggtap 0,692022. På 67 334 felles rader slo steg
+831 lokal videreføring med 1 656 treff. I Q4 tapte det med 27 mot
+alltid OPP på 16 772 rader. Ved ordnet dobbeltreff fikk det 18 580
+riktige av 35 655. Ingen utvelgelse på disse utfallene.
+
+Ved utelatelse av én av 53 UTC-uker om gangen var beskrivende 95 %
+intervall for AUC [0,49870, 0,52087]. Innen samme uke og M5-fortegn
+var det [0,50348, 0,52592]. Slike par isolerer kortsiktig rangering.
+De beviser ingen gevinst ved en regel som kan brukes i sanntid. Ved høy
+H1-volatilitet var AUC 0,49308. Historiske M5-rater slo nettverket på
+begge tap i 2022 og 2023. Raten uten fortegn slo det også i 2023.
+Ved positiv M5-DI var AUC under 0,5 i 2022.
+
+**Kontrollspor.** 212 508 TRAIN-rader, 203 026 avgjørbare, 832
+fryste beregninger på 585,82 s. Siste utstedelse 30.12.2024 kl. 23.55
+UTC, full modning 31.12 kl. 23.55, henholdsvis 720 og 719 døgn siden.
+Kilde `db1b10ee5`, 127 tester, terminal `25bd1a76436c`, resultat
+`a68dfd57ee11`. Arkivene har 314 og 13 verifiserte medlemmer.
+Oppstart 113, tre kjente køoppgaver med null instanser. Ingen ny
+omstart. Avstemt år, måneder, historiske rater, retninger og referanser.
+Ingen vektoppdatering, DEV, TEST, utvelgelse eller økonomisk måling.
+
+**Neste steg.** Isoler nivådrift innen hvert M5-fortegn med én fast,
+kausal regel på de tre fryste årene. Bruk bare utstedte råprognoser
+fra siste uke før t og fortegnsrater fra tidligere år. Behold første
+treff, vendinger og beslutningsgrense. Ingen trening, DEV, TEST eller
+oppskalering.
+
 ### Forkast korreksjonen til PCONTRAST
 
 [PRESID](gx1/audit/native_m5_post_hit_residual_v1.py) er avsluttet og
@@ -97,17 +143,6 @@ Lokale fellestall for det korte 2021-utvalget og W831 på tilstand 554
 kan ikke utledes nøyaktig fra summene og utgår. De parede intervallene
 i YEARS og SWAP og hele PRESID brukte gyldige fortegn fra før.
 Ingen endring i modellprognoser, hovedutvalg eller avvisninger.
-
-[WALK](gx1/audit/native_m5_post_hit_walk_v1.py) låser steg 277, 554 og 831
-før henholdsvis 2022, 2023 og 2024 i TRAIN. Sammenlign med grunnraten
-og M5-rater fra tidligere år, alltid OPP og siste sammenhengende fortegn.
-Behold steg 1 109 og PCONTRAST som separate tilpassede referanser.
-Kontroller rangering innen samme UTC-uke, M5-fortegn og H1-tilstand.
-Krev de ti kriteriene fra YEARS i hvert år med tidligere års rater.
-Krev i tillegg AUC over 0,5 innen samme uke og M5-fortegn, også ved
-nedre beskrivende intervallgrense i 2024. Ingen gruppeseleksjon.
-Normalisering og nettverkets startprior bruker hele TRAIN. Ingen ny
-trening, tilpasning av forkastet korreksjon, DEV eller TEST.
 
 ### Vektendringen løftet alle prognosene
 
