@@ -127,6 +127,7 @@ def _passage(repo, role, stage):
         ("twarm", "M5_FIRST_PASSAGE_TWARM_20261221_001"),
         ("tcold", "M5_FIRST_PASSAGE_TCOLD_20261221_001"),
         ("tepoch", "M5_FIRST_PASSAGE_TEPOCH_20261221_001"),
+        ("tresume", "M5_FIRST_PASSAGE_TRESUME_20261221_001"),
         ("drpilot", "M5_FIRST_PASSAGE_DRPILOT_20261221_003"),
     ],
 )

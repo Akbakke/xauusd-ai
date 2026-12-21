@@ -39,6 +39,8 @@ ROLES[pilot.ROLE] = boot.RANK_PILOT
 ROLES[signed.ROLE] = boot.SIGNED_PILOT
 TEN = ("twarm", "tcold", "tepoch")
 ROLES.update(zip(TEN, boot.TEN_STAGES, strict=True))
+TEN += ("tresume",)
+ROLES["tresume"] = boot.TEN_RESUME
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -46,6 +48,8 @@ PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 def limits(role):
     # The single full traversal has its own deadline. All hardware limits stay fixed.
     need(role in ROLES, "REGISTERED_TRAINER")
+    if role == "tresume":
+        return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
     if role in (epoch.ROLE, "tepoch"):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
@@ -350,9 +354,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch"))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch"))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume"))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume"))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]

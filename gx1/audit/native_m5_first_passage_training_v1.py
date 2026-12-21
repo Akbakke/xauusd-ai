@@ -91,6 +91,10 @@ def manifest(models, opts, cursor, contract):
             len(group) == 1 and {id(x) for x in group[0]["params"]} == set(names),
             "OPTIMIZER_OWNERS",
         )
+        need(type(opts[key]) is torch.optim.AdamW
+             and all(group[0][k] == (tuple(v) if k == "betas" else v) for k, v in OPT.items())
+             and not any(group[0].get(k, False) for k in ("maximize", "capturable", "differentiable")),
+             "ADAMW_GROUP_CONTRACT")
         owners[key] = [names[id(x)] for x in group[0]["params"]]
     bound = recipe()
     if any(hasattr(m.readout, "opposite") for m in models.values()):

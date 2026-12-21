@@ -38,6 +38,24 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Tiårsepoken ble avbrutt etter ni sikre kontrollpunkter
+
+[TEPOCH](gx1/audit/native_m5_post_hit_ten_training_v1.py) er stanset og
+forbrukt. En forespørsel til Windows om måledata oversteg to sekunder.
+Vaktene avsluttet med kode 75. Det finnes ingen RESULT eller TERMINAL fra
+treneren. Se `GUARD_STOP.json` med hash `7b0396291936` og verifisert arkiv
+med 21 medlemmer. 10 801 målinger, maks GPU 61 °C, minne 68 °C og 172,2 W.
+Siste loggførte steg var 2 750. Eksakt sluttsteg er ukjent. Alle ni lagrede
+tilstander er verifisert mot opprinnelig logg, sist steg 2 494 etter 2023.
+Det omfatter 637 523 rader. Ingen DEV, TEST eller vurdering av prognosene.
+
+Kvalifiser kun TRESUME fra den låste tilstanden ved steg 2 494. Spill
+2024 på nytt, 70 943 rader og 278 steg. Bare siste tilstand etter steg
+2 772 kan vurderes. Samme normalisering, tapsledd, læringsrate og vakter.
+Beregn ca. 31 minutter ved 6,3 sekunder per steg. Uferdige oppdateringer
+fra 2024 er forkastet. Én ny plan, aldri relanser TEPOCH. Etterpå må
+dekning, kontrollmodell og tidsdelte tester avklares før flere epoker.
+
 ### Identisk AdamW og sluttmodell i ny prosess
 
 [TCOLD](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
@@ -47,13 +65,6 @@ oppdateringer, modell, optimizer og RNG. Sluttilstanden har kontrollsum
 `4820e93dec7f` i begge kjøringer. Kilde `2da9709b4`, terminal
 `1743c85f1bda`, arkiv 351 og 10, 325 kildefiler uendret. Ingen DEV,
 TEST, omstart eller dokumentert prognosefordel. Bare teknisk kvalifisering.
-
-Kvalifiser én full kronologisk epoke 2015–2024 fra INITIAL, ny AdamW.
-708 466 TRAIN-rader gir 2 772 steg. Hele batcher tok ca. 6,3–6,5 sekunder
-etter oppvarming. Estimat ca. fem timer, grense seks timer. Frys siste
-modell. Ingen valg av mellomvekter. Bruk de låste kravene i
-`paired_path_goal.direction_program.decade.one_epoch_gate`. Kontroller
-sammenlignbarhet med 2021–2024 og fremoverprøver før mer trening.
 
 ### Fire kontrollerte steg ved første årsskifte
 
@@ -132,7 +143,8 @@ Se `paired_path_goal.evidence.post_hit_starts`. Ingen DEV eller TEST.
 forbrukt. De ti TRAIN-filene med første treff, ordnet motsatt treff og
 sluttkursretning dekker de samme 708 466 tidspunktene som DECADE.
 Samme fasit, maskering og tellinger på alle 283 363 tidligere utstedelser.
-7 680 ekstra kontroller mot den opprinnelige prisbanen. Fra +5 til +60
+7 680 ekstra kontroller mot utstedelseskursen (delay=0). +5-ankeret i
+treningen (delay=1) er kontrollert separat mot pris og rekkefølge. Fra +5 til +60
 minutter er det 340 903 OPP, 336 142 NED, 369 like og 31 052 ukjente.
 Dette er utfall i markedet. Modellprognoser gjenstår.
 
@@ -156,7 +168,8 @@ Ingen ny modell, DEV-skåring eller tilgang til TEST.
 forbrukt. Vi bruker TRAIN 2015–2024, med 2009–2014 til historikk.
 Av 708 731 M5-stolper har 708 466 utstedelser plass til hele det
 neste døgnet før 2025. De siste 265 ble tatt ut. Alle utstedelsene
-har komplette modellinnganger. De seks nye årene gir 425 103 flere.
+har gyldige vinduer av observerte barer. Dette dokumenterer ikke at
+alle intervaller har pris. De seks nye årene gir 425 103 flere.
 På 283 363 felles utstedelser i 2021–2024 er alle 27 delte dataserier
 byte for byte identiske med aktivt grunnlag. Dette omfatter også de
 lukkede vinduene for M5, M15, H1, H4 og D1. Åtte spesialistfamilier og

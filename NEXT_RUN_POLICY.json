@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_TCOLD_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_TCOLD_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_TCOLD_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
+      "current_stage": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TCOLD_20261221_001/TERMINAL.json",
-        "sha256": "1743c85f1bda0989f9792b4e4c86c8eeb6c12d3693d9a5ede2ccbc53a8cb48e1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+        "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Two updates after cold restore of step two. Exact 2015 tail and first 2016 batch, including gradient contacts, losses and full state.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_tcold",
+      "latest_terminal_evidence_scope": "External guard stop. No worker terminal, result or full fit. Last durable state 2494 at end 2023. No relaunch authority.",
+      "latest_terminal_exit_code": 75,
+      "latest_terminal_role": "paired_passage_tepoch",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -11048,6 +11048,108 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_tepoch_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/CLAIM.json",
+          "sha256": "422c5fc59b2b9f3e00e4c4f073e3d5b31183c315ddca49f30d76c50c53efe4df"
+        },
+        "execution_authorized": false,
+        "guard_stop": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+          "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
+        },
+        "guard_stop_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_GUARD_STOP_FINAL.receipt.json",
+          "sha256": "920bd708f7dd3d081641ba3daa657ec324c3c3f4863076c512be972acde60139"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_HOST_SCOPE.json",
+          "sha256": "f8754ac03357937026ead88ea43d627025fdfba1042d3ffab46a37d9078394f5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PLAN.json",
+          "sha256": "8702ccb3cfdae6328ccf871ca6aaaea96b3a51ca6925ea7bd11fb580d300c03d"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "bf6a6de8a8b8ab90661507d149e2ec2547aa42b17b75efc1ab256d24926552de"
+        },
+        "postboot_qualified": true,
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PREFLIGHT.json",
+          "sha256": "214a34256f9fc42d26c786382e406e4aa5a1f8904cc30e98b616224ddf888e69"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "77745e896b158f2a1d5cf979c860ffff3638cc4a8b068e7a7b8eba3ca4372a02"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "retained_prefix_cursor": 2494,
+        "second_queue_proof": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-21T14:54:05.348538+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "80b9df7c35a903e2f3af69024a054eb227c4612b864ef3526c04e6e6ef9a7dda"
+        },
+        "shared_boot": {
+          "dispatch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+            "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+          },
+          "observation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+            "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+          }
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_SOURCE.receipt.json",
+          "sha256": "fde05a07e9a3f25ef1596851c4f572ada1cbc0ba907c97be1cfccebc497ad7e5"
+        },
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+          "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_timing_adamw_20261220_001": {
         "TEST_authorized": false,
         "claim": {
@@ -15495,7 +15597,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify the single full 2015-24 epoch on all 708466 TRAIN issues from INITIAL only. Recheck host, time estimate and guards. 2772 updates, no DEV, TEST, tuning or automatic scaling.",
+      "next_action": "Preserve 9 exact annual states. Qualify a separate 278-update continuation from 2494 for 2024 only. Fresh host and telemetry, same gates. No restart of TEPOCH. No selection, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -15577,7 +15679,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T14:51:44.286216+00:00",
+      "observed_utc": "2026-12-21T19:49:46.542282+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -15621,7 +15723,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify the single full 2015-24 epoch on all 708466 TRAIN issues from INITIAL only. Recheck host, time estimate and guards. 2772 updates, no DEV, TEST, tuning or automatic scaling.",
+        "current_milestone": "Preserve 9 exact annual states. Qualify a separate 278-update continuation from 2494 for 2024 only. Fresh host and telemetry, same gates. No restart of TEPOCH. No selection, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -15687,10 +15789,14 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STARTS_20261221_001/RESULT.json",
               "sha256": "a29b28dcc57b38db23d07c59ddba34491097883f5479112d3b9acabd6d805eee"
             },
-            "status": "BOUNDARY_EXACT",
+            "status": "GUARD_STOP_TEPOCH_2494",
             "tcold_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TCOLD_20261221_001/RESULT.json",
               "sha256": "0de0060719420c6e00cb91dc0b8e4ecadcd12e6ab6c491e28e043f33bca3405f"
+            },
+            "tepoch_guard_stop": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+              "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
             },
             "training_authority": false,
             "twarm_evidence": {
@@ -55349,6 +55455,49 @@
             "test_data_used": false,
             "wall_seconds": 1455.7258230379994
           },
+          "post_hit_tepoch": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/CLAIM.json",
+              "sha256": "422c5fc59b2b9f3e00e4c4f073e3d5b31183c315ddca49f30d76c50c53efe4df"
+            },
+            "decision": "STOPPED_BY_GUARD_NO_FINAL",
+            "dev_scored": false,
+            "exit_cursor_known": false,
+            "failed_consumed": true,
+            "guard_stop": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+              "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
+            },
+            "guard_stop_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_GUARD_STOP_FINAL.receipt.json",
+              "sha256": "920bd708f7dd3d081641ba3daa657ec324c3c3f4863076c512be972acde60139"
+            },
+            "last_logged_update": 2750,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PLAN.json",
+              "sha256": "8702ccb3cfdae6328ccf871ca6aaaea96b3a51ca6925ea7bd11fb580d300c03d"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PREFLIGHT.json",
+              "sha256": "214a34256f9fc42d26c786382e406e4aa5a1f8904cc30e98b616224ddf888e69"
+            },
+            "reason": "telemetry_unavailable",
+            "retained_prefix_cursor": 2494,
+            "retained_rows": 637523,
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_SOURCE.receipt.json",
+              "sha256": "fde05a07e9a3f25ef1596851c4f572ada1cbc0ba907c97be1cfccebc497ad7e5"
+            },
+            "source_commit": "f6ff829f50e4ad66d58e5c350e51ecc7d9e07646",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+              "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
+            },
+            "test_data_used": false,
+            "worker_result_present": false,
+            "worker_terminal_present": false
+          },
           "post_hit_transfer": {
             "analysis": {
               "batch_rows": 256,
@@ -57346,8 +57495,8 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_TCOLD_COMPLETE",
-      "terminal_exit_code": 0,
+      "status": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
+      "terminal_exit_code": 75,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -58748,8 +58897,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TCOLD_20261221_001/TERMINAL.json",
-      "sha256": "1743c85f1bda0989f9792b4e4c86c8eeb6c12d3693d9a5ede2ccbc53a8cb48e1"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+      "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -58757,9 +58906,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Two updates after cold restore of step two. Exact 2015 tail and first 2016 batch, including gradient contacts, losses and full state.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_tcold",
+    "latest_terminal_evidence_scope": "External guard stop. No worker terminal, result or full fit. Last durable state 2494 at end 2023. No relaunch authority.",
+    "latest_terminal_exit_code": 75,
+    "latest_terminal_role": "paired_passage_tepoch",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -58772,7 +58921,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify the single full 2015-24 epoch on all 708466 TRAIN issues from INITIAL only. Recheck host, time estimate and guards. 2772 updates, no DEV, TEST, tuning or automatic scaling.",
+    "next_action": "Preserve 9 exact annual states. Qualify a separate 278-update continuation from 2494 for 2024 only. Fresh host and telemetry, same gates. No restart of TEPOCH. No selection, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -58824,7 +58973,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T14:51:44.286216+00:00",
+    "observed_utc": "2026-12-21T19:49:46.542282+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -59095,8 +59244,8 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_TCOLD_COMPLETE",
-    "terminal_exit_code": 0
+    "status": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
+    "terminal_exit_code": 75
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -64492,6 +64641,108 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TCOLD_20261221_001/TERMINAL.json",
       "sha256": "1743c85f1bda0989f9792b4e4c86c8eeb6c12d3693d9a5ede2ccbc53a8cb48e1"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_tepoch_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/CLAIM.json",
+      "sha256": "422c5fc59b2b9f3e00e4c4f073e3d5b31183c315ddca49f30d76c50c53efe4df"
+    },
+    "execution_authorized": false,
+    "guard_stop": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+      "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
+    },
+    "guard_stop_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_GUARD_STOP_FINAL.receipt.json",
+      "sha256": "920bd708f7dd3d081641ba3daa657ec324c3c3f4863076c512be972acde60139"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_HOST_SCOPE.json",
+      "sha256": "f8754ac03357937026ead88ea43d627025fdfba1042d3ffab46a37d9078394f5"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PLAN.json",
+      "sha256": "8702ccb3cfdae6328ccf871ca6aaaea96b3a51ca6925ea7bd11fb580d300c03d"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "bf6a6de8a8b8ab90661507d149e2ec2547aa42b17b75efc1ab256d24926552de"
+    },
+    "postboot_qualified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PREFLIGHT.json",
+      "sha256": "214a34256f9fc42d26c786382e406e4aa5a1f8904cc30e98b616224ddf888e69"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "77745e896b158f2a1d5cf979c860ffff3638cc4a8b068e7a7b8eba3ca4372a02"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "retained_prefix_cursor": 2494,
+    "second_queue_proof": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-21T14:54:05.348538+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "80b9df7c35a903e2f3af69024a054eb227c4612b864ef3526c04e6e6ef9a7dda"
+    },
+    "shared_boot": {
+      "dispatch": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+        "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+      },
+      "observation": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+        "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+      }
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001_SOURCE.receipt.json",
+      "sha256": "fde05a07e9a3f25ef1596851c4f572ada1cbc0ba907c97be1cfccebc497ad7e5"
+    },
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_TEPOCH_20261221_001/GUARD_STOP.json",
+      "sha256": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2"
     },
     "training_authorized": false
   },
@@ -72616,14 +72867,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify the single full 2015-24 epoch on all 708466 TRAIN issues from INITIAL only. Recheck host, time estimate and guards. 2772 updates, no DEV, TEST, tuning or automatic scaling.",
-  "observed_utc": "2026-12-21T14:51:44.286216+00:00",
+  "next_action": "Preserve 9 exact annual states. Qualify a separate 278-update continuation from 2494 for 2024 only. Fresh host and telemetry, same gates. No restart of TEPOCH. No selection, DEV, TEST or scaling.",
+  "observed_utc": "2026-12-21T19:49:46.542282+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_TCOLD_COMPLETE",
+  "status": "FIRST_PASSAGE_TEPOCH_GUARD_STOP_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

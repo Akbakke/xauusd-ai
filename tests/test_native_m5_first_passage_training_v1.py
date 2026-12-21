@@ -108,7 +108,7 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
 
     for call in (args, args + ["--preflight"]):
         ret = run(call)
-        bounds = "21630 21600" if role in ("pepoch", "tepoch") else "900 870"
+        bounds = "3630 3600" if role == "tresume" else "21630 21600" if role in ("pepoch", "tepoch") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
     assert run(args + ["--other"]).returncode == 75
     assert run(args[:-1] + ["a" * 64]).returncode == 75
@@ -121,7 +121,7 @@ def test_binding(role):
     name = r.ROLES[role]
     key = name.lower()
     b = {"path": str(r.side(name, "PLAN")), "sha256": "a" * 64}
-    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch"))
+    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume"))
     lane = dict(
         plan=b,
         state="ACTIVE",
@@ -129,7 +129,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume"),
         TEST_authorized=False,
     )
     x = dict(
@@ -143,7 +143,7 @@ def test_binding(role):
     p = dict.fromkeys(r.h.FLAGS, False)
     p.update(
         training_enabled=True,
-        full_epoch_training_allowed=role in ("pepoch","tepoch"),
+        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume"),
         tf32_allowed=False,
         current_work=dict(x, direction_low_adverse_work=n),
     )

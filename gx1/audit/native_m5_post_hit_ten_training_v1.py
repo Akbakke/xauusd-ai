@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import time
+import numpy as np
 import torch
 
 from gx1.audit import native_m5_first_passage_training_run_v1 as run
@@ -10,7 +11,7 @@ from gx1.audit import native_m5_post_hit_ten_initial_v1 as init
 post, boot, h, need = run.post, run.boot, run.h, run.need
 a, w, ref, read = init.a, init.w, run.ref, run.read
 YEARS, TOTAL = init.decade.YEARS, init.STEPS
-BUDGET = dict(twarm=4, tcold=2, tepoch=TOTAL)
+BUDGET = dict(twarm=4, tcold=2, tepoch=TOTAL, tresume=278)
 
 
 def recipe(full):
@@ -79,9 +80,84 @@ def previous(ctx, policy):
     return lane
 
 
+PREFIX = 2494
+RESUME_YEAR = 2024
+LAST_STATE = "98af1aaaf82531f6a9e2b15696a4c42c89bcd4ac55710066d432dab993ade904"
+
+
+def suffix(tr, item):
+    seq = tr["visits"]
+    tail = seq[PREFIX:]
+    need(item["cursor"] == PREFIX and item["state_sha256"] == LAST_STATE
+         and len(seq) == TOTAL and seq[PREFIX - 1][2] == RESUME_YEAR - 1
+         and len(tail) == 278 and sum(v[-1] for v in tail) == 70943
+         and all(row == [PREFIX + i + 1, 1, RESUME_YEAR, i, 256 if i < 277 else 31]
+                 for i, row in enumerate(tail)), "TEN_RESUME_BOUNDARY")
+    return tail
+
+
+def resume_plan(policy, ctx, qref, reboot, runtime, live, head):
+    parent = boot.TEN_STAGES[2]
+    lane = policy[parent.lower()]
+    node = policy["current_work"]["direction_low_adverse_work"]
+    stop = read(boot.TEN_STOP)
+    old = read(stop["plan"])
+    tr = old["trajectory"]
+    base = read(tr["initial_plan"], init.PLAN)
+    prefix = stop["checkpoints"]["2023"]
+    suffix(tr, prefix)
+    name = init.epoch.checkpoint(2023)
+    h.typed(prefix["arrays"], h.EVIDENCE / parent / name)
+    init.diag.context.archive_verified(boot.TEN_STOP_FINAL, stop["plan"], "GUARD_STOP_FINAL", name=parent)
+    origin = read(boot.ten_year_boot(boot.TEN_STAGES[0]).previous_terminal)
+    need(lane == node[parent.lower()] and lane["terminal"] == ctx.previous_terminal == boot.TEN_STOP
+         and lane["guard_stop_archive"] == boot.TEN_STOP_FINAL and lane["state"] == "FAILED_CONSUMED"
+         and lane["remaining_invocations"] == 0 and lane["result"] is None
+         and lane["plan"] == stop["plan"] and lane["claim"] == stop["claim"]
+         and not any(lane[k] for k in ("execution_authorized", "training_authorized",
+                                        "TEST_authorized", "relaunch_allowed"))
+         and tr["initial_plan"] == origin["plan"] and tr["initial_result"] == origin["result"]
+         and tr["post_hit_recipe"] == recipe(True)
+         and tr["evaluation"] == evaluation() == node["paired_path_goal"]["direction_program"]["decade"]["one_epoch_gate"]
+         and tr["visits"] == visits(base["schedule"], True)
+         and old["inputs"] == base["inputs"] and live["source_commit"] == head
+         and all(live[k] == old["metadata"]["runtime"][k]
+                 for k in ("library_versions", "gpu", "physical_windows_boot_id", "wsl_boot_id")),
+         "TEN_BOUND_RESUME")
+    files = {k: old["inputs"][k] for k in ("archive", init.KEY, "2024")}
+    files[name] = prefix["arrays"]
+    return dict(old, role="tresume", name=ctx.name, source_commit=head, qualification=qref,
+                previous_terminal=boot.TEN_STOP, previous_result=None, parent_final=boot.TEN_STOP_FINAL,
+                reboot=reboot, runtime=runtime, metadata=dict(runtime=live), inputs=files,
+                output_root=str(h.EVIDENCE / ctx.name), output_names=[post.CK],
+                resume=prefix, updates_per_arm=BUDGET["tresume"],
+                execution=dict(old["execution"], guard_limits=run.limits("tresume")),
+                evidence=[boot.TEN_STOP, boot.TEN_STOP_FINAL, stop["plan"], stop["claim"],
+                          stop["guard_log"], stop["trainer_stdio_log"], stop["launcher_log"],
+                          tr["initial_plan"], tr["initial_result"], old["starts"],
+                          old["snapshot"], old["label_result"]])
+
+
+def restore_prefix(p, guard, models, opts):
+    item = p["resume"]
+    suffix(p["trajectory"], item)
+    binding = p["inputs"][init.epoch.checkpoint(2023)]
+    need(binding == item["arrays"], "TEN_RESUME_FILE")
+    guard["active_inputs"] = [binding["path"]]
+    path = h.typed(binding, h.EVIDENCE / boot.TEN_STAGES[2] / init.epoch.checkpoint(2023))
+    need(ref(path) == binding, "TEN_RESUME_BYTES")
+    with np.load(path, allow_pickle=False) as stored:
+        need(len(set(stored.files)) == len(stored.files), "TEN_RESUME_KEYS")
+        arrays = {k: stored[k] for k in stored.files}
+    need(ref(path) == binding, "TEN_RESUME_BOOKEND")
+    guard["active_inputs"] = []
+    w.restore(models, opts, arrays, PREFIX, p["trajectory"], LAST_STATE)
+    return {k: v["state_sha256"] for k, v in read(boot.TEN_STOP)["checkpoints"].items()}
+
+
 def make(role):
     name = run.ROLES[role]
-    full = role == "tepoch"
+    full = role in ("tepoch", "tresume")
     ctx = boot.passage_boot(name)
     qref = ref(ctx.qual_path)
     q = read(qref)
@@ -98,6 +174,9 @@ def make(role):
     live = read(runtime)
     run.cuda.core.future_cuda_require_runtime(live)
     policy = read(ref(h.POLICY))
+    if role == "tresume":
+        need(all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id")), "TEN_BOOT")
+        return resume_plan(policy, ctx, qref, reboot, runtime, live, head)
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     lane = previous(ctx, policy)
     last = read(lane["result"])
@@ -147,7 +226,8 @@ def make(role):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    cold, full = role == "tcold", role == "tepoch"
+    resume = role == "tresume"
+    cold, full = role == "tcold", role == "tepoch" or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold
          and tr["visits"] == visits(p["schedule"], full)
          and tr["post_hit_recipe"] == recipe(full), "TEN_ORDER")
@@ -167,8 +247,10 @@ def measure(p, guard):
         del arrays
     records = read(p["label_result"])["years"]
     baseline = read(tr["initial_result"])["years"]
-    cursor = post.RESUME if cold else 0
-    for year in YEARS if full else YEARS[:2]:
+    if resume:
+        states = restore_prefix(p, guard, models, opts)
+    cursor = PREFIX if resume else post.RESUME if cold else 0
+    for year in (RESUME_YEAR,) if resume else YEARS if full else YEARS[:2]:
         key = str(year)
         rows, target, clock = init.partition(p, guard, year, records[key], provider)
         data = (provider, dict(source_rows=rows), target, clock)
@@ -203,9 +285,14 @@ def measure(p, guard):
     final = w.digest(w.snapshot(models, opts, cursor, tr))
     rows = sum(step["visit"][4] for step in steps)
     peak = torch.cuda.max_memory_reserved()
+    if full:
+        checkpoint = final
+    if resume:
+        need([x["visit"] for x in steps] == suffix(tr, p["resume"])
+             and states["2023"] == LAST_STATE, "TEN_RESUME_SUFFIX")
     need(cursor == (TOTAL if full else 4)
          and len(steps) == p["updates_per_arm"] == BUDGET[role]
-         and rows == (init.decade.ROWS if full else 451 if cold else 963)
+         and rows == (70943 if resume else init.decade.ROWS if full else 451 if cold else 963)
          and set(outputs) == set(p["output_names"])
          and (len(set(states.values())) == len(YEARS) and final == states["2024"]
               if full else checkpoint and checkpoint != final)
@@ -217,6 +304,10 @@ def measure(p, guard):
                   full_epoch=full, cuda_peak_reserved_bytes=peak, dev_scored=False,
                   test_data_used=False, economic_edge_proven=False, selection=False,
                   scaling_authorized=False)
+    if resume:
+        result.update(resumed_from=boot.TEN_STOP, retained_cursor=PREFIX,
+                      retained_rows=637523, trajectory_rows=637523 + rows,
+                      trajectory_updates=PREFIX + len(steps))
     if cold:
         post.require_replay(result, prior)
     return result
