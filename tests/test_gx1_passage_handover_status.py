@@ -123,6 +123,7 @@ def _passage(repo, role, stage):
         ("post_hit_ten_provider", "M5_FIRST_PASSAGE_POST_HIT_TEN_PROVIDER_20261221_001"),
         ("post_hit_ten_score", "M5_FIRST_PASSAGE_POST_HIT_TEN_SCORE_20261221_001"),
         ("post_hit_ten_blocks", "M5_FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_20261221_001"),
+        ("post_hit_ten_overlap", "M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001"),
         ("pwarm", "M5_FIRST_PASSAGE_PWARM_20261220_001"),
         ("pcold", "M5_FIRST_PASSAGE_PCOLD_20261220_001"),
         ("pepoch", "M5_FIRST_PASSAGE_PEPOCH_20261220_001"),
