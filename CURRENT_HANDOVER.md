@@ -91,6 +91,21 @@ første treff, ordnet motsatt treff og kalibrering eksplisitt. Separat
 engangsplan og verifisert fysisk omstart før trening. Ingen automatisk
 oppskalering eller valg på DEV.
 
+**Paret pilot.** [DRPILOT](gx1/audit/native_m5_post_hit_rank_pilot_v1.py)
+bruker de første 32 oppdateringene fra opprinnelig TRAIN-plan, 8 192
+rader i 2021. To sekvensmodeller starter fra samme verifiserte INITIAL med
+samme normalisering, hoder, AdamW, dropout og rader. Bare kandidaten
+får tillegget for sluttretning innen M5-fortegn. Lagre og les tilbake
+begge med optimizer og tilfeldighetstilstand. Ingen DEV eller TEST.
+
+Bind separat fryst sammenligning av hele TRAIN 2024 og innlærte rader.
+2024 inngår i opprinnelige normaliseringsverdier og grunnsannsynligheter.
+Krev på 2024 lavere loggtap og Brier, høyere gjennomsnittlig AUC innen
+M5-retning og ingen svekkelse i samlet AUC, balansert treff, absolutt
+OPP-avvik eller Brier for første og ordnet motsatt treff. Krev minst
+like mange riktige sluttretninger ved kjente dobbeltreff. Vis også
+ukeintervaller og de separate referansene. Ingen automatisk oppskalering.
+
 ### Sannsynlighet og rangering innen hver M5-retning
 
 **Den store forskjellen i OPP-valg betyr ikke tilsvarende overvurdering
