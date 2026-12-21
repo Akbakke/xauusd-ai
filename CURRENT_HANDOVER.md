@@ -65,10 +65,14 @@ litt. Samsvaret med senere sluttkurser falt fra 0,20916 til 0,12985.
 Begge deler gjelder lokale gradienter i skjult representasjon.
 Prognosegevinst, effekt av AdamW og økonomisk fordel er uavklart.
 
-Neste kontroll skal bruke samme vekter i tapet og måle overføring via
-siste felles parametere til senere TRAIN-rader uten overlapp i utfall.
-Kontroller begge retninger, første og ordnet motsatt treff og de senere
-sluttkursene før eventuell pilot. Ingen oppskalering, DEV eller TEST.
+Neste kontroll er [TRANSFER](gx1/audit/native_m5_post_hit_transfer_v1.py).
+Den bruker 48 par i TRAIN 2024 med 256 rader per del og mer enn ett døgn
+mellom delene. Første del gir en gradient for vekter og bias i siste
+felles projeksjon. Andre del måler lokalt utslag på retningsskille og
+tap. Samme vekter i tapet som i LEAD_GRAD. Ingen endring av vekter i
+modellen. Krev bedring på begge sider og ordnede treff, stabilitet over
+måneder og ingen svekkelse for første, motsatt eller senere mål.
+Steg 1 109 har sett 2024. Ingen uavhengig bekreftelse, DEV eller TEST.
 
 ### Gradientkontroll 001 stanset før første årsresultat
 
