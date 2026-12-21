@@ -38,6 +38,87 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Markedsforhold og tendens til å forutsi rekyl
+
+**Modellen velger ofte motsatt retning av M5-indikatoren.** Den faktiske
+forskjellen i OPP-andel er mye mindre. Mønsteret finnes på alle fire
+TRAIN-år og på gjenbrukt DEV. [POST_HIT_REGIME](gx1/audit/native_m5_post_hit_regime_v1.py)
+er avsluttet og forbrukt. Se `paired_path_goal.evidence.post_hit_regime`
+for lås, kilde og resultater. Ingen delgruppe er valgt. Ingen ny trening,
+oppskalering, uavhengig bekreftelse eller økonomisk konklusjon.
+
+Bruk fortegnet til `di_spread_signed` på siste lukkede M5-lys. DI måler
+retningsbevegelse i historiske høy- og lavkurser. Utfallet er retningen
+mellom +5 og +60 minutter. Sammenlign negativ DI med positiv DI på
+identiske, kjente og ulike kurspar. Tabellen viser OPP-andel med
+negativ DI minus OPP-andel med positiv DI i prosentpoeng.
+
+| Periode | Faktisk OPP | OPP-valg steg 1 109 | OPP-valg PCONTRAST |
+|---|---:|---:|---:|
+| TRAIN 2024 | 1,44 | 26,81 | 41,09 |
+| DEV 2025 | 1,76 | 36,30 | 46,15 |
+| H1 2026 | 2,85 | 38,10 | 45,42 |
+| Q2 2026 | 2,88 | 38,10 | 45,42 |
+| Juni 2026 | 3,61 | 40,31 | 47,70 |
+
+Ved negativ M5-DI i H1 2026 valgte PCONTRAST OPP på 13 687 av 18 043
+par (75,86 %). 9 267 gikk opp (51,36 %). Ved positiv M5-DI valgte den
+OPP på 4 593 av 15 089 (30,44 %). 7 320 gikk opp (48,51 %). 1 748 av
+1 758 utstedelser over TRAIN-grensen for de sterkeste 10 % kom med
+negativ M5-DI. Alle 1 758 pekte OPP. Dette er samvariasjon. Det er
+fortsatt uavklart hva som skyldes globalleddet og øvrige modellbidrag.
+
+**Beskrivende etterkontroll.** Tell OPP-utfall når M5-DI er negativ
+og NED-utfall når den er positiv. Regnestykket bruker de observerte
+gruppetallene. Ingen ny prognose, regelendring eller tilpasning.
+Treff i prosent på samme rader. Kolonnen lengst til høyre var ikke
+en forhåndsvalgt sammenligning og har ikke eget paret ukeintervall.
+
+| Periode | Antall | Steg 1 109 | PCONTRAST | Alltid OPP | Motsatt M5-DI |
+|---|---:|---:|---:|---:|---:|
+| TRAIN 2024 | 67788 | 52,08 | 51,42 | 52,24 | 50,65 |
+| DEV 2025 | 67523 | 50,26 | 50,45 | 52,95 | 50,89 |
+| H1 2026 | 33132 | 49,38 | 50,07 | 50,06 | 51,42 |
+| Q2 2026 | 16550 | 49,88 | 50,20 | 47,65 | 51,24 |
+| Juni 2026 | 5493 | 49,17 | 50,30 | 45,99 | 51,47 |
+
+**Dekning og usikkerhet.** Alle 388 678 modellrader ble koblet til siste
+lukkede lys på fem tidsrammer i det samme tekniske inndataarkivet. 132
+stikkprøver ved første og siste utstedelse i hver måned samsvarte også
+med siste rad i modellens fem faktiske inndatavinduer. D1 er teknisk
+kontekst uten eksterne makrodata i denne varianten. Arkivet er felles for
+TRAIN og DEV. Låste grensene på 280 975 planlagte TRAIN-prognoser før
+åpning av DEV-prognosefilene i denne kontrollen. Samtlige delgrupper ble
+avstemt mot de fryste totalsummene for alle fire styrkegrenser og alle
+utstedelser. Ukeintervallene er beskrivende og omfatter avhengige utfall.
+
+- H1 ADX14 ved 20,358 og 29,436 skiller lav, middels og høy trendstyrke.
+  Lav er en tilnærming til sidelengs marked. Ved høy ADX avgjør H1-DI
+  retningen. I opptrend var balansert treff 50,12 % i 2025 og 51,96 % i
+  H1 2026. I nedtrend var det 49,87 % og 49,12 %. H1 2026 ga ingen
+  trendgruppe med ukeintervall for Brier mot TRAIN-grunnnivå helt under
+  null. Delperioder overlapper og mange grupper er undersøkt.
+- H1 ATR14 ved 20,964 og 26,108 basispunkter skiller tre volatilitetsnivåer.
+  45 113 av 70 069 utstedelser i 2025 og alle 34 370 i H1 2026 var i
+  høyeste gruppe. De to lavere nivåene har ingen støtte i siste halvår.
+- Alle 32 samtidige DI-fortegn på M5/M15/H1/H4/D1 hadde støtte i 2025 og
+  H1 2026. Q2 hadde bare 16, alle med negativ D1-DI. I juni var minste
+  gruppe på fem kjente par. Når alle fem pekte ned i juni, valgte modellen
+  OPP på 78,68 % av 1 853 par, mens faktisk OPP var 46,36 %. Balansert
+  treff var 47,73 %. Bare fem ukegrupper.
+
+Siste utstedelse 29. juni 2026 kl. 23.55 UTC og siste modne 24-timersutfall
+30. juni kl. 23.55 UTC var henholdsvis 174 og 173 hele døgn gamle
+21. desember 2026 kl. 06.42 UTC. Dagens marked er ukjent.
+
+**Neste kontroll.** Isoler på TRAIN hva som driver forskjellen mellom de
+to M5-retningene i det direkte globalleddet og resten. Lås videreføring
+og motsatt M5-DI som enkle referanser. Mål hvor mye modellen skiller
+riktige fra feil innen hver retning, med paret usikkerhet per uke.
+Prøv deretter én begrunnet endring av læringsmålet. Bevar første treff,
+ordnet vending, samtlige indikatorfamilier og tidsrammer. Ingen valg
+på DEV, ingen TEST og ingen automatisk oppskalering.
+
 ### OPP-skjevhet og beslutningsgrense
 
 **Forkast grensen på 50,3145 %.** Behold fryst PCONTRAST med 50 %
@@ -88,21 +169,6 @@ Uten det vektede direkte globalleddet passerte ingen signaler denne
 grensen i noen av de seks årgangene. Grunnnivået bidrar, men forklarer
 ikke ensidigheten alene. Effektene kan overlappe. Dette måler styrke,
 og sier i seg selv ingenting om globalleddets bidrag til korrekte svar.
-
-**Neste kontroll.** Kvalifiser trend, sidelengs marked, volatilitet og
-samspill M5/M15/H1/H4/D1 fra modellens faktiske kilder ved utstedelse.
-Følg skjevheten i globalleddet tilbake til TRAIN før én begrunnet endring
-av læringsmålet. Hold fryste bevis og valideringsmål uendret.
-
-**Fryst kontroll av markedsforhold.** [POST_HIT_REGIME](gx1/audit/native_m5_post_hit_regime_v1.py)
-bruker samme indikatorarkiv som nettverket. Finn siste lukkede lys på
-hver tidsramme ved utstedelse. Kontroller mot modellens faktiske inndata.
-Bruk nedre og øvre tredeling på planlagte TRAIN-prognoser for H1 ADX14
-og separat for ATR14 i basispunkter. Lav ADX er en tilnærming til sidelengs
-marked. Ved høy ADX gir fortegnet på DI-differansen trendretning.
-Vis alle 32 samtidige fortegn i rekkefølge M5/M15/H1/H4/D1 og null separat.
-Rapporter alle fryste styrkegrenser og referanser på identiske rader uten
-å velge grupper på DEV. Ingen læring eller oppskalering. Se policy for status.
 
 ### Fryst kontroll av signalstyrke
 
