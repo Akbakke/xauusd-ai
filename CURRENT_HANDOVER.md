@@ -94,6 +94,16 @@ samspill M5/M15/H1/H4/D1 fra modellens faktiske kilder ved utstedelse.
 Følg skjevheten i globalleddet tilbake til TRAIN før én begrunnet endring
 av læringsmålet. Hold fryste bevis og valideringsmål uendret.
 
+**Fryst kontroll av markedsforhold.** [POST_HIT_REGIME](gx1/audit/native_m5_post_hit_regime_v1.py)
+bruker samme indikatorarkiv som nettverket. Finn siste lukkede lys på
+hver tidsramme ved utstedelse. Kontroller mot modellens faktiske inndata.
+Bruk nedre og øvre tredeling på planlagte TRAIN-prognoser for H1 ADX14
+og separat for ATR14 i basispunkter. Lav ADX er en tilnærming til sidelengs
+marked. Ved høy ADX gir fortegnet på DI-differansen trendretning.
+Vis alle 32 samtidige fortegn i rekkefølge M5/M15/H1/H4/D1 og null separat.
+Rapporter alle fryste styrkegrenser og referanser på identiske rader uten
+å velge grupper på DEV. Ingen læring eller oppskalering. Se policy for status.
+
 ### Fryst kontroll av signalstyrke
 
 **Ingen stabil fordel i begge retninger påvist.** I første halvår 2026
