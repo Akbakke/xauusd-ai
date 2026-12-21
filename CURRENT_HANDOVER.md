@@ -38,6 +38,22 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Lagring etter to oppdateringer før den korte årsresten
+
+[F22W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Mekanikk på de siste fire gruppene i det avkortede 2021-
+grunnlaget. Fra startvektene ble 958 rader brukt med lokal AdamW-teller
+1–4. Lagret etter steg 2. Alle 16 indikatorgruppene hadde kontakt ved
+steg 3 og 4. Siste gruppe hadde 190 rader og samme støtte som INITIAL.
+Kilde `5838875be`, terminal `5bcaf8960ada`, slutt `b0c26757a8c6`,
+arkiv 370 og 11. 235 tester. Første vertskontroll stanset på
+`sppsvc.exe` før plan. Begge deretter bestått på oppstart 113 med tre
+verifisert inaktive køoppgaver. Ingen ny omstart, DEV eller TEST.
+
+**Neste steg på TRAIN.** Kontroller de siste 446 radene i en fersk
+prosess fra F22W steg 2 før eventuell full kontroll med ubrukte
+startvekter. Ingen oppskalering, tilpasning på DEV eller tilgang til TEST.
+
 ### Første årsstart er kontrollert på alle 70 590 rader
 
 [PREFIX_INITIAL](gx1/audit/native_m5_post_hit_prefix_initial_v1.py)
@@ -59,13 +75,6 @@ Ingen måling av prognosefordel. 139 tester. Kilde `6f74f25f8`,
 terminal `c240c169f430`, resultat `5e002a358841`, arkiv 358 og 10.
 Se `paired_path_goal.evidence.post_hit_prefix_initial`. Ingen
 vektoppdateringer, senere årsprognoser, DEV eller TEST.
-
-**Neste steg på TRAIN.** Kvalifiser kontrollen `2022_recent`. Bruk
-samme start og rekkefølge, 276 oppdateringer og en siste gruppe på 190.
-Kontroller gjenopptak og lagring. PCONTRAST og signalgrensene skal
-beregnes på de samme tidligere utstedelsene før måling i 2022.
-Ingen oppskalering av tiårsmodellen eller finjustering på DEV.
-TEST forblir forseglet. Uavhengig bekreftelse og økonomisk fordel gjenstår.
 
 ### Felles markedsgrenser før hvert av tre prøveår
 
