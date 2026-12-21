@@ -38,6 +38,34 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Identisk gjenoppretting og bekreftet bruk av kategorier
+
+[RESTORE](gx1/audit/native_m5_post_hit_restore_v1.py) er avsluttet og
+forbrukt. Alle åtte starttilstandene ble åpnet i en ny CPU-prosess uten
+ny tilpasning. Samme vekter, RNG, skjult representasjon, første prognose,
+tre tap og gradientstøtte på de samme tre prøvene per start.
+Ingen vektoppdatering, DEV-skåring eller tilgang til TEST.
+
+260 lokale felt og 255 per tidsramme ga kontinuerlig gradient.
+De øvrige var nøyaktig `smc_swing_state` og `mtf_smc_swing_state`.
+På alle fem tidsrammer, i den lokale sekvensen og for sesjonsfeltet
+ga hver observert kode gradient i den tilhørende oppslagstabellen.
+Ikke alle mulige koder forekom i utvalget. Dette bekrefter bruk i den
+interne representasjonen. Nytte ved prognoser gjenstår å måle.
+
+Alle 708 466 rader inngår én gang i planen for en full epoke.
+2 772 batcher med faktiske årsrester mot 1 109 fra 2021. Se
+`paired_path_goal.direction_program.decade.first_pass`. Kilde `2dd794b81`,
+terminal `514c2f4ce35e`, arkiv 334 og 7. 113 tester. 169 sekunder på CPU.
+Samme oppstart 113. Ingen omstart.
+
+Prioriter nå tiårsmodellen med fryst oppsett. Neste steg er full INITIAL
+før første oppdatering og kontroll av treningsforløpet på samme modell.
+Lås stoppkrav før én full epoke. Skill fra gammel fireårsreferanse ved
+steg 1 109 og fra PCONTRAST. Deretter skal tidsdelte TRAIN-kontroller
+og nyere markeder vurderes før eventuell opptrapping. Inntil 30 epoker
+med krav ved 1, 3, 5 og 10. Ingen flere justeringer på de 48 parene.
+
 ### Åtte starttilstander med identiske trenbare vekter
 
 [STARTS](gx1/audit/native_m5_post_hit_starts_v1.py) er avsluttet og
@@ -55,10 +83,6 @@ Hver gruppe har ett kategorisk swing-felt. Faktisk bruk må etterprøves.
 Kilde `08d5be95a`, terminal `da56685d4672`, arkiv 333 og 15. 115 tester.
 347 sekunder på CPU. 16 kjøringer uten endring av vekter. Ingen omstart.
 Se `paired_path_goal.evidence.post_hit_starts`. Ingen DEV eller TEST.
-
-Neste steg er [uavhengig gjenoppretting](gx1/audit/native_m5_post_hit_restore_v1.py).
-Kontroller samme inngangsfelt og faktisk bruk av kategoriene. Bekreft
-batchene og årsgrensene for hele tiårsgrunnlaget uten vektoppdateringer.
 
 ### Fasit og tidsdeling for ti år
 
