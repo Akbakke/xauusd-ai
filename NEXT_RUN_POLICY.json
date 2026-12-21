@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001/TERMINAL.json",
-        "sha256": "9e526aed94e8de8f363ee1b3e3d3a2d7378632c009f53e4f226ccb88a9b63cc3"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
+        "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Frozen confidence bands and clock windows complete. Concentrated UP calls, no stable two-sided advantage, no training or TEST.",
+      "latest_terminal_evidence_scope": "Frozen TRAIN prior decision boundary rejected. Global term necessary for the observed strong tail. No optimization, promotion or TEST.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_strength",
+      "latest_terminal_role": "paired_passage_post_hit_bias",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -8293,6 +8293,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
           "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_bias_20261221_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/CLAIM.json",
+          "sha256": "c8252ce69877f586908b5bd17683fa39645029b83d69ded4d2d27c29218c23ea"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_CUDA_PREFLIGHT.json",
+          "sha256": "afbcbf46c7b19adda6e904856fe5f0bbffb29d6ba0b0ba9dd1a33dc5bbbcad0c"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_FINAL.receipt.json",
+          "sha256": "5d5ef3bda433f32079200d207a2c014e175ac5b9bd53456903f618e4a1e16a26"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_PLAN.json",
+          "sha256": "939292c1c00c753d190a03007bba4e40dcc1d5d19aaa7776e8487b2828bb3d20"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_PREFLIGHT.json",
+          "sha256": "ebb1877811b630204a4043bb86f5281325113a0d595d7db0c5c03a60efee95ea"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "ab02dd39cef5f38e3e52d8dd5c9d4544e13f6398e59c588ab21552f3e08804cf"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/RESULT.json",
+          "sha256": "d1d503e2b30adf0791b526a1af4d2053c7af24b2efd82f6b48514769bf6af60a"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE.receipt.json",
+          "sha256": "11e474bd6828713bd47203a8e6f6c0f950d8ac44713436c1dbbedd754d04e10e"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
+          "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
         },
         "training_authorized": false
       },
@@ -13866,7 +13911,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep all strength bands as diagnostics only. Audit remaining asymmetry against raw, prior and learned contributions. Qualify causal regime and M5/M15/H1/H4/D1 context on the same issue clock. No threshold selection, TEST, relaunch or scaling.",
+      "next_action": "Keep frozen PCONTRAST and raw 1109 separate. Qualify as-of context, trend, volatility and M5/M15/H1/H4/D1 interactions on the same issues. Trace the asymmetric global contribution on TRAIN before one directional learning change. No DEV tuning, TEST, relaunch or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13948,7 +13993,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T06:16:56.791255+00:00",
+      "observed_utc": "2026-12-21T06:30:20.073977+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13992,7 +14037,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep all strength bands as diagnostics only. Audit remaining asymmetry against raw, prior and learned contributions. Qualify causal regime and M5/M15/H1/H4/D1 context on the same issue clock. No threshold selection, TEST, relaunch or scaling.",
+        "current_milestone": "Keep frozen PCONTRAST and raw 1109 separate. Qualify as-of context, trend, volatility and M5/M15/H1/H4/D1 interactions on the same issues. Trace the asymmetric global contribution on TRAIN before one directional learning change. No DEV tuning, TEST, relaunch or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -45419,6 +45464,307 @@
             "test_data_used": false,
             "training_authorized": false
           },
+          "post_hit_bias": {
+            "boundary_tested": 0.5031453403174652,
+            "checkpoint_sha256": "844cfb70676ed8939dafd85ce56a47aac202b7254c29d9ab83e9ac24e2494c35",
+            "decision": "REJECT_PRIOR_CALL_THRESHOLD_KEEP_FROZEN_PCONTRAST",
+            "dev_fit": false,
+            "dev_issued": 104439,
+            "dev_scored": true,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_FINAL.receipt.json",
+              "sha256": "5d5ef3bda433f32079200d207a2c014e175ac5b9bd53456903f618e4a1e16a26"
+            },
+            "final_members": 10,
+            "gates": {
+              "2025": {
+                "monthly_absolute": {
+                  "after": 0.09756227044611189,
+                  "before": 0.03738670402394797
+                },
+                "passed": false,
+                "tests": {
+                  "balanced": false,
+                  "correct": false,
+                  "monthly": false,
+                  "ordered": false,
+                  "pooled": false
+                }
+              },
+              "2026": {
+                "monthly_absolute": {
+                  "after": 0.07087862068543865,
+                  "before": 0.05814295810730558
+                },
+                "passed": false,
+                "tests": {
+                  "balanced": true,
+                  "correct": true,
+                  "monthly": false,
+                  "ordered": false,
+                  "pooled": false
+                }
+              },
+              "Q2": {
+                "monthly_absolute": {
+                  "after": 0.028993824195221563,
+                  "before": 0.07731022923037373
+                },
+                "passed": true,
+                "tests": {
+                  "balanced": true,
+                  "correct": true,
+                  "monthly": true,
+                  "ordered": true,
+                  "pooled": true
+                }
+              }
+            },
+            "independent_numeric_checks": 7550,
+            "limitation": "Better in Q2 alone. Less accurate in 2025, worse monthly imbalance and fewer accurate sides on ordered double hits in 2025 and H1 2026. Removing the weighted global term alone leaves no forecasts beyond the strength 10 cutoff in any year. Component removals overlap and do not measure predictive usefulness.",
+            "matched_first_and_turn": true,
+            "native_forwards": 0,
+            "optimizer_updates": 0,
+            "parent_cutoffs": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001/TRAIN_CUTOFFS.json",
+              "sha256": "2c24ebdcaa920c47cbb9e750a3641d295186644e155c367d8e12983fbbf5f158"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_PLAN.json",
+              "sha256": "939292c1c00c753d190a03007bba4e40dcc1d5d19aaa7776e8487b2828bb3d20"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_CUDA_PREFLIGHT.json",
+              "sha256": "afbcbf46c7b19adda6e904856fe5f0bbffb29d6ba0b0ba9dd1a33dc5bbbcad0c"
+            },
+            "probabilities_and_rank_unchanged": true,
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE_QUALIFICATION.json",
+              "sha256": "ab02dd39cef5f38e3e52d8dd5c9d4544e13f6398e59c588ab21552f3e08804cf"
+            },
+            "report": {
+              "2024": {
+                "accuracy_delta_interval": {
+                  "delta": -0.0053696819496076,
+                  "hi": -0.0024018109450684787,
+                  "lo": -0.008337552954146722,
+                  "weeks": 53,
+                  "weeks_higher": 18,
+                  "weeks_lower": 35
+                },
+                "balanced_after": 0.5103597725873812,
+                "balanced_before": 0.5121243185270463,
+                "bias_after": -0.05561456304950735,
+                "bias_before": 0.024960169941582566,
+                "changed": 5462,
+                "correct_after": 34494,
+                "correct_before": 34858,
+                "gained": 2549,
+                "lost": 2913,
+                "n": 67788,
+                "ordered_n": 35655,
+                "ordered_right_delta": -182,
+                "support_at_frozen_ten": {
+                  "full": [
+                    6371,
+                    187
+                  ],
+                  "without_global": [
+                    0,
+                    0
+                  ],
+                  "without_prior": [
+                    3969,
+                    870
+                  ],
+                  "without_remainder": [
+                    4535,
+                    33
+                  ]
+                }
+              },
+              "2025": {
+                "accuracy_delta_interval": {
+                  "delta": -0.006960591205959451,
+                  "hi": -0.0028761675411372077,
+                  "lo": -0.011045014870781696,
+                  "weeks": 53,
+                  "weeks_higher": 18,
+                  "weeks_lower": 35
+                },
+                "balanced_after": 0.5015801326452314,
+                "balanced_before": 0.5026243986328405,
+                "bias_after": -0.09775928202242207,
+                "bias_before": 0.0026509485656738274,
+                "changed": 6780,
+                "correct_after": 33596,
+                "correct_before": 34066,
+                "gained": 3155,
+                "lost": 3625,
+                "n": 67523,
+                "ordered_n": 35196,
+                "ordered_right_delta": -215,
+                "support_at_frozen_ten": {
+                  "full": [
+                    5103,
+                    85
+                  ],
+                  "without_global": [
+                    0,
+                    0
+                  ],
+                  "without_prior": [
+                    3323,
+                    377
+                  ],
+                  "without_remainder": [
+                    3713,
+                    13
+                  ]
+                }
+              },
+              "2026": {
+                "accuracy_delta_interval": {
+                  "delta": 0.0004527345164795364,
+                  "hi": 0.007800315906449618,
+                  "lo": -0.006894846873490546,
+                  "weeks": 27,
+                  "weeks_higher": 16,
+                  "weeks_lower": 11
+                },
+                "balanced_after": 0.5012355796883172,
+                "balanced_before": 0.5006286149335073,
+                "bias_after": -0.0705662199686104,
+                "bias_before": 0.051098635759990296,
+                "changed": 4031,
+                "correct_after": 16604,
+                "correct_before": 16589,
+                "gained": 2023,
+                "lost": 2008,
+                "n": 33132,
+                "ordered_n": 17435,
+                "ordered_right_delta": -26,
+                "support_at_frozen_ten": {
+                  "full": [
+                    1758,
+                    0
+                  ],
+                  "without_global": [
+                    0,
+                    0
+                  ],
+                  "without_prior": [
+                    1044,
+                    6
+                  ],
+                  "without_remainder": [
+                    1034,
+                    0
+                  ]
+                }
+              },
+              "Jun": {
+                "accuracy_delta_interval": {
+                  "delta": 0.005643546331694884,
+                  "hi": 0.014693369052307538,
+                  "lo": -0.0034062763889177693,
+                  "weeks": 5,
+                  "weeks_higher": 4,
+                  "weeks_lower": 1
+                },
+                "balanced_after": 0.5037975129432466,
+                "balanced_before": 0.5061051615273952,
+                "bias_after": -0.020571636628436196,
+                "bias_before": 0.07828144911705809,
+                "changed": 543,
+                "correct_after": 2794,
+                "correct_before": 2763,
+                "gained": 287,
+                "lost": 256,
+                "n": 5493,
+                "ordered_n": 2946,
+                "ordered_right_delta": 21,
+                "support_at_frozen_ten": {
+                  "full": [
+                    345,
+                    0
+                  ],
+                  "without_global": [
+                    0,
+                    0
+                  ],
+                  "without_prior": [
+                    233,
+                    5
+                  ],
+                  "without_remainder": [
+                    238,
+                    0
+                  ]
+                }
+              },
+              "Q2": {
+                "accuracy_delta_interval": {
+                  "delta": 0.010392749244712991,
+                  "hi": 0.017473411126557654,
+                  "lo": 0.0033120873628683283,
+                  "weeks": 14,
+                  "weeks_higher": 12,
+                  "weeks_lower": 2
+                },
+                "balanced_after": 0.5099403427512412,
+                "balanced_before": 0.5045347992128832,
+                "bias_after": -0.029003021148036268,
+                "bias_before": 0.07734138972809668,
+                "changed": 1760,
+                "correct_after": 8480,
+                "correct_before": 8308,
+                "gained": 966,
+                "lost": 794,
+                "n": 16550,
+                "ordered_n": 8814,
+                "ordered_right_delta": 89,
+                "support_at_frozen_ten": {
+                  "full": [
+                    1027,
+                    0
+                  ],
+                  "without_global": [
+                    0,
+                    0
+                  ],
+                  "without_prior": [
+                    638,
+                    6
+                  ],
+                  "without_remainder": [
+                    638,
+                    0
+                  ]
+                }
+              }
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/RESULT.json",
+              "sha256": "d1d503e2b30adf0791b526a1af4d2053c7af24b2efd82f6b48514769bf6af60a"
+            },
+            "selection": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE.receipt.json",
+              "sha256": "11e474bd6828713bd47203a8e6f6c0f950d8ac44713436c1dbbedd754d04e10e"
+            },
+            "source_commit": "16b0b5f3a99c9a143e984ae0579ad686d54bbc93",
+            "source_members": 286,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
+              "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
+            },
+            "test_data_used": false,
+            "train_issued": 280975,
+            "training_authorized": false,
+            "wall_seconds": 64.6952382840027
+          },
           "post_hit_context": {
             "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
             "decision": "REJECT_DIRECT_GLOBAL_REMOVAL_AUC_DOWN_IN_ALL_WINDOWS",
@@ -48559,7 +48905,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
+      "status": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -49961,8 +50307,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_STRENGTH_20261221_001/TERMINAL.json",
-      "sha256": "9e526aed94e8de8f363ee1b3e3d3a2d7378632c009f53e4f226ccb88a9b63cc3"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
+      "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -49970,9 +50316,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Frozen confidence bands and clock windows complete. Concentrated UP calls, no stable two-sided advantage, no training or TEST.",
+    "latest_terminal_evidence_scope": "Frozen TRAIN prior decision boundary rejected. Global term necessary for the observed strong tail. No optimization, promotion or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_strength",
+    "latest_terminal_role": "paired_passage_post_hit_bias",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -49985,7 +50331,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep all strength bands as diagnostics only. Audit remaining asymmetry against raw, prior and learned contributions. Qualify causal regime and M5/M15/H1/H4/D1 context on the same issue clock. No threshold selection, TEST, relaunch or scaling.",
+    "next_action": "Keep frozen PCONTRAST and raw 1109 separate. Qualify as-of context, trend, volatility and M5/M15/H1/H4/D1 interactions on the same issues. Trace the asymmetric global contribution on TRAIN before one directional learning change. No DEV tuning, TEST, relaunch or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -50037,7 +50383,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T06:16:56.791255+00:00",
+    "observed_utc": "2026-12-21T06:30:20.073977+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -50308,7 +50654,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
+    "status": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -52953,6 +53299,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
       "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_bias_20261221_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/CLAIM.json",
+      "sha256": "c8252ce69877f586908b5bd17683fa39645029b83d69ded4d2d27c29218c23ea"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_CUDA_PREFLIGHT.json",
+      "sha256": "afbcbf46c7b19adda6e904856fe5f0bbffb29d6ba0b0ba9dd1a33dc5bbbcad0c"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_FINAL.receipt.json",
+      "sha256": "5d5ef3bda433f32079200d207a2c014e175ac5b9bd53456903f618e4a1e16a26"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_PLAN.json",
+      "sha256": "939292c1c00c753d190a03007bba4e40dcc1d5d19aaa7776e8487b2828bb3d20"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_PREFLIGHT.json",
+      "sha256": "ebb1877811b630204a4043bb86f5281325113a0d595d7db0c5c03a60efee95ea"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "ab02dd39cef5f38e3e52d8dd5c9d4544e13f6398e59c588ab21552f3e08804cf"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/RESULT.json",
+      "sha256": "d1d503e2b30adf0791b526a1af4d2053c7af24b2efd82f6b48514769bf6af60a"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001_SOURCE.receipt.json",
+      "sha256": "11e474bd6828713bd47203a8e6f6c0f950d8ac44713436c1dbbedd754d04e10e"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
+      "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
     },
     "training_authorized": false
   },
@@ -62200,14 +62591,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep all strength bands as diagnostics only. Audit remaining asymmetry against raw, prior and learned contributions. Qualify causal regime and M5/M15/H1/H4/D1 context on the same issue clock. No threshold selection, TEST, relaunch or scaling.",
-  "observed_utc": "2026-12-21T06:16:56.791255+00:00",
+  "next_action": "Keep frozen PCONTRAST and raw 1109 separate. Qualify as-of context, trend, volatility and M5/M15/H1/H4/D1 interactions on the same issues. Trace the asymmetric global contribution on TRAIN before one directional learning change. No DEV tuning, TEST, relaunch or scaling.",
+  "observed_utc": "2026-12-21T06:30:20.073977+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_STRENGTH_COMPLETE_NO_SCALE",
+  "status": "FIRST_PASSAGE_POST_HIT_BIAS_COMPLETE_REJECT_NO_SCALE",
   "tf32_allowed": false,
   "training_enabled": false
 }

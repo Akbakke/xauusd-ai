@@ -38,6 +38,62 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### OPP-skjevhet og beslutningsgrense
+
+**Forkast grensen på 50,3145 %.** Behold fryst PCONTRAST med 50 %
+og steg 1 109 som separate referanser. [POST_HIT_BIAS](gx1/audit/native_m5_post_hit_bias_v1.py)
+er avsluttet og forbrukt. Bare Q2 besto. Ingen tilpasning på DEV, ny
+trening, automatisk oppskalering eller TEST. Ingen økonomisk konklusjon.
+
+Byttet kun grensen for å velge OPP til den opprinnelige OPP-andelen på
+ulike TRAIN-kurspar. Samme prognoser, rangering, AUC, Brier, loggtap,
+første og ordnet motsatt treff. På alle tre vinduer 2025, H1 2026 og Q2
+krevde vi lavere absolutt OPP-avvik samlet og i snitt per måned, minst
+like mange riktige, minst samme balanserte treff og minst like mange
+riktige på forløp med kjente ordnede dobbeltreff.
+
+OPP-avvik er OPP-valg minus faktisk OPP i prosentpoeng. Treff er prosent.
+Siste kolonne er endret antall riktige sluttretninger blant etterpå kjente
+dobbeltreff. Tilhørighet brukes aldri i utvalget ved utstedelse.
+
+| Vindu | Antall | OPP-avvik | Treff | Balansert | Δ riktige | Δ ved dobbeltreff |
+|---|---:|---:|---:|---:|---:|---:|
+| TRAIN 2024 | 67788 | 2,50 → −5,56 | 51,42 → 50,89 | 51,21 → 51,04 | −364 | −182 |
+| DEV 2025 | 67523 | 0,27 → −9,78 | 50,45 → 49,75 | 50,26 → 50,16 | −470 | −215 |
+| H1 2026 | 33132 | 5,11 → −7,06 | 50,07 → 50,11 | 50,06 → 50,12 | +15 | −26 |
+| Q2 2026 | 16550 | 7,73 → −2,90 | 50,20 → 51,24 | 50,45 → 50,99 | +172 | +89 |
+| Juni 2026 | 5493 | 7,83 → −2,06 | 50,30 → 50,86 | 50,61 → 50,38 | +31 | +21 |
+
+En endring på 0,315 prosentpoeng byttet side for 4 031 av 33 132 par i
+H1 2026. 2 023 ble riktige og 2 008 ble feil. Avhengige utfall gjør små
+forskjeller usikre. Ukeintervallet for endring i treff i prosentpoeng
+var −0,69 til +0,78 i H1, −1,10 til −0,29 i 2025 og +0,33 til +1,75 i Q2.
+Snitt absolutt månedsavvik steg fra 3,74 til 9,76 i 2025 og fra 5,81
+til 7,09 i H1, men falt fra 7,73 til 2,90 i Q2. Gjenbrukt DEV, overlappende
+vinduer. Se `paired_path_goal.evidence.post_hit_bias` for resultat og plan.
+
+**Separat oppdeling av sterke utslag.** Hold den opprinnelige grensen
+for de 10 % sterkeste signalene fast. Fjern ett ledd om gangen fra
+loggodds før styrken beregnes. Dette endrer antall sterke signaler.
+Selve terskeltesten ovenfor beholdt alle sannsynlighetene.
+
+| H1 2026, alle planlagte utstedelser | Sterke OPP | Sterke NED |
+|---|---:|---:|
+| Uendret PCONTRAST | 1758 | 0 |
+| Uten TRAIN-grunnnivå | 1044 | 6 |
+| Uten direkte globalledd | 0 | 0 |
+| Uten restledd | 1034 | 0 |
+
+Uten det vektede direkte globalleddet passerte ingen signaler denne
+grensen i noen av de seks årgangene. Grunnnivået bidrar, men forklarer
+ikke ensidigheten alene. Effektene kan overlappe. Dette måler styrke,
+og sier i seg selv ingenting om globalleddets bidrag til korrekte svar.
+
+**Neste kontroll.** Kvalifiser trend, sidelengs marked, volatilitet og
+samspill M5/M15/H1/H4/D1 fra modellens faktiske kilder ved utstedelse.
+Følg skjevheten i globalleddet tilbake til TRAIN før én begrunnet endring
+av læringsmålet. Hold fryste bevis og valideringsmål uendret.
+
 ### Fryst kontroll av signalstyrke
 
 **Ingen stabil fordel i begge retninger påvist.** I første halvår 2026
@@ -76,25 +132,6 @@ sluttkurser. Ni ekstra riktige mot alltid OPP. Ukeintervallene for
 Brier-forskjell mot TRAIN-grunnnivået omfattet null for alle fire
 grensene i halvåret. I juni var Brier dårligere ved alle fire.
 Ingen uavhengig bekreftelse eller måling av økonomisk gevinst.
-
-**Neste kontroll.** Skill grunnnivå, rangering og terskel på de samme
-utstedelsene. Mål hvilke bidrag som flytter fordelingen mot OPP, med
-råmodell, TRAIN-grunnnivå og PCONTRAST hver for seg. Kvalifiser også
-trend, sidelengs marked, volatilitet og samspill M5/M15/H1/H4/D1 fra
-modellens faktiske kilder kjent ved utstedelse. Ingen oppskalering.
-
-**Kontroll av OPP-grensen.** [POST_HIT_BIAS](gx1/audit/native_m5_post_hit_bias_v1.py)
-sammenligner 50 % og den opprinnelige OPP-andelen i TRAIN som grense
-for sidevalget. Ingen søking etter terskel. Behold de samme prognosene,
-rader, sannsynligheter og grenser for signalstyrke. Tell separat hva
-som skjer med sterke utslag uten grunnnivå, uten direkte globalbidrag
-og uten restleddet. Disse mekaniske utslagene kan overlappe.
-
-Krev lavere absolutt OPP-avvik både samlet og i snitt per måned, minst
-like mange riktige, minst like godt balansert treff og minst like mange
-riktige på kjente ordnede dobbeltreff i hvert av 2025, H1 2026 og Q2.
-Dobbeltreffene brukes bare i etterkontroll. Ellers forkastes endringen.
-Ingen ny trening eller oppskalering. Bare policy eier status og adgang.
 
 ### To vekter for sluttretning ved +60
 
