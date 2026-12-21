@@ -1032,7 +1032,43 @@ def ten_resume_boot():
                        signed_pilot_boot().shared_boot)
 
 
+FOLD22 = ["M5_FIRST_PASSAGE_F22W_20261221_001", "M5_FIRST_PASSAGE_F22C_20261221_001",
+          "M5_FIRST_PASSAGE_F22R_20261221_001"]
+
+
+def fold22_boot(name):
+    index = FOLD22.index(name)
+    prior = FOLD22[index-1] if index else "M5_FIRST_PASSAGE_POST_HIT_PREFIX_INITIAL_20261221_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
+         and t["plan"] == r["plan"] and t["claim"] == r["claim"] and p["name"] == prior
+         and not r["dev_scored"] and not r["test_data_used"], "FOLD22_PREDECESSOR")
+    if index == 0:
+        previous = host.file_ref(EVIDENCE / (TEN_RESUME + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        need(terminal["sha256"] == "c240c169f4304047ca326952a32158d73cc75750137e698a1e4ae622583b1c93"
+             and previous["sha256"] == "6fc8a86665381e9143b6bdc6b36c9aaf8f3849193db5db0029ce360eb664aedc"
+             and r["optimizer_updates"] == 0 and r["full_train_forward"] and r["model_weights_unchanged"]
+             and r["native_forwards"] == 276 and r["years"]["2021"]["rows"] == 70590, "FOLD22_INITIAL")
+    else:
+        previous = p["reboot"]
+        need(previous == host.file_ref(EVIDENCE / (prior + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+             and r["role"] == ("f22w" if index == 1 else "f22c")
+             and r["optimizer_updates"] == (4 if index == 1 else 2)
+             and r["cursor"] == 4 and (index != 2 or r["replay_exact"]), "FOLD22_REPLAY")
+    proof = host.read(previous)
+    need(proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and all(proof["after"][k] == p["metadata"]["runtime"][k]
+                 for k in ("physical_windows_boot_id", "wsl_boot_id")), "FOLD22_BOOT")
+    return BootContext(name, terminal, previous, name.lower(), signed_pilot_boot().shared_boot)
+
+
 def passage_boot(name):
+    if name in FOLD22:
+        return fold22_boot(name)
     if name == TEN_RESUME:
         return ten_resume_boot()
     if name in TEN_STAGES:
@@ -1146,7 +1182,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + [TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + [TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1168,7 +1204,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + [TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + [TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

@@ -117,6 +117,10 @@ def manifest(models, opts, cursor, contract):
             from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
             bound = ten.recipe(contract["post_hit_recipe"]["role"] == "tepoch")
             need(set(models) == {"sequence"}, "TEN_SEQUENCE_ONLY")
+        if contract.get("post_hit_recipe", {}).get("role") in ("f22_mechanics", "f22r"):
+            from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+            bound = fold.recipe(contract["post_hit_recipe"]["role"] == "f22r")
+            need(set(models) == {"sequence"}, "FOLD22_SEQUENCE_ONLY")
         need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
     return dict(cursor=cursor, contract=contract, owners=owners, recipe=bound)
 

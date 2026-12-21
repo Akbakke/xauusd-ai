@@ -1,0 +1,271 @@
+"""One strictly purged 2021 sequence control plus isolated two-step cold replay."""
+
+import time
+import torch
+from gx1.audit import native_m5_post_hit_prefix_initial_v1 as init
+
+ten, a, h, w, need, read, ref = init.ten, init.a, init.h, init.w, init.need, init.read, init.ref
+run, boot, post, epoch = ten.run, ten.boot, ten.post, ten.init.epoch
+BUDGET = dict(f22w=4, f22c=2, f22r=init.STEPS)
+YEAR = 2021
+
+
+def recipe(full):
+    return dict(
+        ten.recipe(full),
+        role="f22r" if full else "f22_mechanics",
+        order="Mature 2021 in chronological order, 70590 rows"
+        if full
+        else "Last four batches of the mature 2021 prefix, local AdamW cursor only",
+        checkpoint_after=[YEAR] if full else post.RESUME,
+    )
+
+
+def visits(schedule, full):
+    order = init.prefix.visits(schedule)
+    need(
+        len(schedule) == 1
+        and len(order) == init.STEPS
+        and sum(v[4] for v in order) == init.ROWS
+        and order[-1] == [276, 1, 2021, 275, 190],
+        "FOLD22_ORDER",
+    )
+    return order if full else order[-4:]
+
+
+def evaluation():
+    return dict(
+        gate=ten.evaluation(),
+        role="2022_recent",
+        scope="Train only on 70590 mature 2021 issues using the bound prefix INITIAL. Hold out 2022. Fixed one pass, no intermediate model selection. No prior model state or full-period thresholds.",
+        mechanics="Exact final four chronological batches in separate qualification. Restore step two in a fresh process, match remaining steps and complete model, optimizer and random state. Fresh untouched weights for fit.",
+        limits="Reference for one paired TRAIN comparison only. No evaluation in this job. Prior DEV rejection stands. No scale, DEV, TEST, trading or spending.",
+    )
+
+
+def make(role):
+    full = role == "f22r"
+    name = run.ROLES[role]
+    ctx = boot.passage_boot(name)
+    qref = ref(ctx.qual_path)
+    q = read(qref)
+    head = q["source_commit"]
+    h.head_clear(head)
+    need(
+        role in BUDGET
+        and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and not q["real_models_or_data_loaded"]
+        and q["cases_passed"] > 0
+        and q["name"] == name
+        and q["recipe"] == recipe(full)
+        and q["evaluation"] == evaluation()
+        and q["sources"]
+        and all(ref(h.typed(x)) == x for x in q["sources"]),
+        "FOLD22_SOURCES",
+    )
+    reboot = ref(ctx.post_path)
+    proof = boot.require_current_boot(
+        reboot, source_commit=head, source_qualification=qref, context=ctx
+    )
+    runtime = ref(run.side(name, "RUNTIME"))
+    live = read(runtime)
+    run.cuda.core.future_cuda_require_runtime(live)
+    policy = read(ref(h.POLICY))
+    goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    program = goal["direction_program"]
+    lane = ten.previous(ctx, policy)
+    last = read(lane["result"])
+    item = goal["evidence"]["post_hit_prefix_initial"]
+    bound = boot.fold22_boot(boot.FOLD22[0]).previous_terminal
+    base = read(item["plan"], init.PLAN)
+    initial = read(item["result"], init.ROOT / "RESULT.json")
+    need(
+        item["terminal"] == bound
+        and item["result"] == read(bound)["result"] == program["decade"]["prefix_initial_evidence"]
+        and item["plan"] == initial["plan"] == read(bound)["plan"]
+        and init.check_result(initial, base)
+        and base["protocol"] == init.protocol()
+        and base["parent_result"] == program["decade"]["prefix_evidence"]
+        and program["decade"]["one_epoch_gate"] == ten.evaluation()
+        and not program["regime_robustness"]["scale_authority"]
+        and live["source_commit"] == head
+        and all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id"))
+        and all(live[k] == base["metadata"]["runtime"][k] for k in ("library_versions", "gpu"))
+        and base["cublas_workspace_config"] == ":4096:8",
+        "FOLD22_BASE",
+    )
+    tr = dict(
+        initial_plan=item["plan"],
+        initial_result=item["result"],
+        post_hit_recipe=recipe(full),
+        visits=visits(base["schedule"], full),
+        initial_sha256=base["initial_sha256"],
+        evaluation=evaluation(),
+    )
+    inputs = base["inputs"].copy()
+    need(set(inputs) == {"archive", init.KEY, "2021"}, "FOLD22_FILES")
+    refs = [
+        bound,
+        item["plan"],
+        item["result"],
+        ctx.previous_terminal,
+        lane["plan"],
+        lane["result"],
+        lane["final_archive"],
+        base["parent_plan"],
+        base["parent_result"],
+        base["starts"],
+        base["snapshot"],
+        base["label_result"],
+    ]
+    if role == "f22c":
+        need(tr == last["trajectory"] and last["cursor"] == 4 and last["role"] == "f22w", "FOLD22_WARM")
+        inputs[post.CK] = last["outputs"][post.CK]["arrays"]
+    elif full:
+        warmref = read(lane["plan"])["previous_result"]
+        warm = read(warmref)
+        post.require_replay(last, warm)
+        need(
+            last["replay_exact"]
+            and last["rows"] == 446
+            and warm["rows"] == 958
+            and last["trajectory"]
+            == dict(tr, post_hit_recipe=recipe(False), visits=visits(base["schedule"], False))
+            and post.CK not in inputs,
+            "FOLD22_FRESH",
+        )
+        refs.append(warmref)
+    outputs = [epoch.checkpoint(YEAR)] if full else [post.CK] if role == "f22w" else []
+    return dict(
+        {
+            k: base[k]
+            for k in (
+                "axes",
+                "factory",
+                "snapshot",
+                "starts",
+                "schedule",
+                "chronology",
+                "initial_sha256",
+                "label_result",
+                "years",
+                "cublas_workspace_config",
+                "support",
+            )
+        },
+        schema="gx1_2022_recent_train_v1",
+        name=name,
+        role=role,
+        source_commit=head,
+        qualification=qref,
+        previous_terminal=ctx.previous_terminal,
+        previous_result=lane["result"],
+        parent_final=lane["final_archive"],
+        reboot=reboot,
+        runtime=runtime,
+        metadata=dict(runtime=live),
+        trajectory=tr,
+        inputs=inputs,
+        output_root=str(h.EVIDENCE / name),
+        output_names=outputs,
+        updates_per_arm=BUDGET[role],
+        full_epoch=full,
+        maximum_invocations=1,
+        evidence=list({x["path"]: x for x in refs}.values()),
+        execution=dict(guard_limits=run.limits(role), memory="20G", swap="512M", job_class="trainer"),
+        TEST_authorized=False,
+        scaling_authorized=False,
+        dev_scored=False,
+        selection=False,
+    )
+
+
+def measure(p, guard):
+    role, tr = p["role"], p["trajectory"]
+    cold, full = role == "f22c", role == "f22r"
+    need(
+        p["full_epoch"] is full
+        and (post.CK in p["inputs"]) is cold
+        and tr["visits"] == visits(p["schedule"], full)
+        and tr["post_hit_recipe"] == recipe(full),
+        "FOLD22_ROLE",
+    )
+    provider, model = init.build(p, guard)
+    rows, target, clock = init.training_data(p, guard, provider)
+    data = (provider, dict(source_rows=rows), target, clock)
+    models, opts = {"sequence": model}, {"sequence": w.optimizer(model)}
+    need(
+        not opts["sequence"].state and w.digest(a.state_arrays(model)) == tr["initial_sha256"],
+        "FOLD22_START",
+    )
+    outputs, steps, times = {}, [], []
+    checkpoint = None
+    if cold:
+        prior = read(p["previous_result"])
+        item = prior["outputs"][post.CK]
+        need(item["arrays"] == p["inputs"][post.CK], "FOLD22_COLD_FILE")
+        arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
+        checkpoint = prior["checkpoint_sha256"]
+        w.restore(models, opts, arrays, post.RESUME, tr, checkpoint)
+        del arrays
+    for cursor, visit in enumerate(tr["visits"], 1):
+        if cold and cursor <= post.RESUME:
+            continue
+        start = time.monotonic()
+        number, _, year, index, size = visit
+        support = epoch.support(target, clock, index, size)
+        need(support == p["support"][index] and year == YEAR and number == index + 1, "FOLD22_SUPPORT")
+        step = post.update(models, opts, data, cursor, index, size)
+        need(step["support"] == support[0] and set(step["arms"]) == {"sequence"}, "FOLD22_STEP")
+        torch.cuda.synchronize()
+        times.append(time.monotonic() - start)
+        steps.append(dict(step, visit=visit, support_by_loss=support))
+        if role == "f22w" and cursor == post.RESUME:
+            saved = w.snapshot(models, opts, cursor, tr)
+            checkpoint = w.digest(saved)
+            outputs[post.CK] = a.save(p, post.CK, saved)
+            back = a.load_named(outputs[post.CK]["arrays"], guard, tuple(saved))
+            need(w.digest(back) == checkpoint, "FOLD22_SAVE")
+            del saved, back
+        if cursor <= 4 or cursor % 25 == 0 or cursor == init.STEPS:
+            print("FOLD22", cursor, number, size, round(sum(times), 1), flush=True)
+    if full:
+        name, output, checkpoint = epoch.save(p, guard, models, opts, cursor, YEAR)
+        outputs[name] = output
+    final = w.digest(w.snapshot(models, opts, cursor, tr))
+    n = sum(v["visit"][4] for v in steps)
+    peak = torch.cuda.max_memory_reserved()
+    need(
+        len(steps) == p["updates_per_arm"] == BUDGET[role]
+        and cursor == (init.STEPS if full else 4)
+        and n == (init.ROWS if full else 446 if cold else 958)
+        and set(outputs) == set(p["output_names"])
+        and checkpoint
+        and (final == checkpoint) == full
+        and 0 < peak <= run.cuda.core.LARGER_VRAM_MAX,
+        "FOLD22_COMPLETE",
+    )
+    out = dict(
+        role=role,
+        trajectory=tr,
+        steps=steps,
+        cursor=cursor,
+        rows=n,
+        optimizer_updates=len(steps),
+        updates_per_arm=len(steps),
+        checkpoint_sha256=checkpoint,
+        final_sha256=final,
+        replay_exact=cold,
+        outputs=outputs,
+        step_seconds=times,
+        full_epoch=full,
+        cuda_peak_reserved_bytes=peak,
+        selection=False,
+        dev_scored=False,
+        test_data_used=False,
+        scaling_authorized=False,
+        economic_edge_proven=False,
+    )
+    if cold:
+        post.require_replay(out, prior)
+    return out

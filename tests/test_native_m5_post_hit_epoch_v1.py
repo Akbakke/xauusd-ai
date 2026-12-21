@@ -39,7 +39,8 @@ def test_deadline_changes_only_for_registered_epochs():
     assert run.limits("tepoch") == changed
     assert run.ROLES["tepoch"] == "M5_FIRST_PASSAGE_TEPOCH_20261221_001"
     assert run.limits("tresume") == dict(run.LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
-    for role in set(run.ROLES) - {ep.ROLE, "tepoch", "tresume"}:
+    assert run.limits("f22r") == run.limits("tresume")
+    for role in set(run.ROLES) - {ep.ROLE, "tepoch", "tresume", "f22r"}:
         assert run.limits(role) == run.LIMITS
     assert run.ROLES[ep.ROLE] == "M5_FIRST_PASSAGE_PEPOCH_20261220_001"
     with pytest.raises(ValueError, match="REGISTERED_TRAINER"):
