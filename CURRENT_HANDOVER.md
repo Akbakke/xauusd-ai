@@ -38,6 +38,26 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Prøveoppdateringer over den korteste årsresten
+
+[H22W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Start fra `2022_history`, kun teknisk kontroll på posisjon
+1 383–1 386. Brukte 256, 256, 36 og 256 rader fra overgangen 2019–2020.
+Lagring etter lokalt steg 2. I den korte gruppen var støtten 63, 417 og
+630, identisk med INITIAL. Alle åtte familier lokalt og på tvers av
+tidsrammer hadde kontakt på steg 3 og 4. Ingen senere prognoser.
+Kontrollvektene er utelukket fra hovedtreningen.
+
+250 tester. Kilde `c177eba52`, terminal `375518a599d6`, resultat
+`de0c6bd5a5dc`, slutt `4625ba189736`. Arkiv 379 og 11. Begge
+vertskontroller bestod på oppstart 113 med tre inaktive køoppgaver.
+Se `paired_path_goal.evidence.post_hit_h22w`.
+
+**Neste steg på TRAIN.** Gjenopprett det lagrede steg 2 i egen prosess.
+Krev identiske oppdateringer på de siste 292 radene. Først etterpå
+kvalifiseres én gjennomgang fra opprinnelige vekter. Ingen oppskalering,
+DEV-tilpasning eller TEST.
+
 ### Starten i 2015 er kontrollert fram til 2022
 
 [H22_INITIAL](gx1/audit/native_m5_post_hit_h22_initial_v1.py) er avsluttet
@@ -65,12 +85,6 @@ Ingen endring i læring, modell eller lagrede resultater.
 `7e26ff347a04`, uendret start `4e0c875df1b6`. Arkiv 368 og 10.
 Ingen oppdatering eller senere prognoser. Se
 `paired_path_goal.evidence.post_hit_h22_initial`.
-
-**Neste steg på TRAIN.** Kontroller lagring og identisk AdamW-replay i ny
-prosess på denne starten. Deretter egen plan for én gjennomgang fra
-opprinnelige vekter. Hold 2021-starten, PCONTRAST og grensene fryst.
-Begge modeller låses før eventuell måling på de samme radene i 2022.
-Ingen oppskalering av tiårsmodellen, DEV-tilpasning eller TEST.
 
 ### PCONTRAST demper skjevheten samlet, men de sterkeste signalene er nesten bare OPP
 
