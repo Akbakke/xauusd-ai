@@ -13821,7 +13821,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep step 1109 and the two-slope candidate separate. No scaling, trade, TEST or relaunch. Before claiming persistence, use independently qualified untouched later data outside sealed TEST. Do not tune to June.",
+      "next_action": "Qualify a single frozen confidence comparison under paired_path_goal.direction_program. Bind top 1, 5, 10 and 20 percent boundaries on TRAIN before reused DEV. Reconstruct PCONTRAST from the saved coefficients and verify parity against recorded results. No fit, scaling, TEST, trading or relaunch in this step.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -13903,7 +13903,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-20T22:26:51.812478+00:00",
+      "observed_utc": "2026-12-21T06:05:13.636524+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -13947,8 +13947,37 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep step 1109 and the two-slope candidate separate. No scaling, trade, TEST or relaunch. Before claiming persistence, use independently qualified untouched later data outside sealed TEST. Do not tune to June.",
+        "current_milestone": "Qualify a single frozen confidence comparison under paired_path_goal.direction_program. Bind top 1, 5, 10 and 20 percent boundaries on TRAIN before reused DEV. Reconstruct PCONTRAST from the saved coefficients and verify parity against recorded results. No fit, scaling, TEST, trading or relaunch in this step.",
         "date": "2026-12-19",
+        "direction_program": {
+          "date": "2026-12-21",
+          "first_comparison": {
+            "boundaries": "Fit the four cutoffs only on eligible TRAIN issue scores before any DEV payload. Keep boundary ties together. Apply fixed cutoffs to all later windows. Report observed coverage, missing and equal closes, counts by side, and matched accuracy on known unequal pairs.",
+            "diagnostics": "Report UP and DOWN recall, pooled and monthly call bias, balanced accuracy, AUC, Brier, log loss, change vs baseline on common rows, week-level uncertainty and overlap. Report unsupported metrics as unknown. No threshold, period or subgroup selection from DEV.",
+            "periods": "TRAIN 2021-2024 with 2024 separate. Reused DEV 2025, H1 2026, Q2 2026 and each month including June. No independent inference from reused windows.",
+            "signal": "Absolute distance of PCONTRAST P(UP given unequal) from 0.5 at issue. Use only scheduled forecasts at both endpoints. No future state, label availability or realized confidence rank.",
+            "task": "Frozen +5 to +60 direction on identical issue rows. Compare PCONTRAST, raw step 1109, TRAIN prior and always UP for accuracy.",
+            "top_percent": [
+              1,
+              5,
+              10,
+              20
+            ]
+          },
+          "launch_authority": false,
+          "milestones": [
+            "Map predictive skill by confidence, side, trend, range, volatility, Asian, European and US sessions, and interaction of M5/M15/H1/H4/D1. Use causal definitions and require support for each comparison.",
+            "Separate drift, ranking and threshold effects. Improve residual UP bias on monthly and pooled results while checking recall on UP and DOWN and proper scores.",
+            "Test a single justified change to the sequence learning objective for post-hit direction. Verify clocks, inputs, masks, losses and gradients. Retain all native families, D1 context, first and ordered opposite hits. Reject regressions.",
+            "Assess matched training at 1, 3, 5 and conditionally 10 to 30 epochs. Set improvement and overfit stopping criteria before each separate admission. No automatic scale on a technical pass.",
+            "Qualify independent newer data outside sealed TEST. Lock one candidate, evaluation and references before confirmation. Separate forecast skill from executable net performance against all required references under all cost cases."
+          ],
+          "objective": "Determine whether GX1 predicts direction from +5 to +60 reliably on recent XAUUSD observations. Keep raw sequence step 1109 and PCONTRAST separate. Report failures and inconclusive evidence.",
+          "references": [
+            "post_hit_level",
+            "post_hit_pcontrast"
+          ]
+        },
         "evidence": {
           "calendar": "weekly unchanged, past daily schedule not authenticated",
           "codex_host_check": "User-approved Windows sign-out completed. Whole host passed on boot 98 with zero blockers. Historical observation only, no reboot or training authority.",
@@ -47431,7 +47460,7 @@
           "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. Paired 32+48 full batches of 256 per arm covering 20,480 rows. No full epoch. No remaining training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
-        "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value.",
+        "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value. 21 Dec 2026. Pursue the five direction milestones in direction_program with the existing controls and independent confirmation.",
         "priorities": [
           "versioned as-of XAU practice calendar",
           "market-time target coverage",
@@ -49486,7 +49515,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep step 1109 and the two-slope candidate separate. No scaling, trade, TEST or relaunch. Before claiming persistence, use independently qualified untouched later data outside sealed TEST. Do not tune to June.",
+    "next_action": "Qualify a single frozen confidence comparison under paired_path_goal.direction_program. Bind top 1, 5, 10 and 20 percent boundaries on TRAIN before reused DEV. Reconstruct PCONTRAST from the saved coefficients and verify parity against recorded results. No fit, scaling, TEST, trading or relaunch in this step.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -49538,7 +49567,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-20T22:26:51.812478+00:00",
+    "observed_utc": "2026-12-21T06:05:13.636524+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -61656,8 +61685,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep step 1109 and the two-slope candidate separate. No scaling, trade, TEST or relaunch. Before claiming persistence, use independently qualified untouched later data outside sealed TEST. Do not tune to June.",
-  "observed_utc": "2026-12-20T22:26:51.812478+00:00",
+  "next_action": "Qualify a single frozen confidence comparison under paired_path_goal.direction_program. Bind top 1, 5, 10 and 20 percent boundaries on TRAIN before reused DEV. Reconstruct PCONTRAST from the saved coefficients and verify parity against recorded results. No fit, scaling, TEST, trading or relaunch in this step.",
+  "observed_utc": "2026-12-21T06:05:13.636524+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

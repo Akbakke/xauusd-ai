@@ -4,13 +4,55 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 20. desember 2026 UTC
+## Status 21. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
 Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
+
+### Langsiktig mål for markedsretning
+
+Finn ut når GX1 kan forutsi retningen fra +5 til +60 minutter i nyere
+markeder. Behold sekvensmodellen ved steg 1 109 og PCONTRAST som separate
+referanser. Arbeidsstatus ligger i `paired_path_goal` i NEXT_RUN_POLICY.json.
+Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
+
+1. **Kartlegg signalstyrke.** Mål de sterkeste 1, 5, 10 og 20 prosentene
+   på begge sider. Undersøk også trend, sidelengs marked, volatilitet,
+   Asia, Europa, USA og samspill mellom M5, M15, H1, H4 og D1.
+2. **Reduser OPP-skjevhet.** Skill nivådrift, rangering og terskel.
+   Kontroller både samlet og månedlig avvik, treff på OPP og NED,
+   balansert treff, AUC, Brier og loggtap på identiske rader.
+3. **Forbedre læringen i nettverket.** Prøv én begrunnet endring i
+   læringsmålet for retning etter første treff. Kontroller hele kjeden
+   fra tidsstempel til gradient. Bevar alle åtte spesialistfamiliene,
+   D1-kontekst, første treff og ordnet motsatt treff.
+4. **Øk treningen trinnvis.** Vurder 1, 3, 5 og eventuelt 10–30 epoker.
+   Lås forbedringskrav og stoppkriterier for overtilpasning før hvert
+   trinn. Samme start, rader og budsjett for sammenlignbare varianter.
+   Hvert forsøk krever egen kvalifisert plan.
+5. **Prøv å bekrefte resultatet uavhengig.** Avklar tidlig om en nyere,
+   urørt periode utenfor forseglet TEST kan kvalifiseres. Frys kandidat
+   og referanser før bekreftelse. Økonomisk fordel krever i tillegg
+   positiv netto mot alle avtalte referanser under alle kostnadsfall.
+
+**Neste kontroll.** Bruk avstanden fra 50 % i PCONTRASTs betingede
+OPP-sannsynlighet ved utstedelse. Fastsett grensene på planlagte TRAIN-rader
+med åpne tidspunkter ved +5 og +60. Ikke bruk senere kjennskap til
+sluttkurs eller vending. Behold like verdier ved grensen samlet. Bruk
+de samme grensene på gjenbrukt DEV og vis faktisk dekning, ukjent utfall
+og lik kurs separat. Sammenlign kandidat og referanser på de samme
+kursparene. Vis usikkerhet per uke og begrensninger ved overlapp.
+Ingen valg av terskel eller delgruppe ut fra DEV.
+
+Koblingen mellom seks årsarkiver og PCONTRAST er kontrollert i metadata.
+Arkivene har råprognoser og modellbidrag. Feltet `fixed` gjelder den
+tidligere ukesjusteringen. Gjenskap PCONTRAST med de lagrede vektene og
+kontroller samsvar med de fryste resultatene før delgrupper tolkes.
+Markedsregimer og samspill mellom tidsrammer krever separat kontroll av
+kildedata kjent ved utstedelse. Ingen ny måling er utført ved målsettingen.
 
 ### To vekter for sluttretning ved +60
 
