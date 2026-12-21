@@ -38,6 +38,56 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Modellen skiller vendinger bedre enn retningen på dem
+
+[TURN_SIDE](gx1/audit/native_m5_post_hit_turn_side_v1.py) er avsluttet
+og forbrukt. Fem av 33 krav feilet. Kontrollen fordelte modellens
+sannsynlighet for en vending etter fryst sannsynlighet for hver første
+side ganget med tidligere TRAIN-års vendingsrate gitt denne siden.
+Ingen av de to massene måtte begrenses. Begge varianter beholdt første
+treff og samme samlede sannsynlighet for vending.
+
+| TRAIN | Kjent forløp | Ordnet vending | AUC vending | AUC retning kontroll → modell | Δ riktige sluttkurser fra retning |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 68 107 | 36 179 | 0,54608 | 0,49918 → 0,50395 | +855 |
+| 2023 | 67 917 | 35 293 | 0,55064 | 0,48972 → 0,50879 | −20 |
+| 2024 | 68 320 | 36 126 | 0,54150 | 0,50615 → 0,50522 | +1 516 |
+
+**Støtte.** 204 344 kjente forløp med både +5 og +60 planlagt.
+Tidligere mål for vending innen en time inkluderer 500 flere kjente
+forløp per år uten denne felles sluttkursklokken. De to målene har
+ulike nevnere. Rekkefølge vurderes separat på 107 598 observerte
+vendinger i etterkant. Sluttkurs måles på samtlige 203 026 avgjørbare
+par uavhengig av forløp. Ingen utvelgelse på framtidig hendelse.
+
+**2024.** Blant vendingene var 50,82 % OPP etter NED. Modellen
+valgte dette i 41,67 % med 18 261 riktige, 50,68 % balansert treff
+og AUC 0,50522 med beskrivende ukeintervall [0,49843, 0,51201].
+AUC i Q4 var 0,49635. Brier falt 197,23 milliondeler mot kontroll,
+hvorav 186,31 fra mindre feil i snittet. Brier 0,250056 var fortsatt
+svakere enn en konstant sannsynlighet på 50 %. Med kjent forløp fikk
+OPP etter NED +1, motsatt rekkefølge −1 og øvrige 0. Kvadratfeilen
+for differansen i sannsynlighet falt 274,31 milliondeler [93,70, 454,92].
+Ved minst en times avstand var forskjellen usikker på 5 732 kjente
+forløp. Ved lik vendingsrisiko fikk modellen 34 292 riktige sluttkurser
+mot 32 776 for kontrollen. Første alene fikk 33 059 og steg 831 fikk
+35 405. Ingen ny fordel mot direkte prognose.
+
+**Kontrollspor.** 106 tester. Kilde `12845f4c5`, terminal
+`10acf6c7d366`, resultat `75aad3ca073b`, 307 og 10 verifiserte
+arkivmedlemmer. Første vertskontroll stanset på CPU-aktivitet i
+Codex-tjenesten. Ny helkontroll besto på samme oppstart 113, med tre
+inaktive køoppgaver. 4,66 s på fryste TRAIN-filer, ingen oppdatering,
+DEV eller TEST. Se `paired_path_goal.evidence.post_hit_turn_side`.
+
+**Neste steg.** Prøv ett ekstra tapsledd for forskjellen i sannsynlighet
+mellom de to mulige rekkefølgene ved +60. Gjenopprett samme sekvens og
+AdamW fra steg 554 i begge armer. Lås 32 oppdateringer på de første
+8 192 TRAIN-radene fra 2023. Kontroller gradienter og samsvar med det
+opprinnelige løpet. Frys før sammenligning på TRAIN 2024. Krev bedre
+retning uten svekkelse på første treff, vending eller i siste kvartal.
+Ingen oppskalering, DEV eller TEST.
+
 ### Forutsagt vending ga flere treff i 2024 ved å flytte valgene mot OPP
 
 [PATH_SIDE](gx1/audit/native_m5_post_hit_path_side_v1.py) er avsluttet
@@ -83,16 +133,6 @@ avgjørbare og 36 måneder. 107 tester. Kilde `4cf721bf0`, terminal
 arkivmedlemmer. 11,02 s på oppstart 113 med tre inaktive køoppgaver.
 Ingen ny epoke, DEV, TEST eller økonomisk måling. Se
 `paired_path_goal.evidence.post_hit_path_side`.
-
-[TURN_SIDE](gx1/audit/native_m5_post_hit_turn_side_v1.py) holder første
-treff og samlet sannsynlighet for en vending fast. Fordel vendingsmassen
-etter tidligere års rater gitt modellens første side som kontroll.
-Sammenlign med nettverkets fordeling. Mål retning for alle kjente forløp,
-og undersøk kjente vendinger separat i etterkant. Mål også alle avgjørbare
-sluttkurser. Krev bedring hvert år på retningsfeil, loggtap, balanse,
-AUC og sluttretning. I 2024 kreves også mindre retningsfeil med minst en
-time mellom utstedelser, negativ øvre ukegrense og ingen svekkelse i Q4.
-Ingen trening, DEV, TEST eller skalering.
 
 ### Forkast nivåjustering innen M5-fortegn
 
