@@ -103,10 +103,13 @@ stanset før kvalifisering på ukjent PowerShell. Ny full sjekk etter at
 prosessen forsvant viste bare tre verifisert inaktive oppgaver på samme
 fysiske oppstart 113. Ingen omstart.
 
-Neste steg er å kvalifisere normalisering, grunnrater, startvekter og
-regimegrenser fra bare tidligere TRAIN for hver deling. Lås alle tre
-sammenligningene og stoppreglene før første resultat. Ingen flere
-varianter på de samme 48 parene.
+Neste steg er å bygge [ti års inngangsdata](gx1/audit/native_m5_post_hit_decade_v1.py)
+for TRAIN 2015–2024. Kontroller alle felles felt mot 2021–2024. Ingen flere
+varianter på de samme 48 parene. Mål deretter effekten av seks ekstra år
+med fast oppsett. Kvalifiser fasit, normalisering, grunnrater, startvekter
+og regimegrenser på tidligere TRAIN før tidsdelte kontroller i 2022–2024.
+Lås krav og stopp før resultater. Planlegg inntil 30 epoker med kontroll
+etter 1, 3, 5 og 10. Ingen treningsadgang fra databyggingen.
 
 ### Første time ga ingen stabil overføring
 
