@@ -62,11 +62,10 @@ Kilde `d82c2a372`, terminal `539bf24c7e34`, arkiv 332 og 17. 118 tester.
 897 sekunder på CPU uten omstart. Se `paired_path_goal.evidence.post_hit_labels`.
 Ingen ny modell, DEV-skåring eller tilgang til TEST.
 
-Neste steg er å kvalifisere normalisering, grunnrater og starttilstand
-for hver tidligere TRAIN-periode. Hold modell og læringsmål faste. Lås
-én sammenligning og stopp for nyere data, regimer og overtilpasning før
-første epoke. Krav til videreføring ved 1, 3, 5 og 10 før eventuelt 30.
-Ingen flere varianter på de 48 parene.
+Neste steg er å [kvalifisere åtte starttilstander](gx1/audit/native_m5_post_hit_starts_v1.py)
+med fryst oppsett og identiske trenbare startvekter. Beregn normalisering og
+grunnrater fra tidligere modne TRAIN-utstedelser i hvert oppsett. Kontroller
+2021–2024 mot den gamle referansen før ny trening.
 
 ### Ti års modellinnganger er verifisert
 
