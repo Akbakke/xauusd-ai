@@ -82,12 +82,14 @@ separat. Ingen gjentatt kjøring. Kilde `e07e4f6c4`, terminal
 Oppstart 113, tre bekreftet inaktive oppgaver. Ingen omstart,
 vektendring, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_di_scale`.
 
-**Neste steg.** Stopp justering av prognosene. Undersøk gradientene ved
-fryst steg 1 109 på TRAIN. Test om 276 sluttkurser etter første time
-fortrenger retningslæring ved +60. Sammenlikn opprinnelige vekter med
-lik samlet vekt til første time og resten av døgnet. Bevar alle mål
-og masker. Mål første treff, vendinger og begge retninger før eventuell
-pilot. Ingen oppskalering, DEV eller TEST.
+[LEAD_GRAD](gx1/audit/native_m5_post_hit_lead_grad_v1.py) isolerer
+gradientene inn i den delte representasjonen på alle TRAIN-rader ved
+fryst steg 1 109. Bruk de lagrede representasjonene og det opprinnelige
+utgangslaget. Sammenlikn like vekter med halv samlet vekt til første time
+og halv til resten av døgnet. Behold samme masker og nevner. Krev at bedre
+lokal retning også vises uten eget +60-bidrag. Mål første treff, vendinger,
+begge sider, måneder, Q4 og timesavstand. Ingen vektoppdatering, DEV eller
+TEST. En lokal gradient kan ikke dokumentere prognosegevinst.
 
 ### Forkast kombinasjonen med M5-DI
 

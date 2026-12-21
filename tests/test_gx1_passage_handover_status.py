@@ -110,6 +110,7 @@ def _passage(repo, role, stage):
         ("post_hit_di_magnitude", "M5_FIRST_PASSAGE_POST_HIT_DI_MAGNITUDE_20261221_001"),
         ("post_hit_di_blend", "M5_FIRST_PASSAGE_POST_HIT_DI_BLEND_20261221_001"),
         ("post_hit_di_scale", "M5_FIRST_PASSAGE_POST_HIT_DI_SCALE_20261221_001"),
+        ("post_hit_lead_grad", "M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001"),
         ("pwarm", "M5_FIRST_PASSAGE_PWARM_20261220_001"),
         ("pcold", "M5_FIRST_PASSAGE_PCOLD_20261220_001"),
         ("pepoch", "M5_FIRST_PASSAGE_PEPOCH_20261220_001"),
