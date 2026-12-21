@@ -38,6 +38,36 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Fasit og tidsdeling for ti år
+
+[LABELS](gx1/audit/native_m5_post_hit_labels_v1.py) er avsluttet og
+forbrukt. De ti TRAIN-filene med første treff, ordnet motsatt treff og
+sluttkursretning dekker de samme 708 466 tidspunktene som DECADE.
+Samme fasit, maskering og tellinger på alle 283 363 tidligere utstedelser.
+7 680 ekstra kontroller mot den opprinnelige prisbanen. Fra +5 til +60
+minutter er det 340 903 OPP, 336 142 NED, 369 like og 31 052 ukjente.
+Dette er utfall i markedet. Modellprognoser gjenstår.
+
+| Påfølgende år | Fra 2015 | Fra 2021 | Senere TRAIN til validering |
+|---|---:|---:|---:|
+| 2022 | 495 693 | 70 590 | 70 881 |
+| 2023 | 566 839 | 141 736 | 70 684 |
+| 2024 | 637 523 | 212 420 | 70 943 |
+| Etter hele TRAIN | 708 466 | 283 363 | Ingen |
+
+Hele neste døgn må ligge før hver sluttgrense. Ingen utvelgelse på utfall.
+Den siste raden er fullt treningsgrunnlag. 256 per batch med egen rest
+for hvert år gir 2 772 oppdateringer per epoke ved full dekning.
+Kilde `d82c2a372`, terminal `539bf24c7e34`, arkiv 332 og 17. 118 tester.
+897 sekunder på CPU uten omstart. Se `paired_path_goal.evidence.post_hit_labels`.
+Ingen ny modell, DEV-skåring eller tilgang til TEST.
+
+Neste steg er å kvalifisere normalisering, grunnrater og starttilstand
+for hver tidligere TRAIN-periode. Hold modell og læringsmål faste. Lås
+én sammenligning og stopp for nyere data, regimer og overtilpasning før
+første epoke. Krav til videreføring ved 1, 3, 5 og 10 før eventuelt 30.
+Ingen flere varianter på de 48 parene.
+
 ### Ti års modellinnganger er verifisert
 
 [DECADE](gx1/audit/native_m5_post_hit_decade_v1.py) er avsluttet og
@@ -55,11 +85,6 @@ Kilde `93654113b`, terminal `7f0c6247a4c3`, kildearkiv 345 og sluttarkiv 9.
 verifisert inaktive oppgaver. Se `paired_path_goal.evidence.post_hit_decade`.
 Ingen trening, DEV-skåring, ny omstart eller tilgang til TEST.
 Kontrollen viser at inngangene er klare. Fasit og læring gjenstår.
-
-Neste steg er å bygge og kontrollere [fasiten for ti år](gx1/audit/native_m5_post_hit_labels_v1.py)
-for første treff, vendinger og retning på alle 708 466 utstedelsene.
-Krev samme fasit som før i 2021–2024. Hold hele døgnet til fasit innenfor
-hver tidsdeling. Ingen ny trening fra denne planen.
 
 ### Overtilpasning og skiftende markeder
 
