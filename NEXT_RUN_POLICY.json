@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
+    "current_activity": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
+      "current_activity": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
+      "current_stage": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -7119,6 +7119,56 @@
           "sha256": "2d40ea93a5ff57a38644241094db372e312f226cab986f6f9456d6dfa04f3f90"
         },
         "training_authorized": false
+      },
+      "m5_first_passage_drpilot_20261221_001": {
+        "TEST_authorized": false,
+        "dispatch": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+          "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+        },
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_HOST_SCOPE.json",
+          "sha256": "2ebe3bfa883f32eea15ed972f6df5b9355dca3a9518315f9ee7349f6c2dc5582"
+        },
+        "observed_boot": {
+          "event_record_id": 25145,
+          "event_utc": "2026-12-21T07:21:45.084153+00:00",
+          "physical_windows_boot_id": 113,
+          "windows_boot_utc": "2026-12-21T07:21:44.500000+00:00",
+          "wsl_boot_id": "948cfaf0-b82a-4ed5-b38d-b88785666cd2"
+        },
+        "postboot_attempts": [
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T072308980505Z.json",
+            "sha256": "81e8e79f4b7f5f6295a8d99afdc620e16f0f0ec421a6c1ec560c30ea0bae7a1b"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T072703918354Z.json",
+            "sha256": "cd6041c7e50f0057c812c1b41381c519fff26d37b24528e6894cdadf3087df63"
+          },
+          {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+            "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+          }
+        ],
+        "postboot_qualified": false,
+        "pre_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+          "sha256": "f9c729cd9c0faf9ed95f4e21484101fa2c1d17b8a952b367fc475fbcd7edcde3"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2afb142fed0226e52a87808b87b9ae29fb6dd0ca4a7a8444082dd71e118510f7"
+        },
+        "reason": "No PLAN, claim or payload. Retain original dispatch and stopped postboot checks. Shared boot must pass a new complete inspection for separately qualified source.",
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "RETIRED_BEFORE_PLAN",
+        "superseded_by": "m5_first_passage_drpilot_20261221_002",
+        "training_authorized": false,
+        "training_started": false
       },
       "m5_first_passage_early_20261219_001": {
         "TEST_authorized": false,
@@ -14046,7 +14096,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify matched sequence-only rehearsal of within-sign +60 ranking vs unchanged post-hit objective from the same INITIAL, identical visits, data, masks, RNG and optimizer. Check TRAIN probabilities, ordered and first hits, compare with prior 1109 schedule. Use separate boot and plan per training stage. No DEV tuning, TEST or automatic scaling.",
+      "next_action": "001 retired before plan. Qualify DRPILOT 002 using confirmed boot 113 with a fresh whole-host inspection and strictly verified inactive queue. Same 32 paired steps, 8192 TRAIN rows, no new dispatch, DEV, TEST, or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -14128,7 +14178,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-21T07:07:01.265866+00:00",
+      "observed_utc": "2026-12-21T07:55:57.093725+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -14172,7 +14222,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify matched sequence-only rehearsal of within-sign +60 ranking vs unchanged post-hit objective from the same INITIAL, identical visits, data, masks, RNG and optimizer. Check TRAIN probabilities, ordered and first hits, compare with prior 1109 schedule. Use separate boot and plan per training stage. No DEV tuning, TEST or automatic scaling.",
+        "current_milestone": "001 retired before plan. Qualify DRPILOT 002 using confirmed boot 113 with a fresh whole-host inspection and strictly verified inactive queue. Same 32 paired steps, 8192 TRAIN rows, no new dispatch, DEV, TEST, or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -49624,6 +49674,35 @@
           "training_budget": "Require reconciled completed passes, partition tails, unsupported batches, actual optimizer steps and separate fit receipts. Historical compact 1 epoch / 1109 updates, SCI005 1 / 3694, shared first-passage INITIAL 0 / 0. Paired 32+48 full batches of 256 per arm covering 20,480 rows. No full epoch. No remaining training budget."
         },
         "goal": "Preserve genuine five-TF evidence and predict magnitude, direction, first side, timing and adverse path separately on all 288 leads. Require later independent evidence and positive incremental net over FLAT, HOLD, LONG and local continuation under all specified costs before any scale claim.",
+        "host_rule": {
+          "allow_same_proven_windows_and_wsl_boot": true,
+          "allowed_queued": [
+            {
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ],
+          "always_new_host_check": true,
+          "decided_utc": "2026-12-21",
+          "max_planned_restarts": 1,
+          "new_plan_per_job": true,
+          "queue_before_and_after": "Only pinned names, paths and XML hashes, confirmed inactive including hidden instances by Task Scheduler.",
+          "rolling_hours": 24,
+          "started_from": "last verified physical Windows startup",
+          "update_installer_reboot_or_uncertainty_blocks": true,
+          "windows_and_defender_unchanged": true
+        },
         "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value. 21 Dec 2026. Pursue the five direction milestones in direction_program with the existing controls and independent confirmation.",
         "priorities": [
           "versioned as-of XAU practice calendar",
@@ -50253,7 +50332,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
+      "status": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -51679,7 +51758,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify matched sequence-only rehearsal of within-sign +60 ranking vs unchanged post-hit objective from the same INITIAL, identical visits, data, masks, RNG and optimizer. Check TRAIN probabilities, ordered and first hits, compare with prior 1109 schedule. Use separate boot and plan per training stage. No DEV tuning, TEST or automatic scaling.",
+    "next_action": "001 retired before plan. Qualify DRPILOT 002 using confirmed boot 113 with a fresh whole-host inspection and strictly verified inactive queue. Same 32 paired steps, 8192 TRAIN rows, no new dispatch, DEV, TEST, or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -51731,7 +51810,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-21T07:07:01.265866+00:00",
+    "observed_utc": "2026-12-21T07:55:57.093725+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -52002,7 +52081,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
+    "status": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -53473,6 +53552,56 @@
       "sha256": "2d40ea93a5ff57a38644241094db372e312f226cab986f6f9456d6dfa04f3f90"
     },
     "training_authorized": false
+  },
+  "m5_first_passage_drpilot_20261221_001": {
+    "TEST_authorized": false,
+    "dispatch": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+      "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+    },
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_HOST_SCOPE.json",
+      "sha256": "2ebe3bfa883f32eea15ed972f6df5b9355dca3a9518315f9ee7349f6c2dc5582"
+    },
+    "observed_boot": {
+      "event_record_id": 25145,
+      "event_utc": "2026-12-21T07:21:45.084153+00:00",
+      "physical_windows_boot_id": 113,
+      "windows_boot_utc": "2026-12-21T07:21:44.500000+00:00",
+      "wsl_boot_id": "948cfaf0-b82a-4ed5-b38d-b88785666cd2"
+    },
+    "postboot_attempts": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T072308980505Z.json",
+        "sha256": "81e8e79f4b7f5f6295a8d99afdc620e16f0f0ec421a6c1ec560c30ea0bae7a1b"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T072703918354Z.json",
+        "sha256": "cd6041c7e50f0057c812c1b41381c519fff26d37b24528e6894cdadf3087df63"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+        "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+      }
+    ],
+    "postboot_qualified": false,
+    "pre_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/PRE_INSPECTION.json",
+      "sha256": "f9c729cd9c0faf9ed95f4e21484101fa2c1d17b8a952b367fc475fbcd7edcde3"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2afb142fed0226e52a87808b87b9ae29fb6dd0ca4a7a8444082dd71e118510f7"
+    },
+    "reason": "No PLAN, claim or payload. Retain original dispatch and stopped postboot checks. Shared boot must pass a new complete inspection for separately qualified source.",
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "RETIRED_BEFORE_PLAN",
+    "superseded_by": "m5_first_passage_drpilot_20261221_002",
+    "training_authorized": false,
+    "training_started": false
   },
   "m5_first_passage_early_20261219_001": {
     "TEST_authorized": false,
@@ -64074,14 +64203,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify matched sequence-only rehearsal of within-sign +60 ranking vs unchanged post-hit objective from the same INITIAL, identical visits, data, masks, RNG and optimizer. Check TRAIN probabilities, ordered and first hits, compare with prior 1109 schedule. Use separate boot and plan per training stage. No DEV tuning, TEST or automatic scaling.",
-  "observed_utc": "2026-12-21T07:07:01.265866+00:00",
+  "next_action": "001 retired before plan. Qualify DRPILOT 002 using confirmed boot 113 with a fresh whole-host inspection and strictly verified inactive queue. Same 32 paired steps, 8192 TRAIN rows, no new dispatch, DEV, TEST, or scaling.",
+  "observed_utc": "2026-12-21T07:55:57.093725+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_DI_RANK_COMPLETE_NO_SCALE",
+  "status": "FIRST_PASSAGE_DRPILOT_HOST_REQUALIFICATION_CLOSED",
   "tf32_allowed": false,
   "training_enabled": false
 }

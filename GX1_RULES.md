@@ -30,7 +30,7 @@ sammenligningen. Frys innstillinger og mål før DEV. Tren bare på TRAIN.
 Gjenbrukt DEV forblir utviklingsdata. Reserver urørt bekreftelse separat.
 Integratoren oppdaterer kjørestatus og åpner treningsporten automatisk
 bare for en kvalifisert, eksakt engangsplan. Lukk den igjen ved avslutning
-eller avbrudd. Kontroller fysisk omstart før trening, kilde, datagrunnlag,
+eller avbrudd. Kontroller fysisk oppstart før trening, kilde, datagrunnlag,
 oppstart, ressurser og maskinvare som før. TEST forblir forseglet.
 Ingen nye fullmakter til GC, handel, paper, utrulling eller kostnader.
 
@@ -63,6 +63,36 @@ Bevar nødvendig eldre kontekst, referanser og stresstester. Bruk ikke
 2006–2008 til modellvalg for dagens marked. Skill alltid TRAIN, gjenbrukt
 DEV og urørt bekreftelse. Alle krav til TEST, kausalitet og netto består.
 
+## Operatørvedtak 21.12.2026 om døgnsgrense og kontrollert kø
+
+Maksimalt én planlagt fysisk GX1-omstart per rullerende 24 timer på
+treningsverten. Gjenbruk bekreftet Windows- og WSL-oppstart når mulig.
+Fristen regnes fra siste fysiske oppstart, også etter manuell omstart.
+Midnatt, ny WSL-instans, prosjektbytte og ny agent nullstiller ingen frist.
+Én felles, atomisk reservasjon før omstart. Ingen tvang eller automatisk
+gjentakelse. Krever en jobb særskilt ny oppstart, må den vente til dette
+er tillatt. Aktiv oppdatering, installasjon, ventende omstart, uavklart
+tilstand eller annen aktivitet som sperrer verten stenger trening.
+
+Hver ny jobb krever egen kildekvalifisering, ny full vertskontroll,
+eksakt engangsplan og eksisterende ressurs- og maskinvarevakter. En delt
+oppstart krever ny kvittering for jobben med samme verifiserte fysiske
+boot og WSL-ID. Eldre bevis bekrefter bare oppstartens opprinnelse.
+
+Før og etter omstart kan bare disse køoppgavene passere kontrollen
+
+- Metadata Refresh
+- Microsoft-Windows-DiskDiagnosticDataCollector
+- VerifyWinRE
+
+Krev eksakt sti, oppgavenavn og XML-kontrollsum fra den godkjente listen,
+ingen prosjektreferanse, køstatus og separat fersk kontroll i Windows
+Task Scheduler med administratorinnsyn. Både registrerte instanser og
+kjørende instanser inkludert skjulte må være null. Andre blokkeringer
+består. Bevar Windows- og Defender-innstillinger. Vedtaket erstatter
+kravet fra 07.12 om ny omstart før hver trening og avgrensningen fra
+14.12 som bare tillot kontrollert kø før omstart.
+
 ## Operatørpresisering 14.12.2026 om automatisk omstart
 
 Når en kildekvalifisert GX1-plan krever fersk fysisk Windows-boot, starter
@@ -71,10 +101,9 @@ omstart og uten ny bekreftelse. Før omstart verifiseres tomgang for alle
 prosjektjobber, prosjektlåser og GPU-beregninger. Aktiv oppdatering,
 installasjon, omstart eller uavklart vertstilstand stenger omstart.
 
-Ved forhåndskontrollen kan verifisert inaktivt, ventende standard Windows-
-vedlikehold stå i kø. Etter omstart må den ordinære helvertkontrollen bestå
-og ny boot, WSL-tilgang, uendret kilde og intakte artefakter bekreftes før
-admisjon. De øvrige kjøringsvaktene og eksakt engangsadmisjon består.
+Følg døgnsgrensen og køkontrollen fra 21.12. Etter omstart må den
+ordinære helvertkontrollen bestå og ny boot, WSL-tilgang, uendret kilde
+og intakte artefakter bekreftes før admisjon.
 
 ## Operatørpresisering 12.12.2026 om lokal arkivering
 
@@ -153,10 +182,9 @@ Fasit, tap, output og evaluering må harmonere med dette handelsmålet.
 Fullfør frossen juni-kontroll først. Let aktivt etter konkrete feil/mangler/
 mismatches, rett minste målte avvik og prøv én falsifiserbar forbedring om
 gangen med nødvendig kvalifisering. Ingen brede søk eller kodearbeid uten
-målbar relevans. Fysisk PC restartes ved verifisert tomgang før hver ny
-trening; bekreft ny Windows-boot og eksisterende vakter før launch. Frossen
-nulloppdaterings-evaluering er ikke trening. Dette skjerper tidligere adgang
-til å dele fysisk boot mellom treningsdeltester. Ingen aktiv jobb avbrytes.
+målbar relevans. Bekreft fysisk Windows-oppstart, WSL og eksisterende
+vakter før trening etter regelen fra 21.12. Fryst evaluering gjør
+ingen oppdateringer. Ingen aktiv jobb avbrytes.
 Eksakt ny engangsadmisjon, én capped tung jobb, TEST-segl og grensene mot
 live/paper/broker/ordre/spending/promotion består. Målt TRAIN-læring er ikke
 senere prognoseverdi eller økonomisk edge; det langsiktige målet er aktivt.

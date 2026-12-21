@@ -88,8 +88,18 @@ omfatter verken AdamW-oppdatering eller endring i hele nettverket.
 INITIAL med og uten rangeringstillegget i sekvensmodellen. Hold
 rekkefølge, masker, dropout, AdamW, rader og budsjett like. Kontroller
 første treff, ordnet motsatt treff og kalibrering eksplisitt. Separat
-engangsplan og verifisert fysisk omstart før trening. Ingen automatisk
+engangsplan og ny vertskontroll før trening. Ingen automatisk
 oppskalering eller valg på DEV.
+
+**Vertskontroll 21. desember.** Maks én planlagt omstart i rullerende
+24 timer. Kontroller alle aktive jobber og oppdateringer. Bare de tre
+kjente vedlikeholdsoppgavene i [GX1-reglene](GX1_RULES.md) kan stå i
+kø når separat identitetskontroll bekrefter null aktive instanser,
+også skjulte. Uendrede Windows- og Defender-innstillinger.
+DRPILOT 001 bestilte oppstart 113. To observasjoner fant aktive
+oppdateringsprosesser og den tredje fant køen. Ingen plan, CLAIM
+eller trening i 001. Bevar bevisene. Kvalifiser 002 med ny kilde og
+egen helvertkontroll på samme oppstart uten ny omstart.
 
 **Paret pilot.** [DRPILOT](gx1/audit/native_m5_post_hit_rank_pilot_v1.py)
 bruker de første 32 oppdateringene fra opprinnelig TRAIN-plan, 8 192

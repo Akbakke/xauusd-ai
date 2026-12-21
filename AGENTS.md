@@ -26,6 +26,9 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
   operatørspørsmål (GX1_RULES, fullmakt 20.12.2026). training_enabled=false
   er lukket kjørestatus. Integrator åpner kun for kvalifisert trening og
   lukker ved avslutning eller avbrudd. TEST forblir forseglet.
+- Maks én planlagt fysisk GX1-omstart per rullerende 24 timer. Bruk
+  bekreftet oppstart på nytt med fersk vertskontroll og egen engangsplan.
+  Følg køkontrollen fra 21.12.2026 i GX1_RULES.md før og etter omstart.
 - Én tung jobb innen CURRENT, alltid gjennom scripts/gx1_capped_run.sh og
   eksisterende maskinvarevakter. Separate prosjekter har separate prosjektlåser;
   dette svekker ingen kapasitets-, minne-, CPU-, effekt- eller temperaturgrense.

@@ -344,6 +344,19 @@ def check_identity(record, schema, scope_ref, source_commit):
          "RECORD_SCOPE_IDENTITY")
 
 
+def reserve_daily_reboot(boot, scope):
+    """Both CURRENT dispatchers share one immutable reservation per physical boot."""
+    number = boot["physical_windows_boot_id"]
+    now = stamp()
+    # The actual Windows start follows any accepted GX1 dispatch. A manual boot
+    # also supplies a fresh host. Neither a new WSL ID nor midnight resets this.
+    latest = max(utc(boot[k]) for k in ("windows_boot_utc", "event_utc"))
+    need(type(number) is int and number > 0 and (utc(now) - latest).total_seconds() >= 86400,
+         "ROLLING_24H_REBOOT_LIMIT")
+    return publish(EVIDENCE / f"GX1_REBOOT_FROM_WINDOWS_BOOT_{number}.json",
+                   dict(before=boot, observed_utc=now, scope=scope, retry_authorized=False))
+
+
 def dispatch(scope_ref, source_commit):
     pre_ref = file_ref(BOOT_FILES["pre_inspection"])
     pre = read(pre_ref, BOOT_FILES["pre_inspection"])
@@ -357,7 +370,8 @@ def dispatch(scope_ref, source_commit):
     head_clear(source_commit)
     policy_ref = closed_policy(scope_ref)
     fresh(observation["completed_utc"])
-    intent_ref = publish(intent_path, {"schema_version": HOST_SCHEMA + "_intent",
+    daily = reserve_daily_reboot(boot, scope_ref)
+    intent_ref = publish(intent_path, {"schema_version": HOST_SCHEMA + "_intent", "daily_reservation": daily,
         **identity(scope_ref, source_commit), "observed_utc": stamp(), "before": boot,
         "pre_inspection": pre_ref, "policy": policy_ref, "command": COMMAND,
         "dispatch_observation": observation, "force": False, "retry_authorized": False})

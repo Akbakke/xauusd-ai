@@ -47,6 +47,7 @@ class BootContext:
     previous_terminal: dict[str, str]
     previous_boot: dict[str, str]
     policy_key: str
+    shared_boot: dict | None = None
 
     @property
     def qual_path(self):
@@ -898,7 +899,7 @@ def post_contrast_boot():
     return BootContext(POST_CONTRAST, terminal, previous_boot, POST_CONTRAST.lower())
 
 
-RANK_PILOT = "M5_FIRST_PASSAGE_DRPILOT_20261221_001"
+RANK_PILOT = "M5_FIRST_PASSAGE_DRPILOT_20261221_002"
 
 
 def rank_pilot_boot():
@@ -918,7 +919,13 @@ def rank_pilot_boot():
          and previous["sha256"] == "be5b040b8e88213b2db80acd3bb597ef30920d798abbe8bf7ee2dad212508bcb"
          and host.read(previous)["after"]["physical_windows_boot_id"] == p["metadata"]["runtime"]["physical_windows_boot_id"],
          "RANK_PILOT_PREDECESSOR")
-    return BootContext(RANK_PILOT, terminal, previous, RANK_PILOT.lower())
+    root = EVIDENCE / "M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT"
+    shared = dict(
+        dispatch=dict(path=str(root / "DISPATCH.json"),
+                      sha256="a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"),
+        observation=dict(path=str(root / "BLOCKED_20261221T073402171071Z.json"),
+                         sha256="2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"))
+    return BootContext(RANK_PILOT, terminal, previous, RANK_PILOT.lower(), shared)
 
 
 def passage_boot(name):
@@ -1100,7 +1107,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and (previous_complete or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or five_side_recovery or historical_recovery)
          and previous["test_data_used"] is False
-         and previous_boot["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED",
+         and previous_boot["status"] in ("PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"),
          "QUALIFIED_SOURCE_AND_PREVIOUS_TERMINAL")
     if context.name == WHOLE_H1_YEAR_COLD_NAME:
         need(previous_complete and previous["remaining_invocations"] == 0 and previous["relaunch_allowed"] is False
@@ -1117,10 +1124,13 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
     if context == WHOLE_H1_SCI_RECOVERY_BOOT:
         recovery["recovery_from"] = _whole_h1_scientific_recovery(previous_boot)
     collector_ref, identity = collector_identity(context)
+    if context.shared_boot:
+        shared_origin(context)
+        recovery["shared_boot"] = context.shared_boot
     return {"schema_version": SCHEMA + "_scope", "name": context.name, "source_commit": source_commit,
             "source_qualification": source_qualification, "previous_terminal": context.previous_terminal,
             "previous_boot": context.previous_boot, "codex_requalification": collector_ref,
-            "collector": identity["qualified_collector"], "physical_reboot_authorized": True,
+            "collector": identity["qualified_collector"], "physical_reboot_authorized": context.shared_boot is None,
             "native_training_authority": False, "TEST_authorized": False, **recovery}
 
 
@@ -1225,6 +1235,8 @@ def prereboot_queue_targets(blockers, observation):
                 not in observation["windows"]["scheduled_tasks"]):
             return []
         targets.append({"path": key[0], "name": key[1], "xml_sha256": digest})
+    if len({(v["path"], v["name"]) for v in targets}) != len(targets):
+        return []
     return targets
 
 
@@ -1239,6 +1251,9 @@ def verify_queued_maintenance(targets, observed):
              and measured["running_including_hidden"] == 0, "QUEUE_INACTIVE_IDENTITY_REQUIRED")
 
 
+QUEUE_METHOD = "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden"
+
+
 def observe_queued_maintenance(targets):
     script = "$targets = ConvertFrom-Json @'\n" + json.dumps(targets) + "\n'@\n" + TASK_VISIBILITY_PS
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
@@ -1249,7 +1264,7 @@ def observe_queued_maintenance(targets):
     )
     observed = json.loads(measured.stdout, object_pairs_hook=host.json_pairs)
     verify_queued_maintenance(targets, observed)
-    return {"method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+    return {"method": QUEUE_METHOD,
             "observed_utc": host.stamp(), "tasks": observed}
 
 
@@ -1262,7 +1277,7 @@ def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT, prereboot
     observation = json.loads(call.stdout, object_pairs_hook=host.json_pairs)
     boot, blockers = host.clear_inventory(observation, collector_ref)
     maintenance = None
-    if prereboot and blockers:
+    if blockers and blockers == observation["classification"]["unknowns"]:
         targets = prereboot_queue_targets(blockers, observation)
         if targets:
             maintenance = observe_queued_maintenance(targets)
@@ -1274,6 +1289,7 @@ def observe(collector_ref, scope_ref, *, context=DEFAULT_BOOT_CONTEXT, prereboot
         host.publish(context.host_root / name, {"scope": scope_ref, "boot": boot, "observed_utc": host.stamp(),
                                         "blockers": compact, "observation": observation})
         raise ValueError("H1_LINEAR_HOST_INVENTORY_BLOCKED " + json.dumps(compact))
+    require_idle_queue(observation, maintenance)
     return boot, observation, maintenance
 
 
@@ -1282,7 +1298,46 @@ def identity(phase, scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
             "source_commit": source_commit, "native_training_authority": False, "TEST_authorized": False}
 
 
+def shared_origin(context):
+    """Replay the original nonforced dispatch, never reuse the admission or idle check."""
+    link = context.shared_boot
+    anchor = host.read(link["observation"])
+    dispatch = host.read(link["dispatch"])
+    scope_ref = dispatch["scope"]
+    scope = host.read(scope_ref)
+    prior = BootContext(scope["name"], scope["previous_terminal"], scope["previous_boot"],
+                        scope["name"].lower())
+    need(prior.name != context.name and prior.scope_path == host.typed(scope_ref)
+         and host.typed(link["observation"]).parent == prior.host_root
+         and anchor["scope"] == scope_ref and dispatch["name"] == scope["name"]
+         and scope["physical_reboot_authorized"] is True
+         and scope["collector"] == collector_identity(context)[1]["qualified_collector"]
+         and host.read(scope["source_qualification"], prior.qual_path)["source_commit"] == scope["source_commit"],
+         "SHARED_ORIGINAL_SCOPE")
+    proof = records(scope_ref, scope["source_commit"], context=prior)
+    after = anchor.get("after", anchor.get("boot"))
+    need(proof[2] == link["dispatch"] and proof[3] == dispatch
+         and host.advances(proof[1]["boot"], after)
+         and host.utc(dispatch["observed_utc"]) < host.utc(after["event_utc"])
+         <= host.utc(anchor["observed_utc"]), "SHARED_DISPATCH_IDENTITY")
+    return proof, after, [link["observation"], scope_ref, scope["source_qualification"]]
+
+
+def require_idle_queue(observation, maintenance):
+    unknowns = observation["classification"]["unknowns"]
+    if not unknowns:
+        need(maintenance is None, "UNEXPECTED_QUEUE_PROOF")
+        return
+    targets = prereboot_queue_targets(unknowns, observation)
+    need(bool(targets) and maintenance is not None and maintenance["method"] == QUEUE_METHOD
+         and host.utc(observation["completed_utc"]) <= host.utc(maintenance["observed_utc"]),
+         "POST_QUEUE_PROOF")
+    verify_queued_maintenance(targets, maintenance["tasks"])
+
+
 def records(scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
+    if context.shared_boot:
+        return shared_origin(context)[0]
     pre_ref, dispatch_ref = (host.file_ref(p) for p in (context.pre_path, context.dispatch_path))
     pre, dispatch = host.read(pre_ref, context.pre_path), host.read(dispatch_ref, context.dispatch_path)
     intent = host.read(dispatch["intent"], context.intent_path)
@@ -1302,6 +1357,8 @@ def records(scope_ref, source_commit, *, context=DEFAULT_BOOT_CONTEXT):
 def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CONTEXT):
     scope = scope_record(scope_ref, source_commit, context=context)
     closed_policy(scope_ref, context=context)
+    need(phase == "inspect-post" or (scope["physical_reboot_authorized"] is True and context.shared_boot is None),
+         "SHARED_NO_REBOOT")
     context.host_root.mkdir(exist_ok=True)
     if phase == "inspect-pre":
         need(not context.pre_path.exists() and not context.intent_path.exists(), "FRESH_PRE_INSPECTION")
@@ -1326,7 +1383,9 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
         host.fresh(observation["completed_utc"])
         common = {"before": boot, "command": host.COMMAND, "force": False,
                   "retry_authorized": False, "pre_inspection": pre_ref}
+        daily = host.reserve_daily_reboot(boot, scope_ref)
         intent_ref = host.publish(context.intent_path, {**identity("intent", scope_ref, source_commit, context=context), **common,
+                                  "daily_reservation": daily,
                                   "observed_utc": host.stamp(), "policy": policy_ref, "observation": observation,
                                   "nonexecuting_maintenance": maintenance, "capped_execution": cap})
         call = subprocess.run(host.COMMAND, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
@@ -1338,7 +1397,9 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
         return ref
     need(phase == "inspect-post" and not context.post_path.exists(), "FRESH_POST_INSPECTION")
     pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit, context=context)
-    boot, observation, _ = observe(scope["collector"], scope_ref, context=context)
+    boot, observation, maintenance = observe(scope["collector"], scope_ref, context=context)
+    if context.shared_boot:
+        need(boot == shared_origin(context)[1], "SHARED_LIVE_BOOT")
     need(host.advances(pre["boot"], boot) and boot == host.current_live_boot()
          and host.utc(dispatch["observed_utc"]) < host.utc(boot["event_utc"]) <= host.utc(observation["completed_utc"]),
          "NEW_PHYSICAL_WINDOWS_AND_WSL_BOOT")
@@ -1346,9 +1407,11 @@ def boot_phase(phase, scope_ref, source_commit, cap, *, context=DEFAULT_BOOT_CON
     closed_policy(scope_ref, context=context)
     host.fresh(observation["completed_utc"])
     return host.publish(context.post_path, {**identity("post", scope_ref, source_commit, context=context),
-                        "status": "PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "observed_utc": host.stamp(),
+                        "status": "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED" if context.shared_boot
+                        else "PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "observed_utc": host.stamp(),
                         "before": pre["boot"], "after": boot, "pre_inspection": pre_ref,
-                        "dispatch": dispatch_ref, "observation": observation, "capped_execution": cap})
+                        "dispatch": dispatch_ref, "observation": observation,
+                        "nonexecuting_maintenance": maintenance, "capped_execution": cap})
 
 
 def require_current_boot(boot_ref, *, source_commit, source_qualification, context=DEFAULT_BOOT_CONTEXT):
@@ -1356,8 +1419,12 @@ def require_current_boot(boot_ref, *, source_commit, source_qualification, conte
     scope_ref = post["scope"]
     scope = scope_record(scope_ref, source_commit, source_qualification, context=context)
     pre_ref, pre, dispatch_ref, dispatch = records(scope_ref, source_commit, context=context)
+    require_idle_queue(post["observation"], post.get("nonexecuting_maintenance"))
+    if context.shared_boot:
+        need(post["after"] == shared_origin(context)[1], "SHARED_POST_BOOT")
     need(all(post[k] == v for k, v in identity("post", scope_ref, source_commit, context=context).items())
-         and post["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"
+         and post["status"] == ("PASS_SHARED_PHYSICAL_BOOT_QUALIFIED" if context.shared_boot
+                                else "PASS_NEW_PHYSICAL_BOOT_QUALIFIED")
          and post["pre_inspection"] == pre_ref and post["dispatch"] == dispatch_ref
          and post["before"] == pre["boot"] and host.advances(pre["boot"], post["after"])
          and host.utc(dispatch["observed_utc"]) < host.utc(post["after"]["event_utc"]) <= host.utc(post["observed_utc"])
@@ -1369,11 +1436,17 @@ def require_current_boot(boot_ref, *, source_commit, source_qualification, conte
 def boot_archive_refs(boot_ref, *, context=DEFAULT_BOOT_CONTEXT):
     post = host.read(boot_ref, context.post_path)
     scope = host.read(post["scope"], context.scope_path)
-    dispatch = host.read(post["dispatch"], context.dispatch_path)
+    if context.shared_boot:
+        records_used, _, extra = shared_origin(context)
+        dispatch = records_used[3]
+        need(post["dispatch"] == records_used[2], "SHARED_ARCHIVE_DISPATCH")
+    else:
+        dispatch = host.read(post["dispatch"], context.dispatch_path)
+        extra = []
     collector_ref, identity_record = collector_identity(context)
     refs = [boot_ref, post["scope"], post["pre_inspection"], post["dispatch"], dispatch["intent"], collector_ref,
             scope["collector"], identity_record["original_collector"], identity_record["blocked_observation"],
-            context.previous_boot, context.previous_terminal]
+            context.previous_boot, context.previous_terminal, *extra]
     if _aux0_defender_context(context):
         refs.extend((identity_record["parent_requalification"], identity_record["blocked_host_scope"],
                      identity_record["queue_proof"]))
