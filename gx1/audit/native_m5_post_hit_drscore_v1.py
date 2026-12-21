@@ -262,6 +262,9 @@ def panel(origin, di, forecasts, contrast, prior, sl, *, deep):
     up = y == 1
     ordered = np.isin(state[use], [5, 6])
     local = last[use]
+    # current_sign - 1 maps a missing preceding bar to 2, a flat close to 0.
+    need(np.isin(local, (-1, 0, 1, 2)).all(), "DRSCORE_LAST_SIGN")
+    comparable = np.abs(local) == 1
 
     def describe(z):
         values = base.binary(z, up)
@@ -281,8 +284,8 @@ def panel(origin, di, forecasts, contrast, prior, sl, *, deep):
         always_up_right=int(up.sum()),
         continuation_right=int(((x > 0) == up).sum()),
         opposite_right=int(((x < 0) == up).sum()),
-        local_n=int(np.count_nonzero(local)),
-        local_right=int(((local != 0) & ((local > 0) == up)).sum()),
+        local_n=int(comparable.sum()),
+        local_right=int((comparable & ((local > 0) == up)).sum()),
         train_di=base.binary(d.ref_gap(x), up),
         constant=base.binary(np.full_like(contrast[sl][use], prior, dtype=float), up),
     )
@@ -299,7 +302,7 @@ def panel(origin, di, forecasts, contrast, prior, sl, *, deep):
         )
         entry["ordered"] = c.src.ordered_report(signal["turn"][sl], state)
         entry["local_common_right"] = int(
-            ((local != 0) & np.where(up, z > 0, z < 0)).sum()
+            (comparable & np.where(up, z > 0, z < 0)).sum()
         )
         result[k] = entry
     a, b = (gaps[k] for k in pilot.KEYS)

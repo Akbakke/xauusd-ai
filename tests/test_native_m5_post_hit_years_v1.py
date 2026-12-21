@@ -66,6 +66,16 @@ def test_zero_gap_under_equal_and_missing_results():
     assert not job.verdict(pg["sequence"], v)["all_pass"]
 
 
+def test_local_counts_match_the_paired_interval_when_a_bar_is_missing():
+    src, di, models, pred, prior, sl = synthetic()
+    src["last"][4::5] = 2
+    page = job.score.panel(src, di, models, pred, prior, sl, deep=False)
+    for name in ("control_sequence", "sequence"):
+        paired = job.references(src, di, models[name], prior)["local"]
+        delta = page[name]["local_common_right"] - page["local_right"]
+        assert delta == pytest.approx(paired["delta"] * page["local_n"])
+
+
 def test_time_and_invocation_budget():
     assert job.CALLS == 834
     assert job.protocol()["primary"] == job.ep.TAILS[2023][0] == 831

@@ -77,6 +77,25 @@ def test_matched():
     assert not decide(a)["encouraging"] and not decide(a)["checks"]["both"]
 
 
+def test_local_baseline_excludes_missing_and_flat_bars_only_from_common_counts():
+    src, di, arms, pred, prior, sl = synthetic()
+    raw = panel(src, di, arms, pred, prior, sl, deep=True)
+    # Simulate the source convention after subtracting one from current_sign.
+    src["last"][:] = 3 - 1
+    src["last"][3:7] = (0, 1, -1, -1)
+    v = panel(src, di, arms, pred, prior, sl, deep=True)
+    assert v["local_n"] == 3 and v["local_right"] == 2
+    assert v["sequence"]["local_common_right"] == 3
+    assert v["pcontrast"]["local_common_right"] == 3
+    assert v["control_sequence"]["local_common_right"] == 0
+    assert v["step1109"]["local_common_right"] == 0
+    assert v["paired"] == raw["paired"] and v["rank_delta"] == raw["rank_delta"]
+    assert v["sequence"]["correct"] == v["different"] == raw["different"] == 93
+    src["last"][5] = 3
+    with pytest.raises(ValueError, match="LAST_SIGN"):
+        panel(src, di, arms, pred, prior, sl, deep=False)
+
+
 def test_no_improvement():
     data, di, models, *args = synthetic()
     models["sequence"] = models["control_sequence"]

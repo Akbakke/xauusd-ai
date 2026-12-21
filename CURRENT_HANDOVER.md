@@ -38,6 +38,72 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Forkast korreksjonen til PCONTRAST
+
+[PRESID](gx1/audit/native_m5_post_hit_residual_v1.py) er avsluttet og
+forbrukt. Seks av tolv krav feilet på TRAIN 2024. AUC, begge tap og
+både samlet og månedlig absolutt OPP-avvik ble svakere enn PCONTRAST.
+Alltid OPP fikk 395 flere riktige enn kandidaten.
+
+Vi holdt steg 1 109 og PCONTRAST fryst. Fra null la vi til én lineær
+korreksjon til PCONTRAST ved +60. Hver av de 128 skjulte verdiene
+ble målt relativt til siste uke før utstedelsen. Samme månedsvekting,
+fast terskel, ingen justering av konstantledd. Vi satte L2-styrken lik
+gjennomsnittlig diagonal i startens Hesse-matrise og tok fire Newton-steg
+på 202 931 avgjørbare av 212 420 rader fra TRAIN 2021–2023. Sjekkpunktet
+ble lagret og lest tilbake før vi åpnet 2024-filen. Begge referansene
+har lært på 2024. Dette er en utviklingskontroll.
+
+| TRAIN 2024 | OPP-valg | Riktige / 67 788 | Treff OPP / NED | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Steg 1 109 | 47 961 | 35 303 | 71,85 / 30,45 % | 51,15 % | 0,51753 | 0,249413 | 0,691972 |
+| PCONTRAST | 37 104 | 34 858 | 55,89 / 46,53 % | 51,21 % | 0,51729 | 0,249644 | 0,692435 |
+| Korreksjon | 37 285 | 35 017 | 56,37 / 46,50 % | 51,44 % | 0,51711 | 0,249664 | 0,692475 |
+
+**Overføring.** AUC mot PCONTRAST steg med 0,01045, 0,00877 og 0,00634
+i de tre tilpasningsårene. I 2024 var forskjellen −0,00018 med
+beskrivende 95 % intervall [−0,00814, +0,00778] ved utelatelse av én
+av 53 UTC-uker om gangen. Endringen i treff var +159 eller +0,235
+prosentpoeng [−0,508, +0,977]. Absolutt månedsavvik i OPP-valg steg
+fra 3,31 til 3,75 prosentpoeng. Første og ordnet motsatt treff var
+identiske. Ved ordnet dobbeltreff steg antall riktige sluttretninger
+fra 18 272 til 18 396 av 35 655. I fjerde kvartal gikk AUC fra 0,52702
+til 0,51449. Korreksjonen ga 116 færre treff på 16 772 rader og økte
+Brier med 0,000360 [0,000068, 0,000651] over 14 UTC-uker.
+
+**Kontrollspor.** Kilde `2a522496a`, 179 tester. Oppstart 113, tre
+kjente inaktive oppgaver, ny helvertkontroll og egen engangsplan.
+Terminal `65ce7f2b009f`, resultat `034bd95c1cfd`, sjekkpunkt
+`505f70f44044`. 56,27 s, ingen oppdatering av sekvensmodellen.
+Ved etterkontroll blokkerte metadatavakten lesing av den nye vektfilen.
+Arkivering med lesetilgang til bare denne filen verifiserte kontrollsum
+og alle 315 og 11 medlemmer. Ingen ny trening ved arkivering.
+Se `paired_path_goal.evidence.post_hit_presid`.
+
+**Rettelse av lokal referanse.** [DRSCORE](gx1/audit/native_m5_post_hit_drscore_v1.py)
+telte tidligere alle fortegn utenom null. Kode 2 betyr at forrige
+sammenhengende M5-bar manglet. 258 slike rader ble feilaktig tolket
+som OPP, hvorav 131 faktisk endte OPP. Godta bare −1 og +1 i denne
+sammenligningen. På felles TRAIN 2024 fikk lokal videreføring 33 509
+riktige av 67 334. Begge korte piloter fikk 32 165, steg 831 fikk
+35 165, steg 1 109 fikk 35 083, PCONTRAST fikk 34 636 og PRESID fikk
+34 790. Avstemt mot SCORE, DI og de parede ukeberegningene. Alle tolv
+månedene er kontrollert. 28 tester besto etter rettelsen.
+
+Tidligere felter `local_n`, `local_right` og `local_common_right` i
+DRSCORE, YEARS og SWAP skal bare brukes med korrigerte summer fra
+`paired_path_goal.evidence.post_hit_local_sign_reconciliation`.
+Lokale fellestall for det korte 2021-utvalget og W831 på tilstand 554
+kan ikke utledes nøyaktig fra summene og utgår. De parede intervallene
+i YEARS og SWAP og hele PRESID brukte gyldige fortegn fra før.
+Ingen endring i modellprognoser, hovedutvalg eller avvisninger.
+
+**Neste steg.** Undersøk overføring i kronologiske TRAIN-perioder med
+en representasjon trent før hvert måleår. Bruk tidligere årsgrenser,
+bevar de to separat tilpassede referansene og mål variasjon i
+retningsskillet på tvers av markedsforhold. Ingen ny epoke, videre
+tilpasning av forkastet korreksjon, valg på DEV eller tilgang til TEST.
+
 ### Vektendringen løftet alle prognosene
 
 [SWAP](gx1/audit/native_m5_post_hit_swap_v1.py) er avsluttet og
@@ -78,19 +144,7 @@ helvertkontroll på Windows-oppstart 113 med tre verifisert inaktive
 oppgaver. 556 fryste fremoverpass på 402,18 s, null oppdateringer.
 Terminal `f54e2389911d`, resultat `0f321a08c9e0`, 308 og 10
 arkivmedlemmer verifisert. Identiske opprinnelige månedsresultater.
-Se `paired_path_goal.evidence.post_hit_swap`. [PRESID](gx1/audit/native_m5_post_hit_residual_v1.py)
-tester én lineær korreksjon til fryst PCONTRAST. Bruk alle 128 skjulte
-koordinater relativt til siste uke før utstedelsen. Tilpass bare på
-TRAIN 2021–2023 med samme månedsvekting og fire Newton-steg. Ingen
-justering av konstantledd. L2-styrken er gjennomsnittlig diagonal
-i startens Hesse-matrise. Lagre og kontroller før TRAIN 2024 åpnes.
-Begge referansene har lært på 2024. Ingen uavhengig bekreftelse.
-Krev bedre AUC, balansert treff, vanlig treff, Brier, loggtap og absolutt
-OPP-avvik samlet og som månedssnitt mot PCONTRAST. Bevar første og
-ordnet treff og minst like mange riktige sluttretninger ved dobbeltreff.
-Krev begge tap under TRAIN-prior, treff over alltid OPP og lokalt fortegn
-samt AUC og balansert treff over 0,5. Forkast ved avvik. Ingen ny epoke,
-DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_swap`. Den avsluttede kontrollen av PCONTRAST står ovenfor.
 
 ### Årsskillet viser nivådrift og svakt retningsskille
 
@@ -177,7 +231,7 @@ innlærte radene valgte begge bare NED. Der falt tilsvarende AUC fra
 **Avgrensning.** 32-stegsmodellene fikk ingen parameteroppdateringer på
 2024, men året inngår i normalisering og opprinnelige grunnsannsynligheter.
 Begge lengre referanser har sett 2024 under trening. Alltid OPP ga 35 412
-riktige, motsatt M5-DI 34 335 og siste lokale fortegn 33 640 av 67 592.
+riktige, motsatt M5-DI 34 335 og siste lokale fortegn 33 509 av 67 334 etter rettelsen ovenfor.
 Ingen uavhengig fordel eller økonomisk test. 21. desember var de ti
 kjente native M5-kildemappene uendret. Manifestene for aktiv V3 og
 det separate opptaket på 6 888 rader stemte med kvalifiseringen.
