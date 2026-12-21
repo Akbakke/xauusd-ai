@@ -163,6 +163,8 @@ def validate_route(ref, preflight, env, args, *, job=f):
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
         "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
     }
+    if job is post_hit_lead_grad:
+        required["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
     required.update({"GX1_TRAINER_" + k: str(v) for k, v in cuda.GUARD_LIMITS.items()})
     need(
         all(env.get(k) == v for k, v in required.items())

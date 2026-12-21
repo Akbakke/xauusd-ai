@@ -4,6 +4,35 @@ import torch
 from gx1.audit import native_m5_post_hit_lead_grad_v1 as j
 
 
+@pytest.mark.parametrize("dry", [True, False])
+def test_cublas_required_for_frozen_route(monkeypatch, dry, tmp_path):
+    from tests import test_native_m5_first_passage_sequence_forward_v1 as route
+
+    monkeypatch.setattr(route, "f", j)
+    validate = route.run.validate_route
+
+    def check(ref, preflight, env, args):
+        if preflight == dry:
+            with pytest.raises(ValueError, match="FORWARD_ROUTE"):
+                validate(ref, preflight, env, args, job=j)
+            with pytest.raises(ValueError, match="FORWARD_ROUTE"):
+                validate(
+                    ref,
+                    preflight,
+                    dict(env, CUBLAS_WORKSPACE_CONFIG=":16:8"),
+                    args,
+                    job=j,
+                )
+        return validate(
+            ref, preflight, dict(env, CUBLAS_WORKSPACE_CONFIG=":4096:8"), args, job=j
+        )
+
+    monkeypatch.setattr(route.run, "validate_route", check)
+    route.test_exact_protected_route(dry)
+    route.test_shell_matches_only_the_exact_new_pair(tmp_path)
+    assert j.PARENT_NAME.endswith("_001") and j.NAME.endswith("_002")
+
+
 def fixture():
     torch.manual_seed(312)
     n, h = 8, j.path.H

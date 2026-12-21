@@ -46,15 +46,10 @@ beregninger. Ingen resultatfil eller modellendring. Bevar kravet til
 determinisme og rett kun oppstarten i denne ruten. Kilde `ae07c2f04`,
 terminal `05e5fd58cc0f`, arkiv 323 og 9. Ingen omstart, DEV eller TEST.
 
-Kvalifiser en ny engangsplan med samme faglige protokoll og data.
-[LEAD_GRAD](gx1/audit/native_m5_post_hit_lead_grad_v1.py) isolerer
-gradientene inn i den delte representasjonen på alle TRAIN-rader ved
-fryst steg 1 109. Bruk de lagrede representasjonene og det opprinnelige
-utgangslaget. Sammenlikn like vekter med halv samlet vekt til første time
-og halv til resten av døgnet. Behold samme masker og nevner. Krev at bedre
-lokal retning også vises uten eget +60-bidrag. Mål første treff, vendinger,
-begge sider, måneder, Q4 og timesavstand. Ingen vektoppdatering, DEV eller
-TEST. En lokal gradient kan ikke dokumentere prognosegevinst.
+[LEAD_GRAD 002](gx1/audit/native_m5_post_hit_lead_grad_v1.py) krever
+deterministisk cuBLAS med `:4096:8` før oppstart av Python. Samme
+låste protokoll og 14 innganger som i 001. Kun utgangslaget ved steg
+1 109 med lagrede TRAIN-representasjoner. Ingen oppdatering, DEV eller TEST.
 
 ### Spredningen forklarer 71 % av økningen i OPP-valg
 

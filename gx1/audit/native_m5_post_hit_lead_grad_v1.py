@@ -5,21 +5,20 @@ import hashlib
 import numpy as np
 import torch
 from torch.nn import functional as F
-from gx1.audit import native_m5_post_hit_di_scale_v1 as prev_job
+from gx1.audit import native_m5_post_hit_walk_v1 as walk
 
-walk = prev_job.walk
 a, w, h, read, ref, need = walk.a, walk.w, walk.h, walk.read, walk.ref, walk.need
 base, d = walk.base, walk.d
 path = base.path
-NAME = "M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001"
+NAME = "M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = base.runner.side(NAME, "PLAN")
 QUALIFICATION = base.runner.side(NAME, "SOURCE_QUALIFICATION")
 RUNTIME = base.runner.side(NAME, "RUNTIME")
-PARENT_NAME = prev_job.NAME
+PARENT_NAME = "M5_FIRST_PASSAGE_POST_HIT_LEAD_GRAD_20261221_001"
 PARENT = dict(
-    path=str(prev_job.ROOT / "TERMINAL.json"),
-    sha256="191ed8f81cbc058f411c8fd415de6839781c915645b37005fc8312549e615e11",
+    path=str(h.EVIDENCE / PARENT_NAME / "TERMINAL.json"),
+    sha256="05e5fd58cc0f80df3b944a4e2fe6e6fe853783974c73df254aa77765b3ea5470",
 )
 YEARS = tuple(a.TRAIN)
 FILES = tuple(f"CLOSE_LEVEL_{yr}.npz" for yr in YEARS)
@@ -54,10 +53,9 @@ def plan():
     node = p["current_work"]["direction_low_adverse_work"]
     goal = node["paired_path_goal"]
     lane = p[PARENT_NAME.lower()]
-    ev = goal["evidence"]["post_hit_di_scale"]
+    ev = goal["evidence"]["post_hit_lead_grad_abort"]
     t = read(PARENT)
-    prev = read(t["plan"], prev_job.PLAN)
-    out = read(t["result"], prev_job.ROOT / "RESULT.json")
+    prev = read(t["plan"], base.runner.side(PARENT_NAME, "PLAN"))
     q = read(ref(QUALIFICATION))
     live = read(ref(RUNTIME))
     w.f.cuda.core.future_cuda_require_runtime(live)
@@ -83,40 +81,29 @@ def plan():
     need(
         lane == node[PARENT_NAME.lower()]
         and lane["terminal"] == ev["terminal"] == PARENT
-        and lane["state"] == "COMPLETE_CONSUMED"
-        and t["status"] == "COMPLETE"
-        and t["source_unchanged"]
-        and out["source_unchanged"]
-        and t["exit_code"]
-        == t["remaining_invocations"]
-        == lane["remaining_invocations"]
-        == 0
+        and lane["state"] == "ABORTED_CONSUMED"
+        and t["status"] == "ABORTED"
+        and t["exit_code"] == 1
+        and t["remaining_invocations"] == lane["remaining_invocations"] == 0
+        and "CUBLAS_WORKSPACE_CONFIG" in t["failure"]
+        and "result" not in t
         and not any(
             (
                 lane["training_authorized"],
                 lane["execution_authorized"],
                 t["test_data_used"],
                 t["relaunch_allowed"],
-                out["decision"]["all_pass"],
             )
         )
-        and t["plan"] == out["plan"] == ev["plan"] == lane["plan"]
-        and t["claim"] == out["claim"] == lane["claim"]
-        and t["result"] == ev["result"] == lane["result"]
-        and lane["final_archive"] == ev["final_archive"]
+        and t["plan"] == ev["plan"] == lane["plan"]
+        and t["claim"] == lane["claim"]
         and t["plan"]["sha256"]
-        == "d67ab5edb7f2130999033b676b848a71ac543672204f02de565f004e3bb00e1d"
-        and t["result"]["sha256"]
-        == "5a3c86f9ea095f43c5783c58d3036e45bf4e8a88ea231e1b51f4fa7ae00c8db5"
+        == "18efe3074bf13a83d56151fe32a05d1c7be6bac4393f0398d9101be1cecf72d2"
+        and lane["final_archive"] == ev["final_archive"]
         and lane["final_archive"]["sha256"]
-        == "92665ad7653a3a7b5c12ec46e96c626e2c84b7ec28f90174bab070fcbe17e8e8"
-        and sum(
-            not v
-            for checks in out["decision"]["checks"].values()
-            for v in checks.values()
-        )
-        == 24
-        and prev_job.check_result(out, prev),
+        == "7f18f90acf8e95be1eed7c5ab240cd2ae85c24e0446e8d3a20310374cddbe45a"
+        and prev["protocol"] == protocol()
+        and prev["source_commit"] == "ae07c2f0455f07e14199416ca472a29574263c39",
         "LEAD_GRAD_PARENT",
     )
     a.diag.context.archive_verified(
@@ -165,7 +152,8 @@ def plan():
         tpl["data_result"],
     ]
     need(
-        len(inputs) == len({v["path"] for v in inputs.values()}) == 14
+        inputs == prev["inputs"]
+        and len(inputs) == len({v["path"] for v in inputs.values()}) == 14
         and all(h.typed(item).is_file() for item in inputs.values())
         and all(ref(h.typed(v)) == v for v in proof),
         "LEAD_GRAD_BIND",
@@ -178,7 +166,8 @@ def plan():
         qualification=ref(QUALIFICATION),
         parent_terminal=PARENT,
         parent_plan=t["plan"],
-        parent_result=t["result"],
+        parent_claim=t["claim"],
+        cublas_workspace_config=":4096:8",
         parent_final=lane["final_archive"],
         protocol=protocol(),
         evidence=proof,
