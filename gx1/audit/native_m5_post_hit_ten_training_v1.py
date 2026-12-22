@@ -228,9 +228,17 @@ def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
     resume = role == "tresume"
     history = role in run.HISTORY22
-    cold, full = role in ("tcold", "h22c"), role in ("tepoch", "h22r") or resume
+    recent23 = role in run.FOLD23
+    cold, full = role in ("tcold", "h22c", "f23c"), role in ("tepoch", "h22r", "f23r") or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
-    if history:
+    if recent23:
+        from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+        need(tr["visits"] == fold.visits(p["schedule"], full, cut=2023)
+             and tr["post_hit_recipe"] == fold.recipe(full, cut=2023), "F23_ORDER")
+        years, total, budget = (2021, 2022), fold.BUDGET["f23r"], fold.BUDGET[role]
+        expected_rows = 141736 if full else 455 if cold else 967
+        provider, model = fold.init.build(p, guard, key="2023_recent")
+    elif history:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         need(tr["visits"] == fold.visits(p["schedule"], full, history=True)
              and tr["post_hit_recipe"] == fold.recipe(full, history=True), "H22_ORDER")
@@ -257,7 +265,8 @@ def measure(p, guard):
         w.restore(models, opts, arrays, post.RESUME, tr, checkpoint)
         del arrays
     records = read(p["label_result"])["years"]
-    baseline = read(tr["initial_result"])["years"]
+    initial = read(tr["initial_result"])
+    baseline = (initial["arms"]["2023_recent"] if recent23 else initial)["years"]
     if resume:
         states = restore_prefix(p, guard, models, opts)
     cursor = PREFIX if resume else post.RESUME if cold else 0
@@ -270,6 +279,8 @@ def measure(p, guard):
             rows, target, clock = fold.earlier.partition(p, guard, item, provider)
         else:
             rows, target, clock = init.partition(p, guard, year, records[key], provider)
+            if recent23:
+                rows, target, clock = fold.init.prefix.partition((rows, target, clock), p["schedule"][years.index(year)], provider, 2023)
         data = (provider, dict(source_rows=rows), target, clock)
         for visit in tr["visits"]:
             number, _, y, index, size = visit
@@ -285,7 +296,7 @@ def measure(p, guard):
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role in ("twarm", "h22w") and cursor == post.RESUME:
+            if role in ("twarm", "h22w", "f23w") and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)

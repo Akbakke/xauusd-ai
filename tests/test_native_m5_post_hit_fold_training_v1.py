@@ -1,0 +1,94 @@
+"""Exact pre-2023 chronological pass and 199-row year-end replay."""
+
+import torch
+import pytest
+from gx1.audit import native_m5_post_hit_prefix_training_v1 as j
+from tests import test_native_m5_post_hit_ten_training_v1 as base
+
+
+def recent():
+    return base.schedule()[6:8]
+
+
+def test_all_pre_2023_batches():
+    full = j.visits(recent(), True, cut=2023)
+    sample = j.visits(recent(), False, cut=2023)
+    assert len(full) == 554 and sum(x[4] for x in full) == 141736
+    assert full[-1] == [554, 1, 2022, 276, 225] and sample == full[274:278]
+    assert [x[-1] for x in sample] == [256, 256, 199, 256]
+    assert sum(x[-1] for x in sample) == 967 and sum(x[-1] for x in sample[2:]) == 455
+    assert j.recipe(True, cut=2023)["checkpoint_after"] == [2021, 2022]
+    assert j.evaluation(cut=2023)["gate"] == j.ten.evaluation()
+    for full in (True, False):
+        a, b = j.recipe(full, cut=2023), j.recipe(full)
+        assert {k for k in a if a[k] != b[k]} == (
+            {"role", "order", "checkpoint_after"} if full else {"role", "order"}
+        )
+        with pytest.raises(ValueError):
+            j.recipe(full, cut=2023, history=True)
+        with pytest.raises(ValueError):
+            j.visits(recent(), full, cut=2023, history=True)
+    for wrong in (
+        base.schedule()[:8],
+        base.schedule()[6:9],
+        recent()[:-1],
+        recent()[1:],
+    ):
+        with pytest.raises(ValueError):
+            j.visits(wrong, True, cut=2023)
+    with pytest.raises(ValueError):
+        j.visits(recent(), True)
+    with pytest.raises(ValueError):
+        j.evaluation(cut=2024)
+    with pytest.raises(ValueError):
+        j.visits(recent(), True, cut=2024)
+
+
+def test_replay_through_complete_2021_tail(monkeypatch):
+    torch.manual_seed(1284)
+    w = j.w
+    batches = w.batches
+
+    def cpu(
+        provider, pack, target, clock, index, device, *, expected_rows, sequence_only
+    ):
+        assert device == "cuda:0" and sequence_only and index in (274, 275, 276, 0)
+        return batches(
+            provider,
+            pack,
+            target,
+            clock,
+            0,
+            "cpu",
+            expected_rows=expected_rows,
+            sequence_only=True,
+        )
+
+    monkeypatch.setattr(w, "batches", cpu)
+    visits = j.visits(recent(), False, cut=2023)
+    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=2023))
+
+    def apply(pair, cursor):
+        _, _, _, idx, n = visits[cursor - 1]
+        provider, pack, target, clock = base.synthetic(n, cursor)
+        del pack["values"]
+        return j.post.update(*pair, (provider, pack, target, clock), cursor, idx, n)
+
+    model = base.single()
+    apply(model, 1)
+    apply(model, 2)
+    saved = w.snapshot(*model, 2, tr)
+    expected = [apply(model, 3), apply(model, 4)]
+    digest = w.digest(w.snapshot(*model, 4, tr))
+    cold = base.single()
+    for other in (
+        j.recipe(True, cut=2023),
+        j.recipe(False),
+        j.recipe(False, history=True),
+        j.ten.recipe(False),
+    ):
+        with pytest.raises(ValueError, match="CHECKPOINT_IDENTITY"):
+            w.restore(*cold, saved, 2, dict(tr, post_hit_recipe=other), w.digest(saved))
+    w.restore(*cold, saved, 2, tr, w.digest(saved))
+    assert expected == [apply(cold, 3), apply(cold, 4)]
+    assert digest == w.digest(w.snapshot(*cold, 4, tr))

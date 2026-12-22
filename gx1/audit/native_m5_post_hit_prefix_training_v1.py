@@ -1,4 +1,4 @@
-"""Paired sequence starts before 2022 and their isolated two-step cold replays."""
+"""Paired sequence starts on mature TRAIN prefixes with isolated cold replays."""
 
 import time
 import torch
@@ -9,9 +9,20 @@ ten, a, h, w, need, read, ref = init.ten, init.a, init.h, init.w, init.need, ini
 run, boot, post, epoch = ten.run, ten.boot, ten.post, ten.init.epoch
 BUDGET = dict(f22w=4, f22c=2, f22r=init.STEPS, h22w=4, h22c=2, h22r=earlier.STEPS)
 YEAR = 2021
+BUDGET.update(f23w=4, f23c=2, f23r=554)
 
 
-def recipe(full, *, history=False):
+def recipe(full, *, history=False, cut=2022):
+    need(cut == 2022 or (cut == 2023 and not history), "FOLD_RECIPE")
+    if cut == 2023:
+        return dict(
+            ten.recipe(full),
+            role="f23r" if full else "f23_mechanics",
+            order="Mature 2021-22 TRAIN once in chronological order, 141736 rows"
+            if full
+            else "Last three groups of 2021 and first of 2022, local AdamW cursor only",
+            checkpoint_after=[2021, 2022] if full else post.RESUME,
+        )
     if history:
         return dict(
             ten.recipe(full),
@@ -31,8 +42,18 @@ def recipe(full, *, history=False):
     )
 
 
-def visits(schedule, full, *, history=False):
+def visits(schedule, full, *, history=False, cut=2022):
     order = init.prefix.visits(schedule)
+    need(cut == 2022 or (cut == 2023 and not history), "FOLD_CUTOFF")
+    if cut == 2023:
+        need(
+            [(x["year"], x["rows"]) for x in schedule] == [(2021, 70855), (2022, 70881)]
+            and len(order) == 554 and order[-1] == [554, 1, 2022, 276, 225]
+            and [v[2:] for v in order[274:278]]
+            == [[2021, 274, 256], [2021, 275, 256], [2021, 276, 199], [2022, 0, 256]],
+            "F23_ORDER",
+        )
+        return order if full else order[274:278]
     if history:
         need(
             [z["year"] for z in schedule] == list(earlier.YEARS)
@@ -54,7 +75,16 @@ def visits(schedule, full, *, history=False):
     return order if full else order[-4:]
 
 
-def evaluation(*, history=False):
+def evaluation(*, history=False, cut=2022):
+    need(cut == 2022 or (cut == 2023 and not history), "FOLD_ROLE")
+    if cut == 2023:
+        return dict(
+            gate=ten.evaluation(),
+            role="2023_recent",
+            scope="Reference only. One pass over the complete 141736 mature 2021-22 rows from their untouched start. No statistics from 2023 or later.",
+            mechanics="Require exact cold replay over the 199-row 2021 tail and first 256 rows of 2022. Fit from INITIAL only.",
+            limits="No held-year prediction, intermediate selection, DEV, TEST, tuning, scaling or economic conclusion.",
+        )
     if history:
         return dict(
             gate=ten.evaluation(),
@@ -74,9 +104,19 @@ def evaluation(*, history=False):
 
 def make(role):
     history = role in run.HISTORY22
-    source = earlier if history else init
-    stages = boot.HISTORY22 if history else boot.FOLD22
-    warm_role, cold_role, fit_role = run.HISTORY22 if history else run.FOLD22
+    paired = role in run.FOLD23
+    if paired:
+        from gx1.audit import native_m5_post_hit_fold_initial_v1 as source
+
+        stages, roles, cut = boot.FOLD23, run.FOLD23, source.CUT
+        arm, key, parent = source.KEYS[0], "f23_initial", "paired22_evidence"
+    else:
+        source = earlier if history else init
+        stages, roles = (boot.HISTORY22, run.HISTORY22) if history else (boot.FOLD22, run.FOLD22)
+        arm, cut = source.KEY, source.CUT
+        key = "h22_initial" if history else "prefix_initial"
+        parent = "f22pc_evidence" if history else "prefix_evidence"
+    warm_role, cold_role, fit_role = roles
     full = role == fit_role
     name = run.ROLES[role]
     ctx = boot.passage_boot(name)
@@ -90,8 +130,8 @@ def make(role):
         and not q["real_models_or_data_loaded"]
         and q["cases_passed"] > 0
         and q["name"] == name
-        and q["recipe"] == recipe(full, history=history)
-        and q["evaluation"] == evaluation(history=history)
+        and q["recipe"] == recipe(full, history=history, cut=cut)
+        and q["evaluation"] == evaluation(history=history, cut=cut)
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"]),
         "FOLD22_SOURCES",
@@ -108,9 +148,8 @@ def make(role):
     program = goal["direction_program"]
     lane = ten.previous(ctx, policy)
     last = read(lane["result"])
-    key = "h22_initial" if history else "prefix_initial"
     item = goal["evidence"]["post_hit_" + key]
-    bound = boot.fold22_boot(stages[0]).previous_terminal
+    bound = boot.passage_boot(stages[0]).previous_terminal
     base = read(item["plan"], source.PLAN)
     initial = read(item["result"], source.ROOT / "RESULT.json")
     need(
@@ -119,8 +158,7 @@ def make(role):
         and item["plan"] == initial["plan"] == read(bound)["plan"]
         and source.check_result(initial, base)
         and base["protocol"] == source.protocol()
-        and base["parent_result"]
-        == program["decade"]["f22pc_evidence" if history else "prefix_evidence"]
+        and base["parent_result"] == program["decade"][parent]
         and not program["launch_authority"]
         and program["decade"]["one_epoch_gate"] == ten.evaluation()
         and not program["regime_robustness"]["scale_authority"]
@@ -130,23 +168,34 @@ def make(role):
         and base["cublas_workspace_config"] == ":4096:8",
         "FOLD22_BASE",
     )
+    if paired:
+        years = tuple(range(2021, cut))
+        base = dict(
+            base,
+            years=list(years),
+            initial_sha256=base["initial_sha256"][arm],
+            schedule=base["schedules"][arm],
+            axes={str(y): base["axes"][str(y)] for y in years},
+            inputs={k: base["inputs"][k] for k in ("archive", arm, *map(str, years))},
+        )
+    else:
+        years = earlier.YEARS if history else (YEAR,)
     tr = dict(
         initial_plan=item["plan"],
         initial_result=item["result"],
-        post_hit_recipe=recipe(full, history=history),
-        visits=visits(base["schedule"], full, history=history),
+        post_hit_recipe=recipe(full, history=history, cut=cut),
+        visits=visits(base["schedule"], full, history=history, cut=cut),
         initial_sha256=base["initial_sha256"],
-        evaluation=evaluation(history=history),
+        evaluation=evaluation(history=history, cut=cut),
     )
-    years = earlier.YEARS if history else (YEAR,)
     need(
         tuple(base["years"]) == years
-        and set(base["inputs"]) == {"archive", source.KEY, *map(str, years)},
+        and set(base["inputs"]) == {"archive", arm, *map(str, years)},
         "FOLD22_FILES",
     )
     inputs = {
         k: base["inputs"][k]
-        for k in ("archive", source.KEY, *sorted({str(v[2]) for v in tr["visits"]}))
+        for k in ("archive", arm, *sorted({str(v[2]) for v in tr["visits"]}))
     }
     refs = [
         bound,
@@ -162,7 +211,9 @@ def make(role):
         base["snapshot"],
         base["label_result"],
     ]
-    if history:
+    if paired:
+        refs.append(base["support_source"])
+    elif history:
         refs.extend([base["recent_initial"], base["support_source"]])
     if role == cold_role:
         need(
@@ -178,13 +229,13 @@ def make(role):
             last["replay_exact"]
             and last["role"] == cold_role
             and warm["role"] == warm_role
-            and last["rows"] == (292 if history else 446)
-            and warm["rows"] == (804 if history else 958)
+            and last["rows"] == (455 if paired else 292 if history else 446)
+            and warm["rows"] == (967 if paired else 804 if history else 958)
             and last["trajectory"]
             == dict(
                 tr,
-                post_hit_recipe=recipe(False, history=history),
-                visits=visits(base["schedule"], False, history=history),
+                post_hit_recipe=recipe(False, history=history, cut=cut),
+                visits=visits(base["schedule"], False, history=history, cut=cut),
             )
             and post.CK not in inputs,
             "FOLD22_FRESH",
@@ -205,10 +256,10 @@ def make(role):
                 "label_result",
                 "years",
                 "cublas_workspace_config",
-                *(() if history else ("support",)),
+                *(() if history or paired else ("support",)),
             )
         },
-        schema="gx1_2022_history_train_v1" if history else "gx1_2022_recent_train_v1",
+        schema=f"gx1_{arm}_train_v1",
         name=name,
         role=role,
         source_commit=head,
