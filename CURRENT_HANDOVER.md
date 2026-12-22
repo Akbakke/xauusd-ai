@@ -38,6 +38,45 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Modellen rangerte 51,58 % av parene med motsatte utfall riktig
+
+[MATCHED_CLOCK](gx1/audit/native_m5_post_hit_matched_clock_v1.py)
+er avsluttet og forbrukt. Start 2021 besto det avgrensede kravet til
+betinget rangering i TRAIN. Samme UTC-uke, femminutt i New York og
+fortegn på M5-DI ved utstedelse. Minst én time imellom og ulike lokale
+datoer. Ingen fasit eller skår ved pardannelse. Av 205 935 planlagte par
+hadde 5 766 ukjente utfall, 357 lik kurs, 100 447 samme retning og
+99 365 motsatte retninger. Sistnevnte omfattet 136 842 unike utstedelser.
+Vi kan først vite om et par fikk motsatte utfall i ettertid.
+
+| TRAIN | Par med motsatt utfall | Riktig rang, start 2021 | 95 % intervall | Start 2015 | PCONTRAST |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 32 800 | 51,01 % | 49,78–52,24 % | 50,74 % | 50,17 % |
+| 2023 | 33 105 | 52,16 % | 51,03–53,11 % | 51,00 % | 51,14 % |
+| 2024 | 33 460 | 51,57 % | 50,48–52,59 % | 51,85 % | 51,11 % |
+| Samlet | 99 365 | 51,58 % | 50,89–52,20 % | 51,20 % | 50,81 % |
+
+10 000 felles trekk av fireukersblokker innen år. For kort modell
+ble samlet endring i parets Brier −0,000375 og loggtap −0,000751
+mot lik skår. I 2024 var endringene −0,000276 og −0,000552.
+Forhåndsvalgte ensidige 95 % øvre grenser var under null for begge,
+tosidige intervaller omfatter null i 2024. Svakeste måned i 2024
+var februar med 48,32 % på 2 672 par etter datoen for siste rad.
+Ti måneder over 50 %. Ingen påstand om treff på enkeltprognoser,
+økonomi, uavhengig bekreftelse eller sikker forskjell mellom modellene.
+
+Tre fryste pararkiver og tre arkiver med modellbidrag. Alle 36 måneder
+og begge oppdelinger av skårene avstemt. 194 tester. Ingen ny trening,
+modellkall, DEV eller TEST. Kilde `46365ff3a`, terminal `7b5795ec7e9a`,
+resultat `cc92bf951611`, arkiv 396 og 5.
+Se `paired_path_goal.evidence.post_hit_matched_clock`.
+
+**Neste steg på TRAIN.** Prøv én forhåndslåst oversettelse til én
+prognose om gangen. Trekk fra snittet av tidligere skårer i samme uke,
+klokkeslett og M5-DI-fortegn. Behold opprinnelig skår uten historikk.
+Bare tidligere prognoser, ingen utfall som vilkår. Mål dekning, nivå,
+rang og begge retninger mot fryste kontroller. Ingen trening, DEV eller TEST.
+
 ### Det direkte globale bidraget forklarer lite av overvekten av OPP-valg i kort modell
 
 [FOLD_PARTS](gx1/audit/native_m5_post_hit_fold_parts_v1.py) er avsluttet
@@ -78,11 +117,6 @@ Oppdelingene skal ikke legges sammen og beviser ingen årsak.
 `c08dfef2a5cf`, resultat `538b481442c2`, arkiv 411 og 13.
 Ingen vektendringer, DEV, TEST eller oppskalering.
 Se `paired_path_goal.evidence.post_hit_fold_parts`.
-
-**Neste steg på TRAIN.** Lås en kontroll av retningsrangering innen
-samme UTC-uke, femminutt i New York og M5-DI-fortegn. Bruk de to fryste
-historikkene, grunnrate og PCONTRAST på identiske par fra ulike dager
-uten overlapp. Ingen ny trening, terskeljustering, DEV eller TEST.
 
 ### Utvidet kontroll avdekket fire tydelige svekkelser med lang historikk
 
