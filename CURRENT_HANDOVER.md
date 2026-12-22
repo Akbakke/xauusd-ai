@@ -38,6 +38,50 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Spredte treningsrader dempet +60-gradientene i alle ti år ved oppstart
+
+[INTERLEAVE](gx1/audit/native_m5_post_hit_interleave_v1.py) er fullført
+og forbrukt. Kun mekanikken er kvalifisert for videre undersøkelse.
+Én fast inndeling per år i 256 sammenhengende tidsavsnitt. Én
+forhåndsbundet omstokking innen hvert avsnitt, deretter én rad fra
+hvert avsnitt per full batch. Alle rader én gang, samme årsgrenser og
+reststørrelser. Ingen utvelgelse etter utfall.
+
+**Tiårsmodell ved oppstart.** Alle 708 466 TRAIN-rader og 2 772 batcher
+fra 2015–2024. Sentrert kvadratsum for gradienten i forskjellen mellom
+OPP og NED i konstantleddet, delt på eksakt forventning under tilfeldig
+fordeling av kjente etiketter ved gitt støtte. Uendret samlet tap og
+gradient på alle 288 horisonter innen toleranse.
+
+| Minutter | Faktor før → etter | Par med overlapp før → etter | Endring i sentrert kvadratsum |
+|---|---:|---:|---:|
+| 5 | 0,820 → 1,025 | 0 → 0 | +25,03 % |
+| 10 | 0,830 → 1,017 | 0 → 0 | +22,55 % |
+| 60 | 6,631 → 0,919 | 6 483 315 → 473 | −86,14 % |
+| 240 | 26,563 → 0,933 | 25 133 379 → 8 454 | −96,49 % |
+| 1 440 | 123,183 → 0,545 | 65 410 715 → 225 949 | −99,56 % |
+
+**Retningsvektene ved +60.** Fryste modeller fra 2021 med trening
+utelukkende før hvert prøveår. 212 508 utstedelser i 832 batcher med
+samme skjulte verdier og sannsynligheter. Kvadratsummen for de 128
+vektene falt 88,80 % i 2022, 86,38 % i 2023 og 85,23 % i 2024.
+Etter filtrering med første moment fra null per år var reduksjonen
+90,21 %, 91,51 % og 90,47 %. Største avvik mellom analytisk og automatisk
+derivasjon var under 4,34 × 10⁻¹⁸. Ingen målt effekt på faktiske AdamW-steg,
+skjevhet eller treff. Økt variasjon ved +5 og +10 krever særskilt
+kontroll av første treff, retning og vendinger.
+
+193 tester. Kilde `e9ab83744`, terminal `d3d1bc1e7fef`, resultat
+`79bf9db0458d`, arkiv 438 og 5. Ingen vektoppdatering, DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_interleave`.
+
+**Neste steg på TRAIN.** Kvalifiser samme initialmodell, alle
+sekvensvinduer, støtte og mål for den låste fordelingen. Bruk
+tidligere TRAIN fra 2021 før henholdsvis 2022, 2023 og 2024.
+Bevar kontrollen med kronologisk rekkefølge og identisk start.
+Egen kvalifisering for gjenopptak og eventuell trening i én epoke.
+Ingen DEV, TEST eller oppskalering.
+
 ### Modellen fanget 63 av 2 006 nedganger under H1-nedtrend i andre halvår 2024
 
 [HIDDEN_GROUPS](gx1/audit/native_m5_post_hit_hidden_groups_v1.py) er
@@ -80,14 +124,6 @@ overlapper. Rangering av svakeste punktverdier er beskrivende.
 syntetisk test. Kilde `0c8950aef`, terminal `13a918ca460f`, resultat
 `cc097cd3b12f`, arkiv 424 og 5. Ingen DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_hidden_groups`.
-
-**Neste steg på TRAIN.** Undersøk om tidsmessig overlapp i batcher
-kan reduseres. TEN_OVERLAP målte 6,63 ganger forventet kvadrert
-sentrert gradient ved +60 i utgangslagets konstant ved oppstart.
-Lås én deterministisk fordeling av samme modne rader innen hvert år.
-Bevar årsrester, kausale vinduer, indikatorer, mål, D1 og alle vakter.
-Mål overlapp og gradientspredning før en eventuell ny trening. Egen
-kvalifisering for mekanikk og trening. Ingen DEV, TEST eller oppskalering.
 
 ### Mindre OPP-skjevhet med fryste skjulte verdier kostet 429 riktige
 
