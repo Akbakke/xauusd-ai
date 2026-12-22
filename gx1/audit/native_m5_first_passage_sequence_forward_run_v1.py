@@ -84,6 +84,7 @@ from gx1.audit import native_m5_post_hit_prefix_initial_v1 as post_hit_prefix_in
 from gx1.audit import native_m5_post_hit_h22_initial_v1 as post_hit_h22_initial
 from gx1.audit import native_m5_post_hit_ten_initial_v1 as post_hit_ten_initial
 from gx1.audit import native_m5_post_hit_f22_score_v1 as post_hit_f22_score
+from gx1.audit import native_m5_post_hit_paired22_v1 as post_hit_paired22
 from gx1.audit import native_m5_post_hit_ten_score_v1 as post_hit_ten_score
 
 h, need, cuda, diag = f.h, f.need, f.cuda, f.a.diag
@@ -161,6 +162,7 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is post_hit_h22_initial
         or job is post_hit_ten_initial
         or job is post_hit_f22_score
+        or job is post_hit_paired22
         or job is post_hit_ten_score,
         "FROZEN_JOB",
     )
@@ -177,7 +179,7 @@ def validate_route(ref, preflight, env, args, *, job=f):
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
         "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
     }
-    if job in (post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_ten_score):
+    if job in (post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_ten_score):
         required["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
     required.update({"GX1_TRAINER_" + k: str(v) for k, v in cuda.GUARD_LIMITS.items()})
     need(
@@ -341,7 +343,7 @@ def run(ref, dry, *, job=f):
             == {v["path"] for v in p["inputs"].values()}
             | ({str(job.ROOT / conditional.STATE)} if job is conditional else set())
             | ({str(job.ROOT / offsets.SCORES)} if job is offsets else set())
-            | ({str(job.ROOT / k) for k in job.FILES} if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_ten_score) else set()),
+            | ({str(job.ROOT / k) for k in job.FILES} if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_ten_score) else set()),
             "FORWARD_BOOKEND",
         )
         result = h.publish(
@@ -455,6 +457,7 @@ def finalize(ref, *, job=f):
         or job is post_hit_h22_initial
         or job is post_hit_ten_initial
         or job is post_hit_f22_score
+        or job is post_hit_paired22
         or job is post_hit_ten_score,
         "FROZEN_JOB",
     )
@@ -504,7 +507,7 @@ def finalize(ref, *, job=f):
             and result["plan"] == ref
             and (
                 job.check_result(result, plan)
-                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore, post_hit_years, post_hit_swap, post_hit_walk, post_hit_recenter, post_hit_path_side, post_hit_turn_side, post_hit_tsscore, post_hit_di_magnitude, post_hit_di_blend, post_hit_di_scale, post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_ten_score)
+                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore, post_hit_years, post_hit_swap, post_hit_walk, post_hit_recenter, post_hit_path_side, post_hit_turn_side, post_hit_tsscore, post_hit_di_magnitude, post_hit_di_blend, post_hit_di_scale, post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_ten_score)
                 else result["full_train_forward"]
                 if job is f
                 else (
@@ -585,7 +588,7 @@ def finalize(ref, *, job=f):
         if job in (post_hit_strength, post_hit_regime, post_hit_di):
             h.typed(result["lock"], job.LIMITS_FILE)
             refs.append(result["lock"])
-        if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_ten_score):
+        if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_ten_score):
             for key in job.FILES:
                 item = result["outputs"][key]["arrays"]
                 h.typed(item, job.ROOT / key)
@@ -667,6 +670,7 @@ if __name__ == "__main__":
                 post_hit_h22_initial,
                 post_hit_ten_initial,
                 post_hit_f22_score,
+                post_hit_paired22,
                 post_hit_ten_score,
             )
             if len(sys.argv) > 2 and sys.argv[2] == str(j.PLAN)
