@@ -1078,16 +1078,23 @@ def paired_passage_observation(policy: dict) -> dict | None:
                 "CONDITIONAL_BATCHES": "conditional_batches", "INTERLEAVE": "interleave",
                 "M5_DISTANCE": "m5_distance", "COMPACT_BLOCKS": "compact_blocks",
                 "COMPACT_M5": "compact_m5", "COMPACT_D1": "compact_d1", "COMPACT_TIMING": "compact_timing", "CLOSED_SIGNS": "closed_signs", "SCHEDULE_COVERAGE": "schedule_coverage", "MONTHLY_SIDE": "monthly_side", "SIGN_OFFSETS": "sign_offsets", "PURGED_SIDE": "purged_side", "PAST_RANK": "past_rank", "HIDDEN_CENTER": "hidden_center", "CLOSE_AGREEMENT": "close_agreement", "LEAD_COVERAGE": "lead_coverage", "OPPOSITE": "opposite", "ORDERED_CHECK": "ordered_check", "SOLO_RANK": "solo_rank", "PATH_CONTEXT": "path_context", "PATH_HISTORY": "path_history", "SWING": "swing", "PREHISTORY": "prehistory", "PREFIX": "prefix", "PREFIX_INITIAL": "prefix_initial", "PREFIX_RESTORE": "prefix_restore", "PREFIX_FORWARD": "prefix_forward", "TIMING_ADAMW": "timing_adamw", "PAIR_SCALE": "pair_scale", "SIDE_ANCHOR": "side_anchor", "CLOSE_WINDOWS": "close_windows", "CLOSE_SIGN": "close_sign", "CLOSE_ACTIVITY": "close_activity", "AFTER_TEN": "after_ten", "RECENT": "recent", "PAIR_RANK": "pair_rank", "POST_HIT_INITIAL": "post_hit_initial", "POST_HIT_SCORE": "post_hit_score", "POST_HIT_LEVEL": "post_hit_level", "POST_HIT_CONTEXT": "post_hit_context", "POST_HIT_STRENGTH": "post_hit_strength", "POST_HIT_BIAS": "post_hit_bias", "POST_HIT_REGIME": "post_hit_regime", "POST_HIT_DI": "post_hit_di", "POST_HIT_DI_RANK": "post_hit_di_rank", "POST_HIT_DRSCORE": "post_hit_drscore", "POST_HIT_YEARS": "post_hit_years", "POST_HIT_SWAP": "post_hit_swap", "POST_HIT_WALK": "post_hit_walk", "POST_HIT_RECENTER": "post_hit_recenter", "POST_HIT_PATH_SIDE": "post_hit_path_side", "POST_HIT_TURN_SIDE": "post_hit_turn_side", "POST_HIT_TSSCORE": "post_hit_tsscore", "POST_HIT_DI_MAGNITUDE": "post_hit_di_magnitude", "POST_HIT_DI_BLEND": "post_hit_di_blend", "POST_HIT_DI_SCALE": "post_hit_di_scale", "POST_HIT_LEAD_GRAD": "post_hit_lead_grad", "POST_HIT_TRANSFER": "post_hit_transfer", "POST_HIT_SHIFT": "post_hit_shift", "POST_HIT_DECADE": "post_hit_decade", "POST_HIT_LABELS": "post_hit_labels", "POST_HIT_STARTS": "post_hit_starts", "POST_HIT_RESTORE": "post_hit_restore", "POST_HIT_TEN_INITIAL": "post_hit_ten_initial", "POST_HIT_TEN_AUDIT": "post_hit_ten_audit", "POST_HIT_TEN_CLOCK": "post_hit_ten_clock", "POST_HIT_TEN_PROVIDER": "post_hit_ten_provider", "POST_HIT_TEN_SCORE": "post_hit_ten_score", "POST_HIT_TEN_BLOCKS": "post_hit_ten_blocks", "POST_HIT_TEN_OVERLAP": "post_hit_ten_overlap", "POST_HIT_TEN_MOMENTS": "post_hit_ten_moments", "POST_HIT_PREFIX": "post_hit_prefix", "POST_HIT_PREFIX_INITIAL": "post_hit_prefix_initial", "POST_HIT_F22_SCORE": "post_hit_f22_score", "POST_HIT_H22_INITIAL": "post_hit_h22_initial", "POST_HIT_PAIRED22": "post_hit_paired22", "POST_HIT_F23_INITIAL": "post_hit_f23_initial", "POST_HIT_F23_SCORE": "post_hit_f23_score", "PWARM": "pwarm", "PCOLD": "pcold", "PEPOCH": "pepoch", "PCONTRAST": "pcontrast", "PRESID": "presid", "TSPILOT": "tspilot", "TWARM": "twarm", "TCOLD": "tcold", "TEPOCH": "tepoch", "TRESUME": "tresume", "F22W": "f22w", "F22C": "f22c", "F22R": "f22r", "F22PC": "f22pc", "H22W": "h22w", "H22C": "h22c", "H22R": "h22r", "F23W": "f23w", "F23C": "f23c", "F23R": "f23r", "F23PC": "f23pc", "H23W": "h23w", "H23C": "h23c", "H23R": "h23r", "DRPILOT": "drpilot"}
-    ten_stop = (match and match[1] == "TEPOCH" and path.name == "GUARD_STOP.json"
-                and binding["sha256"] == "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2")
-    if (not match or (path.name != "TERMINAL.json" and not ten_stop)
+    known_stops = {
+        "M5_FIRST_PASSAGE_TEPOCH_20261221_001": "7b0396291936df8ad63a58de21b1e8fde6727520587c1be63796a1750b56fcf2",
+        "M5_FIRST_PASSAGE_H23R_20261222_001": "488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274",
+    }
+    guard_stop = (match and path.name == "GUARD_STOP.json" and path.parent.name in known_stops
+                  and binding.get("sha256") == known_stops[path.parent.name])
+    if (not match or (path.name != "TERMINAL.json" and not guard_stop)
             or role != "paired_passage_" + expected[match[1]]
             or role != node.get("latest_terminal_role") or binding != node.get("latest_terminal")):
         raise ValueError("CURRENT_PASSAGE_TERMINAL_SCOPE")
     key = path.parent.name.lower()
     lane = node.get(key)
-    if (ten_stop and (not isinstance(lane, dict) or lane.get("guard_stop") != binding
-                     or lane.get("state") != "FAILED_CONSUMED" or lane.get("result") is not None)):
+    if (guard_stop and (not isinstance(lane, dict) or lane.get("guard_stop") != binding
+                       or lane.get("state") != "FAILED_CONSUMED" or lane.get("result") is not None
+                       or lane.get("training_authorized") is not False
+                       or lane.get("research_fit_authorized") is not False
+                       or lane.get("relaunch_allowed") is not False)):
         raise ValueError("CURRENT_PASSAGE_STOP_BINDING")
     if (not isinstance(lane, dict) or lane != policy.get(key) or lane.get("terminal") != binding
             or lane.get("execution_authorized") is not False or lane.get("TEST_authorized") is not False

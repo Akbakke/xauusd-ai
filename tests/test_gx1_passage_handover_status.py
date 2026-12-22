@@ -179,6 +179,37 @@ def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stag
     assert "next_run" not in source_only
 
 
+@pytest.mark.parametrize("fault", [None, "digest", "stage", "state", "result", "training", "relaunch"])
+def test_h23_guard_stop_is_observation_only(fixture, fault):
+    stage = "M5_FIRST_PASSAGE_H23R_20261222_001"
+    reader, _, policy, target = _passage(fixture, "h23r", stage)
+    binding = policy["current_work"]["latest_terminal"]
+    stop = target.with_name("GUARD_STOP.json")
+    if fault == "stage":
+        stop = stop.parent.with_name("M5_FIRST_PASSAGE_H23R_20261222_002") / stop.name
+    binding.update(path=str(stop), sha256="488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274")
+    if fault == "digest":
+        binding["sha256"] = "a" * 64
+    lane = policy[stage.lower()]
+    lane.update(guard_stop=binding, state="FAILED_CONSUMED", result=None,
+                training_authorized=False, research_fit_authorized=False, relaunch_allowed=False)
+    if fault == "state":
+        lane["state"] = "COMPLETE_CONSUMED"
+    if fault == "result":
+        lane["result"] = binding
+    if fault == "training":
+        lane["training_authorized"] = True
+    if fault == "relaunch":
+        lane["relaunch_allowed"] = True
+    if fault is None:
+        observation = reader.paired_passage_observation(policy)
+        assert observation["recorded_state"] == "FAILED_CONSUMED"
+        assert observation["run_authority"] is False
+    else:
+        with pytest.raises(ValueError, match="CURRENT_PASSAGE_(TERMINAL_SCOPE|STOP_BINDING)"):
+            reader.paired_passage_observation(policy)
+
+
 @pytest.mark.parametrize("fault", ["role", "mirror", "remaining", "test"])
 def test_passage_refuses_unbound_history(fixture, fault):
     name = "M5_FIRST_PASSAGE_EXTEND_20261219_002"

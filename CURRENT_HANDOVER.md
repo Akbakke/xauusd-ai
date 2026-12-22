@@ -38,6 +38,27 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Vakten stanset 2015-starten før 2023 etter to verifiserte år
+
+[H23R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er stanset og
+forbrukt. Windows svarte ikke innen to sekunder. Vakten stanset med
+kode 75 etter 2 396 målinger. Maks kjerne 60 °C, minne 68 °C og effekt
+169,03 W. To nye signerte målinger etterpå tok 566 ms hver. Årsaken til
+tidsavbruddet er ukjent. Ingen omstart eller endring av vaktene.
+
+Ingen RESULT eller TERMINAL fra treneren. Ekstern `GUARD_STOP.json`
+`488c5279e2e5`, arkiv `6f95631ab380` med 14 medlemmer. Kilde `a852c9f7f`.
+Siste loggførte steg 600, ukjent sluttsteg. Bare hele 2015 og 2016
+beholdes. Begge kontrollpunktene stemmer med logg, treningsplan,
+modell, AdamW og RNG. Sist steg 555, 141 980 rader, `1e13a10ce666`.
+Ingen vurdering av 2023, DEV eller TEST. Statusleseren gjenkjenner
+nå den eksakte stoppkvitteringen. 134 tester bestått.
+Se `paired_path_goal.evidence.post_hit_h23r`.
+
+**Neste steg på TRAIN.** Kvalifiser en egen fortsettelse fra lagret
+steg 555 med samme bane og urørte referanser. Bare 2017–2022 gjenstår,
+424 859 rader og 1 662 steg. Ingen gjenbruk av den avbrutte planen.
+
 ### Gjenopptak av 2015-starten før 2023 er verifisert
 
 [H23C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -48,10 +69,6 @@ til H23C. Kjøringen var bundet til H23W. Ingen prognoser på 2023,
 DEV eller TEST. 294 tester gjenbrukt med identiske kilder. Terminal
 `1493cf968855`, slutt `e2224d9866dd`, arkiv 390 og 10.
 Se `paired_path_goal.evidence.post_hit_h23c`.
-
-**Neste steg på TRAIN.** Kvalifiser H23R fra urørt INITIAL for
-`2023_history`. Én gjennomgang av 566 839 modne rader i 2015–2022
-med 2 217 steg. F23R og PCONTRAST forblir fryst.
 
 ### Starten fra 2015 er kontrollert over den korteste årsresten
 
