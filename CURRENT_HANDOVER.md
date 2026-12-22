@@ -43,35 +43,30 @@ Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
 
-### Neste steg på TRAIN
+### Sekvenskontroll bestått og neste steg på TRAIN
 
-**Første kontroll.** Verifiser den nye fordelingen i den faktiske
-sekvensmodellen uten vektoppdateringer. Koden for `post_hit_spread_initial` er lagt til. Kjøring og utfall følger policy.
-Bruk `allocation(n, year)` på hver årsdel **etter** at umodne rader
-er fjernet. Behold de tre tidligere startene og bruk de kronologiske
-kontrollene i `paired_path_goal.evidence`.
+`post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
+1 661 grupper ble kontrollert mot de opprinnelige fryste startene. Disse
+periodene overlapper. Alle åtte familier, fem tidsrammer, klokke, mål,
+masker, normalisering og grunnrater er kontrollert. Ingen vektoppdateringer.
+Uavhengig rekonstruksjon av rekkefølgen ga samme indekser og samme samlede
+støtte for alle tre tap. Største forskjell i tapssum var 1,75 × 10⁻¹⁰.
+Bare 2 124 radbesøk skiftet gruppestørrelse. Største forskjell i skjult
+verdi var 2,15 × 10⁻⁶. Ved opprinnelig gruppestørrelse stemte alle seks
+kontrollsummer eksakt. 886,5 sekunder, terminal `d1f7f8208597`, resultat
+`c403c1e742e0`, SOURCE 412 og FINAL 10. Ingen DEV eller TEST.
 
-| Senere prøveår | Tidligere TRAIN | Rader | Batcher | Kontroll | Fryst start |
-|---|---|---:|---:|---|---|
-| 2022 | 2021 | 70 590 | 276 | `post_hit_f22r` | `post_hit_prefix_initial` |
-| 2023 | 2021–2022 | 141 736 | 554 | `post_hit_f23r` | `post_hit_f23_initial` |
-| 2024 | 2021–2023 | 212 420 | 831 | `post_hit_f24r` | `post_hit_f24_initial` |
+| Prøveår | Tidligere TRAIN | Rader | Grupper | Kronologisk kontroll |
+|---|---|---:|---:|---|
+| 2022 | 2021 | 70 590 | 276 | `post_hit_f22r` |
+| 2023 | 2021–2022 | 141 736 | 554 | `post_hit_f23r` |
+| 2024 | 2021–2023 | 212 420 | 831 | `post_hit_f24r` |
 
-1. Bruk `recent` for hver grense. I den første delingen slutter 2021
-   med 190 rader i siste batch. I de to andre er resten av 2021 på 199
-   rader. Bevar også årsrestene på 225 og 28. Kontroller modning,
-   normalisering og grunnrater mot hver enkelt start.
-2. Flytt radindeks, klokke og alle mål samlet. La hvert kausalt
-   sekvensvindu være intakt. Kontroller alle åtte indikatorfamilier og
-   D1 helt inn i modellen. Sammenlign skjulte verdier etter tilbakeføring
-   til tidsrekkefølge, samlet støtte og tap for første treff, vendinger og
-   retning. Stopp ved uforklarte avvik.
-3. Krev egen WARM og COLD med eksakt gjenopptak før en eventuell
-   kontrollert epoke fra opprinnelig start. Lås krav til senere treff,
-   begge retninger, skjevhet, AUC, Brier, loggtap og vern av første treff
-   og vendinger før trening. Samme start, budsjett og tilfeldighetsfrø.
-   Med dropout kan radene få andre masker når rekkefølgen endres.
-   Mål derfor den samlede effekten av fordelingen.
+Neste steg er egen WARM og separat COLD, først for 2022. Først etter
+eksakt gjenopptak kan én kontrollert epoke starte fra opprinnelig start.
+Bind målekrav før trening. Behold samme budsjett, hyperparametere og frø.
+Flytt kun ferdige sekvenser med klokke og mål etter modningskuttet. Dropout
+kan gi andre masker per rad. Hold 2022–2024 fra hverandre i vurderingen.
 
 Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
 `next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
