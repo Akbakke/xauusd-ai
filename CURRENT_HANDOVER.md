@@ -38,6 +38,33 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Referansemodellen for 2023 er ferdig trent på 2021 og 2022
+
+[F23R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Ubrukte vekter og tom AdamW fra `2023_recent`.
+Alle 141 736 modne TRAIN-rader én gang, med 554 steg og samme støtte
+som ved INITIAL. Begge årsavslutninger lagret og kontrollert.
+Åtte lokale familier med gradientkontakt fra steg 3 og åtte på tvers
+av tidsrammer fra steg 2. Klipping ved norm 1 i 542 av 554 steg.
+Median før klipp 2,453.
+
+| Tap per utstedelse | INITIAL | Under trening | Endring |
+|---|---:|---:|---:|
+| Første treff | 1,796659 | 1,733314 | −3,53 % |
+| Ordnet motsatt treff | 2,876006 | 2,860114 | −0,55 % |
+| Sluttkurs, alle 288 tidspunkter | 0,594536 | 0,597387 | +0,48 % |
+
+Løpende tap før hver oppdatering sier ikke om den fryste modellen
+gir bedre retningsprognoser. Ingen data fra 2023 brukt til læring.
+Ingen DEV eller TEST. Samme 357 kildefiler og 274 tester som F23W.
+Terminal `e5d2f9397c4c`, resultat `254af0fc0bd0`, slutt `0b820e2744d7`,
+3 598 sekunder, arkiv 387 og 12. Se `paired_path_goal.evidence.post_hit_f23r`.
+
+**Neste steg på TRAIN.** Gjenopprett og mål fryst steg 554 på alle
+141 736 tidligere utstedelser. Lås PCONTRAST og styrkegrensene kun
+fra tiden før 2023. Bevar separat start fra 2015. Ingen justering etter
+prøveår, oppskalering, DEV eller TEST.
+
 ### Gjenopptak over årsskiftet 2021–2022 er verifisert
 
 [F23C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
@@ -48,10 +75,6 @@ WmiApSrv stanset først admisjon. Fersk kontroll bestod etter at
 prosessen var borte. Ingen omstart. Terminal `329b7ed5158a`,
 slutt `c74f57bbe5b8`, arkiv 386 og 10. Uendret kildegrunnlag.
 Se `paired_path_goal.evidence.post_hit_f23c`.
-
-**Neste steg på TRAIN.** Kvalifiser én gjennomgang fra ubrukte
-`2023_recent` med 141 736 rader og 554 steg. Ingen videreføring av
-kontrollvekter, ekstra epoker, DEV, TEST eller valg underveis.
 
 ### Årsresten på 199 rader er med i kontrollen før 2023
 
