@@ -38,6 +38,25 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Lang modell før 2024 er fryst ved steg 2 494
+
+[H24R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
+forbrukt. Én gjennomgang 2015–2023, 637 523 modne rader fra urørt INITIAL.
+Ni årsavslutninger, alle 2 494 grupper kontrollert mot INITIAL. De siste
+831 gruppene stemmer med F24R i år, gruppe, størrelse og støtte for alle
+tre tap. Siste gruppe 28 rader. Sluttilstand `f3d531c094c9`.
+Kjøretid 15 937 s. Median norm før klipping 1,9420. Klipping på 2 486
+steg. Løpende tap per rad 1,743481 / 2,889667 / 0,595795. De er målt
+på skiftende vekter og ulik historikk. Ingen 2024, DEV eller TEST.
+
+Kilde `d4488de0e`, uendrede 363 kildefiler og 339 tester, terminal
+`2a6da7be1227`, resultat `c4ed83817e6c`, arkiv 395 og 19.
+Se `paired_path_goal.evidence.post_hit_h24r`.
+
+**Neste steg på TRAIN.** Kvalifiser PAIRED24 med begge fryste nettverk,
+PCONTRAST og forhåndslåste styrkegrenser. Bruk identiske 2024-tidspunkter.
+Kontroller vendinger og usikkerhet før samlet vurdering av 2022–2024.
+
 ### Gjenopptak kontrollert for begge startene før 2024
 
 [H24C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
@@ -46,10 +65,6 @@ H24W på alle 284 rader. Identisk sluttilstand `1d78fa32948e`.
 Kilde `fffc8fd59`, samme 363 kildefiler og 339 tester, terminal
 `da3d90174f7e`, resultat `a1e1ae0158c0`, arkiv 394 og 10. Ingen
 prøveårsprognoser, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_h24c`.
-
-**Neste steg på TRAIN.** Kvalifiser H24R fra urørt INITIAL. Krev 2 494
-steg over 637 523 modne rader fra 2015–2023. Sammenhold de siste 831
-gruppene med F24R. Bevar begge referanser og de fire styrkegrensene.
 
 ### Kontrollpunkt for 2015-starten før 2024
 
