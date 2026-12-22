@@ -38,6 +38,36 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### PCONTRAST snur OPP-avviket til NED i alle 36 treningsmåneder
+
+[F24PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
+og forbrukt. Samme 202 931 ulike par i 2021–2023 og frosne prognoser ved
+steg 831. Fire Newton-steg med to koeffisienter, ingen nettverksendring.
+Faktisk OPP 49,67 %. PCONTRAST ga 49,70 % i snitt og 76 131 OPP-valg
+(37,52 %). Månedsavvik fra −20,20 til −1,57 prosentpoeng.
+
+| TRAIN | Balansert treff | Treff OPP / NED | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|---:|
+| Nettverk | 50,14 % | 92,96 / 7,32 % | 0,50857 | 0,250698 | 0,694546 | +43,15 |
+| Faste koeffisienter lik én | 50,45 % | 46,55 / 54,35 % | 0,51040 | 0,249958 | 0,693063 | −3,57 |
+| PCONTRAST | 50,67 % | 38,19 / 63,15 % | 0,51028 | 0,249904 | 0,692956 | −12,16 |
+
+Absolutt månedsavvik i snitt 43,12 / 4,54 / 12,21 prosentpoeng.
+Styrkegrensene låst på 210 632 planlagte utstedelser før 2024. Blant
+de sterkeste 1 % var bare 17 av 2 107 valg OPP. 1 080 riktige på 2 106
+ulike par, mot 1 087 ved alltid NED. Ingen utvelgelse ut fra treff.
+Fryst tilstand `55b15a92c62f`. Ingen bruk av 2024, DEV eller TEST.
+
+317 tester, kilde `e7cf63422`, terminal `394b2673c439`, resultat
+`d87a366ec177`, arkiv 386 og 11. Ventet på avsluttet oppdateringsprosess.
+Samme oppstart 113, to nye godkjente vertskontroller. Se
+`paired_path_goal.evidence.post_hit_f24pc`.
+
+**Neste steg på TRAIN.** Kvalifiser H24W og deretter H24C på siste
+256 og 28 rader etter lagring. Krev identisk gjenopptak før én epoke
+fra urørt 2015-start på 637 523 modne rader, 2 494 steg. Sammenlign
+alle tre på like 2024-rader først når siste modell er fryst.
+
 ### Kort modell velger OPP på 92,82 % av egne avklarte treningsrader
 
 [F24_SCORE](gx1/audit/native_m5_post_hit_f24_score_v1.py) er avsluttet og
@@ -68,10 +98,6 @@ INITIAL. Sluttkurstap økte 1,16 %. Samlet over radene steg det på alle
 
 231 tester, kilde `87af2813e`, terminal `1dd76cb714ec`, resultat
 `4f4cc0b8c2cd`, arkiv 379 og 11. Se `paired_path_goal.evidence.post_hit_f24_score`.
-
-**Neste steg på TRAIN.** Kvalifiser F24PC med de to avtalte koeffisientene
-på samme 2021–2023-prognoser. Lås de fire grensene før prøveåret.
-Bevar den separate lange modellen og kravene til én epoke.
 
 ### Én gjennomgang av 2021–2023 før sammenligningen i 2024
 
