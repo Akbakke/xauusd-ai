@@ -38,6 +38,20 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Kontrollpunkt for 2015-starten før 2024
+
+[H24W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Fire lokale steg fra lang INITIAL på de samme siste 796
+2023-radene som F24W. Lagret etter to. Identisk plan for de 831 siste
+gruppene i begge historikker. Sluttilstand `1d78fa32948e`.
+339 tester, 363 kildefiler. Kilde `9b0789bc0`, terminal `6b12cebece08`,
+resultat `f69b8dd89938`, arkiv 392 og 11. Ny vertskontroll etter
+WmiApSrv bestod. Ingen 2024, DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_h24w`.
+
+**Neste steg på TRAIN.** Kvalifiser H24C med eksakt gjentakelse av
+de to siste stegene på 256 og 28 rader fra lagret tilstand i ny prosess.
+
 ### PCONTRAST snur OPP-avviket til NED i alle 36 treningsmåneder
 
 [F24PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
@@ -62,11 +76,6 @@ Fryst tilstand `55b15a92c62f`. Ingen bruk av 2024, DEV eller TEST.
 `d87a366ec177`, arkiv 386 og 11. Ventet på avsluttet oppdateringsprosess.
 Samme oppstart 113, to nye godkjente vertskontroller. Se
 `paired_path_goal.evidence.post_hit_f24pc`.
-
-**Neste steg på TRAIN.** Kvalifiser H24W og deretter H24C på siste
-256 og 28 rader etter lagring. Krev identisk gjenopptak før én epoke
-fra urørt 2015-start på 637 523 modne rader, 2 494 steg. Sammenlign
-alle tre på like 2024-rader først når siste modell er fryst.
 
 ### Kort modell velger OPP på 92,82 % av egne avklarte treningsrader
 
