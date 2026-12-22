@@ -1,4 +1,4 @@
-"""Paired 2022 TRAIN readout with fold-local starts, time-ordered confidence and fixed checks."""
+"""Paired TRAIN readout with fold-local starts, time-ordered confidence and fixed checks."""
 
 from pathlib import Path
 import numpy as np
@@ -61,17 +61,26 @@ def protocol():
 
 
 def plan():
+    return build_plan(NAME, PARENT, FILES, protocol())
+
+
+def build_plan(stage, previous, files, spec):
+    cut, weights = spec["year"], spec["weights"]
+    origin, pc_role, _, _ = pcfit.source(cut)
+    earlier_cut = cut == YEAR
+    qualification = fit.run.side(stage, "SOURCE_QUALIFICATION")
+    runtime = fit.run.side(stage, "RUNTIME")
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q = read(ref(QUALIFICATION))
+    q = read(ref(qualification))
     policy = read(ref(h.POLICY))
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     ev = goal["evidence"]
     need(
-        q["name"] == NAME
+        q["name"] == stage
         and q["source_commit"] == head
-        and q["protocol"] == protocol()
+        and q["protocol"] == spec
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and q["sources"]
@@ -81,7 +90,7 @@ def plan():
         and not program["launch_authority"]
         and not program["regime_robustness"]["scale_authority"]
         and program["decade"]["one_epoch_gate"] == fit.ten.evaluation(),
-        "PAIR22_SOURCE",
+        "PAIRED_SOURCE",
     )
 
     def completed(role, terminal):
@@ -89,110 +98,146 @@ def plan():
         lane = score.check.closed(policy, name, terminal)
         need(
             lane["result"] == ev["post_hit_" + role]["result"] == program["decade"][role + "_evidence"],
-            "PAIR22_PARENT",
+            "PAIRED_PARENT",
         )
         diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=name)
         return lane
 
-    parent = completed("h22r", PARENT)
-    recent = completed("f22r", src.PARENT)
-    contrast = completed("f22pc", fit.earlier.PARENT)
-    frozen = completed("f22_score", read(contrast["plan"])["previous_terminal"])
+    parent = completed("h22r" if earlier_cut else "h23s", previous)
+    recent = completed(pc_role[:-2] + "r", origin.PARENT)
+    pc_terminal = (
+        fit.earlier.PARENT
+        if earlier_cut
+        else fit.boot.passage_boot(fit.boot.HISTORY23[0]).previous_terminal
+    )
+    contrast = completed(pc_role, pc_terminal)
+    frozen = completed(pc_role[:-2] + "_score", read(contrast["plan"])["previous_terminal"])
     prior = completed("prefix", fit.init.PARENT)
     base = read(prior["plan"], pre.PLAN)
     locked = read(prior["result"])
     cal = read(contrast["result"])
     training = read(frozen["result"])
-    live = read(ref(RUNTIME))
+    live = read(ref(runtime))
     cuda.core.future_cuda_require_runtime(live)
-    year = str(YEAR)
+    year = str(cut)
     axis = base["axes"][year]
     scope = base["chronology"][year]
     need(
         live["source_commit"] == head
         and base["protocol"] == pre.protocol()
         and all(scope["validation"][k] == v for k, v in axis.items())
-        and axis["rows"] == 70881
-        and axis["last_target_maturity_ns"] < init.warm.cut_ns(YEAR + 1)
-        and cal["checkpoint_sha256"] == FINAL["pcontrast"]
-        and cal["trajectory"]["recipe"] == pcfit.recipe()
+        and axis["rows"] == (70881 if earlier_cut else 70684)
+        and axis["last_target_maturity_ns"] < init.warm.cut_ns(cut + 1)
+        and cal["checkpoint_sha256"] == weights["pcontrast"]
+        and cal["trajectory"]["recipe"] == pcfit.recipe(cut)
         and cal["trajectory"]["lock"] == locked["locks"][year]
         and cal["trajectory"]["prior"] == training["prior"]
         and cal["trajectory"]["axis"] == scope["recent"]
-        and training["checkpoint_sha256"] == FINAL["recent"]
+        and training["checkpoint_sha256"] == weights["recent"]
         and cal["matched_inputs_unchanged"]
         and not any(cal[k] for k in ("selection", "test_data_used", "dev_scored")),
-        "PAIR22_REFERENCE",
+        "PAIRED_REFERENCE",
     )
     inputs = dict(archive=base["inputs"]["archive"])
     arms = {}
-    evidence = [ref(RUNTIME), base["snapshot"], base["starts"], base["label_result"]]
+    evidence = [ref(runtime), base["snapshot"], base["starts"], base["label_result"]]
     for lane in (recent, contrast, frozen, prior):
         evidence.extend(lane[k] for k in ("terminal", "plan", "result", "final_archive"))
-    for owner, lane, source in (("history", parent, fit.earlier), ("recent", recent, fit.init)):
+    for owner, lane in (("history", parent), ("recent", recent)):
         train = read(lane["plan"])
         out = read(lane["result"])
         tr = train["trajectory"]
         earlier = owner == "history"
+        key = f"{cut}_{owner}"
+        steps = len(tr["visits"])
+        rows = sum(v[-1] for v in tr["visits"])
+        need(
+            steps == fit.BUDGET[("h" if earlier else "f") + str(cut)[2:] + "r"]
+            and rows == scope[owner]["rows"]
+            and tr["evaluation"] == fit.evaluation(history=earlier, cut=cut),
+            "PAIRED_BUDGET",
+        )
+        if not earlier_cut and earlier:
+            stop = read(fit.boot.H23_STOP)
+            prefix = stop["checkpoints"]["2016"]
+            suffix = fit.ten.h23_suffix(tr, train["schedule"], prefix)
+            need(
+                out["resumed_from"] == train["previous_terminal"] == fit.boot.H23_STOP
+                and train["resume"] == prefix
+                and stop["retained_cursor"] == out["retained_cursor"] == 555
+                and out["retained_rows"] == stop["retained_rows"] == 141980
+                and tr == read(stop["plan"])["trajectory"]
+                and out["trajectory_rows"] == rows == out["retained_rows"] + out["rows"]
+                and out["trajectory_updates"]
+                == steps
+                == out["retained_cursor"] + out["optimizer_updates"]
+                and all(
+                    out["annual_sha256"][k] == v["state_sha256"] for k, v in stop["checkpoints"].items()
+                )
+                and [x["visit"] for x in out["steps"]] == suffix,
+                "PAIRED_RESUMPTION",
+            )
+            evidence.extend((fit.boot.H23_STOP, fit.boot.H23_STOP_FINAL, stop["plan"]))
+        else:
+            need(out["optimizer_updates"] == steps and out["rows"] == rows, "PAIRED_COMPLETE")
         need(
             out["plan"] == lane["plan"]
             and train["full_epoch"]
             and out["full_epoch"]
             and tr == out["trajectory"]
-            and tr["post_hit_recipe"] == fit.recipe(True, history=earlier)
-            and tr["visits"] == fit.visits(train["schedule"], True, history=earlier)
-            and out["final_sha256"] == out["checkpoint_sha256"] == FINAL[owner]
-            and out["cursor"] == out["optimizer_updates"] == source.STEPS
-            and out["rows"] == source.ROWS
+            and tr["post_hit_recipe"] == fit.recipe(True, history=earlier, cut=cut)
+            and tr["visits"] == fit.visits(train["schedule"], True, history=earlier, cut=cut)
+            and out["final_sha256"] == out["checkpoint_sha256"] == weights[owner]
+            and out["cursor"] == steps
             and train["starts"] == base["starts"]
             and train["snapshot"] == base["snapshot"]
             and train["inputs"]["archive"] == inputs["archive"]
             and train["chronology"][year][owner] == scope[owner]
-            and scope[owner]["last_target_maturity_ns"]
-            < init.warm.cut_ns(YEAR)
-            <= axis["first_issue_ns"]
+            and scope[owner]["last_target_maturity_ns"] < init.warm.cut_ns(cut) <= axis["first_issue_ns"]
             and all(live[k] == train["metadata"]["runtime"][k] for k in ("gpu", "library_versions"))
             and train["cublas_workspace_config"] == ":4096:8"
             and not out["dev_scored"]
             and not out["test_data_used"],
-            "PAIR22_FROZEN",
+            "PAIRED_FROZEN",
         )
-        inputs[source.KEY] = train["inputs"][source.KEY]
-        inputs[owner] = out["outputs"][src.CHECKPOINT]["arrays"]
-        h.typed(inputs[owner], h.EVIDENCE / train["name"] / src.CHECKPOINT)
-        arms[owner] = dict(plan=lane["plan"], result=lane["result"], steps=source.STEPS, key=source.KEY)
+        inputs[key] = train["inputs"][key]
+        inputs[owner] = out["outputs"][origin.CHECKPOINT]["arrays"]
+        h.typed(inputs[owner], h.EVIDENCE / train["name"] / origin.CHECKPOINT)
+        arms[owner] = dict(plan=lane["plan"], result=lane["result"], steps=steps, key=key)
     inputs[pc.CK] = cal["outputs"][pc.CK]["arrays"]
-    inputs[pcfit.INPUT] = training["outputs"][pcfit.INPUT]["arrays"]
+    inputs[origin.FILES[0]] = training["outputs"][origin.FILES[0]]["arrays"]
     inputs[year] = base["inputs"][year]
     need(
         inputs[year] == read(base["label_result"])["years"][year]["output"]["arrays"]
-        and read(contrast["plan"])["inputs"] == {pcfit.INPUT: inputs[pcfit.INPUT]}
-        and axis["first_source_row"] - scope["recent"]["last_source_row"] - 1 == 265
+        and read(contrast["plan"])["inputs"] == {origin.FILES[0]: inputs[origin.FILES[0]]}
+        and axis["first_source_row"] - scope["recent"]["last_source_row"] - 1
+        == (265 if earlier_cut else 0)
+        and scope["history"]["last_source_row"] == scope["recent"]["last_source_row"]
         and inputs["archive"] == read(base["snapshot"])["archive"],
-        "PAIR22_INPUTS",
+        "PAIRED_INPUTS",
     )
     return dict(
-        name=NAME,
+        name=stage,
         source_commit=head,
-        qualification=ref(QUALIFICATION),
-        protocol=protocol(),
-        parent_terminal=PARENT,
+        qualification=ref(qualification),
+        protocol=spec,
+        parent_terminal=previous,
         parent_plan=parent["plan"],
         parent_result=parent["result"],
         parent_final=parent["final_archive"],
         evidence=evidence,
         arms=arms,
-        weights=FINAL,
+        weights=weights,
         pc_result=contrast["result"],
         prefix=prior["result"],
         metadata=dict(runtime=live),
-        runtime=ref(RUNTIME),
+        runtime=ref(runtime),
         execution=read(frozen["plan"])["execution"],
         cublas_workspace_config=":4096:8",
         inputs=inputs,
-        output_root=str(ROOT),
-        output_names=list(FILES),
-        years=[YEAR],
+        output_root=str(h.EVIDENCE / stage),
+        output_names=list(files),
+        years=[cut],
         snapshot=base["snapshot"],
         axes={year: axis},
         label_result=base["label_result"],
@@ -203,44 +248,49 @@ def plan():
         TEST_authorized=False,
         dev_scored=False,
         optimizer_updates=0,
-        maximum_native_forwards=556,
+        maximum_native_forwards=556 if earlier_cut else 554,
         selection=False,
     )
 
 
 def restore(p, guard, provider, owner):
     a.reset()
+    (year,) = p["years"]
+    origin, _, _, _ = pcfit.source(year)
     arm = p["arms"][owner]
     train = read(arm["plan"])
     model, _ = init.cold.restore(
         train, arm["key"], read(train["starts"])["starts"][arm["key"]], guard, provider
     )
     models, opts = {"sequence": model}, {"sequence": w.optimizer(model)}
-    item = read(arm["result"])["outputs"][src.CHECKPOINT]
+    item = read(arm["result"])["outputs"][origin.CHECKPOINT]
     arrays = a.load_named(p["inputs"][owner], guard, tuple(item["array_headers"]))
-    need(w.digest(arrays) == FINAL[owner] and not torch.cuda.is_initialized(), "PAIR22_STATE")
+    need(w.digest(arrays) == p["weights"][owner] and not torch.cuda.is_initialized(), "PAIRED_STATE")
     rng = arrays.pop("rng_cuda")
     w.restore(models, opts, arrays, arm["steps"], train["trajectory"], w.digest(arrays))
-    score.check.intact((models, opts, rng), train, arm["steps"], FINAL[owner])
+    score.check.intact((models, opts, rng), train, arm["steps"], p["weights"][owner])
     head = model.readout.close_base[score.AT].double()
     return model.eval(), a.state_arrays(model), float(head[1] - head[2])
 
 
 def replay(p, guard, prior):
+    (year,) = p["years"]
+    origin, _, _, _ = pcfit.source(year)
     state = a.load_named(p["inputs"][pc.CK], guard, ("coefficients", "prior"))
-    old = a.load_named(p["inputs"][pcfit.INPUT], guard, src.KEYS)
+    old = a.load_named(p["inputs"][origin.FILES[0]], guard, src.KEYS)
     tr = read(p["pc_result"])["trajectory"]
     need(
-        w.digest(state) == FINAL["pcontrast"] and state["prior"].tolist() == [prior] == [tr["prior"]],
-        "PAIR22_PC",
+        w.digest(state) == p["weights"]["pcontrast"]
+        and state["prior"].tolist() == [prior] == [tr["prior"]],
+        "PAIRED_PC",
     )
-    pcfit.validate_axis(old, tr["axis"], tr["lock"])
+    pcfit.validate_axis(old, tr["axis"], tr["lock"], year)
     x, tail = pc.design(old, prior, None)
     beta = state["coefficients"]
     beta.setflags(write=False)
     gap, _ = pc.level.conditional_close(x, beta, prior, old["probs"])
     need(
-        pre.confidence_cuts(old["issue"], gap, tr["axis"], YEAR, tr["lock"]) == p["cuts"], "PAIR22_CUTS"
+        pre.confidence_cuts(old["issue"], gap, tr["axis"], year, tr["lock"]) == p["cuts"], "PAIRED_CUTS"
     )
     return beta, tail
 
@@ -249,7 +299,7 @@ def causal_gap(tail, t, issued, raw, global_part, prior, beta):
     cols = (t, issued, raw, global_part)
     joint = tuple(np.concatenate([old, x]) for old, x in zip(tail, cols, strict=True))
     x, count = pc.level.innovations(*joint, prior)
-    need((count[-len(t) :] > 0).all(), "PAIR22_WINDOW")
+    need((count[-len(t) :] > 0).all(), "PAIRED_WINDOW")
     return prior + x[-len(t) :] @ beta
 
 
@@ -271,25 +321,39 @@ def outcomes(y, clock):
 
 
 def check_result(out, p):
+    return check_fold(out, p, protocol(), FILES)
+
+
+def check_fold(out, p, spec, files):
+    cut = spec["year"]
+    pcfit.source(cut)
+    expected = (
+        (70881, 70281, 33282, 34431, 51, 265, 556)
+        if cut == YEAR
+        else (70684, 70084, 33526, 33999, 75, 0, 554)
+    )
+    rows, issued, up, down, equal, context, calls = expected
     year = out["table"]
     combined = year["overall"]
     months = year["months"]
     groups = out["analysis"]["groups"]
     need(
-        out["weights"] == p["weights"] == FINAL
+        p["years"] == [cut]
+        and p["protocol"] == spec
+        and out["weights"] == p["weights"] == spec["weights"]
         and out["model_weights_unchanged"]
         and out["cuts_replayed"]
-        and out["native_forwards"] == p["maximum_native_forwards"] == 556
-        and out["unlabelled_context_rows"] == 265
-        and set(out["outputs"]) == set(FILES)
-        and set(out["outputs"][FILES[0]]["array_headers"]) == set(KEYS)
-        and len(months) == 12
+        and out["native_forwards"] == p["maximum_native_forwards"] == calls
+        and out["unlabelled_context_rows"] == context
+        and set(out["outputs"]) == set(files)
+        and set(out["outputs"][files[0]]["array_headers"]) == set(KEYS)
+        and set(months) == {f"{cut}-{m:02d}" for m in range(1, 13)}
         and combined == groups["all"]["report"]
-        and combined["rows"] == 70881
-        and combined["issued"] == 70281
-        and combined["up"] == 33282
-        and combined["down"] == 34431
-        and combined["equal"] == 51
+        and combined["rows"] == rows
+        and combined["issued"] == issued
+        and combined["up"] == up
+        and combined["down"] == down
+        and combined["equal"] == equal
         and year["decision"] == score.verdict(combined, list(months.values()))
         and all(
             combined[k] == sum(v[k] for v in months.values())
@@ -312,11 +376,11 @@ def check_result(out, p):
                 "economic_edge_proven",
             )
         ),
-        "PAIR22_RESULT",
+        "PAIRED_RESULT",
     )
     for name, r in combined["direction"].items():
         need(
-            r["n"] == 67713
+            r["n"] == up + down
             and all(
                 abs(
                     r[k]
@@ -326,29 +390,55 @@ def check_result(out, p):
                 < 1e-12
                 for k in ("log_loss", "brier", "mean_p_up", "accuracy", "up_bias")
             ),
-            "PAIR22_MONTHS",
+            "PAIRED_MONTHS",
         )
     return True
 
 
 @torch.no_grad()
 def measure(p, guard):
+    return measure_fold(p, guard, protocol(), FILES)
+
+
+def check_tail(tail, provider, first, cut):
+    gap_rows = 265 if cut == YEAR else 0
+    need(
+        cut in (2022, 2023)
+        and first > gap_rows
+        and len(tail[0]) > 0
+        and provider.issue_ns[first - gap_rows - 1] == tail[0][-1]
+        and tail[0][-1] < init.warm.cut_ns(cut) <= provider.issue_ns[first],
+        "PAIRED_WINDOW_HANDOFF",
+    )
+    return np.arange(first - gap_rows, first, dtype=np.int64)
+
+
+@torch.no_grad()
+def measure_fold(p, guard, spec, files):
+    cut = spec["year"]
+    need(
+        p["years"] == [cut]
+        and p["weights"] == spec["weights"]
+        and p["protocol"] == spec
+        and p["output_names"] == list(files),
+        "PAIRED_FROZEN_SCOPE",
+    )
     a.reset()
     provider = score.check.load_provider(p, "archive", guard)
     hist, hstate, hprior = restore(p, guard, provider, "history")
     recent, rstate, rprior = restore(p, guard, provider, "recent")
     beta, tail = replay(p, guard, rprior)
-    key = str(YEAR)
+    key = str(cut)
     axis = p["axes"][key]
     rows = np.arange(axis["first_source_row"], axis["last_source_row"] + 1, dtype=np.int64)
     issue = provider.issue_ns[rows]
     need(
         init.decade.year_axis(key, rows, issue) == axis and provider.input_ready[rows].all(),
-        "PAIR22_AXIS",
+        "PAIRED_AXIS",
     )
     clock = a.clock(issue)
     issued = (clock[:, 0] & clock[:, score.AT]).numpy()
-    context, _ = pre.regime.closed_context(provider, issue, YEAR)
+    context, _ = pre.regime.closed_context(provider, issue, cut)
     device = cuda.core.future_cuda_seed_and_runtime(
         dict(recipe=dict(seed=init.base.SEED), metadata=p["metadata"])
     )["device"]
@@ -356,26 +446,27 @@ def measure(p, guard):
     hist.to(device)
     recent.to(device)
     rng = torch.get_rng_state(), torch.cuda.get_rng_state()
-    bridge = np.arange(int(rows[0]) - 265, int(rows[0]), dtype=np.int64)
-    times = provider.issue_ns[bridge]
-    need(
-        provider.issue_ns[bridge[0] - 1] == tail[0][-1]
-        and provider.input_ready[bridge].all()
-        and times[-1] < init.warm.cut_ns(YEAR)
-        and times[0] + init.decade.DAY >= init.warm.cut_ns(YEAR),
-        "PAIR22_BRIDGE",
-    )
-    gap_clock = a.clock(times)
-    previous, bridge_calls = src.level.unroll(
-        recent, provider, dict(source_rows=bridge, issue_ns=times), gap_clock
-    )
-    prior_cols = (
-        times,
-        (gap_clock[:, 0] & gap_clock[:, score.AT]).numpy(),
-        previous["raw"],
-        previous["parts"][:, 3],
-    )
-    tail = tuple(np.concatenate([u, v]) for u, v in zip(tail, prior_cols, strict=True))
+    bridge = check_tail(tail, provider, int(rows[0]), cut)
+    bridge_calls = 0
+    if len(bridge):
+        times = provider.issue_ns[bridge]
+        need(
+            provider.input_ready[bridge].all()
+            and times[-1] < init.warm.cut_ns(cut)
+            and times[0] + init.decade.DAY >= init.warm.cut_ns(cut),
+            "PAIRED_BRIDGE",
+        )
+        gap_clock = a.clock(times)
+        previous, bridge_calls = src.level.unroll(
+            recent, provider, dict(source_rows=bridge, issue_ns=times), gap_clock
+        )
+        prior_cols = (
+            times,
+            (gap_clock[:, 0] & gap_clock[:, score.AT]).numpy(),
+            previous["raw"],
+            previous["parts"][:, 3],
+        )
+        tail = tuple(np.concatenate([u, v]) for u, v in zip(tail, prior_cols, strict=True))
     new, n = score.forecast(hist, provider, rows, clock)
     refdata, m = src.level.unroll(recent, provider, dict(source_rows=rows, issue_ns=issue), clock)
     gap = causal_gap(tail, issue, issued, refdata["raw"], refdata["parts"][:, 3], rprior, beta)
@@ -384,16 +475,16 @@ def measure(p, guard):
     a.bookend(recent, rstate)
     need(
         n == m == 277
-        and bridge_calls == 2
+        and bridge_calls == (2 if cut == YEAR else 0)
         and torch.equal(rng[0], torch.get_rng_state())
         and torch.equal(rng[1], torch.cuda.get_rng_state())
         and set(guard["physical_payload_opens"])
         == {v["path"] for k, v in p["inputs"].items() if k != key}
         and not guard["denied_attempts"],
-        "PAIR22_FORECAST",
+        "PAIRED_FORECAST",
     )
     label = read(p["label_result"])["years"][key]
-    check_rows, y, check_clock = init.partition(p, guard, YEAR, label, provider)
+    check_rows, y, check_clock = init.partition(p, guard, cut, label, provider)
     state, event, side = outcomes(y, clock)
     need(
         np.array_equal(rows, check_rows)
@@ -401,7 +492,7 @@ def measure(p, guard):
         and np.bincount(state, minlength=9).tolist() == label["hour_states"]
         and pre.coverage(context, issued, side, issue, p["limits"])
         == read(p["prefix"])["validation"][key],
-        "PAIR22_OUTCOMES",
+        "PAIRED_OUTCOMES",
     )
     values = dict(
         new,
@@ -419,12 +510,12 @@ def measure(p, guard):
         recent_first=refdata["first"],
         recent_turn=refdata["turn"],
     )
-    need(set(values) == set(KEYS), "PAIR22_KEYS")
+    need(set(values) == set(KEYS), "PAIRED_KEYS")
     data = {k: np.ascontiguousarray(values[k]) for k in KEYS}
-    item = a.save(p, FILES[0], data)
+    item = a.save(p, files[0], data)
     replayed = a.load_named(item["arrays"], guard, KEYS)
-    need(w.digest(replayed) == w.digest(data), "PAIR22_READBACK")
-    table = score.tables(replayed, YEAR)
+    need(w.digest(replayed) == w.digest(data), "PAIRED_READBACK")
+    table = score.tables(replayed, cut)
     analysis = blocks.analyze(
         replayed,
         slice(None),
@@ -436,12 +527,12 @@ def measure(p, guard):
     out = dict(
         table=table,
         analysis=analysis,
-        weights=FINAL,
+        weights=spec["weights"],
         model_weights_unchanged=True,
         cuts_replayed=True,
         native_forwards=n + m + bridge_calls,
         unlabelled_context_rows=len(bridge),
-        outputs={FILES[0]: item},
+        outputs={files[0]: item},
         cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
         optimizer_updates=0,
         gradient_calls=0,
@@ -453,5 +544,5 @@ def measure(p, guard):
         independent_confirmation=False,
         economic_edge_proven=False,
     )
-    check_result(out, p)
+    check_fold(out, p, spec, files)
     return out
