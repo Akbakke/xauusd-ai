@@ -38,6 +38,19 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Gjenopptak kontrollert for begge startene før 2024
+
+[H24C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
+og forbrukt. I ny prosess stemte begge lokale steg etter lagring med
+H24W på alle 284 rader. Identisk sluttilstand `1d78fa32948e`.
+Kilde `fffc8fd59`, samme 363 kildefiler og 339 tester, terminal
+`da3d90174f7e`, resultat `a1e1ae0158c0`, arkiv 394 og 10. Ingen
+prøveårsprognoser, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_h24c`.
+
+**Neste steg på TRAIN.** Kvalifiser H24R fra urørt INITIAL. Krev 2 494
+steg over 637 523 modne rader fra 2015–2023. Sammenhold de siste 831
+gruppene med F24R. Bevar begge referanser og de fire styrkegrensene.
+
 ### Kontrollpunkt for 2015-starten før 2024
 
 [H24W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -48,9 +61,6 @@ gruppene i begge historikker. Sluttilstand `1d78fa32948e`.
 resultat `f69b8dd89938`, arkiv 392 og 11. Ny vertskontroll etter
 WmiApSrv bestod. Ingen 2024, DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_h24w`.
-
-**Neste steg på TRAIN.** Kvalifiser H24C med eksakt gjentakelse av
-de to siste stegene på 256 og 28 rader fra lagret tilstand i ny prosess.
 
 ### PCONTRAST snur OPP-avviket til NED i alle 36 treningsmåneder
 
