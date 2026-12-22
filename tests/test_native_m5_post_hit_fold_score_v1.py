@@ -3,13 +3,34 @@
 import numpy as np
 import pytest
 from gx1.audit import native_m5_post_hit_fold_score_v1 as j
+from gx1.audit import native_m5_post_hit_f24_score_v1 as later
 from tests import test_native_m5_post_hit_ten_initial_v1 as original
 
 
 @pytest.mark.parametrize("dry", [True, False])
-def test_protected_route(monkeypatch, tmp_path, dry):
-    monkeypatch.setattr(original, "j", j)
+@pytest.mark.parametrize("job", [j, later])
+def test_protected_route(monkeypatch, tmp_path, dry, job):
+    monkeypatch.setattr(original, "j", job)
     original.test_protected_route(monkeypatch, tmp_path, dry)
+
+
+def test_pre_2024_score_route_and_annual_offsets():
+    assert j.contract(2023)[1:5] == (141736, 554, (2021, 2022), 140548)
+    assert later.PARENT_NAME == j.fit.run.ROLES["f24r"]
+    assert later.CHECKPOINT == j.fit.epoch.checkpoint(2023)
+    assert later.FINAL != j.FINAL and later.FILES != j.FILES
+    assert later.YEARS == (2021, 2022, 2023)
+    assert (later.ROWS, later.STEPS, later.ISSUED) == (212420, 831, 210632)
+    assert later.protocol()["gate"] == j.protocol()["gate"]
+    with pytest.raises(ValueError, match="FOLD_SCORE_CUT"):
+        j.contract(2025)
+    axis = np.append(times(), np.array(["2023-01-03", "2023-12-29"], "datetime64[ns]").view(np.int64))
+    annual, months = j.slices(axis, later.YEARS)
+    assert len(months) == 36 and annual["2023"] == slice(6, 8)
+    assert months["2023-01"] == slice(6, 7) and months["2023-12"] == slice(7, 8)
+    assert np.array_equal(np.concatenate([axis[sl] for sl in months.values()]), axis)
+    with pytest.raises(ValueError):
+        j.slices(np.append(axis, axis[-1] + 5 * j.init.init.decade.DAY), later.YEARS)
 
 
 def times():
