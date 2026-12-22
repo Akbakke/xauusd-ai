@@ -38,6 +38,34 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Én gjennomgang av 2015–2022 er fullført og fryst
+
+[H23S](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
+og forbrukt. Full modell, AdamW og RNG fra steg 555 ble verifisert
+ved innlesing. Banen har 141 980 beholdte og 424 859 nye rader, én
+gang hver. Siste gruppe ved steg 2 217 hadde 225 rader. Åtte fryste
+årspunkter, slutt `8976ccaa0009`. De første to ligger i stoppbeviset.
+Ingen komplette stegmålinger for 2015 og 2016 etter avbruddet.
+
+Alle 1 662 steg etter gjenopptak hadde samme støtte som INITIAL og
+kontakt med alle åtte lokale familier og åtte MTF-familier. Klipp ved
+1 på 1 658 steg. Median norm før klipp 1,866. De siste 554 gruppene
+stemte med F23R i både tidsrekkefølge, størrelse og støtte. Løpende
+tap per rad i 2021 og 2022 med kort og lang historikk var henholdsvis
+1,73331 og 1,70787 for første treff, 2,86011 og 2,85061 for motsatt
+treff og 0,59739 og 0,59857 for sluttkurs. Svak økning i siste tap.
+Begge modeller var under oppdatering. Ingen konklusjon om 2023.
+
+305 tester og en separat simulering av alle 1 662 steg uten GPU.
+Kilde `1312a3b86`, terminal `9525be5ebcdb`, resultat `708577105640`,
+arkiv 399 og 16. Ingen DEV eller TEST. Se
+`paired_path_goal.evidence.post_hit_h23s`.
+
+**Neste steg på TRAIN.** Sammenlign F23R, hele historikken som ender
+ved H23S og fryst PCONTRAST på identiske klokkeslett i 2023.
+Uendrede grenser og ingen oppdateringer. Mål også usikkerhet, begge
+sider og støtte for sterke signaler.
+
 ### Vakten stanset 2015-starten før 2023 etter to verifiserte år
 
 [H23R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er stanset og
@@ -54,10 +82,6 @@ modell, AdamW og RNG. Sist steg 555, 141 980 rader, `1e13a10ce666`.
 Ingen vurdering av 2023, DEV eller TEST. Statusleseren gjenkjenner
 nå den eksakte stoppkvitteringen. 134 tester bestått.
 Se `paired_path_goal.evidence.post_hit_h23r`.
-
-**Neste steg på TRAIN.** Kvalifiser en egen fortsettelse fra lagret
-steg 555 med samme bane og urørte referanser. Bare 2017–2022 gjenstår,
-424 859 rader og 1 662 steg. Ingen gjenbruk av den avbrutte planen.
 
 ### Gjenopptak av 2015-starten før 2023 er verifisert
 
