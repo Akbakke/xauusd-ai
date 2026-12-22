@@ -38,6 +38,54 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Mindre OPP-skjevhet med fryste skjulte verdier kostet 429 riktige
+
+[HREAD](gx1/audit/native_m5_post_hit_hidden_v1.py) er fullført og forbrukt.
+Forkast lineær korreksjon av +60 mot +5. Ingen justering av terskel eller
+regularisering. Hvert nett var fryst før sitt prøveår ved henholdsvis
+276, 554 og 831 oppdateringer. Lærte én korreksjon med 128 koeffisienter
+uten konstant, fire Newton-oppdateringer og samme regularisering som
+PRESID. Kun januar–juni med siste døgnutfall strengt før juli. 105 055
+rader før grensen, 100 375 med kjent ulik sluttretning. 552 rader utelatt
+i modningsmarginen. Lagring og gjeninnlesing før vurdering.
+
+| TRAIN juli–desember | Utfall | AUC ved læring | AUC senere | Riktige senere | OPP-valg før → etter |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 34 123 | 0,5073 → 0,5295 | 0,5013 → 0,4952 | 17 175 → 16 959 | 13 307 → 14 417 |
+| 2023 | 33 884 | 0,5109 → 0,5394 | 0,5119 → 0,5012 | 17 166 → 17 033 | 23 174 → 14 389 |
+| 2024 | 34 116 | 0,5065 → 0,5317 | 0,5175 → 0,5113 | 18 091 → 18 011 | 31 227 → 28 013 |
+| Samlet | 102 123 | – | 0,5182 → 0,5115 | 52 432 → 52 003 | 67 708 → 56 819 |
+
+**Senere måneder.** 106 901 utstedelser, 105 989 planlagte.
+Absolutt OPP-avvik falt i alle tre år. Samlet var faktisk OPP 50,43 %
+og OPP-valg 66,30 → 55,64 %. Treff OPP 67,49 → 56,50 %, treff NED
+34,91 → 45,24 %, balansert 51,20 → 50,87 %. Både Brier og loggtap
+økte i hvert år. Bare 5 av 18 måneder fikk begge tap lavere. Størst
+Brier-økning i oktober 2023. Første treff og begge vendingsprognoser
+uendret. Sluttretning riktig på 27 284 → 27 201 av 53 650 med ordnet
+dobbeltreff. Ingen endring i selve sekvensmodellen.
+
+**Andre halvår 2024.** Faktisk OPP 53,01 %, OPP-valg 91,53 → 82,11 %,
+treff NED 9,03 → 18,81 %, balansert 50,53 → 50,87 %. Opprinnelig
+modell bare sju riktige foran alltid OPP. Korreksjonen kom 73 bak.
+Brier økte med 0,000328 [0,000082, 0,000584] og loggtap med 0,000656
+[0,000164, 0,001169]. AUC-endring −0,00629 [−0,02152, +0,00935].
+Samlet omfatter alle tre intervallene null. 10 000 parvise
+fireukersblokktrekk innen år, ujusterte 95 % intervaller.
+Siste utstedelse 30.12.2024 kl. 23.55 UTC, modent 31.12 kl. 23.55.
+Gjenbrukt TRAIN. Ingen ny DEV, TEST eller uavhengig bekreftelse.
+
+297 tester. WmiApSrv stanset første aktiveringsforsøk før claim.
+Ny full kontroll etter naturlig stopp bestod på oppstart 113.
+Kilde `8524a7bae`, terminal `416bddff7f7f`, resultat `b420137908b8`,
+arkiv 430 og 11. Se `paired_path_goal.evidence.post_hit_hread`.
+
+**Neste steg på TRAIN.** Lukk regimeregnskapet for den forkastede
+korreksjonen på de samme senere halvårene. Gjenskap alle 18 måneder
+og bruk samme forhåndsvalgte grupper og støttekrav per årsmodell.
+Ingen ny tilpasning eller gruppeutvalg. Undersøk deretter overlapp
+i kronologiske treningsbatcher. Ingen DEV, TEST eller oppskalering.
+
 ### Ingen sikker fordel av én uke gamle data mot tre uker gamle
 
 [CLOCK_LAG](gx1/audit/native_m5_post_hit_clock_lag_v1.py) er fullført og
@@ -70,14 +118,6 @@ ca. 725 og 724 dager siden. 207 tester, 150 analytiske gradienter,
 ingen modellkall, vektoppdatering, DEV eller TEST. Kilde `f2d9b8b20`,
 terminal `2b8c31b3065d`, resultat `ef7f8b940184`, arkiv 413 og 5.
 Se `paired_path_goal.evidence.post_hit_clock_lag`.
-
-**Neste steg på TRAIN.** Avklar om de 128 fryste skjulte verdiene har
-nyttig retningsinformasjon som utgangslaget ikke tar ut. Lås én test
-mot den opprinnelige retningsskåren i hvert av årene 2022–2024.
-Januar–juni til læring med full modningsmargin og juli–desember til
-vurdering. Ingen ukesentrering. Bevar første og begge ordnede treff.
-Kvalifiser mekanikk og egen treningsplan separat. Ingen DEV, TEST
-eller oppskalering.
 
 ### Siste ukes gradient ga 51 flere riktige enn bare lagret AdamW-tilstand
 
