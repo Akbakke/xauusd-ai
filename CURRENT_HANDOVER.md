@@ -38,6 +38,53 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Sammenligning ved samme klokkeslett ga ingen stabil forbedring i utgangslaget
+
+[CLOCK_GRAD](gx1/audit/native_m5_post_hit_clock_grad_v1.py) 002 er
+fullført og forbrukt. Forkast tilleggstapet. Egen plan med samme
+innganger, protokoll og krav som 001. Radantall lagret som vanlig heltall
+og rapporten kontrollert med samme JSON-koder. Ingen bruk av utdata fra 001.
+
+Modellene ved 276, 554 og 831 steg er trent bare før hvert prøveår.
+Opprinnelig skår, første treff og begge vendinger ble gjenskapt eksakt
+på 212 508 rader. 26 atskilte perioder på to uker per år. Minst 26 timer
+mellom siste fulle modning i første uke og første prognose i neste.
+104 648 rader i første del, 48 194 par med motsatt retning og samlet
+parvekt høyst én per rad. I andre del var 99 973 av 104 698 avgjørbare,
+derav 52 480 med ordnet dobbeltreff.
+
+Bare utgangslaget ved +60. Beregnet lokalt AdamW-utslag fra ordinært
+treklassetap og fra samme tap med ett tillegg for skille innen samme
+uke, New York-klokkeslett og M5-DI-fortegn. Samme fryste innkommende
+momenter. Ingen oppdatering av modellen. Ingen delte gradienter eller
+endring i første treff og ordnede vendinger.
+
+| TRAIN | Utfall | Riktige før | Ordinær | Med tillegg | Endring i loggtap mot ordinær, milliondeler |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 33 437 | 16 749 | 16 774 | 16 771 | +2,113 |
+| 2023 | 33 181 | 17 020 | 17 028 | 17 023 | +1,307 |
+| 2024 | 33 355 | 17 361 | 17 371 | 17 371 | −0,044 |
+| Samlet | 99 973 | 51 130 | 51 173 | 51 165 | +1,126 |
+
+Samlet endring i Brier +0,562 [−1,096, +1,926] og loggtap +1,126
+[−2,197, +3,859] milliondeler. AUC fra 0,512765 til 0,512754. Loggtap
+for NED økte i alle tre år. 39 av 78 senere uker fikk lavere loggtap.
+10 000 parvise trekk av fire påfølgende toukersperioder innen år.
+Ujusterte 95 % intervaller. Siste prøveutstedelse 27.12.2024 kl. 22 UTC
+og siste fulle modning dagen etter, omtrent 725 og 724 dager gamle.
+Ingen pilot, DEV, TEST eller oppskalering.
+
+220 tester. 832 modellkall og 156 gradienter. Største avvik mot
+håndberegning under 1,74 × 10⁻¹⁸. Kilde `0b33b87c5`, terminal
+`ea3afab10abd`, resultat `46eff639ad3b`, arkiv 423 og 13.
+Se `paired_path_goal.evidence.post_hit_clock_grad`.
+
+**Neste steg på TRAIN.** Ordinært beregnet utslag ga 43 flere riktige
+enn uendret modell. Isoler ny informasjon fra forrige uke mot eksisterende
+AdamW-momentum med eksplisitt nullgradient. Bruk de samme fryste skjulte
+verdiene. Kontroller usikkerhet og retninger separat. Ingen oppdatering,
+tilpasning, DEV, TEST eller oppskalering.
+
 ### Første kontroll av gradienter ved samme klokkeslett stanset under lagring
 
 [CLOCK_GRAD](gx1/audit/native_m5_post_hit_clock_grad_v1.py) 001 er
@@ -50,10 +97,6 @@ brukes ikke. De står urørt. Ingen modelloppdatering, DEV eller TEST.
 219 tester før start. Kilde `813f0affc`, terminal `d868889d3bec`,
 arkiv 419 og 9. Terminalen har ingen kildeattest. Alle 376 kildehasher
 kontrollert separat etter stopp. Se `paired_path_goal.evidence.post_hit_clock_grad_abort`.
-
-**Neste steg på TRAIN.** Rett typen på radantallet og test serialisering
-av rapporten. Kvalifiser egen plan 002 med identiske innganger, vekter,
-perioder og vurderingskrav. Behold 001 lukket. Ingen trening, DEV eller TEST.
 
 ### Mindre OPP-skjevhet kostet 1 092 riktige prognoser
 
