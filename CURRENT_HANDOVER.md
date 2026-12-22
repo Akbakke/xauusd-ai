@@ -4,7 +4,7 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 21. desember 2026 UTC
+## Status 22. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
@@ -38,6 +38,40 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Begge startene er trent og fryst før 2022
+
+[H22R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
+og forbrukt. Start fra `2022_history` med ubrukte vekter og tom AdamW.
+Én gjennomgang av alle 495 693 modne TRAIN-rader fra 2015 til 2021.
+Alle 1 939 grupper i rekkefølge, samme støtte som startmålingen og
+sju årsavslutninger lagret, lest tilbake og kontrollert. Bare siste
+modell skal brukes i sammenligningen. Det ble ikke gjort prognoser
+på etterfølgende år, DEV eller TEST.
+
+| Tap per utstedelse | INITIAL | Under trening | Endring |
+|---|---:|---:|---:|
+| Første treff | 1,821428 | 1,758449 | −3,46 % |
+| Ordnet motsatt treff | 2,913054 | 2,897522 | −0,53 % |
+| Sluttkurs over 288 tidspunkter | 0,592658 | 0,595266 | +0,44 % |
+
+Tall underveis er målt før hver oppdatering. De sier ikke hvordan
+sluttmodellen virker i neste år. Klipping ved norm 1 i 1 935 av 1 939
+steg. Median før klipping 1,988. Alle åtte lokale familier hadde
+kontakt fra steg 3, alle åtte på tvers av tidsrammer fra steg 2.
+
+Samme 352 kildefiler og 250 tester som H22W. Først blokkert av
+WmiApSrv og senere MoUsoCoreWorker. Ny hel kontroll etter at disse
+forsvant bestod på oppstart 113 med tre inaktive køoppgaver.
+Ingen omstart. Terminal `d13e6e8bc4ec`, resultat `75cd7ad824ce`,
+slutt `337f72f9d70d`, 12 351 sekunder, arkiv 383 og 17.
+Se `paired_path_goal.evidence.post_hit_h22r`.
+
+**Neste steg på TRAIN.** Kvalifiser en paret måling i 2022.
+Gjenopprett H22R steg 1 939, F22R steg 276 og F22PC med grensene
+beregnet før 2022. Bruk identiske rader, kjent informasjon ved utstedelse
+og alle tre låste prognoser. Ingen valg etter resultat, DEV-tilpasning,
+TEST eller oppskalering.
+
 ### Gjenoppretting over nyttår ga identiske oppdateringer
 
 [H22C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -47,12 +81,6 @@ oppdateringer og sluttkontrollsum `4625ba189736` for modell, AdamW og
 tilfeldig tilstand. Terminal `905dd8e91893`, resultat `8f4e70642c81`,
 arkiv 382 og 10. Samme 352 kildefiler som ved H22W. Begge kontrollene på
 oppstart 113 bekreftet tre inaktive køoppgaver. Ingen senere prognoser.
-
-**Neste steg på TRAIN.** Kvalifiser én kronologisk gjennomgang på
-495 693 modne 2015–2021-rader, 1 939 oppdateringer og sju årsrester.
-Bruk opprinnelige vekter, egen normalisering og tom AdamW fra
-`2022_history`. Hold 2021-kontrollen og PCONTRAST fryst. Ingen
-utvelgelse av mellomresultat, DEV-tilpasning, TEST eller oppskalering.
 
 ### Prøveoppdateringer over den korteste årsresten
 
