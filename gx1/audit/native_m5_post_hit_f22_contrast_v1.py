@@ -14,6 +14,10 @@ CUT = 2022
 def source(cut):
     if cut == CUT:
         return src, ROLE, src.init.ROWS, 67440
+    if cut == 2024:
+        from gx1.audit import native_m5_post_hit_f24_score_v1 as latest
+
+        return latest, "f24pc", latest.ROWS, 202931
     need(cut == 2023, "FOLD_PC_CUTOFF")
     from gx1.audit import native_m5_post_hit_fold_score_v1 as multi
 
@@ -195,7 +199,7 @@ def lock_scores(d, pred, axis, lock, cut=CUT):
 
 
 def measure(p, guard):
-    cut = {"f22pc": 2022, "f23pc": 2023}[p["role"]]
+    cut = {"f22pc": 2022, "f23pc": 2023, "f24pc": 2024}[p["role"]]
     origin, role, rows, pairs = source(cut)
     file = origin.FILES[0]
     tr = p["trajectory"]
@@ -245,11 +249,12 @@ def measure(p, guard):
     pred, probs = pc.level.conditional_close(x, back["coefficients"], prior, d["probs"])
     cuts, groups = lock_scores(d, pred, tr["axis"], tr["lock"], cut)
     overall = report(d, pred, slice(None))
-    dates = (
-        w._issue_months(d["issue"], 2021)
-        if cut == CUT
-        else origin.slices(d["issue"], origin.YEARS)[1]
-    )
+    if cut == CUT:
+        dates = w._issue_months(d["issue"], 2021)
+    else:
+        from gx1.audit import native_m5_post_hit_fold_score_v1 as multi
+
+        dates = multi.slices(d["issue"], origin.YEARS)[1]
     months = {k: report(d, pred, sl) for k, sl in dates.items()}
     need(
         overall["raw"] == frozen["overall"]["raw"]

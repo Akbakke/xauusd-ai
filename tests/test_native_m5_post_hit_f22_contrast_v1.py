@@ -99,10 +99,19 @@ def test_year_specific_owners_preserve_recipe_and_causal_boundary():
     assert j.run.ROLES["f23pc"] == j.boot.F23PC and j.run.limits(
         "f23pc"
     ) == j.run.limits("f22pc")
+    last = j.recipe(2024)
+    assert j.source(2024)[1:] == ("f24pc", 212420, 202931)
+    assert last["years"] == [2021, 2022, 2023]
+    assert {k for k, v in first.items() if v != last[k]} == {"years", "baseline", "role"}
+    assert j.run.ROLES["f24pc"] == j.boot.F24PC and j.run.limits("f24pc") == j.run.limits("f22pc")
     with pytest.raises(ValueError):
-        j.recipe(2024)
+        j.recipe(2025)
+
+
+@pytest.mark.parametrize("cut", [2023, 2024])
+def test_cuts_use_only_earlier_scheduled_clocks(cut):
     d, axis, lock = example()
-    t = np.r_[d["issue"], d["issue"] + 365 * j.pre.decade.DAY]
+    t = np.concatenate([d["issue"] + k * 365 * j.pre.decade.DAY for k in range(cut - 2021)])
     calendar = j.a.clock(t)
     mask = (calendar[:, 0] & calendar[:, j.src.s.AT]).numpy()
     data = dict(
@@ -118,12 +127,12 @@ def test_year_specific_owners_preserve_recipe_and_causal_boundary():
         issued=int(mask.sum()),
         scheduled_sha256=j.pre.decade.digest(t[mask]),
     )
-    j.validate_axis(data, axis, lock, 2023)
+    j.validate_axis(data, axis, lock, cut)
     with pytest.raises(ValueError):
-        j.validate_axis(data, axis, lock, 2022)
+        j.validate_axis(data, axis, lock, cut - 1)
     z = np.linspace(-0.12, 0.19, len(t))
-    result, _ = j.lock_scores(data, z, axis, lock, 2023)
-    hidden, _ = j.lock_scores(dict(data, side=np.full(len(t), -1)), z, axis, lock, 2023)
+    result, _ = j.lock_scores(data, z, axis, lock, cut)
+    hidden, _ = j.lock_scores(dict(data, side=np.full(len(t), -1)), z, axis, lock, cut)
     assert result == hidden
     with pytest.raises(ValueError):
-        j.lock_scores(data, z, axis, lock, 2022)
+        j.lock_scores(data, z, axis, lock, cut - 1)

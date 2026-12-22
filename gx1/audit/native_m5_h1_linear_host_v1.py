@@ -1138,27 +1138,34 @@ F22PC = "M5_FIRST_PASSAGE_F22PC_20261221_001"
 
 
 F23PC = "M5_FIRST_PASSAGE_F23PC_20261222_001"
+F24PC = "M5_FIRST_PASSAGE_F24PC_20261222_001"
 
 
 def f22pc_boot(name=F22PC):
-    need(name in (F22PC, F23PC), "FOLD_PC_NAME")
+    need(name in (F22PC, F23PC, F24PC), "FOLD_PC_NAME")
     later = name == F23PC
     prior = ("M5_FIRST_PASSAGE_POST_HIT_F23_SCORE_20261222_001" if later
              else "M5_FIRST_PASSAGE_POST_HIT_F22_SCORE_20261221_001")
     stages = FOLD23 if later else FOLD22
+    if name == F24PC:
+        prior = "M5_FIRST_PASSAGE_POST_HIT_F24_SCORE_20261222_001"
+        stages = FOLD24
     terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
     t = host.read(terminal)
     p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
     r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
     previous = host.file_ref(EVIDENCE / (stages[-1] + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
     proof = host.read(previous)
-    need(terminal["sha256"] == ("41647634352083ea03db6727d8fbfb17b091e2e54fd89b003d0bee6290cff1f7" if later else "ef9885563a1819d78798f3a33687b9194790ce8b177d3e9056792b561186acf3")
-         and previous["sha256"] == ("5c6ef9e76f6cdfb77fdb2b2d45f2af7d27502b9dfd0829deb9fd0338af5a5934" if later else "f0387a128d6d426e7e99ad0a30e1fb3267b5a974a1959861ac804bcc6e4327c6")
+    need(terminal["sha256"] == ("1dd76cb714ecb3b71a91eb77386a5fa1c4bd5b1ce38eae84b5f06f0173b9b002" if name == F24PC else
+                                    "41647634352083ea03db6727d8fbfb17b091e2e54fd89b003d0bee6290cff1f7" if later else "ef9885563a1819d78798f3a33687b9194790ce8b177d3e9056792b561186acf3")
+         and previous["sha256"] == ("2a7f2174468b7f46517db866d98d833df1e820b63bf687adb6921972a164dcbd" if name == F24PC else
+                                    "5c6ef9e76f6cdfb77fdb2b2d45f2af7d27502b9dfd0829deb9fd0338af5a5934" if later else "f0387a128d6d426e7e99ad0a30e1fb3267b5a974a1959861ac804bcc6e4327c6")
          and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
          and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
          and t["plan"] == r["plan"] and t["claim"] == r["claim"] and p["name"] == prior
          and not r["dev_scored"] and not r["test_data_used"] and r["optimizer_updates"] == 0
-         and r["model_weights_unchanged"] and r["native_forwards"] == (554 if later else 276) and r["overall"]["rows"] == (141736 if later else 70590)
+         and r["model_weights_unchanged"] and r["native_forwards"] == (831 if name == F24PC else 554 if later else 276)
+         and r["overall"]["rows"] == (212420 if name == F24PC else 141736 if later else 70590)
          and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and all(proof["after"][k] == p["metadata"]["runtime"][k]
                  for k in ("physical_windows_boot_id", "wsl_boot_id")), "F22PC_PREDECESSOR")
@@ -1166,7 +1173,7 @@ def f22pc_boot(name=F22PC):
 
 
 def passage_boot(name):
-    if name in (F22PC, F23PC):
+    if name in (F22PC, F23PC, F24PC):
         return f22pc_boot(name)
     if name in FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24:
         return fold22_boot(name)
@@ -1283,7 +1290,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + [F22PC, F23PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + [F22PC, F23PC, F24PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1305,7 +1312,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + [F22PC, F23PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + [F22PC, F23PC, F24PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
