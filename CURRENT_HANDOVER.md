@@ -38,6 +38,62 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Sju år ga bedre første treff, men svakere sannsynligheter for retning i 2022
+
+[PAIRED22](gx1/audit/native_m5_post_hit_paired22_v1.py) er avsluttet
+og forbrukt. Begge sluttmodellene og PCONTRAST ble gjenopprettet
+med grensene fra før 2022. De 265 utelatte radene ved årsskiftet ga
+kun tidligere prognoser til sjudagersvinduet. Alle prognosene ble
+beregnet før fasit for 2022 ble åpnet. Av 70 881 rader var 70 281
+planlagt. Ved +5 og +60 var 2 517 utfall ukjente og 51 like blant de
+planlagte. De samme 33 282 OPP og 34 431 NED inngikk for alle tre.
+
+| TRAIN fram til 2022 | Balansert treff | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|
+| 2015–2021, steg 1 939 | 50,41 % | 0,50668 | 0,2504005 | 0,6939511 | +4,68 |
+| 2021, steg 276 | 50,37 % | 0,50376 | 0,2500472 | 0,6932418 | −13,63 |
+| PCONTRAST fra 2021 | 51,14 % | 0,51182 | 0,2500889 | 0,6933268 | +1,53 |
+
+**Retning.** Start i 2015 tapte på Brier og loggtap mot både kontroll
+og eget grunnnivå. Bedre enn kontroll i bare fire av tolv måneder på
+begge. Med 10 000 parvise trekk av fireukersblokker ble differansen
+i Brier +0,000353 med 95 % intervall [−0,000074, +0,000799].
+Balansert treff lå i intervallet 49,67–51,36 %. Begge punktkravene til tap ble brutt.
+Intervallene gir ikke sikkert belegg for en forverring.
+
+**Skjevhet.** Faktisk OPP var 49,15 %, snittprognose 50,67 % og
+andel OPP-valg 53,83 % ved start i 2015. Grunnnivå, endring i
+snittprognose og terskel bidro med henholdsvis +1,19, +0,32 og
++3,16 prosentpoeng før avrunding av summen. Månedsavvik fra −20,63 i
+februar til +29,79 i juli. Absolutt månedsavvik i snitt 15,83 mot
+16,25 prosentpoeng. Treff OPP 54,24 %, NED 46,57 %.
+
+**Første treff og vending.** Forskjell i tap for første treff
+−0,003560, Brier OPP til NED −0,000135 og NED til OPP −0,000065.
+De to første hadde ujusterte intervaller under null. Det siste
+intervallet krysset null.
+
+**Styrke.** PCONTRAST-grensene for 1, 5, 10 og 20 % dekket 1,23,
+5,51, 11,19 og 22,50 % av planlagte prognoser. Balansert treff
+med 2015-start var 47,06, 49,70, 50,40 og 50,35 %. I første gruppe
+valgte modellen OPP 732 ganger og NED 110 ganger. Av 49 undergrupper
+hadde 40 grunnlag for Brier-intervall. Størst økning ved DDUDD på
+M5/M15/H1/H4/D1, +0,002281 med intervall [−0,001859, +0,007391].
+
+Første av tre historiske TRAIN-kontroller. Gjenbrukt historikk.
+Startår, antall oppdateringer, grunnrater og normalisering varierer
+sammen. Ujusterte intervaller. Samlet analyse og Holm-korreksjon
+gjenstår. Tiårsmodellens avslag på DEV står fast. 174 tester.
+Kilde `00df6b93d`, terminal `4715febb6d3c`, resultat `e6763d0c3e1c`,
+arkiv 382 og 11. 556 modellkall, uendrede vekter. Ingen DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_paired22`.
+
+**Neste steg på TRAIN.** Kontroller de fryste startene `2023_recent`
+og `2023_history` med egne grunnrater, normalisering og kun modne
+utfall før 2023. Kvalifiser hver plan separat før samme sammenligning
+for 2023 og deretter 2024. Ingen utvelgelse, endring av oppskriften,
+oppskalering, DEV-tilpasning eller TEST.
+
 ### Begge startene er trent og fryst før 2022
 
 [H22R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
@@ -65,12 +121,6 @@ forsvant bestod på oppstart 113 med tre inaktive køoppgaver.
 Ingen omstart. Terminal `d13e6e8bc4ec`, resultat `75cd7ad824ce`,
 slutt `337f72f9d70d`, 12 351 sekunder, arkiv 383 og 17.
 Se `paired_path_goal.evidence.post_hit_h22r`.
-
-**Neste steg på TRAIN.** Kvalifiser en paret måling i 2022.
-Gjenopprett H22R steg 1 939, F22R steg 276 og F22PC med grensene
-beregnet før 2022. Bruk identiske rader, kjent informasjon ved utstedelse
-og alle tre låste prognoser. Ingen valg etter resultat, DEV-tilpasning,
-TEST eller oppskalering.
 
 ### Gjenoppretting over nyttår ga identiske oppdateringer
 
