@@ -38,6 +38,20 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Starten fra 2015 er kontrollert over den korteste årsresten
+
+[H23W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Fra `2023_history` fire lokale steg, 804 TRAIN-rader
+i 2019 og 2020. Kontrollpunkt etter to grupper på 256. Resterende
+36 og 256 rader har identisk støtte med INITIAL. Ingen prognoser på
+2023, DEV eller TEST. 294 tester. Kilde `08d6e3a02`, terminal
+`667209326356`, slutt `e2224d9866dd`, arkiv 388 og 11.
+Se `paired_path_goal.evidence.post_hit_h23w`.
+
+**Neste steg på TRAIN.** Kvalifiser H23C fra lokalt steg to i ny
+prosess. Kontroller alle målinger og hele tilstanden etter de siste
+292 radene. Bevar alle referanser.
+
 ### PCONTRAST demper samlet skjevhet, men sterkeste gruppe skifter side
 
 [F23PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
@@ -76,13 +90,6 @@ Ingen konklusjon om generalisering eller endring av terskler.
 `7dad3c21c355`, modell `3d79c8647a73`, arkiv 382 og 11.
 Ingen prognoser på 2023, DEV eller TEST. Se
 `paired_path_goal.evidence.post_hit_f23pc`.
-
-**Neste steg på TRAIN.** Bruk verifisert `2023_history` fra
-F23_INITIAL. Kontroller gjenopptak over 36-radersgruppen i 2019
-og starten av 2020. Kvalifiser deretter én gjennomgang av 566 839
-modne rader over 2 217 steg. Behold de tre sluttmodellene og grensene
-fryst før felles sammenligning i 2023. Ingen valg, ekstra epoker,
-DEV-tilpasning eller TEST.
 
 ### Steg 554 overvurderer OPP i 22 av 24 treningsmåneder
 
