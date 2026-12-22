@@ -11,7 +11,7 @@ from gx1.audit import native_m5_post_hit_ten_initial_v1 as init
 post, boot, h, need = run.post, run.boot, run.h, run.need
 a, w, ref, read = init.a, init.w, run.ref, run.read
 YEARS, TOTAL = init.decade.YEARS, init.STEPS
-BUDGET = dict(twarm=4, tcold=2, tepoch=TOTAL, tresume=278)
+BUDGET = dict(twarm=4, tcold=2, tepoch=TOTAL, tresume=278, h23s=1662)
 
 
 def recipe(full):
@@ -138,26 +138,104 @@ def resume_plan(policy, ctx, qref, reboot, runtime, live, head):
                           old["snapshot"], old["label_result"]])
 
 
+H23_CURSOR = 555
+H23_STATE = "1e13a10ce6663cd5e2c1110d35296cb41d13f60f4e80df9e01da8fa307ccbcab"
+
+
+def h23_suffix(tr, schedule, item):
+    from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+    visits = fold.visits(schedule, True, history=True, cut=2023)
+    tail = visits[H23_CURSOR:]
+    need(item["cursor"] == H23_CURSOR and item["state_sha256"] == H23_STATE
+         and tr["visits"] == visits and tr["post_hit_recipe"] == fold.recipe(True, history=True, cut=2023)
+         and tr["evaluation"] == fold.evaluation(history=True, cut=2023)
+         and visits[H23_CURSOR-1] == [555, 1, 2016, 276, 217]
+         and tail[0] == [556, 1, 2017, 0, 256] and tail[-1] == [2217, 1, 2022, 276, 225]
+         and len(tail) == BUDGET["h23s"] and sum(v[-1] for v in tail) == 424859,
+         "H23_RESUME_BOUNDARY")
+    return tail
+
+
+def h23_resume_plan(policy, ctx, qref, reboot, runtime, live, head):
+    from gx1.audit import native_m5_post_hit_fold_initial_v1 as source
+    parent = boot.HISTORY23[-1]
+    node = policy["current_work"]["direction_low_adverse_work"]
+    goal = node["paired_path_goal"]
+    lane = policy[parent.lower()]
+    stop = read(boot.H23_STOP)
+    old = read(stop["plan"])
+    tr = old["trajectory"]
+    base = read(tr["initial_plan"])
+    key = source.KEYS[1]
+    prefix = stop["checkpoints"]["2016"]
+    h23_suffix(tr, old["schedule"], prefix)
+    name = init.epoch.checkpoint(2016)
+    h.typed(prefix["arrays"], h.EVIDENCE / parent / name)
+    init.diag.context.archive_verified(boot.H23_STOP_FINAL, stop["plan"], "GUARD_STOP_FINAL", name=parent)
+    origin = read(boot.passage_boot(boot.FOLD23[0]).previous_terminal)
+    contrast = boot.passage_boot(boot.HISTORY23[0]).previous_terminal
+    need(lane == node[parent.lower()] and lane["terminal"] == ctx.previous_terminal == boot.H23_STOP
+         and lane["guard_stop_archive"] == boot.H23_STOP_FINAL and lane["state"] == "FAILED_CONSUMED"
+         and lane["remaining_invocations"] == 0 and lane["result"] is None
+         and lane["plan"] == stop["plan"] and lane["claim"] == stop["claim"]
+         and not any(lane[k] for k in ("execution_authorized", "training_authorized", "research_fit_authorized",
+                                        "TEST_authorized", "relaunch_allowed"))
+         and old["full_epoch"] and old["updates_per_arm"] == 2217
+         and set(stop["checkpoints"]) == {"2015", "2016"}
+         and tr["initial_plan"] == origin["plan"] and tr["initial_result"] == origin["result"]
+         and tr["initial_sha256"] == base["initial_sha256"][key] == old["initial_sha256"]
+         and tr["evaluation"]["gate"] == goal["direction_program"]["decade"]["one_epoch_gate"]
+         and contrast == goal["evidence"]["post_hit_f23pc"]["terminal"]
+         and read(contrast)["result"] == goal["direction_program"]["decade"]["f23pc_evidence"]
+         and old["schedule"] == base["schedules"][key]
+         and old["inputs"] == {k: base["inputs"][k] for k in ("archive", key, *map(str, range(2015, 2023)))}
+         and live["source_commit"] == head and all(live[k] == old["metadata"]["runtime"][k]
+                 for k in ("library_versions", "gpu", "physical_windows_boot_id", "wsl_boot_id")),
+         "H23_BOUND_RESUME")
+    files = {k: old["inputs"][k] for k in ("archive", key, *map(str, range(2017, 2023)))}
+    files[name] = prefix["arrays"]
+    refs = [*old["evidence"], boot.H23_STOP, boot.H23_STOP_FINAL, stop["plan"], stop["claim"],
+            stop["guard_log"], stop["trainer_stdio_log"], stop["launcher_log"], stop["SOURCE"]]
+    return dict(old, role="h23s", name=ctx.name, source_commit=head, qualification=qref,
+                previous_terminal=boot.H23_STOP, previous_result=None, parent_final=boot.H23_STOP_FINAL,
+                reboot=reboot, runtime=runtime, metadata=dict(runtime=live), inputs=files,
+                output_root=str(h.EVIDENCE / ctx.name), output_names=[init.epoch.checkpoint(y) for y in range(2017, 2023)],
+                resume=prefix, updates_per_arm=BUDGET["h23s"],
+                execution=dict(old["execution"], guard_limits=run.limits("h23s")),
+                evidence=list({x["path"]: x for x in refs}.values()))
+
+
 def restore_prefix(p, guard, models, opts):
     item = p["resume"]
-    suffix(p["trajectory"], item)
-    binding = p["inputs"][init.epoch.checkpoint(2023)]
+    if p["role"] == "h23s":
+        h23_suffix(p["trajectory"], p["schedule"], item)
+        parent, stop, year, cursor, state = boot.HISTORY23[-1], boot.H23_STOP, 2016, H23_CURSOR, H23_STATE
+    else:
+        suffix(p["trajectory"], item)
+        parent, stop, year, cursor, state = boot.TEN_STAGES[2], boot.TEN_STOP, 2023, PREFIX, LAST_STATE
+    binding = p["inputs"][init.epoch.checkpoint(year)]
     need(binding == item["arrays"], "TEN_RESUME_FILE")
     guard["active_inputs"] = [binding["path"]]
-    path = h.typed(binding, h.EVIDENCE / boot.TEN_STAGES[2] / init.epoch.checkpoint(2023))
+    path = h.typed(binding, h.EVIDENCE / parent / init.epoch.checkpoint(year))
     need(ref(path) == binding, "TEN_RESUME_BYTES")
     with np.load(path, allow_pickle=False) as stored:
         need(len(set(stored.files)) == len(stored.files), "TEN_RESUME_KEYS")
         arrays = {k: stored[k] for k in stored.files}
     need(ref(path) == binding, "TEN_RESUME_BOOKEND")
     guard["active_inputs"] = []
-    w.restore(models, opts, arrays, PREFIX, p["trajectory"], LAST_STATE)
-    return {k: v["state_sha256"] for k, v in read(boot.TEN_STOP)["checkpoints"].items()}
+    w.restore(models, opts, arrays, cursor, p["trajectory"], state)
+    return {k: v["state_sha256"] for k, v in read(stop)["checkpoints"].items()}
 
 
 def make(role):
     name = run.ROLES[role]
-    full = role in ("tepoch", "tresume")
+    full = role in ("tepoch", "tresume", "h23s")
+    if role == "h23s":
+        from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+        spec = fold.recipe(True, history=True, cut=2023)
+        gate = fold.evaluation(history=True, cut=2023)
+    else:
+        spec, gate = recipe(full), evaluation()
     ctx = boot.passage_boot(name)
     qref = ref(ctx.qual_path)
     q = read(qref)
@@ -165,8 +243,8 @@ def make(role):
     h.head_clear(head)
     need(q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and q["real_models_or_data_loaded"] is False and q["cases_passed"] > 0
-         and q["name"] == name and q["recipe"] == recipe(full)
-         and q["evaluation"] == evaluation() and q["sources"]
+         and q["name"] == name and q["recipe"] == spec
+         and q["evaluation"] == gate and q["sources"]
          and all(ref(h.typed(x)) == x for x in q["sources"]), "TEN_SOURCES")
     reboot = ref(ctx.post_path)
     proof = boot.require_current_boot(reboot, source_commit=head, source_qualification=qref, context=ctx)
@@ -174,9 +252,10 @@ def make(role):
     live = read(runtime)
     run.cuda.core.future_cuda_require_runtime(live)
     policy = read(ref(h.POLICY))
-    if role == "tresume":
+    if role in ("tresume", "h23s"):
         need(all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id")), "TEN_BOOT")
-        return resume_plan(policy, ctx, qref, reboot, runtime, live, head)
+        build = h23_resume_plan if role == "h23s" else resume_plan
+        return build(policy, ctx, qref, reboot, runtime, live, head)
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     lane = previous(ctx, policy)
     last = read(lane["result"])
@@ -226,20 +305,24 @@ def make(role):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    resume = role == "tresume"
+    h23 = role == "h23s"
+    resume = role == "tresume" or h23
     history = role in run.HISTORY22
-    paired = role in run.FOLD23 + run.HISTORY23
+    paired = role in run.FOLD23 + run.HISTORY23 or h23
     cold, full = role in ("tcold", "h22c", "f23c", "h23c"), role in ("tepoch", "h22r", "f23r", "h23r") or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
     if paired:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
-        earlier = role in run.HISTORY23
+        earlier = role in run.HISTORY23 or h23
         arm = "2023_history" if earlier else "2023_recent"
         need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=2023)
              and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=2023), "F23_ORDER")
         years = tuple(range(2015 if earlier else 2021, 2023))
-        total, budget = fold.BUDGET["h23r" if earlier else "f23r"], fold.BUDGET[role]
+        total = fold.BUDGET["h23r" if earlier else "f23r"]
+        budget = BUDGET[role] if h23 else fold.BUDGET[role]
         expected_rows = (566839 if full else 292 if cold else 804) if earlier else (141736 if full else 455 if cold else 967)
+        if h23:
+            expected_rows = 424859
         provider, model = fold.init.build(p, guard, key=arm)
     elif history:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
@@ -272,10 +355,11 @@ def measure(p, guard):
     baseline = (initial["arms"][arm] if paired else initial)["years"]
     if resume:
         states = restore_prefix(p, guard, models, opts)
-    cursor = PREFIX if resume else post.RESUME if cold else 0
+    cursor = p["resume"]["cursor"] if resume else post.RESUME if cold else 0
     offset = tr["visits"][0][0] - 1
-    visit_years = tuple(dict.fromkeys(v[2] for v in tr["visits"]))
-    for year in (RESUME_YEAR,) if resume else visit_years:
+    visits_left = tr["visits"][cursor:] if resume else tr["visits"]
+    visit_years = tuple(dict.fromkeys(v[2] for v in visits_left))
+    for year in visit_years:
         key = str(year)
         if history:
             item = p["schedule"][years.index(year)]
@@ -318,7 +402,10 @@ def measure(p, guard):
     peak = torch.cuda.max_memory_reserved()
     if full:
         checkpoint = final
-    if resume:
+    if h23:
+        need([x["visit"] for x in steps] == h23_suffix(tr, p["schedule"], p["resume"])
+             and states["2016"] == H23_STATE, "H23_RESUME_SUFFIX")
+    elif resume:
         need([x["visit"] for x in steps] == suffix(tr, p["resume"])
              and states["2023"] == LAST_STATE, "TEN_RESUME_SUFFIX")
     need(cursor == (total if full else 4)
@@ -336,9 +423,14 @@ def measure(p, guard):
                   test_data_used=False, economic_edge_proven=False, selection=False,
                   scaling_authorized=False)
     if resume:
-        result.update(resumed_from=boot.TEN_STOP, retained_cursor=PREFIX,
-                      retained_rows=637523, trajectory_rows=637523 + rows,
-                      trajectory_updates=PREFIX + len(steps))
+        retained = read(p["previous_terminal"])
+        prefix_rows = retained["retained_rows"]
+        prefix_cursor = retained["retained_cursor"]
+        need(prefix_cursor + len(steps) == total and prefix_rows + rows == sum(v[-1] for v in tr["visits"]),
+             "RESUME_TOTAL")
+        result.update(resumed_from=p["previous_terminal"], retained_cursor=prefix_cursor,
+                      retained_rows=prefix_rows, trajectory_rows=prefix_rows + rows,
+                      trajectory_updates=prefix_cursor + len(steps))
     if cold:
         post.require_replay(result, prior)
     return result

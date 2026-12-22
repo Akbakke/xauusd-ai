@@ -46,6 +46,34 @@ def test_all_pre_2023_batches():
         j.visits(recent(), True, cut=2024)
 
 
+def test_resume_after_2016_is_only_the_frozen_suffix():
+    ten = j.ten
+    train = base.schedule()[:8]
+    visits = j.visits(train, True, history=True, cut=2023)
+    tr = dict(
+        visits=visits,
+        post_hit_recipe=j.recipe(True, history=True, cut=2023),
+        evaluation=j.evaluation(history=True, cut=2023),
+    )
+    item = dict(cursor=555, state_sha256=ten.H23_STATE)
+    tail = ten.h23_suffix(tr, train, item)
+    assert visits[:555] + tail == visits
+    assert sum(v[-1] for v in visits[:555]) == 141980
+    assert sum(v[-1] for v in tail) == 424859 and len(tail) == 1662
+    assert [v for v in tail if v[-1] == 36] == [[1385, 1, 2019, 276, 36]]
+    for bad in (dict(item, cursor=600), dict(item, state_sha256=ten.LAST_STATE)):
+        with pytest.raises(ValueError, match="H23_RESUME_BOUNDARY"):
+            ten.h23_suffix(tr, train, bad)
+    for bad in (
+        dict(tr, visits=visits[:555] + visits[556:]),
+        dict(tr, evaluation={}),
+        dict(tr, visits=visits[:556] + visits[555:]),
+        dict(tr, post_hit_recipe=j.recipe(True, cut=2023)),
+    ):
+        with pytest.raises(ValueError, match="H23_RESUME_BOUNDARY"):
+            ten.h23_suffix(bad, train, item)
+
+
 def test_eight_year_order_and_replay():
     schedule = base.schedule()[:8]
     full = j.visits(schedule, True, cut=2023, history=True)

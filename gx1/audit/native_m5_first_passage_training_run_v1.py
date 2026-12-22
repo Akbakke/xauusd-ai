@@ -39,7 +39,8 @@ ROLES[pilot.ROLE] = boot.RANK_PILOT
 ROLES[signed.ROLE] = boot.SIGNED_PILOT
 TEN = ("twarm", "tcold", "tepoch")
 ROLES.update(zip(TEN, boot.TEN_STAGES, strict=True))
-TEN += ("tresume",)
+TEN += ("tresume", "h23s")
+ROLES["h23s"] = boot.H23_RESUME
 ROLES["tresume"] = boot.TEN_RESUME
 ROLES["f22pc"] = boot.F22PC
 ROLES["f23pc"] = boot.F23PC
@@ -60,7 +61,7 @@ def limits(role):
     need(role in ROLES, "REGISTERED_TRAINER")
     if role in ("tresume", "f22r"):
         return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
-    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r"):
+    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s"):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
 
@@ -370,9 +371,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "h22r", "f23r", "h23r"))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r"))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "h22r", "f23r", "h23r", "h23s"))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s"))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]

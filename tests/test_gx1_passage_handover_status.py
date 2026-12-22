@@ -156,6 +156,7 @@ def _passage(repo, role, stage):
         ("h23w", "M5_FIRST_PASSAGE_H23W_20261222_001"),
         ("h23c", "M5_FIRST_PASSAGE_H23C_20261222_001"),
         ("h23r", "M5_FIRST_PASSAGE_H23R_20261222_001"),
+        ("h23s", "M5_FIRST_PASSAGE_H23S_20261222_001"),
         ("drpilot", "M5_FIRST_PASSAGE_DRPILOT_20261221_003"),
     ],
 )

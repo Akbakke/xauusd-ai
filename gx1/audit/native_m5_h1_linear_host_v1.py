@@ -1015,20 +1015,34 @@ TEN_STOP_FINAL = {"path": str(EVIDENCE / (TEN_STAGES[2] + "_GUARD_STOP_FINAL.rec
                   "sha256": "920bd708f7dd3d081641ba3daa657ec324c3c3f4863076c512be972acde60139"}
 
 
-def ten_resume_boot():
-    stop = host.read(TEN_STOP)
-    claim = host.read(stop["claim"], EVIDENCE / TEN_STAGES[2] / "CLAIM.json")
-    plan = host.read(stop["plan"], EVIDENCE / (TEN_STAGES[2] + "_PLAN.json"))
+H23_RESUME = "M5_FIRST_PASSAGE_H23S_20261222_001"
+H23_STOP = {"path": str(EVIDENCE / "M5_FIRST_PASSAGE_H23R_20261222_001" / "GUARD_STOP.json"),
+            "sha256": "488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274"}
+H23_STOP_FINAL = {"path": str(EVIDENCE / "M5_FIRST_PASSAGE_H23R_20261222_001_GUARD_STOP_FINAL.receipt.json"),
+                  "sha256": "6f95631ab38066370c6ff5ab4ee91aee9a63c6fe2c7155485fe5a60caf2477b9"}
+
+
+def ten_resume_boot(name=TEN_RESUME):
+    need(name in (TEN_RESUME, H23_RESUME), "RESUME_NAME")
+    if name == H23_RESUME:
+        source, archive, parent, role = H23_STOP, H23_STOP_FINAL, HISTORY23[-1], "h23r"
+        cursor, rows = 555, 141980
+    else:
+        source, archive, parent, role = TEN_STOP, TEN_STOP_FINAL, TEN_STAGES[2], "tepoch"
+        cursor, rows = 2494, 637523
+    stop = host.read(source, EVIDENCE / parent / "GUARD_STOP.json")
+    claim = host.read(stop["claim"], EVIDENCE / parent / "CLAIM.json")
+    plan = host.read(stop["plan"], EVIDENCE / (parent + "_PLAN.json"))
     need(stop["status"] == "FAILED_CONSUMED" and stop["exit_code"] == 75
-         and stop["reason"] == "telemetry_unavailable" and stop["retained_cursor"] == 2494
-         and stop["retained_rows"] == 637523 and not stop["worker_terminal_present"]
+         and stop["reason"] == "telemetry_unavailable" and stop["retained_cursor"] == cursor
+         and stop["retained_rows"] == rows and not stop["worker_terminal_present"]
          and not stop["worker_result_present"] and not stop["test_data_used"]
          and not stop["TEST_authorized"] and not stop["relaunch_allowed"]
          and stop["remaining_invocations"] == claim["remaining_invocations"] == 0
          and stop["plan"] == claim["plan"] and stop["active_policy"] == claim["policy"]
-         and plan["role"] == "tepoch" and plan["reboot"] == stop["boot_proof"]
-         and host.read(TEN_STOP_FINAL)["plan"] == stop["plan"], "TEN_EXACT_GUARD_STOP")
-    return BootContext(TEN_RESUME, TEN_STOP, stop["boot_proof"], TEN_RESUME.lower(),
+         and plan["name"] == parent and plan["role"] == role and plan["reboot"] == stop["boot_proof"]
+         and host.read(archive)["plan"] == stop["plan"], "TEN_EXACT_GUARD_STOP")
+    return BootContext(name, source, stop["boot_proof"], name.lower(),
                        signed_pilot_boot().shared_boot)
 
 
@@ -1142,8 +1156,8 @@ def passage_boot(name):
         return f22pc_boot(name)
     if name in FOLD22 + HISTORY22 + FOLD23 + HISTORY23:
         return fold22_boot(name)
-    if name == TEN_RESUME:
-        return ten_resume_boot()
+    if name in (TEN_RESUME, H23_RESUME):
+        return ten_resume_boot(name)
     if name in TEN_STAGES:
         return ten_year_boot(name)
     if name == SIGNED_PILOT:
@@ -1255,7 +1269,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + [F22PC, F23PC, TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + [F22PC, F23PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1277,7 +1291,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + [F22PC, F23PC, TEN_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + [F22PC, F23PC, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
@@ -1327,7 +1341,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or (context.name == RANK_PILOT and context == rank_pilot_boot())
               or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
-              or (context.name == TEN_RESUME and context == ten_resume_boot())
+              or (context.name in (TEN_RESUME, H23_RESUME) and context == ten_resume_boot(context.name))
               or five_side_recovery or historical_recovery)
          and previous["test_data_used"] is False
          and previous_boot["status"] in ("PASS_NEW_PHYSICAL_BOOT_QUALIFIED", "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"),
