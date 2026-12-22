@@ -12,9 +12,13 @@ pool = previous.pool
 pair, blocks, scored = pool.first, pool.blocks, pool.scored
 level, cuda, a, w = pair.src.level, pair.cuda, pair.a, pair.w
 h, diag, need, ref, read = pair.h, pair.diag, pair.need, pair.ref, pair.read
-NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001"
-PARENT_NAME = previous.NAME
+NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_002"
+PARENT_NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001"
 PARENT = dict(
+    path=str(h.EVIDENCE / PARENT_NAME / "TERMINAL.json"),
+    sha256="d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e",
+)
+REFERENCE = dict(
     path=str(previous.ROOT / "TERMINAL.json"),
     sha256="8853c116229001408c014d94db4bd9594869e8f3764ac80991bacf4a99664682",
 )
@@ -52,7 +56,7 @@ def protocol():
 
 def frozen(policy, live):
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
-    parent = scored.check.closed(policy, PARENT_NAME, PARENT)
+    parent = scored.check.closed(policy, previous.NAME, REFERENCE)
     old = read(parent["plan"], previous.PLAN)
     out = read(parent["result"], previous.ROOT / "RESULT.json")
     folds, inputs, evidence = previous.frozen(policy)
@@ -73,7 +77,7 @@ def frozen(policy, live):
         ),
         "CLOCK_GRAD_PARENT",
     )
-    diag.context.archive_verified(parent["final_archive"], parent["plan"], "FINAL", name=PARENT_NAME)
+    diag.context.archive_verified(parent["final_archive"], parent["plan"], "FINAL", name=previous.NAME)
     _, checked, bound, proof, base = parts.frozen(policy, live)
     need(folds == checked and all(bound[k] == v for k, v in inputs.items()), "CLOCK_GRAD_FOLDS")
     for key, v in bound.items():
@@ -85,7 +89,45 @@ def frozen(policy, live):
         len(inputs) == 10 and AT == 11 and H == 288 and CALLS == 832 and adam.w.OPT == w.OPT,
         "CLOCK_GRAD_BINDINGS",
     )
-    return parent, folds, inputs, evidence, base
+    node = policy["current_work"]["direction_low_adverse_work"]
+    lane = policy[PARENT_NAME.lower()]
+    receipt = goal["evidence"]["post_hit_clock_grad_abort"]
+    stopped = read(PARENT)
+    prior = read(lane["plan"], pair.fit.run.side(PARENT_NAME, "PLAN"))
+    need(
+        lane == node[PARENT_NAME.lower()]
+        and lane["state"] == "ABORTED_CONSUMED"
+        and lane["terminal"]
+        == receipt["terminal"]
+        == goal["direction_program"]["decade"]["clock_grad_abort"]
+        == PARENT
+        and lane["remaining_invocations"] == stopped["remaining_invocations"] == 0
+        and not any(lane[k] for k in ("training_authorized", "execution_authorized", "relaunch_allowed"))
+        and stopped["status"] == "ABORTED"
+        and stopped["exit_code"] == 1
+        and stopped["failure"] == receipt["failure"] == "Object of type int64 is not JSON serializable"
+        and "result" not in stopped
+        and not stopped["test_data_used"]
+        and not stopped["relaunch_allowed"]
+        and stopped["plan"] == lane["plan"] == receipt["plan"]
+        and lane["plan"]["sha256"] == "8477a8ddc60b1f1d310dd8968cd6cef7990bfa5cb29b73a615f3c8f91b85271b"
+        and stopped["claim"] == lane["claim"] == receipt["claim"]
+        and lane["final_archive"] == receipt["final_archive"]
+        and prior["parent_terminal"] == REFERENCE
+        and prior["protocol"] == protocol()
+        and prior["folds"] == folds
+        and prior["inputs"] == inputs
+        and prior["output_names"] == list(FILES)
+        and prior["maximum_native_forwards"] == CALLS
+        and prior["execution"] == base["execution"]
+        and prior["snapshot"] == base["snapshot"]
+        and prior["evidence"][1:] == evidence
+        and all(prior["metadata"]["runtime"][k] == live[k] for k in ("gpu", "library_versions")),
+        "CLOCK_GRAD_PREDECESSOR",
+    )
+    diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=PARENT_NAME)
+    evidence.extend([REFERENCE, parent["plan"], parent["result"], parent["final_archive"]])
+    return lane, folds, inputs, evidence, base
 
 
 def plan():
@@ -122,7 +164,7 @@ def plan():
         protocol=protocol(),
         parent_terminal=PARENT,
         parent_plan=parent["plan"],
-        parent_result=parent["result"],
+        parent_claim=parent["claim"],
         parent_final=parent["final_archive"],
         evidence=[ref(RUNTIME), *evidence],
         folds=results,
@@ -341,7 +383,7 @@ def transfer(data, x, params, year):
             dict(
                 stats,
                 cycle=cycle,
-                source_rows=src.stop - src.start,
+                source_rows=int(src.stop - src.start),
                 probe_rows=len(side),
                 first_ns=int(issue[src.start]),
                 last_mature_ns=int(issue[src.stop - 1]) + DAY,

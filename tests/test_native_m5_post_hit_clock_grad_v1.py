@@ -110,6 +110,33 @@ def test_full_synthetic_year_probe_changes_do_not_touch_source(monkeypatch):
     assert set(page["scores"]) == {"original", "control", "trial", "pcontrast", "history", "recent_prior"}
     assert set(page["delta"]) == set(j.previous.METRICS)
     assert page["rows"] == 26 * 6 * 24
+    verify_serialization(page, plans, probe)
+
+
+def verify_serialization(page, plans, probe):
+    import json
+
+    assert all(type(v["source_rows"]) is int and v["source_rows"] == 144 for v in plans)
+    pages = {k: page for k in j.pool.WINDOWS}
+    months = {}
+    for m, sl in j.w._issue_months(probe["issue"], 2024).items():
+        mask = probe["side"][sl] > 0
+        months[m] = {
+            k: j.scored.score.binary(probe[k][sl][mask], probe["side"][sl][mask] == 1)
+            for k in ("original", "control", "trial")
+        }
+    result = dict(pages=pages, cycles={"2024": plans}, decision=j.verdict(pages), months=months)
+    assert json.loads(j.h.encoded(result)) == result
+    plans[0]["source_rows"] = np.int64(plans[0]["source_rows"])
+    with pytest.raises(TypeError, match="int64"):
+        j.h.encoded(result)
+
+
+def test_second_plan_is_distinct_from_sealed_predecessor():
+    assert j.PARENT_NAME.endswith("_001") and j.NAME.endswith("_002")
+    assert j.PARENT["path"] == str(j.h.EVIDENCE / j.PARENT_NAME / "TERMINAL.json")
+    assert j.PARENT_NAME != j.previous.NAME
+    assert j.REFERENCE["path"] == str(j.previous.ROOT / "TERMINAL.json")
 
 
 def test_readout_moments_use_parameter_names_and_exact_lead(monkeypatch):
