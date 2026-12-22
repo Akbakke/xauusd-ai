@@ -38,6 +38,52 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Tidligere start reduserte skjevheten og tapte samlet på markedsretning
+
+[PAIRED_POOL](gx1/audit/native_m5_post_hit_paired_pool_v1.py) er avsluttet
+og forbrukt. Samme tre fryste TRAIN-prøveår 2022–2024. 212 508 rader,
+210 708 planlagte, 7 497 ukjente innenfor planen og 185 like. På 203 026
+ulike par gikk 102 220 OPP og 100 806 NED. Hvert år bruker kun tidligere
+trening og egne styrkegrenser. Alle 36 måneder og 150 årspaneler gjenskapt
+uten nye modellkall. 10 000 parvise trekk av fireukersblokker innen år.
+
+| Start | Balansert treff | Treff OPP / NED | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|---:|
+| 2015 | 50,88 % | 53,76 / 48,00 % | 0,51027 | 0,250040 | 0,693229 | +2,54 |
+| 2021 | 51,02 % | 66,07 / 35,98 % | 0,51474 | 0,249905 | 0,692957 | +14,70 |
+| PCONTRAST | 50,91 % | 43,48 / 58,34 % | 0,51270 | 0,249966 | 0,693079 | −7,77 |
+
+Gjennomsnittlig absolutt månedsavvik 11,28 / 24,64 / 10,13 prosentpoeng.
+Lang modell varierte fra −20,63 til +29,79. Begge retningstap falt i
+17 av 36 måneder mot kort, 18 mot eget grunnnivå og 15 mot PCONTRAST.
+Balansert treff for lang modell 50,43–51,36 % og AUC 0,50485–0,51640
+i ujusterte 95 % intervaller. Samlet Brier økte 0,000136 og loggtap
+0,000272 mot kort. Ensidige øvre 95 % grenser +0,000343 og +0,000688,
+begge skulle vært under null. Lang modell tapte også mot eget grunnnivå
+på begge punktmål. Første treff bedre med −0,002384. Begge vendingstap
+litt lavere samlet, usikre fortegn og brudd for NED fulgt av OPP i 2024.
+Ingen oppskalering.
+
+**Sterke signaler.** Faktisk dekning ved 1 / 5 / 10 / 20 % var 0,99 /
+4,91 / 9,52 / 18,98 %. Balansert treff ved 1 % var 52,56 % samlet
+[48,75 %, 56,64 %]. Andelen OPP-valg på ulike par skiftet fra 86,94 til
+3,21 og 1,14 %. Radvektet middel av de tre årsverdiene for balansert
+treff var 49,70 %. Ulike nevnere forklarer at disse målene avviker.
+For få OPP-valg i 2023 og 2024. Ingen robust påvist fordel i denne halen.
+
+**Begrensning i Holm-kontrollen.** Fem tapsmål i 50 paneler for hvert år
+og samlet gir 1 000 tester. 215 uavklart. Sju traff laveste mulige
+p-verdi. Med én tillagt i teller og nevner kan minste justerte p bare
+bli 1 000 / 10 001 ≈ 0,10. Ingen forverring kan dermed få utslag ved 0,05.
+Opprinnelig vurdering bevart. Egen presisjonskontroll forhåndslåst
+i `direction_program.decade.paired_holm_diagnostic`. Ingen ny primærtest.
+186 tester, kilde `75681b0e7`, terminal `1ece119df385`, resultat
+`4575dde10423`, arkiv 386 og 5. Se `paired_path_goal.evidence.post_hit_paired_pool`.
+
+**Neste steg på TRAIN.** Kvalifiser én separat presisjonskontroll med
+1 000 000 trekk på alle 1 000 celler. Gjenskap de første 10 000 for
+hvert år og samlet. Ingen ny trening, DEV, TEST eller utvelgelse.
+
 ### Lengre historikk reduserte OPP-skjevhet i 2024 og strøk på retningstap og NED deretter OPP
 
 [PAIRED24](gx1/audit/native_m5_post_hit_paired24_v1.py) er avsluttet
@@ -77,10 +123,6 @@ størst Brier-økning i UDUUU (+0,001540). Ingen oppskalering.
 229 tester. Kilde `c473c3b21`, terminal `6b9f730bfdf0`, resultat
 `aa73933aeaaa`, arkiv 392 og 11. Ingen DEV, TEST, uavhengig bekreftelse
 eller økonomisk konklusjon. Se `paired_path_goal.evidence.post_hit_paired24`.
-
-**Neste steg på TRAIN.** Kvalifiser samlet vurdering av de tre fryste
-prøveårene 2022–2024, fireukersblokker innen hvert år og Holm-korreksjon.
-Ingen nye modellkall eller tilpasninger. Behold alle stoppkrav.
 
 ### Lang modell før 2024 er fryst ved steg 2 494
 
