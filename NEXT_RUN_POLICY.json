@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
+    "current_activity": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
-      "current_stage": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
+      "current_activity": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
+      "current_stage": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23W_20261222_001/TERMINAL.json",
-        "sha256": "93149afece8ed63cf8d3deafbccee398bbcb8f7aafae52e0aba4c73b6bd39187"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/TERMINAL.json",
+        "sha256": "329b7ed5158a1800da2fcb72c2541a01ef29e0a723e32c0b7a057c1ab93b48ca"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "F23W mechanics on 967 mature TRAIN rows over the 2021-22 boundary. Save local step 2. No validation, DEV, TEST, selection, scaling or relaunch.",
+      "latest_terminal_evidence_scope": "F23C cold replay of the 199-row tail and first 256 rows of 2022. Compare all recorded steps, parameters, AdamW and RNG. No validation, DEV, TEST, scaling or relaunch.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_f23w",
+      "latest_terminal_role": "paired_passage_f23c",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -7808,6 +7808,106 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22W_20261221_001/TERMINAL.json",
           "sha256": "5bcaf8960adaafd8fbea43b748b9c571c09ae9b938a08f9ef98b7e79b2eff09d"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_f23c_20261222_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/CLAIM.json",
+          "sha256": "5840bfff0aaa35a5ebce3333f2c02c7fb477c64d7ac426da974357c387d8d3bd"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_FINAL.receipt.json",
+          "sha256": "1dafdbf8ad09c5aa117da6c3283e2574aa5c59149bac6d88d7ce85cd135506d4"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_HOST_SCOPE.json",
+          "sha256": "7441b07c3ee2eb489067759d7de9ee430de190db1897dfa0d04c0b2677a18c81"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PLAN.json",
+          "sha256": "4c78f996328cb6520ddb70adc375bf88dabeb4d21bd007eca98a209650b4db4a"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "9b0fd35ad1d13755e8db57911a07ee72bc4f23629be923dbf6d8fcd05e27c2e0"
+        },
+        "postboot_qualified": true,
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PREFLIGHT.json",
+          "sha256": "73758a0550414ace13a4a300bfceaaaef61dba44f2fcab65191e7566fa56483e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE_QUALIFICATION.json",
+          "sha256": "f8cf2c1ab58acc47d6f847a526badd2df8170b111abd4b217d598453df45b9fa"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/RESULT.json",
+          "sha256": "bec67e2deeac0e144acf72d562b59a130bb062a1036d4c22a1222e3e2ab5a866"
+        },
+        "second_queue_proof": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-22T04:28:40.193556+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "b167ab17d0768e45a0c56afe74a2f858f1920ac1399ac9805e39dc43261c87a5"
+        },
+        "shared_boot": {
+          "dispatch": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+            "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+          },
+          "observation": {
+            "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+            "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+          }
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE.receipt.json",
+          "sha256": "b69f0c872bde0189130c1abf201df3c04895329398b789db7442accd786fd0f8"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/TERMINAL.json",
+          "sha256": "329b7ed5158a1800da2fcb72c2541a01ef29e0a723e32c0b7a057c1ab93b48ca"
         },
         "training_authorized": false
       },
@@ -17054,7 +17154,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a separate F23C cold replay of the 199-row 2021 tail and first 256 rows of 2022 from warm step 2. No DEV tuning, TEST, escalation, trading or relaunch.",
+      "next_action": "Qualify one 554-step 2023_recent pass from pristine INITIAL on 141736 mature 2021-22 issues. Never reuse mechanics or ten-year parameters. No DEV tuning, TEST, escalation, trading or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -17136,7 +17236,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-22T04:24:16.910435+00:00",
+      "observed_utc": "2026-12-22T04:30:47.585711+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -17180,7 +17280,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a separate F23C cold replay of the 199-row 2021 tail and first 256 rows of 2022 from warm step 2. No DEV tuning, TEST, escalation, trading or relaunch.",
+        "current_milestone": "Qualify one 554-step 2023_recent pass from pristine INITIAL on 141736 mature 2021-22 issues. Never reuse mechanics or ten-year parameters. No DEV tuning, TEST, escalation, trading or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -17221,6 +17321,10 @@
             "f23_initial_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_F23_INITIAL_20261222_001/RESULT.json",
               "sha256": "a94719ae82f9eef8ff9a6e82629251f9560fc858e41b4d15643a9da4153a0bf3"
+            },
+            "f23c_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/RESULT.json",
+              "sha256": "bec67e2deeac0e144acf72d562b59a130bb062a1036d4c22a1222e3e2ab5a866"
             },
             "f23w_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23W_20261222_001/RESULT.json",
@@ -53062,6 +53166,51 @@
             "train_fold": 2023,
             "wall_seconds": 1440.9944169740047
           },
+          "post_hit_f23c": {
+            "TRAIN_issues": 455,
+            "checkpoint_sha256": "73647e21b700a50aebe98207ff31272cf287645681aacac773826da8cb9e6c22",
+            "decision": "EXACT_YEAR_BOUNDARY_REPLAY_ONLY",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_FINAL.receipt.json",
+              "sha256": "1dafdbf8ad09c5aa117da6c3283e2574aa5c59149bac6d88d7ce85cd135506d4"
+            },
+            "final_members": 10,
+            "final_sha256": "c74f57bbe5b818661d2bee9d726274c1668638567dccfbb5aedbac9810b99144",
+            "independent_confirmation": false,
+            "optimizer_updates": 2,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PLAN.json",
+              "sha256": "4c78f996328cb6520ddb70adc375bf88dabeb4d21bd007eca98a209650b4db4a"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PREFLIGHT.json",
+              "sha256": "73758a0550414ace13a4a300bfceaaaef61dba44f2fcab65191e7566fa56483e"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE_QUALIFICATION.json",
+              "sha256": "f8cf2c1ab58acc47d6f847a526badd2df8170b111abd4b217d598453df45b9fa"
+            },
+            "replay_exact": true,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/RESULT.json",
+              "sha256": "bec67e2deeac0e144acf72d562b59a130bb062a1036d4c22a1222e3e2ab5a866"
+            },
+            "scaling_authorized": false,
+            "scope": "F23C cold replay of the 199-row tail and first 256 rows of 2022. Compare all recorded steps, parameters, AdamW and RNG. No validation, DEV, TEST, scaling or relaunch.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE.receipt.json",
+              "sha256": "b69f0c872bde0189130c1abf201df3c04895329398b789db7442accd786fd0f8"
+            },
+            "source_commit": "dc0f803839a7fc38959f21f7447926f1390334c1",
+            "source_members": 386,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/TERMINAL.json",
+              "sha256": "329b7ed5158a1800da2fcb72c2541a01ef29e0a723e32c0b7a057c1ab93b48ca"
+            },
+            "test_data_used": false,
+            "wall_seconds": 71.8845119960024
+          },
           "post_hit_f23w": {
             "TRAIN_issues": 967,
             "checkpoint_sha256": "73647e21b700a50aebe98207ff31272cf287645681aacac773826da8cb9e6c22",
@@ -62106,7 +62255,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
+      "status": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -63508,8 +63657,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23W_20261222_001/TERMINAL.json",
-      "sha256": "93149afece8ed63cf8d3deafbccee398bbcb8f7aafae52e0aba4c73b6bd39187"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/TERMINAL.json",
+      "sha256": "329b7ed5158a1800da2fcb72c2541a01ef29e0a723e32c0b7a057c1ab93b48ca"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -63517,9 +63666,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "F23W mechanics on 967 mature TRAIN rows over the 2021-22 boundary. Save local step 2. No validation, DEV, TEST, selection, scaling or relaunch.",
+    "latest_terminal_evidence_scope": "F23C cold replay of the 199-row tail and first 256 rows of 2022. Compare all recorded steps, parameters, AdamW and RNG. No validation, DEV, TEST, scaling or relaunch.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_f23w",
+    "latest_terminal_role": "paired_passage_f23c",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -63532,7 +63681,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a separate F23C cold replay of the 199-row 2021 tail and first 256 rows of 2022 from warm step 2. No DEV tuning, TEST, escalation, trading or relaunch.",
+    "next_action": "Qualify one 554-step 2023_recent pass from pristine INITIAL on 141736 mature 2021-22 issues. Never reuse mechanics or ten-year parameters. No DEV tuning, TEST, escalation, trading or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -63584,7 +63733,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-22T04:24:16.910435+00:00",
+    "observed_utc": "2026-12-22T04:30:47.585711+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -63855,7 +64004,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
+    "status": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -66015,6 +66164,106 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F22W_20261221_001/TERMINAL.json",
       "sha256": "5bcaf8960adaafd8fbea43b748b9c571c09ae9b938a08f9ef98b7e79b2eff09d"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_f23c_20261222_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/CLAIM.json",
+      "sha256": "5840bfff0aaa35a5ebce3333f2c02c7fb477c64d7ac426da974357c387d8d3bd"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_FINAL.receipt.json",
+      "sha256": "1dafdbf8ad09c5aa117da6c3283e2574aa5c59149bac6d88d7ce85cd135506d4"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_HOST_SCOPE.json",
+      "sha256": "7441b07c3ee2eb489067759d7de9ee430de190db1897dfa0d04c0b2677a18c81"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PLAN.json",
+      "sha256": "4c78f996328cb6520ddb70adc375bf88dabeb4d21bd007eca98a209650b4db4a"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "9b0fd35ad1d13755e8db57911a07ee72bc4f23629be923dbf6d8fcd05e27c2e0"
+    },
+    "postboot_qualified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PREFLIGHT.json",
+      "sha256": "73758a0550414ace13a4a300bfceaaaef61dba44f2fcab65191e7566fa56483e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE_QUALIFICATION.json",
+      "sha256": "f8cf2c1ab58acc47d6f847a526badd2df8170b111abd4b217d598453df45b9fa"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/RESULT.json",
+      "sha256": "bec67e2deeac0e144acf72d562b59a130bb062a1036d4c22a1222e3e2ab5a866"
+    },
+    "second_queue_proof": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-22T04:28:40.193556+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "b167ab17d0768e45a0c56afe74a2f858f1920ac1399ac9805e39dc43261c87a5"
+    },
+    "shared_boot": {
+      "dispatch": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/DISPATCH.json",
+        "sha256": "a938823c92a1739b1d8ec1343dc2f822cdd195483d39cae496d86194aa6f1be6"
+      },
+      "observation": {
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DRPILOT_20261221_001_PHYSICAL_REBOOT/BLOCKED_20261221T073402171071Z.json",
+        "sha256": "2e127d5a034dcbde06825b139dd822ce4d95240944e5f0512b5d4a5eff5514f4"
+      }
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001_SOURCE.receipt.json",
+      "sha256": "b69f0c872bde0189130c1abf201df3c04895329398b789db7442accd786fd0f8"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_F23C_20261222_001/TERMINAL.json",
+      "sha256": "329b7ed5158a1800da2fcb72c2541a01ef29e0a723e32c0b7a057c1ab93b48ca"
     },
     "training_authorized": false
   },
@@ -78935,14 +79184,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a separate F23C cold replay of the 199-row 2021 tail and first 256 rows of 2022 from warm step 2. No DEV tuning, TEST, escalation, trading or relaunch.",
-  "observed_utc": "2026-12-22T04:24:16.910435+00:00",
+  "next_action": "Qualify one 554-step 2023_recent pass from pristine INITIAL on 141736 mature 2021-22 issues. Never reuse mechanics or ten-year parameters. No DEV tuning, TEST, escalation, trading or relaunch.",
+  "observed_utc": "2026-12-22T04:30:47.585711+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_F23W_COMPLETE_CONSUMED",
+  "status": "FIRST_PASSAGE_F23C_COMPLETE_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -38,6 +38,21 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Gjenopptak over årsskiftet 2021–2022 er verifisert
+
+[F23C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
+og forbrukt. Ny prosess fra lokalt steg to. Begge stegene på 455 rader
+ga identiske tapsmålinger, støtte og gradientkontroller. Samme
+sluttilstand for vekter, AdamW og tilfeldighet som i F23W.
+WmiApSrv stanset først admisjon. Fersk kontroll bestod etter at
+prosessen var borte. Ingen omstart. Terminal `329b7ed5158a`,
+slutt `c74f57bbe5b8`, arkiv 386 og 10. Uendret kildegrunnlag.
+Se `paired_path_goal.evidence.post_hit_f23c`.
+
+**Neste steg på TRAIN.** Kvalifiser én gjennomgang fra ubrukte
+`2023_recent` med 141 736 rader og 554 steg. Ingen videreføring av
+kontrollvekter, ekstra epoker, DEV, TEST eller valg underveis.
+
 ### Årsresten på 199 rader er med i kontrollen før 2023
 
 [F23W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -48,10 +63,6 @@ referanse for gjenopptak. Samme støtte som ved INITIAL. Ingen
 utvelgelse, prognoser på 2023, DEV eller TEST. 274 tester.
 Kilde `f13dec90d`, terminal `93149afece8e`, slutt `c74f57bbe5b8`,
 arkiv 383 og 11. Se `paired_path_goal.evidence.post_hit_f23w`.
-
-**Neste steg på TRAIN.** Kvalifiser F23C i en egen prosess fra
-lokalt steg to. Krev identiske målinger og identisk sluttilstand.
-Ingen bruk av kontrollvekter til faktisk trening.
 
 ### Begge startene før 2023 er kontrollert uten vektoppdateringer
 
