@@ -38,6 +38,57 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Modellen fanget 63 av 2 006 nedganger under H1-nedtrend i andre halvår 2024
+
+[HIDDEN_GROUPS](gx1/audit/native_m5_post_hit_hidden_groups_v1.py) er
+fullført og forbrukt. HREAD forblir forkastet. Alle 18 senere måneder,
+år, samlet resultat og parvise intervaller gjenskapt fra fryste filer.
+Kun TRAIN juli–desember i hvert av årene 2022–2024. Samme kortmodell
+fra 2021 som i HREAD, fryst før hvert prøveår. Samme første treff og
+begge ordnede vendinger i de to beregningene. Ingen ny tilpasning.
+
+**H1-nedtrend ved utstedelse i 2024.** Høy H1 ADX og negativt DI-fortegn.
+4 548 planlagte, 4 376 avgjørbare. Deretter var sluttkurs ved +60 høyere
+enn ved +5 på 2 370 av disse, altså 54,16 %. Før korreksjon var snittet
+av OPP-sannsynlighetene 52,20 %, men 4 209 av 4 376 skårer ga OPP-valg
+ved terskel 50 %, altså 96,18 %. Treff på NED 3,14 %, balansert treff
+49,38 %, AUC 0,53027. Etter korreksjon var tallene 6,23 %, 49,47 %
+og 0,49677. Dette beskriver prognoser gitt kjent trend. Det er ingen
+handelsregel.
+
+**Alle fem tidsrammer ned.** Samlet ga 9 923 avgjørbare par 4 932 OPP
+og 9 103 OPP-valg før korreksjon. NED-treff 9,34 %. Isolert 2024 mangler
+støtte med bare 11 NED-valg over seks uker. Ingen slutning der.
+
+| Senere TRAIN | Med støtte av 49 | Med Brier-intervall | Høyere Brier | Størst økning, M5 til D1 |
+|---|---:|---:|---:|---|
+| 2022 | 29 | 25 | 20 | DUDDD |
+| 2023 | 31 | 30 | 14 | DUUUD |
+| 2024 | 19 | 18 | 11 | UUDDU |
+| Samlet | 44 | 44 | 29 | UUDUD |
+
+U og D er positivt og negativt DI-fortegn på M5, M15, H1, H4 og D1.
+Svakest balansert treff før korreksjon i samlet sammenligning var
+46,45 % for DUUDD, 1 305 utfall. Samme 49 grupper i tillegg til hele
+utvalget. Regimer, volatilitet, økter, tidsrammer og 1/5/10/20 % etter
+hver årsmodells tidligere PCONTRAST-grenser. Minst 100 observasjoner
+over åtte uker for begge utfall og begge valg per modell. Udefinerte
+trekk skjuler intervaller også når støttekravet er oppfylt. Gruppene
+overlapper. Rangering av svakeste punktverdier er beskrivende.
+
+186 tester, derav én etter retting av manglende historisk grunnverdi i
+syntetisk test. Kilde `0c8950aef`, terminal `13a918ca460f`, resultat
+`cc097cd3b12f`, arkiv 424 og 5. Ingen DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_hidden_groups`.
+
+**Neste steg på TRAIN.** Undersøk om tidsmessig overlapp i batcher
+kan reduseres. TEN_OVERLAP målte 6,63 ganger forventet kvadrert
+sentrert gradient ved +60 i utgangslagets konstant ved oppstart.
+Lås én deterministisk fordeling av samme modne rader innen hvert år.
+Bevar årsrester, kausale vinduer, indikatorer, mål, D1 og alle vakter.
+Mål overlapp og gradientspredning før en eventuell ny trening. Egen
+kvalifisering for mekanikk og trening. Ingen DEV, TEST eller oppskalering.
+
 ### Mindre OPP-skjevhet med fryste skjulte verdier kostet 429 riktige
 
 [HREAD](gx1/audit/native_m5_post_hit_hidden_v1.py) er fullført og forbrukt.
@@ -79,12 +130,6 @@ Gjenbrukt TRAIN. Ingen ny DEV, TEST eller uavhengig bekreftelse.
 Ny full kontroll etter naturlig stopp bestod på oppstart 113.
 Kilde `8524a7bae`, terminal `416bddff7f7f`, resultat `b420137908b8`,
 arkiv 430 og 11. Se `paired_path_goal.evidence.post_hit_hread`.
-
-**Neste steg på TRAIN.** Lukk regimeregnskapet for den forkastede
-korreksjonen på de samme senere halvårene. Gjenskap alle 18 måneder
-og bruk samme forhåndsvalgte grupper og støttekrav per årsmodell.
-Ingen ny tilpasning eller gruppeutvalg. Undersøk deretter overlapp
-i kronologiske treningsbatcher. Ingen DEV, TEST eller oppskalering.
 
 ### Ingen sikker fordel av én uke gamle data mot tre uker gamle
 
