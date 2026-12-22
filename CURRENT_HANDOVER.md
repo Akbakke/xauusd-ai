@@ -38,6 +38,45 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Siste ukes gradient ga 51 flere riktige enn bare lagret AdamW-tilstand
+
+[CLOCK_MOMENTS](gx1/audit/native_m5_post_hit_clock_moments_v1.py) er
+fullført og forbrukt. 99 973 avgjørbare prognoser i 78 senere uker.
+Gjenskapte fryst modell og beregnet ordinært utslag fra CLOCK_GRAD 002
+for hvert år og alle 36 måneder. Ingen ny kjøring gjennom modellen.
+Mellomleddet er et beregnet AdamW-steg med eksplisitt nullgradient.
+Det beholder begge innkommende momenter og stegteller. Bidraget fra
+ny gradient omfatter også det den endrer i den adaptive skaleringen.
+
+| TRAIN | Fryst, riktige | Lagret tilstand alene | Med ny gradient | Bidrag lagret | Bidrag ny |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 16 749 | 16 765 | 16 774 | +16 | +9 |
+| 2023 | 17 020 | 16 991 | 17 028 | −29 | +37 |
+| 2024 | 17 361 | 17 366 | 17 371 | +5 | +5 |
+| Samlet | 51 130 | 51 122 | 51 173 | −8 | +51 |
+
+**Ny gradient mot nullgradient.** Begge tap lavere i 26 av 36 måneder.
+Samlet Brier −22,71 [−40,81, −10,30] og loggtap −45,52 [−81,83, −20,68]
+milliondeler. AUC +0,000553 [0,000188, 0,000995]. Ved sammenligning
+med helt uendret modell omfattet alle tre intervaller null. Dette er en
+etterkontroll der vi allerede hadde sett endringen mot uendret modell.
+
+**Sju brudd på kravene.** Loggtap på OPP økte i 2022, 2023 og samlet.
+I 2024 økte tapet på NED selv om begge samlede tap falt i 11 måneder.
+Absolutt OPP-avvik økte i 2022 og 2024. I 2024 omfattet intervallet for
+AUC-endring null. 10 000 trekk av fire toukersperioder innen hvert år.
+Ingen godkjenning av ny læringsmetode eller oppskalering.
+
+202 tester. 78 analytiske gradienter, ingen oppdatering, DEV eller TEST.
+Samme siste prøve og modning som CLOCK_GRAD 002. Kilde `3dc407ee0`,
+terminal `11c47e15e432`, resultat `0d3ce8aadb10`, arkiv 408 og 5.
+Se `paired_path_goal.evidence.post_hit_clock_moments`.
+
+**Neste steg på TRAIN.** Kontroller om fordelen mot nullgradienten
+avhenger av fersk informasjon. Sammenlign én og tre uker gamle
+kildeuker på identiske senere prognoser og samme AdamW-tilstand.
+Behold tidsdelingen og vurderingskravene. Ingen trening, DEV eller TEST.
+
 ### Sammenligning ved samme klokkeslett ga ingen stabil forbedring i utgangslaget
 
 [CLOCK_GRAD](gx1/audit/native_m5_post_hit_clock_grad_v1.py) 002 er
@@ -78,12 +117,6 @@ Ingen pilot, DEV, TEST eller oppskalering.
 håndberegning under 1,74 × 10⁻¹⁸. Kilde `0b33b87c5`, terminal
 `ea3afab10abd`, resultat `46eff639ad3b`, arkiv 423 og 13.
 Se `paired_path_goal.evidence.post_hit_clock_grad`.
-
-**Neste steg på TRAIN.** Ordinært beregnet utslag ga 43 flere riktige
-enn uendret modell. Isoler ny informasjon fra forrige uke mot eksisterende
-AdamW-momentum med eksplisitt nullgradient. Bruk de samme fryste skjulte
-verdiene. Kontroller usikkerhet og retninger separat. Ingen oppdatering,
-tilpasning, DEV, TEST eller oppskalering.
 
 ### Første kontroll av gradienter ved samme klokkeslett stanset under lagring
 
