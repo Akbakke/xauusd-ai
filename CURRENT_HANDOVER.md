@@ -38,6 +38,35 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Begge startene før 2023 er kontrollert uten vektoppdateringer
+
+[F23_INITIAL](gx1/audit/native_m5_post_hit_fold_initial_v1.py) er
+avsluttet og forbrukt. Siste utfall modent 31.12.2022 kl. 22.00 UTC
+i begge løp. Alle 70 855 rader i 2021 og alle 70 881 i 2022 kvalifiserte.
+De 265 radene som ble utelatt før 2022 skal nå være med. Samme trenbare
+vekter og tilfeldig start, egne grunnrater og egen normalisering.
+
+| TRAIN | Rader | Grupper | Første treff | Motsatt treff | Sluttkurs |
+|---|---:|---:|---:|---:|---:|
+| 2021–2022 | 141 736 | 554 | 1,796659 | 2,876006 | 0,594536 |
+| 2015–2022 | 566 839 | 2 217 | 1,814032 | 2,909608 | 0,592825 |
+
+Tap per utstedelse ved start på hver sin populasjon. Identisk støtte
+i alle felles grupper. Årsrester 199 og 225. Største avvik i årstap
+mot separat beregning var 1,75 × 10⁻¹⁰. Alle 60 gradientnormer i
+utgangslaget på første og siste gruppe per år var positive. Vekter
+og tilfeldig tilstand uendret. Ingen prognoser for 2023, DEV eller TEST.
+
+176 tester etter rettelse av syntetiske årstall. Kilde `327b6b1a9`,
+terminal `c0fc78bc51cb`, resultat `a94719ae82f9`, arkiv 373 og 10.
+Se `paired_path_goal.evidence.post_hit_f23_initial`.
+
+**Neste steg på TRAIN.** Kvalifiser `2023_recent` på de samme 141 736
+radene. Kontroller gjenopptak i egen prosess over årsskiftet 2021–2022,
+deretter én gjennomgang med 554 steg fra ubrukte startvekter.
+Egen plan for hver jobb. Bevar `2023_history` og den låste sammenligningen.
+Ingen tilpasning på senere utfall, oppskalering, DEV eller TEST.
+
 ### Sju år ga bedre første treff, men svakere sannsynligheter for retning i 2022
 
 [PAIRED22](gx1/audit/native_m5_post_hit_paired22_v1.py) er avsluttet
@@ -87,12 +116,6 @@ gjenstår. Tiårsmodellens avslag på DEV står fast. 174 tester.
 Kilde `00df6b93d`, terminal `4715febb6d3c`, resultat `e6763d0c3e1c`,
 arkiv 382 og 11. 556 modellkall, uendrede vekter. Ingen DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_paired22`.
-
-**Neste steg på TRAIN.** Kontroller de fryste startene `2023_recent`
-og `2023_history` med egne grunnrater, normalisering og kun modne
-utfall før 2023. Kvalifiser hver plan separat før samme sammenligning
-for 2023 og deretter 2024. Ingen utvelgelse, endring av oppskriften,
-oppskalering, DEV-tilpasning eller TEST.
 
 ### Begge startene er trent og fryst før 2022
 
