@@ -46,7 +46,7 @@ fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
 ### Neste steg på TRAIN
 
 **Første kontroll.** Verifiser den nye fordelingen i den faktiske
-sekvensmodellen uten vektoppdateringer. Planen er ikke opprettet.
+sekvensmodellen uten vektoppdateringer. Koden for `post_hit_spread_initial` er lagt til. Kjøring og utfall følger policy.
 Bruk `allocation(n, year)` på hver årsdel **etter** at umodne rader
 er fjernet. Behold de tre tidligere startene og bruk de kronologiske
 kontrollene i `paired_path_goal.evidence`.
@@ -81,6 +81,13 @@ tre kjente køoppgavene kan godtas med verifisert null aktivitet.
 neste kontroll. Ingen handel eller utrulling.
 
 ### Langsiktig mål for markedsretning
+
+Operatørbestilling 22.12.2026. Kontroller fordelingen og etterprøv resultatet.
+Ved bestått kontroll går arbeidet videre til WARM, COLD og deretter
+kontrollert trening. Rett OPP-skjevheten uten å miste senere treff på
+noen side. Målet er stabil retning med alle genuine indikatorer og mange
+epoker på alle kvalifiserte TRAIN-år. Øk omfanget bare med støtte i målingene.
+Ingen handelsadgang.
 
 Finn ut når GX1 kan forutsi retningen fra +5 til +60 minutter i nyere
 markeder. Behold sekvensmodellen ved steg 1 109 og PCONTRAST som separate
