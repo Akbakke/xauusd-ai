@@ -38,6 +38,27 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Én gjennomgang av 2021–2023 før sammenligningen i 2024
+
+[F24R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Fra urørt INITIAL i tidsrekkefølge, 212 420 modne rader,
+831 steg, tre kontrollerte årsavslutninger. Støtten i alle tre tap stemte
+med INITIAL i alle grupper, også siste gruppe på 28. Sluttilstand
+`9c9cc5c639d7`. Median norm før klipping 2,4152. Klipping på 817 steg.
+Løpende tap per rad 1,722978 / 2,860958 / 0,597901 gjelder skiftende
+vekter. Siste vektsett må måles separat. Ingen bruk av 2024, DEV eller
+TEST og ingen oppskalering.
+
+Kilde `f0569aff3`, 362 uendrede kildefiler, 319 tester, terminal
+`bb528908c354`, resultat `2af3bf91e285`, arkiv 392 og 13. NetWatchdog
+var borte fra køen ved ny full kontroll. Begge kontroller av oppstart
+113 bestod uten aktive instanser i vedlikeholdskøen. Kjøretid 5 386 s.
+Se `paired_path_goal.evidence.post_hit_f24r`.
+
+**Neste steg på TRAIN.** Kvalifiser fryst F24_SCORE på samme 212 420
+rader med siste vektsett. Lås PCONTRAST fra samme historikk før vi
+sammenligner med lang historikk på identiske 2024-rader.
+
 ### Eksakt gjenopptak av de to siste gruppene før 2024
 
 [F24C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
@@ -47,10 +68,6 @@ på 256 og 28 rader, samme startpunkt og samme sluttilstand
 2024, DEV eller TEST. Kilde `0ada13493`, uendrede 362 kildefiler og
 319 tester, terminal `195e4d924a16`, resultat `62fbacb10127`, arkiv
 391 og 10. Se `paired_path_goal.evidence.post_hit_f24c`.
-
-**Neste steg på TRAIN.** Kvalifiser F24R fra urørt INITIAL på 212 420
-modne rader i 2021–2023. Én kronologisk gjennomgang på 831 steg.
-Hold 2024 utenfor. Ingen start fra kontrollvekter eller tiårsmodellen.
 
 ### Lagringskontroll før 2024 fullført på de siste 796 radene
 
