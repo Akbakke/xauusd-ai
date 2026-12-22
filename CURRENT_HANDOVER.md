@@ -38,6 +38,20 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Eksakt gjenopptak av de to siste gruppene før 2024
+
+[F24C](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
+forbrukt. Ny prosess fra lokalt steg 2. Identisk forløp ved steg 3 og 4
+på 256 og 28 rader, samme startpunkt og samme sluttilstand
+`cb6a996d9dd5` som F24W. Dette verifiserer gjenopptak. Ingen bruk av
+2024, DEV eller TEST. Kilde `0ada13493`, uendrede 362 kildefiler og
+319 tester, terminal `195e4d924a16`, resultat `62fbacb10127`, arkiv
+391 og 10. Se `paired_path_goal.evidence.post_hit_f24c`.
+
+**Neste steg på TRAIN.** Kvalifiser F24R fra urørt INITIAL på 212 420
+modne rader i 2021–2023. Én kronologisk gjennomgang på 831 steg.
+Hold 2024 utenfor. Ingen start fra kontrollvekter eller tiårsmodellen.
+
 ### Lagringskontroll før 2024 fullført på de siste 796 radene
 
 [F24W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -51,9 +65,6 @@ aktivering stoppet på WmiApSrv. Ny kontroll etter avsluttet prosess
 bestod på samme oppstart 113 med null aktive instanser i de tre
 køoppgavene. Kilde `e8f171119`, terminal `e967a445d440`, resultat
 `ae610fa843e3`, arkiv 388 og 11. Se `paired_path_goal.evidence.post_hit_f24w`.
-
-**Neste steg på TRAIN.** Kvalifiser F24C i egen prosess fra det lagrede
-punktet ved steg 2. Krev eksakt gjentakelse av de siste 256 og 28 radene.
 
 ### Felles startkontroll før 2024 er bestått for begge periodene
 
