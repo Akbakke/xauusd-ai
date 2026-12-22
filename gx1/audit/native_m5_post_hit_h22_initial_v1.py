@@ -182,10 +182,16 @@ def baseline(p):
     axis = p["chronology"][str(CUT)]["history"]
     start = read(p["starts"])["starts"][KEY]
 
+    return reference_losses(records, support, axis, start, p["schedule"], CUT)
+
+
+def reference_losses(records, support, axis, start, schedule, cut):
+    need(set(records) == set(support) == {str(x["year"]) for x in schedule}, "INITIAL_SUPPORT_YEARS")
+
     def total(k):
         return torch.as_tensor(np.sum([r[k] for r in records.values()], axis=0, dtype=np.int64))
 
-    upper = init.warm.cut_ns(CUT)
+    upper = init.warm.cut_ns(cut)
     refs, _, _ = init.task.references(
         total("counts"),
         total("exposures"),
@@ -198,7 +204,7 @@ def baseline(p):
         and w.digest({k: v.numpy() for k, v in refs.items()}) == start["reference_sha256"],
         "H22_PRIORS",
     )
-    for item in p["schedule"]:
+    for item in schedule:
         k = str(item["year"])
         need(
             len(support[k]) == item["batches"]
@@ -206,7 +212,7 @@ def baseline(p):
             == [int(np.sum(records[k][f])) for f in ("first_risk", "exposures", "counts")],
             "H22_SUPPORT",
         )
-    return support, init.expected(records, {KEY: axis}, first_issue_ns=upper)
+    return support, init.expected(records, {str(cut): axis}, first_issue_ns=upper)
 
 
 def partition(p, guard, item, provider):

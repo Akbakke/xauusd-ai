@@ -126,6 +126,7 @@ def _passage(repo, role, stage):
         ("post_hit_ten_overlap", "M5_FIRST_PASSAGE_POST_HIT_TEN_OVERLAP_20261221_001"),
         ("post_hit_ten_moments", "M5_FIRST_PASSAGE_POST_HIT_TEN_MOMENTS_20261221_001"),
         ("post_hit_prefix", "M5_FIRST_PASSAGE_POST_HIT_PREFIX_20261221_001"),
+        ("post_hit_f23_initial", "M5_FIRST_PASSAGE_POST_HIT_F23_INITIAL_20261222_001"),
         ("post_hit_h22_initial", "M5_FIRST_PASSAGE_POST_HIT_H22_INITIAL_20261221_001"),
         ("post_hit_prefix_initial", "M5_FIRST_PASSAGE_POST_HIT_PREFIX_INITIAL_20261221_001"),
         ("post_hit_paired22", "M5_FIRST_PASSAGE_POST_HIT_PAIRED22_20261222_001"),
