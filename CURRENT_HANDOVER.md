@@ -38,6 +38,77 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Mindre OPP-skjevhet i 2023 skjuler store avvik mellom markedsforhold
+
+[PAIRED23](gx1/audit/native_m5_post_hit_paired23_v1.py) er avsluttet og
+forbrukt. 554 modellkall, ingen oppdatering. Prognoser før åpning av
+2023-fasit. Ingen manglende rader mellom tidligere vindu og prøveåret.
+Av 70 684 TRAIN-rader var 600 utenfor planlagt klokke. Blant 70 084
+planlagte var 2 484 ukjente og 75 like ved +5 og +60. Feltet `missing`
+omfatter også de 600 utenfor planen, totalt 3 084. Like rader for alle
+tre med 33 526 opp og 33 999 ned, faktisk OPP 49,65 %.
+
+| Trening før 2023 | Balansert treff | Treff OPP / NED | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|---:|
+| 2015–2022, steg 2 217 | 51,31 % | 49,54 / 53,09 % | 0,51450 | 0,249882 | 0,692912 | −1,43 |
+| 2021–2022, steg 554 | 50,57 % | 68,20 / 32,94 % | 0,51141 | 0,250234 | 0,693616 | +17,97 |
+| PCONTRAST fra 2021–2022 | 51,27 % | 42,53 / 60,01 % | 0,51776 | 0,249757 | 0,692661 | −8,40 |
+
+Begge retningstap falt i ni måneder mot kort modell, seks mot eget
+grunnnivå og fire mot PCONTRAST. For lang modell ga 10 000 parvise
+trekk av fireukersblokker 95 % intervall 50,47–52,07 % for balansert
+treff. Forskjell i Brier mot kort modell −0,000352 [−0,000720, −0,000088].
+Mot eget grunnnivå og PCONTRAST omfatter intervallene null. Gjennomsnittlig
+absolutt månedsavvik 11,27 mot 17,84 og 9,10 prosentpoeng. Avviket for
+lang modell var −19,48 i januar og +19,74 i september. Historikklengde
+endrer også grunnrater, normalisering og antall steg.
+
+**Bevaring.** Tap for første treff falt 0,001898. Brier for NED fulgt av
+OPP falt 0,000193. OPP fulgt av NED brøt punktkravet med +0,000042
+[−0,000037, +0,000157]. Usikker endring. 40 av 49 undergrupper hadde
+støtte for sammenligning av nettverkene. Størst Brier-økning i DDDUD
+med +0,001421. Ujusterte intervaller. Samlet prøve og Holm-korreksjon
+gjenstår. Retningstapene sviktet i 2022. Ingen oppskalering.
+
+| Fryst PCONTRAST-grense | Dekning | Ulike par | OPP / NED valgt av lang modell | Balansert treff |
+|---|---:|---:|---:|---:|
+| 1 % | 1,25 % | 841 | 27 / 814 | 52,43 % |
+| 5 % | 5,31 % | 3 554 | 437 / 3 117 | 52,01 % |
+| 10 % | 9,72 % | 6 467 | 1 137 / 5 330 | 52,49 % |
+| 20 % | 19,11 % | 12 774 | 2 982 / 9 792 | 52,63 % |
+
+For få OPP-valg i første gruppe. Ingen av de tre andre har et
+Brier-intervall helt under null mot kort modell. Høy volatilitet ga
+−25,57 og New York −22,23 prosentpoeng i OPP-avvik for lang modell.
+
+**Motgående valg i flere tidsrammer.** Etterkontroll av lagrede
+gruppetall fra PAIRED22, PAIRED23 og TEN_BLOCKS. Alle 33 kombinasjoner
+av DI-fortegn inkludert nullgruppen summerer til opprinnelige tellinger.
+D og U betyr negativt og positivt DI-spenn på siste lukkede M5, M15,
+H1, H4 og D1. I 2023 valgte lang modell OPP i 85,54 % ved DDDDD og
+11,40 % ved UUUUU. Faktisk OPP var 50,18 % og 50,37 %. Samme mønster i
+2022 og gjenbrukt DEV 2025 med respektive modeller.
+
+I gjenbrukt DEV andre kvartal 2026 valgte tiårsmodellen ved steg 2 772
+OPP 12 230 ganger mot 7 886 faktiske av 16 550. DDDDD alene ga 4 355
+mot 2 216 av 4 436, med snittprognose 52,56 %. Det utgjør 2 139 av
+4 344 ekstra OPP-valg. Bare 81 NED-valg, ingen UUUUU-par. For DDDDD
+valgte steg 1 109 OPP 3 662 ganger og PCONTRAST 3 626. Beskrivende
+avstemming uten nye DEV-prognoser, årsak eller valg av filter.
+Siste DEV-utstedelse 29.06.2026 kl. 23.55 UTC. Siste modne døgnutfall
+30.06 kl. 23.55 UTC, om lag 174 døgn gammelt 22.12.2026.
+
+207 tester. Den delte leseren godkjente også den fryste 2022-rapporten.
+Kilde `128bb1072`, terminal `be3d368d85ab`, resultat `c9a61c3347fa`,
+arkiv 392 og 11. Ingen TEST, urørt bekreftelse eller økonomisk måling.
+Se `paired_path_goal.evidence.post_hit_paired23`.
+
+**Neste steg på TRAIN.** Kvalifiser INITIAL for 2024 med nøyaktig
+637 523 og 212 420 modne rader fra henholdsvis 2015 og 2021 til og
+med 2023. Samme forhåndsbundne sammenligning, separate engangsplaner
+og egne tidligere grunnrater og skaleringer. Ingen justering etter
+2022, 2023 eller gjenbrukt DEV. Ingen utvidelse til flere epoker.
+
 ### Én gjennomgang av 2015–2022 er fullført og fryst
 
 [H23S](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet
@@ -60,11 +131,6 @@ Begge modeller var under oppdatering. Ingen konklusjon om 2023.
 Kilde `1312a3b86`, terminal `9525be5ebcdb`, resultat `708577105640`,
 arkiv 399 og 16. Ingen DEV eller TEST. Se
 `paired_path_goal.evidence.post_hit_h23s`.
-
-**Neste steg på TRAIN.** Sammenlign F23R, hele historikken som ender
-ved H23S og fryst PCONTRAST på identiske klokkeslett i 2023.
-Uendrede grenser og ingen oppdateringer. Mål også usikkerhet, begge
-sider og støtte for sterke signaler.
 
 ### Vakten stanset 2015-starten før 2023 etter to verifiserte år
 
