@@ -64,8 +64,19 @@ def plan():
     return build_plan(NAME, PARENT, FILES, protocol())
 
 
+def year_contract(cut):
+    """Rows, scheduled, UP, DOWN, equal, extra context, forward calls."""
+    need(cut in (2022, 2023, 2024), "PAIRED_YEAR")
+    return {
+        2022: (70881, 70281, 33282, 34431, 51, 265, 556),
+        2023: (70684, 70084, 33526, 33999, 75, 0, 554),
+        2024: (70943, 70343, 35412, 32376, 59, 0, 556),
+    }[cut]
+
+
 def build_plan(stage, previous, files, spec):
     cut, weights = spec["year"], spec["weights"]
+    total_rows, _, _, _, _, gap_rows, calls = year_contract(cut)
     origin, pc_role, _, _ = pcfit.source(cut)
     earlier_cut = cut == YEAR
     qualification = fit.run.side(stage, "SOURCE_QUALIFICATION")
@@ -103,12 +114,12 @@ def build_plan(stage, previous, files, spec):
         diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=name)
         return lane
 
-    parent = completed("h22r" if earlier_cut else "h23s", previous)
+    parent = completed({2022: "h22r", 2023: "h23s", 2024: "h24r"}[cut], previous)
     recent = completed(pc_role[:-2] + "r", origin.PARENT)
     pc_terminal = (
         fit.earlier.PARENT
         if earlier_cut
-        else fit.boot.passage_boot(fit.boot.HISTORY23[0]).previous_terminal
+        else fit.boot.passage_boot((fit.boot.HISTORY24 if cut == 2024 else fit.boot.HISTORY23)[0]).previous_terminal
     )
     contrast = completed(pc_role, pc_terminal)
     frozen = completed(pc_role[:-2] + "_score", read(contrast["plan"])["previous_terminal"])
@@ -126,7 +137,7 @@ def build_plan(stage, previous, files, spec):
         live["source_commit"] == head
         and base["protocol"] == pre.protocol()
         and all(scope["validation"][k] == v for k, v in axis.items())
-        and axis["rows"] == (70881 if earlier_cut else 70684)
+        and axis["rows"] == total_rows
         and axis["last_target_maturity_ns"] < init.warm.cut_ns(cut + 1)
         and cal["checkpoint_sha256"] == weights["pcontrast"]
         and cal["trajectory"]["recipe"] == pcfit.recipe(cut)
@@ -157,7 +168,7 @@ def build_plan(stage, previous, files, spec):
             and tr["evaluation"] == fit.evaluation(history=earlier, cut=cut),
             "PAIRED_BUDGET",
         )
-        if not earlier_cut and earlier:
+        if cut == 2023 and earlier:
             stop = read(fit.boot.H23_STOP)
             prefix = stop["checkpoints"]["2016"]
             suffix = fit.ten.h23_suffix(tr, train["schedule"], prefix)
@@ -179,7 +190,11 @@ def build_plan(stage, previous, files, spec):
             )
             evidence.extend((fit.boot.H23_STOP, fit.boot.H23_STOP_FINAL, stop["plan"]))
         else:
-            need(out["optimizer_updates"] == steps and out["rows"] == rows, "PAIRED_COMPLETE")
+            need(
+                out["optimizer_updates"] == steps and out["rows"] == rows
+                and [x["visit"] for x in out["steps"]] == tr["visits"],
+                "PAIRED_COMPLETE",
+            )
         need(
             out["plan"] == lane["plan"]
             and train["full_epoch"]
@@ -211,7 +226,7 @@ def build_plan(stage, previous, files, spec):
         inputs[year] == read(base["label_result"])["years"][year]["output"]["arrays"]
         and read(contrast["plan"])["inputs"] == {origin.FILES[0]: inputs[origin.FILES[0]]}
         and axis["first_source_row"] - scope["recent"]["last_source_row"] - 1
-        == (265 if earlier_cut else 0)
+        == gap_rows
         and scope["history"]["last_source_row"] == scope["recent"]["last_source_row"]
         and inputs["archive"] == read(base["snapshot"])["archive"],
         "PAIRED_INPUTS",
@@ -248,7 +263,7 @@ def build_plan(stage, previous, files, spec):
         TEST_authorized=False,
         dev_scored=False,
         optimizer_updates=0,
-        maximum_native_forwards=556 if earlier_cut else 554,
+        maximum_native_forwards=calls,
         selection=False,
     )
 
@@ -327,12 +342,7 @@ def check_result(out, p):
 def check_fold(out, p, spec, files):
     cut = spec["year"]
     pcfit.source(cut)
-    expected = (
-        (70881, 70281, 33282, 34431, 51, 265, 556)
-        if cut == YEAR
-        else (70684, 70084, 33526, 33999, 75, 0, 554)
-    )
-    rows, issued, up, down, equal, context, calls = expected
+    rows, issued, up, down, equal, context, calls = year_contract(cut)
     year = out["table"]
     combined = year["overall"]
     months = year["months"]
@@ -401,10 +411,9 @@ def measure(p, guard):
 
 
 def check_tail(tail, provider, first, cut):
-    gap_rows = 265 if cut == YEAR else 0
+    gap_rows = year_contract(cut)[5]
     need(
-        cut in (2022, 2023)
-        and first > gap_rows
+        first > gap_rows
         and len(tail[0]) > 0
         and provider.issue_ns[first - gap_rows - 1] == tail[0][-1]
         and tail[0][-1] < init.warm.cut_ns(cut) <= provider.issue_ns[first],
@@ -474,7 +483,7 @@ def measure_fold(p, guard, spec, files):
     a.bookend(hist, hstate)
     a.bookend(recent, rstate)
     need(
-        n == m == 277
+        n == m == (len(rows) + a.B - 1) // a.B
         and bridge_calls == (2 if cut == YEAR else 0)
         and torch.equal(rng[0], torch.get_rng_state())
         and torch.equal(rng[1], torch.cuda.get_rng_state())

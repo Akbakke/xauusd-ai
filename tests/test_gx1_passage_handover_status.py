@@ -130,6 +130,7 @@ def _passage(repo, role, stage):
         ("post_hit_f23_initial", "M5_FIRST_PASSAGE_POST_HIT_F23_INITIAL_20261222_001"),
         ("post_hit_h22_initial", "M5_FIRST_PASSAGE_POST_HIT_H22_INITIAL_20261221_001"),
         ("post_hit_prefix_initial", "M5_FIRST_PASSAGE_POST_HIT_PREFIX_INITIAL_20261221_001"),
+        ("post_hit_paired24", "M5_FIRST_PASSAGE_POST_HIT_PAIRED24_20261222_001"),
         ("post_hit_paired23", "M5_FIRST_PASSAGE_POST_HIT_PAIRED23_20261222_001"),
         ("post_hit_f24_score", "M5_FIRST_PASSAGE_POST_HIT_F24_SCORE_20261222_001"),
         ("post_hit_f23_score", "M5_FIRST_PASSAGE_POST_HIT_F23_SCORE_20261222_001"),
