@@ -228,16 +228,19 @@ def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
     resume = role == "tresume"
     history = role in run.HISTORY22
-    recent23 = role in run.FOLD23
-    cold, full = role in ("tcold", "h22c", "f23c"), role in ("tepoch", "h22r", "f23r") or resume
+    paired = role in run.FOLD23 + run.HISTORY23
+    cold, full = role in ("tcold", "h22c", "f23c", "h23c"), role in ("tepoch", "h22r", "f23r", "h23r") or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
-    if recent23:
+    if paired:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
-        need(tr["visits"] == fold.visits(p["schedule"], full, cut=2023)
-             and tr["post_hit_recipe"] == fold.recipe(full, cut=2023), "F23_ORDER")
-        years, total, budget = (2021, 2022), fold.BUDGET["f23r"], fold.BUDGET[role]
-        expected_rows = 141736 if full else 455 if cold else 967
-        provider, model = fold.init.build(p, guard, key="2023_recent")
+        earlier = role in run.HISTORY23
+        arm = "2023_history" if earlier else "2023_recent"
+        need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=2023)
+             and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=2023), "F23_ORDER")
+        years = tuple(range(2015 if earlier else 2021, 2023))
+        total, budget = fold.BUDGET["h23r" if earlier else "f23r"], fold.BUDGET[role]
+        expected_rows = (566839 if full else 292 if cold else 804) if earlier else (141736 if full else 455 if cold else 967)
+        provider, model = fold.init.build(p, guard, key=arm)
     elif history:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         need(tr["visits"] == fold.visits(p["schedule"], full, history=True)
@@ -266,7 +269,7 @@ def measure(p, guard):
         del arrays
     records = read(p["label_result"])["years"]
     initial = read(tr["initial_result"])
-    baseline = (initial["arms"]["2023_recent"] if recent23 else initial)["years"]
+    baseline = (initial["arms"][arm] if paired else initial)["years"]
     if resume:
         states = restore_prefix(p, guard, models, opts)
     cursor = PREFIX if resume else post.RESUME if cold else 0
@@ -279,7 +282,7 @@ def measure(p, guard):
             rows, target, clock = fold.earlier.partition(p, guard, item, provider)
         else:
             rows, target, clock = init.partition(p, guard, year, records[key], provider)
-            if recent23:
+            if paired:
                 rows, target, clock = fold.init.prefix.partition((rows, target, clock), p["schedule"][years.index(year)], provider, 2023)
         data = (provider, dict(source_rows=rows), target, clock)
         for visit in tr["visits"]:
@@ -296,7 +299,7 @@ def measure(p, guard):
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role in ("twarm", "h22w", "f23w") and cursor == post.RESUME:
+            if role in ("twarm", "h22w", "f23w", "h23w") and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)

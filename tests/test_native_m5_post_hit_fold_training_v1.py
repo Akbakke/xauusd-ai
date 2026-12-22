@@ -24,8 +24,10 @@ def test_all_pre_2023_batches():
         assert {k for k in a if a[k] != b[k]} == (
             {"role", "order", "checkpoint_after"} if full else {"role", "order"}
         )
-        with pytest.raises(ValueError):
-            j.recipe(full, cut=2023, history=True)
+        candidate = j.recipe(full, cut=2023, history=True)
+        assert {k for k, v in a.items() if v != candidate[k]} == (
+            {"role", "order", "checkpoint_after"} if full else {"role", "order"}
+        )
         with pytest.raises(ValueError):
             j.visits(recent(), full, cut=2023, history=True)
     for wrong in (
@@ -44,7 +46,26 @@ def test_all_pre_2023_batches():
         j.visits(recent(), True, cut=2024)
 
 
-def test_replay_through_complete_2021_tail(monkeypatch):
+def test_eight_year_order_and_replay():
+    schedule = base.schedule()[:8]
+    full = j.visits(schedule, True, cut=2023, history=True)
+    warm = j.visits(schedule, False, cut=2023, history=True)
+    assert len(full) == 2217 and sum(v[4] for v in full) == 566839
+    assert full[-1] == [2217, 1, 2022, 276, 225] and warm == full[1382:1386]
+    assert [v[-1] for v in warm] == [256, 256, 36, 256]
+    assert j.recipe(True, cut=2023, history=True)["checkpoint_after"] == list(
+        range(2015, 2023)
+    )
+    assert (
+        j.evaluation(cut=2023, history=True)["gate"] == j.evaluation(cut=2023)["gate"]
+    )
+    for wrong in (schedule[:-1], base.schedule()[:9], schedule[1:], recent()):
+        with pytest.raises(ValueError):
+            j.visits(wrong, True, cut=2023, history=True)
+
+
+@pytest.mark.parametrize("history", [False, True])
+def test_replay_through_complete_2021_tail(monkeypatch, history):
     torch.manual_seed(1284)
     w = j.w
     batches = w.batches
@@ -65,8 +86,10 @@ def test_replay_through_complete_2021_tail(monkeypatch):
         )
 
     monkeypatch.setattr(w, "batches", cpu)
-    visits = j.visits(recent(), False, cut=2023)
-    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=2023))
+    visits = j.visits(
+        base.schedule()[:8] if history else recent(), False, history=history, cut=2023
+    )
+    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=2023, history=history))
 
     def apply(pair, cursor):
         _, _, _, idx, n = visits[cursor - 1]
@@ -82,7 +105,8 @@ def test_replay_through_complete_2021_tail(monkeypatch):
     digest = w.digest(w.snapshot(*model, 4, tr))
     cold = base.single()
     for other in (
-        j.recipe(True, cut=2023),
+        j.recipe(True, cut=2023, history=history),
+        j.recipe(False, cut=2023, history=not history),
         j.recipe(False),
         j.recipe(False, history=True),
         j.ten.recipe(False),
