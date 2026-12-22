@@ -38,6 +38,53 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Mindre OPP-skjevhet kostet 1 092 riktige prognoser
+
+[PRIOR_CLOCK](gx1/audit/native_m5_post_hit_prior_clock_v1.py) er avsluttet
+og forbrukt. Forkast fratrekket. Den fryste modellen og første og ordnet
+motsatt treff beholdes. Kun tidligere TRAIN i hvert prøveår, start 2021.
+Én prognose per tidspunkt. Trekk fra snittet av tidligere planlagte
+skårer i samme UTC-uke, femminutt i New York og M5-DI-fortegn. Ingen
+betingelse om kjent, likt eller motsatt utfall. Behold råskåren uten
+tidligere motpart. Bare de tre eksisterende årsfilene er brukt.
+
+| TRAIN | Utfall | Med historikk | OPP-valg før → etter | Faktisk OPP | Endring i riktige | Måneder med begge tap lavere |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 67 713 | 41 164 | 35,52 → 42,40 % | 49,15 % | −190 | 5 |
+| 2023 | 67 525 | 41 155 | 67,62 → 55,00 % | 49,65 % | −177 | 6 |
+| 2024 | 67 788 | 41 116 | 91,99 → 66,08 % | 52,24 % | −725 | 2 |
+| Samlet | 203 026 | 123 435 | 65,05 → 54,50 % | 50,35 % | −1 092 | 13 |
+
+127 351 av 210 708 planlagte hadde en tidligere motpart. Begge tap økte
+i hvert år, både på alle avgjørbare og på dem med motpart. Samlet
+balansert treff fra 51,02 til 50,56 %. Treff på OPP fra 66,07 til 55,05 %
+og på NED fra 35,98 til 46,06 %. AUC fra 0,51474 til 0,50734. Parvis
+endring −0,00740 [−0,01227, −0,00298]. Brier økte med 0,000169
+[0,000005, 0,000330] og loggtap med 0,000338 [0,000010, 0,000661].
+Ujusterte 95 % intervaller fra 10 000 trekk av fireukersblokker innen år.
+
+**2024.** Treff på OPP fra 92,40 til 66,58 %, NED fra 8,46 til 34,46 %.
+Snitt absolutt månedsavvik fra 39,81 til 13,86 prosentpoeng. Balansert
+treff økte usikkert fra 50,43 til 50,52 %. Brier økte 0,000465
+[0,000133, 0,000832]. Av 50 paneler hadde 28 støtte. Største økning i
+Brier var 0,001309 på 1 997 rader med M5/M15/H1 opp og H4/D1 ned.
+Gruppeforskjellene er beskrivende.
+
+190 tester, alle måneder og paneler avstemt. Kilde `eef70699e`,
+terminal `8853c1162290`, resultat `b47dcd146bb2`, arkiv 398 og 5.
+Ingen nye modellkall, trening, DEV, TEST eller oppskalering.
+Siste utstedelse i denne kontrollen var 30.12.2024 kl. 23.55 UTC,
+siste fulle modning 31.12 kl. 23.55, ca. 722 og 721 dager siden.
+Siste gjenbrukte DEV er fra juni 2026. Ingen uavhengig bekreftelse.
+Se `paired_path_goal.evidence.post_hit_prior_clock`.
+
+**Neste steg på TRAIN.** Stopp fratrekk i prognosene. Avklar om
+par ved samme klokkeslett kan lære utgangslaget å skille retninger
+mens ordinært retningsmål og bruk av modellen bevares. Skill fra
+forkastede rangeringstap. Lås én gradientkontroll med tidsdeling
+før utfall, vekt per rad ved gjentatte par og krav til overføring,
+første treff og begge vendinger. Ingen oppskalering, DEV eller TEST.
+
 ### Modellen rangerte 51,58 % av parene med motsatte utfall riktig
 
 [MATCHED_CLOCK](gx1/audit/native_m5_post_hit_matched_clock_v1.py)
@@ -70,12 +117,6 @@ og begge oppdelinger av skårene avstemt. 194 tester. Ingen ny trening,
 modellkall, DEV eller TEST. Kilde `46365ff3a`, terminal `7b5795ec7e9a`,
 resultat `cc92bf951611`, arkiv 396 og 5.
 Se `paired_path_goal.evidence.post_hit_matched_clock`.
-
-**Neste steg på TRAIN.** Prøv én forhåndslåst oversettelse til én
-prognose om gangen. Trekk fra snittet av tidligere skårer i samme uke,
-klokkeslett og M5-DI-fortegn. Behold opprinnelig skår uten historikk.
-Bare tidligere prognoser, ingen utfall som vilkår. Mål dekning, nivå,
-rang og begge retninger mot fryste kontroller. Ingen trening, DEV eller TEST.
 
 ### Det direkte globale bidraget forklarer lite av overvekten av OPP-valg i kort modell
 
