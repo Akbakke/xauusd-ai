@@ -1,4 +1,4 @@
-"""Exact pre-2023 chronological pass and 199-row year-end replay."""
+"""Exact chronological passes and cold replays at the real boundaries."""
 
 import torch
 import pytest
@@ -41,7 +41,7 @@ def test_all_pre_2023_batches():
     with pytest.raises(ValueError):
         j.visits(recent(), True)
     with pytest.raises(ValueError):
-        j.evaluation(cut=2024)
+        j.evaluation(cut=2025)
     with pytest.raises(ValueError):
         j.visits(recent(), True, cut=2024)
 
@@ -93,7 +93,8 @@ def test_eight_year_order_and_replay():
 
 
 @pytest.mark.parametrize("history", [False, True])
-def test_replay_through_complete_2021_tail(monkeypatch, history):
+@pytest.mark.parametrize("cut", [2023, 2024])
+def test_replay_through_short_tail(monkeypatch, history, cut):
     torch.manual_seed(1284)
     w = j.w
     batches = w.batches
@@ -101,7 +102,7 @@ def test_replay_through_complete_2021_tail(monkeypatch, history):
     def cpu(
         provider, pack, target, clock, index, device, *, expected_rows, sequence_only
     ):
-        assert device == "cuda:0" and sequence_only and index in (274, 275, 276, 0)
+        assert device == "cuda:0" and sequence_only and index in (273, 274, 275, 276, 0)
         return batches(
             provider,
             pack,
@@ -115,9 +116,12 @@ def test_replay_through_complete_2021_tail(monkeypatch, history):
 
     monkeypatch.setattr(w, "batches", cpu)
     visits = j.visits(
-        base.schedule()[:8] if history else recent(), False, history=history, cut=2023
+        base.schedule()[0 if history else 6 : cut - 2015],
+        False,
+        history=history,
+        cut=cut,
     )
-    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=2023, history=history))
+    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=cut, history=history))
 
     def apply(pair, cursor):
         _, _, _, idx, n = visits[cursor - 1]
@@ -133,8 +137,9 @@ def test_replay_through_complete_2021_tail(monkeypatch, history):
     digest = w.digest(w.snapshot(*model, 4, tr))
     cold = base.single()
     for other in (
-        j.recipe(True, cut=2023, history=history),
-        j.recipe(False, cut=2023, history=not history),
+        j.recipe(True, cut=cut, history=history),
+        j.recipe(False, cut=cut, history=not history),
+        j.recipe(False, cut=2023 if cut == 2024 else 2024, history=history),
         j.recipe(False),
         j.recipe(False, history=True),
         j.ten.recipe(False),
@@ -144,3 +149,30 @@ def test_replay_through_complete_2021_tail(monkeypatch, history):
     w.restore(*cold, saved, 2, tr, w.digest(saved))
     assert expected == [apply(cold, 3), apply(cold, 4)]
     assert digest == w.digest(w.snapshot(*cold, 4, tr))
+
+
+def test_pre_2024_both_paths_and_tail():
+    years = base.schedule()[:9]
+    short = j.visits(years[6:], True, cut=2024)
+    long = j.visits(years, True, cut=2024, history=True)
+    assert len(short) == 831 and sum(x[-1] for x in short) == 212420
+    assert len(long) == 2494 and sum(x[-1] for x in long) == 637523
+    assert [x[1:] for x in long[-831:]] == [x[1:] for x in short]
+    for earlier, all_visits, plan in ((True, long, years), (False, short, years[6:])):
+        trial = j.visits(plan, False, cut=2024, history=earlier)
+        assert trial == all_visits[-4:] and [x[-1] for x in trial] == [
+            256,
+            256,
+            256,
+            28,
+        ]
+        assert sum(x[-1] for x in trial[2:]) == 284
+        assert j.recipe(True, history=earlier, cut=2024)["parameters"] == j.w.OPT
+        assert j.evaluation(cut=2024, history=earlier)["gate"] == j.ten.evaluation()
+        for bad in (
+            plan[:-1],
+            plan + [base.schedule()[-1]],
+            plan[:-1] + [dict(plan[-1], tail=27)],
+        ):
+            with pytest.raises(ValueError):
+                j.visits(bad, True, history=earlier, cut=2024)

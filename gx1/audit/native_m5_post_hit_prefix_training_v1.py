@@ -10,10 +10,21 @@ run, boot, post, epoch = ten.run, ten.boot, ten.post, ten.init.epoch
 BUDGET = dict(f22w=4, f22c=2, f22r=init.STEPS, h22w=4, h22c=2, h22r=earlier.STEPS)
 YEAR = 2021
 BUDGET.update(f23w=4, f23c=2, f23r=554, h23w=4, h23c=2, h23r=2217)
+BUDGET.update(f24w=4, f24c=2, f24r=831, h24w=4, h24c=2, h24r=2494)
 
 
 def recipe(full, *, history=False, cut=2022):
-    need(cut in (2022, 2023), "FOLD_RECIPE")
+    need(cut in (2022, 2023, 2024), "FOLD_RECIPE")
+    if cut == 2024:
+        tag = "h24" if history else "f24"
+        start = 2015 if history else 2021
+        return dict(
+            ten.recipe(full),
+            role=tag + ("r" if full else "_mechanics"),
+            order=f"Mature {start}-2023 TRAIN in chronological order once" if full else
+                  "Final four groups of 2023, local AdamW cursor only",
+            checkpoint_after=list(range(start, cut)) if full else post.RESUME,
+        )
     if cut == 2023 and history:
         return dict(
             recipe(full, history=True, cut=2022),
@@ -53,7 +64,17 @@ def recipe(full, *, history=False, cut=2022):
 
 def visits(schedule, full, *, history=False, cut=2022):
     order = init.prefix.visits(schedule)
-    need(cut in (2022, 2023), "FOLD_CUTOFF")
+    need(cut in (2022, 2023, 2024), "FOLD_CUTOFF")
+    if cut == 2024:
+        prior = visits(schedule[:-1], True, history=history, cut=2023)
+        need(order[:-277] == prior and schedule[-1]["year"] == 2023
+             and schedule[-1]["rows"] == 70684
+             and len(order) == BUDGET["h24r" if history else "f24r"]
+             and sum(v[-1] for v in order) == (637523 if history else 212420)
+             and [v[2:] for v in order[-4:]] ==
+                 [[2023, 273, 256], [2023, 274, 256], [2023, 275, 256], [2023, 276, 28]],
+             "F24_ORDER")
+        return order if full else order[-4:]
     if cut == 2023 and history:
         recent = visits(schedule[-2:], True, cut=cut)
         need(
@@ -96,7 +117,15 @@ def visits(schedule, full, *, history=False, cut=2022):
 
 
 def evaluation(*, history=False, cut=2022):
-    need(cut in (2022, 2023), "FOLD_ROLE")
+    need(cut in (2022, 2023, 2024), "FOLD_ROLE")
+    if cut == 2024:
+        return dict(
+            evaluation(cut=2023),
+            role="2024_history" if history else "2024_recent",
+            scope="One pass from the earlier-only INITIAL on " + ("637523 rows from 2015" if history else
+                  "212420 rows from 2021") + " through 2023. No 2024 data.",
+            mechanics="Exact step 2 cold replay through 256 rows and the 28-row 2023 tail. Fit from INITIAL only.",
+        )
     if cut == 2023 and history:
         return dict(
             evaluation(cut=cut),
@@ -131,8 +160,13 @@ def evaluation(*, history=False, cut=2022):
 
 def make(role):
     history = role in run.HISTORY22 + run.HISTORY23
-    paired = role in run.FOLD23 + run.HISTORY23
-    if paired:
+    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24
+    if role in run.FOLD24:
+        from gx1.audit import native_m5_post_hit_f24_initial_v1 as source
+
+        stages, cut, roles = boot.FOLD24, source.CUT, run.FOLD24
+        arm, key, parent = source.KEYS[0], "f24_initial", "paired23_evidence"
+    elif paired:
         from gx1.audit import native_m5_post_hit_fold_initial_v1 as source
 
         stages, cut = boot.FOLD23, source.CUT
@@ -267,8 +301,8 @@ def make(role):
             last["replay_exact"]
             and last["role"] == cold_role
             and warm["role"] == warm_role
-            and last["rows"] == (292 if history else 455 if paired else 446)
-            and warm["rows"] == (804 if history else 967 if paired else 958)
+            and last["rows"] == (284 if cut == 2024 else 292 if history else 455 if paired else 446)
+            and warm["rows"] == (796 if cut == 2024 else 804 if history else 967 if paired else 958)
             and last["trajectory"]
             == dict(
                 tr,

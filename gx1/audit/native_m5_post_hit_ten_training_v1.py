@@ -308,20 +308,23 @@ def measure(p, guard):
     h23 = role == "h23s"
     resume = role == "tresume" or h23
     history = role in run.HISTORY22
-    paired = role in run.FOLD23 + run.HISTORY23 or h23
-    cold, full = role in ("tcold", "h22c", "f23c", "h23c"), role in ("tepoch", "h22r", "f23r", "h23r") or resume
+    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 or h23
+    cold, full = role in ("tcold", "h22c", "f23c", "h23c", "f24c"), role in ("tepoch", "h22r", "f23r", "h23r", "f24r") or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
     if paired:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         earlier = role in run.HISTORY23 or h23
-        arm = "2023_history" if earlier else "2023_recent"
-        need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=2023)
-             and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=2023), "F23_ORDER")
-        years = tuple(range(2015 if earlier else 2021, 2023))
-        total = fold.BUDGET["h23r" if earlier else "f23r"]
+        cut = 2024 if role in run.FOLD24 else 2023
+        arm = f"{cut}_history" if earlier else f"{cut}_recent"
+        need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=cut)
+             and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=cut), "FOLD_ORDER")
+        years = tuple(range(2015 if earlier else 2021, cut))
+        total = fold.BUDGET[("h" if earlier else "f") + str(cut)[2:] + "r"]
         budget = BUDGET[role] if h23 else fold.BUDGET[role]
         expected_rows = (566839 if full else 292 if cold else 804) if earlier else (141736 if full else 455 if cold else 967)
-        if h23:
+        if cut == 2024:
+            expected_rows = (637523 if earlier else 212420) if full else 284 if cold else 796
+        elif h23:
             expected_rows = 424859
         provider, model = fold.init.build(p, guard, key=arm)
     elif history:
@@ -367,7 +370,7 @@ def measure(p, guard):
         else:
             rows, target, clock = init.partition(p, guard, year, records[key], provider)
             if paired:
-                rows, target, clock = fold.init.prefix.partition((rows, target, clock), p["schedule"][years.index(year)], provider, 2023)
+                rows, target, clock = fold.init.prefix.partition((rows, target, clock), p["schedule"][years.index(year)], provider, cut)
         data = (provider, dict(source_rows=rows), target, clock)
         for visit in tr["visits"]:
             number, _, y, index, size = visit
@@ -383,7 +386,7 @@ def measure(p, guard):
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role in ("twarm", "h22w", "f23w", "h23w") and cursor == post.RESUME:
+            if role in ("twarm", "h22w", "f23w", "h23w", "f24w") and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)

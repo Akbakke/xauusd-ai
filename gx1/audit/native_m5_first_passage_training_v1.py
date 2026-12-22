@@ -118,6 +118,10 @@ def manifest(models, opts, cursor, contract):
             bound = ten.recipe(contract["post_hit_recipe"]["role"] == "tepoch")
             need(set(models) == {"sequence"}, "TEN_SEQUENCE_ONLY")
         role = contract.get("post_hit_recipe", {}).get("role")
+        if role in ("f24_mechanics", "f24r", "h24_mechanics", "h24r"):
+            from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+            bound = fold.recipe(role in ("f24r", "h24r"), history=role in ("h24_mechanics", "h24r"), cut=2024)
+            need(set(models) == {"sequence"}, "FOLD24_SEQUENCE_ONLY")
         if role in ("f23_mechanics", "f23r", "h23_mechanics", "h23r"):
             from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
             bound = fold.recipe(role in ("f23r", "h23r"), history=role in ("h23_mechanics", "h23r"), cut=2023)
