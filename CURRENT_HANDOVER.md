@@ -38,6 +38,52 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Det direkte globale bidraget forklarer lite av overvekten av OPP-valg i kort modell
+
+[FOLD_PARTS](gx1/audit/native_m5_post_hit_fold_parts_v1.py) er avsluttet
+og forbrukt. Forkast å trekke fra det direkte globale leddet. Behold alle
+tidsrammer og kontekst. Seks fryste nettverk fra før hvert måleår
+2022–2024 gjenskapte retningsskår, grunnrate, første og ordnet motsatt
+treff eksakt på alle 212 508 radene før analyse. 203 026 ulike utfall.
+Siste utstedelse 30.12.2024 kl. 23.55 UTC og modning 31.12 kl. 23.55.
+Omtrent 722 og 721 dager gamle. Kun TRAIN.
+
+| Måling i 2024 | OPP-valg | OPP-treff | NED-treff | Balansert | AUC | Brier | Loggtap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Start 2021 | 91,99 % | 92,40 % | 8,46 % | 50,43 % | 0,51104 | 0,249434 | 0,692015 |
+| Start 2021 med fratrekk | 91,89 % | 92,14 % | 8,39 % | 50,27 % | 0,50814 | 0,249624 | 0,692396 |
+| Start 2015 | 56,59 % | 57,29 % | 44,18 % | 50,74 % | 0,51073 | 0,249839 | 0,692824 |
+| Start 2015 med fratrekk | 73,21 % | 72,97 % | 26,54 % | 49,75 % | 0,50276 | 0,249824 | 0,692796 |
+
+**Start 2021 i 2024.** Faktisk 52,24 % OPP, snitt P(OPP) 52,07 %.
+Avviket i valg på +39,75 prosentpoeng består av −2,57 fra grunnraten,
++2,39 fra endringen i sannsynlighet og +39,92 fra 50 %-terskelen.
+35 460 riktige mot 35 412 ved alltid OPP. Fratrekket flyttet 1 240
+fra OPP og 1 171 til OPP. Det kostet 115 riktige. Absolutt månedsavvik
+i snitt fra 39,81 til 39,72 prosentpoeng. Samtlige fire ujusterte
+95 % intervaller for endring omfatter null. For start 2015 økte
+absolutt OPP-avvik med 16,62 [15,09, 18,49] prosentpoeng og AUC falt
+0,00797 [0,00283, 0,01398]. 10 000 parvise trekk av fireukersblokker.
+
+**Bidrag i loggodds for kort modell i 2024.** Grunnrate −0,01314,
+lært konstant +0,00124, de tre første inngangene samlet +0,04762,
+direkte globalt +0,04674 og siste ledd +0,00026. Det globale leddet sto
+for 69 % av snittforskjellen i skår mellom faktiske OPP og NED.
+Separat oppdeling med null som referanse ga +0,00014, lokalt +0,05780,
+globalt +0,08958 og samspill −0,05291. Inngangene deler informasjon.
+Oppdelingene skal ikke legges sammen og beviser ingen årsak.
+
+214 tester, 1 664 modellkall, største rekonstruksjonsfeil under
+1,36 × 10⁻⁷. Alle 36 måneder avstemt. Kilde `0472a10fb`, terminal
+`c08dfef2a5cf`, resultat `538b481442c2`, arkiv 411 og 13.
+Ingen vektendringer, DEV, TEST eller oppskalering.
+Se `paired_path_goal.evidence.post_hit_fold_parts`.
+
+**Neste steg på TRAIN.** Lås en kontroll av retningsrangering innen
+samme UTC-uke, femminutt i New York og M5-DI-fortegn. Bruk de to fryste
+historikkene, grunnrate og PCONTRAST på identiske par fra ulike dager
+uten overlapp. Ingen ny trening, terskeljustering, DEV eller TEST.
+
 ### Utvidet kontroll avdekket fire tydelige svekkelser med lang historikk
 
 [PAIRED_HOLM](gx1/audit/native_m5_post_hit_paired_holm_v1.py) er avsluttet
@@ -68,13 +114,6 @@ om uavhengig bekreftelse eller økonomisk fordel.
 syntetiske vendingssannsynligheter. Kilde `394cc2f3b`, terminal
 `046595282b82`, resultat `196055a2d4cd`, arkiv 392 og 5.
 Se `paired_path_goal.evidence.post_hit_paired_holm`.
-
-**Neste steg på TRAIN.** Ikke skaler 2015-starten. Lås én kontroll
-som deler opp retningsnivå og rangering i de seks fryste modellene med
-ren tidsdeling. Mål grunnrate, konstantledd, global og lokal kontekst
-og samspill på like rader. Bruk eksisterende beregninger der de dekker
-samme vekter og perioder. Bevar første treff og begge vendinger.
-Ingen finjustering på grupper, gjenbrukt DEV eller de 48 lukkede parene.
 
 ### Tidligere start reduserte skjevheten og tapte samlet på markedsretning
 
