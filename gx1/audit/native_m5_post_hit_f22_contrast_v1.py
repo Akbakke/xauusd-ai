@@ -1,4 +1,4 @@
-"""Past-only PCONTRAST coefficients and fixed confidence cutoffs for 2022_recent."""
+"""Past-only PCONTRAST coefficients and fixed confidence cutoffs for each recent start."""
 
 import numpy as np
 from gx1.audit import native_m5_post_hit_f22_score_v1 as src
@@ -11,19 +11,32 @@ INPUT = src.FILES[0]
 CUT = 2022
 
 
-def recipe():
+def source(cut):
+    if cut == CUT:
+        return src, ROLE, src.init.ROWS, 67440
+    need(cut == 2023, "FOLD_PC_CUTOFF")
+    from gx1.audit import native_m5_post_hit_fold_score_v1 as multi
+
+    return multi, "f23pc", multi.ROWS, 135406
+
+
+def recipe(cut=CUT):
+    origin, role, rows, _ = source(cut)
+    step = src.init.STEPS if cut == CUT else origin.STEPS
     return dict(
         pc.recipe(),
-        role=ROLE,
-        years=[CUT - 1],
+        role=role,
+        years=list(range(2021, cut)),
         dev=[],
-        baseline="2022_recent step 276 on its own 70590 mature TRAIN rows. Also report training prior and unit slopes.",
+        baseline=f"{cut}_recent step {step} on its own {rows} mature TRAIN rows. Also report training prior and unit slopes.",
         decision="Fit the existing two coefficients once. Freeze strength cutoffs on every scheduled issue. No selection, later year, DEV, TEST, trading, scaling or neural update.",
     )
 
 
-def make():
-    name = run.ROLES[ROLE]
+def make(cut=CUT):
+    origin, role, _, _ = source(cut)
+    stage = role[:-2]
+    name = run.ROLES[role]
     ctx = boot.passage_boot(name)
     qref = ref(ctx.qual_path)
     q = read(qref)
@@ -34,7 +47,7 @@ def make():
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and not q["real_models_or_data_loaded"]
         and q["cases_passed"] > 0
-        and q["recipe"] == recipe()
+        and q["recipe"] == recipe(cut)
         and q["evaluation"] == ten.evaluation()
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"]),
@@ -51,33 +64,40 @@ def make():
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     lane = ten.previous(ctx, policy)
-    score = read(lane["result"], src.ROOT / "RESULT.json")
-    plan = read(lane["plan"], src.PLAN)
+    score = read(lane["result"], origin.ROOT / "RESULT.json")
+    plan = read(lane["plan"], origin.PLAN)
     train = read(plan["parent_plan"])
     need(
-        src.check_result(score, plan)
-        and plan["protocol"] == src.protocol()
+        origin.check_result(score, plan)
+        and plan["protocol"] == origin.protocol()
         and score["plan"] == lane["plan"]
-        and plan["parent_terminal"] == src.PARENT
+        and plan["parent_terminal"] == origin.PARENT
         and lane["result"]
-        == program["decade"]["f22_score_evidence"]
-        == goal["evidence"]["post_hit_f22_score"]["result"]
-        and plan["parent_result"] == program["decade"]["f22r_evidence"]
+        == program["decade"][stage + "_score_evidence"]
+        == goal["evidence"]["post_hit_" + stage + "_score"]["result"]
+        and plan["parent_result"] == program["decade"][stage + "r_evidence"]
         and plan["prefix_result"] == program["decade"]["prefix_evidence"]
         and program["decade"]["one_epoch_gate"] == ten.evaluation()
         and not program["launch_authority"]
         and not program["regime_robustness"]["scale_authority"]
         and live["source_commit"] == head
-        and all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id"))
-        and all(live[k] == plan["metadata"]["runtime"][k] for k in ("gpu", "library_versions")),
+        and all(
+            live[k] == proof["after"][k]
+            for k in ("wsl_boot_id", "physical_windows_boot_id")
+        )
+        and all(
+            live[k] == plan["metadata"]["runtime"][k]
+            for k in ("gpu", "library_versions")
+        ),
         "F22PC_PARENT",
     )
-    inp = score["outputs"][INPUT]["arrays"]
-    h.typed(inp, src.ROOT / INPUT)
+    file = origin.FILES[0]
+    inp = score["outputs"][file]["arrays"]
+    h.typed(inp, origin.ROOT / file)
     return dict(
-        schema="gx1_2022_recent_contrast_v1",
+        schema=f"gx1_{cut}_recent_contrast_v1",
         name=name,
-        role=ROLE,
+        role=role,
         source_commit=head,
         qualification=qref,
         previous_terminal=ctx.previous_terminal,
@@ -95,20 +115,25 @@ def make():
         ],
         runtime=runtime,
         metadata=dict(runtime=live),
-        inputs={INPUT: inp},
+        inputs={file: inp},
         output_root=str(h.EVIDENCE / name),
         output_names=[pc.CK],
         trajectory=dict(
-            recipe=recipe(),
+            recipe=recipe(cut),
             prior=score["prior"],
             evaluation=ten.evaluation(),
-            axis=train["chronology"][str(CUT)]["recent"],
-            lock=read(plan["prefix_result"])["locks"][str(CUT)],
+            axis=train["chronology"][str(cut)]["recent"],
+            lock=read(plan["prefix_result"])["locks"][str(cut)],
         ),
         updates_per_arm=pc.STEPS,
         full_epoch=False,
         maximum_invocations=1,
-        execution=dict(guard_limits=run.limits(ROLE), memory="20G", swap="512M", job_class="trainer"),
+        execution=dict(
+            guard_limits=run.limits(role),
+            memory="20G",
+            swap="512M",
+            job_class="trainer",
+        ),
         TEST_authorized=False,
         scaling_authorized=False,
         dev_scored=False,
@@ -116,7 +141,8 @@ def make():
     )
 
 
-def validate_axis(d, axis, lock):
+def validate_axis(d, axis, lock, cut=CUT):
+    source(cut)
     t, issued, side = d["issue"], d["issued"], d["side"]
     need(
         t.ndim == 1
@@ -125,8 +151,10 @@ def validate_axis(d, axis, lock):
         and issued.dtype == bool
         and 0 < len(t) == axis["rows"] == lock["fit_rows"]
         and (np.diff(t) > 0).all()
-        and t[0] >= a.base.year_bounds(CUT - 1)[0]
-        and t[-1] + pre.decade.DAY == axis["last_target_maturity_ns"] < pre.init.warm.cut_ns(CUT)
+        and t[0] >= a.base.year_bounds(2021)[0]
+        and t[-1] + pre.decade.DAY
+        == axis["last_target_maturity_ns"]
+        < pre.init.warm.cut_ns(cut)
         and pre.decade.digest(t) == axis["issue_ns_sha256"]
         and int(issued.sum()) == lock["issued"]
         and pre.decade.digest(t[issued]) == lock["scheduled_sha256"]
@@ -145,8 +173,9 @@ def report(d, pred, sl):
     }
 
 
-def lock_scores(d, pred, axis, lock):
-    cuts = pre.confidence_cuts(d["issue"], pred, axis, CUT, lock)
+def lock_scores(d, pred, axis, lock, cut=CUT):
+    source(cut)
+    cuts = pre.confidence_cuts(d["issue"], pred, axis, cut, lock)
     amount = strength.confidence(pred)
     groups = {}
     for key, c in cuts.items():
@@ -166,33 +195,43 @@ def lock_scores(d, pred, axis, lock):
 
 
 def measure(p, guard):
+    cut = {"f22pc": 2022, "f23pc": 2023}[p["role"]]
+    origin, role, rows, pairs = source(cut)
+    file = origin.FILES[0]
     tr = p["trajectory"]
     prior = tr["prior"]
-    source = read(p["previous_result"])
+    frozen = read(p["previous_result"])
     need(
-        tr["recipe"] == recipe()
-        and p["role"] == ROLE
+        tr["recipe"] == recipe(cut)
+        and p["role"] == role
         and p["updates_per_arm"] == pc.STEPS == 4
         and not any(
             p[k]
-            for k in ("selection", "dev_scored", "TEST_authorized", "full_epoch", "scaling_authorized")
+            for k in (
+                "selection",
+                "dev_scored",
+                "TEST_authorized",
+                "full_epoch",
+                "scaling_authorized",
+            )
         )
-        and p["inputs"] == {INPUT: source["outputs"][INPUT]["arrays"]}
+        and p["inputs"] == {file: frozen["outputs"][file]["arrays"]}
         and p["output_names"] == [pc.CK],
         "F22PC_PLAN",
     )
-    d = a.load_named(p["inputs"][INPUT], guard, src.KEYS)
-    validate_axis(d, tr["axis"], tr["lock"])
+    d = a.load_named(p["inputs"][file], guard, origin.KEYS)
+    validate_axis(d, tr["axis"], tr["lock"], cut)
     need(
-        src.summarize(d, prior, slice(None)) == source["overall"] and len(d["issue"]) == src.init.ROWS,
+        src.summarize(d, prior, slice(None)) == frozen["overall"]
+        and len(d["issue"]) == rows,
         "F22PC_RAW",
     )
     before = w.digest(d)
     x, _ = pc.design(d, prior, None)
     keep, y, weight = pc.reweight(d["issue"], d["side"], prior)
     need(
-        len(y) == 67440
-        and set(guard["physical_payload_opens"]) == {p["inputs"][INPUT]["path"]}
+        len(y) == pairs
+        and set(guard["physical_payload_opens"]) == {p["inputs"][file]["path"]}
         and not guard["denied_attempts"],
         "F22PC_FIT_ONLY",
     )
@@ -204,20 +243,25 @@ def measure(p, guard):
     need(w.digest(back) == signature, "F22PC_SAVE")
     back["coefficients"].setflags(write=False)
     pred, probs = pc.level.conditional_close(x, back["coefficients"], prior, d["probs"])
-    cuts, groups = lock_scores(d, pred, tr["axis"], tr["lock"])
+    cuts, groups = lock_scores(d, pred, tr["axis"], tr["lock"], cut)
     overall = report(d, pred, slice(None))
-    months = {k: report(d, pred, sl) for k, sl in w._issue_months(d["issue"], CUT - 1).items()}
+    dates = (
+        w._issue_months(d["issue"], 2021)
+        if cut == CUT
+        else origin.slices(d["issue"], origin.YEARS)[1]
+    )
+    months = {k: report(d, pred, sl) for k, sl in dates.items()}
     need(
-        overall["raw"] == source["overall"]["raw"]
-        and len(months) == 12
-        and all(v["raw"] == source["months"][k]["raw"] for k, v in months.items())
+        overall["raw"] == frozen["overall"]["raw"]
+        and len(months) == 12 * (cut - 2021)
+        and all(v["raw"] == frozen["months"][k]["raw"] for k, v in months.items())
         and np.array_equal(probs[:, 0], d["probs"][:, 0])
         and w.digest(d) == before
         and w.digest(back) == signature,
         "F22PC_MATCH",
     )
     return dict(
-        role=ROLE,
+        role=role,
         trajectory=tr,
         checkpoint_sha256=signature,
         outputs={pc.CK: item},
