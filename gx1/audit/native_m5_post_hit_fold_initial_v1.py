@@ -48,9 +48,17 @@ def protocol():
     )
 
 
-def check_pair(starts, schedules, chronology, axes):
-    cut = init.warm.cut_ns(CUT)
-    first, other = (starts[k] for k in KEYS)
+def contract(holdout):
+    if holdout == CUT:
+        return KEYS, ROWS, STEPS
+    need(holdout == 2024, "PAIR_INITIAL_CUTOFF")
+    return ("2024_recent", "2024_history"), (212420, 637523), (831, 2494)
+
+
+def check_pair(starts, schedules, chronology, axes, holdout=CUT):
+    keys, counts, batches = contract(holdout)
+    cut = init.warm.cut_ns(holdout)
+    first, other = (starts[k] for k in keys)
     v = chronology["validation"]
     need(
         first["parameters_sha256"] == other["parameters_sha256"]
@@ -58,16 +66,18 @@ def check_pair(starts, schedules, chronology, axes):
         and first["reference_sha256"] != other["reference_sha256"]
         and first["output"]["arrays"] != other["output"]["arrays"]
         and v["first_issue_ns"] >= cut
-        and schedules[KEYS[1]][-len(schedules[KEYS[0]]) :] == schedules[KEYS[0]],
+        and schedules[keys[1]][-len(schedules[keys[0]]) :] == schedules[keys[0]],
         "PAIR_INITIAL_COMMON",
     )
-    for key, n, steps, start_year in zip(KEYS, ROWS, STEPS, (2021, 2015), strict=True):
+    for key, n, steps, start_year in zip(
+        keys, counts, batches, (2021, 2015), strict=True
+    ):
         axis = chronology[key.split("_")[1]]
         batch = schedules[key]
         order = prefix.visits(batch)
         pop = starts[key]["population"]
         need(
-            [x["year"] for x in batch] == list(range(start_year, CUT))
+            [x["year"] for x in batch] == list(range(start_year, holdout))
             and len(order) == steps
             and sum(t[-1] for t in order) == n
             and batch[0]["first"] == axis["first_source_row"]
@@ -99,24 +109,32 @@ def check_pair(starts, schedules, chronology, axes):
                 "PAIR_INITIAL_YEAR",
             )
         need(
-            axis["last_issue_ns"] == axes[str(CUT - 1)]["last_issue_ns"],
+            axis["last_issue_ns"] == axes[str(holdout - 1)]["last_issue_ns"],
             "PAIR_INITIAL_EDGE",
         )
 
 
 def plan():
+    return build_plan(CUT, NAME, PARENT_NAME, PARENT, protocol())
+
+
+def build_plan(holdout, stage, parent_name, terminal, spec):
+    keys, counts, batches = contract(holdout)
+    prior_key = "paired22" if holdout == CUT else "paired23"
+    qualification = ten.run.side(stage, "SOURCE_QUALIFICATION")
+    runtime = ten.run.side(stage, "RUNTIME")
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q = read(ref(QUALIFICATION))
+    q = read(ref(qualification))
     p = read(ref(h.POLICY))
     goal = p["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     ev = goal["evidence"]
-    parent = prefix.s.check.closed(p, PARENT_NAME, PARENT)
+    parent = prefix.s.check.closed(p, parent_name, terminal)
     need(
-        q["name"] == NAME
+        q["name"] == stage
         and q["source_commit"] == head
-        and q["protocol"] == protocol()
+        and q["protocol"] == spec
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and q["sources"]
@@ -127,12 +145,12 @@ def plan():
         and not program["regime_robustness"]["scale_authority"]
         and program["decade"]["one_epoch_gate"] == ten.evaluation()
         and parent["result"]
-        == program["decade"]["paired22_evidence"]
-        == ev["post_hit_paired22"]["result"],
+        == program["decade"][prior_key + "_evidence"]
+        == ev["post_hit_" + prior_key]["result"],
         "PAIR_INITIAL_PARENT",
     )
     diag.context.archive_verified(
-        parent["final_archive"], parent["plan"], "FINAL", name=PARENT_NAME
+        parent["final_archive"], parent["plan"], "FINAL", name=parent_name
     )
     origin = ev["post_hit_prefix"]
     base = read(origin["plan"], prefix.PLAN)
@@ -141,17 +159,17 @@ def plan():
     prior = read(ev["post_hit_ten_initial"]["plan"], init.PLAN)
     starts = read(base["starts"])["starts"]
     labels = read(base["label_result"])
-    live = read(ref(RUNTIME))
+    live = read(ref(runtime))
     cuda.core.future_cuda_require_runtime(live)
     split = program["regime_robustness"]["train_prefix_reconciliation"]
     schedule = prefix.schedules(cold, starts, split["folds"])
-    scope = base["chronology"][str(CUT)]
-    check_pair(starts, schedule, scope, base["axes"])
+    scope = base["chronology"][str(holdout)]
+    check_pair(starts, schedule, scope, base["axes"], holdout)
     need(
         locked["plan"] == origin["plan"]
         and origin["result"] == program["decade"]["prefix_evidence"]
         and not locked["confidence_fitted"]
-        and locked["locks"][str(CUT)]["fit_rows"] == ROWS[0]
+        and locked["locks"][str(holdout)]["fit_rows"] == counts[0]
         and base["protocol"] == prefix.protocol()
         and schedule == base["schedule"]
         and base["axes"] == cold["axes"]
@@ -178,11 +196,11 @@ def plan():
         and prior["execution"]["guard_limits"] == cuda.GUARD_LIMITS,
         "PAIR_INITIAL_SCOPE",
     )
-    years = list(range(2015, CUT))
-    files = {k: cold["inputs"][k] for k in ("archive", *KEYS, *map(str, years))}
+    years = list(range(2015, holdout))
+    files = {k: cold["inputs"][k] for k in ("archive", *keys, *map(str, years))}
     need(
         files["archive"] == read(base["snapshot"])["archive"]
-        and all(files[k] == starts[k]["output"]["arrays"] for k in KEYS)
+        and all(files[k] == starts[k]["output"]["arrays"] for k in keys)
         and all(
             files[k] == labels["years"][k]["output"]["arrays"] == prior["inputs"][k]
             for k in map(str, years)
@@ -190,16 +208,16 @@ def plan():
         "PAIR_INITIAL_FILES",
     )
     return dict(
-        name=NAME,
+        name=stage,
         source_commit=head,
-        qualification=ref(QUALIFICATION),
-        protocol=protocol(),
-        parent_terminal=PARENT,
+        qualification=ref(qualification),
+        protocol=spec,
+        parent_terminal=terminal,
         parent_plan=parent["plan"],
         parent_result=parent["result"],
         parent_final=parent["final_archive"],
         evidence=[
-            ref(RUNTIME),
+            ref(runtime),
             origin["plan"],
             origin["result"],
             base["restore_plan"],
@@ -210,40 +228,41 @@ def plan():
             base["label_result"],
         ],
         metadata=dict(runtime=live),
-        runtime=ref(RUNTIME),
+        runtime=ref(runtime),
         execution=prior["execution"],
         cublas_workspace_config=":4096:8",
         inputs=files,
-        output_root=str(ROOT),
+        output_root=str(h.EVIDENCE / stage),
         output_names=[],
         years=years,
-        schedules={k: schedule[k] for k in KEYS},
+        schedules={k: schedule[k] for k in keys},
         snapshot=base["snapshot"],
         factory=cold["factory"],
         starts=base["starts"],
         label_result=base["label_result"],
-        initial_sha256={k: starts[k]["initial_sha256"] for k in KEYS},
+        initial_sha256={k: starts[k]["initial_sha256"] for k in keys},
         support_source=base["initial"],
         axes={k: base["axes"][k] for k in map(str, years)},
-        chronology={str(CUT): scope},
+        chronology={str(holdout): scope},
         maximum_invocations=1,
         training_authorized=False,
         TEST_authorized=False,
         dev_scored=False,
         optimizer_updates=0,
-        maximum_native_forwards=sum(STEPS),
+        maximum_native_forwards=sum(batches),
         selection=False,
     )
 
 
-def baselines(p):
+def baselines(p, holdout=CUT):
+    keys, _, _ = contract(holdout)
     labels = read(p["label_result"])["years"]
     controls = read(p["support_source"])["years"]
     starts = read(p["starts"])["starts"]
-    cut = p["chronology"][str(CUT)]
-    check_pair(starts, p["schedules"], cut, p["axes"])
+    cut = p["chronology"][str(holdout)]
+    check_pair(starts, p["schedules"], cut, p["axes"], holdout)
     result = {}
-    for key in KEYS:
+    for key in keys:
         schedule = p["schedules"][key]
         axis = cut[key.split("_")[1]]
         years = [str(x["year"]) for x in schedule]
@@ -254,18 +273,21 @@ def baselines(p):
             axis,
             starts[key],
             schedule,
-            CUT,
+            holdout,
         )
     return result
 
 
-def check_result(out, p):
+def check_result(out, p, holdout=CUT):
+    keys, _, batches = contract(holdout)
     need(
-        set(out["arms"]) == set(KEYS)
+        p["years"] == list(range(2015, holdout))
+        and set(p["schedules"]) == set(keys)
+        and set(out["arms"]) == set(keys)
         and out["model_weights_unchanged"]
         and out["full_train_forward"]
         and out["initial_sha256"] == p["initial_sha256"]
-        and out["native_forwards"] == p["maximum_native_forwards"] == sum(STEPS)
+        and out["native_forwards"] == p["maximum_native_forwards"] == sum(batches)
         and 0 < out["cuda_peak_reserved_bytes"] <= cuda.core.LARGER_VRAM_MAX
         and not any(
             out[k]
@@ -281,8 +303,8 @@ def check_result(out, p):
         ),
         "PAIR_INITIAL_COMPLETE",
     )
-    checks = baselines(p)
-    for key in KEYS:
+    checks = baselines(p, holdout)
+    for key in keys:
         rows = out["arms"][key]["years"]
         support, expected = checks[key]
         need(set(rows) == set(expected), "PAIR_INITIAL_RESULTS")
@@ -293,12 +315,18 @@ def check_result(out, p):
     return True
 
 
-def measure(p, guard):
-    checks = baselines(p)
+def measure(p, guard, holdout=CUT):
+    keys, _, _ = contract(holdout)
+    need(
+        p["years"] == list(range(2015, holdout))
+        and set(p["inputs"]) == {"archive", *keys, *map(str, p["years"])},
+        "PAIR_INITIAL_INPUTS",
+    )
+    checks = baselines(p, holdout)
     provider = prefix.s.check.load_provider(p, "archive", guard)
     starts = read(p["starts"])["starts"]
     models = {}
-    for key in KEYS:
+    for key in keys:
         a.reset()
         model, before = init.cold.restore(p, key, starts[key], guard, provider)
         need(
@@ -320,14 +348,14 @@ def measure(p, guard):
             "PAIR_INITIAL_GPU",
         )
     records = read(p["label_result"])["years"]
-    arms = {k: dict(years={}) for k in KEYS}
-    for item in p["schedules"][KEYS[1]]:
+    arms = {k: dict(years={}) for k in keys}
+    for item in p["schedules"][keys[1]]:
         y = str(item["year"])
         data = prefix.partition(
             init.partition(p, guard, item["year"], records[y], provider),
             item,
             provider,
-            CUT,
+            holdout,
         )
         for key, model in models.items():
             support, expected = checks[key]
@@ -365,5 +393,5 @@ def measure(p, guard):
         scaling_authorized=False,
         economic_edge_proven=False,
     )
-    check_result(out, p)
+    check_result(out, p, holdout)
     return out
