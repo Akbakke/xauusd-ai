@@ -38,6 +38,42 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Steg 554 overvurderer OPP i 22 av 24 treningsmåneder
+
+[F23_SCORE](gx1/audit/native_m5_post_hit_fold_score_v1.py) er avsluttet
+og forbrukt. Fryst sluttvekt fra F23R, kontrollert etter 554 modellkall.
+Sammenhengende sjudagersvindu gjennom nyttår. Av 141 736 TRAIN-rader
+var 140 548 planlagte. 5 044 av disse manglet fasit, 98 var like og
+135 406 hadde ulik sluttkurs ved +5 og +60. Samme rader og tidsstempel
+for sammenligning mot egen grunnrate.
+
+| TRAIN | Balansert treff | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|
+| 2021 | 50,76 % | 0,51169 | 0,250054 | 0,693256 | +16,61 |
+| 2022 | 50,16 % | 0,50780 | 0,250506 | 0,694162 | +19,21 |
+| Samlet | 50,45 % | 0,50948 | 0,250280 | 0,693709 | +17,91 |
+| Grunnrate | 50,00 % | 0,50000 | 0,249990 | 0,693127 | |
+
+Modellen valgte OPP 91 522 ganger. 67 273 utfall var OPP.
+Snittprognosen var 51,25 % mot faktisk 49,68 %, et avvik på +1,57
+prosentpoeng. Terskelen ga ytterligere +16,34. Treff ved OPP 68,05 %,
+ved NED 32,86 %. Snitt absolutt månedsavvik 18,41 prosentpoeng.
+AUC over 0,5 i 19 måneder, lavere Brier enn grunnraten i 10.
+
+Mot samme INITIAL falt tap for første treff 3,88 % og vending 0,64 %.
+Sluttkurstapet økte 0,76 %. Gjennomsnittlig økning per utstedelse var
+0,000288 over første 12 tidspunkter og 0,004682 over de øvrige 276.
+Ved +60 var økningen 0,000552 i tapet som inkluderer lik kurs.
+
+195 tester. Kilde `06c241503`, terminal `416476343520`, resultat
+`9cd478dc2952`, arkiv 375 og 11. Ingen koeffisienttilpasning, måling
+på 2023, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_f23_score`.
+
+**Neste steg på TRAIN.** Kvalifiser fire faste Newton-steg for
+PCONTRAST på de samme fryste 2021–2022-radene. Lås 1, 5, 10 og 20 %
+ved utstedelse før noen prognose på 2023. Sammenlign senere med
+2015-starten. Ingen oppskalering, DEV-tilpasning eller TEST.
+
 ### Referansemodellen for 2023 er ferdig trent på 2021 og 2022
 
 [F23R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -59,11 +95,6 @@ gir bedre retningsprognoser. Ingen data fra 2023 brukt til læring.
 Ingen DEV eller TEST. Samme 357 kildefiler og 274 tester som F23W.
 Terminal `e5d2f9397c4c`, resultat `254af0fc0bd0`, slutt `0b820e2744d7`,
 3 598 sekunder, arkiv 387 og 12. Se `paired_path_goal.evidence.post_hit_f23r`.
-
-**Neste steg på TRAIN.** Gjenopprett og mål fryst steg 554 på alle
-141 736 tidligere utstedelser. Lås PCONTRAST og styrkegrensene kun
-fra tiden før 2023. Bevar separat start fra 2015. Ingen justering etter
-prøveår, oppskalering, DEV eller TEST.
 
 ### Gjenopptak over årsskiftet 2021–2022 er verifisert
 
