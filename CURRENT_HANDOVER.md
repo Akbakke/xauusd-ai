@@ -38,6 +38,41 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Kort modell velger OPP på 92,82 % av egne avklarte treningsrader
+
+[F24_SCORE](gx1/audit/native_m5_post_hit_f24_score_v1.py) er avsluttet og
+forbrukt. Fryst steg 831. 831 modellkall og ingen oppdatering. 212 420
+rader fra 2021–2023, 210 632 planlagte, 9 316 uten sammenlignbart utfall
+inkludert de 1 788 utenfor planen og 173 uendrede i egen kategori.
+Av 202 931 ulike par gikk 100 799 OPP og 102 132 NED. Modellen valgte
+OPP 188 357 ganger. Ingen likhet ved terskelen. Ingen 2024, DEV eller TEST.
+
+| TRAIN | Balansert treff | Treff OPP / NED | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|---:|
+| 2021 | 50,17 % | 92,83 / 7,51 % | 0,50262 | 0,250580 | 0,694311 | +42,45 |
+| 2022 | 50,10 % | 93,06 / 7,13 % | 0,50770 | 0,250941 | 0,695033 | +43,81 |
+| 2023 | 50,16 % | 92,99 / 7,33 % | 0,51557 | 0,250572 | 0,694294 | +43,18 |
+| Samlet | 50,14 % | 92,96 / 7,32 % | 0,50857 | 0,250698 | 0,694546 | +43,15 |
+
+Faktisk OPP 49,67 %, prognosesnitt 52,30 %. Nivåbidrag +2,63
+prosentpoeng, valg ved 50 % la til +40,52. OPP-avvik i 36 av 36
+måneder fra +36,13 i mai 2021 til +48,53 i juli 2022. Brier slo
+TRAIN-grunnnivået i ti måneder, AUC over 0,5 i 25. Grunnnivået
+ga samlet Brier 0,249989 og loggtap 0,693126. Skjevheten finnes
+på egne treningsrader. Oppdelingen fastslår ingen årsak.
+
+Første og motsatt treff fikk henholdsvis 4,16 og 0,73 % lavere tap enn
+INITIAL. Sluttkurstap økte 1,16 %. Samlet over radene steg det på alle
+288 horisonter. Gjennomsnittlig økning 0,000766 per rad første time og
+0,007151 senere. Fryst treningsresultat gir ingen konklusjon om 2024.
+
+231 tester, kilde `87af2813e`, terminal `1dd76cb714ec`, resultat
+`4f4cc0b8c2cd`, arkiv 379 og 11. Se `paired_path_goal.evidence.post_hit_f24_score`.
+
+**Neste steg på TRAIN.** Kvalifiser F24PC med de to avtalte koeffisientene
+på samme 2021–2023-prognoser. Lås de fire grensene før prøveåret.
+Bevar den separate lange modellen og kravene til én epoke.
+
 ### Én gjennomgang av 2021–2023 før sammenligningen i 2024
 
 [F24R](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -54,10 +89,6 @@ Kilde `f0569aff3`, 362 uendrede kildefiler, 319 tester, terminal
 var borte fra køen ved ny full kontroll. Begge kontroller av oppstart
 113 bestod uten aktive instanser i vedlikeholdskøen. Kjøretid 5 386 s.
 Se `paired_path_goal.evidence.post_hit_f24r`.
-
-**Neste steg på TRAIN.** Kvalifiser fryst F24_SCORE på samme 212 420
-rader med siste vektsett. Lås PCONTRAST fra samme historikk før vi
-sammenligner med lang historikk på identiske 2024-rader.
 
 ### Eksakt gjenopptak av de to siste gruppene før 2024
 
