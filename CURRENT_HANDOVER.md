@@ -38,6 +38,23 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Første kontroll av gradienter ved samme klokkeslett stanset under lagring
+
+[CLOCK_GRAD](gx1/audit/native_m5_post_hit_clock_grad_v1.py) 001 er
+avbrutt og forbrukt. Loggen bekrefter 832 fryste beregninger. Rapporten
+stanset i JSON-koderen. Radantallet i hver kildeuke var et NumPy-heltall.
+Gjenskapt på syntetisk kalender med den faktiske koderen. Ingen godkjent
+resultatfil. De tre foreløpige filene mangler fullføringsmanifest og
+brukes ikke. De står urørt. Ingen modelloppdatering, DEV eller TEST.
+
+219 tester før start. Kilde `813f0affc`, terminal `d868889d3bec`,
+arkiv 419 og 9. Terminalen har ingen kildeattest. Alle 376 kildehasher
+kontrollert separat etter stopp. Se `paired_path_goal.evidence.post_hit_clock_grad_abort`.
+
+**Neste steg på TRAIN.** Rett typen på radantallet og test serialisering
+av rapporten. Kvalifiser egen plan 002 med identiske innganger, vekter,
+perioder og vurderingskrav. Behold 001 lukket. Ingen trening, DEV eller TEST.
+
 ### Mindre OPP-skjevhet kostet 1 092 riktige prognoser
 
 [PRIOR_CLOCK](gx1/audit/native_m5_post_hit_prior_clock_v1.py) er avsluttet
@@ -77,13 +94,6 @@ Siste utstedelse i denne kontrollen var 30.12.2024 kl. 23.55 UTC,
 siste fulle modning 31.12 kl. 23.55, ca. 722 og 721 dager siden.
 Siste gjenbrukte DEV er fra juni 2026. Ingen uavhengig bekreftelse.
 Se `paired_path_goal.evidence.post_hit_prior_clock`.
-
-**Neste steg på TRAIN.** Stopp fratrekk i prognosene. Avklar om
-par ved samme klokkeslett kan lære utgangslaget å skille retninger
-mens ordinært retningsmål og bruk av modellen bevares. Skill fra
-forkastede rangeringstap. Lås én gradientkontroll med tidsdeling
-før utfall, vekt per rad ved gjentatte par og krav til overføring,
-første treff og begge vendinger. Ingen oppskalering, DEV eller TEST.
 
 ### Modellen rangerte 51,58 % av parene med motsatte utfall riktig
 

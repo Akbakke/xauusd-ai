@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,8 +5505,8 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_20261222_001/TERMINAL.json",
-        "sha256": "8853c116229001408c014d94db4bd9594869e8f3764ac80991bacf4a99664682"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+        "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
       },
       "latest_terminal_evidence_gaps": [
         "a qualified single learning change and matched fit with exact admission",
@@ -5514,9 +5514,9 @@
         "fresh causally qualified period with comparable costs",
         "independent direction and executable net over all four comparators"
       ],
-      "latest_terminal_evidence_scope": "Rejected prior clock subtraction on earlier-only TRAIN folds. Bias fell, 1092 fewer correct overall including 725 in 2024. Both proper losses rose in all years. Original forecasts and controls retained. No model or DEV change.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_prior_clock",
+      "latest_terminal_evidence_scope": "Abort publishing the report. All 832 frozen passes logged. No result manifest, outputs invalid for reuse. Terminal and claim consumed. No training, DEV, TEST, selection or scaling.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_post_hit_clock_grad",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -10710,6 +10710,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
           "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_clock_grad_20261222_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/CLAIM.json",
+          "sha256": "dfdb6eead981f59a6f43fed0b1f9f1114d84045342377d58b2183994a2ade64a"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_CUDA_PREFLIGHT.json",
+          "sha256": "ced85a9f5db3764a6d1579fa4d9945da46194b7fc4b130a6e2573aad341395c3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_FINAL.receipt.json",
+          "sha256": "3d4a18f18ff22bd471168f96b9218eaf417e2243f226f7fce06e67ff8adda1c4"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PLAN.json",
+          "sha256": "8477a8ddc60b1f1d310dd8968cd6cef7990bfa5cb29b73a615f3c8f91b85271b"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PREFLIGHT.json",
+          "sha256": "ff5e07b9c1c3f4c4545626374a2310ca1ce31d349598d6d7d9f8766f41c188dc"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2bc21c2c194ae6040b5695236d8399749494e6141bde748b300b1ea15bdc3ed2"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE.receipt.json",
+          "sha256": "eb16935cec995d0d93bee8ab52acba31a4894b85825c3366fb9f7793e747f5b6"
+        },
+        "state": "ABORTED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+          "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
         },
         "training_authorized": false
       },
@@ -18890,7 +18931,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop score subtraction. Prebind a TRAIN-only check of whether earlier-only same-clock comparisons can teach the direction head while retaining its original marginal objective and unmodified inference. Contrast against the rejected rank designs, verify disjoint target clocks, pair weighting, gradient transfer and first and opposite hit preservation before qualifying any fit. No threshold tuning, DEV, TEST, trading or scaling.",
+      "next_action": "Correct NumPy int64 cycle row count in the result encoder input. Test full report serialization and qualify a distinct frozen plan with identical protocol and inputs. No reuse of unmanifested output or relaunch of 001. No fitting, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -18972,7 +19013,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-22T19:26:09.235994+00:00",
+      "observed_utc": "2026-12-22T19:46:46.847953+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -19016,13 +19057,17 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop score subtraction. Prebind a TRAIN-only check of whether earlier-only same-clock comparisons can teach the direction head while retaining its original marginal objective and unmodified inference. Contrast against the rejected rank designs, verify disjoint target clocks, pair weighting, gradient transfer and first and opposite hit preservation before qualifying any fit. No threshold tuning, DEV, TEST, trading or scaling.",
+        "current_milestone": "Correct NumPy int64 cycle row count in the result encoder input. Test full report serialization and qualify a distinct frozen plan with identical protocol and inputs. No reuse of unmanifested output or relaunch of 001. No fitting, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
           "decade": {
             "annual_tails": true,
             "batches_one_joint_pass": 2772,
+            "clock_grad_abort": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+              "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
+            },
             "comparison": "Keep the original +5 to +60 post-hit objective and all genuine inputs. Test additional years against a recent-only control on the same later issues, holding preprocessing scope causal, seed, architecture, optimizer, effective batch, scoring and checkpoint schedule fixed. Report both data passes and optimizer updates. No tuning on the 48 diagnostic pairs.",
             "date": "2026-12-21",
             "eligibility": "Qualify labels, starting states and earlier-only normalization independently before training. Validate in order on 2022, 2023, 2024 with fresh prefix statistics. Reused DEV 2025 and H1 2026 remain outside TRAIN. First epoch before any escalation. Freeze score and overfit gates before each separately qualified stage. Never infer edge from TRAIN.",
@@ -51184,6 +51229,62 @@
             "training_authorized": false,
             "wall_seconds": 64.6952382840027
           },
+          "post_hit_clock_grad_abort": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/CLAIM.json",
+              "sha256": "dfdb6eead981f59a6f43fed0b1f9f1114d84045342377d58b2183994a2ade64a"
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_CUDA_PREFLIGHT.json",
+              "sha256": "ced85a9f5db3764a6d1579fa4d9945da46194b7fc4b130a6e2573aad341395c3"
+            },
+            "decision": "ABORTED_CONSUMED_NO_RESULT",
+            "dev_scored": false,
+            "failure": "Object of type int64 is not JSON serializable",
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_FINAL.receipt.json",
+              "sha256": "3d4a18f18ff22bd471168f96b9218eaf417e2243f226f7fce06e67ff8adda1c4"
+            },
+            "final_members": 9,
+            "independent_confirmation": false,
+            "model_forwards": 832,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PLAN.json",
+              "sha256": "8477a8ddc60b1f1d310dd8968cd6cef7990bfa5cb29b73a615f3c8f91b85271b"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PREFLIGHT.json",
+              "sha256": "ff5e07b9c1c3f4c4545626374a2310ca1ce31d349598d6d7d9f8766f41c188dc"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE_QUALIFICATION.json",
+              "sha256": "2bc21c2c194ae6040b5695236d8399749494e6141bde748b300b1ea15bdc3ed2"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE.receipt.json",
+              "sha256": "eb16935cec995d0d93bee8ab52acba31a4894b85825c3366fb9f7793e747f5b6"
+            },
+            "source_commit": "813f0affc5e377a8ae1440986bdc9c63f9fc03ab",
+            "source_hashes_verified_after_stop": 376,
+            "source_members": 419,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+              "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
+            },
+            "test_data_used": false,
+            "trainer_stdio": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/.M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001.trainer.nPdulJiH.log",
+              "sha256": "1d4c1c26d4da41ee58e5d07305f2bc5f0aaae37d874303957bd29b033547382e"
+            },
+            "unverified_outputs": [
+              "CLOCK_HEAD_2022.npz",
+              "CLOCK_HEAD_2023.npz",
+              "CLOCK_HEAD_2024.npz"
+            ],
+            "wall_seconds": 518.8573727920011
+          },
           "post_hit_context": {
             "checkpoint_sha256": "51c90cd4776c8e4f913fb8f5625d97b70289c6a311f7dd533e1fdb3ce1bb3793",
             "decision": "REJECT_DIRECT_GLOBAL_REMOVAL_AUC_DOWN_IN_ALL_WINDOWS",
@@ -67696,9 +67797,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -69099,8 +69200,8 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_20261222_001/TERMINAL.json",
-      "sha256": "8853c116229001408c014d94db4bd9594869e8f3764ac80991bacf4a99664682"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+      "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
     },
     "latest_terminal_evidence_gaps": [
       "a qualified single learning change and matched fit with exact admission",
@@ -69108,9 +69209,9 @@
       "fresh causally qualified period with comparable costs",
       "independent direction and executable net over all four comparators"
     ],
-    "latest_terminal_evidence_scope": "Rejected prior clock subtraction on earlier-only TRAIN folds. Bias fell, 1092 fewer correct overall including 725 in 2024. Both proper losses rose in all years. Original forecasts and controls retained. No model or DEV change.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_prior_clock",
+    "latest_terminal_evidence_scope": "Abort publishing the report. All 832 frozen passes logged. No result manifest, outputs invalid for reuse. Terminal and claim consumed. No training, DEV, TEST, selection or scaling.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_post_hit_clock_grad",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -69123,7 +69224,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop score subtraction. Prebind a TRAIN-only check of whether earlier-only same-clock comparisons can teach the direction head while retaining its original marginal objective and unmodified inference. Contrast against the rejected rank designs, verify disjoint target clocks, pair weighting, gradient transfer and first and opposite hit preservation before qualifying any fit. No threshold tuning, DEV, TEST, trading or scaling.",
+    "next_action": "Correct NumPy int64 cycle row count in the result encoder input. Test full report serialization and qualify a distinct frozen plan with identical protocol and inputs. No reuse of unmanifested output or relaunch of 001. No fitting, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -69175,7 +69276,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-22T19:26:09.235994+00:00",
+    "observed_utc": "2026-12-22T19:46:46.847953+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -69445,9 +69546,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -74508,6 +74609,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_BIAS_20261221_001/TERMINAL.json",
       "sha256": "6149e0cddb85467066e5b7949bcd8270b59041757e003f083ac42945a4dbc9cf"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_clock_grad_20261222_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/CLAIM.json",
+      "sha256": "dfdb6eead981f59a6f43fed0b1f9f1114d84045342377d58b2183994a2ade64a"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_CUDA_PREFLIGHT.json",
+      "sha256": "ced85a9f5db3764a6d1579fa4d9945da46194b7fc4b130a6e2573aad341395c3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_FINAL.receipt.json",
+      "sha256": "3d4a18f18ff22bd471168f96b9218eaf417e2243f226f7fce06e67ff8adda1c4"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PLAN.json",
+      "sha256": "8477a8ddc60b1f1d310dd8968cd6cef7990bfa5cb29b73a615f3c8f91b85271b"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_PREFLIGHT.json",
+      "sha256": "ff5e07b9c1c3f4c4545626374a2310ca1ce31d349598d6d7d9f8766f41c188dc"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2bc21c2c194ae6040b5695236d8399749494e6141bde748b300b1ea15bdc3ed2"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001_SOURCE.receipt.json",
+      "sha256": "eb16935cec995d0d93bee8ab52acba31a4894b85825c3366fb9f7793e747f5b6"
+    },
+    "state": "ABORTED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_001/TERMINAL.json",
+      "sha256": "d868889d3bec8af5348cda6819a12662a521ce1e9c745fda8db72e0f3ea91e6e"
     },
     "training_authorized": false
   },
@@ -86362,14 +86504,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop score subtraction. Prebind a TRAIN-only check of whether earlier-only same-clock comparisons can teach the direction head while retaining its original marginal objective and unmodified inference. Contrast against the rejected rank designs, verify disjoint target clocks, pair weighting, gradient transfer and first and opposite hit preservation before qualifying any fit. No threshold tuning, DEV, TEST, trading or scaling.",
-  "observed_utc": "2026-12-22T19:26:09.235994+00:00",
+  "next_action": "Correct NumPy int64 cycle row count in the result encoder input. Test full report serialization and qualify a distinct frozen plan with identical protocol and inputs. No reuse of unmanifested output or relaunch of 001. No fitting, DEV, TEST or scaling.",
+  "observed_utc": "2026-12-22T19:46:46.847953+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_COMPLETE_REJECT",
+  "status": "FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_ABORTED_CONSUMED_NO_RESULT",
   "tf32_allowed": false,
   "training_enabled": false
 }
