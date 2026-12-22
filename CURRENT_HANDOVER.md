@@ -38,6 +38,52 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### PCONTRAST demper samlet skjevhet, men sterkeste gruppe skifter side
+
+[F23PC](gx1/audit/native_m5_post_hit_f22_contrast_v1.py) er avsluttet
+og forbrukt. Fire faste Newton-steg på 135 406 ulike kjente utfall fra
+2021 og 2022. Nettverket, første treff, vendinger og sannsynlighet
+for lik kurs uendret. Grensene ble fryst på alle 140 548 planlagte
+prognoser. Alle resultater her er på treningsgrunnlaget.
+
+| Mål | Steg 554 | Begge helninger lik én | PCONTRAST |
+|---|---:|---:|---:|
+| OPP-avvik, prosentpoeng | +17,91 | −4,21 | −7,75 |
+| Snitt absolutt månedsavvik, prosentpoeng | 18,41 | 5,64 | 8,01 |
+| Balansert treff | 50,45 % | 50,80 % | 50,81 % |
+| AUC | 0,50948 | 0,51147 | 0,51146 |
+| Brier | 0,250280 | 0,249951 | 0,249883 |
+| Loggtap | 0,693709 | 0,693049 | 0,692913 |
+
+PCONTRAST valgte OPP 56 782 ganger mot 67 273 faktiske. Treff ved
+OPP 42,75 % og ved NED 58,87 %. Endring i absolutt skjevhet fra
+råmodellen ble gunstig, men korreksjonen passerte null.
+
+| Målgruppe | OPP-valg | NED-valg | Kjente ulike par | Balansert treff |
+|---|---:|---:|---:|---:|
+| 1 % | 23 | 1 383 | 1 330 | 49,64 % |
+| 5 % | 538 | 6 490 | 6 701 | 50,94 % |
+| 10 % | 1 700 | 12 355 | 13 349 | 51,46 % |
+| 20 % | 5 351 | 22 759 | 26 663 | 51,89 % |
+
+Før 2022 ga første gruppe 692 OPP og 9 NED på 701 planlagte.
+Før 2023 er bare 23 av 1 406 OPP. Blant de 1 330 ulike parene
+ga PCONTRAST 724 riktige, mens 731 gikk ned. Mangler støtte for
+OPP-valg. Dette er to ulike tilpasninger og populasjoner.
+Ingen konklusjon om generalisering eller endring av terskler.
+
+273 tester. Kilde `e231d2397`, terminal `ab0f0098d764`, resultat
+`7dad3c21c355`, modell `3d79c8647a73`, arkiv 382 og 11.
+Ingen prognoser på 2023, DEV eller TEST. Se
+`paired_path_goal.evidence.post_hit_f23pc`.
+
+**Neste steg på TRAIN.** Bruk verifisert `2023_history` fra
+F23_INITIAL. Kontroller gjenopptak over 36-radersgruppen i 2019
+og starten av 2020. Kvalifiser deretter én gjennomgang av 566 839
+modne rader over 2 217 steg. Behold de tre sluttmodellene og grensene
+fryst før felles sammenligning i 2023. Ingen valg, ekstra epoker,
+DEV-tilpasning eller TEST.
+
 ### Steg 554 overvurderer OPP i 22 av 24 treningsmåneder
 
 [F23_SCORE](gx1/audit/native_m5_post_hit_fold_score_v1.py) er avsluttet
@@ -68,11 +114,6 @@ Ved +60 var økningen 0,000552 i tapet som inkluderer lik kurs.
 195 tester. Kilde `06c241503`, terminal `416476343520`, resultat
 `9cd478dc2952`, arkiv 375 og 11. Ingen koeffisienttilpasning, måling
 på 2023, DEV eller TEST. Se `paired_path_goal.evidence.post_hit_f23_score`.
-
-**Neste steg på TRAIN.** Kvalifiser fire faste Newton-steg for
-PCONTRAST på de samme fryste 2021–2022-radene. Lås 1, 5, 10 og 20 %
-ved utstedelse før noen prognose på 2023. Sammenlign senere med
-2015-starten. Ingen oppskalering, DEV-tilpasning eller TEST.
 
 ### Referansemodellen for 2023 er ferdig trent på 2021 og 2022
 
