@@ -38,6 +38,50 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Lengre historikk reduserte OPP-skjevhet i 2024 og strøk på retningstap og NED deretter OPP
+
+[PAIRED24](gx1/audit/native_m5_post_hit_paired24_v1.py) er avsluttet
+og forbrukt. 556 modellkall før åpning av utfall, ingen oppdatering.
+Av 70 943 TRAIN-rader var 600 utenfor planlagt klokke. Av de 70 343
+planlagte var 2 496 ukjente og 59 like fra +5 til +60. På 67 788
+ulike par gikk 35 412 OPP og 32 376 NED, faktisk OPP 52,24 %.
+
+| Trening før 2024 | Balansert treff | Treff OPP / NED | AUC | Brier | Loggtap | OPP-avvik i prosentpoeng |
+|---|---:|---:|---:|---:|---:|---:|
+| 2015–2023, steg 2 494 | 50,74 % | 57,29 / 44,18 % | 0,51073 | 0,249839 | 0,692824 | +4,35 |
+| 2021–2023, steg 831 | 50,43 % | 92,40 / 8,46 % | 0,51104 | 0,249434 | 0,692015 | +39,75 |
+| PCONTRAST fra 2021–2023 | 50,76 % | 36,52 / 65,00 % | 0,51081 | 0,250050 | 0,693248 | −16,44 |
+
+Gjennomsnittlig OPP-sannsynlighet 50,33 / 52,07 / 49,70 %. OPP-valg
+56,59 / 91,99 / 35,80 %. Snitt absolutt månedsavvik 6,74 / 39,81 / 16,37
+prosentpoeng. Lang modell fra −7,44 i april til +18,46 i februar.
+Når alle fem tidsrammer pekte ned, valgte kort modell OPP 2 839 av
+2 859 ganger. Lang modell valgte OPP 2 118 ganger, faktisk 1 575.
+
+**Låste krav.** Lang modell slo kort på begge retningstap i fire måneder,
+eget grunnnivå i ni og PCONTRAST i åtte. For året økte Brier med 0,000404
+[−0,000055, +0,000972] og loggtap med 0,000809 [−0,000111, +0,001944]
+mot kort modell. Ujusterte 95 % intervaller fra 10 000 parvise trekk av
+fireukersblokker. Første treff bedre med −0,001693. OPP fulgt av NED
+−0,000074. NED fulgt av OPP +0,000188 [+0,000092, +0,000313]. Dermed
+strøk både primærkravet og bevaring. 27 av 49 undergrupper med støtte,
+størst Brier-økning i UDUUU (+0,001540). Ingen oppskalering.
+
+| PCONTRAST-grense | Faktisk dekning | Ulike par | OPP / NED valgt av lang modell | Balansert treff |
+|---|---:|---:|---:|---:|
+| 1 % | 0,50 % | 352 | 4 / 348 | 49,51 % uten støtte |
+| 5 % | 3,91 % | 2 731 | 193 / 2 538 | 50,78 % |
+| 10 % | 7,65 % | 5 316 | 864 / 4 452 | 50,83 % |
+| 20 % | 15,33 % | 10 384 | 2 885 / 7 499 | 50,58 % |
+
+229 tester. Kilde `c473c3b21`, terminal `6b9f730bfdf0`, resultat
+`aa73933aeaaa`, arkiv 392 og 11. Ingen DEV, TEST, uavhengig bekreftelse
+eller økonomisk konklusjon. Se `paired_path_goal.evidence.post_hit_paired24`.
+
+**Neste steg på TRAIN.** Kvalifiser samlet vurdering av de tre fryste
+prøveårene 2022–2024, fireukersblokker innen hvert år og Holm-korreksjon.
+Ingen nye modellkall eller tilpasninger. Behold alle stoppkrav.
+
 ### Lang modell før 2024 er fryst ved steg 2 494
 
 [H24R](gx1/audit/native_m5_post_hit_ten_training_v1.py) er avsluttet og
@@ -52,10 +96,6 @@ på skiftende vekter og ulik historikk. Ingen 2024, DEV eller TEST.
 Kilde `d4488de0e`, uendrede 363 kildefiler og 339 tester, terminal
 `2a6da7be1227`, resultat `c4ed83817e6c`, arkiv 395 og 19.
 Se `paired_path_goal.evidence.post_hit_h24r`.
-
-**Neste steg på TRAIN.** Kvalifiser PAIRED24 med begge fryste nettverk,
-PCONTRAST og forhåndslåste styrkegrenser. Bruk identiske 2024-tidspunkter.
-Kontroller vendinger og usikkerhet før samlet vurdering av 2022–2024.
 
 ### Gjenopptak kontrollert for begge startene før 2024
 
