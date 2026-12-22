@@ -38,6 +38,44 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Utvidet kontroll avdekket fire tydelige svekkelser med lang historikk
+
+[PAIRED_HOLM](gx1/audit/native_m5_post_hit_paired_holm_v1.py) er avsluttet
+og forbrukt. Egen presisjonskontroll av samme 1 000 sammenligninger
+etter at vi fant begrensningen ved 10 000 trekk. Alle 785 opprinnelige
+målbare p-verdier gjenskapt eksakt. Én million parvise trekk innen år.
+De 215 uavklarte forble uavklarte. Ytterligere 20 tester fikk minst ett
+tomt trekk i fire M5–D1-grupper. Alle 235 teller med p = 1 i korreksjonen.
+Uavhengig kontroll av sortering og Holm-justering for de 765 målbare.
+Ingen nye prognoser, vekter, treningsvalg, DEV eller TEST.
+
+| År og gruppe | Tapsmål | Økning fra kort til lang | Holm-p | Følsomhet for trekningene |
+|---|---|---:|---:|---:|
+| 2024 New York | Brier NED deretter OPP | 0,0007145 | 0,0010 | 0,0000–0,0038 |
+| 2022 sterkeste 10 % | Brier retning | 0,0017744 | 0,0040 | 0,0010–0,0088 |
+| 2022 sterkeste 10 % | Loggtap retning | 0,0035661 | 0,0040 | 0,0010–0,0088 |
+| 2022 utenfor de tre øktene | Brier OPP deretter NED | 0,0020154 | 0,0130 | 0,0068–0,0209 |
+| Samlet utenfor de tre øktene | Brier OPP deretter NED | 0,0009311 | 0,0478 | 0,0352–0,0622 |
+
+Fem utslag ved 0,05. De fire første holder seg under grensen ved
+Holm-justering av marginale Wilson-grenser for simuleringsstøy. Siste
+rad er følsom for trekningene. Dette sier bare noe om trekningenes
+presisjon. New York har 25 723 vurderbare forløp for vendinger i 2024.
+Ingen endring av primærintervaller eller stoppbeslutning. Ingen påstand
+om uavhengig bekreftelse eller økonomisk fordel.
+
+191 tester bestått, inkludert to nye kontroller etter rettelse av
+syntetiske vendingssannsynligheter. Kilde `394cc2f3b`, terminal
+`046595282b82`, resultat `196055a2d4cd`, arkiv 392 og 5.
+Se `paired_path_goal.evidence.post_hit_paired_holm`.
+
+**Neste steg på TRAIN.** Ikke skaler 2015-starten. Lås én kontroll
+som deler opp retningsnivå og rangering i de seks fryste modellene med
+ren tidsdeling. Mål grunnrate, konstantledd, global og lokal kontekst
+og samspill på like rader. Bruk eksisterende beregninger der de dekker
+samme vekter og perioder. Bevar første treff og begge vendinger.
+Ingen finjustering på grupper, gjenbrukt DEV eller de 48 lukkede parene.
+
 ### Tidligere start reduserte skjevheten og tapte samlet på markedsretning
 
 [PAIRED_POOL](gx1/audit/native_m5_post_hit_paired_pool_v1.py) er avsluttet
@@ -79,10 +117,6 @@ Opprinnelig vurdering bevart. Egen presisjonskontroll forhåndslåst
 i `direction_program.decade.paired_holm_diagnostic`. Ingen ny primærtest.
 186 tester, kilde `75681b0e7`, terminal `1ece119df385`, resultat
 `4575dde10423`, arkiv 386 og 5. Se `paired_path_goal.evidence.post_hit_paired_pool`.
-
-**Neste steg på TRAIN.** Kvalifiser én separat presisjonskontroll med
-1 000 000 trekk på alle 1 000 celler. Gjenskap de første 10 000 for
-hvert år og samlet. Ingen ny trening, DEV, TEST eller utvelgelse.
 
 ### Lengre historikk reduserte OPP-skjevhet i 2024 og strøk på retningstap og NED deretter OPP
 
