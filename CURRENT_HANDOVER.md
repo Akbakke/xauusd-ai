@@ -38,6 +38,21 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Gjenopptak av 2015-starten før 2023 er verifisert
+
+[H23C](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Ny prosess fra lokalt steg to. De siste 36 radene i
+2019 og de første 256 i 2020 ga identiske målinger og sluttilstand
+ved steg fire. Henvisningen til F23C i tidligere fritekst er rettet
+til H23C. Kjøringen var bundet til H23W. Ingen prognoser på 2023,
+DEV eller TEST. 294 tester gjenbrukt med identiske kilder. Terminal
+`1493cf968855`, slutt `e2224d9866dd`, arkiv 390 og 10.
+Se `paired_path_goal.evidence.post_hit_h23c`.
+
+**Neste steg på TRAIN.** Kvalifiser H23R fra urørt INITIAL for
+`2023_history`. Én gjennomgang av 566 839 modne rader i 2015–2022
+med 2 217 steg. F23R og PCONTRAST forblir fryst.
+
 ### Starten fra 2015 er kontrollert over den korteste årsresten
 
 [H23W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
@@ -47,10 +62,6 @@ i 2019 og 2020. Kontrollpunkt etter to grupper på 256. Resterende
 2023, DEV eller TEST. 294 tester. Kilde `08d6e3a02`, terminal
 `667209326356`, slutt `e2224d9866dd`, arkiv 388 og 11.
 Se `paired_path_goal.evidence.post_hit_h23w`.
-
-**Neste steg på TRAIN.** Kvalifiser H23C fra lokalt steg to i ny
-prosess. Kontroller alle målinger og hele tilstanden etter de siste
-292 radene. Bevar alle referanser.
 
 ### PCONTRAST demper samlet skjevhet, men sterkeste gruppe skifter side
 
