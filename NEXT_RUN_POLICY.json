@@ -5509,10 +5509,10 @@
         "sha256": "d3d1bc1e7fefbb4d01fd430ebf7beb777df33fed485720a2d87ef3d0de889c62"
       },
       "latest_terminal_evidence_gaps": [
-        "a qualified single learning change and matched fit with exact admission",
-        "reused TRAIN is not independent confirmation",
-        "fresh causally qualified period with comparable costs",
-        "independent direction and executable net over all four comparators"
+        "Spread order has no zero-update sequence replay, warm/cold restore proof or matched one-pass result yet. The gradient diagnostic alone does not establish improved forecasts.",
+        "Verify +5 and +10 sensitivity, first hit, ordered reversals, both recalls, monthly call bias and probability losses across later TRAIN years and regimes. No upscaling qualified.",
+        "Reused TRAIN and DEV do not confirm current generalization. No newer untouched period outside sealed TEST qualified.",
+        "No independent direction advantage or net edge after all costs vs FLAT, HOLD, LONG and local continuation."
       ],
       "latest_terminal_evidence_scope": "No fit. At INITIAL centered batch power rose 25.03 and 22.55 percent at +5 and +10. It fell 86.135 percent at +60. The frozen head weights in the three earlier-only TRAIN folds show decreases in centered +60 gradient power of 85 to 89 percent. No actual optimizer trajectory, directional improvement, DEV or scale inferred.",
       "latest_terminal_exit_code": 0,
@@ -19240,7 +19240,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify exact same sequence inputs, zero-residual INITIAL, support and targets for one fixed order on the recent 2021 prefixes before 2022, 2023 and 2024. Keep the original order control, seed, true tails, optimizer and all causal inputs. Require exact warm and cold restore before any paired one-pass fit. No DEV, TEST or scale.",
+      "next_action": "Next is a zero-update TRAIN check of post_hit_interleave (2026-12-22, MECHANICS_ONLY). Apply allocation(n, year) after each maturity cut to matched recent starts before 2022, 2023 and 2024 (70590, 141736, 212420 rows). Preserve chronology inside each input window. Restore issue order for the hidden-state comparison. Verify all feature families and D1, clock, labels, support and three initial losses against frozen controls. Separately qualify WARM and COLD before any one-epoch fit. No DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -19322,7 +19322,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-22T20:42:28.657854+00:00",
+      "observed_utc": "2026-12-22T22:24:09.383582+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -19366,7 +19366,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify exact same sequence inputs, zero-residual INITIAL, support and targets for one fixed order on the recent 2021 prefixes before 2022, 2023 and 2024. Keep the original order control, seed, true tails, optimizer and all causal inputs. Require exact warm and cold restore before any paired one-pass fit. No DEV, TEST or scale.",
+        "current_milestone": "Next is a zero-update TRAIN check of post_hit_interleave (2026-12-22, MECHANICS_ONLY). Apply allocation(n, year) after each maturity cut to matched recent starts before 2022, 2023 and 2024 (70590, 141736, 212420 rows). Preserve chronology inside each input window. Restore issue order for the hidden-state comparison. Verify all feature families and D1, clock, labels, support and three initial losses against frozen controls. Separately qualify WARM and COLD before any one-epoch fit. No DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -72756,10 +72756,10 @@
       "sha256": "d3d1bc1e7fefbb4d01fd430ebf7beb777df33fed485720a2d87ef3d0de889c62"
     },
     "latest_terminal_evidence_gaps": [
-      "a qualified single learning change and matched fit with exact admission",
-      "reused TRAIN is not independent confirmation",
-      "fresh causally qualified period with comparable costs",
-      "independent direction and executable net over all four comparators"
+      "Spread order has no zero-update sequence replay, warm/cold restore proof or matched one-pass result yet. The gradient diagnostic alone does not establish improved forecasts.",
+      "Verify +5 and +10 sensitivity, first hit, ordered reversals, both recalls, monthly call bias and probability losses across later TRAIN years and regimes. No upscaling qualified.",
+      "Reused TRAIN and DEV do not confirm current generalization. No newer untouched period outside sealed TEST qualified.",
+      "No independent direction advantage or net edge after all costs vs FLAT, HOLD, LONG and local continuation."
     ],
     "latest_terminal_evidence_scope": "No fit. At INITIAL centered batch power rose 25.03 and 22.55 percent at +5 and +10. It fell 86.135 percent at +60. The frozen head weights in the three earlier-only TRAIN folds show decreases in centered +60 gradient power of 85 to 89 percent. No actual optimizer trajectory, directional improvement, DEV or scale inferred.",
     "latest_terminal_exit_code": 0,
@@ -72776,7 +72776,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify exact same sequence inputs, zero-residual INITIAL, support and targets for one fixed order on the recent 2021 prefixes before 2022, 2023 and 2024. Keep the original order control, seed, true tails, optimizer and all causal inputs. Require exact warm and cold restore before any paired one-pass fit. No DEV, TEST or scale.",
+    "next_action": "Next is a zero-update TRAIN check of post_hit_interleave (2026-12-22, MECHANICS_ONLY). Apply allocation(n, year) after each maturity cut to matched recent starts before 2022, 2023 and 2024 (70590, 141736, 212420 rows). Preserve chronology inside each input window. Restore issue order for the hidden-state comparison. Verify all feature families and D1, clock, labels, support and three initial losses against frozen controls. Separately qualify WARM and COLD before any one-epoch fit. No DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -72828,7 +72828,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-22T20:42:28.657854+00:00",
+    "observed_utc": "2026-12-22T22:24:09.383582+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -90365,8 +90365,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify exact same sequence inputs, zero-residual INITIAL, support and targets for one fixed order on the recent 2021 prefixes before 2022, 2023 and 2024. Keep the original order control, seed, true tails, optimizer and all causal inputs. Require exact warm and cold restore before any paired one-pass fit. No DEV, TEST or scale.",
-  "observed_utc": "2026-12-22T20:42:28.657854+00:00",
+  "next_action": "Next is a zero-update TRAIN check of post_hit_interleave (2026-12-22, MECHANICS_ONLY). Apply allocation(n, year) after each maturity cut to matched recent starts before 2022, 2023 and 2024 (70590, 141736, 212420 rows). Preserve chronology inside each input window. Restore issue order for the hidden-state comparison. Verify all feature families and D1, clock, labels, support and three initial losses against frozen controls. Separately qualify WARM and COLD before any one-epoch fit. No DEV, TEST or scaling.",
+  "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

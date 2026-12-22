@@ -12,6 +12,74 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+### Sammendrag til neste agent
+
+**Status ved overlevering.** Ingen aktiv eller klargjort
+jobb. Siste engangsplan er fullført og forbrukt. Ingen ny modell er
+trent med den spredte fordelingen. Det er fortsatt uavklart om den
+forbedrer retning. Verken robust prognosefordel eller økonomisk edge er
+påvist. Ingen ny trening er kvalifisert, heller ikke 30 epoker.
+
+**Hovedproblemet er generalisering og for mange OPP-valg.** I andre
+halvår 2024 fanget kortmodellen 63 av 2 006 nedganger under H1-nedtrend.
+Den lineære korreksjonen HREAD dempet skjevheten og ga 429 færre riktige
+på 102 123 senere TRAIN-utfall. Behold de fryste referansene. HREAD,
+ekstra vekt på siste uke og tilleggstapet for par ved samme klokkeslett
+er forkastet. Se resultatene nedenfor.
+
+**Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
+var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
+tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
+Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
+kl. 23.55 UTC. Omtrent 176 og 175 dager før denne overleveringen.
+Siste TRAIN-prognose var 30.12.2024 kl. 23.55 UTC og siste modning
+31.12 kl. 23.55 UTC, omtrent 722 og 721 dager tidligere.
+Ingen urørt nyere periode utenfor TEST er kvalifisert. Ved kald start
+trengs minst 471 lukkede D1-stolper. Se `paired_path_goal.evidence.fresh_d1_history`.
+
+**Bruk riktig forsøk.** Den nye [fordelingen](gx1/audit/native_m5_post_hit_interleave_v1.py)
+er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
+Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
++10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
+fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Neste steg på TRAIN
+
+**Første kontroll.** Verifiser den nye fordelingen i den faktiske
+sekvensmodellen uten vektoppdateringer. Planen er ikke opprettet.
+Bruk `allocation(n, year)` på hver årsdel **etter** at umodne rader
+er fjernet. Behold de tre tidligere startene og bruk de kronologiske
+kontrollene i `paired_path_goal.evidence`.
+
+| Senere prøveår | Tidligere TRAIN | Rader | Batcher | Kontroll | Fryst start |
+|---|---|---:|---:|---|---|
+| 2022 | 2021 | 70 590 | 276 | `post_hit_f22r` | `post_hit_prefix_initial` |
+| 2023 | 2021–2022 | 141 736 | 554 | `post_hit_f23r` | `post_hit_f23_initial` |
+| 2024 | 2021–2023 | 212 420 | 831 | `post_hit_f24r` | `post_hit_f24_initial` |
+
+1. Bruk `recent` for hver grense. I den første delingen slutter 2021
+   med 190 rader i siste batch. I de to andre er resten av 2021 på 199
+   rader. Bevar også årsrestene på 225 og 28. Kontroller modning,
+   normalisering og grunnrater mot hver enkelt start.
+2. Flytt radindeks, klokke og alle mål samlet. La hvert kausalt
+   sekvensvindu være intakt. Kontroller alle åtte indikatorfamilier og
+   D1 helt inn i modellen. Sammenlign skjulte verdier etter tilbakeføring
+   til tidsrekkefølge, samlet støtte og tap for første treff, vendinger og
+   retning. Stopp ved uforklarte avvik.
+3. Krev egen WARM og COLD med eksakt gjenopptak før en eventuell
+   kontrollert epoke fra opprinnelig start. Lås krav til senere treff,
+   begge retninger, skjevhet, AUC, Brier, loggtap og vern av første treff
+   og vendinger før trening. Samme start, budsjett og tilfeldighetsfrø.
+   Med dropout kan radene få andre masker når rekkefølgen endres.
+   Mål derfor den samlede effekten av fordelingen.
+
+Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
+`next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
+for hver jobb. Maks én planlagt omstart per rullerende døgn. Bare de
+tre kjente køoppgavene kan godtas med verifisert null aktivitet.
+Én tung jobb via `scripts/gx1_capped_run.sh`. Ingen DEV eller TEST i
+neste kontroll. Ingen handel eller utrulling.
+
 ### Langsiktig mål for markedsretning
 
 Finn ut når GX1 kan forutsi retningen fra +5 til +60 minutter i nyere
@@ -74,13 +142,6 @@ kontroll av første treff, retning og vendinger.
 193 tester. Kilde `e9ab83744`, terminal `d3d1bc1e7fef`, resultat
 `79bf9db0458d`, arkiv 438 og 5. Ingen vektoppdatering, DEV eller TEST.
 Se `paired_path_goal.evidence.post_hit_interleave`.
-
-**Neste steg på TRAIN.** Kvalifiser samme initialmodell, alle
-sekvensvinduer, støtte og mål for den låste fordelingen. Bruk
-tidligere TRAIN fra 2021 før henholdsvis 2022, 2023 og 2024.
-Bevar kontrollen med kronologisk rekkefølge og identisk start.
-Egen kvalifisering for gjenopptak og eventuell trening i én epoke.
-Ingen DEV, TEST eller oppskalering.
 
 ### Modellen fanget 63 av 2 006 nedganger under H1-nedtrend i andre halvår 2024
 
