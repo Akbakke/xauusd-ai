@@ -92,9 +92,9 @@ def test_eight_year_order_and_replay():
             j.visits(wrong, True, cut=2023, history=True)
 
 
-@pytest.mark.parametrize("history", [False, True])
+@pytest.mark.parametrize("history,spread", [(False,False),(True,False),(False,True)])
 @pytest.mark.parametrize("cut", [2023, 2024])
-def test_replay_through_short_tail(monkeypatch, history, cut):
+def test_replay_through_short_tail(monkeypatch, history, spread, cut):
     torch.manual_seed(1284)
     w = j.w
     batches = w.batches
@@ -121,7 +121,7 @@ def test_replay_through_short_tail(monkeypatch, history, cut):
         history=history,
         cut=cut,
     )
-    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=cut, history=history))
+    tr = dict(visits=visits, post_hit_recipe=j.recipe(False, cut=cut, history=history, spread=spread))
 
     def apply(pair, cursor):
         _, _, _, idx, n = visits[cursor - 1]

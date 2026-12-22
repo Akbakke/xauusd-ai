@@ -13,7 +13,17 @@ BUDGET.update(f23w=4, f23c=2, f23r=554, h23w=4, h23c=2, h23r=2217)
 BUDGET.update(f24w=4, f24c=2, f24r=831, h24w=4, h24c=2, h24r=2494)
 
 
-def recipe(full, *, history=False, cut=2022):
+BUDGET.update({role: BUDGET["f"+role[1:]] for role in run.SPREAD})
+
+
+def recipe(full, *, history=False, cut=2022, spread=False):
+    if spread:
+        from gx1.audit import native_m5_post_hit_interleave_v1 as distribution
+        need(not history, "SPREAD_RECENT_ONLY")
+        original = recipe(full, cut=cut)
+        return dict(original, role="s"+original["role"][1:],
+                    order=distribution.protocol()["schedule"], allocation_seed=distribution.SEED)
+
     need(cut in (2022, 2023, 2024), "FOLD_RECIPE")
     if cut == 2024:
         tag = "h24" if history else "f24"
@@ -116,7 +126,19 @@ def visits(schedule, full, *, history=False, cut=2022):
     return order if full else order[-4:]
 
 
-def evaluation(*, history=False, cut=2022):
+def evaluation(*, history=False, cut=2022, spread=False):
+    if spread:
+        need(not history and cut in init.prefix.CUTS, "SPREAD_ROLE")
+        return dict(
+            gate=ten.evaluation(), role=f"{cut}_recent",
+            control=f"post_hit_f{cut%100}r", comparison="One fixed stratified order vs chronological. All truth labels, clocks and causal histories stay together. Dropout is position-dependent. No seed search.",
+            period="One untouched start per TRAIN prefix from 2021. Hold out the next year, 2022/23/24 respectively. Maturity strictly before Jan 1. Score only after all three are frozen, no adaptive changes between folds.",
+            mechanics="Same four rehearsal groups at the original cursors. Require replay of both steps, weights, AdamW and RNG from step two. Full fit from INITIAL only.",
+            decision="On identical known unequal +60 versus +5 TRAIN pairs require less absolute UP call bias, higher balanced accuracy, no reduction of either recall, AUC or correct count, and no higher Brier or log loss, pooled and in 2024. Require lower monthly mean absolute bias and no worse +5 or +10 balanced accuracy, first-hit NLL or either ordered reversal Brier in both. Otherwise reject for expansion.",
+            stability="Report each year, month, session and prebound trend, volatility and MTF groups as in HIDDEN_GROUPS. Use the existing paired week-block uncertainty and support rules. Missing support is inconclusive. No scaling on material deterioration in a supported regime. No inference from reused TRAIN alone.",
+            estimate="Previous comparable fits 1802, 3598, 5386 seconds. Stop on any drift or monitor failure. No DEV, TEST, threshold fit, trading or scale.",
+        )
+
     need(cut in (2022, 2023, 2024), "FOLD_ROLE")
     if cut == 2024:
         return dict(
@@ -161,7 +183,14 @@ def evaluation(*, history=False, cut=2022):
 def make(role):
     history = role in run.HISTORY22 + run.HISTORY23 + run.HISTORY24
     paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 + run.HISTORY24
-    if role in run.FOLD24 + run.HISTORY24:
+    spread = role in run.SPREAD
+    if spread:
+        from gx1.audit import native_m5_post_hit_spread_initial_v1 as source
+        cut = 2000 + int(role[1:3])
+        paired, stages = True, boot.SPREAD
+        roles = tuple(k for k in run.SPREAD if k[:3] == role[:3])
+        arm, key, parent = f"{cut}_recent", "spread_initial", "interleave_evidence"
+    elif role in run.FOLD24 + run.HISTORY24:
         from gx1.audit import native_m5_post_hit_f24_initial_v1 as source
 
         stages, cut = boot.FOLD24, source.CUT
@@ -193,8 +222,8 @@ def make(role):
         and not q["real_models_or_data_loaded"]
         and q["cases_passed"] > 0
         and q["name"] == name
-        and q["recipe"] == recipe(full, history=history, cut=cut)
-        and q["evaluation"] == evaluation(history=history, cut=cut)
+        and q["recipe"] == recipe(full, history=history, cut=cut, spread=spread)
+        and q["evaluation"] == evaluation(history=history, cut=cut, spread=spread)
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"]),
         "FOLD22_SOURCES",
@@ -246,10 +275,10 @@ def make(role):
     tr = dict(
         initial_plan=item["plan"],
         initial_result=item["result"],
-        post_hit_recipe=recipe(full, history=history, cut=cut),
+        post_hit_recipe=recipe(full, history=history, cut=cut, spread=spread),
         visits=visits(base["schedule"], full, history=history, cut=cut),
         initial_sha256=base["initial_sha256"],
-        evaluation=evaluation(history=history, cut=cut),
+        evaluation=evaluation(history=history, cut=cut, spread=spread),
     )
     need(
         tuple(base["years"]) == years
@@ -274,7 +303,22 @@ def make(role):
         base["snapshot"],
         base["label_result"],
     ]
-    if paired:
+    if spread:
+        frozen = goal["evidence"][tr["evaluation"]["control"]]
+        control = read(frozen["result"])
+        old = control["trajectory"]
+        need(frozen["result"] == program["decade"][f"f{cut%100}r_evidence"]
+             and read(frozen["terminal"])["result"] == frozen["result"]
+             and old["initial_result"] == base["controls"][arm]
+             and old["initial_sha256"] == tr["initial_sha256"]
+             and old["post_hit_recipe"] == recipe(True, cut=cut)
+             and old["visits"] == visits(base["schedule"], True, cut=cut)
+             and control["optimizer_updates"] == len(old["visits"])
+             and control["final_sha256"] == frozen["final_sha256"]
+             and control["full_epoch"] and not control["dev_scored"] and not control["test_data_used"],
+             "SPREAD_MATCHED_CONTROL")
+        refs.extend([frozen["terminal"], frozen["result"],old["initial_result"]])
+    elif paired:
         refs.append(base["support_source"])
         if history:
             prior_fit = boot.HISTORY24 if cut == 2024 else boot.HISTORY23
@@ -304,12 +348,12 @@ def make(role):
             last["replay_exact"]
             and last["role"] == cold_role
             and warm["role"] == warm_role
-            and last["rows"] == (284 if cut == 2024 else 292 if history else 455 if paired else 446)
-            and warm["rows"] == (796 if cut == 2024 else 804 if history else 967 if paired else 958)
+            and last["rows"] == (284 if cut == 2024 else 292 if history else 455 if cut == 2023 else 446)
+            and warm["rows"] == (796 if cut == 2024 else 804 if history else 967 if cut == 2023 else 958)
             and last["trajectory"]
             == dict(
                 tr,
-                post_hit_recipe=recipe(False, history=history, cut=cut),
+                post_hit_recipe=recipe(False, history=history, cut=cut, spread=spread),
                 visits=visits(base["schedule"], False, history=history, cut=cut),
             )
             and post.CK not in inputs,

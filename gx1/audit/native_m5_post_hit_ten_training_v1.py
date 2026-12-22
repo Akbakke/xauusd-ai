@@ -308,21 +308,26 @@ def measure(p, guard):
     h23 = role == "h23s"
     resume = role == "tresume" or h23
     history = role in run.HISTORY22
-    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 + run.HISTORY24 or h23
+    spread = role in run.SPREAD
+    paired = spread or role in run.FOLD23 + run.HISTORY23 + run.FOLD24 + run.HISTORY24 or h23
     cold, full = role in ("tcold", "h22c", "f23c", "h23c", "f24c", "h24c"), role in ("tepoch", "h22r", "f23r", "h23r", "f24r", "h24r") or resume
+    if spread:
+        cold, full = role.endswith("c"), role.endswith("r")
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
     if paired:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         earlier = role in run.HISTORY23 + run.HISTORY24 or h23
-        cut = 2024 if role in run.FOLD24 + run.HISTORY24 else 2023
+        cut = 2000+int(role[1:3]) if spread else 2024 if role in run.FOLD24 + run.HISTORY24 else 2023
         arm = f"{cut}_history" if earlier else f"{cut}_recent"
         need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=cut)
-             and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=cut), "FOLD_ORDER")
+             and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=cut, spread=spread), "FOLD_ORDER")
         years = tuple(range(2015 if earlier else 2021, cut))
         total = fold.BUDGET[("h" if earlier else "f") + str(cut)[2:] + "r"]
         budget = BUDGET[role] if h23 else fold.BUDGET[role]
         expected_rows = (566839 if full else 292 if cold else 804) if earlier else (141736 if full else 455 if cold else 967)
-        if cut == 2024:
+        if cut == 2022:
+            expected_rows = 70590 if full else 446 if cold else 958
+        elif cut == 2024:
             expected_rows = (637523 if earlier else 212420) if full else 284 if cold else 796
         elif h23:
             expected_rows = 424859
@@ -371,6 +376,13 @@ def measure(p, guard):
             rows, target, clock = init.partition(p, guard, year, records[key], provider)
             if paired:
                 rows, target, clock = fold.init.prefix.partition((rows, target, clock), p["schedule"][years.index(year)], provider, cut)
+        if spread:
+            from gx1.audit import native_m5_post_hit_spread_initial_v1 as replay
+            order, (rows, target, clock) = replay.reorder(rows, target, clock, year)
+            need(replay.digest(order) == baseline[key]["order_sha256"]
+                 and replay.digest(rows) == baseline[key]["rows_sha256"]
+                 and replay.digest(provider.issue_ns[rows]) == baseline[key]["issue_sha256"],
+                 "SPREAD_TRAIN_ORDER")
         data = (provider, dict(source_rows=rows), target, clock)
         for visit in tr["visits"]:
             number, _, y, index, size = visit
@@ -386,7 +398,7 @@ def measure(p, guard):
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role in ("twarm", "h22w", "f23w", "h23w", "f24w", "h24w") and cursor == post.RESUME:
+            if (role in ("twarm", "h22w", "f23w", "h23w", "f24w", "h24w") or (spread and role.endswith("w"))) and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)

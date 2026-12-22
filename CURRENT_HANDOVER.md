@@ -68,6 +68,19 @@ Bind målekrav før trening. Behold samme budsjett, hyperparametere og frø.
 Flytt kun ferdige sekvenser med klokke og mål etter modningskuttet. Dropout
 kan gi andre masker per rad. Hold 2022–2024 fra hverandre i vurderingen.
 
+Den registrerte kontrollerte sammenligningen bruker S22, S23 og S24 i
+tidsrekkefølge. Hver har egen W, C og R med henholdsvis fire, to og
+276/554/831 steg. Ved feil stopper kjeden. Siste kontrollpunkt velges
+på forhånd. Én og samme fordeling fra `post_hit_interleave` brukes i
+alle tre periodene. Se `evaluation(spread=True)` i
+[gjenopptak og trening](gx1/audit/native_m5_post_hit_prefix_training_v1.py).
+Kravene bindes ved kvalifisering før første oppdatering. På de samme senere
+TRAIN-parene kreves mindre absolutt OPP-skjevhet og bedre balansert treff
+samlet og i 2024. Ingen svekkelse i treff på noen side, antall riktige,
+rangering, Brier, loggtap eller kontrollmålene for kort retning, første
+treff og vendinger. Skill gruppestøtte og usikkerhet fra punktmål.
+Ingen ny variant eller oppskalering før samlet vurdering.
+
 Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
 `next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
 for hver jobb. Maks én planlagt omstart per rullerende døgn. Bare de

@@ -1068,6 +1068,44 @@ HISTORY24 = ["M5_FIRST_PASSAGE_H24W_20261222_001", "M5_FIRST_PASSAGE_H24C_202612
              "M5_FIRST_PASSAGE_H24R_20261222_001"]
 
 
+SPREAD = [f"M5_FIRST_PASSAGE_S{year}{phase}_20261223_001"
+          for year in (22, 23, 24) for phase in "WCR"]
+
+
+def spread_boot(name):
+    index = SPREAD.index(name)
+    prior = SPREAD[index-1] if index else "M5_FIRST_PASSAGE_POST_HIT_SPREAD_INITIAL_20261222_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
+         and t["plan"] == r["plan"] and t["claim"] == r["claim"] and p["name"] == prior
+         and not r["dev_scored"] and not r["test_data_used"] and not r["scaling_authorized"],
+         "SPREAD_PREDECESSOR")
+    if not index:
+        previous = host.file_ref(EVIDENCE / (HREAD + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        need(previous["sha256"] == "8decb90208f0b534cb166284a03ffee2398b10b9cb6e935e560773faad60b0c5"
+             and terminal["sha256"] == "d1f7f8208597193abc1d08d25602ab47d0b534ebe62d475b4c2b00f726f0bb04"
+             and r["optimizer_updates"] == 0 and r["full_train_forward"] and r["model_weights_unchanged"],
+             "SPREAD_INITIAL")
+    else:
+        previous = host.file_ref(EVIDENCE / (prior + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+        step = (index-1) % 3
+        count = (276,554,831)[(index-1)//3]
+        need(previous == p["reboot"] and r["role"] == p["role"] == prior.split("_")[3].lower()
+             and r["optimizer_updates"] == (4,2,count)[step]
+             and r["cursor"] == (4,4,count)[step] and r["full_epoch"] is (step==2)
+             and r["replay_exact"] is (step==1) and r["trajectory"] == p["trajectory"],
+             "SPREAD_STEP")
+    proof = host.read(previous)
+    need(proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and all(proof["after"][k] == p["metadata"]["runtime"][k] for k in ("physical_windows_boot_id","wsl_boot_id")),
+         "SPREAD_BOOT")
+    return BootContext(name, terminal, previous, name.lower(), signed_pilot_boot().shared_boot)
+
+
 def fold22_boot(name):
     history = name in HISTORY22
     stages = next(group for group in (FOLD22, HISTORY22, FOLD23, HISTORY23, FOLD24, HISTORY24) if name in group)
@@ -1207,6 +1245,8 @@ def hidden_readout_boot():
 
 
 def passage_boot(name):
+    if name in SPREAD:
+        return spread_boot(name)
     if name == HREAD:
         return hidden_readout_boot()
     if name in (F22PC, F23PC, F24PC):
@@ -1326,7 +1366,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1348,7 +1388,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
