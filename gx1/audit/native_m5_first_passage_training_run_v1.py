@@ -55,6 +55,8 @@ HISTORY23 = ("h23w", "h23c", "h23r")
 ROLES.update(zip(HISTORY23, boot.HISTORY23, strict=True))
 FOLD24 = ("f24w", "f24c", "f24r")
 ROLES.update(zip(FOLD24, boot.FOLD24, strict=True))
+HISTORY24 = ("h24w", "h24c", "h24r")
+ROLES.update(zip(HISTORY24, boot.HISTORY24, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -64,7 +66,7 @@ def limits(role):
     need(role in ROLES, "REGISTERED_TRAINER")
     if role in ("tresume", "f22r"):
         return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
-    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r"):
+    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r"):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
 
@@ -237,7 +239,7 @@ def make(role):
     if role in ("f22pc", "f23pc", "f24pc"):
         from gx1.audit import native_m5_post_hit_f22_contrast_v1 as fold_contrast
         return fold_contrast.make({"f22pc": 2022, "f23pc": 2023, "f24pc": 2024}[role])
-    if role in FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24:
+    if role in FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
         return fold.make(role)
     if role in TEN:
@@ -374,9 +376,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "h22r", "f23r", "h23r", "h23s", "f24r"))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r"))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r"))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r"))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r"))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -519,7 +521,7 @@ def run(binding, role, dry):
         elif role in FOLD22:
             from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
             out = fold.measure(p, guard)
-        elif role in TEN + HISTORY22 + FOLD23 + HISTORY23 + FOLD24:
+        elif role in TEN + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24:
             from gx1.audit import native_m5_post_hit_ten_training_v1 as ten
             out = ten.measure(p, guard)
         elif role == signed.ROLE:
@@ -544,7 +546,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -642,7 +644,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + ("f22pc", "f23pc", "f24pc"):
+        if role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + ("f22pc", "f23pc", "f24pc"):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)

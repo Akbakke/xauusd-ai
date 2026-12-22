@@ -159,13 +159,14 @@ def evaluation(*, history=False, cut=2022):
 
 
 def make(role):
-    history = role in run.HISTORY22 + run.HISTORY23
-    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24
-    if role in run.FOLD24:
+    history = role in run.HISTORY22 + run.HISTORY23 + run.HISTORY24
+    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 + run.HISTORY24
+    if role in run.FOLD24 + run.HISTORY24:
         from gx1.audit import native_m5_post_hit_f24_initial_v1 as source
 
-        stages, cut, roles = boot.FOLD24, source.CUT, run.FOLD24
-        arm, key, parent = source.KEYS[0], "f24_initial", "paired23_evidence"
+        stages, cut = boot.FOLD24, source.CUT
+        roles = run.HISTORY24 if history else run.FOLD24
+        arm, key, parent = source.KEYS[1 if history else 0], "f24_initial", "paired23_evidence"
     elif paired:
         from gx1.audit import native_m5_post_hit_fold_initial_v1 as source
 
@@ -276,13 +277,15 @@ def make(role):
     if paired:
         refs.append(base["support_source"])
         if history:
-            proof_pc = boot.passage_boot(boot.HISTORY23[0]).previous_terminal
-            frozen = goal["evidence"]["post_hit_f23pc"]
+            prior_fit = boot.HISTORY24 if cut == 2024 else boot.HISTORY23
+            proof_pc = boot.passage_boot(prior_fit[0]).previous_terminal
+            pc_role = "f24pc" if cut == 2024 else "f23pc"
+            frozen = goal["evidence"]["post_hit_" + pc_role]
             need(
                 frozen["terminal"] == proof_pc
-                and frozen["result"] == read(proof_pc)["result"] == program["decade"]["f23pc_evidence"]
+                and frozen["result"] == read(proof_pc)["result"] == program["decade"][pc_role + "_evidence"]
                 and read(frozen["result"])["checkpoint_sha256"] == frozen["checkpoint_sha256"],
-                "H23_CONTRAST",
+                "HISTORY_CONTRAST",
             )
             refs.extend((proof_pc, frozen["result"]))
     elif history:

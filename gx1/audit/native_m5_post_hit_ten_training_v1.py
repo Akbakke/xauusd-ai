@@ -308,13 +308,13 @@ def measure(p, guard):
     h23 = role == "h23s"
     resume = role == "tresume" or h23
     history = role in run.HISTORY22
-    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 or h23
-    cold, full = role in ("tcold", "h22c", "f23c", "h23c", "f24c"), role in ("tepoch", "h22r", "f23r", "h23r", "f24r") or resume
+    paired = role in run.FOLD23 + run.HISTORY23 + run.FOLD24 + run.HISTORY24 or h23
+    cold, full = role in ("tcold", "h22c", "f23c", "h23c", "f24c", "h24c"), role in ("tepoch", "h22r", "f23r", "h23r", "f24r", "h24r") or resume
     need(p["full_epoch"] is full and (post.CK in p["inputs"]) is cold, "TEN_MODE")
     if paired:
         from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
-        earlier = role in run.HISTORY23 or h23
-        cut = 2024 if role in run.FOLD24 else 2023
+        earlier = role in run.HISTORY23 + run.HISTORY24 or h23
+        cut = 2024 if role in run.FOLD24 + run.HISTORY24 else 2023
         arm = f"{cut}_history" if earlier else f"{cut}_recent"
         need(tr["visits"] == fold.visits(p["schedule"], full, history=earlier, cut=cut)
              and tr["post_hit_recipe"] == fold.recipe(full, history=earlier, cut=cut), "FOLD_ORDER")
@@ -386,7 +386,7 @@ def measure(p, guard):
             torch.cuda.synchronize()
             times.append(time.monotonic() - start)
             steps.append(dict(step, visit=visit, support_by_loss=support))
-            if role in ("twarm", "h22w", "f23w", "h23w", "f24w") and cursor == post.RESUME:
+            if role in ("twarm", "h22w", "f23w", "h23w", "f24w", "h24w") and cursor == post.RESUME:
                 saved = w.snapshot(models, opts, cursor, tr)
                 checkpoint = w.digest(saved)
                 outputs[post.CK] = a.save(p, post.CK, saved)

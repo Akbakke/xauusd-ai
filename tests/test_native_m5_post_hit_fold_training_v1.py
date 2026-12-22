@@ -153,6 +153,10 @@ def test_replay_through_short_tail(monkeypatch, history, cut):
 
 def test_pre_2024_both_paths_and_tail():
     years = base.schedule()[:9]
+    assert tuple(j.run.ROLES[k] for k in j.run.HISTORY24) == tuple(j.boot.HISTORY24)
+    assert set(j.run.HISTORY24).isdisjoint(j.run.FOLD24)
+    assert [j.BUDGET[k] for k in j.run.HISTORY24] == [4, 2, 2494]
+    assert j.recipe(True, history=True, cut=2024)["checkpoint_after"] == list(range(2015, 2024))
     short = j.visits(years[6:], True, cut=2024)
     long = j.visits(years, True, cut=2024, history=True)
     assert len(short) == 831 and sum(x[-1] for x in short) == 212420
