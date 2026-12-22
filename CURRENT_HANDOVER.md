@@ -38,6 +38,34 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Felles startkontroll før 2024 er bestått for begge periodene
+
+[F24_INITIAL](gx1/audit/native_m5_post_hit_f24_initial_v1.py) er avsluttet
+og forbrukt. Siste utfall modent 30.12.2023 kl. 22.00 UTC. Første utstedelse
+i prøveåret 01.01.2024 kl. 23.05 UTC. De to startene har samme trenbare
+vekter og RNG, egne tidligere grunnrater og normalisering. Ingen utelatte
+årssluttrader ved denne grensen.
+
+| TRAIN | Rader | Grupper | Første treff | Motsatt treff | Sluttkurs |
+|---|---:|---:|---:|---:|---:|
+| 2021–2023 | 212 420 | 831 | 1,794422 | 2,879788 | 0,594909 |
+| 2015–2023 | 637 523 | 2 494 | 1,811375 | 2,907167 | 0,593131 |
+
+Starttap per utstedelse på ulike populasjoner. Alle tre tap kontrollert
+separat fra antall hendelser. Største avvik i summer under 10⁻⁹.
+72 positive gradientnormer i utgangslaget på første og siste gruppe
+per år. Identisk støtte i alle 831 felles grupper. Årsrester 199, 225 og
+28 rader. Den siste har 44, 273 og 378 gyldige bidrag til de tre tapene.
+Ingen vektendring, prøveårsprognose, DEV eller TEST.
+
+203 tester bestått etter rettelse av årsnøkkel i syntetisk kontroll.
+Kilde `38faf7902`, terminal `8aca47be8fc1`, resultat `aad6a869fa23`,
+arkiv 379 og 10. Se `paired_path_goal.evidence.post_hit_f24_initial`.
+
+**Neste steg på TRAIN.** Kvalifiser F24W på de fire siste gruppene
+før 2024 med årsrest 28. Lagre etter to steg, krev identisk gjenopptak
+i egen prosess før én gjennomgang fra urørt INITIAL.
+
 ### Mindre OPP-skjevhet i 2023 skjuler store avvik mellom markedsforhold
 
 [PAIRED23](gx1/audit/native_m5_post_hit_paired23_v1.py) er avsluttet og
@@ -102,12 +130,6 @@ Siste DEV-utstedelse 29.06.2026 kl. 23.55 UTC. Siste modne døgnutfall
 Kilde `128bb1072`, terminal `be3d368d85ab`, resultat `c9a61c3347fa`,
 arkiv 392 og 11. Ingen TEST, urørt bekreftelse eller økonomisk måling.
 Se `paired_path_goal.evidence.post_hit_paired23`.
-
-**Neste steg på TRAIN.** Kvalifiser INITIAL for 2024 med nøyaktig
-637 523 og 212 420 modne rader fra henholdsvis 2015 og 2021 til og
-med 2023. Samme forhåndsbundne sammenligning, separate engangsplaner
-og egne tidligere grunnrater og skaleringer. Ingen justering etter
-2022, 2023 eller gjenbrukt DEV. Ingen utvidelse til flere epoker.
 
 ### Én gjennomgang av 2015–2022 er fullført og fryst
 
