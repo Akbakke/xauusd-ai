@@ -38,6 +38,47 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Ingen sikker fordel av én uke gamle data mot tre uker gamle
+
+[CLOCK_LAG](gx1/audit/native_m5_post_hit_clock_lag_v1.py) er fullført og
+forbrukt. Forkast ekstra vekt på den siste uken på dette grunnlaget.
+Samme 75 senere uker, samme modell, AdamW-tilstand og antall kilderader
+i hver sammenligning. Kun felles UTC-tidspunkter nøyaktig 14 dager fra
+hverandre med lik utstedelsesstatus. Ingen utvelgelse på senere utfall.
+99 241 kildeobservasjoner per side med gjenbruk mellom sammenligninger.
+Av 100 591 prøverader var 99 715 planlagte, 96 050 avgjørbare og
+50 418 avgjørbare med ordnet dobbeltreff. Fryst TRAIN 2022–2024.
+
+| År | Utfall | Uendret, riktige | Tre uker | Én uke | Én minus tre |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 32 129 | 16 182 | 16 194 | 16 204 | +10 |
+| 2023 | 31 874 | 16 351 | 16 302 | 16 354 | +52 |
+| 2024 | 32 047 | 16 653 | 16 670 | 16 663 | −7 |
+| Samlet | 96 050 | 49 186 | 49 166 | 49 221 | +55 |
+
+**Én mot tre uker.** Brier −15,994 [−41,268, +0,034] og loggtap
+−32,063 [−82,718, +0,012] milliondeler. AUC +0,000358
+[−0,000126, +0,001127]. Alle tre ujusterte 95 % intervaller omfatter
+null både per år og samlet. 10 000 parvise trekk av fire sammenhengende
+toukersperioder innen år. De øvre grensene for tapene er svært nær null.
+20 av 36 måneder med begge tap lavere. Økt absolutt OPP-avvik i hvert år.
+I 2024 var faktisk OPP 51,72 % og OPP-valg 92,08 % mot 92,22 %.
+Treff på NED falt fra 8,51 til 8,34 %. Behold uendret modell.
+
+Siste prøveutstedelse 27.12.2024 kl. 22 UTC og full modning 28.12 kl. 22,
+ca. 725 og 724 dager siden. 207 tester, 150 analytiske gradienter,
+ingen modellkall, vektoppdatering, DEV eller TEST. Kilde `f2d9b8b20`,
+terminal `2b8c31b3065d`, resultat `ef7f8b940184`, arkiv 413 og 5.
+Se `paired_path_goal.evidence.post_hit_clock_lag`.
+
+**Neste steg på TRAIN.** Avklar om de 128 fryste skjulte verdiene har
+nyttig retningsinformasjon som utgangslaget ikke tar ut. Lås én test
+mot den opprinnelige retningsskåren i hvert av årene 2022–2024.
+Januar–juni til læring med full modningsmargin og juli–desember til
+vurdering. Ingen ukesentrering. Bevar første og begge ordnede treff.
+Kvalifiser mekanikk og egen treningsplan separat. Ingen DEV, TEST
+eller oppskalering.
+
 ### Siste ukes gradient ga 51 flere riktige enn bare lagret AdamW-tilstand
 
 [CLOCK_MOMENTS](gx1/audit/native_m5_post_hit_clock_moments_v1.py) er
@@ -71,11 +112,6 @@ Ingen godkjenning av ny læringsmetode eller oppskalering.
 Samme siste prøve og modning som CLOCK_GRAD 002. Kilde `3dc407ee0`,
 terminal `11c47e15e432`, resultat `0d3ce8aadb10`, arkiv 408 og 5.
 Se `paired_path_goal.evidence.post_hit_clock_moments`.
-
-**Neste steg på TRAIN.** Kontroller om fordelen mot nullgradienten
-avhenger av fersk informasjon. Sammenlign én og tre uker gamle
-kildeuker på identiske senere prognoser og samme AdamW-tilstand.
-Behold tidsdelingen og vurderingskravene. Ingen trening, DEV eller TEST.
 
 ### Sammenligning ved samme klokkeslett ga ingen stabil forbedring i utgangslaget
 
