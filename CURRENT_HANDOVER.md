@@ -38,6 +38,23 @@ Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
    og referanser før bekreftelse. Økonomisk fordel krever i tillegg
    positiv netto mot alle avtalte referanser under alle kostnadsfall.
 
+### Lagringskontroll før 2024 fullført på de siste 796 radene
+
+[F24W](gx1/audit/native_m5_post_hit_prefix_training_v1.py) er avsluttet
+og forbrukt. Fire lokale AdamW-steg på 256, 256, 256 og 28 rader fra
+slutten av 2023. Lagret etter to. Støtten i alle fire gruppene stemmer
+med INITIAL. Sluttilstand `cb6a996d9dd5`. Ingen bruk av 2024, DEV eller
+TEST. Ingen oppskalering eller gjenbruk av disse vektene i hovedløpet.
+
+319 tester bestått, 362 kildefiler kontrollert. Første vertskontroll før
+aktivering stoppet på WmiApSrv. Ny kontroll etter avsluttet prosess
+bestod på samme oppstart 113 med null aktive instanser i de tre
+køoppgavene. Kilde `e8f171119`, terminal `e967a445d440`, resultat
+`ae610fa843e3`, arkiv 388 og 11. Se `paired_path_goal.evidence.post_hit_f24w`.
+
+**Neste steg på TRAIN.** Kvalifiser F24C i egen prosess fra det lagrede
+punktet ved steg 2. Krev eksakt gjentakelse av de siste 256 og 28 radene.
+
 ### Felles startkontroll før 2024 er bestått for begge periodene
 
 [F24_INITIAL](gx1/audit/native_m5_post_hit_f24_initial_v1.py) er avsluttet
@@ -61,10 +78,6 @@ Ingen vektendring, prøveårsprognose, DEV eller TEST.
 203 tester bestått etter rettelse av årsnøkkel i syntetisk kontroll.
 Kilde `38faf7902`, terminal `8aca47be8fc1`, resultat `aad6a869fa23`,
 arkiv 379 og 10. Se `paired_path_goal.evidence.post_hit_f24_initial`.
-
-**Neste steg på TRAIN.** Kvalifiser F24W på de fire siste gruppene
-før 2024 med årsrest 28. Lagre etter to steg, krev identisk gjenopptak
-i egen prosess før én gjennomgang fra urørt INITIAL.
 
 ### Mindre OPP-skjevhet i 2023 skjuler store avvik mellom markedsforhold
 
