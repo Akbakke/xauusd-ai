@@ -150,6 +150,7 @@ def _passage(repo, role, stage):
         ("post_hit_rolling_swap", "M5_FIRST_PASSAGE_POST_HIT_ROLLING_SWAP_20261223_001"),
         ("post_hit_rolling_offset", "M5_FIRST_PASSAGE_POST_HIT_ROLLING_OFFSET_20261223_001"),
         ("post_hit_fresh_return", "M5_FIRST_PASSAGE_POST_HIT_FRESH_RETURN_20261223_001"),
+        ("post_hit_fresh_alignment", "M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001"),
         ("post_hit_fresh_prefix", "M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001"),
         ("post_hit_active_state", "M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001"),
         ("post_hit_hidden_groups", "M5_FIRST_PASSAGE_POST_HIT_HIDDEN_GROUPS_20261222_001"),

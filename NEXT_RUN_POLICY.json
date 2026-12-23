@@ -22458,6 +22458,13 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESH24R_20261223_001/RESULT.json",
               "sha256": "1cd2c60609a784e0573d221c618744c6ea54232cd035608a8357d979adc160ca"
             },
+            "fresh_alignment_gate": {
+              "endpoint": "Within-month AUC of the frozen original chronological gap on the fresh first side. Weight UTC months by positive times negative counts. Count ties as one half. Report the same gap on its original outcomes and both frozen fresh heads on fresh outcomes on the same population, with paired differences.",
+              "population": "Later TRAIN 2022, 2023, 2024. Exact original score on a known unequal pair intersected with a complete fresh rolling hour and unique first. Retain all qualifying M5 overlaps. No threshold sweep, future filter at issue or trade. Reproduce the original populations and monthly counts first.",
+              "question": "On the same issued M5 rows, does the original chronological forecast from +5 to +60 also rank UP first from the current close?",
+              "stop": "Require AUC above 0.5 in each year. Require one-sided lower 95 percent bound above 0.5 pooled, in 2024 and in at least one earlier year. Stop on disagreement, lack of support or failed criterion. This is a diagnostic on previously used TRAIN. FRESH_SCORE stays rejected. No selection, fit, additional forward pass, DEV, TEST or trading.",
+              "uncertainty": "10000 paired draws of four consecutive UTC weeks within years, seed 20261221. Require 100 UP and 100 DOWN across at least eight weeks each per year and target."
+            },
             "fresh_first_gate": {
               "bias": "For fresh first direction, lower absolute UP call fraction minus actual UP fraction pooled, lower mean absolute monthly gap and no increase in 2024. Require no increase in 10-bin equal-width probability calibration error pooled or in 2024. Report signed bias and probability reliability monthly, separately by side.",
               "controls": "Require exact controls on old losses, updates and support at every step and original weights, AdamW and RNG at every year boundary. Require matching first steps and direct new shared gradients from step two, plus all 16 specialist groups at step three. Stop on failed mechanical, identity or safety check. Checkpoint annually for recovery only.",

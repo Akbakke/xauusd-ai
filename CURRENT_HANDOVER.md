@@ -38,12 +38,16 @@ Jobben er fullført og forbrukt. Forsøket er forkastet. Ny gradient
 for første side ga 71,62 % OPP-valg ved 49,88 % faktiske OPP.
 Balansert treff 49,89 %. Fortsatt ingen kvalifisert oppskalering.
 
-**Neste kontroll.** Bruk kun lagrede TRAIN-prognoser og fryst fasit.
-Undersøk om den kronologiske prognosen for +5 til +60 også skiller
-OPP først fra NED først ved en ny time fra nå. Krev identiske rader
-og gjenskap opprinnelige målinger før sammenligning. Ingen ny
-modell, terskel, filtrering eller tilpasning. Bind målene før jobb.
-Se neste handling i NEXT_RUN_POLICY og den låste fresh_first_gate.
+**Neste kontroll.** [FRESH_ALIGNMENT 001](gx1/audit/native_m5_post_hit_fresh_alignment_v1.py)
+bruker lagrede TRAIN-prognoser og fryst fasit. Samme utstedelser med
+kjent +5 til +60-retning og entydig førstetreff i en komplett ny
+time. Gjenskap begge populasjoner før sammenligning. Skiller den
+opprinnelige kronologiske prognosen også OPP først fra NED først?
+Krev AUC over 0,5 innen måned i alle tre år. Nedre ensidig 95 %
+grense over 0,5 samlet, i 2024 og minst ett tidligere år.
+10 000 parede fireukerstrekk. Se fresh_alignment_gate i policy.
+Anslag omtrent seks minutter til data og tid til kontroll og
+beregning. Ingen modellkall, terskelendring eller tilpasning.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
