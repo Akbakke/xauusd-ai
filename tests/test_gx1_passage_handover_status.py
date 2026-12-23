@@ -145,6 +145,7 @@ def _passage(repo, role, stage):
         ("post_hit_clock_lag", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_LAG_20261222_001"),
         ("post_hit_clock_moments", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_MOMENTS_20261222_001"),
         ("post_hit_clock_center", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_CENTER_20261223_001"),
+        ("post_hit_clock_project", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_PROJECT_20261223_001"),
         ("post_hit_annual_head", "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001"),
         ("post_hit_annual_limit", "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001"),
         ("post_hit_hour_change", "M5_FIRST_PASSAGE_POST_HIT_HOUR_CHANGE_20261223_001"),

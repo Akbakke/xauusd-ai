@@ -28,13 +28,18 @@ beregningsrekkefølger. I 2024 falt treff på faktiske nedganger fra
 mellom oppganger og nedganger for noen av de to delene av modellen.
 ANNUAL_LIMIT utelukker enkel nedvekting med begge treffratene bevart.
 
-**Neste kontroll.** Mål én endring etter AdamW-skalering. Fjern fra
-endringen i OPP- minus NED-vektene ved +60 bare komponenten langs
-gjennomsnittet av de 128 skjulte signalene i ukens planlagte rader.
-Behold endring i konstantledd, gradienter, momenter og øvrige utganger.
-Bruk samme 78 modne ukepar og ordinære kontroll som CLOCK_GRAD 002,
-samme stoppkrav som CLOCK_CENTER. Egen plan før beregning. Ingen valg
-av terskel eller justering av vekter i modellen.
+**Låst kontroll.** CLOCK_PROJECT 001. Etter ordinær AdamW-skalering
+fjerner vi fra endringen i +60-vektene for OPP minus NED bare komponenten
+langs snittet av de 128 skjulte signalene i ukens planlagte rader.
+Behold steg i konstantledd, gradient, momenter og alle andre utganger.
+Beregn virkningen i neste uke. Fryst utgangspunkt for hvert av 78 modne
+ukepar i TRAIN 2022–2024. Samme kontroll og krav som CLOCK_CENTER.
+Krev lavere absolutt skjevhet, Brier og loggtap, bedre AUC og ingen
+svekkelse av treff eller loggtap på noen side eller ved ordnet vending.
+Ingen like skårer. Minst 100 utfall og valg per side over åtte uker per
+år og samlet. 95 % intervall skal vise bedre AUC og begge samlede tap
+i 2024 og samlet i 10 000 parede trekk av fire ukepar innen år. Ingen
+modellkall eller vektoppdatering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

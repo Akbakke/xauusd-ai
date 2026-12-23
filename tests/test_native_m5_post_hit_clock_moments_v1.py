@@ -101,7 +101,22 @@ def test_centered_trial_rejects_lost_recall_even_if_joint_accuracy_improves():
     j.h.encoded(groups)
 
 
-def test_centered_probes_use_only_earlier_sources_and_match_frozen_control():
+def test_projected_step_uses_schedule_and_preserves_bias_and_orthogonal_signal():
+    x = torch.tensor([[1.0, 3.0, 1.0], [3.0, -3.0, 1.0], [6.0, 2.0, 1.0]], dtype=torch.float64)
+    delta = torch.tensor([0.3, 0.4, -0.1], dtype=torch.float64)
+    on = np.array([True, True, False])
+    out, rec = j.projected_step(delta, x, on)
+    assert torch.equal(out, torch.tensor([0.0, 0.4, -0.1], dtype=torch.float64))
+    assert rec["source_weight_move"] == pytest.approx(0.6) and rec["issued"] == 2
+    assert torch.equal(delta, torch.tensor([0.3, 0.4, -0.1], dtype=torch.float64))
+    with pytest.raises(ValueError, match="PROJECT_SUPPORT"):
+        j.projected_step(delta, x, on & False)
+    with pytest.raises(ValueError, match="PROJECT_MEAN"):
+        j.projected_step(delta, x * torch.tensor([0.0, 0.0, 1.0]), on)
+
+
+@pytest.mark.parametrize("project", [False, True])
+def test_centered_probes_use_only_earlier_sources_and_match_frozen_control(project):
     rng = np.random.default_rng(523)
     year = 2024
     g = j.prior
@@ -129,18 +144,18 @@ def test_centered_probes_use_only_earlier_sources_and_match_frozen_control():
     frozen, cycles = g.transfer(d, x, state, year)
     data = dict(hidden=h, probs=d["probs"])
     log = []
-    result = j.replay(d, data, state, year, cycles, log)
-    assert len(log) == 26 and all(r["pairs"] == 144 for r in log)
+    result = j.replay(d, data, state, year, cycles, log, project=project)
+    assert len(log) == 26 and all(r["issued" if project else "pairs"] == 144 for r in log)
     assert np.allclose(result["ordinary"], frozen["control"], rtol=0, atol=1e-14)
     assert np.any(result["trial"] != result["ordinary"])
     j.h.encoded(log)
     for _, sl in g.schedule(t, year):
         d["side"][sl] = 3 - d["side"][sl]
-    changed = j.replay(d, data, state, year, cycles, [])
+    changed = j.replay(d, data, state, year, cycles, [], project=project)
     assert np.array_equal(result["trial"], changed["trial"])
     cycles[-1]["last_probe_ns"] += 1
     with pytest.raises(ValueError, match="CENTER_CLOCK"):
-        j.replay(d, data, state, year, cycles, [])
+        j.replay(d, data, state, year, cycles, [], project=project)
 
 
 def test_year_end_contrast_replays_the_final_fold_and_is_invariant_to_shared_logits():

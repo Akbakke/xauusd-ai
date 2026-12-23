@@ -54,6 +54,24 @@ def center_protocol():
     )
 
 
+PROJECT_NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOCK_PROJECT_20261223_001"
+PROJECT_ROOT = h.EVIDENCE / PROJECT_NAME
+PROJECT_QUALIFICATION = h.EVIDENCE / (PROJECT_NAME + "_SOURCE_QUALIFICATION.json")
+PROJECT_PARENT = dict(
+    path=str(h.EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_SIGNAL_20261223_001" / "TERMINAL.json"),
+    sha256="b4072da713fc87cf951fcf377c8d5f923d366d56ef858af80de823fb12d20c74",
+)
+
+
+def project_protocol():
+    return dict(
+        center_protocol(),
+        scope="CLOCK_PROJECT 001. On the same 78 TRAIN week pairs as CLOCK_GRAD, remove only the component of the AdamW +60 weight contrast update parallel to the scheduled source-week mean of the hidden vector. Preserve the bias update, gradient, moments and other outputs. Apply the exact CLOCK_CENTER gates. No model calls, updates, threshold choice, DEV, TEST or scaling.",
+        hypothesis="An ordinary AdamW weight step moves the whole distribution of UP versus DOWN log odds. Suppress that component after adaptive scaling to reduce bias without loss of discrimination or either recall.",
+        change="Use actual FP32 AdamW displacement. In double precision project only its UP minus DOWN weight difference onto the orthogonal complement of the scheduled source hidden mean. Keep the bias step and the equality and common terms intact. Apply to the next week once. No use of next-week inputs for the projection.",
+    )
+
+
 def protocol():
     return dict(
         scope=SCOPE,
@@ -111,10 +129,19 @@ def frozen(policy):
     return folds, inputs, evidence
 
 
-def plan(*, center=False):
+def plan(*, center=False, project=False):
     name = CENTER_NAME if center else NAME
     qualification = CENTER_QUALIFICATION if center else QUALIFICATION
     spec = center_protocol() if center else protocol()
+    predecessor = CENTER_PARENT
+    if project:
+        need(not center, "PROJECT_EXCLUSIVE")
+        name, qualification, spec, predecessor = (
+            PROJECT_NAME,
+            PROJECT_QUALIFICATION,
+            project_protocol(),
+            PROJECT_PARENT,
+        )
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
     q = read(ref(qualification))
@@ -164,7 +191,7 @@ def plan(*, center=False):
         dev_scored=False,
         TEST_authorized=False,
     )
-    if center:
+    if center or project:
         moments = scored.check.closed(policy, NAME, goal["evidence"]["post_hit_clock_moments"]["terminal"])
         previous = read(moments["plan"], PLAN)
         need(
@@ -179,9 +206,18 @@ def plan(*, center=False):
         )
         diag.context.archive_verified(moments["final_archive"], moments["plan"], "FINAL", name=NAME)
         evidence.extend([moments[k] for k in ("terminal", "plan", "result", "final_archive")])
-        evidence.append(CENTER_PARENT)
-        need(CENTER_PARENT == policy["current_work"]["latest_terminal"], "CENTER_PREDECESSOR")
-        out.update(moments=moments["result"], predecessor=CENTER_PARENT)
+        if project:
+            signal = goal["evidence"]["post_hit_annual_signal"]
+            need(
+                signal["terminal"] == predecessor
+                and signal["result"] == program["decade"]["annual_signal_evidence"]
+                and all(signal["decision"][k]["status"] == "FAIL" for k in ("readout", "hidden")),
+                "PROJECT_EVIDENCE",
+            )
+            evidence.append(signal["result"])
+        evidence.append(predecessor)
+        need(predecessor == policy["current_work"]["latest_terminal"], "CENTER_PREDECESSOR")
+        out.update(moments=moments["result"], predecessor=predecessor)
     return out
 
 
@@ -300,13 +336,55 @@ def center_groups(d, masks):
     return out
 
 
-def proposal(params, grad, x):
+def projected_step(delta, x, issued):
+    """Closest weight change neutral on the scheduled source mean, with the bias step intact."""
+    need(
+        delta.shape == (x.shape[1],)
+        and issued.shape == (len(x),)
+        and issued.dtype == np.bool_
+        and issued.any()
+        and (x[:, -1] == 1).all(),
+        "PROJECT_SUPPORT",
+    )
+    h = x[issued, :-1]
+    mu = h.mean(0)
+    n2 = mu @ mu
+    need(torch.isfinite(n2) and n2 > 0, "PROJECT_MEAN")
+    w = delta[:-1]
+    removed = mu * ((mu @ w) / n2)
+    trial = delta.clone()
+    trial[:-1] -= removed
+    residue = abs(float((h @ trial[:-1]).mean()))
+    need(
+        residue < 1e-12
+        and trial[-1] == delta[-1]
+        and abs(float(trial[:-1] @ removed)) < 1e-12
+        and abs(float((h @ w).mean() - mu @ w)) < 1e-12,
+        "PROJECT_NEUTRAL",
+    )
+    return trial, dict(
+        issued=len(h),
+        bias=float(delta[-1]),
+        source_weight_move=float(mu @ w),
+        residue=residue,
+        ordinary_norm_w=float(w.norm()),
+        projected_norm_w=float(trial[:-1].norm()),
+        removed_norm=float(removed.norm()),
+    )
+
+
+def contrast_step(params, grad):
     theta, m, v, step = params
     delta = prior.adam.directions(theta, m, v, step, grad.float())[-1]
-    return (x @ (delta[1] - delta[2])).numpy()
+    return delta[1] - delta[2]
 
 
-def replay(d, data, params, year, cycles, history=None):
+def proposal(params, grad, x):
+    return (x @ contrast_step(params, grad)).numpy()
+
+
+def replay(d, data, params, year, cycles, history=None, *, project=False):
+    need(not project or history is not None, "PROJECT_AUDIT")
     x = torch.from_numpy(np.column_stack([data["hidden"], np.ones(len(d["issue"]))]))
     t = params[0].double()
     gap = (x @ (t[1] - t[2])).numpy() + d["recent_prior"]
@@ -328,6 +406,8 @@ def replay(d, data, params, year, cycles, history=None):
             "CARRY_MATURITY",
         )
         original = d["recent"][dst]
+        delta = contrast_step(params, step)
+        ordinary = original + (x[dst] @ delta).numpy()
         if history is not None:
             need(
                 record["first_ns"] == d["issue"][src.start]
@@ -336,12 +416,15 @@ def replay(d, data, params, year, cycles, history=None):
                 and record["probe_rows"] == len(original),
                 "CENTER_CLOCK",
             )
-            adjusted, audit = centered_step(x[src], prob[src], d["side"][src], step)
+            if project:
+                trial, audit = projected_step(delta, x[src], d["issued"][src])
+                variant = dict(trial=original + (x[dst] @ trial).numpy())
+            else:
+                adjusted, audit = centered_step(x[src], prob[src], d["side"][src], step)
+                variant = dict(trial=original + proposal(params, adjusted, x[dst]))
             history.append(dict(audit, year=year, cycle=record["cycle"], ordinary_norm=float(step.norm())))
-            variant = dict(trial=original + proposal(params, adjusted, x[dst]))
         else:
             variant = dict(carry=original + proposal(params, torch.zeros_like(step), x[dst]))
-        ordinary = original + proposal(params, step, x[dst])
         pieces.append(
             dict(
                 original=original,
@@ -414,7 +497,8 @@ def measure(p, guard):
     torch.set_num_threads(1)
     old = read(p["parent_result"])
     pages, months = {}, {}
-    center = p["name"] == CENTER_NAME
+    project = p["name"] == PROJECT_NAME
+    center = project or p["name"] == CENTER_NAME
     history = [] if center else None
     groups, selections = {}, []
     rows, draws = [], []
@@ -432,7 +516,9 @@ def measure(p, guard):
             and scored.tables(d, year) == read(entry["result"])["table"],
             "CARRY_AXIS",
         )
-        sample = replay(d, data, readout(p, guard, fold, year), year, old["cycles"][key], history)
+        sample = replay(
+            d, data, readout(p, guard, fold, year), year, old["cycles"][key], history, project=project
+        )
         wt = blocks.draws(prior.CYCLES, rng)
         if center:
             sample["control"] = sample["ordinary"]
@@ -492,7 +578,7 @@ def measure(p, guard):
         model_forwards=0,
         optimizer_updates=0,
         gradient_calls=0,
-        analytic_gradients=(6 if center else 3) * prior.CYCLES,
+        analytic_gradients=(6 if center and not project else 3) * prior.CYCLES,
         dev_scored=False,
         dev_fit=False,
         test_data_used=False,
@@ -506,16 +592,19 @@ def measure(p, guard):
 
 if __name__ == "__main__":
     center = sys.argv[1:] == ["center", "run"]
-    if center:
+    project = sys.argv[1:] == ["project", "run"]
+    if center or project:
         sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "CLOCK_MOMENTS_ENTRY")
-    q = read(ref(CENTER_QUALIFICATION if center else QUALIFICATION))
+    q = read(ref(PROJECT_QUALIFICATION if project else CENTER_QUALIFICATION if center else QUALIFICATION))
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "CLOCK_MOMENTS_BOOT")
-    if center:
+    if project:
+        diag.execute(PROJECT_NAME, PROJECT_PARENT, lambda: plan(project=True), measure, FIREWALL)
+    elif center:
         diag.execute(CENTER_NAME, CENTER_PARENT, lambda: plan(center=True), measure, FIREWALL)
     else:
         diag.execute(NAME, PARENT, plan, measure, FIREWALL)
