@@ -293,7 +293,7 @@ def restore(p, guard, train):
     return model, prior, before
 
 
-def forecast(model, provider, rows, clock):
+def forecast(model, provider, rows, clock, *, short=False):
     """Predictions depend on the technical inputs and scheduled clock alone."""
     need(not model.training and not torch.is_grad_enabled(), "TEN_SCORE_FROZEN")
     chunks = []
@@ -313,6 +313,8 @@ def forecast(model, provider, rows, clock):
         chunks.append(
             dict(history=gap, history_first=curve["sequence_first"], history_turn=curve["sequence_turn"])
         )
+        if short:
+            chunks[-1]["short"] = curve["sequence_gap"][:, :2].copy()
     data = {k: np.ascontiguousarray(np.concatenate([b[k] for b in chunks])) for k in chunks[0]}
     return data, len(chunks)
 

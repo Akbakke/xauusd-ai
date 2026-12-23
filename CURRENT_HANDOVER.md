@@ -92,6 +92,13 @@ rangering, Brier, loggtap eller kontrollmålene for kort retning, første
 treff og vendinger. Skill gruppestøtte og usikkerhet fra punktmål.
 Ingen ny variant eller oppskalering før samlet vurdering.
 
+[Målingen](gx1/audit/native_m5_post_hit_spread_score_v1.py) krever eksakt
+gjenavspilling av alle tre kronologiske +60-prognoser, første treff og
+vendinger før sammenligningen. Alle seks modeller predikerer før målene
+åpnes. I den gjenbrukte målekoden er `history` den nye fordelingen og
+`recent` den kronologiske kontrollen. Samme 50 grupper, ukeutvalg,
+36 måneder og Holm-kontroll med én million trekk. Kun tidligere TRAIN.
+
 Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
 `next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
 for hver jobb. Maks én planlagt omstart per rullerende døgn. Bare de
