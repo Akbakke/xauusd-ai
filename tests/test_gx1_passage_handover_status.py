@@ -132,6 +132,7 @@ def _passage(repo, role, stage):
         ("post_hit_prefix_initial", "M5_FIRST_PASSAGE_POST_HIT_PREFIX_INITIAL_20261221_001"),
         ("post_hit_interleave", "M5_FIRST_PASSAGE_POST_HIT_INTERLEAVE_20261222_001"),
         ("post_hit_spread_initial", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_INITIAL_20261222_001"),
+        ("post_hit_fresh_initial", "M5_FIRST_PASSAGE_POST_HIT_FRESH_INITIAL_20261223_001"),
         ("post_hit_spread_score", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001"),
         ("post_hit_spread_variance", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001"),
         ("post_hit_spread_axis", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_AXIS_20261223_001"),

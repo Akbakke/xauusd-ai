@@ -37,10 +37,12 @@ er fullført og forbrukt. Alle tre TRAIN-delinger besto i én kjøring.
 Gjenbruk FRESH_FIRST.npz fra kvitteringen, 36 665 byte. Se tabellen
 nedenfor. Kun fasit og tapsberegning er kvalifisert for det nye målet.
 
-**Neste kontroll.** FRESH_INITIAL 001. Én kronologisk beregning
-i hver av de tre virkelige sekvensmodellene for begge armer. Avstem
-mot opprinnelig INITIAL. Kontroller uendret modell, nye utganger,
-tap, gradienter og alle tidsrammer. Ingen vektoppdateringer.
+**Låst kontroll.** [FRESH_INITIAL 001](gx1/audit/native_m5_post_hit_fresh_initial_v1.py)
+kjører alle tre kronologiske startmodeller én gang for begge armer.
+Maks 1 661 sekvensbatcher og tre kontroller på CPU. Krev samme
+representasjoner, tap og gradienter som i hver opprinnelig INITIAL.
+Sjekk utgangene fra ny M5-sluttkurs, tap og gradienter, alle fem
+tidsrammer, åtte familier og D1. Ingen oppdatering eller skalering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

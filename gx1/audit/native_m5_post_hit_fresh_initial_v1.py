@@ -1,0 +1,477 @@
+"""Chronological TRAIN INITIAL. Two fresh heads share each frozen sequence pass."""
+
+import math
+
+import numpy as np
+import torch
+
+from gx1.audit import native_m5_post_hit_fresh_prefix_v1 as prev
+from gx1.audit import native_m5_post_hit_spread_initial_v1 as old
+from gx1.models.native_m5_fresh_first_v1 import FreshFirst, first_nll
+
+init, prefix, ten, cuda = old.init, old.prefix, old.ten, old.cuda
+h, need, read, ref, diag, boot = old.h, old.need, old.read, old.ref, old.diag, prev.boot
+a, w, digest, TF, CONTROLS = old.a, old.w, old.digest, old.TF, old.CONTROLS
+NAME = "M5_FIRST_PASSAGE_POST_HIT_FRESH_INITIAL_20261223_001"
+PARENT = dict(
+    path=str(prev.ROOT / "TERMINAL.json"),
+    sha256="5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957",
+)
+ROOT = h.EVIDENCE / NAME
+PLAN, QUALIFICATION, RUNTIME = (
+    ten.run.side(NAME, k) for k in ("PLAN", "SOURCE_QUALIFICATION", "RUNTIME")
+)
+TOL = 1e-6
+
+
+def protocol():
+    return dict(
+        scope="Mature chronological 2021 through each TRAIN cut. One sequence pass per fold, 1661 batches plus three CPU contact probes.",
+        starts=list(CONTROLS),
+        target=prev.protocol()["side"],
+        checks="Exact prior INITIAL hidden hashes, losses, supports and gradients. Verify all five clocks, eight families, frozen weights and RNG.",
+        arms="Identical independent zero residuals over each prefix's own empirical log odds on fused M5. Only shared receives a hidden gradient, zero initially.",
+        loss="Conditional BCE per nominal 256, masked rows zero. Check both end batches against analytical weight and bias derivatives.",
+        max_gradient_error=TOL,
+        limit="No updates, selection, DEV or TEST. Shared encoder learning requires separate WARM and COLD.",
+    )
+
+
+def plan():
+    head = h.git("rev-parse", "HEAD")
+    h.head_clear(head)
+    q, live, policy = read(ref(QUALIFICATION)), read(ref(RUNTIME)), read(ref(h.POLICY))
+    work = policy["current_work"]
+    goal = work["direction_low_adverse_work"]["paired_path_goal"]
+    program, ev = goal["direction_program"], goal["evidence"]
+    host = read(q["host_observation"])
+    cuda.core.future_cuda_require_runtime(live)
+    boot.require_idle_queue(host["observation"], q["queued_maintenance"])
+    need(
+        q["name"] == NAME
+        and q["source_commit"] == live["source_commit"] == head
+        and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q["protocol"] == protocol()
+        and q["cases_passed"] > 0
+        and not q["real_models_or_data_loaded"]
+        and q["sources"]
+        and all(ref(h.typed(s)) == s for s in q["sources"])
+        and host["blocker_count"] == 0
+        and not host["training_authority"]
+        and all(
+            host["boot"][k] == live[k]
+            for k in ("physical_windows_boot_id", "wsl_boot_id")
+        )
+        and q["first_comparison"] == program["first_comparison"]
+        and not program["launch_authority"]
+        and not program["regime_robustness"]["scale_authority"]
+        and not program["decade"]["scaling_authorized"]
+        and program["decade"]["one_epoch_gate"] == ten.evaluation(),
+        "FRESH_SCOPE",
+    )
+    closed = prefix.s.check.closed
+    parent = closed(policy, prev.NAME, PARENT)
+    source = closed(policy, old.NAME, ev["post_hit_spread_initial"]["terminal"])
+    for lane, job, tag in (
+        (parent, prev, "fresh_prefix"),
+        (source, old, "spread_initial"),
+    ):
+        need(
+            all(
+                lane[k] == ev["post_hit_" + tag][k]
+                for k in ("terminal", "plan", "result", "final_archive")
+            ),
+            "FRESH_BINDING",
+        )
+        diag.context.archive_verified(
+            lane["final_archive"], lane["plan"], "FINAL", name=job.NAME
+        )
+    pl, result = read(parent["plan"]), read(parent["result"])
+    base, prior = read(source["plan"], old.PLAN), read(source["result"])
+    need(
+        work["latest_terminal"] == PARENT
+        and parent["result"] == program["decade"]["fresh_prefix_evidence"]
+        and pl["protocol"] == prev.protocol()
+        and result["plan"] == parent["plan"]
+        and result["decision"] == prev.verdict(result["pages"])
+        and result["source_unchanged"]
+        and not result["model_forwards"]
+        and not result["optimizer_updates"]
+        and not result["test_data_used"]
+        and set(result["outputs"]) == {prev.FILE}
+        and prior["plan"] == source["plan"]
+        and prior["source_unchanged"]
+        and base["protocol"] == old.protocol()
+        and old.check_result(prior, base)
+        and base["execution"]["guard_limits"] == cuda.GUARD_LIMITS
+        and base["cublas_workspace_config"] == ":4096:8"
+        and all(
+            base["metadata"]["runtime"][k] == live[k]
+            for k in ("gpu", "library_versions")
+        )
+        and all(base[k] == pl[k] for k in ("axes", "years", "label_result"))
+        and set(base["inputs"]) == {"archive", *CONTROLS, *map(str, prev.YEARS)}
+        and all(
+            pl["folds"][str(job.CUT)]
+            == dict(
+                schedule=base["schedules"][key],
+                axis=base["chronology"][str(job.CUT)]["recent"],
+            )
+            for key, (job, _) in CONTROLS.items()
+        ),
+        "FRESH_BASIS",
+    )
+    fresh = result["outputs"][prev.FILE]["arrays"]
+    h.typed(fresh, prev.ROOT / prev.FILE)
+    return dict(
+        base,
+        name=NAME,
+        output_root=str(ROOT),
+        source_commit=head,
+        qualification=ref(QUALIFICATION),
+        protocol=protocol(),
+        runtime=ref(RUNTIME),
+        metadata=dict(runtime=live),
+        parent_terminal=PARENT,
+        parent_plan=parent["plan"],
+        parent_result=parent["result"],
+        parent_final=parent["final_archive"],
+        evidence=[
+            ref(RUNTIME),
+            q["host_observation"],
+            source["terminal"],
+            source["plan"],
+            source["result"],
+            source["final_archive"],
+            *base["evidence"],
+        ],
+        inputs=dict(base["inputs"], fresh=fresh),
+        pages=result["pages"],
+        maximum_native_forwards=1664,
+    )
+
+
+def heads(width, counts):
+    return tuple(FreshFirst(width, counts).eval() for _ in range(2))
+
+
+@torch.inference_mode(False)
+def probe(pair, hidden, side):
+    """Use the same endpoint features, outside inference mode, with no model replay."""
+    x = hidden.detach().clone().requires_grad_(True)
+    y = side.clone()
+    need((y >= 0).any(), "FRESH_PROBE_SUPPORT")
+    gradients = []
+    for shared, head in zip((False, True), pair, strict=True):
+        logits = head(x, shared=shared)
+        loss = first_nll(logits, y, nominal_batch_rows=a.B)
+        g, weight, bias, grad_x = torch.autograd.grad(
+            loss, (logits, head.weight, head.bias, x), allow_unused=True
+        )
+        need(
+            (grad_x is not None and not grad_x.count_nonzero())
+            if shared
+            else grad_x is None,
+            "FRESH_HIDDEN_GRADIENT",
+        )
+        need(
+            torch.equal(logits, head.base_log_odds.expand_as(logits))
+            and not g[y < 0].count_nonzero(),
+            "FRESH_PROBE",
+        )
+        gradients.append((g, weight, bias))
+    need(
+        all(torch.equal(u, v) for u, v in zip(*gradients, strict=True)),
+        "FRESH_PAIR_GRADIENT",
+    )
+    d = ((pair[0].base_log_odds.double().sigmoid() - y) / a.B).masked_fill(y < 0, 0)
+    want = (d, d[None] @ x.detach().double(), d.sum().reshape(1))
+    error = max(
+        float((u.double() - v).abs().max())
+        for u, v in zip(gradients[0], want, strict=True)
+    )
+    _, weight, bias = gradients[0]
+    need(
+        error <= TOL and torch.isfinite(weight).all() and torch.isfinite(bias).all(),
+        "FRESH_GRADIENT",
+    )
+    return dict(
+        weight_norm=float(weight.norm()), bias_norm=float(bias.norm()), max_error=error
+    )
+
+
+def evaluate(model, provider, data, pair, side):
+    rows, y, clock = data
+    issue = provider.issue_ns[rows]
+    need(
+        not model.training
+        and len(pair) == 2
+        and pair[0] is not pair[1]
+        and all(
+            not m.training
+            and not m.weight.count_nonzero()
+            and not m.bias.count_nonzero()
+            for m in pair
+        )
+        and side.dtype == np.int8
+        and side.shape == rows.shape
+        and np.isin(side, [-1, 0, 1]).all()
+        and np.all(np.diff(rows) == 1)
+        and np.all(np.diff(issue) > 0),
+        "FRESH_AXIS",
+    )
+    tails = prefix.s.check.check_tails(provider, rows, issue)
+    labels = torch.from_numpy(side).to(
+        device=model.readout.weight.device, dtype=torch.long
+    )
+    cursor, support, losses, gradients = 0, [], [], []
+
+    def capture(module, args, output):
+        nonlocal cursor
+        hidden = output[1][:, 0]
+        stop = cursor + len(hidden)
+        target = labels[cursor:stop]
+        need(len(hidden) == min(a.B, len(rows) - cursor), "FRESH_GROUP")
+        left = pair[0](hidden, shared=False)
+        right = pair[1](hidden, shared=True)
+        need(
+            torch.equal(left, right)
+            and torch.equal(left, pair[0].base_log_odds.expand_as(left)),
+            "FRESH_PRIOR",
+        )
+        losses.append(float(first_nll(left, target, nominal_batch_rows=a.B)))
+        support.append(np.bincount(side[cursor:stop] + 1, minlength=3).tolist())
+        if cursor == 0 or stop == len(rows):
+            gradients.append(probe(pair, hidden, target))
+        cursor = stop
+
+    with model.register_forward_hook(capture):
+        row = init.evaluate(model, provider, rows, y, clock)
+    need(cursor == len(rows) and row["batches"] == len(losses), "FRESH_CAPTURE")
+    fresh = dict(
+        support=support,
+        nll_sum=math.fsum(losses),
+        gradients=gradients,
+        side_sha256=digest(side),
+    )
+    return dict(
+        row,
+        tails=tails,
+        rows_sha256=digest(rows),
+        issue_sha256=digest(issue),
+        fresh=fresh,
+    )
+
+
+def check_year(row, item, control, counts):
+    init.check_year(row, item, control["loss_sums"])
+    fresh = row["fresh"]
+    support = np.asarray(fresh["support"])
+    n, size = item["rows"], item["batches"]
+    need(
+        all(row[k] == v for k, v in control.items())
+        and row["rows_sha256"]
+        == digest(np.arange(item["first"], item["first"] + n, dtype=np.int64))
+        and set(row["tails"]) == set(TF)
+        and len(row["issue_sha256"]) == len(fresh["side_sha256"]) == 64
+        and support.shape == (size, 3)
+        and np.issubdtype(support.dtype, np.integer)
+        and (support >= 0).all()
+        and support.sum(1).tolist() == [min(a.B, n - i * a.B) for i in range(size)]
+        and len(fresh["gradients"]) == min(size, 2)
+        and all(
+            0 <= g["max_error"] <= TOL
+            and 0 <= g["weight_norm"] < math.inf
+            and 0 <= g["bias_norm"] < math.inf
+            for g in fresh["gradients"]
+        ),
+        "FRESH_CONTROL",
+    )
+    _, down, up = support.sum(0)
+    z = float(np.float32(math.log(counts[1] / counts[0])))
+    expected = (down * np.logaddexp(0, z) + up * np.logaddexp(0, -z)) / a.B
+    need(math.isclose(fresh["nll_sum"], expected, rel_tol=1e-12), "FRESH_LOSS")
+    return True
+
+
+def check_result(out, p):
+    starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
+    calls = len(CONTROLS)
+    need(
+        set(out["arms"]) == set(CONTROLS)
+        and out["initial_sha256"] == p["initial_sha256"]
+        and out["full_train_forward"]
+        and out["model_weights_unchanged"]
+        and out["rng_unchanged"]
+        and 0 < out["cuda_peak_reserved_bytes"] <= cuda.core.LARGER_VRAM_MAX
+        and not any(
+            out[k]
+            for k in (
+                "optimizer_updates",
+                "test_data_used",
+                "dev_scored",
+                "selection",
+                "training_authorized",
+                "scaling_authorized",
+                "economic_edge_proven",
+            )
+        ),
+        "FRESH_STATE",
+    )
+    for key, arm in out["arms"].items():
+        control = old.control_rows(read(p["controls"][key]), key)
+        page = p["pages"][str(CONTROLS[key][0].CUT)]
+        counts = [page["down"], page["up"]]
+        need(
+            set(arm["years"]) == set(control)
+            and arm["contact"]["family_contact"]
+            == starts[key]["probe"]["family_contact"]
+            and all(
+                arm["contact"][k] == restored[key][k] for k in ("numeric", "embedded")
+            )
+            and len(arm["fresh_sha256"]) == 64
+            and arm["fresh_sha256"] != p["initial_sha256"][key]
+            and arm["side_sha256"] == page["side_sha256"],
+            "FRESH_ARM",
+        )
+        support, losses = [], []
+        for item in p["schedules"][key]:
+            y = str(item["year"])
+            row = arm["years"][y]
+            check_year(row, item, control[y], counts)
+            calls += row["batches"]
+            support.extend(row["fresh"]["support"])
+            losses.append(row["fresh"]["nll_sum"])
+        need(
+            len(support) == page["batches"]
+            and np.sum(support, 0).tolist() == [page["masked"], *counts]
+            and math.isclose(math.fsum(losses), page["nll_sum"], rel_tol=1e-12),
+            "FRESH_TOTALS",
+        )
+    need(
+        calls == out["native_forwards"] == p["maximum_native_forwards"] == 1664,
+        "FRESH_CALLS",
+    )
+    return True
+
+
+def start_digest(model, pair, original):
+    """Match the later readout.fresh state keys without changing the original model."""
+    state = a.state_arrays(model)
+    need(
+        w.digest(state) == original
+        and all(
+            not m.training and all(t.grad is None for t in m.parameters())
+            for m in (model, *pair)
+        ),
+        "FRESH_FROZEN",
+    )
+    need(
+        all(
+            torch.equal(v, pair[1].state_dict()[k])
+            for k, v in pair[0].state_dict().items()
+        ),
+        "FRESH_MATCH",
+    )
+    state.update(
+        {
+            a.base.state_key("readout.fresh." + k): v.detach().cpu().numpy()
+            for k, v in pair[0].state_dict().items()
+        }
+    )
+    return w.digest(state)
+
+
+def measure(p, guard):
+    provider = prefix.s.check.load_provider(p, "archive", guard)
+    starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
+    side = a.load_named(p["inputs"]["fresh"], guard, ("side",))["side"]
+    need(
+        side.dtype == np.int8 and side.shape == (p["pages"]["2024"]["rows"],),
+        "FRESH_SIDE",
+    )
+    models, pairs, arms = {}, {}, {}
+    first = p["axes"]["2021"]["first_source_row"]
+    for key, (job, _) in CONTROLS.items():
+        page = p["pages"][str(job.CUT)]
+        labels = side[: page["rows"]]
+        need(
+            digest(labels) == page["side_sha256"]
+            and np.bincount(labels + 1, minlength=3).tolist()
+            == [page["masked"], page["down"], page["up"]]
+            and p["schedules"][key][-1]["stop"] == first + len(labels),
+            "FRESH_PREFIX",
+        )
+        a.reset()
+        model, before = init.cold.restore(p, key, starts[key], guard, provider)
+        need(
+            w.digest(before) == p["initial_sha256"][key]
+            and not torch.cuda.is_initialized()
+            and not model.training
+            and model.width == 128,
+            "FRESH_CPU_START",
+        )
+        models[key] = model
+        arms[key] = dict(
+            years={},
+            contact=old.contact(model, provider, starts[key], restored[key]),
+            side_sha256=digest(labels),
+        )
+        del before
+    device = cuda.core.future_cuda_seed_and_runtime(
+        dict(recipe=dict(seed=init.base.SEED), metadata=p["metadata"])
+    )["device"]
+    torch.set_num_threads(1)
+    rng = torch.get_rng_state(), torch.cuda.get_rng_state()
+    for key, model in models.items():
+        page = p["pages"][str(CONTROLS[key][0].CUT)]
+        model.to(device)
+        counts = torch.tensor([page["down"], page["up"]], dtype=torch.int64)
+        pairs[key] = tuple(m.to(device) for m in heads(model.width, counts))
+        arms[key]["fresh_sha256"] = start_digest(
+            model, pairs[key], p["initial_sha256"][key]
+        )
+    records = read(p["label_result"])["years"]
+    calls = len(models)
+    for year in p["years"]:
+        y = str(year)
+        annual = init.partition(p, guard, year, records[y], provider)
+        for key, (job, _) in CONTROLS.items():
+            if year >= job.CUT:
+                continue
+            item = p["schedules"][key][year - 2021]
+            data = prefix.partition(annual, item, provider, job.CUT)
+            labels = side[item["first"] - first : item["stop"] - first]
+            row = evaluate(models[key], provider, data, pairs[key], labels)
+            arms[key]["years"][y] = row
+            calls += row["batches"]
+            print("FRESH_INITIAL", key, y, row["rows"], row["batches"], flush=True)
+            del data
+        del annual
+    need(
+        all(
+            start_digest(m, pairs[k], p["initial_sha256"][k]) == arms[k]["fresh_sha256"]
+            for k, m in models.items()
+        )
+        and torch.equal(rng[0], torch.get_rng_state())
+        and torch.equal(rng[1], torch.cuda.get_rng_state()),
+        "FRESH_BOOKEND",
+    )
+    out = dict(
+        arms=arms,
+        initial_sha256=p["initial_sha256"],
+        native_forwards=calls,
+        full_train_forward=True,
+        model_weights_unchanged=True,
+        rng_unchanged=True,
+        cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+        optimizer_updates=0,
+        test_data_used=False,
+        dev_scored=False,
+        selection=False,
+        training_authorized=False,
+        scaling_authorized=False,
+        economic_edge_proven=False,
+    )
+    check_result(out, p)
+    return out
