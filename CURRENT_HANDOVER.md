@@ -21,11 +21,21 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** SIDE_PRIOR reduserte absolutt OPP-avvik på M5
-i alle 18 måneder i begge varianter. Antall riktige og samlet rangering
-falt. Forkast justeringen. Behold den uendrede kontrollen fra OREAD.
-Neste spørsmål er om de fem observerte DI-verdiene gir bedre rangering
-når de går direkte til retningslaget. Ingen opptrapping er godkjent.
+**Nyeste kontroll.** DIREAD ga bedre rangering for aktiv retning ved
++60 i alle 15 kombinasjoner av år og tidsramme. På M5 ble det 270 flere
+riktige av 94 424. OPP-avvik i andre halvår 2024 var fortsatt +28,99
+prosentpoeng, og treff på OPP falt. Kravene til opptrapping er brutt.
+Behold de opprinnelige kronologiske modellene og alle kvitteringer.
+
+**Neste avgrensede kontroll.** Kvalifiser én fryst sammenligning på
+TRAIN uten oppdateringer. Mål om bedre M5-rangering i DIREAD mot OREAD
+også gjelder faktiske sluttkursendringer fra +5 til +60. Bruk alle
+utstedte kjente ulike par i juli–desember 2022, 2023 og 2024. Ingen
+filtrering på framtidig aktivitet. Tell lik pris og ukjent separat.
+Behold kronologisk modell og PCONTRAST som referanser. Lås samme
+tidsvinduer, grupper, blokkmetode og krav til rangering, Brier, loggtap,
+begge treffrater og skjevhet før måling. Ingen ny grense, utvelgelse
+eller opptrapping. Forsøket er ikke startet.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -517,6 +527,56 @@ og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
 Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
+
+### DIREAD ga bedre rangering og fortsatt store skjevheter
+
+[DIREAD](gx1/audit/native_m5_post_hit_side_prior_v1.py) er avsluttet og
+forbrukt. Kravene til stabil retning er ikke oppfylt. De fem direkte
+DI-verdiene ga høyere AUC for aktiv retning ved +60 og lavere Brier
+og loggtap for både retning og samlet tilstand i alle 15 kombinasjoner
+av år og skala. Det gjelder punktestimatene. Årene er gjenbrukt TRAIN.
+
+| M5 andre halvår | Antall | Faktisk OPP | OPP-valg før → etter | Balansert treff | Endring i riktige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 31 643 | 49,08 % | 66,63 → 65,77 % | 50,15 → 50,35 % | +68 |
+| 2023 | 30 888 | 49,84 % | 26,34 → 27,68 % | 50,32 → 50,83 % | +156 |
+| 2024 | 31 893 | 51,82 % | 82,29 → 80,81 % | 50,11 → 50,31 % | +46 |
+| Samlet | 94 424 | 50,25 % | 58,74 → 58,39 % | 50,47 → 50,75 % | +270 |
+
+**M5.** 47 695 → 47 965 riktige, 301 flere NED og 31 færre OPP.
+AUC 0,50659 → 0,50983. Paret forskjell i Brier i milliondeler var
+−65 [−105, −9] samlet og −10 [−30, +14] i 2024. 15 av 18 måneder
+fikk flere riktige, 13 fikk mindre absolutt avvik. Månedssnittet for
+absolutt avvik falt fra 23,92 til 22,59 prosentpoeng. Svakest var
+november 2024 med 49,42 % balansert treff. Månedstallene er
+beskrivende. Én måned oppfyller ikke kravet om åtte uker.
+
+**Retningen på avviket fulgte tilpasningsåret.** I 2022, 2023 og 2024
+var snittet av modellens OPP-sannsynligheter i tilpasningen 50,52,
+49,72 og 51,11 %. Med fast grense 0,5 ga det 65,36, 32,89 og 83,60 %
+OPP-valg. I de påfølgende seks månedene i hvert år gikk avviket samme
+vei i hver måned og i alle fire observerte markedsregimer. Dette alene
+viser ingen årsak. I 2024 ga modellen 260 flere riktige NED og 214
+færre riktige OPP. Den traff 19,51 % av nedgangene. 16 402 riktige
+er 125 færre enn alltid OPP på dette utvalget. I nedtrend var
+OPP-avviket +38,11 prosentpoeng på 4 083 rader.
+
+**Andre skalaer og mål.** I 2024 ga M15, H1, H4 og D1 henholdsvis
+−81, −22, −1 og 0 riktige mot kontrollen. H4 og D1 slo ikke
+videreføring av kjent retning. Svakeste dekkede gruppe var H1 DUUDU
+med 41,90 % balansert treff på 340 rader. Av 113 avvisningsgrunner
+gjaldt 65 overlappende grupper. Åtte dekningsavvik på D1, blant annet
+24 rader i 2022 uten tidligere dekning for retningscellen. Aktivitet og
+første vending er uendret. En kjent aktiv retning ved +60 er et annet
+mål enn prisendring. Framtidig aktivitet er ukjent ved utstedelse.
+
+**Etterkontroll.** 346 tester. 15 lag, 180 steg, 23,03 sekunder.
+Verifiserte kontrollprognoser, alle måneds- og årssummer, vekting av
+tap, rangpar og skifter. Markedsregimer, volatilitet og fortegn på
+fem skalaer summerer til totalene. Overlappende handelssesjoner og
+toppgrupper er avstemt hver for seg på tvers av år. Terminal
+`e760fc5bc42e`, resultat `02752dd6c15e`, SOURCE 487 og FINAL 11.
+Se `paired_path_goal.evidence.post_hit_diread`. Ingen DEV eller TEST.
 
 ### Låst kontroll av DI ved utstedelse
 
