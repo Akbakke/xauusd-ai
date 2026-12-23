@@ -165,10 +165,22 @@ def test_rread_fit_masks_incomplete_combines_both_and_keeps_prior_ties():
     x[:11] = np.nan
     x[4000:] += 1.0
     s[4000:] = 3
-    again, _ = v.fit(x[:4000], s[:4000])
-    assert v.r.w.digest(ck) == v.r.w.digest(again)
+    fit = s[:4000]
+    missing = np.where(fit == 5, -1, fit)
     with pytest.raises(ValueError, match="RREAD_SUPPORT"):
-        v.fit(x, np.zeros(len(x), int))
+        v.fit(x[:4000], missing)
+    for state in (fit, missing):
+        again, _ = v.fit(x[:4000], state, smooth_same=True)
+        counts = np.bincount(state[state >= 0], minlength=6)
+        n = counts.sum()
+        same = (counts[5] + 1) / (n + 2)
+        # All four conditional fits stay identical, including when a tie is unknown.
+        expected = dict(ck, frequency=counts / n, same_probability=np.array([same]))
+        assert v.r.w.digest(again) == v.r.w.digest(expected)
+        pred = v.predict(x[11:], again)
+        np.testing.assert_array_equal(pred[:, :, 5], same)
+        up = v.panel(s[11:], pred, slots[11:], again["frequency"], *v.EVENTS["up"])
+        assert up["base"] == pytest.approx(counts[[1, 3, 4, 5]].sum() / n)
 
 
 def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
@@ -185,19 +197,39 @@ def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
     assert (v.previous_move(t, np.arange(12), x, atr)[:9] == z[:9]).all()
 
 
+def test_h1read_requires_only_same_bar_missing_before_any_fit():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    full = {y: [1] * 6 for y in ("2022", "2023", "2024")}
+    valid = {**full, "2022": [1] * 5 + [0]}
+    v.h1_support(valid)
+    for bad in (full, {"2022": valid["2022"]}, {**valid, "2023": [1] * 5}):
+        with pytest.raises(ValueError, match="H1READ_SUPPORT"):
+            v.h1_support(bad)
+    for i in range(5):
+        counts = [1] * 6
+        counts[i] = 0
+        with pytest.raises(ValueError, match="H1READ_SUPPORT"):
+            v.h1_support({**valid, "2024": counts})
+
+
 def test_h1read_preserves_rread_inputs_fit_and_gates():
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
     base, h1 = v.recipe(), v.r.recipe("h1read")
-    assert v.r.run.ROLES["h1read"] == "M5_FIRST_PASSAGE_H1READ_20261223_001"
+    assert v.r.run.ROLES["h1read"] == "M5_FIRST_PASSAGE_H1READ_20261223_002"
     assert h1 == v.recipe("h1read") and h1["role"] == "h1read"
+    initial = v.recipe("h1read", initial=True)
     change = ("role", "scope", "target", "primary")
-    assert h1 == dict(base, **{k: h1[k] for k in change})
+    assert initial == dict(base, **{k: initial[k] for k in change})
+    assert h1 == dict(initial, scope=h1["scope"], control=h1["control"])
     target = h1["target"]
     assert "last closed H1 Wilder ATR14" in target["anchor"]
     assert target["contract_sha256"] != base["target"]["contract_sha256"]
     assert target == dict(
-        base["target"], anchor=target["anchor"], contract_sha256=target["contract_sha256"]
+        base["target"],
+        anchor=target["anchor"],
+        contract_sha256=target["contract_sha256"],
     )
 
     _, prices = path(5)

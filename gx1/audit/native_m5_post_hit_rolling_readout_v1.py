@@ -9,9 +9,19 @@ HEADS = ("any", "first_up", "down_after_up", "up_after_down")
 MAIN = ("up", "down", "first", "back_up", "back_down")
 
 
-def recipe(role=r.ROLL):
+def recipe(role=r.ROLL, *, initial=False):
     need(role in (r.ROLL, r.H1READ), "RREAD_ROLE")
     if role == r.H1READ:
+        if not initial:
+            base = recipe(role, initial=True)
+            return dict(
+                base,
+                scope="H1READ 002. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
+                control=base["control"].replace(
+                    "Empirical same-bar mass from fit only.",
+                    "For both arms every year use (same-bar count + 1) / (complete fit hours + 2) for same-bar mass only. Retain raw fit frequencies for all reference scores.",
+                ),
+            )
         target = task.specification()
         del target["contract_sha256"]
         target["anchor"] = "Current M5 close and last closed H1 Wilder ATR14 at issue. High minus close and close minus low >= one ATR. Include bar ending +5."
@@ -46,15 +56,27 @@ def h1_sources(policy, ctx):
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     ev, decade = goal["evidence"], goal["direction_program"]["decade"]
-    lane = pool.scored.check.closed(policy, scale.NAME, ctx.previous_terminal)
+    failed = policy[r.boot.H1READ_INITIAL.lower()]
+    first = read(failed["plan"])
+    need(
+        failed == work["direction_low_adverse_work"][r.boot.H1READ_INITIAL.lower()]
+        and failed["state"] == "ABORTED_CONSUMED" and failed["remaining_invocations"] == 0
+        and failed["terminal"] == ctx.previous_terminal == work["latest_terminal"]
+        == ev["post_hit_h1read_abort"]["terminal"] == decade["h1read_abort"]
+        and ctx.previous_terminal["sha256"] == "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"
+        and failed["failure"] == "EARLY_DEVELOPMENT_DATA_RREAD_SUPPORT"
+        and not any(failed[k] for k in ("relaunch_allowed", "training_authorized", "execution_authorized", "research_fit_authorized", "TEST_authorized")),
+        "H1READ_ABORT",
+    )
+    lane = pool.scored.check.closed(policy, scale.NAME, ev["post_hit_fresh_scale"]["terminal"])
     pl, result = read(lane["plan"]), read(lane["result"])
     # Reuse the original chain through MREAD, including the three frozen hidden arrays.
     origin, base, inputs, evidence = sources(policy, r.boot.rolling_readout_boot())
     old = pool.scored.check.closed(policy, r.boot.RREAD, ev["post_hit_rread"]["terminal"])
     frozen = read(old["plan"])
     need(
-        work["latest_terminal"] == ctx.previous_terminal
-        and ctx.previous_terminal["sha256"] == "7b28b869a5e3b322c291846c13561b54c84fa6dbf5c0e7f77f8decc1d1e523a5"
+        first["previous_terminal"] == lane["terminal"]
+        and lane["terminal"]["sha256"] == "7b28b869a5e3b322c291846c13561b54c84fa6dbf5c0e7f77f8decc1d1e523a5"
         and lane["result"] == ev["post_hit_fresh_scale"]["result"] == decade["fresh_scale_evidence"]
         and result["plan"] == lane["plan"] and result["claim"] == lane["claim"]
         and result["source_unchanged"] and scale.check_result(result, pl)
@@ -72,6 +94,19 @@ def h1_sources(policy, ctx):
     for source, name in ((old, r.boot.RREAD), (lane, scale.NAME)):
         hour.diag.context.archive_verified(source["final_archive"], source["plan"], "FINAL", name=name)
         evidence.extend(source[k] for k in ("terminal", "plan", "result", "final_archive"))
+    need(
+        first["previous_result"] == lane["result"] and first["rread_result"] == old["result"]
+        and first["trajectory"]["recipe"] == recipe(r.H1READ, initial=True)
+        and first["trajectory"]["evaluation"] == pool.first.pcfit.ten.evaluation()
+        and first["inputs"] == inputs and first["evidence"] == evidence
+        and all(first[k] == pl[k] for k in ("folds", "source_spec", "source_metadata"))
+        and first["updates_per_arm"] == r.STEPS and first["output_names"] == [r.ROLL_CK],
+        "H1READ_IDENTICAL",
+    )
+    hour.diag.context.archive_verified(
+        failed["final_archive"], failed["plan"], "FINAL", name=r.boot.H1READ_INITIAL
+    )
+    evidence.extend(failed[k] for k in ("terminal", "plan", "claim", "final_archive"))
     return lane, dict(pl, rread_result=old["result"]), inputs, evidence
 
 
@@ -108,13 +143,26 @@ def sources(policy, ctx):
     return lane, pl, inputs, evidence
 
 
-def fit(x, state):
+def h1_support(counts):
+    """Admit only a reproduced absence of same-bar firsts, never a missing directional outcome."""
+    need(
+        set(counts) == set(pool.WINDOWS[:-1])
+        and all(
+            len(v) == 6 and all(type(n) is int and n >= 0 for n in v) and min(v[:5]) > 0
+            for v in counts.values()
+        )
+        and any(v[5] == 0 for v in counts.values()),
+        "H1READ_SUPPORT:" + str(counts),
+    )
+
+
+def fit(x, state, *, smooth_same=False):
     need(
         state.shape == (len(x),) and np.isin(state, np.arange(-1, 6)).all(),
         "RREAD_CLASSES",
     )
     counts = np.bincount(state[state >= 0], minlength=6)
-    need((counts > 0).all(), "RREAD_SUPPORT")
+    need((counts[:5] > 0).all() and (smooth_same or counts[5] > 0), "RREAD_SUPPORT")
     up = (state == 1) | (state == 3)
     down = (state == 2) | (state == 4)
     tasks = (
@@ -124,6 +172,8 @@ def fit(x, state):
         (down, state == 4),
     )
     coeff = {"frequency": counts / counts.sum()}
+    if smooth_same:
+        coeff["same_probability"] = np.array([(counts[5] + 1) / (counts.sum() + 2)])
     trace = {}
     for key, (keep, label) in zip(HEADS, tasks, strict=True):
         ck, trace[key] = m.fit(x, np.where(keep, 2 * label, -1))
@@ -143,7 +193,7 @@ def predict(x, coeff):
         gap = m.predict(x, ck)
         values.append((r.blocks.prob(gap), r.blocks.prob(-gap)))
     (yes, no), (up, down), (du, only_up), (ud, only_down) = values
-    same = coeff["frequency"][5]
+    same = coeff["same_probability"][0] if "same_probability" in coeff else coeff["frequency"][5]
     first_up = (1 - same) * yes * up
     first_down = (1 - same) * yes * down
     q = np.stack(
@@ -346,7 +396,7 @@ def previous_move(issue, rows, prices, atr):
 
 
 def h1_expected(z, rows, issue, prices, atr, later):
-    """Reconstruct both crossing orders from raw highs and lows on complete later hours."""
+    """Reconstruct both crossing orders from raw highs and lows within the supplied split."""
     full = z["seen"][later].all(1)
     i = rows[later][full]
     start = prices[i, 3, None]
@@ -405,7 +455,9 @@ def measure(p, guard):
     data, coeff, trace, axis, expected = {}, {}, {}, {}, {}
 
     def train(key, x, state, prefix, tag):
-        ck, trace[key] = fit(x[prefix], state[prefix])
+        ck, trace[key] = fit(x[prefix], state[prefix], smooth_same=h1)
+        if h1:
+            axis[key]["same_probability"] = float(ck["same_probability"][0])
         coeff.update({tag + k: v for k, v in ck.items()})
 
     for year, file in zip(m.grad.YEARS, m.grad.FILES, strict=True):
@@ -451,12 +503,21 @@ def measure(p, guard):
                 and digest == previous["h1_target_sha256"][key],
                 "H1READ_TARGET:" + key,
             )
-            axis[key].update(target_sha256=digest, context=context)
+            counts = h1_expected(z, rows, issue, prices, atr, prefix)["full_states"]
+            known = state[prefix]
+            need(
+                counts == np.bincount(known[known >= 0], minlength=6).tolist()
+                and sum(counts) == axis[key]["full_fit"],
+                "H1READ_FIT_COUNTS:" + key,
+            )
+            axis[key].update(target_sha256=digest, context=context, fit_states=counts)
             expected[key] = h1_expected(z, rows, issue, prices, atr, later)
         back = previous_move(issue[later], rows[later], prices, atr)
         data[key] = (d, x, state, prefix, later, back, tag, r.w.digest(d))
     if h1:
-        # Bind all three target digests and original splits before the first fit.
+        counts = {k: v["fit_states"] for k, v in axis.items()}
+        print("H1READ_FIT_STATES", counts, flush=True)
+        h1_support(counts)
         for key, (_, x, state, prefix, _, _, tag, _) in data.items():
             train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)

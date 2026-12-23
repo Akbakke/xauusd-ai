@@ -1253,7 +1253,8 @@ DIFIT = "M5_FIRST_PASSAGE_DIFIT_20261223_001"
 MREAD_INITIAL = "M5_FIRST_PASSAGE_MREAD_20261223_001"
 MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_002"
 RREAD = "M5_FIRST_PASSAGE_RREAD_20261223_001"
-H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_001"
+H1READ_INITIAL = "M5_FIRST_PASSAGE_H1READ_20261223_001"
+H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_002"
 
 
 def state_readout_initial():
@@ -1478,7 +1479,10 @@ def h1_readout_boot():
          and previous["sha256"] == "75ee99f4478a82483b0ec729d7e55518e3937bdecc7145c3fbe6295c5db48269"
          and proof["name"] == origin.name and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == p["expected_boot"], "H1READ_PREDECESSOR")
-    return BootContext(H1READ, terminal, previous, H1READ.lower(), origin.shared_boot)
+    first = BootContext(H1READ_INITIAL, terminal, previous, H1READ_INITIAL.lower(), origin.shared_boot)
+    return _consumed_readout(first, H1READ, 12, "EARLY_DEVELOPMENT_DATA_RREAD_SUPPORT",
+                             "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb",
+                             "1d98553c87fbd20a8baefbe5d5bd9e69192d7d52c6b0f2a4e1df2a603130bab6")
 
 
 def passage_boot(name):
@@ -1692,6 +1696,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and (previous_complete or (context.name == SREAD and context == state_readout_boot())
               or (context.name == MREAD and context == move_readout_boot())
               or (context.name == RREAD and context == rolling_readout_boot())
+              or (context.name == H1READ and context == h1_readout_boot())
               or (context.name == RANK_PILOT and context == rank_pilot_boot())
               or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or (context.name in (TEN_RESUME, H23_RESUME) and context == ten_resume_boot(context.name))

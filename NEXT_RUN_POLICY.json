@@ -22740,6 +22740,12 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
             },
+            "h1read_002_gate": {
+              "correction": "One change shared by both arms in all years. Use the existing SREAD fit_cell convention of one pseudocount per binary class for the simultaneous versus other rate only. Use (same + 1) / (complete + 2) with that year's mature earlier TRAIN alone. Maintain unmodified outcomes, empirical reference frequencies, conditional fits and probability scoring.",
+              "limits": "H1READ 001 gates remain in force for all five primary comparisons, joint losses, uncertainty, strengths across market groups, reporting and support. A positive estimated mass is not evidence of support. No separate same-bar forecast claim. No additional trial, threshold change, sequence update, DEV, TEST, selection, scaling or trade.",
+              "mechanism": "The joint six-way fit stopped when a class was absent from an earlier half despite annual support. Hypothesis to confirm before any optimization: only the same-bar outcome, which has no learned directional conditional, is absent in one or more fit sections.",
+              "precondition": "Use exactly H1READ 001 inputs, state hashes, clocks, prior move and chronological cuts. Reconstruct all six fit state counts from the price paths in all three years before any model fitting. Print or record the counts and stop unless at least one earlier half has zero simultaneous first touches and all earlier halves have all five other outcomes."
+            },
             "h1read_abort": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_001/TERMINAL.json",
               "sha256": "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"

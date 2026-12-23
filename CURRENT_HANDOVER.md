@@ -38,12 +38,20 @@ tilstander manglet i minst ett tidligere treningshalvår.
 Årsdekning alene var utilstrekkelig. Ingen resultatfil eller
 vekter ble lagret. Hvilket utfall som manglet er ennå ukjent.
 
-**Neste steg.** Kontroller alle seks tellinger i hver tidligere
-treningsdel før noen oppdatering. Krev at eventuell mangel er
-avgrenset til samtidig treff uten kjent første side. Forhåndsbind
-bare én rettelse av denne grunnraten fra tidligere TRAIN i begge
-armer. Behold alle krav til observerte utfall og senere måling.
-Ny kvalifisering og egen engangsplan. Ingen relansering.
+**Neste kontroll.** [H1READ 002](gx1/audit/native_m5_post_hit_rolling_readout_v1.py).
+Egen plan. Før noen oppdatering skal alle tre tidligere halvår
+avstemmes mot prisbanene. Avbryt med tellinger med mindre bare
+samtidig første treff mangler i ett eller flere treningshalvår.
+Behold alle seks utfall og de fire betingede modellene.
+
+Én endring i begge armer. Bruk konvensjonen fra fit_cell i SREAD
+med én ekstra telling per binær klasse for sannsynligheten for
+samtidig treff. Bruk (k + 1) / (N + 2) med k samtidige i N hele
+vinduer i samme års tidligere TRAIN. Alle fasiter, observerte
+referanser, senere støttekrav og stoppregler er uendret.
+Se h1read_002_gate og h1read_gate i policy. RREAD tok 20,5 s.
+Forvent i tillegg H1-beregningen. Modellgrense 870 s.
+Ingen sekvensoppdatering, DEV, TEST eller handel.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
