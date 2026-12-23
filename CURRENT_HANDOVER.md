@@ -378,6 +378,15 @@ på samme TRAIN-rader i 2022–2024. Skill FLAT, ukjent, videreføring og
 vending. Mål gjenværende skjevhet blant aktive med kjent retning.
 Ingen endring i terskel, trening, DEV-skåring, TEST eller oppskalering.
 
+[ACTIVE_STATE](gx1/audit/native_m5_post_hit_active_state_v1.py) bruker
+samme 203 026 par. Koble til faktisk tilstand ved +60 på alle fem
+skalaer, avstemt mot tilstanden ved det senere tidspunktet. Undersøk
+om OPP-avviket i 2024 gjenstår selv blant aktive med kjent retning.
+Krev støtte og positiv nedre 2,5-persentil for alle fem skalaer.
+10 000 trekk av fireukersblokker innen år. Skill faktisk første
+vending fra kryssing av begge barrierer. Bare beskrivende kontroll
+av fasit og gamle prognoser. Framtidig aktivitet er ukjent ved t.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
