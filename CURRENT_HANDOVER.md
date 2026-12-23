@@ -32,28 +32,20 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH_BRIDGE 001](gx1/audit/native_m5_post_hit_fresh_bridge_v1.py)
-fullført og forbrukt. Fra nå til +60 min hadde best rangering i
-alle tre år. Vi kunne ikke fastslå hvilken forskjell som betyr
-mest i 2024. Ingen endring i modell, treningsmål eller FLAT.
+**Nyeste kontroll.** [FRESH_SCALE 001](gx1/audit/native_m5_post_hit_fresh_scale_v1.py)
+fullført og forbrukt. Med siste lukkede H1-ATR14 var 14,89 % av
+komplette timevinduer lokalt rolige. Alle grupper hadde nok utfall
+hvert år. Den gamle retningsskåren feilet på rangeringen.
+Ingen terskel endret i trening. Ingen modelloppdatering.
 
-**Neste kontroll.** [FRESH_SCALE 001](gx1/audit/native_m5_post_hit_fresh_scale_v1.py)
-endrer kun målestokk fra M5 til sist lukkede H1-ATR14 i en
-diagnose på de samme 212 508 TRAIN-vinduene. Avstem begge mot
-lagret kontekst og gjenskap M5-resultatet før tolkning.
-Behold 0,5 for rolig spenn og 1 for hvert retningsnivå. Et
-tidligere kvarter bruker skalaen ved starten av kvarteret.
-
-**Krav låst før måling.** Hver gruppe krever minst 100 utfall i
-minst åtte UTC-uker per år. Sjekk lokal ro, aktivitet, hvert treff
-og fravær, første side, ingen og begge treff, samt vending fra begge
-sider. Mål separat om den gamle skåren rangerer hvert treff og
-entydig første side. Krev AUC innen måned over 0,5 hvert år.
-Nedre ensidige 95 % grenser fra 10 000 parede fireukerstrekk må
-overstige 0,5 samlet, i 2024 og ett felles tidligere år for alle tre.
-Se fresh_scale_gate i policy. Tidligere lesing tok 7,8 s. Nå kommer
-H1-beregning og måling på begge skalaer i tillegg. Ingen valg etter
-treff, endring av treningsmål, modellkall, trening, DEV eller TEST.
+**Neste steg.** Kvalifiser H1READ som én matchet sammenligning av
+sannsynlighetene for større bevegelser. Gjenbruk RREAD med samme
+innganger og kontroll. Bytt bare målestokken i fasiten til den
+kvalifiserte H1-skalaen. Behold seks utfall, begge retninger og
+vending fra forrige kvarter. Tidligere halvår per TRAIN-år 2022–24
+til tilpasning av utgangene og senere halvår til måling. Behold
+kravene til dekning, rangering, sannsynlighetsfeil og kalibrering.
+Ingen endring av sekvensen, valg etter resultat, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -105,6 +97,46 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Hvor ofte er en rullerende time rolig?
+
+[FRESH_SCALE 001](gx1/audit/native_m5_post_hit_fresh_scale_metrics_v1.py)
+byttet bare målestokken for fasiten. Gjenskapte alle 36 M5-måneder.
+Kontrollerte siste lukkede H1 mot lagret tidsakse og begge ATR14
+i basispunkter på alle 212 508 utstedelser. Siste kjente H1 kan
+være 73 t 55 min gammel etter en pause. En tidligere 15-minutters
+bevegelse måles med ATR fra starten av kvarteret.
+
+| TRAIN | Hele timer | Spenn under 0,5 H1-ATR | AUC OPP | AUC NED | AUC OPP først |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 67 740 | 9 222 | 0,5962 | 0,3939 | 0,4917 |
+| 2023 | 67 600 | 11 045 | 0,4683 | 0,5366 | 0,5071 |
+| 2024 | 67 847 | 9 977 | 0,3981 | 0,5907 | 0,4935 |
+| Samlet | 203 187 | 30 244 | 0,4868 | 0,5077 | 0,4974 |
+
+Hvert vindu dekker nøyaktig 60 minutter fra en M5-sluttkurs.
+9 321 ufullstendige er utenfor. 25 995 traff OPP og 26 650 NED
+ved én H1-ATR. Av disse traff 1 929 begge fra startkursen,
+236 på samme bar med ukjent rekkefølge. 152 471 traff ingen av
+nivåene. Kun 30 244 var lokalt rolige. 8 863 av 130 096 med liten
+nettoendring hadde begge bevegelser fra løpende topp og bunn.
+Etter en stor oppgang siste kvarter traff 821 av 2 102 nednivået
+den neste timen. Etter nedgang traff 843 av 2 168 oppnivået.
+
+Den gamle +5 til +60-skåren og dens negative gir kun rangering.
+Begge treff teller positivt i hver sin måling. Første side krever
+entydig treff på den aktuelle skalaen. På 49 903 vinduer med
+entydig første på begge skalaer byttet 8 645 første side.
+Vektet AUC innen måned. Nedre ensidige 95 % grenser samlet var
+0,4659, 0,4876 og 0,4837 fra 10 000 parede fireukerstrekk.
+Alle årlige dekningskrav besto. Rangeringen feilet.
+Dette dokumenterer ingen kalibrerte sannsynligheter for H1-treff.
+
+**Avstemming.** Uavhengig kontroll av 24 AUC-er fra månedstall,
+alle dekningskrav, retninger og stopp. Fem fokuserte tester og
+direkte opptelling på 36 syntetiske måneder. 19 inngangsfiler.
+Kilde `85e025bd1`, terminal `7b28b869a5e3`, resultat `7d50f553f851`,
+SOURCE 479, FINAL 5. 26,4 sekunder. Ingen modellkall, DEV eller TEST.
 
 ### Hva endrer rangeringen av samme M5-prognose?
 
