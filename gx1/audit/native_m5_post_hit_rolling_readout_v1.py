@@ -469,7 +469,7 @@ def measure(p, guard):
     need(
         role in (r.ROLL, r.H1READ, r.H1CAL)
         and p["trajectory"]["recipe"] == recipe(role)
-        and p["updates_per_arm"] == (2 if calibrate else r.STEPS) and r.STEPS == 12
+        and p["updates_per_arm"] == r.STEPS == 12
         and p["output_names"] == [r.CAL_CK if calibrate else r.ROLL_CK]
         and not any(
             p[k]

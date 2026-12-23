@@ -1,4 +1,4 @@
-"""Fit-only intercept correction for non-simultaneous rolling H1 touches."""
+"""Matched calibrations of frozen rolling H1 probabilities."""
 
 import numpy as np
 from scipy.optimize import brentq
@@ -147,6 +147,76 @@ def predict_split(features, ck, original, delta, group):
     return adjusted
 
 
+def first_terms(di, original):
+    need(
+        di.shape == (len(di), 5)
+        and original.shape == (len(di), 2, 6)
+        and di.dtype == original.dtype == np.float64
+        and (np.abs(di) <= 1).all(),
+        "H1CAL_DI",
+    )
+    odds, conditional, _ = geometry(original)
+    up = original[:, :, 1] + original[:, :, 3]
+    down = original[:, :, 2] + original[:, :, 4]
+    return np.log(up) - np.log(down), up, down, odds, conditional
+
+
+def fit_first(di, state, original):
+    """Fit only the five signed DI slopes on the frozen conditional first logits."""
+    from gx1.audit import native_m5_post_hit_side_prior_v1 as direct
+
+    gap, *_ = first_terms(di, original)
+    use = (state >= 1) & (state <= 4)
+    y = (state == 1) | (state == 3)
+    need(
+        state.shape == (len(di),)
+        and np.isin(state, np.arange(-1, 6)).all()
+        and use.sum() > di.shape[1]
+        and 0 < y.sum() < use.sum()
+        and v.r.STEPS == 12,
+        "H1CAL_FIRST_SUPPORT",
+    )
+    coeff, trace = np.empty((2, 15)), {}
+    for arm, name in enumerate(direct.ARMS):
+        coeff[arm], trace[name] = direct.direct_fit(di, use, use, y, gap[:, arm])
+    return coeff, trace
+
+
+def predict_first(di, original, coeff):
+    """Redistribute the unique-first mass, preserving both returns given first."""
+    from gx1.audit import native_m5_post_hit_side_prior_v1 as direct
+
+    gap, up, down, odds, conditional = first_terms(di, original)
+    need(
+        coeff.shape == (2, 15)
+        and coeff.dtype == np.float64
+        and np.isfinite(coeff).all()
+        and (coeff[:, 5:10] > 0).all()
+        and np.array_equal(coeff[0, :10], coeff[1, :10]),
+        "H1CAL_FIRST_COEFF",
+    )
+    known = np.ones(len(di), bool)
+    shifted = np.column_stack(
+        [
+            direct.direct_predict(di, known, g, c)[:, 1]
+            for g, c in zip(gap.T, coeff, strict=True)
+        ]
+    )
+    adjusted = original.copy()
+    for ids, mass, logit in (([1, 3], up, shifted), ([2, 4], down, -shifted)):
+        branch = original[:, :, ids] / mass[:, :, None]
+        adjusted[:, :, ids] = branch * ((up + down) * prob(logit))[:, :, None]
+    new, _, _, after, rates = first_terms(di, adjusted)
+    need(
+        np.array_equal(original[:, :, [0, 5]], adjusted[:, :, [0, 5]])
+        and np.allclose(new, shifted, rtol=0, atol=1e-12)
+        and np.allclose(after, odds, rtol=0, atol=1e-12)
+        and np.allclose(rates[1:], conditional[1:], rtol=0, atol=1e-14),
+        "H1CAL_FIRST_INVARIANTS",
+    )
+    return adjusted
+
+
 def ece_change(state, pair, week, wt):
     """Paired ECE change for UP and DOWN, with signed errors reduced by week and bin."""
     need(
@@ -190,15 +260,31 @@ def ece_change(state, pair, week, wt):
     return report
 
 
+def direct_input(context):
+    regimes = v.r.blocks.regimes
+    need(
+        tuple(regimes.TF) == tuple(v.r.SCALES) == ("M5", "M15", "H1", "H4", "D1")
+        and tuple(regimes.FIELDS) == ("di_spread_signed", "adx14", "atr_bps_14")
+        and context.shape == (len(context), 5, 3)
+        and context.dtype == np.float32,
+        "H1CAL_DI_CONTEXT",
+    )
+    di = context[:, :, regimes.FIELDS.index("di_spread_signed")].astype(float)
+    need(np.isfinite(di).all() and (np.abs(di) <= 1).all(), "H1CAL_DI_DOMAIN")
+    return di
+
+
 def recipe():
     return dict(
         v.recipe(v.r.H1READ),
         role=v.r.H1CAL,
-        scope="H1CAL 002. Split the shared any-touch intercept by a known 15-minute move per H1READ 003 arm and year. Earlier TRAIN only. No change of side, thresholds or sequence. No DEV, TEST, selection or scaling.",
-        control="Reproduce H1READ 003 first. Match complete non-simultaneous earlier hit rates below and at or above one absolute H1 ATR14 measured at the earlier close, without crossing split boundaries. Exclude gaps from fit and leave those probabilities unchanged. Freeze slopes, side and return conditionals and same-bar mass.",
-        trial="Compare adjusted sequence to the frozen sequence, and to the equally adjusted M5 control. Verify unchanged conditional first-side probabilities and calls.",
-        primary="Both UP and DOWN occurrences each year. Ten-bin ECE improvement with one-sided 95 percent paired upper bound below zero. Brier and log loss improvement with two-sided 95 percent paired upper bounds below zero against the frozen sequence.",
-        stop="Both joint losses must improve. Both AUC lower bounds positive against 0.5 and adjusted control. Require lower Brier and log loss for each return direction with paired two-sided 95 percent upper bounds below zero. Stop if a supported group loses both and AUC against the frozen sequence. Report the original gates separately.",
+        field="di_spread_signed",
+        timeframes=list(v.r.SCALES),
+        scope="H1CAL 003. Compare a direct first-side DI adjustment on the same rolling hours against H1READ 003 without either previous activity correction. No selection, sequence updates, DEV, TEST or scaling.",
+        control="Reproduce both frozen arms on all axes. Add five slopes to first-UP log odds only in each arm, using DIREAD, no intercept, 12 zero-start Newton steps and initial mean curvature ridge. Standardize and fit on unique firsts in earlier mature TRAIN only.",
+        trial="Same five signed DI fields, closed at issue on M5, M15, H1, H4 and D1. Keep M5 range in both and all 128 sequence coordinates in the trial. Same activity, same-bar and conditional returns.",
+        primary="Require first-side AUC above 0.5 and frozen sequence, both paired lower bounds above zero. Both losses below frozen sequence and earlier fit rate with paired upper bounds below zero vs frozen. Ten-bin ECE no worse. Require lower absolute UP call bias with positive paired lower bound on reduction, no ties, neither recall lower. Require the original first-side gates against equally adjusted control.",
+        stop="Stop if either joint loss rises or both losses increase for a touch or return, or if a supported group loses AUC and both scores for first or either touch vs frozen sequence. Report all original gates separately.",
     )
 
 
@@ -208,15 +294,21 @@ def sources(policy, ctx):
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     decade = goal["direction_program"]["decade"]
     closed = v.pool.scored.check.closed
-    parent = closed(policy, r.boot.H1CAL_001, ctx.previous_terminal)
-    prior = v.read(parent["plan"])
+    parent = closed(policy, r.boot.H1CAL_002, ctx.previous_terminal)
+    current = v.read(parent["plan"])
+    first = closed(policy, r.boot.H1CAL_001, current["previous_terminal"])
+    prior = v.read(first["plan"])
     lane = closed(policy, r.boot.H1READ, prior["previous_terminal"])
     plan, old = v.read(lane["plan"]), v.read(lane["result"])
     need(
         ctx.previous_terminal
         == work["latest_terminal"]
-        == goal["evidence"]["post_hit_h1cal"]["terminal"]
-        and parent["result"] == decade["h1cal_evidence"]
+        == goal["evidence"]["post_hit_h1cal_002"]["terminal"]
+        and parent["result"] == decade["h1cal_002_evidence"]
+        and first["terminal"] == goal["evidence"]["post_hit_h1cal"]["terminal"]
+        and first["result"] == decade["h1cal_evidence"]
+        and current["previous_result"] == first["result"]
+        and current["h1read_result"] == lane["result"]
         and lane["terminal"] == goal["evidence"]["post_hit_h1read"]["terminal"]
         and lane["result"] == decade["h1read_evidence"]
         and old["plan"] == lane["plan"]
@@ -274,61 +366,89 @@ def sources(policy, ctx):
         ),
         "H1CAL_REFERENCE",
     )
-    v.hour.diag.context.archive_verified(
-        parent["final_archive"], parent["plan"], "FINAL", name=r.boot.H1CAL_001
-    )
-    evidence.extend(
-        parent[k] for k in ("terminal", "plan", "claim", "result", "final_archive")
-    )
-    return parent, prior, prior["inputs"], evidence
+    for entry, name in ((first, r.boot.H1CAL_001), (parent, r.boot.H1CAL_002)):
+        v.hour.diag.context.archive_verified(
+            entry["final_archive"], entry["plan"], "FINAL", name=name
+        )
+        if entry is parent:
+            need(
+                current["evidence"] == evidence
+                and all(
+                    current[k] == prior[k]
+                    for k in (
+                        "inputs",
+                        "rread_result",
+                        "folds",
+                        "fit_states",
+                        "source_spec",
+                        "source_metadata",
+                        "scale_result",
+                    )
+                ),
+                "H1CAL_PREDECESSOR",
+            )
+        evidence.extend(
+            entry[k] for k in ("terminal", "plan", "claim", "result", "final_archive")
+        )
+    for fold in current["folds"].values():
+        key = fold["file"]
+        source = v.read(fold["result"])
+        need(
+            source["outputs"][key]["arrays"] == current["inputs"][key]
+            and source["source_unchanged"]
+            and not source["test_data_used"],
+            "H1CAL_DI_SOURCE",
+        )
+    return parent, current, current["inputs"], evidence
 
 
 def decision(pages, original):
     stops, missing = [], []
+    prior = v.decision(pages)
 
-    def worse(new, old):
-        return all(new[k]["trial"] > old[k]["trial"] for k in ("brier", "log_loss"))
+    def worse(a, b):
+        return all(a[k]["trial"] > b[k]["trial"] for k in ("brier", "log_loss"))
 
     for year, current in pages.items():
         baseline = original[year]
-        for side in ("up", "down"):
-            name = year + "_" + side
-            row, paired = current["primary"][side], current["paired"][side]
-            change = current["calibration"][side]
+        prefix = year + "_first_"
+        stops.extend(name for name in prior["stops"] if name.startswith(prefix))
+        missing.extend(name for name in prior["missing"] if name == year + "_first")
+        first, shift = current["paired"]["first"], current["bias"]
+        if not first["supported"] or not first["bounds"] or not all(first["bounds"]):
+            missing.append(prefix + "paired")
+        else:
             if (
-                not row["supported"]
-                or not row["bounds"]
-                or not all(row["bounds"])
-                or not paired["supported"]
-                or change["upper95"] is None
+                first["auc"] <= max(0.5, first["control_auc"])
+                or min(b["lo"] for b in first["bounds"]) <= 0
             ):
-                missing.append(name)
-                continue
-            if max(change["delta"], change["upper95"]) >= 0:
-                stops.append(name + "_calibration")
+                stops.append(prefix + "frozen_auc")
             for k in ("brier", "log_loss"):
-                err = paired[k]
-                if err["delta"] >= 0 or err["ci"][1] >= 0:
-                    stops.append(name + "_" + k)
-            if (
-                row["auc"] <= max(0.5, row["control_auc"])
-                or min(a["lo"] for a in row["bounds"]) <= 0
-            ):
-                stops.append(name + "_auc")
-            k = "back_" + side
-            back = current["paired"][k]
-            if not current["primary"][k]["supported"] or not back["supported"]:
-                missing.append(year + "_" + k)
-            else:
-                for metric in ("brier", "log_loss"):
-                    loss = back[metric]
-                    label = year + "_" + k + "_" + metric
-                    if not loss.get("ci"):
-                        missing.append(label)
-                    elif max(loss["delta"], loss["ci"][1]) >= 0:
-                        stops.append(label)
-            for group, panel in current["groups"].items():
-                after = panel[side]
+                loss = first[k]
+                if (
+                    loss["trial"] >= min(loss["control"], loss["prior"])
+                    or loss["ci"][1] >= 0
+                ):
+                    stops.append(prefix + "frozen_" + k)
+            if first["ece"][1] > first["ece"][0]:
+                stops.append(prefix + "frozen_calibration")
+            for k in ("true_positive", "true_negative"):
+                if first[k][1] < first[k][0]:
+                    stops.append(prefix + k)
+        if shift["ci"] is None:
+            missing.append(prefix + "bias")
+        elif abs(shift["bias"][1]) >= abs(shift["bias"][0]) or shift["ci"][0] <= 0:
+            stops.append(prefix + "bias")
+        if any(shift["ties"]):
+            stops.append(prefix + "ties")
+        for side in ("up", "down", "back_up", "back_down"):
+            p = current["paired"][side]
+            if not p["supported"]:
+                missing.append(year + "_" + side)
+            elif all(p[k]["delta"] > 0 for k in ("brier", "log_loss")):
+                stops.append(year + "_" + side)
+        for group, panel in current["groups"].items():
+            for side, after in panel.items():
                 before = baseline["groups"][group][side]
                 if (
                     after["supported"]
@@ -336,19 +456,27 @@ def decision(pages, original):
                     and worse(after, before)
                 ):
                     stops.append(year + "_" + group + "_" + side)
+            f = current["first_groups"][group]
+            if (
+                f["supported"]
+                and f["auc"] < f["control_auc"]
+                and all(f[m]["trial"] > f[m]["control"] for m in ("brier", "log_loss"))
+            ):
+                stops.append(year + "_" + group + "_first")
         for k in ("brier", "log_loss"):
-            if current["joint"][k]["trial"] >= baseline["joint"][k]["trial"]:
+            if current["joint"][k]["trial"] > baseline["joint"][k]["trial"]:
                 stops.append(year + "_joint_" + k)
     return dict(
-        status="UNRESOLVED" if missing else "FAIL" if stops else "CALIBRATION_ONLY",
+        status="UNRESOLVED" if missing else "FAIL" if stops else "FIRST_ONLY",
         missing=sorted(missing),
         stops=sorted(stops),
-        original_gates=v.decision(pages),
+        original_gates=prior,
     )
 
 
 def measure(p, guard, data, axis, expected, groups):
     from gx1.audit.native_m5_post_hit_rolling_swap_v1 import matches
+    from gx1.audit.native_m5_post_hit_rolling_offset_v1 import sensitivity
 
     r = v.r
     original = v.read(p["h1read_result"])
@@ -398,59 +526,46 @@ def measure(p, guard, data, axis, expected, groups):
         q = baseline[year] = v.predict(x, ck)
         need(matches(score(year, q), reference[year]), "H1CAL_REPLAY:" + year)
 
-    for year, (_, x, state, prefix, _, _, tag, _) in data.items():
-        shifts[tag + "delta"], trace[year] = fit_split(
-            x[prefix], heads[year], state[prefix], groups[year][prefix]
+    features = {y: direct_input(d["context"]) for y, (d, *_) in data.items()}
+    for year, (_, _, state, prefix, _, _, tag, _) in data.items():
+        shifts[tag + "first_di"], trace[year] = fit_first(
+            features[year][prefix], state[prefix], baseline[year][prefix]
         )
     item = v.a.save(p, r.CAL_CK, shifts)
     saved = v.a.load_named(item["arrays"], guard, tuple(shifts))
     need(r.w.digest(shifts) == r.w.digest(saved), "H1CAL_READBACK")
 
     for year, (d, x, state, _, later, back, tag, sig) in data.items():
-        full = groups[year][later][state[later] >= 0]
-        trace[year]["later"] = dict(
-            missing=int((full < 0).sum()),
-            quiet=int((full == 0).sum()),
-            large=int((full == 1).sum()),
-        )
         before = baseline[year]
-        q = predict_split(x, heads[year], before, saved[tag + "delta"], groups[year])
+        q = predict_first(features[year], before, saved[tag + "first_di"])
         page = pages[year] = score(year, q)
-        need(
-            matches(page["primary"]["first"], reference[year]["primary"]["first"])
-            and all(
-                matches(m["first"], reference[year]["months"][key]["first"])
-                for key, m in page["months"].items()
-            )
-            and r.w.digest(d) == sig,
-            "H1CAL_DIRECTION:" + year,
-        )
+        need(r.w.digest(d) == sig, "H1CAL_UNCHANGED:" + year)
         pair = np.stack((before[later, 1], q[later, 1]), axis=1)
         _, slots, wt = v.pool.stratified([d["issue"][later]])
+        page["bias"] = sensitivity(state[later], pair, slots, wt)
+        freq = heads[year]["frequency"]
+        fold = v.read(p["folds"][year]["plan"])
+        subset = {k: a[later] for k, a in d.items()}
+        page["first_groups"] = {
+            k: v.panel(state[later][i], pair[i], slots[i], freq, *v.EVENTS["first"])
+            for k, i in r.blocks.masks(subset, fold["cuts"], fold["limits"])
+            if k in page["groups"]
+        }
+        need(page["first_groups"].keys() == page["groups"].keys(), "H1CAL_GROUPS")
         page["calibration"] = ece_change(state[later], pair, slots, wt)
         page["paired"] = {}
-        for side in ("up", "down"):
-            record = v.panel(
-                state[later], pair, slots, heads[year]["frequency"], *v.EVENTS[side], wt
+        for key in v.MAIN:
+            i = (
+                back == (-1 if key == "back_up" else 1)
+                if key.startswith("back_")
+                else slice(None)
             )
-            change = page["calibration"][side]
-            need(
-                matches(record["ece"], [change["before"], change["after"]])
-                and matches(record["auc"], page["primary"][side]["auc"])
-                and matches(
-                    record["control_auc"], reference[year]["primary"][side]["auc"]
-                ),
-                "H1CAL_PAIRED",
-            )
-            page["paired"][side] = record
-            take = back == (-1 if side == "up" else 1)
-            key = "back_" + side
             paired = page["paired"][key] = v.panel(
-                state[later][take],
-                pair[take],
-                slots[take],
-                heads[year]["frequency"],
-                *v.EVENTS[side],
+                state[later][i],
+                pair[i],
+                slots[i],
+                freq,
+                *v.EVENTS[key.removeprefix("back_")],
                 wt,
             )
             old, new = reference[year]["primary"][key], page["primary"][key]
@@ -461,13 +576,18 @@ def measure(p, guard, data, axis, expected, groups):
                 )
                 and (
                     not paired["supported"]
-                    or all(
-                        matches(paired[k]["control"], old[k]["trial"])
-                        and matches(paired[k]["trial"], new[k]["trial"])
-                        for k in ("brier", "log_loss")
+                    or (
+                        matches(paired["control_auc"], old["auc"])
+                        and matches(paired["auc"], new["auc"])
+                        and matches(paired["ece"], [old["ece"][1], new["ece"][1]])
+                        and all(
+                            matches(paired[k]["control"], old[k]["trial"])
+                            and matches(paired[k]["trial"], new[k]["trial"])
+                            for k in ("brier", "log_loss")
+                        )
                     )
                 ),
-                "H1CAL_PAIRED_BACK",
+                "H1CAL_PAIRED:" + key,
             )
     need(
         r.w.digest(saved) == r.w.digest(shifts)
@@ -488,8 +608,8 @@ def measure(p, guard, data, axis, expected, groups):
         matched_inputs_unchanged=True,
         native_forwards=0,
         sequence_updates=0,
-        updates_per_arm=2,
-        optimizer_updates=12,
+        updates_per_arm=r.STEPS,
+        optimizer_updates=6 * r.STEPS,
         full_epoch=False,
         selection=False,
         dev_scored=False,

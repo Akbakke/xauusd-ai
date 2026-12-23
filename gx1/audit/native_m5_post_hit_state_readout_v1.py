@@ -270,7 +270,7 @@ def make(role=ROLE):
         folds=old["folds"],
         **({k: old[k] for k in ("rread_result", "fit_states")} if role in (H1READ, H1CAL) else {}),
         **(
-            {"scale_result": old["scale_result"], "h1read_result": old["previous_result"]}
+            {k: old[k] for k in ("scale_result", "h1read_result")}
             if role == H1CAL else {}
         ),
         **(
@@ -281,7 +281,7 @@ def make(role=ROLE):
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),
-        updates_per_arm=2 if role == H1CAL else STEPS,
+        updates_per_arm=STEPS,
         full_epoch=False,
         maximum_invocations=1,
         execution=dict(

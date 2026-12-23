@@ -39,13 +39,19 @@ oppgang til 39,40 % mot 40,63 % observert. OPP etter nedgang
 ble anslått til 33,99 % mot 34,75 %. Forkastet. Første side var
 uendret og skjevheten for stor. Avslutt rene aktivitetsjusteringer.
 
-**Neste kontroll.** Gå tilbake til H1READ 003. Kontroller direkte
-tilgang til de fem signerte DI-spredningene ved utstedelse i
-modellen for OPP først, gitt entydig første treff. Gjenbruk de
-samme sekvensverdiene, siste M5-spenn og [DIREAD](gx1/audit/native_m5_post_hit_side_prior_v1.py).
-Frys alle andre betingede modeller. Kontroller tidsstempel og
-forhåndsbind krav til begge retninger, skjevhet, rangering, tap,
-vendinger og grupper. Ingen oppskalering, DEV, TEST eller handel.
+**Neste kontroll.** [H1CAL 003](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+skal gjenskape H1READ 003 uten de to aktivitetsjusteringene.
+Legg bare fem signerte DI-spredninger fra siste lukkede M5, M15,
+H1, H4 og D1 direkte til loggodds for OPP først. [DIREAD](gx1/audit/native_m5_post_hit_side_prior_v1.py)
+bruker samme 12 steg i begge armer. Standardiser og lær på modne
+entydige første treff før juli hvert år. Bevar M5-spenn, alle 128
+sekvensverdier i forsøket og øvrige betingede sannsynligheter.
+
+Krev bedre rangering, lavere sannsynlighetstap og redusert absolutt
+OPP-avvik med parede grenser. Ingen svekkelse av treff på noen
+side. Se h1cal_003_gate for krav til kontroll, kalibrering, grupper,
+vendinger og stopp. Ingen oppskalering, DEV, TEST eller handel.
+Forrige jobb tok 37 s. Modellgrense 870 s.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

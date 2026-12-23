@@ -291,7 +291,7 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
     from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
-    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_002"
+    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_003"
     state = np.tile([-1, 0, 0, 1, 2, 3, 4, 5], 101)
     x = np.random.default_rng(142).normal(size=(len(state), 129))
     x[:, 0] += state > 0
@@ -343,6 +343,50 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
         cal.fit_split(x[fit], ck, state[fit], group[fit] + 1)
     with pytest.raises(ValueError, match="H1CAL_FIT_SUPPORT"):
         cal.fit_split(x[fit], ck, state[fit], (state[fit] > 0).astype(int))
+
+
+def test_h1cal_first_uses_only_unique_rows_for_fit_and_all_five_scales_at_issue():
+    from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+
+    rng = np.random.default_rng(412)
+    state = np.tile(np.arange(-1, 6, dtype=np.int8), 128)
+    context = rng.uniform(-1, 1, (len(state), 5, 3)).astype(np.float32)
+    di = cal.direct_input(context)
+    assert di.dtype == np.float64
+    np.testing.assert_array_equal(di, context[:, :, 0])
+    original = rng.dirichlet(np.full(6, 2.0), size=(len(di), 2))
+    frozen = original.copy()
+    use = (state >= 1) & (state <= 4)
+    coeff, trace = cal.fit_first(di, state, original)
+    assert coeff.shape == (2, 15)
+    for row, arm in zip(coeff, ("control", "trial"), strict=True):
+        assert trace[arm]["rows"] == use.sum()
+        np.testing.assert_allclose(row[:5], di[use].mean(0))
+        np.testing.assert_allclose(row[5:10], di[use].std(0))
+    masked = di.copy()
+    masked[~use] *= -1
+    np.testing.assert_array_equal(cal.fit_first(masked, state, original)[0], coeff)
+
+    zero = coeff.copy()
+    zero[:, 10:] = 0
+    np.testing.assert_allclose(
+        cal.predict_first(di, original, zero), frozen, atol=1e-14, rtol=0
+    )
+    new = cal.predict_first(di, original, coeff)
+    np.testing.assert_array_equal(original, frozen)
+    np.testing.assert_array_equal(new[:, :, [0, 5]], frozen[:, :, [0, 5]])
+    up, down = frozen[:, :, 1] + frozen[:, :, 3], frozen[:, :, 2] + frozen[:, :, 4]
+    new_up, new_down = new[:, :, 1] + new[:, :, 3], new[:, :, 2] + new[:, :, 4]
+    np.testing.assert_allclose(new[:, :, 3] / new_up, frozen[:, :, 3] / up)
+    np.testing.assert_allclose(new[:, :, 4] / new_down, frozen[:, :, 4] / down)
+    change = np.log(new_up / new_down) - np.log(up / down)
+    wanted = ((di - di[use].mean(0)) / di[use].std(0)) @ coeff[:, 10:].T
+    assert (wanted[~use].min(0) < 0).all() and (wanted[~use].max(0) > 0).all()
+    np.testing.assert_allclose(change, wanted, atol=1e-12)
+    with pytest.raises(ValueError, match="H1CAL_FIRST_SUPPORT"):
+        cal.fit_first(di, np.where(state == 3, 3, 0), original)
+    with pytest.raises(ValueError, match="H1CAL_DI"):
+        cal.fit_first(di[:, :-1], state, original)
 
 
 def test_h1cal_paired_ece_matches_repeated_weeks():
