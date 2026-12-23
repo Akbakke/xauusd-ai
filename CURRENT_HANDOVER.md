@@ -482,16 +482,26 @@ absolutte gradient 3,17 × 10⁻¹⁷. 540 Newton-steg, 29,82 sekunder.
 Terminal `d787cba19035`, resultat `65d6a399d629`, SOURCE 470, FINAL 11.
 Ingen DEV eller TEST. Begge tekniske avbrudd er bevart nedenfor.
 
-**Neste avgrensede kontroll.** Kvalifiser én hypotese om fortsettelse
-og retningsskifte ved +60. Test om samme sekvensverdier kan skille
-fortsettelse fra skifte når korreksjonen får fortegn etter bekreftet
-startretning. Multipliser de 128 verdiene med +1 ved OPP og −1 ved NED
-i forsøksarmen. Begge armer bruker samme rader med kjent startretning,
-samme startnivå, skiller, tolv steg og fryste aktivitets- og vendingsmål.
-Behold opprinnelig prognose i begge ved ukjent start. Skill endelig
-retningsskifte fra første vending. Behold alle fem skalaer, krav til
-senere tap, rangering, månedsavvik, treff på begge sider, videreføring
-og gruppedekning. Ingen plan eller oppskalering er godkjent her.
+### Låst kontroll av startretning og skifte ved +60
+
+[OREAD](gx1/audit/native_m5_post_hit_state_readout_v1.py) bruker SREAD
+003 som kilde. Alle tre år og fem skalaer har aktive tilpasningsrader
+uten kjent startretning. Behold SREAD-prognosen uendret for disse i
+begge armer. Tren to utgangslag på nøyaktig samme tidligere, modne rader
+med kjent start. Bruk SREADs cellefordeling, regularisering, 12 steg
+og grense 0,5. Eneste endring er at forsøket multipliserer de 128
+sekvensverdiene med +1 ved kjent OPP og −1 ved kjent NED ved utstedelse.
+Hold aktivitet, første vending, sekvensvekter og øvrige mål fryst.
+
+Frys alle 30 tilpasninger før juli–desember skåres. Krev lavere Brier
+og loggtap for aktiv retning og samlet tilstand samt bedre AUC for
+retning på hver skala hvert år og samlet. I 2024 og samlet skal begge
+øvre grenser være negative med samme parede fireukersblokker som SREAD.
+Behold kravene til begge treffrater, total og månedlig skjevhet, treff
+mot videreført retning og dekning. Stopp også ved svakere balansert
+treff og begge tap verre i samme dekkede gruppe. Skill første vending
+fra retning ved +60. Tell riktige og feilaktige skifter separat.
+Ingen utvelgelse, DEV, TEST eller oppskalering.
 
 ### Låst metode og avbrutte SREAD-planer
 

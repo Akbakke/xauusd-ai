@@ -190,6 +190,8 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
             "turn_known",
         ):
             d[field] = np.ones((n, 5), bool)
+        d["current_direction_known"][::13] = False
+        d["continuous"] = d["current_direction_known"].copy()
         p["folds"][key] = dict(
             file=key, axis=key, plan=dict(cuts={}, limits={}), result=dict(table=year)
         )
@@ -201,7 +203,7 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
         guard["physical_payload_opens"].append(path)
         if path in files:
             return files[path]
-        assert len(keys) == 45 and all(k.startswith("beta_") for k in keys)
+        assert len(keys) in (30, 45) and all(k.startswith("beta_") for k in keys)
         return real_load(binding, guard, keys)
 
     monkeypatch.setattr(r.a, "load_named", load)
@@ -222,4 +224,76 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
     assert len(out["outputs"][r.CK]["array_headers"]) == len(out["trace"]) == 45
     assert len(out["months"]) == 18 and all(m[-2:] >= "07" for m in out["months"])
     assert json.loads(json.dumps(out, allow_nan=False)) == out
+    p.update(
+        role=r.ORIENT,
+        output_names=[r.PAIR],
+        trajectory=dict(recipe=r.recipe(r.ORIENT)),
+        previous_result=out,
+    )
+    p["inputs"][r.CK] = out["outputs"][r.CK]["arrays"]
+    paired = r.measure(p, dict(physical_payload_opens=[], denied_attempts=[]))
+    assert paired["optimizer_updates"] == 360 and len(paired["trace"]) == 30
+    assert paired["axis"] == out["axis"] and len(paired["months"]) == 18
+    assert json.loads(json.dumps(paired, allow_nan=False)) == paired
+    for key, panels in paired["pages"].items():
+        for tf, page in panels.items():
+            old = out["pages"][key][tf]
+            assert page["side"]["n"] == old["side"]["n"]
+            assert page["switches"]["unknown_start"] > 0
+            assert page["activity"]["control"] == old["activity"]["trial"]
+            assert page["turn"]["trial"] == old["turn"]["trial"]
+            assert page["switches"]["n"] == page["side"]["matched"]["n"]
+    (tmp_path / r.PAIR).unlink()
     (tmp_path / r.CK).unlink()
+
+
+def test_orient_matches_independent_continuation_and_freezes_unknown():
+    rng = np.random.default_rng(65)
+    n = 4096
+    x = rng.normal(size=(n, 128))
+    ids = rng.integers(9, size=n)
+    y = rng.random(n) < 0.4
+    up = ids % 3 == 2
+    known = ids % 3 != 0
+    old, _ = r.fit_cell(ids, x, y)
+    c, t, ct, tt = r.orient_fit(ids[known], x[known], y[known], up[known])
+    assert ct["rows"] == tt["rows"] == int(known.sum())
+    assert np.array_equal(c[:9][ids[known]], old[:9][ids[known]])
+    continuation, _ = r.fit_cell(ids[known], x[known], y[known] == up[known])
+    pred = r.orient_predict(ids, x, old, c, t)
+    np.testing.assert_allclose(
+        pred[known, 1] * np.where(up[known], 1, -1),
+        r.predict(ids[known], x[known], continuation)[:, 1],
+        atol=1e-12,
+        rtol=0,
+    )
+    np.testing.assert_array_equal(pred[~known, 0], pred[~known, 1])
+    np.testing.assert_array_equal(pred[~known, 0], r.predict(ids, x, old)[~known, 1])
+    with pytest.raises(ValueError, match="OREAD_KNOWN"):
+        r.orient_fit(ids, x, y, up)
+    with pytest.raises(ValueError, match="OREAD_KNOWN"):
+        r.orient_fit(ids[known], x[known], y[known], ~up[known])
+    t[1] += 0.1
+    with pytest.raises(ValueError, match="OREAD_SAME_PRIOR"):
+        r.orient_predict(ids, x, old, c, t)
+
+
+def test_issued_switches_are_not_first_reversals():
+    known = np.ones((6, 1), bool)
+    d = dict(
+        issued=known[:, 0],
+        state_activity_known=known,
+        state_activity=known,
+        state_direction_known=known,
+        current_direction_known=known,
+        current_up=np.array([1, 1, 1, 0, 0, 0], bool)[:, None],
+        state_up=np.array([1, 0, 0, 0, 1, 1], bool)[:, None],
+        turn_known=known,
+        turn=known,
+        continuous=known,
+        M5side=np.array([[1, -1], [1, -1], [1, 1], [-1, -1], [-1, 1], [-1, 1.0]]),
+    )
+    v = r.switches(d, 0, "M5")
+    assert v["changed"] == 4 and v["observed_first"] == 6 and v["returned"] == 2
+    assert v["trial"]["correct_switch"] == 3 and v["trial"]["wrong_switch"] == 1
+    assert v["control"]["correct_switch"] == v["control"]["wrong_switch"] == 0

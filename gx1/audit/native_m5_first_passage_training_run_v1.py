@@ -47,6 +47,7 @@ ROLES["f23pc"] = boot.F23PC
 ROLES["f24pc"] = boot.F24PC
 ROLES["hread"] = boot.HREAD
 ROLES["sread"] = boot.SREAD
+ROLES["oread"] = boot.OREAD
 FOLD22 = ("f22w", "f22c", "f22r")
 ROLES.update(zip(FOLD22, boot.FOLD22, strict=True))
 HISTORY22 = ("h22w", "h22c", "h22r")
@@ -240,9 +241,9 @@ def qualified(ctx):
 
 
 def make(role):
-    if role == "sread":
+    if role in ("sread", "oread"):
         from gx1.audit import native_m5_post_hit_state_readout_v1 as state_readout
-        return state_readout.make()
+        return state_readout.make(role)
     if role == "hread":
         from gx1.audit import native_m5_post_hit_hidden_v1 as hidden
         return hidden.make()
@@ -386,7 +387,7 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r"))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r"))
         and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r"))
         and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r"))
         and lane["TEST_authorized"]
@@ -525,7 +526,7 @@ def run(binding, role, dry):
     signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role == "sread":
+        if role in ("sread", "oread"):
             from gx1.audit import native_m5_post_hit_state_readout_v1 as state_readout
             out = state_readout.measure(p, guard)
         elif role == "hread":
@@ -562,7 +563,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -660,7 +661,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread"):
+        if role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread"):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)

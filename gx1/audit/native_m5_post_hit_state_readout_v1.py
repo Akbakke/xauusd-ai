@@ -15,12 +15,22 @@ h, need, ref, read, blocks, a = (
 )
 run, boot, solver, w = prior.run, prior.boot, prior.residual, prior.w
 ROLE, CK = "sread", "STATE_READOUT.npz"
+ORIENT, PAIR = "oread", "ORIENTED_SIDE.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
-def recipe():
+def recipe(role=ROLE):
+    need(role in (ROLE, ORIENT), "SREAD_ROLE")
+    if role == ORIENT:
+        return dict(
+            recipe(),
+            role=ORIENT,
+            control="SREAD 003 frozen checkpoint for activity, first reversal and unknown start. Fit the conditional side correction again on issued active labels with a known direction at issue, preserving the cell prior and the original 128 coordinates.",
+            trial="The same fit with each row of hidden coordinates multiplied by +1 for known UP at issue or -1 for known DOWN. Same offset, ridge, 12 zero-start Newton steps, 0.5 threshold and masks in both fits. Save and reload all 30 corrections before later scores.",
+            decision="Require lower side and joint Brier and log loss on every scale and year and pooled. Upper paired 97.5 percentiles below zero in 2024 and pooled. Higher side AUC. Neither recall, absolute bias, mean absolute monthly bias nor matched accuracy versus persistence may worsen. Require exact frozen activity and turn predictions and the same SREAD support. Reject jointly supported regimes with lower balanced accuracy and higher Brier and log loss together. Report endpoint switches and first reversals separately. No automatic scaling or selection.",
+        )
     return dict(
         role=ROLE,
         contract=state.protocol()["contract"],
@@ -113,8 +123,39 @@ def sources(policy, ctx):
     return lane, old, dict(inputs, states=target), evidence
 
 
-def make():
-    name = run.ROLES[ROLE]
+def oriented_sources(policy, ctx):
+    lane = pool.first.pcfit.ten.previous(ctx, policy)
+    previous = read(lane["plan"], run.side(boot.SREAD, "PLAN"))
+    result = read(lane["result"], h.EVIDENCE / boot.SREAD / "RESULT.json")
+    _, old, inputs, evidence = sources(policy, boot.state_readout_boot())
+    goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    need(
+        lane["result"]
+        == goal["evidence"]["post_hit_sread_state"]["result"]
+        == goal["direction_program"]["decade"]["sread_state_evidence"]
+        and previous["trajectory"]["recipe"] == recipe()
+        and previous["inputs"] == inputs
+        and previous["folds"] == old["folds"]
+        and previous["state_certificate"] == old["state_certificate"]
+        and previous["train_rows"] == old["train_rows"]
+        and previous["evidence"] == evidence
+        and result["decision"] == decision(result["pages"], result["months"])
+        and result["matched_inputs_unchanged"]
+        and not result["scaling_authorized"]
+        and not result["payload"]["denied_attempts"],
+        "OREAD_PARENT",
+    )
+    inputs[CK] = result["outputs"][CK]["arrays"]
+    h.typed(inputs[CK], h.EVIDENCE / boot.SREAD / CK)
+    evidence.extend(
+        lane[k] for k in ("terminal", "plan", "claim", "result", "final_archive")
+    )
+    return lane, old, inputs, evidence
+
+
+def make(role=ROLE):
+    config = recipe(role)
+    name = run.ROLES[role]
     ctx = boot.passage_boot(name)
     qr = ref(ctx.qual_path)
     q = read(qr)
@@ -125,7 +166,7 @@ def make():
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and not q["real_models_or_data_loaded"]
         and q["cases_passed"] > 0
-        and q["recipe"] == recipe()
+        and q["recipe"] == config
         and q["evaluation"] == pool.first.pcfit.ten.evaluation()
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"]),
@@ -146,11 +187,13 @@ def make():
         ),
         "SREAD_BOOT",
     )
-    lane, old, inputs, evidence = sources(read(ref(h.POLICY)), ctx)
+    lane, old, inputs, evidence = (oriented_sources if role == ORIENT else sources)(
+        read(ref(h.POLICY)), ctx
+    )
     return dict(
         schema="gx1_state_readout_v1",
         name=name,
-        role=ROLE,
+        role=role,
         source_commit=head,
         qualification=qr,
         previous_terminal=ctx.previous_terminal,
@@ -162,16 +205,16 @@ def make():
         evidence=evidence,
         inputs=inputs,
         output_root=str(h.EVIDENCE / name),
-        output_names=[CK],
+        output_names=[PAIR if role == ORIENT else CK],
         folds=old["folds"],
         state_certificate=old["state_certificate"],
         train_rows=old["train_rows"],
-        trajectory=dict(recipe=recipe(), evaluation=q["evaluation"]),
+        trajectory=dict(recipe=config, evaluation=q["evaluation"]),
         updates_per_arm=STEPS,
         full_epoch=False,
         maximum_invocations=1,
         execution=dict(
-            guard_limits=run.limits(ROLE),
+            guard_limits=run.limits(role),
             memory="20G",
             swap="512M",
             job_class="trainer",
@@ -219,6 +262,73 @@ def predict(ids, x, ck):
     trial = base + x.astype(float) @ ck[9:]
     need(ck.shape == (9 + solver.WIDTH,) and np.isfinite(trial).all(), "SREAD_LOGIT")
     return np.column_stack((base, trial))
+
+
+def orient_fit(ids, x, y, up):
+    need(
+        up.dtype == bool
+        and up.shape == y.shape
+        and np.array_equal(ids % 3, 1 + up.astype(int)),
+        "OREAD_KNOWN",
+    )
+    control, ct = fit_cell(ids, x, y)
+    trial, tr = fit_cell(ids, np.where(up[:, None], x, -x), y)
+    need(
+        np.array_equal(control[:9], trial[:9])
+        and ct["counts"] == tr["counts"]
+        and ct["ridge"] == tr["ridge"]
+        and ct["objective"][0] == tr["objective"][0],
+        "OREAD_MATCH",
+    )
+    return control, trial, ct, tr
+
+
+def orient_predict(ids, x, source, control, trial):
+    known = ids % 3 != 0
+    sign = np.where(ids % 3 == 2, 1, -1)
+    need(
+        np.array_equal(source[ids[known]], control[ids[known]])
+        and np.array_equal(control[:9], trial[:9]),
+        "OREAD_SAME_PRIOR",
+    )
+    gap = np.repeat(predict(ids, x, source)[:, 1:2], 2, axis=1)
+    # Score only with the current direction. The endpoint never enters these logits.
+    observed = ids[known]
+    gap[known, 0] = predict(observed, x[known], control)[:, 1]
+    gap[known, 1] = predict(observed, x[known] * sign[known, None], trial)[:, 1]
+    continued = sign[known] * source[observed] + x[known].astype(float) @ trial[9:]
+    need(
+        np.allclose(sign[known] * gap[known, 1], continued, atol=1e-12, rtol=0)
+        and np.array_equal(gap[~known, 0], gap[~known, 1]),
+        "OREAD_IDENTITY",
+    )
+    return gap
+
+
+def switches(d, j, tf):
+    active, y = labels(d, j)["side"]
+    known = active & d["current_direction_known"][:, j]
+    now = d["current_up"][known, j]
+    changed = now != y[known]
+    first = d["turn"][known, j]
+    continuous = d["continuous"][known, j]
+    result = dict(
+        n=len(now),
+        changed=int(changed.sum()),
+        observed_first=int(first.sum()),
+        first_and_changed=int((first & changed).sum()),
+        returned=int((first & ~changed & continuous).sum()),
+        unknown_start=int((active & ~d["current_direction_known"][:, j]).sum()),
+    )
+    for i, arm in enumerate(("control", "trial")):
+        relative = d[tf + "side"][known, i] * np.where(now, 1, -1)
+        result[arm] = dict(
+            correct_switch=int(((relative < 0) & changed).sum()),
+            wrong_switch=int(((relative < 0) & ~changed).sum()),
+            tie_continuation=int(((relative == 0) & ~changed).sum()),
+            change_auc=pool.first.dm.rank(-relative, changed)["auc"],
+        )
+    return result
 
 
 def paired(delta, slots, wt):
@@ -310,16 +420,23 @@ def panel(d, j, tf, weights):
     return table
 
 
-def directions(d, j, tf, take, weeks):
+def directions(d, j, tf, take, weeks, *, detailed=False):
     mask, y = labels(d, j)["side"]
     use = mask & take
-    return {
-        arm: side_counts(d[tf + "side"][use, i], y[use], weeks[use])
-        for i, arm in enumerate(("control", "trial"))
-    }
+    report = {}
+    for i, arm in enumerate(("control", "trial")):
+        gap = d[tf + "side"][use, i]
+        report[arm] = side_counts(gap, y[use], weeks[use])
+        if detailed and report[arm]["supported"]:
+            stats = pool.first.dm.forecast_stats(gap, y[use])
+            report[arm].update(
+                {k: stats[k] for k in ("balanced", "brier", "log_loss", "auc")}
+            )
+    return report
 
 
-def decision(pages, months):
+def decision(pages, months, regimes=None):
+    oriented = regimes is not None
     stops, missing = [], []
     for key in pool.WINDOWS:
         group = [
@@ -332,6 +449,13 @@ def decision(pages, months):
             for task in (*TASKS, "market"):
                 z = page[task]
                 for loss in ("brier", "log"):
+                    if oriented and task in ("activity", "turn"):
+                        need(
+                            z[loss]["delta"] == 0
+                            and z[loss]["control"] == z[loss]["trial"],
+                            "OREAD_INVARIANT",
+                        )
+                        continue
                     if z[loss]["delta"] >= 0 or (
                         key in ("2024", "pooled") and z[loss]["ci"][1] >= 0
                     ):
@@ -345,6 +469,17 @@ def decision(pages, months):
                     for k in ("up", "down")
                 ):
                     missing.append(prefix + task)
+            if oriented:
+                for name, arm in regimes[key][tf].items():
+                    c0, t0 = arm["control"], arm["trial"]
+                    if (
+                        c0["supported"]
+                        and t0["supported"]
+                        and t0["balanced"] < c0["balanced"]
+                        and t0["brier"] > c0["brier"]
+                        and t0["log_loss"] > c0["log_loss"]
+                    ):
+                        stops.append(prefix + "group_" + name)
             z = page["side"]
             c, t = z["control"], z["trial"]
             if not all(a["counts"]["supported"] for a in (c, t)) or any(
@@ -379,10 +514,10 @@ def decision(pages, months):
 
 
 def measure(p, guard):
+    output = PAIR if p["role"] == ORIENT else CK
     need(
-        p["role"] == ROLE
-        and p["trajectory"]["recipe"] == recipe()
-        and p["output_names"] == [CK]
+        p["trajectory"]["recipe"] == recipe(p["role"])
+        and p["output_names"] == [output]
         and p["updates_per_arm"] == STEPS == 12
         and not any(
             p[k]
@@ -396,6 +531,16 @@ def measure(p, guard):
         ),
         "SREAD_PLAN",
     )
+    oriented = p["role"] == ORIENT
+    if oriented:
+        original = read(p["previous_result"])
+        saved = a.load_named(p["inputs"][CK], guard, tuple(original["trace"]))
+        need(
+            len(saved) == 45 and w.digest(saved) == original["checkpoint_sha256"],
+            "OREAD_PARENT_CHECKPOINT",
+        )
+        for array in saved.values():
+            array.setflags(write=False)
     states = state.states(p, guard)
     data, coeff, trace, axis = {}, {}, {}, {}
     for year, file in zip(prior.grad.YEARS, prior.grad.FILES, strict=True):
@@ -433,17 +578,33 @@ def measure(p, guard):
             for task, (use, y) in labels(d, j).items():
                 k = "beta_" + key + "_" + tf + "_" + task
                 mask = use[fit]
+                if oriented:
+                    if task != "side":
+                        continue
+                    mask = mask & d["current_direction_known"][fit, j]
+                    (
+                        coeff[k],
+                        coeff[k + "_oriented"],
+                        trace[k],
+                        trace[k + "_oriented"],
+                    ) = orient_fit(
+                        ids[mask],
+                        cache["hidden"][fit][mask],
+                        y[fit][mask],
+                        d["current_up"][fit, j][mask],
+                    )
+                    continue
                 coeff[k], trace[k] = fit_cell(
                     ids[mask], cache["hidden"][fit][mask], y[fit][mask]
                 )
     need(
-        len(coeff) == 45
+        len(coeff) == (30 if oriented else 45)
         and set(guard["physical_payload_opens"])
         == {v["path"] for v in p["inputs"].values()}
         and not guard["denied_attempts"],
         "SREAD_INPUTS",
     )
-    item = a.save(p, CK, coeff)
+    item = a.save(p, output, coeff)
     back = a.load_named(item["arrays"], guard, tuple(coeff))
     digest = w.digest(coeff)
     need(w.digest(back) == digest, "SREAD_CHECKPOINT")
@@ -455,6 +616,24 @@ def measure(p, guard):
             ids = cells(d, j)
             for task, (use, y) in labels(d, j).items():
                 k = "beta_" + key + "_" + tf + "_" + task
+                if oriented:
+                    d[tf + task + "_unseen"] = (
+                        np.array(original["trace"][k]["counts"])[ids] == 0
+                    )
+                    if task != "side":
+                        d[tf + task] = np.repeat(
+                            predict(ids, cache["hidden"], saved[k])[:, 1:2], 2, axis=1
+                        )
+                        continue
+                    gap = d[tf + task] = orient_predict(
+                        ids, cache["hidden"], saved[k], back[k], back[k + "_oriented"]
+                    )
+                    mask = use[fit] & d["current_direction_known"][fit, j]
+                    for i, ck in enumerate((k, k + "_oriented")):
+                        trace[ck]["fit"] = pool.first.dm.forecast_stats(
+                            gap[fit, i][mask], y[fit][mask]
+                        )
+                    continue
                 back[k].setflags(write=False)
                 gap = d[tf + task] = predict(ids, cache["hidden"], back[k])
                 d[tf + task + "_unseen"] = np.array(trace[k]["counts"])[ids] == 0
@@ -486,9 +665,36 @@ def measure(p, guard):
         weights = pool.stratified(axes)
         pages[key] = {tf: panel(d, j, tf, weights) for j, tf in enumerate(SCALES)}
         regimes[key] = {
-            tf: {k: directions(d, j, tf, v, weights[0]) for k, v in take.items()}
+            tf: {
+                k: directions(d, j, tf, v, weights[0], detailed=oriented)
+                for k, v in take.items()
+            }
             for j, tf in enumerate(SCALES)
         }
+        if oriented:
+            for j, tf in enumerate(SCALES):
+                page = pages[key][tf]
+                old_page = original["pages"][key][tf]
+                page["switches"] = switches(d, j, tf)
+                need(
+                    page["side"]["persistence"] == old_page["side"]["persistence"]
+                    and page["market"]["counts"] == old_page["market"]["counts"]
+                    and all(
+                        page[task]["control"]
+                        == page[task]["trial"]
+                        == old_page[task]["trial"]
+                        and all(
+                            abs(
+                                page[task][loss]["trial"]
+                                - old_page[task][loss]["trial"]
+                            )
+                            < 1e-12
+                            for loss in ("brier", "log")
+                        )
+                        for task in ("activity", "turn")
+                    ),
+                    "OREAD_FROZEN_HEADS",
+                )
         if key != "pooled":
             for month, sl in w._issue_months(d["issue"], int(key)).items():
                 if sl.stop > sl.start:
@@ -500,6 +706,13 @@ def measure(p, guard):
                     }
     need(
         w.digest(back) == digest
+        and (
+            not oriented
+            or (
+                w.digest(saved) == original["checkpoint_sha256"]
+                and axis == original["axis"]
+            )
+        )
         and len(take) == 50
         and len(months) == 18
         and all(
@@ -510,16 +723,16 @@ def measure(p, guard):
         "SREAD_TOTAL",
     )
     return dict(
-        role=ROLE,
+        role=p["role"],
         trajectory=p["trajectory"],
-        outputs={CK: item},
+        outputs={output: item},
         checkpoint_sha256=digest,
         trace=trace,
         axis=axis,
         pages=pages,
         months=months,
         regimes=regimes,
-        decision=decision(pages, months),
+        decision=decision(pages, months, regimes if oriented else None),
         matched_inputs_unchanged=True,
         native_forwards=0,
         sequence_updates=0,
