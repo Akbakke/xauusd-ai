@@ -204,3 +204,54 @@ def test_annual_dominance_requires_both_multiyear_folds_all_months_and_regimes()
     assert ann.verdict(pages) == dict(
         status="FAIL", stops=["2024-04", "2024_all"], missing=["2023_regime_transition"]
     )
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_last_year_attenuation_envelope_contains_all_strict_recall_preserving_calls(sign):
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    # One possible rescue. Two simultaneous losses close the admissible interval.
+    gap = np.array([1.0, 2.0, 1.0, 2.0, 1.0, -1.0, -4.0]) * sign
+    z = np.array([2.0, 4.0, 4.0, 4.0, 1.0, -2.0, 0.0]) * sign
+    up = np.array([True, True, False, False, False, True, False])
+    if sign < 0:
+        up = ~up
+    c = ann.call_bound(gap, z, up)
+    assert c == dict(
+        excess=2 * sign, possible_recovery=1, at_risk=2, false_at_risk=2, reduction_cap=1, floor=1
+    )
+
+    def hits(g):
+        return int((up & (g > 0)).sum()), int((~up & (g < 0)).sum())
+
+    before = hits(gap)
+    for t in np.arange(101) / 100:
+        g = gap - t * z
+        if (g != 0).all() and all(i >= j for i, j in zip(hits(g), before, strict=True)):
+            assert abs(int((g > 0).sum()) - int(up.sum())) >= c["floor"]
+    with pytest.raises(ValueError, match="LIMIT_GAP"):
+        ann.call_bound(gap * 0, z, up)
+
+
+def test_annual_loss_slope_matches_finite_difference_and_rejects_wrong_bound():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    slots = np.repeat(np.arange(26), 60)
+    rng = np.random.default_rng(2424)
+    n = len(slots)
+    d = dict(side=rng.integers(-1, 3, n), recent=rng.normal(size=n), state=rng.integers(1, 7, n))
+    z = rng.normal(0.4, 0.1, n)
+    weights = ann.blocks.draws(26, rng, 32)
+    tab = ann.limit_panel(d, z, slots, weights, None)
+    known = d["side"] > 0
+
+    def nll(t):
+        x = d["recent"] - t * z
+        return np.logaddexp(0.0, np.where(d["side"] == 1, -x, x))[known].mean()
+
+    eps = 1e-4
+    assert tab["total"]["point"] == pytest.approx((nll(eps) - nll(-eps)) / (2 * eps), abs=1e-9)
+    assert tab["curvature"] == pytest.approx((nll(eps) - 2 * nll(0) + nll(-eps)) / eps**2, abs=1e-7)
+    with pytest.raises(ValueError, match="LIMIT_BOUNDS"):
+        ann.limit_panel(d, z, slots, weights, dict(attenuate_up=9.0, alt_up=9.0))
+    ann.h.encoded(tab)

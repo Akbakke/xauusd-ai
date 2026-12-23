@@ -26,12 +26,15 @@ i alle 24 prøvemåneder i 2023 og 2024 med sluttsignalene holdt faste.
 Det sto for 26,8 og 24,2 % av forskjellen i gjennomsnittsskår mellom
 faktiske oppganger og nedganger. Se ANNUAL_HEAD.
 
-**Neste regnekontroll.** Kan én faktor på siste treningsårs bidrag
-bevare loggtapet på begge sider? Bruk bare eksisterende tabeller for
-2023 og 2024. Kontroller krumningen og avgrens den deriverte på hver
-side ved opprinnelig vekt. Forkast lik skalering hvis nedvekting må
-skade OPP og oppvekting må skade NED med grense større enn 10⁻⁸ i
-begge år. Sjekk samlet tap separat. Ingen nye prognoser eller tilpasning.
+**Låst kontroll.** ANNUAL_LIMIT 001. Hvor mange overskytende valg
+kan selv den gunstigste nedvektingen av siste år fjerne når begge
+opprinnelige treffrater skal bevares? Gi først uttelling for alle
+mulige gjenopprettede treff. Neste tapte treff gir en øvre grense
+for hvor mange feil som kan rettes. Bare strenge fortegn, ingen
+utvelgelse, nye prognoser eller trening. 2022 er beskrivende.
+Sjekk loggtapets deriverte mot grensene under ANNUAL_HEAD. Krev
+100 utfall og valg per side fordelt på åtte uker. 10 000 parede
+trekk av fire sammenhengende uker innen år for samlet derivert.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -1160,6 +1163,29 @@ inkludert de opprinnelige referansene for første og motsatt treff.
 modellkall, trening, DEV eller TEST. Kilde `12c2465df`, terminal
 `74e7a7e1283f`, resultat `3ba89f3b6ed4`, SOURCE 422 og FINAL 5.
 Se `paired_path_goal.evidence.post_hit_annual_head`.
+
+**Grense for én vektfaktor.** Bruker bare publiserte gjennomsnitt,
+standardavvik, antall og Brier på samme rader. La g være original logit,
+z siste års bidrag og t andelen som fjernes. For kjente ulike utfall y
+er den deriverte av loggtap ved t = 0 lik z·(y − p), der p er opprinnelig
+P(OPP). Andrederivert er ikke-negativ for alle t. En positiv nedre grense
+for stigningen gir derfor en grense for alle positive nedvektinger.
+
+La a være andelen av alle planlagte utstedelser som endte på angitt side,
+d gjennomsnittlig sannsynlighet for feil på den siden, u sidens andel
+blant kjente ulike og W vektet varians i p innen de to utfallsklassene.
+W fås fra Brier minus vektet kvadrat av de to d-verdiene. Med snitt m
+og standardavvik s for z på alle planlagte rader gir Cauchy–Schwarz
+nedre grense m·d − s·√((d² + W/u)/a − d²). Bruk feilsannsynlighet
+på angitt side og null på de andre radene i ulikheten.
+
+På faktiske oppganger var nedre grense ved nedvekting +0,01292 i 2023
+og +0,02804 i 2024. På nedganger var den ved oppvekting +0,01382 og
++0,02909. En annen oppdeling via skillet i z bekreftet fortegnene.
+Ingen annen enkeltfaktor bevarer begge loggtapene. Dette gjelder fryste
+skårer, ikke ny trening. For samlet tap ga de opprinnelige tabellene
+negativ derivert ved nedvekting i 2023 og uavklart fortegn i 2024.
+Se `post_hit_annual_head.loss_bounds`.
 
 ### Fjerning av ukens felles retningsfeil ga svakere treff i alle tre år
 

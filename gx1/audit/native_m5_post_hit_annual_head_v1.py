@@ -283,7 +283,178 @@ def verdict(pages):
     )
 
 
+LIMIT_NAME = "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001"
+LIMIT_ROOT = h.EVIDENCE / LIMIT_NAME
+LIMIT_PARENT = dict(
+    path=str(ROOT / "TERMINAL.json"),
+    sha256="74e7a7e1283f8d579a813337dd22d4e676588fcd3fe4368072325c64ded01c80",
+)
+LIMIT_QUALIFICATION = h.EVIDENCE / (LIMIT_NAME + "_SOURCE_QUALIFICATION.json")
+
+
+def limit_protocol():
+    return dict(
+        scope="Mathematical envelope on the three original TRAIN folds only. No search for a parameter, predictions at alternative weights, model calls, optimization, DEV, TEST, selection or scaling.",
+        method="For the overcalled direction count every possible recovery of a missed correct call under attenuation in [0,1]. The next lost correct call bounds the possible reduction of false calls. Disallow ties. Use exact binary rational comparisons. Record counts only.",
+        check="Both original recalls must be protected. Bound is optimistic. A positive floor rules out removing all excess calls. Separately verify exact derivative of conditional logistic loss at zero attenuation against the published aggregate bounds. Increasing loss on either side excludes simultaneous preservation of side losses. 2022 single-year reference only.",
+        uncertainty="Bounds deterministic on these rows. Paired 2.5 and 97.5 percentiles of the total loss derivative over consecutive four-week UTC blocks within each year. Require 100 outcomes and 100 calls per direction over eight weeks. No independent claims.",
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        block_weeks=blocks.BLOCK,
+    )
+
+
+def limit_plan():
+    head = h.git("rev-parse", "HEAD")
+    h.head_clear(head)
+    q, p = read(ref(LIMIT_QUALIFICATION)), read(ref(h.POLICY))
+    goal = p["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    prog = goal["direction_program"]
+    lane = scored.check.closed(p, NAME, LIMIT_PARENT)
+    old, result = read(lane["plan"], PLAN), read(lane["result"], ROOT / "RESULT.json")
+    evidence = goal["evidence"]["post_hit_annual_head"]
+    need(
+        q["name"] == LIMIT_NAME
+        and q["source_commit"] == head
+        and q["protocol"] == limit_protocol()
+        and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q["cases_passed"] > 0
+        and not q["real_models_or_data_loaded"]
+        and q["sources"]
+        and all(ref(h.typed(x)) == x for x in q["sources"])
+        and q["first_comparison"] == prog["first_comparison"]
+        and not prog["launch_authority"]
+        and not prog["regime_robustness"]["scale_authority"]
+        and not prog["decade"]["scaling_authorized"]
+        and lane["result"] == evidence["result"] == prog["decade"]["annual_head_evidence"]
+        and result["decision"]
+        == verdict(result["pages"])
+        == dict(status="FIXED_FEATURE_DOMINANCE_ONLY", stops=[], missing=[])
+        and result["plan"] == lane["plan"]
+        and old["protocol"] == protocol()
+        and old["parent_terminal"] == PARENT
+        and len(old["inputs"]) == 15
+        and old["maximum_invocations"] == 1
+        and not any(
+            old[k]
+            for k in (
+                "dev_scored",
+                "training_authorized",
+                "TEST_authorized",
+                "selection",
+                "optimizer_updates",
+                "model_forwards",
+            )
+        )
+        and q["bounds"] == evidence["loss_bounds"],
+        "LIMIT_SCOPE",
+    )
+    diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=NAME)
+    return dict(
+        old,
+        name=LIMIT_NAME,
+        source_commit=head,
+        qualification=ref(LIMIT_QUALIFICATION),
+        protocol=limit_protocol(),
+        parent_terminal=LIMIT_PARENT,
+        parent_plan=lane["plan"],
+        parent_result=lane["result"],
+        parent_final=lane["final_archive"],
+        evidence=[
+            q["host_observation"],
+            *old["evidence"],
+            old["parent_terminal"],
+            old["parent_plan"],
+            old["parent_result"],
+            old["parent_final"],
+        ],
+        bounds=q["bounds"],
+        expected_boot=read(q["host_observation"])["boot"],
+        output_root=str(LIMIT_ROOT),
+    )
+
+
+def call_bound(gap, last, up):
+    """On strict calls a retained recall caps losses by all potentially recovered hits."""
+    from fractions import Fraction
+
+    need(
+        len(gap) == len(last) == len(up)
+        and np.isfinite(gap).all()
+        and np.isfinite(last).all()
+        and (gap != 0).all()
+        and up.dtype == bool,
+        "LIMIT_GAP",
+    )
+    diff = int((gap > 0).sum()) - int(up.sum())
+    g, z, truth = (gap, last, up) if diff >= 0 else (-gap, -last, ~up)
+    possible = int((truth & (g < 0) & (z < g)).sum())
+
+    # g - t*z changes sign only beyond t = g/z. No threshold is selected or saved.
+    def crossings(mask):
+        return [
+            Fraction(float(g[i])) / Fraction(float(z[i])) for i in np.flatnonzero(mask & (g > 0) & (z > g))
+        ]
+
+    lost = sorted(crossings(truth))
+    false = crossings(~truth)
+    ceiling = sum(r < lost[possible] for r in false) if len(lost) > possible else len(false)
+    return dict(
+        excess=diff,
+        possible_recovery=possible,
+        at_risk=len(lost),
+        false_at_risk=len(false),
+        reduction_cap=min(abs(diff), ceiling),
+        floor=max(0, abs(diff) - ceiling),
+    )
+
+
+def limit_panel(d, z, slots, wt, bound):
+    mask = d["side"] > 0
+    up = d["side"][mask] == 1
+    g, last, week = d["recent"][mask], z[mask], slots[mask]
+    need(blocks.counts(g, up, week)["supported"], "LIMIT_SUPPORT")
+    prob = blocks.prob(g)
+    slope = last * (up - prob)
+    a, b = float(slope[up].mean()), -float(slope[~up].mean())
+    average = float(slope.mean())
+    curvature = float(np.mean(last**2 * prob * (1 - prob)))
+    need(curvature > 0 and abs(average - (a * up.mean() - b * (~up).mean())) < 1e-12, "LIMIT_DERIVATIVE")
+    if bound is not None:
+        need(
+            a >= max(bound["attenuate_up"], bound["alt_up"]) > 0
+            and b >= max(bound["amplify_down"], bound["alt_down"]) > 0
+            and bound["joint_lower"] <= average <= bound["joint_upper"],
+            "LIMIT_BOUNDS",
+        )
+    draws = (wt @ np.bincount(week, weights=slope, minlength=wt.shape[1])) / (
+        wt @ np.bincount(week, minlength=wt.shape[1])
+    )
+    interval = blocks.summary(average, draws, test=False)
+    need(interval is not None, "LIMIT_INTERVAL")
+    ordered = np.isin(d["state"][mask], (5, 6))
+    return dict(
+        n=len(up),
+        calls=call_bound(g, last, up),
+        negative=int((last < 0).sum()),
+        positive=int((last > 0).sum()),
+        attenuate_up=a,
+        amplify_down=b,
+        total=interval,
+        curvature=curvature,
+        ordered=int(ordered.sum()),
+        ordered_slope=float(slope[ordered].mean()) if ordered.any() else None,
+    )
+
+
+def limit_decision(pages):
+    blocked = [y for y in ("2023", "2024") if pages[y]["calls"]["floor"] > 0]
+    return dict(status="POSITIVE_FLOOR_BOTH" if len(blocked) == 2 else "UNRESOLVED", positive_floor=blocked)
+
+
 def measure(p, guard):
+    limits = p["name"] == LIMIT_NAME
+    previous = read(p["parent_result"])["pages"] if limits else None
     rng = np.random.default_rng(blocks.SEED)
     pages = {}
     for year, file in zip(cache.YEARS, cache.FILES, strict=True):
@@ -310,6 +481,15 @@ def measure(p, guard):
         weeks = (d["issue"] + 3 * cache.DAY) // blocks.WEEK
         slots = weeks - weeks[0]
         wt = blocks.draws(int(slots[-1]) + 1, rng)
+        if limits:
+            original = previous[y]["groups"]["all"]
+            check = panel(d, terms, prior, np.ones(len(terms), bool), slots)
+            need(
+                meta == previous[y]["meta"] and all(original[k] == v for k, v in check.items()),
+                "LIMIT_REPLAY",
+            )
+            pages[y] = limit_panel(d, terms[:, -1], slots, wt, p["bounds"].get(y))
+            continue
         groups, months = {}, {}
         old = source["analysis"]["groups"]
         for k, take in blocks.masks(d, fold["cuts"], fold["limits"]):
@@ -335,7 +515,7 @@ def measure(p, guard):
     )
     return dict(
         pages=pages,
-        decision=verdict(pages),
+        decision=limit_decision(pages) if limits else verdict(pages),
         model_forwards=0,
         optimizer_updates=0,
         dev_scored=False,
@@ -350,11 +530,17 @@ def measure(p, guard):
 
 
 if __name__ == "__main__":
+    limit = sys.argv[1:] == ["limit", "run"]
+    if limit:
+        sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "ANNUAL_ENTRY")
-    q = read(ref(QUALIFICATION))
+    q = read(ref(LIMIT_QUALIFICATION if limit else QUALIFICATION))
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "ANNUAL_BOOT")
-    diag.execute(NAME, PARENT, plan, measure, FIREWALL)
+    if limit:
+        diag.execute(LIMIT_NAME, LIMIT_PARENT, limit_plan, measure, FIREWALL)
+    else:
+        diag.execute(NAME, PARENT, plan, measure, FIREWALL)

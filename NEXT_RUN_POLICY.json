@@ -20860,7 +20860,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Test a necessary condition for weighting the final annual +60 contribution by one scalar. Use only published ANNUAL_HEAD and paired chronological TRAIN aggregates, 2023 and 2024 separately. Keep the original logits at multiplier one. No candidate scores or row reads. Use convexity of conditional logistic loss and Cauchy-Schwarz on scheduled rows. If each side has a strict adverse derivative bound above 1e-8 in the corresponding direction, reject rescaling as a way to protect both side losses. Also bound whole-window derivatives independently without assuming their signs. Report indeterminate bounds. No training or scaling.",
+      "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20986,7 +20986,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Test a necessary condition for weighting the final annual +60 contribution by one scalar. Use only published ANNUAL_HEAD and paired chronological TRAIN aggregates, 2023 and 2024 separately. Keep the original logits at multiplier one. No candidate scores or row reads. Use convexity of conditional logistic loss and Cauchy-Schwarz on scheduled rows. If each side has a strict adverse derivative bound above 1e-8 in the corresponding direction, reject rescaling as a way to protect both side losses. Also bound whole-window derivatives independently without assuming their signs. Report indeterminate bounds. No training or scaling.",
+        "current_milestone": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -53278,6 +53278,82 @@
             "intervals": 10,
             "latest_issue_utc": "2024-12-30T23:55:00Z",
             "latest_mature_utc": "2024-12-31T23:55:00Z",
+            "loss_bounds": {
+              "2023": {
+                "alt_down": 0.025721885525998828,
+                "alt_up": 0.024791494813797842,
+                "amplify_down": 0.013820487062338151,
+                "attenuate_up": 0.012923665496156426,
+                "joint_lower": -0.001439453796734043,
+                "joint_upper": -0.00018953373492042953,
+                "m": 0.5125867990792562,
+                "p0": 0.5121966951596219,
+                "p1": 0.5129824067617607,
+                "parts": {
+                  "months": [
+                    -0.0014926492851404097,
+                    -4.020713044826338e-05,
+                    0
+                  ],
+                  "mtf_": [
+                    -0.0014502931070451135,
+                    -0.00018953373492042953,
+                    0
+                  ],
+                  "regime_": [
+                    -0.001439453796734043,
+                    -8.144760196553662e-05,
+                    0
+                  ],
+                  "volatility_": [
+                    -0.0014787333423797364,
+                    -0.00012396388541173565,
+                    0
+                  ]
+                },
+                "total_lower": -0.0014534961100968091,
+                "total_upper": -2.53414979530499e-05,
+                "u": 0.49649759348389483,
+                "within_p": 0.00037981915242743525
+              },
+              "2024": {
+                "alt_down": 0.04160906442124723,
+                "alt_up": 0.03858649025580599,
+                "amplify_down": 0.02908928441426042,
+                "attenuate_up": 0.028042838331200866,
+                "joint_lower": -0.00016433509213692671,
+                "joint_upper": 0.0007070391634482371,
+                "m": 0.5206509168655225,
+                "p0": 0.5203448448754545,
+                "p1": 0.5209307481868384,
+                "parts": {
+                  "months": [
+                    -0.0002516367715262331,
+                    0.0008254161004811947,
+                    0
+                  ],
+                  "mtf_": [
+                    -0.00018001824683412337,
+                    0.0007935272564638925,
+                    0
+                  ],
+                  "regime_": [
+                    -0.00016531553048843587,
+                    0.0007578691681500818,
+                    0
+                  ],
+                  "volatility_": [
+                    -0.00016448194307388893,
+                    0.0007070391634482371,
+                    0
+                  ]
+                },
+                "total_lower": -0.00016433509213692671,
+                "total_upper": 0.0007533315715073109,
+                "u": 0.5223933439546823,
+                "within_p": 0.00022498285704369847
+              }
+            },
             "model_forwards": 0,
             "months_passed": 24,
             "optimizer_updates": 0,
@@ -78822,7 +78898,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Test a necessary condition for weighting the final annual +60 contribution by one scalar. Use only published ANNUAL_HEAD and paired chronological TRAIN aggregates, 2023 and 2024 separately. Keep the original logits at multiplier one. No candidate scores or row reads. Use convexity of conditional logistic loss and Cauchy-Schwarz on scheduled rows. If each side has a strict adverse derivative bound above 1e-8 in the corresponding direction, reject rescaling as a way to protect both side losses. Also bound whole-window derivatives independently without assuming their signs. Report indeterminate bounds. No training or scaling.",
+    "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -98033,7 +98109,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Test a necessary condition for weighting the final annual +60 contribution by one scalar. Use only published ANNUAL_HEAD and paired chronological TRAIN aggregates, 2023 and 2024 separately. Keep the original logits at multiplier one. No candidate scores or row reads. Use convexity of conditional logistic loss and Cauchy-Schwarz on scheduled rows. If each side has a strict adverse derivative bound above 1e-8 in the corresponding direction, reject rescaling as a way to protect both side losses. Also bound whole-window derivatives independently without assuming their signs. Report indeterminate bounds. No training or scaling.",
+  "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
