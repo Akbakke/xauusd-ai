@@ -205,20 +205,41 @@ trekk per støttet Holm-sammenligning. Terminal `5064d7c46e06`, resultat
 `a99b91da5191`, SOURCE 449 og FINAL 5.
 Se `paired_path_goal.evidence.post_hit_common_mode`.
 
-**Neste steg.** Avklar hvor mye retningsinformasjon som holder når
-hver kronologisk +60-skår bare sammenlignes med tidligere planlagte
-skårer minst én time tilbake. Bruk de eksisterende TRAIN-filene.
-Ingen utvelgelse etter tidligere fasit. Bevar de låste primærmålene.
-Ingen ny modellvariant eller oppskalering før kontrollen.
+### Rangering mot tidligere skårer var positiv samlet og usikker i to år
 
 [POST_HIT_PAST_RANK](gx1/audit/native_m5_post_hit_past_rank_v1.py)
-bruker bare kontrollens tidligere planlagte skårer samme UTC-måned
-til og med én time tilbake. Ingen fasit i historikken. Gi +1 for høyere,
-−1 for lavere og null for samme skår, ta snitt per utstedelse. Mål
-gjennomsnitt av rang ganger (OPP-indikator minus TRAIN-grunnrate), og
-snittrang ved OPP minus snittrang ved NED. Krev begge positive med 95 %
-intervall over null i alle år og samlet, samt positive punktmål i alle
-tolv samlede femminuttsfaser. Ingen ny terskel eller tilpasning.
+er fullført og forbrukt. Kun fryste kronologiske +60-prognoser.
+En prognose fikk +1 mot lavere, −1 mot høyere og null mot like skårer.
+Referanser var alle tidligere planlagte prognoser i samme UTC-måned,
+minst én time gamle. Ukjente og like tidligere utfall var med.
+Hvert tidspunkt fikk vekten én. 431 av 203 026 kjente ulike par manglet
+tidligere sammenligningsgrunnlag. Rangskille er snittrang ved OPP
+minus snittrang ved NED, målt på en rangskala fra −1 til +1.
+
+| Senere TRAIN | Par med historikk | Rangskille | 95 % intervall | Positive måneder for begge mål |
+|---|---:|---:|---:|---:|
+| 2022 | 67 569 | 0,02012 | [−0,00255, 0,04721] | 8 av 12 |
+| 2023 | 67 382 | 0,03320 | [0,00449, 0,05628] | 9 av 12 |
+| 2024 | 67 644 | 0,02037 | [−0,00049, 0,03662] | 8 av 12 |
+| Samlet | 202 595 | 0,02401 | [0,00927, 0,03655] | 25 av 36 |
+
+Det andre målet var snittet av rang ganger (OPP-indikator minus
+TRAIN-grunnrate). Samlet 0,00596 [0,00224, 0,00907]. 10 000 trekk
+med fireukersblokker innen hvert år. Positive punktmål i alle tolv
+femminuttsfaser. Begge intervaller dekket null i 2022 og 2024.
+**Ikke bestått.** Samlet svakeste dekkede gruppe var DDDUD, −0,03142
+på 3 247. I 2024 var UUDUU svakest, −0,04499 på 1 442. Ingen utvelgelse.
+Rangskillet er verken treffprosent eller økonomisk gevinst.
+
+Egen avstemming av alle 36 måneder og alle 12 faser per vindu.
+181 tester. Terminal `c8e4b3d5f872`, resultat `c4accbb7b92f`,
+SOURCE 423 og FINAL 5. Ingen modellkall, DEV eller TEST i denne målingen.
+Se `paired_path_goal.evidence.post_hit_past_rank`.
+
+**Neste steg.** Kontroller samme rangmål på de eksisterende prognosene
+fra uendret steg 1 109 i gjenbrukt DEV. Vis 2025, H1 og andre kvartal
+2026 og juni separat. Kun de to tidligere skårede filene. Ingen ny
+modellvariant, terskel, tilpasning, TEST eller oppskalering.
 
 ### Sekvenskontroll bestått
 
@@ -272,8 +293,8 @@ Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
 `next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
 for hver jobb. Maks én planlagt omstart per rullerende døgn. Bare de
 tre kjente køoppgavene kan godtas med verifisert null aktivitet.
-Én tung jobb via `scripts/gx1_capped_run.sh`. Ingen DEV eller TEST i
-neste kontroll. Ingen handel eller utrulling.
+Én tung jobb via `scripts/gx1_capped_run.sh`. Kun gjenbrukt DEV ved
+egen admisjon. TEST forblir forseglet. Ingen handel eller utrulling.
 
 ### Langsiktig mål for markedsretning
 
