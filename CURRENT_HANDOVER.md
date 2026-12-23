@@ -32,26 +32,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1READ 001 stoppet på RREAD_SUPPORT.
-Engangsplanen er brukt og porten lukket. Minst én av seks
-tilstander manglet i minst ett tidligere treningshalvår.
-Årsdekning alene var utilstrekkelig. Ingen resultatfil eller
-vekter ble lagret. Hvilket utfall som manglet er ennå ukjent.
+**Nyeste kontroll.** H1READ 002 bekreftet at kun samtidig
+første treff i fit for 2022 manglet. Deretter stoppet løseren i
+RESIDUAL_DESCENT. Porten er lukket og 001 og 002 er forbrukt.
+Ingen fil med koeffisienter eller måling av senere halvår.
 
-**Neste kontroll.** [H1READ 002](gx1/audit/native_m5_post_hit_rolling_readout_v1.py).
-Egen plan. Før noen oppdatering skal alle tre tidligere halvår
-avstemmes mot prisbanene. Avbryt med tellinger med mindre bare
-samtidig første treff mangler i ett eller flere treningshalvår.
-Behold alle seks utfall og de fire betingede modellene.
-
-Én endring i begge armer. Bruk konvensjonen fra fit_cell i SREAD
-med én ekstra telling per binær klasse for sannsynligheten for
-samtidig treff. Bruk (k + 1) / (N + 2) med k samtidige i N hele
-vinduer i samme års tidligere TRAIN. Alle fasiter, observerte
-referanser, senere støttekrav og stoppregler er uendret.
-Se h1read_002_gate og h1read_gate i policy. RREAD tok 20,5 s.
-Forvent i tillegg H1-beregningen. Modellgrense 870 s.
-Ingen sekvensoppdatering, DEV, TEST eller handel.
+**Neste steg.** Sikre bare Newton-steget ved påvist økning av
+tapet. Bruk eksisterende Armijo-konvensjon i begge armer i egen
+H1READ-plan. Behold krav til endelig gradient, alle 12 steg,
+observasjoner, grunnrater og statistiske krav. Ingen relansering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -115,6 +104,24 @@ Ingen prognoser å vurdere. 11 tester, tre syntetiske år og alle
 22 referansefiler kontrollert. Kilde `1b87d1a4f`, terminal
 `f411a699ea15`, SOURCE 498 og FINAL 9. 21,4 s. Forbrukt med
 exit 1 og uten tillatelse til ny start. Ingen DEV eller TEST.
+
+H1READ 002. Avstemte tilstandene fra rå prisbaner mot fryste
+H1-mål i alle tidligere halvår før første tilpasning.
+
+| TRAIN fit | Ingen | Bare OPP | Bare NED | OPP så NED | NED så OPP | Samtidig |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 25 000 | 3 892 | 4 196 | 122 | 127 | 0 |
+| 2023 | 24 941 | 3 962 | 4 192 | 145 | 146 | 47 |
+| 2024 | 25 283 | 4 008 | 4 041 | 158 | 136 | 46 |
+
+Dette forklarte stopp i 001. Kun sannsynligheten for samtidig
+treff bruker (k + 1) / (N + 2) i begge armer etter SREAD.
+Ingen observasjoner, referansefrekvenser eller krav ble endret.
+Løseren stoppet på kontrollen for endelige verdier og avtakende
+tap. Loggen identifiserte ikke steg eller årsak innenfor kontrollen.
+13 tester og tre syntetiske år. Kilde `abc3c4840`, terminal
+`79b804611b8b`, SOURCE 502, FINAL 9. 21,8 s. Ingen koeffisientfil,
+senere prognoser, DEV eller TEST. Ingen ny start for 002.
 
 ### Hvor ofte er en rullerende time rolig?
 
