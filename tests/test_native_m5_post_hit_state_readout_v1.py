@@ -215,7 +215,7 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
     monkeypatch.setattr(
         r.blocks,
         "masks",
-        lambda raw, *args: ((str(i), raw["issued"]) for i in range(50)),
+        lambda raw, *args: ((str(i) if i else "all", raw["issued"]) for i in range(50)),
     )
     stratified = r.pool.stratified
     monkeypatch.setattr(r.pool, "stratified", lambda axes: stratified(axes, 100))
@@ -243,6 +243,22 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
             assert page["activity"]["control"] == old["activity"]["trial"]
             assert page["turn"]["trial"] == old["turn"]["trial"]
             assert page["switches"]["n"] == page["side"]["matched"]["n"]
+    from gx1.audit import native_m5_post_hit_side_prior_v1 as side
+
+    monkeypatch.setattr(side, "read", lambda x: x)
+    monkeypatch.setattr(side.h, "current_live_boot", lambda: "test")
+    p.update(state_result=out, parent_result=paired, expected_boot="test")
+    p["inputs"][r.PAIR] = paired["outputs"][r.PAIR]["arrays"]
+    stable = side.measure(p, dict(physical_payload_opens=[], denied_attempts=[]))
+    assert not stable["optimizer_updates"] and not stable["model_forwards"]
+    for arm in ("control", "trial"):
+        copy = stable["branches"][arm]
+        assert (
+            copy["pages"]["2024"]["M5"]["side"]["control"]
+            == paired["pages"]["2024"]["M5"]["side"][arm]
+        )
+        assert len(copy["months"]) == 18
+    assert json.loads(json.dumps(stable, allow_nan=False)) == stable
     # JSON publication sorts dictionary keys. A replay must give identical reasons.
     for label in ("z_group", "a_group"):
         paired["regimes"]["2024"]["M5"][label] = dict(
@@ -310,3 +326,19 @@ def test_issued_switches_are_not_first_reversals():
     assert v["changed"] == 4 and v["observed_first"] == 6 and v["returned"] == 2
     assert v["trial"]["correct_switch"] == 3 and v["trial"]["wrong_switch"] == 1
     assert v["control"]["correct_switch"] == v["control"]["wrong_switch"] == 0
+
+
+def test_center_prior_preserves_contrast_and_does_not_infer_missing_cells():
+    from gx1.audit import native_m5_post_hit_side_prior_v1 as side
+
+    ids = np.arange(9)
+    prior = np.array([0.0, 0.8, 0.9, 0.7, -0.8, 1.2, 0.5, 0.3, 0.7])
+    shift, level = side.center(ids, prior, [1, 1, 1, 1, 0, 100, 1, 100, 1])
+    np.testing.assert_allclose(shift, [0, 0, 0, 0, 0, 0, 0, 0.5, 0.5])
+    assert level["quiet"] is None
+    centered = prior - shift
+    assert centered[8] == pytest.approx(-centered[7])
+    assert centered[8] - centered[7] == pytest.approx(prior[8] - prior[7])
+    assert np.array_equal(
+        shift[::-1], side.center(ids[::-1], prior, [1, 1, 1, 1, 0, 1, 1, 1, 100])[0]
+    )

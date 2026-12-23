@@ -515,145 +515,41 @@ def decision(pages, months, regimes=None):
     )
 
 
-def measure(p, guard):
-    output = PAIR if p["role"] == ORIENT else CK
+def read_fold(p, guard, states, year, file):
+    key = str(year)
+    entry = p["folds"][key]
+    raw = a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
+    cache = a.load_named(p["inputs"][file], guard, prior.grad.KEYS)
+    prob = cache["probs"]
     need(
-        p["trajectory"]["recipe"] == recipe(p["role"])
-        and p["output_names"] == [output]
-        and p["updates_per_arm"] == STEPS == 12
-        and not any(
-            p[k]
-            for k in (
-                "selection",
-                "dev_scored",
-                "TEST_authorized",
-                "full_epoch",
-                "scaling_authorized",
-            )
+        all(np.array_equal(raw[k], cache[k]) for k in ("issue", "rows"))
+        and state.decade.year_axis(key, raw["rows"], raw["issue"]) == entry["axis"]
+        and np.allclose(
+            np.log(prob[:, 1]) - np.log(prob[:, 2]),
+            raw["recent"],
+            atol=1e-12,
+            rtol=0,
         ),
-        "SREAD_PLAN",
+        "SREAD_AXIS",
     )
-    oriented = p["role"] == ORIENT
-    if oriented:
-        original = read(p["previous_result"])
-        saved = a.load_named(p["inputs"][CK], guard, tuple(original["trace"]))
-        need(
-            len(saved) == 45 and w.digest(saved) == original["checkpoint_sha256"],
-            "OREAD_PARENT_CHECKPOINT",
-        )
-        for array in saved.values():
-            array.setflags(write=False)
-    states = state.states(p, guard)
-    data, coeff, trace, axis = {}, {}, {}, {}
-    for year, file in zip(prior.grad.YEARS, prior.grad.FILES, strict=True):
-        key = str(year)
-        entry = p["folds"][key]
-        raw = a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
-        cache = a.load_named(p["inputs"][file], guard, prior.grad.KEYS)
-        prob = cache["probs"]
-        need(
-            all(np.array_equal(raw[k], cache[k]) for k in ("issue", "rows"))
-            and state.decade.year_axis(key, raw["rows"], raw["issue"]) == entry["axis"]
-            and np.allclose(
-                np.log(prob[:, 1]) - np.log(prob[:, 2]),
-                raw["recent"],
-                atol=1e-12,
-                rtol=0,
-            ),
-            "SREAD_AXIS",
-        )
-        d = dict(state.align(states, raw), issued=raw["issued"])
-        fit, later = prior.split(d["issue"], year)
-        axis[key] = dict(
-            total=len(prob),
-            fit=fit.stop,
-            purged=later.start - fit.stop,
-            later=len(prob) - later.start,
-            last_fit_mature=int(d["issue"][fit.stop - 1] + prior.DAY),
-            first_assessed=int(d["issue"][later.start]),
-            last_issue=int(d["issue"][-1]),
-            last_mature=int(d["issue"][-1] + prior.DAY),
-        )
-        data[key] = (d, raw, cache, fit, later, w.digest(raw), w.digest(cache))
-        for j, tf in enumerate(SCALES):
-            ids = cells(d, j)[fit]
-            for task, (use, y) in labels(d, j).items():
-                k = "beta_" + key + "_" + tf + "_" + task
-                mask = use[fit]
-                if oriented:
-                    if task != "side":
-                        continue
-                    mask = mask & d["current_direction_known"][fit, j]
-                    (
-                        coeff[k],
-                        coeff[k + "_oriented"],
-                        trace[k],
-                        trace[k + "_oriented"],
-                    ) = orient_fit(
-                        ids[mask],
-                        cache["hidden"][fit][mask],
-                        y[fit][mask],
-                        d["current_up"][fit, j][mask],
-                    )
-                    continue
-                coeff[k], trace[k] = fit_cell(
-                    ids[mask], cache["hidden"][fit][mask], y[fit][mask]
-                )
-    need(
-        len(coeff) == (30 if oriented else 45)
-        and set(guard["physical_payload_opens"])
-        == {v["path"] for v in p["inputs"].values()}
-        and not guard["denied_attempts"],
-        "SREAD_INPUTS",
+    d = dict(state.align(states, raw), issued=raw["issued"])
+    fit, later = prior.split(d["issue"], year)
+    axis = dict(
+        total=len(prob),
+        fit=fit.stop,
+        purged=later.start - fit.stop,
+        later=len(prob) - later.start,
+        last_fit_mature=int(d["issue"][fit.stop - 1] + prior.DAY),
+        first_assessed=int(d["issue"][later.start]),
+        last_issue=int(d["issue"][-1]),
+        last_mature=int(d["issue"][-1] + prior.DAY),
     )
-    item = a.save(p, output, coeff)
-    back = a.load_named(item["arrays"], guard, tuple(coeff))
-    digest = w.digest(coeff)
-    need(w.digest(back) == digest, "SREAD_CHECKPOINT")
-    pages, masks, months, regimes, rows = {}, {}, {}, {}, {}
-    for key, (d, raw, cache, fit, later, raw_sha, cache_sha) in data.items():
-        entry = p["folds"][key]
-        old = read(entry["plan"])
-        for j, tf in enumerate(SCALES):
-            ids = cells(d, j)
-            for task, (use, y) in labels(d, j).items():
-                k = "beta_" + key + "_" + tf + "_" + task
-                if oriented:
-                    d[tf + task + "_unseen"] = (
-                        np.array(original["trace"][k]["counts"])[ids] == 0
-                    )
-                    if task != "side":
-                        d[tf + task] = np.repeat(
-                            predict(ids, cache["hidden"], saved[k])[:, 1:2], 2, axis=1
-                        )
-                        continue
-                    gap = d[tf + task] = orient_predict(
-                        ids, cache["hidden"], saved[k], back[k], back[k + "_oriented"]
-                    )
-                    mask = use[fit] & d["current_direction_known"][fit, j]
-                    for i, ck in enumerate((k, k + "_oriented")):
-                        trace[ck]["fit"] = pool.first.dm.forecast_stats(
-                            gap[fit, i][mask], y[fit][mask]
-                        )
-                    continue
-                back[k].setflags(write=False)
-                gap = d[tf + task] = predict(ids, cache["hidden"], back[k])
-                d[tf + task + "_unseen"] = np.array(trace[k]["counts"])[ids] == 0
-                mask = use[fit]
-                trace[k]["fit"] = {
-                    arm: pool.first.dm.forecast_stats(gap[fit, i][mask], y[fit][mask])
-                    for i, arm in enumerate(("control", "trial"))
-                }
-        need(
-            pool.scored.tables(raw, int(key)) == read(entry["result"])["table"]
-            and raw_sha == w.digest(raw)
-            and cache_sha == w.digest(cache),
-            "SREAD_UNCHANGED",
-        )
-        rows[key] = {k: v[later] for k, v in d.items()}
-        masks[key] = {
-            k: v[later] for k, v in blocks.masks(raw, old["cuts"], old["limits"])
-        }
+    return d, raw, cache, fit, later, axis
+
+
+def assess(rows, masks, original=None):
+    oriented = original is not None
+    pages, months, regimes = {}, {}, {}
     for key in pool.WINDOWS:
         if key == "pooled":
             d = {k: np.concatenate([z[k] for z in rows.values()]) for k in rows["2022"]}
@@ -707,15 +603,7 @@ def measure(p, guard):
                         for j, tf in enumerate(SCALES)
                     }
     need(
-        w.digest(back) == digest
-        and (
-            not oriented
-            or (
-                w.digest(saved) == original["checkpoint_sha256"]
-                and axis == original["axis"]
-            )
-        )
-        and len(take) == 50
+        len(take) == 50
         and len(months) == 18
         and all(
             sum(m[tf]["trial"]["n"] for m in months.values())
@@ -723,6 +611,134 @@ def measure(p, guard):
             for tf in SCALES
         ),
         "SREAD_TOTAL",
+    )
+    return pages, months, regimes
+
+
+def measure(p, guard):
+    output = PAIR if p["role"] == ORIENT else CK
+    need(
+        p["trajectory"]["recipe"] == recipe(p["role"])
+        and p["output_names"] == [output]
+        and p["updates_per_arm"] == STEPS == 12
+        and not any(
+            p[k]
+            for k in (
+                "selection",
+                "dev_scored",
+                "TEST_authorized",
+                "full_epoch",
+                "scaling_authorized",
+            )
+        ),
+        "SREAD_PLAN",
+    )
+    oriented = p["role"] == ORIENT
+    if oriented:
+        original = read(p["previous_result"])
+        saved = a.load_named(p["inputs"][CK], guard, tuple(original["trace"]))
+        need(
+            len(saved) == 45 and w.digest(saved) == original["checkpoint_sha256"],
+            "OREAD_PARENT_CHECKPOINT",
+        )
+        for array in saved.values():
+            array.setflags(write=False)
+    states = state.states(p, guard)
+    data, coeff, trace, axis = {}, {}, {}, {}
+    for year, file in zip(prior.grad.YEARS, prior.grad.FILES, strict=True):
+        key = str(year)
+        d, raw, cache, fit, later, axis[key] = read_fold(p, guard, states, year, file)
+        data[key] = (d, raw, cache, fit, later, w.digest(raw), w.digest(cache))
+        for j, tf in enumerate(SCALES):
+            ids = cells(d, j)[fit]
+            for task, (use, y) in labels(d, j).items():
+                k = "beta_" + key + "_" + tf + "_" + task
+                mask = use[fit]
+                if oriented:
+                    if task != "side":
+                        continue
+                    mask = mask & d["current_direction_known"][fit, j]
+                    (
+                        coeff[k],
+                        coeff[k + "_oriented"],
+                        trace[k],
+                        trace[k + "_oriented"],
+                    ) = orient_fit(
+                        ids[mask],
+                        cache["hidden"][fit][mask],
+                        y[fit][mask],
+                        d["current_up"][fit, j][mask],
+                    )
+                    continue
+                coeff[k], trace[k] = fit_cell(
+                    ids[mask], cache["hidden"][fit][mask], y[fit][mask]
+                )
+    need(
+        len(coeff) == (30 if oriented else 45)
+        and set(guard["physical_payload_opens"])
+        == {v["path"] for v in p["inputs"].values()}
+        and not guard["denied_attempts"],
+        "SREAD_INPUTS",
+    )
+    item = a.save(p, output, coeff)
+    back = a.load_named(item["arrays"], guard, tuple(coeff))
+    digest = w.digest(coeff)
+    need(w.digest(back) == digest, "SREAD_CHECKPOINT")
+    masks, rows = {}, {}
+    for key, (d, raw, cache, fit, later, raw_sha, cache_sha) in data.items():
+        entry = p["folds"][key]
+        old = read(entry["plan"])
+        for j, tf in enumerate(SCALES):
+            ids = cells(d, j)
+            for task, (use, y) in labels(d, j).items():
+                k = "beta_" + key + "_" + tf + "_" + task
+                if oriented:
+                    d[tf + task + "_unseen"] = (
+                        np.array(original["trace"][k]["counts"])[ids] == 0
+                    )
+                    if task != "side":
+                        d[tf + task] = np.repeat(
+                            predict(ids, cache["hidden"], saved[k])[:, 1:2], 2, axis=1
+                        )
+                        continue
+                    gap = d[tf + task] = orient_predict(
+                        ids, cache["hidden"], saved[k], back[k], back[k + "_oriented"]
+                    )
+                    mask = use[fit] & d["current_direction_known"][fit, j]
+                    for i, ck in enumerate((k, k + "_oriented")):
+                        trace[ck]["fit"] = pool.first.dm.forecast_stats(
+                            gap[fit, i][mask], y[fit][mask]
+                        )
+                    continue
+                back[k].setflags(write=False)
+                gap = d[tf + task] = predict(ids, cache["hidden"], back[k])
+                d[tf + task + "_unseen"] = np.array(trace[k]["counts"])[ids] == 0
+                mask = use[fit]
+                trace[k]["fit"] = {
+                    arm: pool.first.dm.forecast_stats(gap[fit, i][mask], y[fit][mask])
+                    for i, arm in enumerate(("control", "trial"))
+                }
+        need(
+            pool.scored.tables(raw, int(key)) == read(entry["result"])["table"]
+            and raw_sha == w.digest(raw)
+            and cache_sha == w.digest(cache),
+            "SREAD_UNCHANGED",
+        )
+        rows[key] = {k: v[later] for k, v in d.items()}
+        masks[key] = {
+            k: v[later] for k, v in blocks.masks(raw, old["cuts"], old["limits"])
+        }
+    pages, months, regimes = assess(rows, masks, original if oriented else None)
+    need(
+        w.digest(back) == digest
+        and (
+            not oriented
+            or (
+                w.digest(saved) == original["checkpoint_sha256"]
+                and axis == original["axis"]
+            )
+        ),
+        "SREAD_FINAL_DIGEST",
     )
     return dict(
         role=p["role"],

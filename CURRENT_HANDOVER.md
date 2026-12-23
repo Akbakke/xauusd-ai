@@ -519,6 +519,21 @@ Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
 
+### Forhåndsbundet kontroll av nivået i retningsprognosen
+
+[SIDE_PRIOR](gx1/audit/native_m5_post_hit_side_prior_v1.py) undersøker et målt avvik.
+Ved kjent aktivitet i M5-tilpasningen i 2024 var første anslag for
+OPP 50,47 % etter NED og 51,82 % etter OPP. I 2023 lå begge under
+50 %. Prognosen kan følge dette felles nivået uansett startretning.
+
+Hold begge OREAD-armene fryst. For hver kjent aktivitetskategori trekkes
+gjennomsnittet av de to startretningenes logodds fra prognosen for OPP.
+Behold forskjellen mellom startretningene og hele korreksjonen. Uendret
+prognose ved ukjent start eller hvis ett av de to grunnlagene manglet i
+tilpasningen. Samme terskel 0,5. Gjenskap hver arm først. Krev alle
+OREAD-kontroller og lavere absolutt M5-skjevhet hvert år og samlet.
+Begge armer rapporteres. Ingen utvelgelse, trening eller oppskalering.
+
 ### Låst kontroll av startretning og skifte ved +60
 
 [OREAD](gx1/audit/native_m5_post_hit_state_readout_v1.py) bruker SREAD
