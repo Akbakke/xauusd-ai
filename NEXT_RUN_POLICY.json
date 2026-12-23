@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001/TERMINAL.json",
-        "sha256": "74e7a7e1283f8d579a813337dd22d4e676588fcd3fe4368072325c64ded01c80"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/TERMINAL.json",
+        "sha256": "276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1"
       },
       "latest_terminal_evidence_gaps": [
-        "Accounting on fixed final inputs only. No causal separation of learned representations, independent proof or trading.",
+        "No conclusion on the effects of retraining. No independent confirmation, TEST or economic evidence.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "Frozen final hidden states and annual output layer contributions on TRAIN 2022 through 2024. All 24 primary months and ten intervals met the level criterion. Zero updates and model calls.",
+      "latest_terminal_evidence_scope": "Bounds on scaling only the latest annual +60 weight and bias change on final frozen inputs. TRAIN only. No alternative forecasts, selection, updates or model calls.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_annual_head",
+      "latest_terminal_role": "paired_passage_post_hit_annual_limit",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -11159,6 +11159,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001/TERMINAL.json",
           "sha256": "74e7a7e1283f8d579a813337dd22d4e676588fcd3fe4368072325c64ded01c80"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_annual_limit_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/CLAIM.json",
+          "sha256": "3ceca4b51112a944a93b1b99ede262e84a560b551fa62a9fe4d60aa16d9b01f7"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_FINAL.receipt.json",
+          "sha256": "0c02e063bb788547bdff1f611d2af64e647ae3ae55fd0cd050d4b076a72706ac"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PLAN.json",
+          "sha256": "41c64dea29a03bcb2acb8cfd434e93cc13bb19694ba96a8a2943bbb12c7d8897"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PREFLIGHT.json",
+          "sha256": "b313baac5c385c342cbd5b004e87de9a2e6a9a53d804f2399515faa75d97fc48"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "e6b89a59fffc814649891f7da03ecbc9fe17fc65aa5ab01471c00340614bf3b4"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/RESULT.json",
+          "sha256": "cb1443cdf23765c40024f125083b317d4bf590a27410e733ac8dc9ee6dad430e"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE.receipt.json",
+          "sha256": "0cc55e5458988a86c87f81e02bac19d88af920b8eb70b4ea8a53e6e536d2e451"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/TERMINAL.json",
+          "sha256": "276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1"
         },
         "training_authorized": false
       },
@@ -20860,7 +20901,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
+      "next_action": "Keep the chronological controls. Reject a scalar correction of the final annual +60 contribution. Before any further fit, prebind one TRAIN-only check of the direction information in the change in the frozen hidden signal over exactly 60 UTC minutes, with identical folds, path forecasts and support. Require causal clock and coverage, later ranking and both sides. No tuning, execution or scaling admitted by this record.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20986,7 +21027,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
+        "current_milestone": "Keep the chronological controls. Reject a scalar correction of the final annual +60 contribution. Before any further fit, prebind one TRAIN-only check of the direction information in the change in the frozen hidden signal over exactly 60 UTC minutes, with identical folds, path forecasts and support. Require causal clock and coverage, later ranking and both sides. No tuning, execution or scaling admitted by this record.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -21002,6 +21043,10 @@
             "annual_head_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001/RESULT.json",
               "sha256": "3ba89f3b6ed4a4dc6abc22a99acdff5ede6c7f6fd5072b64c4f94e49edbaff58"
+            },
+            "annual_limit_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/RESULT.json",
+              "sha256": "cb1443cdf23765c40024f125083b317d4bf590a27410e733ac8dc9ee6dad430e"
             },
             "annual_tails": true,
             "batches_one_joint_pass": 2772,
@@ -53467,6 +53512,111 @@
             "verdict": "Last year dominates the mean +60 gap in both multi-year folds on fixed features. Only 7 of 12 months positive for the signed UP minus DOWN separation in each. Accounting only.",
             "wall_seconds": 17.345413907023612
           },
+          "post_hit_annual_limit": {
+            "call_bounds": {
+              "2022": {
+                "at_risk": 22327,
+                "excess": -9231,
+                "false_at_risk": 21335,
+                "floor": 9231,
+                "possible_recovery": 0,
+                "reduction_cap": 0
+              },
+              "2023": {
+                "at_risk": 7642,
+                "excess": 12137,
+                "false_at_risk": 7897,
+                "floor": 11973,
+                "possible_recovery": 135,
+                "reduction_cap": 164
+              },
+              "2024": {
+                "at_risk": 17028,
+                "excess": 26946,
+                "false_at_risk": 15888,
+                "floor": 26944,
+                "possible_recovery": 0,
+                "reduction_cap": 2
+              }
+            },
+            "decision": {
+              "positive_floor": [
+                "2023",
+                "2024"
+              ],
+              "status": "POSITIVE_FLOOR_BOTH"
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "equal_share_requirements": {
+              "2022": {
+                "accuracy": 0.6424911021517287,
+                "auc_lower": 0.4126256901429369,
+                "correct": 43505,
+                "errors_per_side": 12104,
+                "recall_down": 0.6484563329557667,
+                "recall_up": 0.6363199326963523
+              },
+              "2023": {
+                "accuracy": 0.6842058496853017,
+                "auc_lower": 0.46811154635708824,
+                "correct": 46201,
+                "errors_per_side": 10662,
+                "recall_down": 0.6864025412512132,
+                "recall_up": 0.6819781661993677
+              },
+              "2024": {
+                "accuracy": 0.9206054168879447,
+                "auc_lower": 0.8472078558762731,
+                "correct": 62406,
+                "errors_per_side": 2691,
+                "recall_down": 0.916882876204596,
+                "recall_up": 0.9240088105726872
+              }
+            },
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_FINAL.receipt.json",
+              "sha256": "0c02e063bb788547bdff1f611d2af64e647ae3ae55fd0cd050d4b076a72706ac"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "latest_issue_utc": "2024-12-30T23:55:00Z",
+            "latest_mature_utc": "2024-12-31T23:55:00Z",
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PLAN.json",
+              "sha256": "41c64dea29a03bcb2acb8cfd434e93cc13bb19694ba96a8a2943bbb12c7d8897"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PREFLIGHT.json",
+              "sha256": "b313baac5c385c342cbd5b004e87de9a2e6a9a53d804f2399515faa75d97fc48"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "e6b89a59fffc814649891f7da03ecbc9fe17fc65aa5ab01471c00340614bf3b4"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/RESULT.json",
+              "sha256": "cb1443cdf23765c40024f125083b317d4bf590a27410e733ac8dc9ee6dad430e"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE.receipt.json",
+              "sha256": "0cc55e5458988a86c87f81e02bac19d88af920b8eb70b4ea8a53e6e536d2e451"
+            },
+            "source_commit": "ea0c30ed1922816dca17b15127bebc34b29435fe",
+            "source_members": 427,
+            "synthetic_checks": 21049,
+            "synthetic_populations": 2356,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/TERMINAL.json",
+              "sha256": "276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1"
+            },
+            "test_data_used": false,
+            "verdict": "Reject scalar attenuation of the final annual direction contribution on the original chronological folds. Partial improvement from other mechanisms remains open.",
+            "wall_seconds": 16.260829798004124
+          },
           "post_hit_bias": {
             "boundary_tested": 0.5031453403174652,
             "checkpoint_sha256": "844cfb70676ed8939dafd85ce56a47aac202b7254c29d9ab83e9ac24e2494c35",
@@ -77474,7 +77624,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -78876,16 +79026,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001/TERMINAL.json",
-      "sha256": "74e7a7e1283f8d579a813337dd22d4e676588fcd3fe4368072325c64ded01c80"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/TERMINAL.json",
+      "sha256": "276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1"
     },
     "latest_terminal_evidence_gaps": [
-      "Accounting on fixed final inputs only. No causal separation of learned representations, independent proof or trading.",
+      "No conclusion on the effects of retraining. No independent confirmation, TEST or economic evidence.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "Frozen final hidden states and annual output layer contributions on TRAIN 2022 through 2024. All 24 primary months and ten intervals met the level criterion. Zero updates and model calls.",
+    "latest_terminal_evidence_scope": "Bounds on scaling only the latest annual +60 weight and bias change on final frozen inputs. TRAIN only. No alternative forecasts, selection, updates or model calls.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_annual_head",
+    "latest_terminal_role": "paired_passage_post_hit_annual_limit",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -78898,7 +79048,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
+    "next_action": "Keep the chronological controls. Reject a scalar correction of the final annual +60 contribution. Before any further fit, prebind one TRAIN-only check of the direction information in the change in the frozen hidden signal over exactly 60 UTC minutes, with identical folds, path forecasts and support. Require causal clock and coverage, later ranking and both sides. No tuning, execution or scaling admitted by this record.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -79221,7 +79371,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -84734,6 +84884,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_20261223_001/TERMINAL.json",
       "sha256": "74e7a7e1283f8d579a813337dd22d4e676588fcd3fe4368072325c64ded01c80"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_annual_limit_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/CLAIM.json",
+      "sha256": "3ceca4b51112a944a93b1b99ede262e84a560b551fa62a9fe4d60aa16d9b01f7"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_FINAL.receipt.json",
+      "sha256": "0c02e063bb788547bdff1f611d2af64e647ae3ae55fd0cd050d4b076a72706ac"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PLAN.json",
+      "sha256": "41c64dea29a03bcb2acb8cfd434e93cc13bb19694ba96a8a2943bbb12c7d8897"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_PREFLIGHT.json",
+      "sha256": "b313baac5c385c342cbd5b004e87de9a2e6a9a53d804f2399515faa75d97fc48"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "e6b89a59fffc814649891f7da03ecbc9fe17fc65aa5ab01471c00340614bf3b4"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/RESULT.json",
+      "sha256": "cb1443cdf23765c40024f125083b317d4bf590a27410e733ac8dc9ee6dad430e"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001_SOURCE.receipt.json",
+      "sha256": "0cc55e5458988a86c87f81e02bac19d88af920b8eb70b4ea8a53e6e536d2e451"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001/TERMINAL.json",
+      "sha256": "276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1"
     },
     "training_authorized": false
   },
@@ -98109,14 +98300,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "ANNUAL_LIMIT 001. Bound how much excess directional calling can be removed by any attenuation of the last annual UP minus DOWN contribution with both strict recalls preserved. Use all original unequal pairs from the same three chronological folds, single-year 2022 descriptive. Only original scores, no search for a multiplier or new forecasts. Verify exact conditional logistic derivatives at unit weight against the aggregate bounds, with 10000 four-week draws. No fitting, model calls, DEV, TEST or scaling.",
+  "next_action": "Keep the chronological controls. Reject a scalar correction of the final annual +60 contribution. Before any further fit, prebind one TRAIN-only check of the direction information in the change in the frozen hidden signal over exactly 60 UTC minutes, with identical folds, path forecasts and support. Require causal clock and coverage, later ranking and both sides. No tuning, execution or scaling admitted by this record.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_HEAD_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

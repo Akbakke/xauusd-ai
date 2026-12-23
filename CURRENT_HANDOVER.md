@@ -23,18 +23,18 @@ forkastet for videre trening.
 
 **Nyeste kontroll.** Siste treningsår dominerte nivået i +60-skåren
 i alle 24 prøvemåneder i 2023 og 2024 med sluttsignalene holdt faste.
-Det sto for 26,8 og 24,2 % av forskjellen i gjennomsnittsskår mellom
-faktiske oppganger og nedganger. Se ANNUAL_HEAD.
+En felles nedvekting som bevarer treffratene på begge sider kan fjerne
+høyst 164 av 12 137 overskytende OPP-valg i 2023 og 2 av 26 946 i
+2024. Denne korreksjonen er forkastet. Se ANNUAL_HEAD og ANNUAL_LIMIT.
 
-**Låst kontroll.** ANNUAL_LIMIT 001. Hvor mange overskytende valg
-kan selv den gunstigste nedvektingen av siste år fjerne når begge
-opprinnelige treffrater skal bevares? Gi først uttelling for alle
-mulige gjenopprettede treff. Neste tapte treff gir en øvre grense
-for hvor mange feil som kan rettes. Bare strenge fortegn, ingen
-utvelgelse, nye prognoser eller trening. 2022 er beskrivende.
-Sjekk loggtapets deriverte mot grensene under ANNUAL_HEAD. Krev
-100 utfall og valg per side fordelt på åtte uker. 10 000 parede
-trekk av fire sammenhengende uker innen år for samlet derivert.
+**Neste kontroll.** Før ny trening, forhåndsbind én måling av hvor
+godt endringen i de 128 fryste skjulte verdiene over nøyaktig én time
+skiller OPP fra NED. Timen følger eksisterende +60-horisont. En
+tidskonstant komponent faller bort ved subtraksjon. Bruk samme deling
+og modell for begge tidspunkter. Kontroller UTC-klokke og manglende
+historikk uten å velge bort utstedelser. Sammenlign med de opprinnelige
+skårene, særskilt i 2024 og per regime. Bevar første og motsatt treff.
+Ingen justering av terskler, nye tilpasninger eller kjøretilgang her.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -1186,6 +1186,56 @@ Ingen annen enkeltfaktor bevarer begge loggtapene. Dette gjelder fryste
 skårer, ikke ny trening. For samlet tap ga de opprinnelige tabellene
 negativ derivert ved nedvekting i 2023 og uavklart fortegn i 2024.
 Se `post_hit_annual_head.loss_bounds`.
+
+### En felles nedvekting av siste år kan knapt rette OPP-skjevheten
+
+[ANNUAL_LIMIT 001](gx1/audit/native_m5_post_hit_annual_head_v1.py) er
+fullført og forbrukt. Samme tre kronologiske TRAIN-delinger. For hver
+rad er ny skår g − t·z med samme t fra 0 til 1 på hele delingen.
+Krev strenge fortegn og minst like mange riktige på hver side. Ingen
+faktor er valgt. Vi ga først uttelling for alle riktige valg som kan
+vinnes tilbake på den overrepresenterte siden. Neste tapte riktige
+valg setter da grensen for hvor mange feil som kan rettes.
+
+| TRAIN | Riktige OPP / NED | Falske OPP / NED | Ekstra valg | Høyst fjernet | Minst igjen |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 11 947 / 22 327 | 12 104 / 21 335 | 9 231 NED | 0 | 9 231 |
+| 2023 | 22 864 / 11 200 | 22 799 / 10 662 | 12 137 OPP | 164 | 11 973 |
+| 2024 | 32 721 / 2 739 | 29 637 / 2 691 | 26 946 OPP | 2 | 26 944 |
+
+I 2024 trakk z mot OPP på alle 67 788 avgjørbare par. Ingen av de
+2 691 tapte OPP-treffene kan da vinnes tilbake. Bare to falske OPP
+kan skifte side før det første riktige OPP-valget går tapt. Minst
+39,747 prosentpoeng i avvik gjenstår. I 2023 ga vi uttelling for
+135 mulige gjenvunne treff. Selv da gjenstår minst 17,731 poeng.
+Grensene er optimistiske. 2022 med ett treningsår er beskrivende.
+
+**Loggtap.** Målt derivert ved null nedvekting var +0,028843 og
++0,041800 på faktiske oppganger i 2023 og 2024. Ved oppvekting på
+nedganger var den +0,030865 og +0,045737. Alle ligger innenfor de
+tidligere grensene. For samlet loggtap ved nedvekting var stigningen
+−0,001220 [−0,002186, −0,000568] og −0,000008 [−0,000909, +0,001129].
+95 % intervaller fra 10 000 parede trekk av fireukersblokker innen år.
+Samlet tap kan altså falle lokalt i 2023 mens tapet på OPP øker.
+
+**Hva full korreksjon krever.** Samme regnestykke som for andre
+halvår i DIFIT, her på hele 2024. Like mange OPP-valg som faktiske
+oppganger og begge treffrater bevart gir høyst 2 691 feil av hver
+type. Det krever minst 62 406 riktige av 67 788 (92,06 %) og AUC
+minst 0,84721 mot målt 0,51104. Hver riktig OPP må rangere over
+hver riktig NED ved en felles terskel. Kontrollert ved opptelling av
+alle mulige trefftabeller. Dette gjelder to strenge valg på de samme
+parene. Ingen slik grense er satt for delvis forbedring eller FLAT.
+
+**Etterkontroll.** Avstemte begge treffrater, feil, antall og fortegn
+mot originalrapportene og loggtapets stigning mot de uavhengige
+grensene. 203 026 par, hvorav 106 421 med ordnet dobbeltreff.
+200 tester besto. I tillegg holdt grensen ved uttømmende kontroll av
+strenge valg i 2 356 syntetiske tilfeller med 21 049 evalueringer.
+Ingen nye modellkall, vektoppdateringer, DEV eller TEST. Virkningen
+av ny trening er uavklart. 16,26 sekunder. Terminal `276dd3ff7f46`,
+resultat `cb1443cdf237`, SOURCE 427 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_annual_limit`.
 
 ### Fjerning av ukens felles retningsfeil ga svakere treff i alle tre år
 
