@@ -21,25 +21,24 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** Siste treningsår dominerte nivået i +60-skåren
-i alle 24 prøvemåneder i 2023 og 2024 med sluttsignalene holdt faste.
-En felles nedvekting som bevarer treffratene på begge sider kan fjerne
-høyst 164 av 12 137 overskytende OPP-valg i 2023 og 2 av 26 946 i
-2024. Denne korreksjonen er forkastet. Se ANNUAL_HEAD og ANNUAL_LIMIT.
+**Nyeste kontroll.** HOUR_CHANGE er forkastet. Endringen i modellens
+retningsskår siste time ga mindre absolutt skjevhet i 17 av 18 måneder,
+men 869 færre riktige på 102 123 prispar. Av dem gikk 675 tapt i 2024.
+Behold de kronologiske modellene. Nedvekting av siste treningsår i
+utgangslaget kan fjerne høyst 2 av 26 946 ekstra OPP-valg i hele 2024
+med begge treffratene bevart. Se ANNUAL_HEAD og ANNUAL_LIMIT.
 
-**Låst kontroll.** HOUR_CHANGE 001. Mål endringen i det fryste
-+60-signalet over nøyaktig én time i juli–desember 2022, 2023 og 2024.
-Sjekk mot endringen i de 128 skjulte verdiene med samme modell og
-to oppslag i UTC. Behold originalen ved manglende eller ikke planlagt
-tidligere utstedelse. Samme utstedelser og referanser som DIFIT.
-Krev bedre AUC over 0,5, balansert treff over 50 %, lavere Brier,
-loggtap og absolutt skjevhet hvert år og samlet. Ingen svekkelse
-i treff på noen side, riktig retning ved ordnet dobbeltreff eller
-gjennomsnittlig absolutt månedsskjevhet. Stopp ved svakere balansert
-treff og begge tap verre i en dekket gruppe. Krev minst 100 valg og
-utfall per side over åtte uker. Tynn dekning er uavklart. I 2024 og
-samlet må 95 % intervallene vise bedre AUC og begge tap i 10 000
-parede fireukersblokktrekk innen år. Ingen trening eller utvelgelse.
+**Neste kontroll.** Påvirket siste treningsår hele sekvensmodellen
+i samme retning som utgangslaget? Av 38 relevante planer brukte bare
+ANNUAL_HEAD, ANNUAL_LIMIT og HOUR_CHANGE de aktuelle tidligere vektene.
+Ingen av dem kjørte nettverket på nytt. SWAP brukte en annen
+normaliseringspopulasjon. Gjenbruk de siste prognosene. Forhåndsbind
+kun manglende prognoser fra nest siste hele årskontrollpunkt i hver
+deling. F23R etter 2021 på 70 684 tidspunkter i 2023 og F24R etter
+2022 på 70 943 i 2024. Behold samme normalisering, grunnrate, alle
+indikatorene og de fem tidsrammene innen deling. Skill endret nivå
+fra rangering og mål første og motsatt treff. Lås stoppkriteriene
+før modellkall. Ingen utvelgelse av kontrollpunkt eller trening her.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -56,6 +55,67 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Endringen siste time dempet skjevheten og svekket rangeringen
+
+[HOUR_CHANGE 001](gx1/audit/native_m5_post_hit_annual_head_v1.py) er
+fullført og forbrukt. Juli–desember i hvert prøveår. Ved planlagt
+utstedelse brukte vi forskjellen i +60-skår mellom nå og nøyaktig
+60 minutter før. Et konstant bidrag faller bort. Begge skårene kom fra
+samme fryste modell. To uavhengige klokkeoppslag fant de samme
+101 332 parene. Ved 4 657 manglende tidligere tidspunkter beholdt
+vi den opprinnelige skåren. Kontroll mot endringen i de 128 skjulte
+verdiene med samme vekter ga største avvik under 1,62 × 10⁻⁷.
+
+Av 106 901 tidspunkter var 912 utenfor planen, 3 759 utfall ukjente
+og 107 hadde lik pris. Tabellen gjelder kjente ulike priser fra +5
+til +60. Skjevhet er OPP-valg minus faktiske OPP i prosentpoeng.
+Kronologisk referanse → endring siste time.
+
+| TRAIN andre halvår | Par | OPP-skjevhet | Balansert treff i % | AUC | Riktige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 34 123 | −9,69 → +2,08 | 50,04 → 49,99 | 0,50129 → 0,50195 | 17 175 → 17 050 |
+| 2023 | 33 884 | +18,80 → +0,83 | 50,81 → 50,46 | 0,51186 → 0,50567 | 17 166 → 17 097 |
+| 2024 | 34 116 | +38,52 → −3,20 | 50,53 → 51,06 | 0,51755 → 0,51107 | 18 091 → 17 416 |
+| Samlet | 102 123 | +15,87 → −0,10 | 51,20 → 50,49 | 0,51822 → 0,50658 | 52 432 → 51 563 |
+
+**2024.** Faktisk OPP 53,01 %. OPP-valg 91,53 → 49,81 %. Treff OPP
+92,03 → 50,81 %, treff NED 9,03 → 51,32 %. Vi mistet 7 455 riktige
+OPP og fikk 6 780 flere riktige NED. Brier økte med 0,000904
+[0,000217, 0,001678] og loggtap med 0,001810 [0,000433, 0,003359].
+Endret gjennomsnittsfeil bidro +0,000775 til Brier, svakere samvariasjon
++0,000162 og endret spredning −0,000032. AUC-endring −0,00648
+[−0,02002, +0,00293]. Svakest med dekning var MTF DDUUU med 46,76 %
+balansert treff på 3 255 par. Svakeste måned var juli med 49,53 %.
+
+**Samlet.** Andelen faktiske OPP varierte med et månedlig standardavvik
+på 2,86 poeng. For valgene gikk det fra 23,69 til 0,93. Gjennomsnittlig
+absolutt månedsskjevhet falt fra 23,92 til 3,06 poeng. AUC steg i fire
+måneder og antall riktige i sju. Treff OPP gikk fra 67,49 til 50,82 %
+og treff NED fra 34,91 til 50,16 %. Riktige sluttretninger på 53 650
+ordnede dobbeltreff gikk fra 27 284 til 26 986. Samlet AUC-endring
+−0,01163 [−0,02122, −0,00074]. Brier og loggtap økte med 0,000209
+og 0,000418. Begge intervallene omfatter null. Svakeste dekkede
+gruppe var MTF UDUUD med 44,13 % balansert treff på 633 par.
+
+**Forhåndsbundne krav.** Samme krav som DIFIT og i tillegg positiv
+nedre grense for AUC-endring i 2024 og samlet. 10 000 parede trekk
+av fireukersblokker innen år, ujusterte 95 % intervaller. 100 valg
+og utfall per side over åtte uker. 64 stoppgrunner, derav 47 grupper
+med svakere balansert treff og begge tap verre. 71 grupper uavklart.
+Ingen utvelgelse eller endring av terskel.
+
+**Etterkontroll.** På OPP–NED-par innen samme måned, vektet med
+antall slike par, falt AUC fra 0,51599 til 0,50631. Fallet gjaldt
+alle tre år. Denne oppdelingen er beskrivende. Avstemte alle 18 måneder
+og 200 grupper mot referansene fra DIFIT, inkludert PCONTRAST, første
+treff og ordnet motsatt treff. Gjenskapte årsresultater for antall og
+tap fra månedene og kontrollerte alle stoppgrunner og dekningsmangler.
+
+204 tester og egen sekvensiell kontroll av 19 910 syntetiske rader.
+18,32 sekunder. Terminal `a619a116ea2b`, resultat `21a84d4648bf`,
+SOURCE 463 og FINAL 5. Se `paired_path_goal.evidence.post_hit_hour_change`.
+Ingen nye modellkall, oppdateringer, DEV, TEST eller urørt bekreftelse.
 
 ### Spredte treningsrader ga svakere prognoser på senere TRAIN
 
@@ -1223,14 +1283,11 @@ tidligere grensene. For samlet loggtap ved nedvekting var stigningen
 95 % intervaller fra 10 000 parede trekk av fireukersblokker innen år.
 Samlet tap kan altså falle lokalt i 2023 mens tapet på OPP øker.
 
-**Hva full korreksjon krever.** Samme regnestykke som for andre
-halvår i DIFIT, her på hele 2024. Like mange OPP-valg som faktiske
-oppganger og begge treffrater bevart gir høyst 2 691 feil av hver
-type. Det krever minst 62 406 riktige av 67 788 (92,06 %) og AUC
-minst 0,84721 mot målt 0,51104. Hver riktig OPP må rangere over
-hver riktig NED ved en felles terskel. Kontrollert ved opptelling av
-alle mulige trefftabeller. Dette gjelder to strenge valg på de samme
-parene. Ingen slik grense er satt for delvis forbedring eller FLAT.
+**Hva full korreksjon krever.** Se «Grense for binære valg» over.
+Med høyst 2 691 feil av hver type får vi dessuten en nedre grense for
+AUC på 0,84721 mot målt 0,51104 i hele 2024. Ved en felles terskel må
+hver riktig OPP rangere over hver riktig NED. Alle mulige trefftabeller
+ble kontrollert. Ingen slik grense er satt for delvis forbedring eller FLAT.
 
 **Etterkontroll.** Avstemte begge treffrater, feil, antall og fortegn
 mot originalrapportene og loggtapets stigning mot de uavhengige
