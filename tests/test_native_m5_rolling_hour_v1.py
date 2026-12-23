@@ -82,3 +82,53 @@ def test_native_oracle_matches_all_prefixes_and_catches_mark_or_clock_change():
     z["opened"][0, 0] = False
     with pytest.raises(ValueError, match="CLOCK_PARITY"):
         a.compare(tape, rows, atr, z, cut)
+
+
+@pytest.mark.parametrize("direction", [1, -1])
+def test_round_trip_keeps_both_legs_and_resets_after_thirty_minutes(direction):
+    t, x = path(19)
+    end = 100.0 + direction * np.r_[np.arange(7), np.arange(5, -1, -1), np.zeros(6)]
+    x[:, 3] = end
+    x[1:, 0] = end[:-1]
+    x[:, 1] = np.maximum(x[:, 0], end)
+    x[:, 2] = np.minimum(x[:, 0], end)
+    rows = np.arange(7)
+    z = labels(t, x, rows)
+    side = int(direction < 0)
+    assert z["state"][0] == side + 1 and z["order"][0] == 3 + side
+    assert z["leg"][0].tolist() == [1, 1] and z["legs"][0, 1 - side].tolist() == [8, 8]
+    assert z["first"][6, 1 - side] == 2
+    summary = a.refresh(z, rows, t[rows], x, np.full(len(t), 2.0), slice(None), 6)
+    assert summary[("up_down", "down_up")[side]] == dict(
+        outbound=1, by_60=1, fresh_hour=1, small_net=1, missed_from_start=1
+    )
+    for k in (1, 2, 3):
+        report = a.refresh(z, rows, t[rows], x, np.full(len(t), 2.0), slice(None), k)
+        assert report["pairs"] == 7 - k
+        assert report[("up_down", "down_up")[side]]["fresh_hour"] == (
+            7 - k if k >= 2 else 0
+        )
+    # A local reversal may take longer than the first hour.
+    x[7:13] = end[6]
+    z = labels(t, x, rows)
+    summary = a.refresh(z, rows, t[rows], x, np.full(len(t), 2.0), slice(None), 6)
+    out = summary[("up_down", "down_up")[side]]
+    assert out["by_60"] == 0 and out["fresh_hour"] == 1
+
+
+def test_ambiguous_intrabar_leg_is_not_scored_as_reversal_or_negative():
+    t, x = path()
+    x[1] = [100.0, 101.2, 98.8, 100.0]
+    z = labels(t, x)
+    assert z["leg"][0].tolist() == [-1, -1] and z["order"][0] == -1
+    x[1] = [100.0, 102.0, 98.0, 100.0]
+    z = labels(t, x)
+    assert z["leg"][0].tolist() == [1, 1] and z["order"][0] == 5
+    z = labels(np.delete(t, 1), np.delete(x, 1, axis=0))
+    assert z["leg"][0].tolist() == [-1, -1]
+    t, x = path()
+    x[1, 1] = 102.0
+    z = labels(t, x)
+    assert z["leg"][0].tolist() == [1, 1] and z["order"][0] == 5
+    assert z["state"][0] == 1
+    assert labels(t, np.full_like(x, 100.0))["leg"][0].tolist() == [0, 0]

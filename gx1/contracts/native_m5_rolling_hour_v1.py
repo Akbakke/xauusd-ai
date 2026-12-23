@@ -20,6 +20,7 @@ def specification():
             first="Leads 1..12, zero for a complete observed nonempty no-hit path, -1 for unknown timing. Missing expected open censors the exact prefix. Later observed hits prove occurrence only.",
             adverse="In ATR before each exact first touch. Lower bound includes all preceding bars and the touch bar open. Upper includes its full adverse extreme. No order guessed.",
             clock="Weekly scheduled closures skipped. No exposure when no open bars. Other missing bars never treated as closed.",
+            legs="From the running low or high including issue close, one issue ATR either way. Earliest possible and first certain bar (zero if none). Mark each direction 1 proven, 0 excluded, -1 unresolved. Same state codes as anchored, last code means overlapping order bounds.",
             trading_authority=False,
             training_authority=False,
             TEST_authorized=False,
@@ -96,7 +97,44 @@ def targets(clock, prices, rows, atr, *, cutoff):
         [-1, 0, 1, 2, 3, 4],
         default=5,
     ).astype(np.int8)
+    # For a move up, a past low or this open precedes the high, and this low
+    # precedes the close. Reversing the high/low order can add a possible move.
+    legs = np.zeros((len(rows), 2, 2), np.int8)
+    for side, sign in enumerate((1, -1)):
+        top, bottom = (h, low) if sign == 1 else (-low, -h)
+        anchor = sign * start
+        floor = np.minimum.accumulate(
+            np.where(seen, np.minimum(anchor, bottom), anchor), axis=1
+        )
+        before = np.column_stack((anchor, floor[:, :-1]))
+        certain = np.maximum(top - np.minimum(before, sign * o), sign * c - bottom)
+        for k, event in enumerate(
+            (
+                missing | (seen & (top - floor >= atr[:, None])),
+                seen & (certain >= atr[:, None]),
+            )
+        ):
+            legs[:, side, k] = np.where(event.any(1), event.argmax(1) + 1, 0)
+    early, late = legs.transpose(2, 0, 1)
+    leg = np.where(
+        late > 0, 1, np.where((early == 0) & complete[:, None], 0, -1)
+    ).astype(np.int8)
+    order = np.select(
+        [
+            (leg < 0).any(1),
+            leg.sum(1) == 0,
+            leg[:, 1] == 0,
+            leg[:, 0] == 0,
+            late[:, 0] < early[:, 1],
+            late[:, 1] < early[:, 0],
+        ],
+        [-1, 0, 1, 2, 3, 4],
+        default=5,
+    ).astype(np.int8)
     return dict(
+        legs=legs,
+        leg=leg,
+        order=order,
         opened=opened,
         seen=seen,
         first=first,

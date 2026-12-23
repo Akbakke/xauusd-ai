@@ -21408,7 +21408,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "ROLLING_HOUR 001. Qualify the current-close rolling twelve-bar target on every 2022-24 TRAIN issue. Compare independent clocks, UP and DOWN touches, timing, opposite order, censoring and adverse bounds at one frozen issue M5 ATR. No model, updates, threshold search, DEV, TEST or scaling.",
+      "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21535,7 +21535,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "ROLLING_HOUR 001. Qualify the current-close rolling twelve-bar target on every 2022-24 TRAIN issue. Compare independent clocks, UP and DOWN touches, timing, opposite order, censoring and adverse bounds at one frozen issue M5 ATR. No model, updates, threshold search, DEV, TEST or scaling.",
+        "current_milestone": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -22018,7 +22018,7 @@
             "Assess matched training at 1, 3, 5 and conditionally 10 to 30 epochs. Set improvement and overfit stopping criteria before each separate admission. No automatic scale on a technical pass.",
             "Qualify independent newer data outside sealed TEST. Lock one candidate, evaluation and references before confirmation. Separate forecast skill from executable net performance against all required references under all cost cases."
           ],
-          "objective": "At each newly closed eligible M5 bar t, reassess the probabilities of upward and downward price excursions during (t, t+60 minutes] from the observable close at t. Include the first five minutes and reset the anchor and rolling horizon on every update. Preserve separate probabilities for UP, DOWN, both, neither, first side, time to touch, reversal and adverse path. Do not infer order within a bar or equate missing data, uncertainty, quiet FLAT or abstention. Preserve all 288 leads and causal M5, M15, H1, H4, D1 inputs. Keep the +5 to +60 close, step 1109 and PCONTRAST as distinct diagnostic references. Require later validation, independent confirmation and executable net after all costs before any trading conclusion.",
+          "objective": "At each newly closed eligible M5 bar t, prioritize the probabilities of upward and downward price excursions during (t, t+60 minutes] from the observable close at t. Include the first five minutes. Each new close, including +5, +10 and +15, starts a fresh full hour with its own current price and causal scale. Credit both legs of an advance and retreat or decline and rebound, even on a round trip. Distinguish start-relative touches, moves from running extremes, and genuinely forecastable moves from a later observed close. Never use hindsight pivots as entries or add overlapping windows as separate trades. Preserve separate probabilities for UP, DOWN, both, neither, first side, time to touch, reversal and adverse path. Do not infer order within a bar or equate missing data, uncertainty, quiet FLAT or abstention. Preserve all 288 leads and causal M5, M15, H1, H4, D1 inputs. The priority hour imposes no holding limit. Retain multiday D1 trends and evaluate longer horizons separately before claiming multiday predictive value. Keep the +5 to +60 close, step 1109 and PCONTRAST as distinct diagnostic references. Require later validation, independent confirmation and executable net after all costs before any trading conclusion.",
           "references": [
             "post_hit_level",
             "post_hit_pcontrast"
@@ -78848,7 +78848,7 @@
           "update_installer_reboot_or_uncertainty_blocks": true,
           "windows_and_defender_unchanged": true
         },
-        "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value. 21 Dec 2026. Pursue the five direction milestones in direction_program with the existing controls and independent confirmation. 22 Dec 2026. Verify the stratified order on all three earlier-only sequence controls. If successful verify WARM and COLD and proceed with matched controlled training. Correct excess UP calls without sacrificing later direction. Progress toward many epochs on every qualified TRAIN year with all indicators, contingent on stability, independent confirmation and net evidence before trading use. 23 Dec 2026. Reassess UP and DOWN moves within the next hour at each M5 close. Preserve both directions for potential later trading research.",
+        "operator_request": "20 Dec 2026. Automatically qualify and run local offline GX1 training and reused DEV evaluations without further operator prompts. Prioritize the latest eligible market and require independently verified directional and net value. 21 Dec 2026. Pursue the five direction milestones in direction_program with the existing controls and independent confirmation. 22 Dec 2026. Verify the stratified order on all three earlier-only sequence controls. If successful verify WARM and COLD and proceed with matched controlled training. Correct excess UP calls without sacrificing later direction. Progress toward many epochs on every qualified TRAIN year with all indicators, contingent on stability, independent confirmation and net evidence before trading use. 23 Dec 2026. Reassess UP and DOWN moves within the next hour at each M5 close. Preserve both directions for potential later trading research. 23 Dec 2026. Count advances and retreats even on a round trip. Every closed M5 starts a new hour. Prioritize the first hour while preserving longer D1 trends across days.",
         "priorities": [
           "versioned as-of XAU practice calendar",
           "market-time target coverage",
@@ -80901,7 +80901,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "ROLLING_HOUR 001. Qualify the current-close rolling twelve-bar target on every 2022-24 TRAIN issue. Compare independent clocks, UP and DOWN touches, timing, opposite order, censoring and adverse bounds at one frozen issue M5 ATR. No model, updates, threshold search, DEV, TEST or scaling.",
+    "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -100660,7 +100660,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "ROLLING_HOUR 001. Qualify the current-close rolling twelve-bar target on every 2022-24 TRAIN issue. Compare independent clocks, UP and DOWN touches, timing, opposite order, censoring and adverse bounds at one frozen issue M5 ATR. No model, updates, threshold search, DEV, TEST or scaling.",
+  "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

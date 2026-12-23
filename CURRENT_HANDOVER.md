@@ -22,10 +22,15 @@ senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
 **Mål presisert 23. desember.** Ved hver ny lukket, kvalifisert M5
-skal GX1 anslå sannsynlighet for bevegelse opp og ned fra nå og 60
-minutter fram. Begge kan skje. Startpunkt og slutt flyttes ved hver
-vurdering. Ta med første fem minutter. Behold første side, tidspunkt,
-motbevegelse, vendinger, alle fem tidsrammer og 288 horisonter.
+skal GX1 anslå oppgang og nedgang de neste 60 minuttene fra denne
+sluttkursen. Prioriter første time fra nå. Kl. 10.00 vurderer vi
+fram til 11.00, kl. 10.05 fram til 11.05 osv. En oppgang fra 100 til
+105 og retur til 100 gir to bevegelser. Den første vurderingen ser
+oppgangen fra 100. En ny vurdering ved 105 kan fange nedgangen.
+Mål også vending fra løpende topp og bunn uten å forutsette at vi
+kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
+tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
+over flere dager. Flerdagersprognoser krever egen validering.
 
 **Nyeste kontroll.** MOVE_ABSTAIN 001 er fullført og forbrukt.
 Hovedmålet er oppdatert i `paired_path_goal.direction_program.objective`.
@@ -41,7 +46,9 @@ skal kvalifisere [timefasiten](gx1/contracts/native_m5_rolling_hour_v1.py)
 fra siste kjente M5-sluttkurs ved én M5-ATR14. Ta med alle tolv
 stolper, treff på begge sider, tid, rekkefølge, planlagte stengninger
 og hull. Uavhengig kontroll av klokke, treff, grenser for motbevegelse
-og tidligere komplette timer. Stopp ved avvik. Ingen trening eller
+og tidligere komplette timer. Sjekk begge mulige rekkefølger for høy
+og lav i samme stolpe. Sammenlign utfall fra første og hver ny
+M5-sluttkurs fram til +60 på komplette par. Stopp ved avvik. Ingen trening eller
 ommerking av gamle prognoser. Neste skritt ved bestått kontroll er
 egne sannsynligheter for hver side mot kausale referanser på samme
 senere TRAIN-rader. Bevar alle tidligere kontroller.
