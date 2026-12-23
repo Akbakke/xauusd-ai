@@ -32,27 +32,20 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1CAL 001](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
-er fullført og forkastet. Felles justering ga lavere kalibreringsfeil
-i 31 av 36 kombinasjoner av måned og retning. Etter et stort utslag
-siste kvarter undervurderte modellen allerede returen i alle seks
-år–retning-gruppene. Justeringen økte begge tap i samtlige.
-Første retning var uendret. Behold H1READ 003 som referanse.
+**Nyeste kontroll.** [H1CAL 002](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+ga lavere Brier og loggtap for vendinger i fem av seks sammenligninger.
+Bare én besto begge usikkerhetskrav. I 2024 anslo vi NED etter
+oppgang til 39,40 % mot 40,63 % observert. OPP etter nedgang
+ble anslått til 33,99 % mot 34,75 %. Forkastet. Første side var
+uendret og skjevheten for stor. Avslutt rene aktivitetsjusteringer.
 
-**Neste kontroll.** [H1CAL 002](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
-skal gjenskape H1READ 003 og gjenbruke alle 23 innganger fra 001.
-Bruk separate konstantledd ved utslag siste 15 minutter under og fra
-én H1-ATR14 kjent ved forrige start. Samme grense for begge armer.
-Ved manglende historikk behold opprinnelig anslag og utelat raden
-fra tilpasning. Bare modne TRAIN-vinduer før juli i hvert år.
-Bevar betingede sannsynligheter for første side og retur.
-
-På samme senere TRAIN kreves lavere kalibreringsfeil, Brier og
-loggtap for begge sider hvert år med parede grenser under null.
-Krev også lavere Brier og loggtap for hver av seks vendinger
-med øvre grense under null. Se h1cal_002_gate for rangering,
-grupper og stopp. Ingen oppskalering, ny sekvenstrening, DEV,
-TEST eller handel. Forrige jobb tok 37 s. Modellgrense 870 s.
+**Neste kontroll.** Gå tilbake til H1READ 003. Kontroller direkte
+tilgang til de fem signerte DI-spredningene ved utstedelse i
+modellen for OPP først, gitt entydig første treff. Gjenbruk de
+samme sekvensverdiene, siste M5-spenn og [DIREAD](gx1/audit/native_m5_post_hit_side_prior_v1.py).
+Frys alle andre betingede modeller. Kontroller tidsstempel og
+forhåndsbind krav til begge retninger, skjevhet, rangering, tap,
+vendinger og grupper. Ingen oppskalering, DEV, TEST eller handel.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -104,6 +97,47 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Hjalp separate anslag etter store og små bevegelser?
+
+[H1CAL 002](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+brukte samme 23 innganger og gjenskapte H1READ 003 før tilpasning.
+Skillet var en absolutt kursendring siste 15 minutter på minst
+én H1-ATR14 målt ved kvartets start. Begge armer brukte samme
+deling. 99 193 tidligere timer i TRAIN inngikk, 2 105 med stort
+utslag. 1 156 manglet historikk, 93 hadde samtidig første treff.
+I de samme 102 217 senere timene var 2 150 etter store utslag
+og 1 173 uten historikk beholdt opprinnelig prognose.
+
+| Ny time etter stort utslag | Faktisk | Opprinnelig → justert | Endring i Brier | Øvre 95 % grense |
+|---|---:|---:|---:|---:|
+| 2022 NED etter oppgang | 129 av 357 | 30,98 → 38,19 % | −0,00254 | +0,00170 |
+| 2022 OPP etter nedgang | 111 av 310 | 33,78 → 40,33 % | +0,00040 | +0,00729 |
+| 2023 NED etter oppgang | 173 av 416 | 36,71 → 40,53 % | −0,00174 | +0,00186 |
+| 2023 OPP etter nedgang | 182 av 402 | 30,99 → 34,91 % | −0,00994 | −0,00626 |
+| 2024 NED etter oppgang | 117 av 288 | 34,02 → 39,40 % | −0,00352 | +0,00724 |
+| 2024 OPP etter nedgang | 131 av 377 | 28,99 → 33,99 % | −0,00340 | +0,00150 |
+
+Alle seks kalibreringsfeil for vendinger falt. Bare OPP etter
+nedgang i 2023 besto begge krav til lavere tap med 10 000 parede
+fireukersuttrekk. For alle timer samlet falt kalibreringsfeil i
+29 av 36 måned–retning-par, Brier i 30 og loggtap i 34. I 13
+dekkede grupper falt rangering og begge tap økte. Svakest rangering
+i dekkede grupper for OPP var 0,525 i mtf_UUDUU i 2023. Totalt
+27 stoppkrav utløst. Separat 35 opprinnelige krav mot justert kontroll.
+
+**Første retning.** Den betingede sannsynligheten var uendret.
+AUC i tidligere tilpasning var 0,610 / 0,602 / 0,619 i 2022–2024.
+I senere halvår ble den 0,514 / 0,505 / 0,538. Begge tap var
+høyere enn for M5-kontrollen hvert år. Laveste beskrivende måneds-AUC
+var 0,429 i oktober 2024. Andelen OPP-valg varierte 17,91 prosentpoeng,
+observert andel 0,98. Samme datoer og alder som H1READ 003.
+
+21 fokuserte tester og syntetisk kontroll av tre år. Avstemt
+12 konstanter, 18 måneder, 135 grupper og begge sett stoppkrav.
+37,3 s. Kilde 0b91d0cde, terminal dcda84cefacb, resultat
+38528354c4b2, SOURCE 517, FINAL 11. Se post_hit_h1cal_002.
+Ingen nye sekvensvekter, uavhengig bekreftelse eller økonomimåling.
 
 ### Hjalp en felles justering av sannsynligheten for bevegelse?
 
