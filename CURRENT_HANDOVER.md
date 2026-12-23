@@ -21,11 +21,12 @@ sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
 trening er kvalifisert. Behold de kronologiske referansene.
 
-**Nyeste kontroll.** Forkast også fjerning av fellesnivået i de 128
-skjulte verdiene. Den dempet månedlig skjevhet, men ga 855 færre
-riktige og svakere rangering. Se COMMON_MODE nedenfor. Vurder signalet
-i tidsrekkefølge før ny endring av læringsmålet. Ingen ny kalibrering
-eller valg av terskel. Ingen uavhengig prognosefordel eller netto påvist.
+**Nyeste kontroll.** Rangering mot egne eldre prognoser ved steg
+1 109 skilte ikke stabilt mellom OPP og NED i gjenbrukt DEV. Se
+DEV_RANK nedenfor. I 2025 og H1 2026 varierte månedlig andel OPP-valg
+mer enn den faktiske OPP-andelen. Behold avslaget på spredt fordeling
+og på fjerning av fellesnivået. Neste kontroll gjelder kun fryste
+TRAIN-prognoser. Ingen uavhengig prognosefordel eller netto påvist.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -236,16 +237,56 @@ Egen avstemming av alle 36 måneder og alle 12 faser per vindu.
 SOURCE 423 og FINAL 5. Ingen modellkall, DEV eller TEST i denne målingen.
 Se `paired_path_goal.evidence.post_hit_past_rank`.
 
-**Neste steg.** Kontroller samme rangmål på de eksisterende prognosene
-fra uendret steg 1 109 i gjenbrukt DEV. Vis 2025, H1 og andre kvartal
-2026 og juni separat. Kun de to tidligere skårede filene. Ingen ny
-modellvariant, terskel, tilpasning, TEST eller oppskalering.
+### Ingen stabil rangering på gjenbrukt DEV
 
-[DEV_RANK](gx1/audit/native_m5_post_hit_dev_rank_v1.py) bruker samme
-måling og krever begge nedre grenser over null i 2025, H1 2026 og
-Q2 2026 samt positive punktmål i alle tolv faser på 2025 og H1 samlet.
-Q2 inngår i H1. Juni har under åtte uker og vises bare beskrivende.
-Det tidligere TRAIN-avslaget står fast uansett.
+[DEV_RANK](gx1/audit/native_m5_post_hit_dev_rank_v1.py) er fullført og
+forbrukt. Samme rangmål på de to arkiverte prognosefilene fra uendret
+kronologisk modell ved steg 1 109. Ingen ny prognose eller tilpasning.
+100 439 av 100 655 kjente ulike utfall hadde historikk. Q2 og juni er
+delmengder av H1. Juni har under åtte uker og vises bare beskrivende.
+
+| Gjenbrukt DEV | Med historikk | Rangskille | 95 % intervall | Begge mål positive |
+|---|---:|---:|---:|---:|
+| 2025 | 67 379 | 0,00616 | [−0,01579, 0,02974] | 6 av 12 måneder |
+| H1 2026 | 33 060 | 0,00162 | [−0,02631, 0,02207] | 3 av 6 måneder |
+| Q2 2026 | 16 514 | 0,01323 | [−0,01840, 0,02924] | 2 av 3 måneder |
+| Juni 2026 | 5 481 | 0,00676 | Uavklart | 1 måned |
+
+**Ikke bestått.** Begge intervaller omfattet null i alle tre
+hovedperiodene. I 2025 og H1 2026 samlet sviktet minst ett punktmål
+i fire av tolv faser, ved minutt 05, 10, 15 og 35 UTC. Svakeste dekkede
+MTF-gruppe var UDUUU i 2025 (−0,07686 på 1 478), DUDDD i H1 (−0,10629
+på 683) og UDDDD i Q2 (−0,12473 på 1 457). Gruppene er beskrivende.
+
+Opprinnelige +5 til +60-prognoser på alle kjente ulike utfall, også
+uten ranghistorikk. Treff er andel riktig innen faktisk retning.
+
+| Periode | Antall | Faktisk OPP | Valgt OPP | Treff OPP | Treff NED | Balansert |
+|---|---:|---:|---:|---:|---:|---:|
+| 2025 | 67 523 | 52,95 % | 55,60 % | 55,53 % | 44,32 % | 49,93 % |
+| H1 2026 | 33 132 | 50,06 % | 45,67 % | 45,06 % | 53,72 % | 49,39 % |
+| Q2 2026 | 16 550 | 47,65 % | 55,76 % | 55,92 % | 44,38 % | 50,15 % |
+| Juni 2026 | 5 493 | 45,99 % | 60,80 % | 60,85 % | 39,23 % | 50,04 % |
+
+Månedlig standardavvik i OPP-valg mot faktiske oppganger var 12,47
+mot 1,97 prosentpoeng i 2025 og 11,20 mot 3,42 i H1 2026. Lik vekt
+per måned. Siste utstedelse i 2025 var 30.12 kl. 23.55 UTC, siste
+modning 31.12 kl. 23.55, 357 og 356 døgn tidligere. Se datoene for
+2026 øverst. Ingen ny vurdering av første treff, vendinger eller FLAT.
+
+Avstemt mot originalens 18 måneder og 50 grupper per periode.
+Gjenskapt begge punktmål fra månedssummer og tolv separate faser.
+183 tester. Terminal `eccf63bb63d0`, resultat `32cf3a6db848`,
+SOURCE 420 og FINAL 5. Ingen modellkall, oppdateringer eller TEST.
+Se `paired_path_goal.evidence.post_hit_dev_rank`.
+
+**Neste steg.** Undersøk om skåren gjenspeiler bevegelsen som
+akkurat er avsluttet. Bruk de tre kronologiske TRAIN-filene for
+2022–2024. Ved tid t er utfallet fra t−55 til t kjent fra prognosen
+utstedt ved t−60. Mål hvor godt skåren skiller neste OPP og NED
+innen hver av de to foregående retningene. Lås krav til dekning,
+usikkerhet og stopp før måling. Ingen endring av modell, trening,
+terskel, DEV, TEST eller oppskalering i denne kontrollen.
 
 ### Sekvenskontroll bestått
 
