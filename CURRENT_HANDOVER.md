@@ -21,12 +21,11 @@ sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
 trening er kvalifisert. Behold de kronologiske referansene.
 
-**Nyeste kontroll.** Etter en oppgang ga de kronologiske modellene
-lavere sannsynlighet for neste oppgang. Også den observerte andelen
-oppganger var lavere. Ingen stabil forskjell mellom neste OPP og NED
-innen hver tidligere retning. Se PAST_MOVE. Gjenbrukt DEV viste heller
-ingen stabil rangering ved steg 1 109. Neste kontroll gjelder kun TRAIN.
-Ingen uavhengig prognosefordel eller netto påvist.
+**Nyeste kontroll.** Sekvensmodellen slo en enkel referanse basert
+på forrige bevegelse på begge sannsynlighetstap i 2024. Begge tap
+var høyere i 2022 og 2023. I 2024 skyldtes Brier-fordelen at snittet
+lå nær faktisk OPP-andel. 91,99 % av valgene var likevel OPP.
+Se MOVE_PRIOR nedenfor. Ingen ny treningsadgang eller påvist netto.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -330,28 +329,54 @@ vendinger avstemt mot de opprinnelige tabellene. Ingen modellendring.
 SOURCE 431 og FINAL 5. Ingen modellkall, oppdatering, DEV-data
 eller TEST. Se `paired_path_goal.evidence.post_hit_past_move`.
 
-**Neste steg.** Lås én enkel referanse for +60 før ny trening.
-Beregn andelen OPP blant ulike utfall separat etter forrige OPP og
-NED i tidligere modne TRAIN-rader fra 2021 før hvert prøveår.
-Verifiser t−55 og t mot faktisk tilgjengelige sluttkurser. Ved
-manglende eller lik tidligere pris behold uendret grunnrate for
-delingen. Sammenlign på identiske rader mot opprinnelig grunnrate
-og fryst kronologisk modell, med Brier, loggtap, skjevhet og treff
-på begge sider. Ingen korreksjon lagt til modellens skårer. Ingen
-ny nettverkstrening, DEV, TEST eller oppskalering i denne kontrollen.
+### Sekvensmodellen slo den enkle referansen på sannsynlighet i 2024
 
-[MOVE_PRIOR](gx1/audit/native_m5_post_hit_move_prior_v1.py) bruker to
-faste OPP-andeler per deling. Alle fire M5-årsfiler kontrolleres mot
-den opprinnelige kilden. Bare modne rader før 1. januar brukes til å
-beregne andelene. Prognosen ved t krever bare sluttkursene ved t−55
-og t, uavhengig av om en rad ved t−60 finnes. Ellers brukes grunnraten.
+[MOVE_PRIOR](gx1/audit/native_m5_post_hit_move_prior_v1.py) er fullført
+og forbrukt. Én referanse med to OPP-andeler beregnet på modne rader
+fra 2021 til hvert årsskifte. Ved lik eller manglende tidligere pris
+brukes opprinnelig grunnrate. Eksakte M5-sluttkurser ved t−55 og t ga
+777 flere kjente bevegelser enn kravet om egen rad ved t−60 i PAST_MOVE.
+194 342 kjente ulike tidligere bevegelser. 168 like og 8 516 manglende
+brukte grunnraten. Alle 203 026 framtidige par er med. Ingen endring i
+modellens prognoser, første treff eller ordnet motsatt treff.
 
-To separate krav gjelder for referanse mot grunnrate og modell mot
-referanse. Begge tap må være lavere i alle tre år og samlet. Ensidig
-øvre 95 %-grense må være under null i 2024 og samlet. Behold de låste
-kravene til støtte og 10 000 parede trekk av fireukersblokker. Vis
-Holm-kontroll mot modellen, avvik, rangering og begge retninger.
-Manglende støtte gir ingen godkjenning. Ingen ny treningsadgang.
+| Senere TRAIN | Referanse etter OPP / NED | Brier grunnrate | Brier referanse | Brier modell | Riktige referanse / modell |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 49,29 / 51,44 % | 0,250030 | 0,250041 | 0,250047 | 34 265 / 34 274 |
+| 2023 | 48,89 / 50,70 % | 0,249988 | 0,249888 | 0,250234 | 34 388 / 34 064 |
+| 2024 | 48,76 / 50,66 % | 0,250158 | 0,250069 | 0,249434 | 34 385 / 35 460 |
+| Samlet | Per deling | 0,250059 | 0,249999 | 0,249905 | 103 038 / 103 798 |
+
+**Begge krav til stabilitet strøk.** Referansen tapte mot grunnraten i
+2022. Øvre ensidige 95 %-grenser for begge tap var over null i 2024 og
+samlet. Modellen tapte mot referansen i 2022 og 2023. Begge tap lavere i
+16 av 36 måneder. Samlet endring i milliondeler var −94,88 for Brier
+[−386,19, +186,70] og −189,40 for loggtap [−772,62, +374,48].
+I 2024 var endringene −634,74 [−1 291,67, −114,53] og −1 269,95
+[−2 586,34, −228,17]. 10 000 felles trekk av fireukersblokker innen år.
+Ingen Holm-utslag for svekkelse av referansen mot modellen. Kun 28 av
+50 grupper hadde støtte i 2024. Svakest var UUDDU for referansen på
+4 034 par og UUUDU for modellen på 3 025 par, målt ved høyere Brier.
+
+**Retning i 2024.** Referansen traff 46,64 % av oppganger og 55,20 %
+av nedganger. Modellen traff 92,40 % og 8,46 %. Balansert treff
+50,92 mot 50,43 %, AUC 0,50971 mot 0,51104. OPP-skjevhet −6,48 mot
++39,75 poeng. Snitt P(OPP) 49,67 mot 52,07 %, faktisk 52,24 %.
+Beskrivende Brier-oppdeling etterpå ga −657,50 milliondeler fra
+kvadrert snittfeil, +138,18 fra spredning og −115,42 fra samvariasjon
+med utfall. Betydningen av snittet må skilles fra evnen til å skille
+enkeltutfall. Ingen etterjustering av nivå, terskel eller vekt.
+
+Avstemt mot alle 36 måneder og separat regnet fra fire utfallsgrupper
+per år. 199 tester. Terminal `f95982c996bf`, resultat `55e4b87a949c`,
+SOURCE 434 og FINAL 5. Kun TRAIN. Se `paired_path_goal.evidence.post_hit_move_prior`.
+
+**Neste steg.** Mål forskjellen mellom sluttkursfortegn og faktisk
+lokal aktivitet og bekreftet retning ved +60 på M5/M15/H1/H4/D1.
+Bruk fryste kronologiske prognoser og eksisterende tilstandsfasit
+på samme TRAIN-rader i 2022–2024. Skill FLAT, ukjent, videreføring og
+vending. Mål gjenværende skjevhet blant aktive med kjent retning.
+Ingen endring i terskel, trening, DEV-skåring, TEST eller oppskalering.
 
 ### Sekvenskontroll bestått
 
