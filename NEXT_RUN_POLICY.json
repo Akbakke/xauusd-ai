@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_RETURN_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_RETURN_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_RETURN_20261223_001/TERMINAL.json",
-        "sha256": "676c66e14f93049f2b46316a8bfa11d3aa66db59abcabad24dabb111102da35d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/TERMINAL.json",
+        "sha256": "5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957"
       },
       "latest_terminal_evidence_gaps": [
-        "No reliable evidence of underestimated first reversals across all years. No selection, fit or scaling.",
+        "Only labels and loss mechanics qualified. No new sequence predictions, WARM, COLD, fit or evidence of reduced bias.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "Mature later TRAIN first returns from every eligible M5 close after a known 15 minute move. Both signs, original forecasts, matched reference, all three years.",
+      "latest_terminal_evidence_scope": "Three chronological TRAIN prefixes. One current-close conditional first label per issue. Independent 2021 path and frozen 2022-23 digest comparison. Nominal batch losses and derivatives.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_fresh_return",
+      "latest_terminal_role": "paired_passage_post_hit_fresh_prefix",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -12549,6 +12549,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FOLD_PARTS_20261222_001/TERMINAL.json",
           "sha256": "c08dfef2a5cf2f047bce5e08b0986f2837305005c17f93bc1c5d0f04cbfe67c6"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_fresh_prefix_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/CLAIM.json",
+          "sha256": "8232286f3e80eca989f2b0846a383984bce5c758a997fb902cd9f32108c7dd80"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_FINAL.receipt.json",
+          "sha256": "7d0fdc8403bc30eea996594744d0dd5ae4be8fb08fdeb483dda2ec3267576230"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PLAN.json",
+          "sha256": "0433efbc0b4adf0e298103e9009b920a4cd69c3fb090d93924196dc8a41a7c37"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PREFLIGHT.json",
+          "sha256": "13ad90a4277a8f18a26887a08e5953802327dba4a9dc81fdcaed7a4e8690c482"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "abca3fa850f61f2b4437302ffc74ff0b9a4eb9d49ebfa24a681d295de077e889"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/RESULT.json",
+          "sha256": "ecbe87a1ad5b1ac1c3150b5d0ba94a5c34fae2308871fc12affddc012594de17"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE.receipt.json",
+          "sha256": "31d14a093d83b36f8dd3ef0f064d137666b6e6579baa044f602e61ecf54c41d1"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/TERMINAL.json",
+          "sha256": "5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957"
         },
         "training_authorized": false
       },
@@ -21663,7 +21704,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
+      "next_action": "FRESH_INITIAL 001. One chronological frozen sequence pass per mature TRAIN prefix for both fresh first-direction heads. Reconcile all 1661 batches with the three original INITIAL controls, current-hour masks, priors, outputs, losses, five frames, D1, eight families, RNG and gradients. Identical zero heads. Require isolated clipping, paired WARM and fresh-process COLD before any fit. No DEV, TEST, selection or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21790,7 +21831,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
+        "current_milestone": "FRESH_INITIAL 001. One chronological frozen sequence pass per mature TRAIN prefix for both fresh first-direction heads. Reconcile all 1661 batches with the three original INITIAL controls, current-hour masks, priors, outputs, losses, five frames, D1, eight families, RNG and gradients. Identical zero heads. Require isolated clipping, paired WARM and fresh-process COLD before any fit. No DEV, TEST, selection or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -21954,6 +21995,10 @@
             "fold_parts_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FOLD_PARTS_20261222_001/RESULT.json",
               "sha256": "538b481442c21ef8162f82b78742aadc31d7ed8b938266c2c2a2e76da26061bc"
+            },
+            "fresh_prefix_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/RESULT.json",
+              "sha256": "ecbe87a1ad5b1ac1c3150b5d0ba94a5c34fae2308871fc12affddc012594de17"
             },
             "fresh_return_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_RETURN_20261223_001/RESULT.json",
@@ -63076,6 +63121,59 @@
               2024
             ]
           },
+          "post_hit_fresh_prefix": {
+            "conditional_support": [
+              98291,
+              96011,
+              18118
+            ],
+            "decision": {
+              "batches": 1661,
+              "status": "TARGET_ONLY",
+              "unique_rows": 212420,
+              "visits": 424746
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_FINAL.receipt.json",
+              "sha256": "7d0fdc8403bc30eea996594744d0dd5ae4be8fb08fdeb483dda2ec3267576230"
+            },
+            "final_members": 6,
+            "independent_confirmation": false,
+            "maximum_logit_gradient_error": 4.336808689942018e-19,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PLAN.json",
+              "sha256": "0433efbc0b4adf0e298103e9009b920a4cd69c3fb090d93924196dc8a41a7c37"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PREFLIGHT.json",
+              "sha256": "13ad90a4277a8f18a26887a08e5953802327dba4a9dc81fdcaed7a4e8690c482"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "abca3fa850f61f2b4437302ffc74ff0b9a4eb9d49ebfa24a681d295de077e889"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/RESULT.json",
+              "sha256": "ecbe87a1ad5b1ac1c3150b5d0ba94a5c34fae2308871fc12affddc012594de17"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE.receipt.json",
+              "sha256": "31d14a093d83b36f8dd3ef0f064d137666b6e6579baa044f602e61ecf54c41d1"
+            },
+            "source_commit": "7f0359dd5c545c396d5b48d37e9936536f581d9f",
+            "source_members": 452,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/TERMINAL.json",
+              "sha256": "5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957"
+            },
+            "test_data_used": false,
+            "wall_seconds": 315.5860486199963
+          },
           "post_hit_fresh_return": {
             "decision": {
               "missing": [],
@@ -80496,7 +80594,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_FRESH_RETURN_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -81898,16 +81996,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_RETURN_20261223_001/TERMINAL.json",
-      "sha256": "676c66e14f93049f2b46316a8bfa11d3aa66db59abcabad24dabb111102da35d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/TERMINAL.json",
+      "sha256": "5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957"
     },
     "latest_terminal_evidence_gaps": [
-      "No reliable evidence of underestimated first reversals across all years. No selection, fit or scaling.",
+      "Only labels and loss mechanics qualified. No new sequence predictions, WARM, COLD, fit or evidence of reduced bias.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "Mature later TRAIN first returns from every eligible M5 close after a known 15 minute move. Both signs, original forecasts, matched reference, all three years.",
+    "latest_terminal_evidence_scope": "Three chronological TRAIN prefixes. One current-close conditional first label per issue. Independent 2021 path and frozen 2022-23 digest comparison. Nominal batch losses and derivatives.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_fresh_return",
+    "latest_terminal_role": "paired_passage_post_hit_fresh_prefix",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -81920,7 +82018,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
+    "next_action": "FRESH_INITIAL 001. One chronological frozen sequence pass per mature TRAIN prefix for both fresh first-direction heads. Reconcile all 1661 batches with the three original INITIAL controls, current-hour masks, priors, outputs, losses, five frames, D1, eight families, RNG and gradients. Identical zero heads. Require isolated clipping, paired WARM and fresh-process COLD before any fit. No DEV, TEST, selection or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -82243,7 +82341,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_FRESH_RETURN_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -89146,6 +89244,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FOLD_PARTS_20261222_001/TERMINAL.json",
       "sha256": "c08dfef2a5cf2f047bce5e08b0986f2837305005c17f93bc1c5d0f04cbfe67c6"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_fresh_prefix_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/CLAIM.json",
+      "sha256": "8232286f3e80eca989f2b0846a383984bce5c758a997fb902cd9f32108c7dd80"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_FINAL.receipt.json",
+      "sha256": "7d0fdc8403bc30eea996594744d0dd5ae4be8fb08fdeb483dda2ec3267576230"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PLAN.json",
+      "sha256": "0433efbc0b4adf0e298103e9009b920a4cd69c3fb090d93924196dc8a41a7c37"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_PREFLIGHT.json",
+      "sha256": "13ad90a4277a8f18a26887a08e5953802327dba4a9dc81fdcaed7a4e8690c482"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "abca3fa850f61f2b4437302ffc74ff0b9a4eb9d49ebfa24a681d295de077e889"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/RESULT.json",
+      "sha256": "ecbe87a1ad5b1ac1c3150b5d0ba94a5c34fae2308871fc12affddc012594de17"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001_SOURCE.receipt.json",
+      "sha256": "31d14a093d83b36f8dd3ef0f064d137666b6e6579baa044f602e61ecf54c41d1"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_20261223_001/TERMINAL.json",
+      "sha256": "5d52074770d023a397e15a55f10aaa83e3c1f09bd8151152c0f6c72b48c5c957"
     },
     "training_authorized": false
   },
@@ -101934,14 +102073,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
+  "next_action": "FRESH_INITIAL 001. One chronological frozen sequence pass per mature TRAIN prefix for both fresh first-direction heads. Reconcile all 1661 batches with the three original INITIAL controls, current-hour masks, priors, outputs, losses, five frames, D1, eight families, RNG and gradients. Identical zero heads. Require isolated clipping, paired WARM and fresh-process COLD before any fit. No DEV, TEST, selection or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_FRESH_RETURN_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_FRESH_PREFIX_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

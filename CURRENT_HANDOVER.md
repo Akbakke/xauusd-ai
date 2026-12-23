@@ -32,16 +32,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** FRESH_RETURN 001 er fullført og forbrukt.
-Forkast fast korreksjon for vending etter 15 minutter. Bare 2023
-viste en stabil forskjell utover prognosene. I 2024 ga 5 992 målte
-oppganger 3 913 nedtreff innen den nye timen, derav 2 910 NED først.
+**Nyeste kontroll.** [FRESH_PREFIX 001](gx1/audit/native_m5_post_hit_fresh_prefix_v1.py)
+er fullført og forbrukt. Alle tre TRAIN-delinger besto i én kjøring.
+Gjenbruk FRESH_FIRST.npz fra kvitteringen, 36 665 byte. Se tabellen
+nedenfor. Kun fasit og tapsberegning er kvalifisert for det nye målet.
 
-**Låst kontroll.** [FRESH_PREFIX 001](gx1/audit/native_m5_post_hit_fresh_prefix_v1.py)
-samler alle tre kronologiske TRAIN-delinger. Avstem 2021 mot
-prisbanen og 2022–23 mot ROLLING_HOUR. Kontroller radene, maskene,
-tapet og derivert for alle batcher. Stopp ved ethvert avvik.
-Lagre første side én gang. Ingen sekvenskjøring eller vektoppdatering.
+**Neste kontroll.** FRESH_INITIAL 001. Én kronologisk beregning
+i hver av de tre virkelige sekvensmodellene for begge armer. Avstem
+mot opprinnelig INITIAL. Kontroller uendret modell, nye utganger,
+tap, gradienter og alle tidsrammer. Ingen vektoppdateringer.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -93,6 +92,26 @@ delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Før ny trening må forbedringskrav
 for første retning, skjevhet, kalibrering, begge sider og bevaring
 av øvrige utfall låses. Uavhengig bekreftelse mangler.
+
+### Fasit for første side fra hver ny M5-sluttkurs
+
+| TRAIN før | Rader | NED først | OPP først | Uten retningsmål | OPP av entydige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 70 590 | 32 453 | 31 641 | 6 496 | 49,37 % |
+| 2023 | 141 736 | 65 696 | 64 032 | 12 008 | 49,36 % |
+| 2024 | 212 420 | 98 291 | 96 011 | 18 118 | 49,41 % |
+
+Delingene overlapper. 212 420 unike rader, 424 746 radbesøk.
+Én lesing av prisene. 2021 avstemt mot prisbanen. 2022 og 2023
+matchet fryste ROLLING_HOUR-mål. Før 2022 ble 265 rader med
+senere 24-timersmodning utelatt. Av alle unike rader hadde 9 443
+ufullstendig time, 7 066 ingen treff og 1 609 samtidig førstetreff
+i én M5. De utelates bare fra det nye betingede tapet.
+
+22 tester samlet. 1 661 batcher med alle årshaler. Største feil
+mot utregnet logitgradient 4,34 × 10⁻¹⁹. Kilde 7f0359dd5,
+terminal 5d52074770d0, resultat ecbe87a1ad5b, SOURCE 452, FINAL 6.
+315,6 sekunder. Ingen sekvenskjøring, tilpasning eller skalering.
 
 ### Kommer returen først etter et kjent kvarter?
 
