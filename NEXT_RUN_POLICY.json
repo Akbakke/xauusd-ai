@@ -23283,6 +23283,12 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
             },
+            "h1_prefix_gate": {
+              "change": "Replace one issue M5 ATR14 by one H1 ATR14 closed at or before the issue, starting from each qualified M5 close. Keep the next 12 clock bars including +5. No endpoint shortcut, weights, new trade rule or threshold search. Retain both touches, ties and incomplete windows in the report. Only full hours with unique first enter the same auxiliary loss.",
+              "control": "Reuse FRESH_PREFIX axes and schedules from 2021 to each strict pre-2022, pre-2023 and pre-2024 cutoff, the same 16 inputs and 24-hour maturity boundary. Match the M5 targets every year, H1 digests in 2022 and 2023, independent raw crossed leads and H1 clock, closes and Wilder ATR in every year. Check all masking, batch tails, losses and analytical derivatives with each prefix's own prior.",
+              "question": "Can the larger rolling-hour target be delivered to the same three chronological sequence fits with only the first-side distance changed?",
+              "stop": "Stop on any mismatch, missing class, invalid clock, invalid support, changing an input or any forbidden access. Require every side gradient within 1e-14, summed loss at original tolerance, 212420 unique rows and 424746 row visits across 1661 batches. Target only. No model forward, optimization, selection, DEV, TEST, scaling or trading."
+            },
             "h1cal_002_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1CAL_20261223_002/RESULT.json",
               "sha256": "38528354c4b23ffa7de3426e2f95bd9c1b1fefe0a87d9998ef2a3aa5b5484c3f"

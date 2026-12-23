@@ -38,13 +38,15 @@ fant 9 154 ulike kombinasjoner av første treffstolpe og side på
 riktige førstetreff i senere TRAIN. Alle tre år ble svakere.
 Forkastet. Avslutt justeringene av H1READ 003. Behold referansen.
 
-**Neste kontroll.** Flytt målet for de større bevegelsene til
-selve sekvensmodellen. Endre kun avstanden i FRESH_FIRST fra én
-M5-ATR14 til én sist lukket H1-ATR14. Samme start ved hver M5,
-tolv nye stolper, ingen omvekting. Kvalifiser fasit og gradienter
-for alle tre modne TRAIN-delinger samlet. Krev ny INITIAL og
-matchet WARM og COLD før kontrollert trening. Ingen oppskalering,
-DEV, TEST eller handel.
+**Neste kontroll.** [H1_PREFIX 001](gx1/audit/native_m5_post_hit_h1_prefix_v1.py)
+skal kvalifisere den større avstanden i FRESH_FIRST før kjøring av
+selve sekvensmodellen. Én sist lukket H1-ATR14 ved hver M5 i
+stedet for M5-ATR14. Samme rader, 12 nye stolper, ingen omvekting.
+Sammenhold de tre modne TRAIN-delingene med FRESH_PREFIX. Krev
+uavhengig klokke, ATR og første treff, avstem alle haler og
+gradienter. Se h1_prefix_gate. 16 inndata og én int8-fasit.
+Ingen modellkall, trening, DEV, TEST eller handel. Matchet
+INITIAL, WARM og COLD gjenstår.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

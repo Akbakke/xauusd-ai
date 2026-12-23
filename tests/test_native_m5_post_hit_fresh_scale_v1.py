@@ -44,6 +44,33 @@ def test_h1_wilder_close_is_available_at_boundary_only():
         job.verify_context(t, x, rows, m5, scale, context)
 
 
+def test_checked_h1_skips_cut_and_empty_hours_and_rejects_drift(monkeypatch):
+    t, x = path(17 * 12 + 1, "2024-01-03T00:05")
+    x[:, 1:3] = [101, 99]
+    x[-2] = [100, 115, 99, 110]
+    x[-1, 1] = 200
+    # Start at 00:10, omit the hour ending 06:00 and the 06:10 close.
+    rows = np.r_[1:60, 72, 74 : len(t)]
+    clock, prices = t[rows], x[rows]
+    scale = atr, closed, close = job.checked_h1(clock, prices)
+    assert (closed[rows < 23] == -1).all() and closed[rows == 23].item() == t[23]
+    assert closed[rows == 72].item() == t[59]
+    assert np.isnan(atr[rows < 191]).all() and atr[rows == 191].item() == 2
+    np.testing.assert_array_equal(closed[-2:], t[-2])
+    np.testing.assert_array_equal(close[-2:], 110)
+    np.testing.assert_array_equal(atr[-2:], 3)
+    for field, error in (
+        (1, "SCALE_H1_CLOCK"),
+        (2, "SCALE_H1_CLOCK"),
+        (0, "SCALE_H1_ATR"),
+    ):
+        bad = tuple(v.copy() for v in scale)
+        bad[field][-2] = bad[field][-3]
+        monkeypatch.setattr(job, "h1_scale", lambda *_, result=bad: result)
+        with pytest.raises(ValueError, match=error):
+            job.checked_h1(clock, prices)
+
+
 def test_same_issues_distinguish_order_ties_strict_quiet_and_incomplete():
     t, x = path(340)
     x[1, 1:3] = [104, 96]

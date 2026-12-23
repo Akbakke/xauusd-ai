@@ -296,6 +296,10 @@ def measure(p, guard):
             incomplete=int((~full).sum()),
             full_states=np.bincount(z["state"][full], minlength=6).tolist(),
         )
+    return finish(p, guard, t, annual, parts)
+
+
+def finish(p, guard, t, annual, parts):
     side = np.concatenate(parts)
     pages = {}
     for key, entry in p["folds"].items():
@@ -317,7 +321,7 @@ def measure(p, guard):
         and not guard["denied_attempts"]
         and h.current_live_boot() == p["expected_boot"]
         and set(guard["physical_payload_opens"])
-        == {x["path"] for x in p["inputs"].values()} | {str(ROOT / FILE)},
+        == {x["path"] for x in p["inputs"].values()} | {str(Path(p["output_root"]) / FILE)},
         "PREFIX_COMPLETE",
     )
     return dict(

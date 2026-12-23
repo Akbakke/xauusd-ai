@@ -141,6 +141,41 @@ def h1_scale(t, prices):
     return atr, closed, close
 
 
+def checked_h1(t, prices):
+    """Check native H1 against UTC groups built directly from the M5 openings."""
+    atr, closed, close = h1_scale(t, prices)
+    span = 12 * hour.task.BAR
+    starts = t - hour.task.BAR
+    ends = (starts // span + 1) * span
+    left = np.r_[0, np.flatnonzero(np.diff(ends)) + 1]
+    right = np.r_[left[1:], len(t)] - 1
+    stops = ends[left]
+    keep = (stops - span >= starts[0]) & (stops <= t[-1])
+    stops = stops[keep]
+    prices = np.asarray(prices, dtype=np.float64)
+    high = np.maximum.reduceat(prices[:, 1], left)[keep]
+    low = np.minimum.reduceat(prices[:, 2], left)[keep]
+    last = prices[right[keep], 3]
+
+    # Each H1 becomes visible at the first observed M5 close at or after its end.
+    visible = np.searchsorted(t, stops, side="left")
+    index = np.repeat(np.arange(len(stops) + 1), np.diff(np.r_[0, visible, len(t)]))
+    need(
+        np.array_equal(closed, np.r_[-1, stops][index])
+        and np.array_equal(close, np.r_[np.nan, last][index], equal_nan=True),
+        "SCALE_H1_CLOCK",
+    )
+    tr = high - low
+    tr[1:] = np.maximum(high[1:], last[:-1]) - np.minimum(low[1:], last[:-1])
+    expected = np.full(len(stops), np.nan)
+    if len(tr) >= 14:
+        expected[13] = tr[:14].mean()
+        for i in range(14, len(tr)):
+            expected[i] = (13 * expected[i - 1] + tr[i]) / 14
+    need(np.array_equal(atr, np.r_[np.nan, expected][index], equal_nan=True), "SCALE_H1_ATR")
+    return atr, closed, close
+
+
 def verify_context(t, prices, rows, m5, scale, context):
     atr, closed, close = scale
     end = closed[rows]
