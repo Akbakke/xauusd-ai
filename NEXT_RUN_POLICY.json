@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_H1CAL_004_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_PREFIX_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_H1CAL_004_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_PREFIX_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,15 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1CAL_20261223_004/TERMINAL.json",
-        "sha256": "2879c529da4f9e992c9c8cfce58afed28fcbb4c9c2249a4b851439a147737ee9"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
+        "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
       },
       "latest_terminal_evidence_gaps": [
-        "TRAIN only. Equal total fit weight per hit rejected. Fewer correct firsts in all three years, including 2024. No independent confirmation or economic evidence."
+        "Only labels and loss mechanics qualified. No new sequence predictions, WARM, COLD, fit or evidence of reduced bias.",
+        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "H1CAL 004. Compare weighting by unique hit bar and side to H1READ 003. No shifts or DI correction. Later predictions unweighted. No selection, sequence updates, DEV, TEST or scaling.",
+      "latest_terminal_evidence_scope": "Unweighted chronological TRAIN before 2022, 2023 and 2024. Independent H1 close, ATR, first leads and masked batch gradients. H1 labels only.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_h1cal",
+      "latest_terminal_role": "paired_passage_post_hit_h1_prefix",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -13838,6 +13839,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001/TERMINAL.json",
           "sha256": "561e7cde0eb53daf45fa9da6b7b35c8cafc3b1ec57ff605807790cf563dfed9e"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_h1_prefix_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/CLAIM.json",
+          "sha256": "0f6b5c295d75bca982cbc138247c867c549719776d7f687268a5e70eab8c0a3f"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_FINAL.receipt.json",
+          "sha256": "03882fcb7882366a8f2145b2940ad5bcf6e70524347aaab74e286bced9330a5c"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PLAN.json",
+          "sha256": "19efdd9c0772b62ae67149204c689e4cf606e6836190e3593f1a73130e8b5cdd"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PREFLIGHT.json",
+          "sha256": "bd9fa657a6866bfdcdf89b33cd14c777085e0a37f1fbbeed5b0a196d5967f860"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "6e146cb7678632da9db5295182214fde4f25830f475c5f8e727e378032bb9236"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/RESULT.json",
+          "sha256": "ebc272f85849c8cf14f97c7a86778c2e8a9acabc78a26fb2769ee62b02abf8b8"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE.receipt.json",
+          "sha256": "63bd46e4dfdbf2df9e08630dc7f9653cf61cbbe145e496b34af46e8d4fa35518"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
+          "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
         },
         "training_authorized": false
       },
@@ -22911,7 +22953,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject H1CAL 004. Repeated first hits are common but equal total weight per hit degraded first-side ranking and counts in each year. End adjustments of the H1READ 003 readout. Go to the real sequence for the larger moves. Qualify one change against FRESH_FIRST by replacing only the M5 ATR14 distance of its auxiliary rolling first-touch target with the last closed H1 ATR14 while keeping the issue clock, next 12 M5 bars from each close, unique-side mask rule, unweighted schedule and architecture. First bind and check all three original TRAIN prefixes together, then INITIAL without updates and matched WARM/COLD before any controlled fit. Verify independent H1 timing, both touches, ties, gaps, purge, prior, counts and all batch gradients. Reserve later directional balance, first, reversals and preservation over all five frames for matched chronological evaluation. No model selection, DEV, TEST, scaling or trading.",
+      "next_action": "H1_INITIAL 001. On the three original TRAIN schedules run one frozen sequence pass with identical detached and shared first heads at the newly qualified closed H1 distance. No optimizer updates. Reconcile all 1661 batches, 3 separate family contact probes, five clocks and D1, existing eight specialist families, original INITIAL hashes and scores, RNG, first loss and gradients including tails. Distinguish unsupported batches from supervised ones and require actual directional support for gradient checks. Qualify new matched WARM and fresh-process COLD separately before any controlled fit. No scaling, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23038,7 +23080,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject H1CAL 004. Repeated first hits are common but equal total weight per hit degraded first-side ranking and counts in each year. End adjustments of the H1READ 003 readout. Go to the real sequence for the larger moves. Qualify one change against FRESH_FIRST by replacing only the M5 ATR14 distance of its auxiliary rolling first-touch target with the last closed H1 ATR14 while keeping the issue clock, next 12 M5 bars from each close, unique-side mask rule, unweighted schedule and architecture. First bind and check all three original TRAIN prefixes together, then INITIAL without updates and matched WARM/COLD before any controlled fit. Verify independent H1 timing, both touches, ties, gaps, purge, prior, counts and all batch gradients. Reserve later directional balance, first, reversals and preservation over all five frames for matched chronological evaluation. No model selection, DEV, TEST, scaling or trading.",
+        "current_milestone": "H1_INITIAL 001. On the three original TRAIN schedules run one frozen sequence pass with identical detached and shared first heads at the newly qualified closed H1 distance. No optimizer updates. Reconcile all 1661 batches, 3 separate family contact probes, five clocks and D1, existing eight specialist families, original INITIAL hashes and scores, RNG, first loss and gradients including tails. Distinguish unsupported batches from supervised ones and require actual directional support for gradient checks. Qualify new matched WARM and fresh-process COLD separately before any controlled fit. No scaling, DEV, TEST or trading.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23282,6 +23324,10 @@
             "freshw_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
+            },
+            "h1_prefix_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/RESULT.json",
+              "sha256": "ebc272f85849c8cf14f97c7a86778c2e8a9acabc78a26fb2769ee62b02abf8b8"
             },
             "h1_prefix_gate": {
               "change": "Replace one issue M5 ATR14 by one H1 ATR14 closed at or before the issue, starting from each qualified M5 close. Keep the next 12 clock bars including +5. No endpoint shortcut, weights, new trade rule or threshold search. Retain both touches, ties and incomplete windows in the report. Only full hours with unique first enter the same auxiliary loss.",
@@ -66366,6 +66412,157 @@
             "test_data_used": false,
             "wall_seconds": 263.6597681539715
           },
+          "post_hit_h1_prefix": {
+            "annual": {
+              "2021": {
+                "full_states": [
+                  51075,
+                  7535,
+                  8449,
+                  222,
+                  306,
+                  50
+                ],
+                "incomplete": 3218,
+                "local_flat": 10756,
+                "max_age_ns": 266100000000000,
+                "same_close": 5901,
+                "target_sha256": "4c98e63bc202bf5d5ea572a028d64cab0a0d9ebca033e9f1b8f30f6f2634d060"
+              },
+              "2022": {
+                "full_states": [
+                  50959,
+                  8026,
+                  8212,
+                  219,
+                  299,
+                  25
+                ],
+                "incomplete": 3141,
+                "local_flat": 9222,
+                "max_age_ns": 266100000000000,
+                "same_close": 5903,
+                "target_sha256": "0c7f0414737d8e0114531ae780842621f1a89827b62d67ffe400b904eb660a17"
+              },
+              "2023": {
+                "full_states": [
+                  50732,
+                  7886,
+                  8204,
+                  328,
+                  329,
+                  121
+                ],
+                "incomplete": 3084,
+                "local_flat": 11045,
+                "max_age_ns": 266100000000000,
+                "same_close": 5886,
+                "target_sha256": "4dc928cfbaaf4c28a3f5e919ab9e81140fd0572d76f5c05c626291972ef8d8ee"
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/CLAIM.json",
+              "sha256": "0f6b5c295d75bca982cbc138247c867c549719776d7f687268a5e70eab8c0a3f"
+            },
+            "conditional_support": [
+              25799,
+              24216,
+              162405
+            ],
+            "decision": {
+              "batches": 1661,
+              "status": "TARGET_ONLY",
+              "unique_rows": 212420,
+              "visits": 424746
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_FINAL.receipt.json",
+              "sha256": "03882fcb7882366a8f2145b2940ad5bcf6e70524347aaab74e286bced9330a5c"
+            },
+            "final_members": 6,
+            "independent_confirmation": false,
+            "maximum_logit_gradient_error": 8.673617379884035e-19,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "pages": {
+              "2022": {
+                "batches": 276,
+                "down": 8731,
+                "masked": 54145,
+                "max_gradient_error": 0.0,
+                "nll_sum": 44.403665604929586,
+                "prior_up": 0.4690787473396169,
+                "rows": 70590,
+                "side_sha256": "8770e592048acb219ba3877d04f8fb7d0c916a64eb31d3d3119124035cd84870",
+                "tails": [
+                  190
+                ],
+                "up": 7714
+              },
+              "2023": {
+                "batches": 554,
+                "down": 17266,
+                "masked": 108468,
+                "max_gradient_error": 4.336808689942018e-19,
+                "nll_sum": 89.98282077224039,
+                "prior_up": 0.48100276542022363,
+                "rows": 141736,
+                "side_sha256": "53fce00a744641e080ffc8718ecd922c7876dd1c2e277fa990762fa6f2d03104",
+                "tails": [
+                  199,
+                  225
+                ],
+                "up": 16002
+              },
+              "2024": {
+                "batches": 831,
+                "down": 25799,
+                "masked": 162405,
+                "max_gradient_error": 8.673617379884035e-19,
+                "nll_sum": 135.32304951908915,
+                "prior_up": 0.48417474757572726,
+                "rows": 212420,
+                "side_sha256": "344d0657a781de87e9739757f1deb02bf0d1298a5ba8973df11ae66784f6f829",
+                "tails": [
+                  199,
+                  225,
+                  28
+                ],
+                "up": 24216
+              }
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PLAN.json",
+              "sha256": "19efdd9c0772b62ae67149204c689e4cf606e6836190e3593f1a73130e8b5cdd"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PREFLIGHT.json",
+              "sha256": "bd9fa657a6866bfdcdf89b33cd14c777085e0a37f1fbbeed5b0a196d5967f860"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "6e146cb7678632da9db5295182214fde4f25830f475c5f8e727e378032bb9236"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/RESULT.json",
+              "sha256": "ebc272f85849c8cf14f97c7a86778c2e8a9acabc78a26fb2769ee62b02abf8b8"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE.receipt.json",
+              "sha256": "63bd46e4dfdbf2df9e08630dc7f9653cf61cbbe145e496b34af46e8d4fa35518"
+            },
+            "source_commit": "5cd97377a4761d8c6561c4ea358b985870832e46",
+            "source_members": 484,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
+              "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
+            },
+            "test_data_used": false,
+            "wall_seconds": 26.052228963992093
+          },
           "post_hit_h1cal": {
             "both_reversal_losses_worse": 6,
             "checkpoint_sha256": "a5d0db1091cb5b1f2764cfd599b43f39f83a8a121fef36a14299e79bb04792ee",
@@ -84740,7 +84937,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_H1CAL_004_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_PREFIX_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -86142,15 +86339,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1CAL_20261223_004/TERMINAL.json",
-      "sha256": "2879c529da4f9e992c9c8cfce58afed28fcbb4c9c2249a4b851439a147737ee9"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
+      "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
     },
     "latest_terminal_evidence_gaps": [
-      "TRAIN only. Equal total fit weight per hit rejected. Fewer correct firsts in all three years, including 2024. No independent confirmation or economic evidence."
+      "Only labels and loss mechanics qualified. No new sequence predictions, WARM, COLD, fit or evidence of reduced bias.",
+      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "H1CAL 004. Compare weighting by unique hit bar and side to H1READ 003. No shifts or DI correction. Later predictions unweighted. No selection, sequence updates, DEV, TEST or scaling.",
+    "latest_terminal_evidence_scope": "Unweighted chronological TRAIN before 2022, 2023 and 2024. Independent H1 close, ATR, first leads and masked batch gradients. H1 labels only.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_h1cal",
+    "latest_terminal_role": "paired_passage_post_hit_h1_prefix",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -86163,7 +86361,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject H1CAL 004. Repeated first hits are common but equal total weight per hit degraded first-side ranking and counts in each year. End adjustments of the H1READ 003 readout. Go to the real sequence for the larger moves. Qualify one change against FRESH_FIRST by replacing only the M5 ATR14 distance of its auxiliary rolling first-touch target with the last closed H1 ATR14 while keeping the issue clock, next 12 M5 bars from each close, unique-side mask rule, unweighted schedule and architecture. First bind and check all three original TRAIN prefixes together, then INITIAL without updates and matched WARM/COLD before any controlled fit. Verify independent H1 timing, both touches, ties, gaps, purge, prior, counts and all batch gradients. Reserve later directional balance, first, reversals and preservation over all five frames for matched chronological evaluation. No model selection, DEV, TEST, scaling or trading.",
+    "next_action": "H1_INITIAL 001. On the three original TRAIN schedules run one frozen sequence pass with identical detached and shared first heads at the newly qualified closed H1 distance. No optimizer updates. Reconcile all 1661 batches, 3 separate family contact probes, five clocks and D1, existing eight specialist families, original INITIAL hashes and scores, RNG, first loss and gradients including tails. Distinguish unsupported batches from supervised ones and require actual directional support for gradient checks. Qualify new matched WARM and fresh-process COLD separately before any controlled fit. No scaling, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -86486,7 +86684,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_H1CAL_004_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_PREFIX_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -94679,6 +94877,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001/TERMINAL.json",
       "sha256": "561e7cde0eb53daf45fa9da6b7b35c8cafc3b1ec57ff605807790cf563dfed9e"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_prefix_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/CLAIM.json",
+      "sha256": "0f6b5c295d75bca982cbc138247c867c549719776d7f687268a5e70eab8c0a3f"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_FINAL.receipt.json",
+      "sha256": "03882fcb7882366a8f2145b2940ad5bcf6e70524347aaab74e286bced9330a5c"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PLAN.json",
+      "sha256": "19efdd9c0772b62ae67149204c689e4cf606e6836190e3593f1a73130e8b5cdd"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_PREFLIGHT.json",
+      "sha256": "bd9fa657a6866bfdcdf89b33cd14c777085e0a37f1fbbeed5b0a196d5967f860"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "6e146cb7678632da9db5295182214fde4f25830f475c5f8e727e378032bb9236"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/RESULT.json",
+      "sha256": "ebc272f85849c8cf14f97c7a86778c2e8a9acabc78a26fb2769ee62b02abf8b8"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001_SOURCE.receipt.json",
+      "sha256": "63bd46e4dfdbf2df9e08630dc7f9653cf61cbbe145e496b34af46e8d4fa35518"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
+      "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
     },
     "training_authorized": false
   },
@@ -107426,14 +107665,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject H1CAL 004. Repeated first hits are common but equal total weight per hit degraded first-side ranking and counts in each year. End adjustments of the H1READ 003 readout. Go to the real sequence for the larger moves. Qualify one change against FRESH_FIRST by replacing only the M5 ATR14 distance of its auxiliary rolling first-touch target with the last closed H1 ATR14 while keeping the issue clock, next 12 M5 bars from each close, unique-side mask rule, unweighted schedule and architecture. First bind and check all three original TRAIN prefixes together, then INITIAL without updates and matched WARM/COLD before any controlled fit. Verify independent H1 timing, both touches, ties, gaps, purge, prior, counts and all batch gradients. Reserve later directional balance, first, reversals and preservation over all five frames for matched chronological evaluation. No model selection, DEV, TEST, scaling or trading.",
+  "next_action": "H1_INITIAL 001. On the three original TRAIN schedules run one frozen sequence pass with identical detached and shared first heads at the newly qualified closed H1 distance. No optimizer updates. Reconcile all 1661 batches, 3 separate family contact probes, five clocks and D1, existing eight specialist families, original INITIAL hashes and scores, RNG, first loss and gradients including tails. Distinguish unsupported batches from supervised ones and require actual directional support for gradient checks. Qualify new matched WARM and fresh-process COLD separately before any controlled fit. No scaling, DEV, TEST or trading.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_H1CAL_004_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_PREFIX_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

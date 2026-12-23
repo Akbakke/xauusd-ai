@@ -32,21 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1CAL 004](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
-fant 9 154 ulike kombinasjoner av første treffstolpe og side på
-25 125 treningsrader. Lik samlet vekt per treff ga 471 færre
-riktige førstetreff i senere TRAIN. Alle tre år ble svakere.
-Forkastet. Avslutt justeringene av H1READ 003. Behold referansen.
+**Nyeste kontroll.** [H1_PREFIX 001](gx1/audit/native_m5_post_hit_h1_prefix_v1.py)
+kvalifiserte større avstand ved samme M5-tidspunkter i alle tre
+TRAIN-delinger. 50 015 entydige første treff mot 194 302 før.
+Kontrollen gjaldt fasiten og tapsberegningen. Ingen nye prognoser.
 
-**Neste kontroll.** [H1_PREFIX 001](gx1/audit/native_m5_post_hit_h1_prefix_v1.py)
-skal kvalifisere den større avstanden i FRESH_FIRST før kjøring av
-selve sekvensmodellen. Én sist lukket H1-ATR14 ved hver M5 i
-stedet for M5-ATR14. Samme rader, 12 nye stolper, ingen omvekting.
-Sammenhold de tre modne TRAIN-delingene med FRESH_PREFIX. Krev
-uavhengig klokke, ATR og første treff, avstem alle haler og
-gradienter. Se h1_prefix_gate. 16 inndata og én int8-fasit.
-Ingen modellkall, trening, DEV, TEST eller handel. Matchet
-INITIAL, WARM og COLD gjenstår.
+**Neste kontroll.** H1_INITIAL 001. Bruk de tre fryste sekvensløpene
+med samme grunnmodell og to identiske nye utganger. Avstem alle
+1 661 batcher mot opprinnelig INITIAL, også restene. Kontroller
+gradienter ved faktisk støtte og null bidrag ved tom maske. Krev
+kontakt med alle fem tidsrammer, åtte familier og D1. Ingen
+vektoppdatering, DEV eller TEST. Matchet WARM og kald omstart før
+en eventuell kontrollert treningsrunde.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -98,6 +95,30 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Hvor mange første treff gjenstår ved én H1-ATR14?
+
+H1_PREFIX byttet avstand fra M5-ATR14 til sist lukkede H1-ATR14.
+Hver M5 har fortsatt en egen ny time fra sluttkursen. Kontrollen
+sammenholdt timeklokke, priser, ATR og første treff med separat
+beregning og sjekket 2022 og 2023 mot FRESH_SCALE.
+Siste vurdering i største deling var 29.12.2023 kl. 22.00 UTC.
+Kontrollene beholdt 24 timers modning for hele modellen.
+
+| Før | Rader | OPP først | NED først | Uten retningsmål |
+|---|---:|---:|---:|---:|
+| 2022 | 70 590 | 7 714 | 8 731 | 54 145 |
+| 2023 | 141 736 | 16 002 | 17 266 | 108 468 |
+| 2024 | 212 420 | 24 216 | 25 799 | 162 405 |
+
+Delingene overlapper. I den største nådde 152 766 ingen av grensene,
+196 traff begge i samme stolpe og 9 443 manglet en komplett time.
+Bare 31 023 oppfylte det separate kravet til rolig time med spenn
+under en halv H1-ATR14. Rader uten retningsmål er derfor ikke
+automatisk FLAT. En første retning er betinget av et entydig treff.
+1 661 batcher med 424 746 radbesøk, største gradientavvik under
+8,68 × 10⁻¹⁹. 13 tester og 864 syntetiske timevinduer kontrollert.
+Se `post_hit_h1_prefix` i policy.
 
 ### Teller samme første treff flere ganger i overlappende timer?
 
