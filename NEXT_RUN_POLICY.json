@@ -78766,9 +78766,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
+      "source_unchanged_at_terminal": null,
       "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
-      "terminal_exit_code": 0,
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -80512,9 +80512,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
+    "source_unchanged_at_terminal": null,
     "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
-    "terminal_exit_code": 0
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
