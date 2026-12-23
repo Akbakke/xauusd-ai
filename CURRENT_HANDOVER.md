@@ -21,11 +21,12 @@ sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
 trening er kvalifisert. Behold de kronologiske referansene.
 
-**Nyeste kontroll.** Sekvensmodellen slo en enkel referanse basert
-på forrige bevegelse på begge sannsynlighetstap i 2024. Begge tap
-var høyere i 2022 og 2023. I 2024 skyldtes Brier-fordelen at snittet
-lå nær faktisk OPP-andel. 91,99 % av valgene var likevel OPP.
-Se MOVE_PRIOR nedenfor. Ingen ny treningsadgang eller påvist netto.
+**Nyeste kontroll.** OPP-avviket i 2024 besto på alle fem skalaer
+og i alle måneder også blant aktive med kjent retning. Modellen
+anslo fortegnet på endringen i sluttkurs. Aktivitet, bekreftet
+retning og første vending er egne mål. Se ACTIVE_STATE. Neste
+avgrensede forsøk gjelder et eget utgangslag på fryste sekvensverdier.
+Ingen full trening, uavhengig bekreftelse eller nettofordel påvist her.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -371,21 +372,54 @@ Avstemt mot alle 36 måneder og separat regnet fra fire utfallsgrupper
 per år. 199 tester. Terminal `f95982c996bf`, resultat `55e4b87a949c`,
 SOURCE 434 og FINAL 5. Kun TRAIN. Se `paired_path_goal.evidence.post_hit_move_prior`.
 
-**Neste steg.** Mål forskjellen mellom sluttkursfortegn og faktisk
-lokal aktivitet og bekreftet retning ved +60 på M5/M15/H1/H4/D1.
-Bruk fryste kronologiske prognoser og eksisterende tilstandsfasit
-på samme TRAIN-rader i 2022–2024. Skill FLAT, ukjent, videreføring og
-vending. Mål gjenværende skjevhet blant aktive med kjent retning.
-Ingen endring i terskel, trening, DEV-skåring, TEST eller oppskalering.
+### OPP-skjevheten besto blant aktive på alle fem skalaer
 
-[ACTIVE_STATE](gx1/audit/native_m5_post_hit_active_state_v1.py) bruker
-samme 203 026 par. Koble til faktisk tilstand ved +60 på alle fem
-skalaer, avstemt mot tilstanden ved det senere tidspunktet. Undersøk
-om OPP-avviket i 2024 gjenstår selv blant aktive med kjent retning.
-Krev støtte og positiv nedre 2,5-persentil for alle fem skalaer.
-10 000 trekk av fireukersblokker innen år. Skill faktisk første
-vending fra kryssing av begge barrierer. Bare beskrivende kontroll
-av fasit og gamle prognoser. Framtidig aktivitet er ukjent ved t.
+[ACTIVE_STATE](gx1/audit/native_m5_post_hit_active_state_v1.py)
+er fullført og forbrukt. Samme 203 026 par. Ved +60 stemte
+tilstandsfasiten med observert tilstand ved det senere tidspunktet.
+Avkodet bare TRAIN-delen fram til 2025 av den verifiserte døgnfasiten.
+Hver rad nedenfor gjelder ett tidspunkt én time fram målt på fem ulike
+skalaer. Prognosen gjelder opprinnelig prisendring fra +5 til +60.
+
+| 2024 | Aktive med kjent retning | FLAT | Ukjent | Faktisk OPP | Valgt OPP | Avvik i poeng [95 %] | Treff NED |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M5 | 63 040 | 4 748 | 0 | 51,48 % | 91,71 % | +40,23 [38,86, 41,04] | 8,32 % |
+| M15 | 60 348 | 7 382 | 58 | 51,74 % | 91,17 % | +39,43 [37,87, 40,44] | 8,94 % |
+| H1 | 58 072 | 9 065 | 651 | 53,29 % | 90,67 % | +37,38 [35,00, 38,83] | 9,70 % |
+| H4 | 56 568 | 4 238 | 6 982 | 55,64 % | 90,43 % | +34,79 [31,96, 37,13] | 8,33 % |
+| D1 | 38 776 | 272 | 28 740 | 53,23 % | 87,66 % | +34,43 [28,98, 38,18] | 6,47 % |
+
+Ukjent omfatter uavklart aktivitet og aktiv med ukjent retning.
+For D1 var disse 2 267 og 26 473. 10 000 trekk av fireukersblokker
+innen år. Alle nedre grenser over null i 2024. I 2022 var avviket
+negativt på alle skalaer, i 2023 positivt. Framtidig aktivitet er
+ukjent ved utstedelse. Dette er en diagnose uten valg av handler.
+
+**Ulike oppgaver.** I 2024 samsvarte selve sluttkursfortegnet med
+aktiv bekreftet retning på 65,79 % for M5, 80,01 % for H1 og 54,76 %
+for D1. På 36 454 D1-rader med begge retninger kjent traff videreføring
+av allerede kjent retning 94,23 % mot 46,92 % for modellens råvalg.
+Dette gjelder én time på D1-skala. Svakeste dekkede D1-gruppe i 2024
+var UUDDU med 38,87 % balansert treff på 2 069 rader.
+
+Av 62 570 sammenlignbare H1-forløp hadde 34 938 en bekreftet dynamisk
+vending, 32 803 nådde begge barrierer i kjent rekkefølge og 18 972
+oppfylte begge beskrivelser. Blant aktive med kjent og sammenhengende
+retning hadde 8 352 vendt og kommet tilbake til den opprinnelige
+retningen. Behold begge utfallstyper og egne ukjentmasker.
+
+Avstemt fra alle 36 måneder, årsdata og 50 grupper per skala.
+189 tester. Terminal `1c778af07d11`, resultat `883a892f2189`,
+SOURCE 436 og FINAL 5. Se `paired_path_goal.evidence.post_hit_active_state`.
+
+**Neste steg.** Kvalifiser én kontrollert trening av utgangslag
+på de 128 fryste sekvensverdiene fra de tre kronologiske modellene.
+Bruk samme observerte tilstand ved utstedelse i begge armer. Mål
+tilleggsverdien for aktivitet, OPP blant aktive og første bekreftede
+vending ved +60 på alle fem skalaer. Tidligere modne rader før juli
+til læring og juli–desember til vurdering i hvert TRAIN-år 2022–2024.
+Frys koeffisientene før vurderingen. Ingen endring i sekvensvektene,
+DEV, TEST eller oppskalering.
 
 ### Sekvenskontroll bestått
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_20261223_001/TERMINAL.json",
-        "sha256": "f95982c996bf60c68c4deaf0591efc0f6cf7bc845d2fb17b5777f6a36765a585"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
+        "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
       },
       "latest_terminal_evidence_gaps": [
-        "No stable incremental probability skill. Close equality is not a local FLAT forecast. The diagnostic reference never modified any sequence output. No scaling or newer independent confirmation authorized by these results.",
+        "This comparison does not turn an existing raw sign into a dynamic forecast. State-direction coverage is especially incomplete for D1. No new training qualified by the result alone. No newer independent confirmation outside TEST.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "All 203026 TRAIN pairs on the three frozen chronological folds. Exact known closes add 777 valid previous moves. Reconstructed the conditional reference from transition counts and checked all 36 months. 2024 sequence Brier improvement over the simple reference came from mean level. Both comparisons failed prebound cross-year requirements.",
+      "latest_terminal_evidence_scope": "All 203026 later TRAIN pairs. Verified the original state archive against exact later closes. In 2024 excess UP calls persisted in all 12 months on all five active known scales, 34.43-40.23 percentage points annually. Raw close sign, dynamic direction and ordered barrier turns are different targets.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_move_prior",
+      "latest_terminal_role": "paired_passage_post_hit_active_state",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -10763,6 +10763,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
           "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_active_state_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/CLAIM.json",
+          "sha256": "a6d3660cd586dfa1e03936113b6aa338977f2e67cf2b895d549f5f5a8b92cc8d"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_FINAL.receipt.json",
+          "sha256": "e9904d01338c6b4817758c19d65aa869f5a9d10df9606eccd4b48cf6a7550545"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PLAN.json",
+          "sha256": "3b36efa9d8c4ea3fb8c3f892c36befe51dc4f0fa50fc4cb772187b1ac94ed3c0"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PREFLIGHT.json",
+          "sha256": "eb32972b369493852b8fcf49793f3c0706a115d995b12c77345b15cb478a471e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "a55f1acbd1c4143ca673e402d7e11b2e398dfbca41593c5031265b72c61d2332"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/RESULT.json",
+          "sha256": "883a892f218978887feb12b3de6ed916d7b175e6e2beca94633339fb426d32bd"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE.receipt.json",
+          "sha256": "5fa07b6fe6300c0fa4310ddd8ce32c421e2baec9461eb345c10b80e3bf1fa0e1"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
+          "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
         },
         "training_authorized": false
       },
@@ -20074,7 +20115,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check the mismatch between the raw +5 to +60 close sign and actual +60 local activity and confirmed direction on all five native scales. Bind the original 2022-24 TRAIN chronological forecasts, exact dynamic state contract and frozen target archive. Account for FLAT, unknown labels, actual reversals and persistence separately. Quantify how much excessive UP selection remains among active known states before selecting a learning change. No threshold, training, DEV scoring, TEST or scale.",
+      "next_action": "Qualify one paired TRAIN readout of the frozen chronological 128-dimensional sequence representations against the correct +60 state targets. Condition both arms on the same observed activity and direction at issue. Fit only the additive readout in mature January-June blocks and freeze before July-December assessment in 2022, 2023 and 2024. Score local activity, UP conditional on active and confirmed first turn on every scale, alongside persistence and prior. No changes to earlier sequence weights, no DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20200,11 +20241,15 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check the mismatch between the raw +5 to +60 close sign and actual +60 local activity and confirmed direction on all five native scales. Bind the original 2022-24 TRAIN chronological forecasts, exact dynamic state contract and frozen target archive. Account for FLAT, unknown labels, actual reversals and persistence separately. Quantify how much excessive UP selection remains among active known states before selecting a learning change. No threshold, training, DEV scoring, TEST or scale.",
+        "current_milestone": "Qualify one paired TRAIN readout of the frozen chronological 128-dimensional sequence representations against the correct +60 state targets. Condition both arms on the same observed activity and direction at issue. Fit only the additive readout in mature January-June blocks and freeze before July-December assessment in 2022, 2023 and 2024. Score local activity, UP conditional on active and confirmed first turn on every scale, alongside persistence and prior. No changes to earlier sequence weights, no DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
           "decade": {
+            "active_state_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/RESULT.json",
+              "sha256": "883a892f218978887feb12b3de6ed916d7b175e6e2beca94633339fb426d32bd"
+            },
             "annual_tails": true,
             "batches_one_joint_pass": 2772,
             "clock_grad_abort": {
@@ -52167,6 +52212,99 @@
             "test_data_used": false,
             "training_authorized": false
           },
+          "post_hit_active_state": {
+            "aligned_horizon_minutes": 60,
+            "decision": {
+              "missing": [],
+              "status": "UP_EXCESS_PERSISTS",
+              "stops": []
+            },
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_FINAL.receipt.json",
+              "sha256": "e9904d01338c6b4817758c19d65aa869f5a9d10df9606eccd4b48cf6a7550545"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "known_unequal": 203026,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PLAN.json",
+              "sha256": "3b36efa9d8c4ea3fb8c3f892c36befe51dc4f0fa50fc4cb772187b1ac94ed3c0"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PREFLIGHT.json",
+              "sha256": "eb32972b369493852b8fcf49793f3c0706a115d995b12c77345b15cb478a471e"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "a55f1acbd1c4143ca673e402d7e11b2e398dfbca41593c5031265b72c61d2332"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/RESULT.json",
+              "sha256": "883a892f218978887feb12b3de6ed916d7b175e6e2beca94633339fb426d32bd"
+            },
+            "scales": [
+              "M5",
+              "M15",
+              "H1",
+              "H4",
+              "D1"
+            ],
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE.receipt.json",
+              "sha256": "5fa07b6fe6300c0fa4310ddd8ce32c421e2baec9461eb345c10b80e3bf1fa0e1"
+            },
+            "source_commit": "11b50543be68830e2da030106e28928694607263",
+            "source_members": 436,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
+              "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
+            },
+            "test_data_used": false,
+            "verified_months": 36,
+            "wall_seconds": 12.334440370992525,
+            "weakest_supported_2024": {
+              "D1": {
+                "positive_months": 12,
+                "supported": 26,
+                "weakest": "mtf_UUDDU",
+                "weakest_balanced": 0.3887084595848165,
+                "weakest_n": 2069
+              },
+              "H1": {
+                "positive_months": 12,
+                "supported": 28,
+                "weakest": "mtf_DUUUU",
+                "weakest_balanced": 0.4836634862337279,
+                "weakest_n": 3669
+              },
+              "H4": {
+                "positive_months": 12,
+                "supported": 28,
+                "weakest": "top_20",
+                "weakest_balanced": 0.44875353797714307,
+                "weakest_n": 9263
+              },
+              "M15": {
+                "positive_months": 12,
+                "supported": 28,
+                "weakest": "mtf_DUUUU",
+                "weakest_balanced": 0.4858776520827267,
+                "weakest_n": 3900
+              },
+              "M5": {
+                "positive_months": 12,
+                "supported": 28,
+                "weakest": "mtf_DUUUU",
+                "weakest_balanced": 0.49209483907555046,
+                "weakest_n": 4099
+              }
+            }
+          },
           "post_hit_bias": {
             "boundary_tested": 0.5031453403174652,
             "checkpoint_sha256": "844cfb70676ed8939dafd85ce56a47aac202b7254c29d9ab83e9ac24e2494c35",
@@ -73956,7 +74094,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -75358,16 +75496,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_20261223_001/TERMINAL.json",
-      "sha256": "f95982c996bf60c68c4deaf0591efc0f6cf7bc845d2fb17b5777f6a36765a585"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
+      "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
     },
     "latest_terminal_evidence_gaps": [
-      "No stable incremental probability skill. Close equality is not a local FLAT forecast. The diagnostic reference never modified any sequence output. No scaling or newer independent confirmation authorized by these results.",
+      "This comparison does not turn an existing raw sign into a dynamic forecast. State-direction coverage is especially incomplete for D1. No new training qualified by the result alone. No newer independent confirmation outside TEST.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "All 203026 TRAIN pairs on the three frozen chronological folds. Exact known closes add 777 valid previous moves. Reconstructed the conditional reference from transition counts and checked all 36 months. 2024 sequence Brier improvement over the simple reference came from mean level. Both comparisons failed prebound cross-year requirements.",
+    "latest_terminal_evidence_scope": "All 203026 later TRAIN pairs. Verified the original state archive against exact later closes. In 2024 excess UP calls persisted in all 12 months on all five active known scales, 34.43-40.23 percentage points annually. Raw close sign, dynamic direction and ordered barrier turns are different targets.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_move_prior",
+    "latest_terminal_role": "paired_passage_post_hit_active_state",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -75380,7 +75518,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check the mismatch between the raw +5 to +60 close sign and actual +60 local activity and confirmed direction on all five native scales. Bind the original 2022-24 TRAIN chronological forecasts, exact dynamic state contract and frozen target archive. Account for FLAT, unknown labels, actual reversals and persistence separately. Quantify how much excessive UP selection remains among active known states before selecting a learning change. No threshold, training, DEV scoring, TEST or scale.",
+    "next_action": "Qualify one paired TRAIN readout of the frozen chronological 128-dimensional sequence representations against the correct +60 state targets. Condition both arms on the same observed activity and direction at issue. Fit only the additive readout in mature January-June blocks and freeze before July-December assessment in 2022, 2023 and 2024. Score local activity, UP conditional on active and confirmed first turn on every scale, alongside persistence and prior. No changes to earlier sequence weights, no DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -75703,7 +75841,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -80820,6 +80958,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_PEPOCH_20261220_001/TERMINAL.json",
       "sha256": "1bdf1ebf277319f70db9649a65b067e25e73f6f08679fd252895749408385c27"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_active_state_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/CLAIM.json",
+      "sha256": "a6d3660cd586dfa1e03936113b6aa338977f2e67cf2b895d549f5f5a8b92cc8d"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_FINAL.receipt.json",
+      "sha256": "e9904d01338c6b4817758c19d65aa869f5a9d10df9606eccd4b48cf6a7550545"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PLAN.json",
+      "sha256": "3b36efa9d8c4ea3fb8c3f892c36befe51dc4f0fa50fc4cb772187b1ac94ed3c0"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_PREFLIGHT.json",
+      "sha256": "eb32972b369493852b8fcf49793f3c0706a115d995b12c77345b15cb478a471e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "a55f1acbd1c4143ca673e402d7e11b2e398dfbca41593c5031265b72c61d2332"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/RESULT.json",
+      "sha256": "883a892f218978887feb12b3de6ed916d7b175e6e2beca94633339fb426d32bd"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001_SOURCE.receipt.json",
+      "sha256": "5fa07b6fe6300c0fa4310ddd8ce32c421e2baec9461eb345c10b80e3bf1fa0e1"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
+      "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
     },
     "training_authorized": false
   },
@@ -93805,14 +93984,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check the mismatch between the raw +5 to +60 close sign and actual +60 local activity and confirmed direction on all five native scales. Bind the original 2022-24 TRAIN chronological forecasts, exact dynamic state contract and frozen target archive. Account for FLAT, unknown labels, actual reversals and persistence separately. Quantify how much excessive UP selection remains among active known states before selecting a learning change. No threshold, training, DEV scoring, TEST or scale.",
+  "next_action": "Qualify one paired TRAIN readout of the frozen chronological 128-dimensional sequence representations against the correct +60 state targets. Condition both arms on the same observed activity and direction at issue. Fit only the additive readout in mature January-June blocks and freeze before July-December assessment in 2022, 2023 and 2024. Score local activity, UP conditional on active and confirmed first turn on every scale, alongside persistence and prior. No changes to earlier sequence weights, no DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
