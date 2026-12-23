@@ -21,25 +21,19 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** Brukeren ønsker å fange større bevegelser og
-vurderer mer FLAT. MOVE_SIZE 002 viser at OPP-skjevheten består også
-ved store sluttendringer. Ved minst én M5-ATR i 2024 foreslo modellen
-OPP i 91,16 % mot faktisk 52,88 %. 65,34 % av de små endringene hadde
-treff på begge sider i kjent rekkefølge. Behold skillet mellom rolige
-forløp, liten nettoendring, vendinger og usikkerhet. Ingen ny terskel,
-ommerking eller trening. CLOCK_PROJECT er forkastet.
+**Nyeste kontroll.** Brukeren vil fange større bevegelser. Selv ved
+minst én M5-ATR i sluttendring i 2024 valgte modellen OPP i 91,16 %
+mot faktisk 52,88 %. I MOVE_RANK slo styrken på retningsprognosen
+aldri siste kjente M5-spenn i årlig rangering av størrelse. Ikke
+gjør svak retningssikkerhet til FLAT. Behold rolige forløp, liten
+nettoendring, vendinger og usikkerhet hver for seg.
 
-**Låst kontroll.** MOVE_RANK 001 sammenligner absolutt differanse
-mellom OPP- og NED-logit ved +60 med siste lukkede M5-spenn delt på
-Wilder ATR14 ved utstedelse. Samme prognoser og fasit som MOVE_SIZE 002.
-Minst én M5-ATR i sluttendring fra +5 til +60 måles mot alle mindre
-kjente endringer, inkludert lik pris. Ukjente holdes utenfor.
-Begge sider og samlet for hvert år må slå AUC 0,5 og referansen,
-også når bare par innen samme måned sammenlignes. Krev positiv nedre
-95 %-grense for begge årlige forskjeller ved 10 000 felles trekninger
-av fireukersblokker. Minst 100 av hver størrelse over minst åtte uker
-per klasse. Manglende dekning eller svikt stopper. Ingen terskelvalg,
-ommerking, ny modellkjøring, trening, DEV eller TEST.
+**Neste kontroll.** MREAD. Kan de 128 fryste sekvensverdiene tilføre
+noe når vi lærer størrelse direkte? Samme kjente utfall og M5-spenn
+som MOVE_RANK. Sammenlign med og uten sekvensverdiene, på modne data
+før juli og senere måneder for hvert TRAIN-år. Lås støtte, feilkrav og
+stopp før trening. Behold alle opprinnelige prognoser. Ingen
+terskelsøk, ny definisjon av FLAT eller endring av sekvensvektene.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -56,6 +50,40 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Styrken på retningsprognosen er et svakt mål på størrelse
+
+[MOVE_RANK 001](gx1/audit/native_m5_post_hit_move_prior_v1.py)
+er avsluttet og forbrukt. Absolutt forskjell i OPP- og NED-logit
+ved +60 mot siste lukkede M5-spenn delt på Wilder ATR14 ved utstedelse.
+AUC er andelen riktig rangerte par med én stor og én mindre endring.
+Lik skår gir et halvt treff. Stor er minst én M5-ATR i absolutt endring
+fra +5 til +60. 122 590 store av 203 211 kjente inkludert 185 like.
+9 297 ukjente utelatt. Faktisk retning brukes bare til etterkontroll.
+
+| TRAIN | Kjent | AUC modell | AUC spenn | Differanse [95 %] | Måneder under spenn |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 67 764 | 0,47504 | 0,53759 | −0,06255 [−0,07589, −0,04949] | 12/12 |
+| 2023 | 67 600 | 0,53349 | 0,54935 | −0,01586 [−0,02315, −0,00710] | 10/12 |
+| 2024 | 67 847 | 0,54064 | 0,54748 | −0,00684 [−0,01887, +0,00337] | 7/12 |
+
+I 2024 var AUC for OPP 0,54327 mot 0,54604, for NED 0,53769 mot
+0,54903. På 35 693 ordnede vendinger 0,54076 mot 0,54749. Med bare
+par fra samme måned 0,53983 mot 0,54747. Størst avstand blant økter
+i New York (−0,04941), blant støttede tidsrammekombinasjoner i UDUDU
+(−0,09770 på 260 par). Beskrivende grupper. Årsintervallet for 2024
+rommer null. Den enkle referansen viser heller ingen dokumentert
+økonomisk fordel.
+
+Alle ni primære sammenligninger hadde dekning og feilet. Krav per år
+samlet og på begge sider var AUC over 0,5 og over referansen årlig og
+innen måned. Begge årlige forskjeller krevde positiv nedre grense ved
+10 000 parede fireukersblokktrekk. Minst 100 av hver størrelse over
+åtte uker hver. 206 tester, uavhengige par og blokkvekter på 1 460
+syntetiske rader. To AUC-beregninger, identiske tabeller for retning,
+første treff, vendinger og størrelse, avstemte måneder og grupper.
+Kilde `d5102b444`, terminal `93b7e0164f73`, resultat `82b58200e4d8`,
+SOURCE 440, FINAL 5. Ingen vektoppdatering, DEV eller TEST.
 
 ### Små sluttendringer skjuler ofte store bevegelser i begge retninger
 
