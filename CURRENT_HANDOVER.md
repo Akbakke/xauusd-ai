@@ -32,23 +32,20 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** ROLLING_HOUR 001 er fullført og forbrukt.
-To beregninger av fasiten er avstemt på 212 508 TRAIN-rader.
-Ett nytt timevindu ved hver M5 registrerer returer den første
-målingen overser. Målet er presisert i `direction_program.objective`.
-Gamle prognoser regner fra +5. Hold dem adskilt. Forkast fast
-avståelse fra MREAD som rettelse av retningsskjevhet.
+**Nyeste kontroll.** ROLLING_HOUR 001 kvalifiserte timefasiten på
+212 508 TRAIN-rader. RREAD 001 fullførte matchet trening og er
+forbrukt. **FAIL**. Sekvensverdiene bedret rangering av treff opp
+og ned i alle 18 måneder. Første side og kalibrering sviktet.
+I andre halvår 2024 kom OPP først i 50,96 % av de entydige tilfellene.
+Modellen valgte OPP først i 66,93 %. Ikke øk epoketallet.
 
-**Låst kontroll.** [RREAD 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
-skal teste første og motsatt treff på samme komplette timer fra hver
-ny M5-sluttkurs. Sammenlign siste M5-spenn delt på ATR14 med og uten
-128 fryste sekvensverdier. Fire betingede logistiske modeller per arm
-og år, fast andel samtidige treff fra tidligere TRAIN, 12 oppdateringer
-hver. Første halvår med modenhetskrav til læring. Andre halvår kun til
-måling. Krev bedre rangering og sannsynlighetsfeil i hvert år for OPP,
-NED, første side og returer etter ±1 ATR siste 15 minutter. Kontroller
-kalibrering, felles utfall, grupper og usikkerhet. Stoppkriterier i
-`recipe()`. Ingen endring av sekvensvekter, DEV, TEST eller oppskalering.
+**Neste kontroll.** Behold de to fryste RREAD-armene. Bytt kun
+sannsynligheten for OPP først i forsøket med den fra kontrollen.
+Mål om fordelen for treff i timen og returer ved nye M5-vurderinger
+består uten sekvensens informasjon om første side. Kontroller felles
+utfall, kalibrering, skjevhet og dekkede markedsforhold. Forhåndsbind
+effekt og usikkerhet på samme TRAIN-rader. Ingen ny tilpasning,
+terskelvalg, DEV, TEST eller oppskalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -65,6 +62,58 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Sannsynlighet for ny time ved hver M5-sluttkurs
+
+[RREAD 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+brukte 100 442 komplette timer til tilpasning i første halvår av hvert
+TRAIN-år. Alle treningsutfall var modne før juli med 24-timersmargin
+fra utstedelse. De 102 217 komplette timene i andre halvår ble brukt
+til sammenligning. 4 684 ufullstendige timer ble holdt utenfor.
+Siste prognose 30.12.2024 kl. 23.55 UTC. Siste timeutfall
+31.12.2024 kl. 00.55 UTC, omtrent 722 dager før overleveringen.
+
+Samme M5-spenn delt på ATR14 med og uten 128 fryste kronologiske
+sekvensverdier. Fire betingede logistiske modeller per arm og år.
+Andel samtidige treff fra tidligere TRAIN. Regn ut alle seks utfall
+før måling. Ett treff hver vei teller på begge sider. Ved ny vurdering
+brukes ny kurs og ATR. Ingen antatt handel på observerte ekstrempunkter.
+
+**AUC i senere TRAIN** viser rangering. OPP og NED gjelder hvert nivå
+innen 60 minutter. Første gjelder timer med entydig første treff.
+Tallene viser kontroll og deretter forsøk.
+
+| År | OPP | NED | OPP først | Valgt OPP først | Faktisk OPP først |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 0,546 → 0,598 | 0,532 → 0,569 | 0,508 → 0,505 | 44,33 % | 48,96 % |
+| 2023 | 0,564 → 0,620 | 0,543 → 0,590 | 0,492 → 0,496 | 30,69 % | 49,42 % |
+| 2024 | 0,546 → 0,595 | 0,544 → 0,600 | 0,500 → 0,510 | 66,93 % | 50,96 % |
+
+Rangering for treff steg i 36 av 36 kombinasjoner av måned og side.
+Brier og loggtap falt i 35 av 36. Unntaket var NED i november 2024.
+Begge felles tap falt alle tre år. Kalibreringsfeilen for OPP steg
+alle år og for NED i 2023. For første side inneholdt alle årlige
+95 %-intervaller for AUC 0,5. I 2024 var det 22 050 OPP-valg mot
+16 789 faktiske av 32 947 entydige. Treff OPP 67,17 %, NED 33,33 %,
+balansert 50,25 %. Første side i 2024 hadde gjennomsnittlig anslått
+OPP-sannsynlighet 50,56 %. Å velge høyeste verdi forsterket skjevheten.
+
+**Retur etter 15 minutter.** Etter oppgang på minst én opprinnelig
+M5-ATR i 2024 ble det 3 913 nedtreff innen den nye timen av 5 992.
+AUC steg fra 0,535 til 0,586. Motsatt var det 3 823 av 5 575 med
+AUC 0,535 til 0,578. Rangering steg begge veier hvert år. For NED
+etter OPP i 2022 krysset intervallene for begge tapsforskjeller null.
+Dette viser begrenset historisk rangering. Første retning, uavhengig
+bekreftelse og netto etter kostnader er uavklart.
+
+**Avstemming.** 10 000 parede fireukerstrekk. Gjenskapte alle 26
+stoppgrunner, inkludert åtte tidsrammegrupper med svakere rangering
+og begge tap verre. Kontrollert 18 måneder, 135 grupper, alle
+treffantall, fordeling av sannsynlighet og førstevalg mot fasit.
+14 tester og separat beregning på 3 × 9 200 syntetiske rader.
+24 tilpasninger à 12 oppdateringer. Ingen endring av sekvensvekter.
+Kilde `852757787`, terminal `0b3eb422b7ed`, resultat `bb1f83ea134e`,
+SOURCE 466 og FINAL 11. 20,5 sekunder. Ingen DEV eller TEST.
 
 ### Begge veier på en rundtur
 
