@@ -32,20 +32,17 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** ROLLING_HOUR 001 kvalifiserte timefasiten på
-212 508 TRAIN-rader. RREAD 001 fullførte matchet trening og er
-forbrukt. **FAIL**. Sekvensverdiene bedret rangering av treff opp
-og ned i alle 18 måneder. Første side og kalibrering sviktet.
-I andre halvår 2024 kom OPP først i 50,96 % av de entydige tilfellene.
-Modellen valgte OPP først i 66,93 %. Ikke øk epoketallet.
+**Nyeste kontroll.** ROLLING_SWAP 001 er fullført og forbrukt.
+Forkast bytte av første side med den enkle kontrollen. Andelen OPP
+først gikk fra 66,93 % til 98,36 % i 2024 mot 50,96 % i fasiten.
+Fordelen for treff i begge retninger overlevde byttet i alle år.
+På timer med kun ett nivå truffet er retningen fortsatt usikker.
 
-**Låst kontroll.** [ROLLING_SWAP 001](gx1/audit/native_m5_post_hit_rolling_swap_v1.py)
-bytter kun sannsynligheten for OPP først i forsøket med kontrollens.
-Krev gjengivelse av RREAD og mål forskjellene mot begge fryste
-prognoser på samme TRAIN-rader. Test treff, returer og første side
-separat. Del også opp i treff på begge sider og retning ved kun ett
-treff. Forhåndsbundne krav i `protocol()`. Ingen tilpasning, DEV,
-TEST eller oppskalering.
+**Neste kontroll.** Isoler kun grunnraten i den fryste RREAD-prognosen
+for første side. Fjern det faste loggoddsbidraget fra første halvår.
+Mål avvik i valg, begge treffrater, kalibrering og sannsynlighetsfeil
+på de samme radene. Et konstant skift kan ikke bedre rangeringen.
+Ingen ny tilpasning, terskelvalg, DEV, TEST eller oppskalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -62,6 +59,39 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Prognoser for svingninger begge veier er sterkere enn for første retning
+
+[ROLLING_SWAP 001](gx1/audit/native_m5_post_hit_rolling_swap_v1.py)
+gjenskapte RREAD og byttet kun sannsynligheten for første OPP med
+den fra referansen. Alle 102 217 senere komplette timer, 15 primære
+målinger, seks tilleggsanalyser, 18 måneder og 135 grupper avstemt.
+AUC på opprinnelig RREAD med 95 % intervaller fra 10 000 parede
+fireukerstrekk. «Kun én» er betinget på framtidig utfall og kan
+bare brukes til etterkontroll.
+
+| År | Begge nivåer mot resten | OPP ved kun én side | Skjevhet OPP først før → etter |
+|---|---:|---:|---:|
+| 2022 | 0,649 [0,639, 0,659] | 0,502 [0,487, 0,517] | −4,62 → −48,86 pp |
+| 2023 | 0,686 [0,676, 0,696] | 0,507 [0,484, 0,529] | −18,72 → −49,42 pp |
+| 2024 | 0,677 [0,666, 0,687] | 0,516 [0,486, 0,543] | +15,97 → +47,41 pp |
+
+Etter byttet besto rangering og sannsynlighetstap mot enkel
+referanse for OPP, NED og begge i alle år. Rangering og Brier
+bedre i alle 36 måneder × sider. Returer besto fem av seks
+inkludert begge i 2024. NED etter OPP i 2022 feilet.
+Kravene for retningsrettelse ble brutt hvert år. I 2024 var
+balansert treff 50,05 % etter byttet med 32 408 OPP-valg av
+32 947. Ingen variant kvalifisert. Ikke øk epoketallet.
+
+**Kontroll.** Første lesing etter kjøring stoppet på sorteringen
+av stoppgrunner i JSON. Kontrollerte først innhold og antall og
+gjenskapte original rekkefølge. Bundet rapportrekkefølgen i
+RREAD og gjenskapt nøyaktig alle 26, 25 og 100 stoppgrunner
+fra lagrede resultater. Ingen relansering. Sju fokuserte tester,
+uavhengig beregning på 8 311 syntetiske rader og 47 uttrekk.
+Kilde `88a752d74`, terminal `3fa27bf08699`, resultat `791578d68b7e`,
+SOURCE 459, FINAL 5. 17,4 sekunder. Ingen trening, DEV eller TEST.
 
 ### Sannsynlighet for ny time ved hver M5-sluttkurs
 

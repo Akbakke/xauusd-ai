@@ -224,6 +224,21 @@ def assess(d, state, q, prior, back, fold, year, expected):
     return dict(primary=primary, joint=joint, groups=groups, months=months)
 
 
+# Preserve the reporting order of blocks.masks when reading sorted JSON.
+# MTF patterns already have lexical order (D before U, then zero).
+_GROUP_ORDER = (
+    *("session_" + zone for zone in (*r.blocks.s.ZONES, "outside")),
+    "regime_range_proxy",
+    "regime_transition",
+    "regime_trend_up",
+    "regime_trend_down",
+    "regime_undirected",
+    "volatility_low",
+    "volatility_middle",
+    "volatility_high",
+)
+
+
 def decision(pages):
     need(set(pages) == {"2022", "2023", "2024"}, "RREAD_YEARS")
     missing, stops = [], []
@@ -248,8 +263,11 @@ def decision(pages):
         for k in ("brier", "log_loss"):
             if s["joint"][k]["delta"] >= 0:
                 stops.append(year + "_joint_" + k)
-        for group, sides in s["groups"].items():
-            for side, v in sides.items():
+        for group in (*_GROUP_ORDER, *sorted(s["groups"].keys() - set(_GROUP_ORDER))):
+            if group not in s["groups"]:
+                continue
+            for side in ("up", "down"):
+                v = s["groups"][group][side]
                 if (
                     v["supported"]
                     and v["auc"] < v["control_auc"]

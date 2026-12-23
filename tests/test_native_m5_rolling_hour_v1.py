@@ -209,6 +209,29 @@ def test_rread_each_side_and_year_must_pass_and_support_is_required():
     assert v.decision(pages)["status"] == "TRAIN_ONLY"
     pages["2024"]["primary"]["back_down"]["auc"] = 0.5
     assert v.decision(pages)["stops"] == ["2024_back_down_auc"]
+    import json
+
+    worse = dict(
+        supported=True,
+        auc=0.46,
+        control_auc=0.54,
+        brier=dict(control=0.2, trial=0.3),
+        log_loss=dict(control=0.6, trial=0.7),
+    )
+    groups = (
+        "session_Asia/Tokyo",
+        "session_America/New_York",
+        "regime_transition",
+        "volatility_low",
+        "volatility_high",
+        "mtf_DDDDD",
+    )
+    pages["2024"]["groups"] = {k: {"up": worse, "down": worse} for k in groups}
+    expected = ["2024_" + k + "_" + side for k in groups for side in ("up", "down")]
+    assert v.decision(pages)["stops"][1:] == expected
+    assert v.decision(json.loads(json.dumps(pages, sort_keys=True))) == v.decision(
+        pages
+    )
     pages["2022"]["primary"]["up"]["supported"] = False
     assert v.decision(pages)["status"] == "UNRESOLVED"
 
