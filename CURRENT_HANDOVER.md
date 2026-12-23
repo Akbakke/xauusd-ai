@@ -21,31 +21,20 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** HOUR_CHANGE er forkastet. Endringen i modellens
-retningsskår siste time ga mindre absolutt skjevhet i 17 av 18 måneder,
-men 869 færre riktige på 102 123 prispar. Av dem gikk 675 tapt i 2024.
-Behold de kronologiske modellene. Nedvekting av siste treningsår i
-utgangslaget kan fjerne høyst 2 av 26 946 ekstra OPP-valg i hele 2024
-med begge treffratene bevart. Se ANNUAL_HEAD og ANNUAL_LIMIT.
+**Nyeste kontroll.** ANNUAL_STEP 001 er avsluttet. Siste treningsår
+flyttet +60-skåren mot OPP i begge flerårige modeller. Endringen i
+utgangslaget dominerte i alle 24 måneder. I 2024 falt treff på faktiske
+nedganger fra 43,94 til 8,46 %. Den lavere sannsynlighetsfeilen i 2024
+kan forklares av bedre månedssnitt. Behold de kronologiske referansene.
+ANNUAL_LIMIT utelukker en tilstrekkelig rettelse ved enkel nedvekting
+med begge treffratene bevart. HOUR_CHANGE er forkastet.
 
-**Låst kontroll.** ANNUAL_STEP 001. Tidligere prognoser mangler for
-F23R etter steg 277 på 70 684 tidspunkter i 2023 og F24R etter steg 554
-på 70 943 i 2024. Bruk de samme fryste delingene, normaliseringen og
-grunnratene som ved henholdsvis steg 554 og 831. Bare 555 nye grupper
-uten vektoppdateringer. Gjenbruk sluttmodellens skjulte verdier og
-prognoser. Beregn prognoser før åpning av fasit og tidligere skårer.
-
-Mål endring i OPP minus NED ved +60 med begge rekkefølger for bytte
-av vekter og skjulte verdier. For hver rekkefølge må gjennomsnittlig
-bidrag fra utgangslaget mot OPP overstige absolutt gjennomsnittlig
-bidrag fra endrede signaler med mer enn 0,00002 hver måned. Samme krav
-til nedre 2,5-persentil av minste margin i begge år og fire regimer
-hver for seg. 10 000 parede fireukersblokker innen hvert år. Minst
-100 utfall per side over åtte uker. Svikt stopper konklusjonen og tynn
-dekning er uavklart. Rapporter begge treffrater, skjevhet, AUC, tap,
-første treff og ordnet vending separat. Ingen valg av modell eller
-oppskalering. Begge kontrollpunkter bruker delingens hele tidligere
-TRAIN for normalisering og prior. Ingen validering inne i treningsårene.
+**Neste kontroll.** Før ny trening, skill bidraget fra vektene i
+utgangslaget fra bidraget fra de skjulte signalene til endret avstand
+mellom skårene for faktiske oppganger og nedganger innen samme måned.
+Bruk lagrede verdier fra ANNUAL_STEP og CLOCK_HEAD, begge rekkefølger
+og begge år. Forhåndsbind krav og usikkerhet før beregning. Ingen ny
+modellkjøring, justering av terskel eller oppskalering i den kontrollen.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -62,6 +51,82 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Utgangslaget forklarer mest av dreiningen mot OPP
+
+[ANNUAL_STEP 001](gx1/audit/native_m5_post_hit_annual_head_v1.py) er
+fullført og forbrukt. Sammenlignet de to siste årskontrollpunktene i
+hver kronologiske deling. F23R steg 277 → 554 og F24R steg 554 → 831.
+Samme startår 2021, samme normalisering og grunnrate innen deling.
+Begge bruker statistikk fra hele treningsdelen før prøveåret. Ingen
+påstand om generalisering inne i treningsdelen. Alle fem tidsrammer
+beholdt. 555 nye grupper fra nest siste kontrollpunkt. Prognoser lagret
+før fasit ble åpnet. Gjenbrukte sluttmodellens verdier og kontroller.
+
+Av 141 627 tidspunkter var 1 200 utenfor planen. De 140 427 planlagte
+omfatter 4 980 ukjente og 134 like priser. Retning gjelder 135 313
+kjente ulike priser fra +5 til +60. Tabellen viser prosent før og etter
+siste treningsår. Treff på OPP og NED måles hver for seg.
+
+| Senere TRAIN | Par | Faktisk OPP | Valgt OPP | Treff OPP | Treff NED | Balansert treff | Riktige |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2023 | 67 525 | 49,65 | 30,21 → 67,62 | 30,93 → 68,20 | 70,50 → 32,94 | 50,72 → 50,57 | 34 341 → 34 064 |
+| 2024 | 67 788 | 52,24 | 57,20 → 91,99 | 58,24 → 92,40 | 43,94 → 8,46 | 51,09 → 50,43 | 34 849 → 35 460 |
+
+**Forhåndsbundet kontroll.** Endring i OPP minus NED ved +60 på alle
+planlagte tidspunkter. Regnet først med endrede skjulte verdier og
+deretter med endrede vekter og konstantledd, samt i motsatt rekkefølge.
+Ingen prognoser med blandede modelltilstander. I 2023 var bidragene
+fra utgangslaget og de skjulte verdiene +0,05908 og +0,01212 eller
++0,05769 og +0,01351. I 2024 var de +0,08777 og −0,03155 eller
++0,07619 og −0,01997. Skjulte verdier motvirket altså skiftet i 2024.
+
+Minste margin fra utgangslaget utover absolutt gjennomsnittlig bidrag
+fra skjulte verdier måtte overstige 0,00002 i begge rekkefølger hver
+måned. Laveste månedsmargin var +0,03729 og +0,03739. Samme krav til nedre
+2,5-persentil i hvert år og hvert av fire regimer per år. 10 000 parede
+trekk av fire sammenhengende UTC-uker innen år. Minst 100 utfall per
+side over åtte uker. 95 % intervaller for årsmarginen var [0,04127,
+0,04622] og [0,05060, 0,06356]. Laveste nedre grense var +0,03531 og
++0,01798, begge i nedtrend. Alle ti krav besto. Kun denne oppdelingen
+av nivåendringen var primær. Resten er beskrivende.
+
+**Treff.** I 2024 ga 12 097 flere riktige OPP og 11 486 færre riktige
+NED til sammen 611 flere riktige. Det var 48 flere enn ved å velge
+OPP hver gang. Ved lik vekt på begge retninger falt treff med 0,66 poeng
+[−1,27, −0,09]. Bare én måned ble bedre på dette målet. Tilsvarende
+endring i 2023 var −0,15 poeng og −277 riktige. Modellen valgte oftere
+OPP i alle 24 måneder. Månedlig standardavvik for OPP-valg steg fra
+8,92 til 10,32 poeng i 2023 og falt fra 9,61 til 1,15 i 2024. Fasiten
+varierte med 2,06 og 2,00 poeng. Med minst 100 valg og utfall på hver
+side over åtte uker i begge modeller var 37 av 50 grupper dekket i
+2023 og 28 i 2024. Svakest etter siste år var MTF DDDDU i 2023
+(47,62 % på 4 450 par) og UDDUU i 2024 (49,09 % på 1 337 par).
+Nedtrend i 2024 ga 49,48 % på 8 647 par.
+
+**Rangering og sannsynligheter.** AUC steg fra 0,50931 til 0,51141
+og fra 0,50941 til 0,51104. Begge endringsintervaller omfatter null.
+Innen samme måned, vektet med antall OPP–NED-par, gikk AUC fra 0,51552
+til 0,51948 i 2023 og fra 0,51501 til 0,51250 i 2024. Brier steg fra
+0,249931 til 0,250234 i 2023 og falt fra 0,249804 til 0,249434 i 2024.
+Etterkontroll av 2024 ga −369,96 milliondeler i Brier. Kvadrert feil i
+månedssnittet bidro −370,48 og resten +0,52, vektet etter antall rader.
+
+**Første treff og vendinger.** Loggtap for første treff gikk fra
+0,882647 til 0,880575 i 2023 og fra 0,884508 til 0,885894 i 2024.
+Brier for OPP så NED og NED så OPP økte med 0,000122 og 0,000036
+i 2023. Endringene i 2024 var −0,000095 og +0,000252. Riktig
+sluttretning etter ordnede dobbeltreff gikk fra 17 806 til 17 543
+av 34 945 og fra 18 243 til 18 600 av 35 655.
+
+227 tester og separat syntetisk kontroll. Avstemte to modellpar,
+100 grupper, 24 måneder, begge beregningsrekkefølger, retningsbytter
+og alle ti intervallkrav. Største avvik ved gjenskaping under 1,16 × 10⁻⁷.
+362,38 sekunder. Terminal `99fb56a00636`, resultat `41ff5a4998bc`,
+SOURCE 470 og FINAL 12. Se `paired_path_goal.evidence.post_hit_annual_step`.
+Ingen vektoppdatering, valg av modell, DEV, TEST eller urørt bekreftelse.
+Dette gir ingen konklusjon om FLAT, separate prognoser på hver tidsramme
+eller netto handelsnytte.
 
 ### Endringen siste time dempet skjevheten og svekket rangeringen
 
