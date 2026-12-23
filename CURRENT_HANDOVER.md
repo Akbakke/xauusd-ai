@@ -288,6 +288,17 @@ innen hver av de to foregående retningene. Lås krav til dekning,
 usikkerhet og stopp før måling. Ingen endring av modell, trening,
 terskel, DEV, TEST eller oppskalering i denne kontrollen.
 
+[PAST_MOVE](gx1/audit/native_m5_post_hit_past_move_v1.py) sammenligner
+snittet av P(OPP) for OPP og NED ved samme utstedelser. Kall forskjellen
+etter forrige utfall P og etter neste utfall F. Krev at intervallene for
+både P−F og P+F ligger på samme side av null i alle tre år og samlet
+for å konkludere med sterkere sammenheng med fortiden. Sjekk separat
+om F er positivt innen både forrige OPP og forrige NED, med nedre
+grense over null i alle år og samlet og positive punktmål i alle
+tolv samlede faser. 10 000 felles trekk av fireukersblokker innen år.
+Krev minst 100 faktiske utfall og 100 valg av hver retning over minst
+åtte uker innen hver tidligere retning. Ingen utvelgelse av grupper.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
