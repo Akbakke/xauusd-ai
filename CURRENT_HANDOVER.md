@@ -14,19 +14,20 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
 ### Sammendrag til neste agent
 
-**Status ved overlevering.** Ingen aktiv eller klargjort jobb. Siste
-engangsplan er avbrutt og forbrukt. Den spredte fordelingen besto
-sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
-**Forkast fordelingen for videre trening.** Færre OPP-valg ga 1 428
-færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
-trening er kvalifisert. Behold de kronologiske referansene.
+**Status ved overlevering.** Ingen aktiv eller klargjort jobb.
+Alle engangsplaner er forbrukt. Behold de kronologiske referansene.
+Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
+Én epoke på hver av tre delinger ga 1 428 færre riktige på 203 026
+senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
+forkastet for videre trening.
 
-**Nyeste kontroll.** OPP-avviket i 2024 besto på alle fem skalaer
-og i alle måneder også blant aktive med kjent retning. Modellen
-anslo fortegnet på endringen i sluttkurs. Aktivitet, bekreftet
-retning og første vending er egne mål. Se ACTIVE_STATE. Neste
-avgrensede forsøk gjelder utgangslaget med tolv Newton-steg.
-Ingen full trening, uavhengig bekreftelse eller nettofordel påvist her.
+**Nyeste kontroll.** SREAD 003 er avsluttet. De fryste sekvensverdiene
+bedret prognosene for markedstilstand samlet, men OPP/NED blant aktive
+var ustabilt. På M5 i andre halvår 2024 valgte utgangslaget OPP i
+82,48 % av tilfellene mot 51,82 % faktisk OPP. Det traff bare 17,64 %
+av nedgangene. På de samme radene som videreført kjent retning ga H4
+ett færre riktig og D1 uendret antall. Ingen oppskalering.
+Se SREAD nedenfor og `paired_path_goal.evidence.post_hit_sread_state`.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -412,26 +413,92 @@ Avstemt fra alle 36 måneder, årsdata og 50 grupper per skala.
 189 tester. Terminal `1c778af07d11`, resultat `883a892f2189`,
 SOURCE 436 og FINAL 5. Se `paired_path_goal.evidence.post_hit_active_state`.
 
-**Neste steg.** Kvalifiser én kontrollert trening av utgangslag
-på de 128 fryste sekvensverdiene fra de tre kronologiske modellene.
-Bruk samme observerte tilstand ved utstedelse i begge armer. Mål
-tilleggsverdien for aktivitet, OPP blant aktive og første bekreftede
-vending ved +60 på alle fem skalaer. Tidligere modne rader før juli
-til læring og juli–desember til vurdering i hvert TRAIN-år 2022–2024.
-Frys koeffisientene før vurderingen. Ingen endring i sekvensvektene,
-DEV, TEST eller oppskalering.
+### SREAD ga bedre prognoser for aktivitet enn for retning på M5
 
-### Forhåndsbundet forsøk med utgangslag for markedstilstand
+[SREAD 003](gx1/audit/native_m5_post_hit_state_readout_v1.py) er fullført
+og forbrukt. Ingen nye sekvensvekter. Samme 128 fryste verdier fra de
+tre kronologiske modellene ved steg 276, 554 og 831. Referansen bruker
+observert aktivitet og bekreftet retning ved utstedelse. Forsøket legger
+til en lineær korreksjon. Se den låste metoden nedenfor.
 
-[SREAD](gx1/audit/native_m5_post_hit_state_readout_v1.py) sammenligner en
-referanse basert på observert aktivitet og siste bekreftede retning med
-samme referanse pluss 128 fryste sekvensverdier. Egen kategori for ukjent
-i hvert felt. Ett pseudotilfelle per utfall i hver celle i begge armer.
-Én lineær korreksjon uten konstantledd, fire Newton-steg med samme
-regularisering som HREAD. 45 tilpasninger fordelt på tre år, fem
-tidsskalaer og tre mål. Bare prognoser som kunne utstedes, også ved lik
-pris. Tilpasning krever full modning før 1. juli. Alle koeffisientene skal
-lagres og leses tilbake før vurdering i juli–desember.
+105 055 tidspunkter før skillet, 552 fjernet for full modning og
+106 901 i juli–desember 2022, 2023 og 2024. Egen tilpasning i hvert år.
+Tallene under gjelder aktive, kjente retninger ved +60 på M5.
+Referanse → forsøk. Balansert treff er snittet av treffratene for de
+to retningene. Disse tallene gjelder et annet mål og tidsutvalg enn
+sluttkursene fra +5 til +60 i forsøket med spredte rader.
+
+| TRAIN | Antall | Faktisk OPP | OPP-valg | Balansert treff | Endring i riktige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 31 643 | 49,08 % | 96,52 → 66,73 % | 49,98 → 50,15 % | +227 |
+| 2023 | 30 888 | 49,84 % | 7,77 → 26,33 % | 50,08 → 50,24 % | +33 |
+| 2024 | 31 893 | 51,82 % | 99,55 → 82,48 % | 50,04 → 50,12 % | −172 |
+| Samlet | 94 424 | 50,25 % | 68,51 → 58,84 % | 50,30 → 50,44 % | +88 |
+
+På M5 i 2024 var OPP-avviket positivt alle seks måneder, fra +21,88
+til +38,75 prosentpoeng. 13 651 av 16 527 OPP og 2 711 av 15 366 NED
+ble riktige. AUC gikk fra 0,50347 til 0,50725. Brier for retning økte
+fra 0,249726 til 0,249758. Det parede 95 %-intervallet for endringen
+var [−0,000091, +0,000168]. Samlet AUC falt fra 0,50835 til 0,50671.
+Den svakeste M5-måneden i 2024 var november med 49,12 % balansert
+treff. NED-treff i desember var 11,01 %. Første vending ble observert
+i 33 837 av 34 658 målbare M5-forløp i 2024. En vending sier ikke
+hvilken retning som er gjeldende ved slutten av timen.
+
+**Alle fem skalaer, juli–desember 2024.** De to første kolonnene er
+endring i Brier i milliondeler mot samme tilstandsreferanse. Lavere er
+bedre. De siste kolonnene sammenligner antall riktige med å videreføre
+kjent retning. Den sammenligningen krever kjent retning også ved start.
+
+| Skala | Samlet tilstand | Retning blant aktive | Matchet antall | Endring OPP | Endring NED |
+|---|---:|---:|---:|---:|---:|
+| M5 | −3 028 | +33 | 31 652 | +5 017 | −4 750 |
+| M15 | −13 278 | −20 | 30 158 | +4 476 | −3 812 |
+| H1 | −16 318 | +252 | 28 751 | +168 | −140 |
+| H4 | −9 216 | −4 519 | 27 985 | +1 | −2 |
+| D1 | −19 463 | −9 748 | 19 267 | 0 | 0 |
+
+For samlet NED/rolig/OPP falt Brier og loggtap i 15 av 15 års- og
+skalapar. For aktivitet var antallet 14 av 15, for første vending
+15 av 15 og for retning blant aktive 8 av 15. Ved tilpasning falt
+begge tap for alle 15 retningsmål. Senere økte begge på M5 i alle tre
+år. Bare H4 og D1 hadde begge retningsintervallene helt under null
+i 2024 og samlet. D1 hadde tidligere usette celler. På kjent startretning
+fikk D1 18 245 riktige i begge armer i 2024. Like antall riktige beviser
+ikke identiske enkeltvalg. H4 ga 20 877 mot 20 878 ved videreføring.
+Ingen test av lønnsomhet, ordre eller uavhengig bekreftelse.
+
+Svakeste gruppe med dekning i begge armer i 2024 var H1 DUUDU
+med 41,90 % balansert treff på 340 rader. Samlet var H1 UDUDD svakest
+med 45,81 % på 298. På M5 i 2024 hadde bare totalen dekning i begge
+armer, siden referansen nesten alltid valgte OPP. Ujusterte intervaller
+og mange tidligere forsøk gir ingen selvstendig bekreftelse.
+
+**Dobbeltsjekk.** Alle 18 månedsopptellinger stemte med år og total på
+hver skala. Avstemt tap med antallsvekter, AUC fra rangpar, begge
+treffrater, 50 grupper per skala og matchet videreføring. 11 av 45
+gradienter var over grensen etter fire steg. Etter tolv var største
+absolutte gradient 3,17 × 10⁻¹⁷. 540 Newton-steg, 29,82 sekunder.
+Terminal `d787cba19035`, resultat `65d6a399d629`, SOURCE 470, FINAL 11.
+Ingen DEV eller TEST. Begge tekniske avbrudd er bevart nedenfor.
+
+**Neste avgrensede kontroll.** Kvalifiser én hypotese om fortsettelse
+og retningsskifte ved +60. Test om samme sekvensverdier kan skille
+fortsettelse fra skifte når korreksjonen får fortegn etter bekreftet
+startretning. Multipliser de 128 verdiene med +1 ved OPP og −1 ved NED
+i forsøksarmen. Begge armer bruker samme rader med kjent startretning,
+samme startnivå, skiller, tolv steg og fryste aktivitets- og vendingsmål.
+Behold opprinnelig prognose i begge ved ukjent start. Skill endelig
+retningsskifte fra første vending. Behold alle fem skalaer, krav til
+senere tap, rangering, månedsavvik, treff på begge sider, videreføring
+og gruppedekning. Ingen plan eller oppskalering er godkjent her.
+
+### Låst metode og avbrutte SREAD-planer
+
+En egen kategori for ukjent i hvert felt, ett pseudotilfelle per utfall
+per celle, ingen ekstra konstant. Samme regularisering som HREAD.
+Bare utstedbare prognoser, også ved lik pris. Full modning før 1. juli.
+Alle koeffisienter skulle lagres og leses tilbake før senere vurdering.
 
 Krev lavere Brier og logaritmisk tap for aktivitet, OPP blant aktive med
 kjent retning, første vending og samlet NED/rolig/OPP i hvert år og samlet.
@@ -448,15 +515,15 @@ en beslutning om å stå utenfor markedet. Ingen oppskalering følger her.
 `RESIDUAL_CONVERGENCE` før lagring og vurdering. Ingen skårer fra
 senere måneder. Terminal `f2feb09ae73e`, SOURCE 466, FINAL 9, 326 tester.
 Den forrige planens terminal hevder ikke uendret kilde ved avbrudd.
-Ny engangsplan SREAD 002 endrer bare løserens faste budsjett fra fire
+SREAD 002 endret bare løserens faste budsjett fra fire
 til tolv Newton-steg for hvert utgangslag. Samme krav om avtakende tap
-og maksimal absolutt gradient under 10⁻⁹. Registrer gradient også ved
+og maksimal absolutt gradient under 10⁻⁹. Målte gradient også ved
 steg fire. Den gamle planen er stengt. 333 fokuserte tester besto.
 
 **SREAD 002 er forbrukt.** Alle 45 tilpasninger nådde lagring etter
 tolv steg. Lagringskontrollen avviste navn innledet med årstall.
 Ingen koeffisientfil eller senere skårer. Terminal `9b51df748506`,
-SOURCE 470, FINAL 9. SREAD 003 beholder forsøket uendret og bruker
+SOURCE 470, FINAL 9. SREAD 003 beholdt forsøket uendret og brukte
 `beta_` foran år, skala og mål. Hele lagringen, tilbakelesingen og
 skåringen er testet med syntetiske verdier. 334 beståtte tester og
 én rettet test som deretter besto. Ingen endring i datagrunnlaget.
