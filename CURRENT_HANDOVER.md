@@ -29,14 +29,17 @@ treff på begge sider i kjent rekkefølge. Behold skillet mellom rolige
 forløp, liten nettoendring, vendinger og usikkerhet. Ingen ny terskel,
 ommerking eller trening. CLOCK_PROJECT er forkastet.
 
-**Neste kontroll.** Kan modellen ved utstedelse skille større fra
-mindre bevegelser? Forhåndsbind én kontroll av rangeringen fra absolutt
-forskjell mellom modellens OPP- og NED-logit ved +60. Bruk lagrede
-prognoser fra samme tidligere TRAIN-år, en kausal referanse, begge
-retninger og alle kjente utfall. Behold lik pris som eget utfall,
-ukjente som ukjente og ordnede vendinger. Én M5-ATR er måleskala for
-størrelse. Ikke velg terskel på disse resultatene. Avklar om størrelsen
-kan forutses før vi vurderer en endring i læringsmålet.
+**Låst kontroll.** MOVE_RANK 001 sammenligner absolutt differanse
+mellom OPP- og NED-logit ved +60 med siste lukkede M5-spenn delt på
+Wilder ATR14 ved utstedelse. Samme prognoser og fasit som MOVE_SIZE 002.
+Minst én M5-ATR i sluttendring fra +5 til +60 måles mot alle mindre
+kjente endringer, inkludert lik pris. Ukjente holdes utenfor.
+Begge sider og samlet for hvert år må slå AUC 0,5 og referansen,
+også når bare par innen samme måned sammenlignes. Krev positiv nedre
+95 %-grense for begge årlige forskjeller ved 10 000 felles trekninger
+av fireukersblokker. Minst 100 av hver størrelse over minst åtte uker
+per klasse. Manglende dekning eller svikt stopper. Ingen terskelvalg,
+ommerking, ny modellkjøring, trening, DEV eller TEST.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

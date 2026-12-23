@@ -124,3 +124,39 @@ def test_size_coverage_requires_the_undirected_key_even_when_empty():
     real = actual()
     assert real["regime_undirected"]["n"] == 1 and j.size_coverage(real, 4)
     assert not j.size_coverage(real, 3)
+
+
+def test_size_rank_ties_equal_unknown_and_paired_interval():
+    # In each week the large pair wins once, ties twice and loses once.
+    x = np.tile([1.0, 2.0, 1.0, 2.0, 100.0], 64)
+    net = np.tile([2, 2, 0, 1, -1], 64)
+    slots = np.arange(len(x)) // 20
+    take = np.ones(len(x), bool)
+    panel = j.rank_panel((x, (net == 2).astype(float)), net, take, slots, np.eye(16))
+    assert panel["n"] == 256 and panel["large"] == 128
+    assert panel["supported"] and panel["auc"] == 0.5 and panel["reference"] == 1
+    assert [a["lo"] for a in panel["bounds"]] == [0, -0.5]
+    assert j.rank_panel((x, x), net, take, slots % 7, np.eye(7))["bounds"] is None
+    assert j.rank_panel((x, x), net, net == 2, slots)["auc"] is None
+
+
+def test_size_rank_needs_both_directions_and_within_month_gain():
+    def good():
+        return dict(
+            auc=0.56,
+            reference=0.55,
+            within=dict(auc=0.53, reference=0.52),
+            supported=True,
+            bounds=[dict(lo=0.02), dict(lo=0.001)],
+        )
+
+    pages = {
+        year: dict(primary={key: good() for key in ("all", "up", "down")})
+        for year in ("2022", "2023", "2024")
+    }
+    assert j.rank_decision(pages)["status"] == "RANK_ONLY"
+    pages["2024"]["primary"]["down"]["bounds"][1]["lo"] = 0
+    pages["2022"]["primary"]["up"]["within"]["auc"] = 0.51
+    assert j.rank_decision(pages)["stops"] == ["2022_up", "2024_down"]
+    pages["2023"]["primary"]["all"]["bounds"] = [None, None]
+    assert j.rank_decision(pages)["status"] == "UNRESOLVED"

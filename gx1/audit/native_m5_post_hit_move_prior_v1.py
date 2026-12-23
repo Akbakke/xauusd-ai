@@ -90,12 +90,37 @@ def size_protocol():
     )
 
 
-def plan(*, size=False):
+RANK_NAME = "M5_FIRST_PASSAGE_POST_HIT_MOVE_RANK_20261223_001"
+RANK_ROOT = h.EVIDENCE / RANK_NAME
+RANK_QUALIFICATION = h.EVIDENCE / (RANK_NAME + "_SOURCE_QUALIFICATION.json")
+RANK_PARENT = dict(
+    path=str(SIZE_ROOT / "TERMINAL.json"),
+    sha256="5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590",
+)
+
+
+def rank_protocol():
+    return dict(
+        scope="MOVE_RANK 001. Test whether the frozen +60 absolute UP versus DOWN logit gap ranks large +5 to +60 moves at issue better than the last closed M5 range divided by issue ATR14. Same 2022-24 TRAIN folds. No filter, threshold choice, relabeling, fit, DEV, TEST or scaling.",
+        outcome="Same MOVE_SIZE 002 endpoint change >= one issue M5 ATR14 vs all smaller known pairs including equal. Keep missing separate. Realized signs, paths and month are diagnostics only, never predictors.",
+        comparisons="AUC with half credit for ties. Each year, all known and separately actual UP and DOWN. Within-month AUC weighted by comparable pairs. Do not pool scores from different models. Ordered reversals, original regime, session, volatility and MTF strata descriptive.",
+        support="Both large and smaller at least 100 each spanning eight UTC weeks each. Any missing primary interval or month comparison unresolved.",
+        decision="One conjunction. Each primary annual AUC and the within-month weighted AUC must beat both 0.5 and the causal reference. Both annual differences require strictly positive lower 2.5 percentiles in each primary panel. Otherwise stop. No subgroup selection or escalation.",
+        uncertainty=pool.protocol()["blocks"],
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        block_weeks=blocks.BLOCK,
+    )
+
+
+def plan(*, size=False, rank=False):
     name, qual, specification = (
         (SIZE_NAME, SIZE_QUALIFICATION, size_protocol())
         if size
         else (NAME, QUALIFICATION, protocol())
     )
+    if rank:
+        name, qual, specification = RANK_NAME, RANK_QUALIFICATION, rank_protocol()
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
     q, policy = read(ref(qual)), read(ref(h.POLICY))
@@ -150,14 +175,43 @@ def plan(*, size=False):
             link["final_archive"], link["plan"], "FINAL", name=job.NAME
         )
     spec = raw["source_spec"]
-    start = 2009 if size else 2021
+    start = 2009 if size or rank else 2021
     parts = spec["parts"][start - 2025 :]
     need(
         spec["cutoff_ns"] == decade.END and len(parts) == 2025 - start,
         "MOVE_PRIOR_SOURCE",
     )
     parent = PARENT
-    if size:
+    if rank:
+        evidence.extend(
+            lane[k] for k in ("terminal", "plan", "result", "final_archive")
+        )
+        parent = RANK_PARENT
+        lane = pool.scored.check.closed(policy, SIZE_NAME, parent)
+        prior = read(lane["plan"])
+        record = read(lane["result"])
+        need(
+            parent == policy["current_work"]["latest_terminal"]
+            and lane["result"]
+            == goal["evidence"]["post_hit_move_size"]["result"]
+            == prog["decade"]["move_size_evidence"]
+            and prior["protocol"] == size_protocol()
+            and prior["inputs"] == {**inputs, **raw["inputs"]}
+            and prior["folds"] == folds
+            and prior["label_result"] == base["result"]
+            and record["plan"] == lane["plan"]
+            and record["source_unchanged"]
+            and record["decision"]
+            == size_decision(record["pages"])
+            == dict(status="UP_EXCESS_ON_LARGE_MOVES")
+            and labels.a.first.hit.THRESHOLD == 0.5
+            and labels.native.EMA50_200_ATR_PERIOD == 14,
+            "RANK_CONTEXT",
+        )
+        diag.context.archive_verified(
+            lane["final_archive"], lane["plan"], "FINAL", name=SIZE_NAME
+        )
+    elif size:
         abort = policy[SIZE_FIRST.lower()]
         term = read(SIZE_PREDECESSOR)
         first = read(abort["plan"])
@@ -606,6 +660,97 @@ def size_coverage(groups, n):
     )
 
 
+def rank_panel(scores, net, take, slots, wt=None):
+    known = take & (net >= 0)
+    large = net[known] == 2
+    weeks = slots[known]
+    n = len(large)
+    count = int(large.sum())
+    support = all(
+        mask.sum() >= 100 and len(np.unique(weeks[mask])) >= 8
+        for mask in (large, ~large)
+    )
+    x, y = (score[known] for score in scores)
+    auc, ref_auc = (
+        pool.scored.score.w.side_metrics.exact_auc(z, large) for z in (x, y)
+    )
+    result = dict(
+        n=n, large=count, auc=auc, reference=ref_auc, supported=support, bounds=None
+    )
+    if wt is not None and support:
+        weights = np.vstack([np.ones(wt.shape[1]), wt])
+        u, v = (blocks.weighted_auc(weeks, z, large, weights) for z in (x, y))
+        need(u[0] == auc and v[0] == ref_auc, "RANK_PARITY")
+        result["bounds"] = [
+            blocks.summary(float(z[0]), z[1:], test=False) for z in (u - 0.5, u - v)
+        ]
+    return result
+
+
+def rank_page(d, b, span, slots, wt, fold, year):
+    scores = (abs(d["recent"]), span)
+    need(np.isfinite(span).all() and (span >= 0).all(), "RANK_ISSUE_RANGE")
+    net = b["net"]
+    masks = dict(all=net >= 0, up=d["side"] == 1, down=d["side"] == 2)
+    primary = {k: rank_panel(scores, net, v, slots, wt) for k, v in masks.items()}
+    months = {}
+    for m, sl in w._issue_months(d["issue"], year).items():
+        inside = np.zeros(len(net), bool)
+        inside[sl] = True
+        months[m] = {
+            k: rank_panel(scores, net, v & inside, slots) for k, v in masks.items()
+        }
+    for k, record in primary.items():
+        rows = [x[k] for x in months.values()]
+        need(
+            len(rows) == 12
+            and all(sum(y[c] for y in rows) == record[c] for c in ("n", "large")),
+            "RANK_MONTHS",
+        )
+        pairs = [y["large"] * (y["n"] - y["large"]) for y in rows]
+        record["within"] = (
+            {
+                c: float(np.average([y[c] for y in rows], weights=pairs))
+                for c in ("auc", "reference")
+            }
+            if all(pairs)
+            else None
+        )
+    groups = {
+        key: rank_panel(scores, net, mask, slots)
+        for key, mask in blocks.masks(d, fold["cuts"], fold["limits"])
+        if key.startswith(("session_", "regime_", "volatility_", "mtf_"))
+    }
+    groups["ordered"] = rank_panel(scores, net, np.isin(d["state"], [5, 6]), slots)
+    need(
+        size_coverage(
+            {k: v for k, v in groups.items() if k.startswith("regime_")},
+            primary["all"]["n"],
+        ),
+        "RANK_GROUPS",
+    )
+    return dict(primary=primary, months=months, groups=groups)
+
+
+def rank_decision(pages):
+    missing, stops = [], []
+    for year in ("2022", "2023", "2024"):
+        for side in ("all", "up", "down"):
+            x = pages[year]["primary"][side]
+            bounds = x["bounds"]
+            if not x["supported"] or not x["within"] or not bounds or not all(bounds):
+                missing.append(year + "_" + side)
+            elif min(v["lo"] for v in bounds) <= 0 or any(
+                y["auc"] <= max(0.5, y["reference"]) for y in (x, x["within"])
+            ):
+                stops.append(year + "_" + side)
+    return dict(
+        status="UNRESOLVED" if missing else "FAIL" if stops else "RANK_ONLY",
+        missing=missing,
+        stops=stops,
+    )
+
+
 def size_measure(p, guard):
     import pandas as pd
 
@@ -623,6 +768,8 @@ def size_measure(p, guard):
         *(pd.Series(prices[:, i]) for i in (1, 2, 3)), 14
     ).to_numpy()
     pages = {}
+    rank = p["name"] == RANK_NAME
+    prior = read(p["parent_result"])["pages"] if rank else None
     for key, entry in p["folds"].items():
         d = a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
         issue, rows = d["issue"], d["rows"]
@@ -669,6 +816,10 @@ def size_measure(p, guard):
             equal_ordered=int(((d["side"] == 0) & np.isin(d["state"], [5, 6])).sum()),
             next_bar=np.bincount(b["bar"] + 1, minlength=4).tolist(),
         )
+        if rank:
+            need(pages[key] == prior[key], "RANK_SIZE_PARITY")
+            span = (prices[rows, 1] - prices[rows, 2]) / atr[rows]
+            pages[key] = rank_page(d, b, span, slots, wt, fold, int(key))
     need(
         set(pages) == {"2022", "2023", "2024"}
         and not guard["denied_attempts"]
@@ -679,7 +830,7 @@ def size_measure(p, guard):
     )
     return dict(
         pages=pages,
-        decision=size_decision(pages),
+        decision=rank_decision(pages) if rank else size_decision(pages),
         model_forwards=0,
         optimizer_updates=0,
         training_authorized=False,
@@ -695,16 +846,29 @@ def size_measure(p, guard):
 
 if __name__ == "__main__":
     size = sys.argv[1:] == ["size", "run"]
-    if size:
+    rank = sys.argv[1:] == ["rank", "run"]
+    if size or rank:
         sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "MOVE_PRIOR_ENTRY")
-    q = read(ref(SIZE_QUALIFICATION if size else QUALIFICATION))
+    q = read(
+        ref(
+            RANK_QUALIFICATION
+            if rank
+            else SIZE_QUALIFICATION
+            if size
+            else QUALIFICATION
+        )
+    )
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "MOVE_PRIOR_BOOT")
-    if size:
+    if rank:
+        diag.execute(
+            RANK_NAME, RANK_PARENT, lambda: plan(rank=True), size_measure, FIREWALL
+        )
+    elif size:
         diag.execute(
             SIZE_NAME, SIZE_PREDECESSOR, lambda: plan(size=True), size_measure, FIREWALL
         )
