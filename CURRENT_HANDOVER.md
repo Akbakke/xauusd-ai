@@ -126,17 +126,37 @@ dominerende faktor i alle år ble dermed ikke oppfylt. Behold avslaget.
 Terminal `b565472d57a3`, resultat `6c09660859d2`, SOURCE 435 og FINAL 5.
 Se `paired_path_goal.evidence.post_hit_spread_variance`.
 
-**Neste steg.** Skill endret vektretning fra endret signal med de fryste
-skjulte verdiene i CLOCK_GRAD 002. Kontroller først de opprinnelige
-logitene, tidspunktene og koblingene til de seks kontrollpunktene. Ingen
-nye prognoser, modellvalg eller oppskalering.
+### Endringen i de skjulte signalene ga størst utslag
 
 [Kontroll av retningen](gx1/audit/native_m5_post_hit_spread_axis_v1.py)
-med fast rekkefølge. Mål først hva endringen i retningen på siste lags
-vekter gjør med variasjonen på de gamle skjulte verdiene. Hold deretter
-den nye retningen fast og mål resten, inkludert samspillet. Bruk samme
-måneder og uketrekk. Krev samme klart største bidrag i hvert år og samlet
-med 95 % intervall uten null. Ingen tilpasning eller valg etter utfall.
+er avsluttet og forbrukt. Behold forkastelsen av den spredte fordelingen.
+På de opprinnelige 128 signalene fra CLOCK_GRAD 002 skiftet vi først
+enhetsretning i beregningen av varians. Så holdt vi den nye retningen
+fast og målte resten. Siste ledd inkluderer samspill med ny retning og
+avrunding. Dette er én bestemt rekkefølge og ingen isolert årsak i en
+enkelt indikator, tidsramme eller nevron. Ingen prognose ble erstattet.
+
+| Andel av økningen i varians | Vektlengde | Vektretning på gamle signaler | Endret signal i ny retning |
+|---|---:|---:|---:|
+| 2022 | 44,05 % | +4,48 % | 51,47 % |
+| 2023 | 49,65 % | −7,69 % | 58,03 % |
+| 2024 | 37,81 % | −2,61 % | 64,80 % |
+| Samlet | 42,00 % | −3,73 % | 61,73 % |
+
+Siste bidrag oversteg virkningen av endret vektretning i hver måned
+og var størst av tre i 33 av 36 måneder. Alle tre års 95 % intervaller
+for differansen lå over null. Samlet differanse var 0,06320
+[0,05663, 0,06691] i varians. Alle tidligere trekk og de opprinnelige
+logitene ble kontrollert, største logitavvik 1,16 × 10⁻⁷. Uavhengig
+rekonstruksjon fra 36 månedsvarianser og seks vektnormer ga samme tall.
+190 tester. Ingen modellkall eller trening. Terminal `6618dad3f529`,
+resultat `a60632f2232c`, SOURCE 444 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_spread_axis`.
+
+**Neste steg.** Prøv ett avgrenset inngrep i den kronologiske referansens
++60-retningsskår med fryste signaler. Undersøk om felles nivå på tvers
+av de 128 verdiene ved samme utstedelse gir for mange OPP-valg. Ingen
+informasjon fra andre tidspunkter til nivåberegningen. Ingen oppskalering.
 
 ### Sekvenskontroll bestått
 
