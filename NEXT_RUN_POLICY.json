@@ -23179,7 +23179,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Prebind one paired chronological TRAIN epoch per eligible prefix from its unchanged H1_INITIAL. Compare the detached and shared larger-distance H1 first-side heads on identical starts, indicators, masks, order, optimizer and budgets. Separate clipping, compare old states to F22R/F23R/F24R. Select no checkpoints or thresholds. Require prior-locked improvement on later TRAIN years in first-direction probability, bias and both recalls with no harm to original direction, hits and reversals. Stop on drift, lost support, guard or outcome failure. No multi-epoch, DEV, TEST or trade.",
+      "next_action": "H1FRESH23R 001. One paired TRAIN epoch from untouched H1_INITIAL before 2022 and 2023 in one capped job. Match F22R and F23R at every step and every year boundary. Six inputs, 830 batches per arm, no selection. Lock h1_first_gate for all three starts before training. Stop on any deviation. No DEV, TEST, scaling or trade.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23306,7 +23306,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Prebind one paired chronological TRAIN epoch per eligible prefix from its unchanged H1_INITIAL. Compare the detached and shared larger-distance H1 first-side heads on identical starts, indicators, masks, order, optimizer and budgets. Separate clipping, compare old states to F22R/F23R/F24R. Select no checkpoints or thresholds. Require prior-locked improvement on later TRAIN years in first-direction probability, bias and both recalls with no harm to original direction, hits and reversals. Stop on drift, lost support, guard or outcome failure. No multi-epoch, DEV, TEST or trade.",
+        "current_milestone": "H1FRESH23R 001. One paired TRAIN epoch from untouched H1_INITIAL before 2022 and 2023 in one capped job. Match F22R and F23R at every step and every year boundary. Six inputs, 830 batches per arm, no selection. Lock h1_first_gate for all three starts before training. Stop on any deviation. No DEV, TEST, scaling or trade.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23550,6 +23550,19 @@
             "freshw_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
+            },
+            "h1_first_gate": {
+              "bias": "For fresh first direction, lower absolute UP call fraction minus actual UP fraction pooled, lower mean absolute monthly gap and no increase in 2024. Require no increase in 10-bin equal-width probability calibration error pooled or in 2024. Report signed bias and probability reliability monthly, separately by side.",
+              "controls": "Require exact controls on old losses, updates and support at every step and original weights, AdamW and RNG at every year boundary. Require matching first steps and direct new shared gradients from step two, plus all 16 specialist groups at step three. Stop on failed mechanical, identity or safety check. Checkpoint annually for recovery only.",
+              "hypothesis": "After one chronological epoch, backpropagating the first-side loss at one closed H1 ATR14 through the shared sequence improves probability, balance and both directions versus the identical detached head.",
+              "later": "Final weights only. Compare on matched mature later TRAIN rows in 2022, 2023 and 2024, strict 24h maturity and original frozen yearly validation axes. These years were used in development. No validation-year labels in priors, fitting, normalization or selection. No cutoff search or intermediate evaluation.",
+              "pair": "Three H1_INITIAL starts, identical chronology F22R, F23R, F24R, controls and trials from scratch. Original three losses, all 288 leads, five clocks, eight families and D1 retained. Same fresh BCE per nominal 256, optimizer, dropout draws and separate fresh clipping. Only the gradient from the fresh head into the shared sequence differs. No WARM state used.",
+              "preserve": "Apply existing one_epoch_gate preservation checks to the original heads versus chronological controls. No increase pooled or in 2024 for Brier and log loss on the original +5 to +60 direction. Also compare first-side Brier after an observed 15 minute change of at least one H1 ATR14 already closed at the earlier M5 issue separately for each sign. No increase pooled or in 2024 for either sign. Report future opposite touches separately from first-side forecasts and retain FLAT, both recalls, first hits and ordered reversals.",
+              "primary": "UP-first Brier and log loss must improve against both detached and pre-cut fit prevalence, pooled and in 2024 and at least one earlier year. Require pooled 95% one-sided upper bounds below zero on all four paired differences. AUC and balanced accuracy must beat 0.5 and detached pooled and in 2024. Strict UP above 0.5, DOWN otherwise. Report ties. Both recalls positive in every year and no lower than detached pooled and in 2024.",
+              "sample": "At every eligible closed M5, use the current close and one latest fully closed H1 Wilder ATR14 at or before the issue over the next twelve M5 bars. Forecast before checking outcomes. Primary UP given complete coverage and a unique first. Report incomplete, neither, tied, both orders, UP and DOWN occurrence and support separately. Preserve the old FLAT definition. No implied trade entry, stop, hold duration or hit probability from this conditional score.",
+              "stop": "All primary, balance, preservation and support criteria are conjunctive. Any failure closes this candidate for scaling. No rescue by filter, threshold, seed or another epoch. No multi-epoch, DEV or TEST under these plans. Reused DEV, independent confirmation and net value after all costs remain separate later gates. No trade or promotion.",
+              "support": "For primary directional comparisons require at least 100 actual and 100 forecast instances of each side across at least eight UTC weeks apiece in each year and arm. For each prior-move sign require both actual classes on at least 100 rows and eight weeks per year. Unsupported required panels are unresolved and stop escalation. No feature, subgroup or time-window selection.",
+              "uncertainty": "Use paired resampling of whole UTC weeks in contiguous four-week blocks within each year, 10000 draws, seed 20261221. Keep overlapping M5 issues together. Report yearly and monthly counts and original frozen trend, volatility, session and timeframe groups. Preserve the prior Holm-corrected harm test. No claims of independent discovery from reused data."
             },
             "h1_fresh_mechanics_gate": {
               "change": "Reuse the frozen larger-distance H1_INITIAL targets, original F22W, F23W and F24W visits, all clocks and families. Same paired AdamW recipe. The only difference within each pair is whether the first-direction loss updates the shared encoder.",
@@ -86790,7 +86803,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Prebind one paired chronological TRAIN epoch per eligible prefix from its unchanged H1_INITIAL. Compare the detached and shared larger-distance H1 first-side heads on identical starts, indicators, masks, order, optimizer and budgets. Separate clipping, compare old states to F22R/F23R/F24R. Select no checkpoints or thresholds. Require prior-locked improvement on later TRAIN years in first-direction probability, bias and both recalls with no harm to original direction, hits and reversals. Stop on drift, lost support, guard or outcome failure. No multi-epoch, DEV, TEST or trade.",
+    "next_action": "H1FRESH23R 001. One paired TRAIN epoch from untouched H1_INITIAL before 2022 and 2023 in one capped job. Match F22R and F23R at every step and every year boundary. Six inputs, 830 batches per arm, no selection. Lock h1_first_gate for all three starts before training. Stop on any deviation. No DEV, TEST, scaling or trade.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -108321,7 +108334,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Prebind one paired chronological TRAIN epoch per eligible prefix from its unchanged H1_INITIAL. Compare the detached and shared larger-distance H1 first-side heads on identical starts, indicators, masks, order, optimizer and budgets. Separate clipping, compare old states to F22R/F23R/F24R. Select no checkpoints or thresholds. Require prior-locked improvement on later TRAIN years in first-direction probability, bias and both recalls with no harm to original direction, hits and reversals. Stop on drift, lost support, guard or outcome failure. No multi-epoch, DEV, TEST or trade.",
+  "next_action": "H1FRESH23R 001. One paired TRAIN epoch from untouched H1_INITIAL before 2022 and 2023 in one capped job. Match F22R and F23R at every step and every year boundary. Six inputs, 830 batches per arm, no selection. Lock h1_first_gate for all three starts before training. Stop on any deviation. No DEV, TEST, scaling or trade.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

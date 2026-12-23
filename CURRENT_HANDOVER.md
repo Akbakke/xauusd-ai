@@ -37,12 +37,23 @@ besto. De tre parene gjenskapte alle oppdateringer fra steg 2
 i en ny prosess. Ingen hel epoke eller senere prognoser med
 den større avstanden ennå.
 
-**Neste kontroll.** Bind sammenligningen på senere TRAIN-år før
-en kontrollert epoke per deling og arm. Bruk H1_INITIAL fra start,
-samme rekkefølge og treningsbudsjett som F22R, F23R og F24R.
-Krev bedre retning, mindre OPP-skjevhet, bevar første treff,
-vendinger og alle tidshorisonter. Ingen valg av terskel eller
-mellomvekter. TEST forseglet.
+**Låst kontroll.** [H1FRESH23R 001](gx1/audit/native_m5_post_hit_fresh_plan_v1.py)
+samler én kronologisk epoke før 2022 og 2023. To armer, 830
+oppdateringer per arm. H1FRESH24R 001 krever egen plan og
+godkjent første jobb før de siste 831. Begge starter fra H1_INITIAL
+uten WARM-vekter. Samme oppskrift og klokke som kontrollene
+F22R, F23R og F24R. Stopp ved avvik. Forrige sammenligning
+brukte 10 511 og 10 421 s. 153 målrettede tester besto.
+
+**Vurdering låst før trening.** Se `h1_first_gate`. Bruk kun
+sluttvektene på påfølgende TRAIN-år. Krev lavere Brier og logaritmisk
+tap mot kontroll og tidligere grunnrate, bedre skille mellom
+retningene, mindre skjevhet og bevarte øvrige mål. Sjekk for
+forverring separat etter foregående oppgang og nedgang.
+Første retning er betinget av et entydig treff i en full time.
+Bruk sist lukkede H1-ATR14 ved hver M5 og ved starten av
+foregående bevegelse. Ingen ny terskel for FLAT. Ingen
+oppskalering hvis krav eller datadekning svikter.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

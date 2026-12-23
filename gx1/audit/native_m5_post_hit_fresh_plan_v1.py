@@ -28,7 +28,7 @@ def cold_inputs(prior, trajectory, role="freshc"):
 
 
 def fit_files(role, base):
-    keys = training.EPOCHS[role]
+    keys = training.FIT_EPOCHS[role]
     schedules = base["schedules"]
     years = list(range(2021, int(keys[-1][:4])))
     need(
@@ -61,8 +61,8 @@ def receipt(policy, goal, role, refs):
 def controls(policy, goal, base, role):
     """Match all visits against the original chronology without opening old weights."""
     visits, results, refs = {}, {}, []
-    full = role in run.FRESH_FIT
-    for key in training.EPOCHS.get(role, initial.CONTROLS):
+    full = role in training.FIT_EPOCHS
+    for key in training.FIT_EPOCHS.get(role, initial.CONTROLS):
         cut = initial.CONTROLS[key][0].CUT
         control = f"f{cut % 100}" + ("r" if full else "w")
         plan, out, results[key] = receipt(policy, goal, control, refs)
@@ -82,16 +82,18 @@ def controls(policy, goal, base, role):
     return visits, results, refs
 
 
-def require_mechanics(policy, goal, base, start, refs, fit_recipe):
+def require_mechanics(policy, goal, base, start, refs, fit_recipe, *, h1=False):
     """Use the verified replay as evidence only. No rehearsal states enter fit."""
-    wp, warm, wr = receipt(policy, goal, "freshw", refs)
-    cp, cold, cr = receipt(policy, goal, "freshc", refs)
+    roles = run.H1_FRESH if h1 else run.FRESH
+    item = goal["evidence"]["post_hit_h1_initial" if h1 else "post_hit_fresh_initial"]
+    wp, warm, wr = receipt(policy, goal, roles[0], refs)
+    cp, cold, cr = receipt(policy, goal, roles[1], refs)
     tr = warm["trajectory"]
     recipe = training.recipe()
     changes = {"role", "full_epoch", "order", "checks", "checkpoint_unit", "checkpoint_after"}
     need(
-        wp["previous_result"] == tr["initial_result"] == goal["evidence"]["post_hit_fresh_initial"]["result"]
-        and tr["initial_plan"] == goal["evidence"]["post_hit_fresh_initial"]["plan"]
+        wp["previous_result"] == tr["initial_result"] == item["result"]
+        and tr["initial_plan"] == item["plan"]
         and cp["previous_result"] == wr
         and tr == cold["trajectory"] and tr["post_hit_recipe"] == recipe
         and fit_recipe.keys() == recipe.keys()
@@ -116,10 +118,11 @@ def require_mechanics(policy, goal, base, start, refs, fit_recipe):
 
 
 def make(role):
-    need(role in run.FRESH + run.H1_FRESH + run.FRESH_FIT, "FRESH_ROLE")
-    h1 = role in run.H1_FRESH
+    h1 = role in run.H1_FRESH + run.H1_FRESH_FIT
     warm, cold_role = run.H1_FRESH if h1 else run.FRESH
-    full = role in run.FRESH_FIT
+    fits = run.H1_FRESH_FIT if h1 else run.FRESH_FIT
+    full = role in fits
+    need(full or role in (warm, cold_role), "FRESH_ROLE")
     cold = role == cold_role
     name = run.ROLES[role]
     ctx = boot.passage_boot(name)
@@ -184,17 +187,18 @@ def make(role):
         visits=visits, controls=matched, post_hit_recipe=q["recipe"],
     )
     if full:
-        cold_result = require_mechanics(policy, goal, base, start, refs, q["recipe"])
-        gate = program["decade"]["fresh_first_gate"]
+        cold_result = require_mechanics(policy, goal, base, start, refs, q["recipe"], h1=h1)
+        gate = program["decade"][tag + "_first_gate"]
         need(isinstance(gate, dict) and gate and gate == q["evaluation"], "FRESH_FIT_GATE")
         trajectory["evaluation"] = gate
-        if role == run.FRESH_FIT[0]:
+        if role == fits[0]:
             need(parent["result"] == cold_result, "FRESH_FIT_PARENT")
         else:
             previous = read(parent["plan"])
             need(
-                previous["role"] == run.FRESH_FIT[0]
+                previous["role"] == fits[0]
                 and previous["previous_result"] == cold_result
+                and previous["trajectory"]["initial_result"] == trajectory["initial_result"]
                 and previous["trajectory"]["evaluation"] == gate
                 and previous["trajectory"]["post_hit_recipe"] == trajectory["post_hit_recipe"],
                 "FRESH_FIT_PAIR",

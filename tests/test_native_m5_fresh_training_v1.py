@@ -17,7 +17,17 @@ w = post.w
 
 
 @pytest.mark.parametrize(
-    "role", ["freshw", "freshc", "fresh23r", "fresh24r", "h1freshw", "h1freshc"]
+    "role",
+    [
+        "freshw",
+        "freshc",
+        "fresh23r",
+        "fresh24r",
+        "h1freshw",
+        "h1freshc",
+        "h1fresh23r",
+        "h1fresh24r",
+    ],
 )
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
     assert run.FRESH == ("freshw", "freshc")
@@ -32,6 +42,15 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
     )
     assert tuple(run.ROLES[k] for k in run.FRESH) == tuple(run.boot.FRESH)
     assert run.FRESH_FIT == ("fresh23r", "fresh24r")
+    assert run.H1_FRESH_FIT == ("h1fresh23r", "h1fresh24r")
+    assert (
+        [run.ROLES[k] for k in run.H1_FRESH_FIT]
+        == list(run.boot.H1_FRESH_FIT)
+        == [
+            "M5_FIRST_PASSAGE_H1FRESH23R_20261223_001",
+            "M5_FIRST_PASSAGE_H1FRESH24R_20261223_001",
+        ]
+    )
     assert tuple(run.ROLES[k] for k in run.FRESH_FIT) == tuple(run.boot.FRESH_FIT)
     path = str(run.side(run.ROLES[role], "PLAN"))
     ref = dict(path=path, sha256="1" * 64)
@@ -47,7 +66,11 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         **{"GX1_TRAINER_" + k: str(v) for k, v in run.limits(role).items()},
     }
     args = ["--plan-json", path, "--plan-sha256", ref["sha256"]]
-    roles = next(g for g in (run.FRESH, run.H1_FRESH, run.FRESH_FIT) if role in g)
+    roles = next(
+        g
+        for g in (run.FRESH, run.H1_FRESH, run.FRESH_FIT, run.H1_FRESH_FIT)
+        if role in g
+    )
     other = roles[1 - roles.index(role)]
     for dry in (False, True):
         argv = args + (["--preflight"] if dry else [])
@@ -126,14 +149,21 @@ def test_single_epoch_keeps_the_rehearsed_method():
 
 
 @pytest.mark.parametrize(
-    "role, cuts, budget", [("fresh23r", (2022, 2023), 830), ("fresh24r", (2024,), 831)]
+    "role, cuts, budget",
+    [
+        ("fresh23r", (2022, 2023), 830),
+        ("fresh24r", (2024,), 831),
+        ("h1fresh23r", (2022, 2023), 830),
+        ("h1fresh24r", (2024,), 831),
+    ],
 )
 def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
     from tests.test_native_m5_post_hit_prefix_training_v1 import schedule
     from tests.test_native_m5_post_hit_ten_training_v1 import schedule as decade
 
     keys = tuple(f"{cut}_recent" for cut in cuts)
-    assert fresh.EPOCHS[role] == keys and fresh.BUDGET[role] == budget
+    assert set(fresh.EPOCHS) == set(run.FRESH_FIT)
+    assert fresh.FIT_EPOCHS[role] == keys and fresh.BUDGET[role] == budget
     schedules = {
         "2022_recent": schedule(),
         "2023_recent": decade()[6:8],
@@ -181,6 +211,47 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
     schedules[keys[-1]][-1]["batches"] += 1
     with pytest.raises(ValueError, match="FRESH_FIT_FILES"):
         plan.fit_files(role, base)
+
+
+def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch):
+    initial = dict(plan="h1_plan", result="h1_start")
+    goal = dict(evidence=dict(post_hit_h1_initial=initial))
+    base = dict(initial_sha256={}, inputs={"fresh": "h1_labels"})
+    start = dict(arms={k: dict(fresh_sha256=k) for k in fresh.FILES})
+    tr = dict(
+        initial_result=initial["result"],
+        initial_plan=initial["plan"],
+        initial_sha256={},
+        fresh_sha256={k: k for k in fresh.FILES},
+        post_hit_recipe=fresh.recipe(),
+    )
+
+    def receipt(policy, goal, role, refs):
+        assert role in ("h1freshw", "h1freshc")
+        cold = role == "h1freshc"
+        parent = "warm" if cold else initial["result"]
+        state = dict(checkpoint_sha256="two", final_sha256="four", cursor=4)
+        fold = dict(state, steps=[3, 4] if cold else [1, 2, 3, 4])
+        out = dict(
+            state,
+            trajectory=tr,
+            optimizer_updates=12 if cold else 24,
+            full_epoch=False,
+            replay_exact=cold,
+            folds=dict.fromkeys(fresh.FILES, fold),
+        )
+        return (
+            dict(previous_result=parent, inputs=base["inputs"]),
+            out,
+            "cold" if cold else "warm",
+        )
+
+    monkeypatch.setattr(plan, "receipt", receipt)
+    args = {}, goal, base, start, [], fresh.recipe(True)
+    assert plan.require_mechanics(*args, h1=True) == "cold"
+    tr["initial_plan"] = "m5_plan"
+    with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
+        plan.require_mechanics(*args, h1=True)
 
 
 def test_epoch_reference_requires_the_correct_year_and_final_checkpoint():

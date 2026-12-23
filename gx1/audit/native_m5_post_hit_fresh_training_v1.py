@@ -18,6 +18,9 @@ FILES = {key: f"FRESH_{key[:4]}.npz" for key in initial.CONTROLS}
 
 EPOCHS = {"fresh23r": ("2022_recent", "2023_recent"), "fresh24r": ("2024_recent",)}
 BUDGET = {"fresh23r": 830, "fresh24r": 831}
+# The original scorer iterates EPOCHS for M5 only.
+FIT_EPOCHS = EPOCHS | {"h1" + k: v for k, v in EPOCHS.items()}
+BUDGET.update({"h1" + k: v for k, v in BUDGET.items()})
 
 
 def checkpoint(key, year=None):
@@ -393,9 +396,10 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    warm, cold_role = fold.run.H1_FRESH if role in fold.run.H1_FRESH else fold.run.FRESH
-    cold, full = role == cold_role, role in EPOCHS
-    keys = EPOCHS.get(role, tuple(FILES))
+    h1 = role in fold.run.H1_FRESH + fold.run.H1_FRESH_FIT
+    warm, cold_role = fold.run.H1_FRESH if h1 else fold.run.FRESH
+    cold, full = role == cold_role, role in FIT_EPOCHS
+    keys = FIT_EPOCHS.get(role, tuple(FILES))
     budget = BUDGET[role] if full else 2 if cold else 4
     need(
         (full or role in (warm, cold_role))
