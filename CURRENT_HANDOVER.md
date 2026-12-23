@@ -21,12 +21,12 @@ sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
 trening er kvalifisert. Behold de kronologiske referansene.
 
-**Nyeste kontroll.** Rangering mot egne eldre prognoser ved steg
-1 109 skilte ikke stabilt mellom OPP og NED i gjenbrukt DEV. Se
-DEV_RANK nedenfor. I 2025 og H1 2026 varierte månedlig andel OPP-valg
-mer enn den faktiske OPP-andelen. Behold avslaget på spredt fordeling
-og på fjerning av fellesnivået. Neste kontroll gjelder kun fryste
-TRAIN-prognoser. Ingen uavhengig prognosefordel eller netto påvist.
+**Nyeste kontroll.** Etter en oppgang ga de kronologiske modellene
+lavere sannsynlighet for neste oppgang. Også den observerte andelen
+oppganger var lavere. Ingen stabil forskjell mellom neste OPP og NED
+innen hver tidligere retning. Se PAST_MOVE. Gjenbrukt DEV viste heller
+ingen stabil rangering ved steg 1 109. Neste kontroll gjelder kun TRAIN.
+Ingen uavhengig prognosefordel eller netto påvist.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -280,24 +280,65 @@ Gjenskapt begge punktmål fra månedssummer og tolv separate faser.
 SOURCE 420 og FINAL 5. Ingen modellkall, oppdateringer eller TEST.
 Se `paired_path_goal.evidence.post_hit_dev_rank`.
 
-**Neste steg.** Undersøk om skåren gjenspeiler bevegelsen som
-akkurat er avsluttet. Bruk de tre kronologiske TRAIN-filene for
-2022–2024. Ved tid t er utfallet fra t−55 til t kjent fra prognosen
-utstedt ved t−60. Mål hvor godt skåren skiller neste OPP og NED
-innen hver av de to foregående retningene. Lås krav til dekning,
-usikkerhet og stopp før måling. Ingen endring av modell, trening,
-terskel, DEV, TEST eller oppskalering i denne kontrollen.
+### Forrige retning skilte prognosene tydeligere enn neste retning
 
-[PAST_MOVE](gx1/audit/native_m5_post_hit_past_move_v1.py) sammenligner
-snittet av P(OPP) for OPP og NED ved samme utstedelser. Kall forskjellen
-etter forrige utfall P og etter neste utfall F. Krev at intervallene for
-både P−F og P+F ligger på samme side av null i alle tre år og samlet
-for å konkludere med sterkere sammenheng med fortiden. Sjekk separat
-om F er positivt innen både forrige OPP og forrige NED, med nedre
-grense over null i alle år og samlet og positive punktmål i alle
-tolv samlede faser. 10 000 felles trekk av fireukersblokker innen år.
-Krev minst 100 faktiske utfall og 100 valg av hver retning over minst
-åtte uker innen hver tidligere retning. Ingen utvelgelse av grupper.
+[PAST_MOVE](gx1/audit/native_m5_post_hit_past_move_v1.py) er avsluttet
+og forbrukt. Ved utstedelse t er bevegelsen fra t−55 til t kjent.
+Vi hentet denne fra utfallet til prognosen utstedt nøyaktig ved t−60
+i samme år. Neste utfall er fra t+5 til t+60. Blant 203 026 kjente
+ulike utfall manglet 9 290 en slik tidligere rad. 167 hadde lik pris og
+4 ukjent utfall tidligere. 193 565 med begge retninger kjent.
+
+Tabellen viser forskjeller i prosentpoeng. Første kolonne med mål er
+faktisk OPP-andel etter oppgang minus etter nedgang. P måler tilsvarende
+forskjell i modellens gjennomsnittlige P(OPP). F er gjennomsnittlig
+P(OPP) før faktisk oppgang minus før faktisk nedgang.
+
+| Senere TRAIN | Antall | Faktisk forskjell | P | F | F etter OPP | F etter NED |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 64 553 | −1,4053 | −0,8091 | +0,0071 | −0,0233 | +0,0139 |
+| 2023 | 64 379 | −2,1394 | −1,2121 | +0,0756 | +0,0384 | +0,0610 |
+| 2024 | 64 633 | −1,9117 | −0,9686 | +0,0549 | +0,0428 | +0,0295 |
+| Samlet | 193 565 | −1,7476 | −0,9481 | +0,0905 | +0,0621 | +0,0861 |
+
+**To adskilte resultater.** P−F og P+F hadde begge øvre 97,5-persentil
+under null i alle år og samlet. Prognosene skilte tydeligere etter
+forrige enn etter neste retning. Det er ikke grunnlag for å fjerne
+signalet. I 2024 fulgte ny oppgang i 51,30 % etter OPP og 53,21 %
+etter NED. Modellens snitt var 51,55 % og 52,52 %. Ingen regel om
+alltid å velge motsatt retning.
+
+**Stabilt skille innen tidligere retning strøk.** Begge intervaller
+dekket null i hvert av de tre årene. Samlet F etter OPP var +0,0621
+[+0,0067, +0,1182] og etter NED +0,0861 [+0,0364, +0,1490].
+Begge positive i 17 av 36 måneder og i alle tolv samlede faser.
+10 000 felles trekk av fireukersblokker innen år. Egen avstemming av
+alle måneder og faser. Beskrivende oppdeling av samlet F etterpå ga
++0,04472 mellom år, +0,01859 mellom tidligere retninger innen år og
++0,02724 innen samme år og tidligere retning. År og modell følger
+hverandre. Ingen årsaksslutning.
+
+I 2024 var OPP-skjevheten fortsatt +39,39 poeng på disse radene.
+Treff på OPP 92,03 %, NED 8,86 %, balansert 50,44 %, AUC 0,51039.
+Svakeste av 14 tilstrekkelig dekkede grupper i 2024 etter laveste
+betingede F var DUUUU, −0,0868 etter OPP på en gruppe med 4 192
+rader. Samlet var DUDDU svakest, −0,3417 etter OPP på en gruppe
+med 1 673 rader. Beskrivende, ingen utvelgelse. Første treff og begge
+vendinger avstemt mot de opprinnelige tabellene. Ingen modellendring.
+
+185 tester. Terminal `97c64c0bac2e`, resultat `8bbe1eb58ca5`,
+SOURCE 431 og FINAL 5. Ingen modellkall, oppdatering, DEV-data
+eller TEST. Se `paired_path_goal.evidence.post_hit_past_move`.
+
+**Neste steg.** Lås én enkel referanse for +60 før ny trening.
+Beregn andelen OPP blant ulike utfall separat etter forrige OPP og
+NED i tidligere modne TRAIN-rader fra 2021 før hvert prøveår.
+Verifiser t−55 og t mot faktisk tilgjengelige sluttkurser. Ved
+manglende eller lik tidligere pris behold uendret grunnrate for
+delingen. Sammenlign på identiske rader mot opprinnelig grunnrate
+og fryst kronologisk modell, med Brier, loggtap, skjevhet og treff
+på begge sider. Ingen korreksjon lagt til modellens skårer. Ingen
+ny nettverkstrening, DEV, TEST eller oppskalering i denne kontrollen.
 
 ### Sekvenskontroll bestått
 
