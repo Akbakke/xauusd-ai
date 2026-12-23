@@ -4,7 +4,7 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 22. desember 2026 UTC
+## Status 23. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
@@ -15,10 +15,11 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 ### Sammendrag til neste agent
 
 **Status ved overlevering.** Ingen aktiv eller klargjort
-jobb. Siste engangsplan er fullført og forbrukt. Ingen ny modell er
-trent med den spredte fordelingen. Det er fortsatt uavklart om den
-forbedrer retning. Verken robust prognosefordel eller økonomisk edge er
-påvist. Ingen ny trening er kvalifisert, heller ikke 30 epoker.
+jobb. Siste engangsplan er fullført og forbrukt. Tre modeller med spredte
+treningsrader er fryst etter én epoke hver. Gjenopptak er kontrollert.
+Neste steg er å sammenligne dem med de kronologiske modellene på
+identiske senere TRAIN-rader. Verken robust prognosefordel eller
+økonomisk edge er påvist. Ingen ny trening er kvalifisert.
 
 **Hovedproblemet er generalisering og for mange OPP-valg.** I andre
 halvår 2024 fanget kortmodellen 63 av 2 006 nedganger under H1-nedtrend.
@@ -31,9 +32,9 @@ er forkastet. Se resultatene nedenfor.
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
 tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
 Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
-kl. 23.55 UTC. Omtrent 176 og 175 dager før denne overleveringen.
+kl. 23.55 UTC. Omtrent 177 og 176 dager før denne overleveringen.
 Siste TRAIN-prognose var 30.12.2024 kl. 23.55 UTC og siste modning
-31.12 kl. 23.55 UTC, omtrent 722 og 721 dager tidligere.
+31.12 kl. 23.55 UTC, omtrent 723 og 722 dager tidligere.
 Ingen urørt nyere periode utenfor TEST er kvalifisert. Ved kald start
 trengs minst 471 lukkede D1-stolper. Se `paired_path_goal.evidence.fresh_d1_history`.
 
@@ -62,19 +63,29 @@ kontrollsummer eksakt. 886,5 sekunder, terminal `d1f7f8208597`, resultat
 | 2023 | 2021–2022 | 141 736 | 554 | `post_hit_f23r` |
 | 2024 | 2021–2023 | 212 420 | 831 | `post_hit_f24r` |
 
-Neste steg er egen WARM og separat COLD, først for 2022. Først etter
-eksakt gjenopptak kan én kontrollert epoke starte fra opprinnelig start.
-Bind målekrav før trening. Behold samme budsjett, hyperparametere og frø.
-Flytt kun ferdige sekvenser med klokke og mål etter modningskuttet. Dropout
-kan gi andre masker per rad. Hold 2022–2024 fra hverandre i vurderingen.
+### Kontrollert trening gjennomført
 
-Den registrerte kontrollerte sammenligningen bruker S22, S23 og S24 i
-tidsrekkefølge. Hver har egen W, C og R med henholdsvis fire, to og
-276/554/831 steg. Ved feil stopper kjeden. Siste kontrollpunkt velges
-på forhånd. Én og samme fordeling fra `post_hit_interleave` brukes i
-alle tre periodene. Se `evaluation(spread=True)` i
+Alle ni engangsplanene S22, S23 og S24 med W, C og R er fullført og
+arkivert. I alle tre periodene reproduserte separat COLD begge stegene
+fra steg to i WARM, inkludert årets siste gruppe på 190, 199 og 28
+rader, vekter, AdamW og RNG. Hver R startet fra opprinnelig INITIAL.
+Samme frø, budsjett og hyperparametere som kontrollen. Bare fordelingen
+av ferdige sekvenser er endret. Dropout følger posisjon i gruppen.
+
+| Fryst modell | Steg | Sekunder | Terminal, SHA-256-prefiks |
+|---|---:|---:|---|
+| S22R | 276 | 1 780,1 | `ba70c84476b6` |
+| S23R | 554 | 3 572,5 | `5b094e8493b5` |
+| S24R | 831 | 5 329,7 | `bf76fdf94075` |
+
+Alle åtte familier har målte vektendringer i både lokal og
+tverrgående behandling. Dette beviser ingen prognosefordel.
+Se `paired_path_goal.evidence.post_hit_s22w` til `post_hit_s24r`.
+Ingen DEV eller TEST brukt. Ingen kjøring kan gjenbrukes som startplan.
+
+Kravene ble låst før første oppdatering i `evaluation(spread=True)` i
 [gjenopptak og trening](gx1/audit/native_m5_post_hit_prefix_training_v1.py).
-Kravene bindes ved kvalifisering før første oppdatering. På de samme senere
+På de samme senere
 TRAIN-parene kreves mindre absolutt OPP-skjevhet og bedre balansert treff
 samlet og i 2024. Ingen svekkelse i treff på noen side, antall riktige,
 rangering, Brier, loggtap eller kontrollmålene for kort retning, første
@@ -91,8 +102,7 @@ neste kontroll. Ingen handel eller utrulling.
 ### Langsiktig mål for markedsretning
 
 Operatørbestilling 22.12.2026. Kontroller fordelingen og etterprøv resultatet.
-Ved bestått kontroll går arbeidet videre til WARM, COLD og deretter
-kontrollert trening. Rett OPP-skjevheten uten å miste senere treff på
+Sekvenskontroll, WARM, COLD og én kontrollert epoke er gjennomført. Rett OPP-skjevheten uten å miste senere treff på
 noen side. Målet er stabil retning med alle genuine indikatorer og mange
 epoker på alle kvalifiserte TRAIN-år. Øk omfanget bare med støtte i målingene.
 Ingen handelsadgang.
