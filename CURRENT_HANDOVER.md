@@ -32,26 +32,19 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1CAL 003](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
-testet direkte DI fra alle fem tidsrammer ved valg av første side.
-45 flere riktige på 25 210 senere TRAIN-vinduer. Ni færre i 2024.
-Brier var høyere enn ved bruk av den tidligere grunnraten hvert år.
-Forkastet som endring. Ingen av de tre justeringene tas videre.
-H1READ 003 er fortsatt referansen. Ingen oppskalering.
+**Nyeste kontroll.** [H1CAL 004](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+fant 9 154 ulike kombinasjoner av første treffstolpe og side på
+25 125 treningsrader. Lik samlet vekt per treff ga 471 færre
+riktige førstetreff i senere TRAIN. Alle tre år ble svakere.
+Forkastet. Avslutt justeringene av H1READ 003. Behold referansen.
 
-**Neste kontroll.** [H1CAL 004](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
-skal først telle hvor ofte ulike M5-utstedelser deler både første
-treffstolpe og retning. Krev samsvar mellom prisbanen og opptelling
-fra klokkeslett før oppdatering i noen av årene. Ved gjentakelser
-får hver kombinasjon lik samlet vekt i tidligere TRAIN. Behold alle
-rader, totalvekten, grunnraten, normaliseringen, samme styrke på
-regulariseringen og øvrige betingede modeller fra H1READ 003.
-
-Mål uvektet på samme senere halvår med ny time hver M5. Krev lavere
-skjevhet og tap, bedre rangering og bevarte treff begge veier. Se
-h1cal_004_gate for parede grenser og krav til vendinger og grupper.
-Ingen ny sekvenstrening, DEV, TEST eller handel. Forrige jobb tok 38 s.
-Modellgrense 870 s.
+**Neste kontroll.** Flytt målet for de større bevegelsene til
+selve sekvensmodellen. Endre kun avstanden i FRESH_FIRST fra én
+M5-ATR14 til én sist lukket H1-ATR14. Samme start ved hver M5,
+tolv nye stolper, ingen omvekting. Kvalifiser fasit og gradienter
+for alle tre modne TRAIN-delinger samlet. Krev ny INITIAL og
+matchet WARM og COLD før kontrollert trening. Ingen oppskalering,
+DEV, TEST eller handel.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -103,6 +96,48 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Teller samme første treff flere ganger i overlappende timer?
+
+[H1CAL 004](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+sammenholdt første treff i prisbanen med målklokken i tidligere
+TRAIN. M5-tidspunkt og side definerer en treffgruppe. Samme
+tidspunkt i motsatt retning gir en egen gruppe. 3 862 av 9 154
+grupper hadde én rad. 119 hadde tolv. En gruppe er ingen garanti
+for et uavhengig utfall. Alle rader ble beholdt. Kun vekten
+i tapet for første retning ble endret. Beholdt opprinnelig samlet
+vekt, grunnrate, standardisering og styrke på regulariseringen.
+Ingen av de tre tidligere justeringene ble brukt.
+
+| År | Tidligere rader / grupper | Senere AUC før → etter | Endring riktige OPP / NED | Endring totalt |
+|---|---:|---:|---:|---:|
+| 2022 | 8 337 / 2 997 | 0,514 → 0,482 | −34 / −163 | −197 |
+| 2023 | 8 445 / 3 118 | 0,505 → 0,484 | +117 / −279 | −162 |
+| 2024 | 8 343 / 3 039 | 0,538 → 0,531 | −267 / +155 | −112 |
+
+**Uvektet måling hvert femte minutt.** 13 105 → 12 634 riktige
+av 25 210 entydige førstetreff. Samme senere TRAIN som H1READ 003.
+I 2024 var faktisk OPP først 49,49 %. Valgt OPP falt fra 48,59 til
+43,70 %. Treff på OPP falt fra 52,24 til 45,99 %, mens treff på NED
+steg fra 54,99 til 58,54 %. Spennet i OPP-valg mellom årene gikk
+fra 17,91 til 8,34 prosentpoeng mot 0,98 observert. Mindre absolutt
+avvik i 13 av 18 måneder. Lavere Brier i bare fem. Svakeste måned
+var september 2023 med beskrivende AUC 0,410. Av 58 dekkede
+markedsgrupper hadde 32 svakere rangering og høyere tap på begge
+mål. Svakest var mtf_DDDDU i 2023 med AUC 0,406.
+
+Begge tap for motsatt treff etter et stort utslag siste kvarter
+falt i alle seks sammenligninger. Begge øvre 95 % grenser var
+under null bare for NED i 2022 og OPP i 2023. 10 000 parede
+fireukerstrekk. 127 stoppunkter etter h1cal_004_gate. Separat
+22 opprinnelige krav sviktet mot tilsvarende vektet M5-kontroll.
+Ingen nye sekvensvekter, urørt bekreftelse eller økonomimåling.
+
+28 fokuserte tester og tre syntetiske år. Kontrollert mot
+enhetsvekter, separat utregnet gradient, antall treff per gruppe,
+første tap, seks uendrede regulariseringsstyrker og begge sett
+stoppkrav. 39,2 s. Kilde a3dbfd967, terminal 2879c529da4f,
+resultat 3c5684437d06, SOURCE 527, FINAL 11. Se post_hit_h1cal_004.
 
 ### Hjalp direkte DI på alle fem tidsrammer for første retning?
 
