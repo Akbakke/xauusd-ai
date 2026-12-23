@@ -21,30 +21,30 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** MREAD 002 besto for størrelse. Direkte læring
-av minst én M5-ATR fra +5 til +60 ga bedre rangering enn siste kjente
-M5-spenn i alle 18 senere TRAIN-måneder. Ingen endring i retning.
-I andre halvår 2024 traff den opprinnelige modellen bare 10,29 % av
-nedgangene blant store bevegelser. Ikke øk antall epoker.
+**Mål presisert 23. desember.** Ved hver ny lukket, kvalifisert M5
+skal GX1 anslå sannsynlighet for bevegelse opp og ned fra nå og 60
+minutter fram. Begge kan skje. Startpunkt og slutt flyttes ved hver
+vurdering. Ta med første fem minutter. Behold første side, tidspunkt,
+motbevegelse, vendinger, alle fem tidsrammer og 288 horisonter.
 
-**Mål presisert 23. desember.** Ved hver ny lukket M5-stolpe skal
-GX1 beregne sannsynlighet for bevegelse opp og ned fra nå og 60 minutter
-fram. Begge kan skje. Første fem minutter er med. Startpunkt og slutt
-flyttes ved hver ny vurdering. Tidligere sluttmål fra +5 til +60 og
-første grenser fra +5 beholdes som egne referanser.
+**Nyeste kontroll.** MOVE_ABSTAIN 001 er fullført og forbrukt.
+Hovedmålet er oppdatert i `paired_path_goal.direction_program.objective`.
+Modellen utsteder prognoser ved M5, men måler første treff og vending
+fra +5. Sluttmålet ved +60 er også relativt til +5. Ved én M5-ATR
+endret timeutfallet kategori på 29,45 % av komplette vinduer fra de
+tre senere TRAIN-halvårene ved måling fra nå. Modellen er ennå ikke
+trent for dette korrigerte målet. Forkast fast avståelse fra MREAD
+som rettelse av retningsskjevhet. Ikke øk epoketallet.
 
-**Låst kontroll.** MOVE_ABSTAIN 001. Samme senere halvår og låste
-MREAD-vekter. Tell faktiske timeforløp fra nå og fra +5 på identiske
-rader med alle tolv M5-stolper ved 0,5 og 1 M5-ATR14. Manglende timer
-vises separat. Ethvert avvik avkrefter likhet. Skalaene er målepunkter.
-
-Prøv samtidig én fast avståelse ved høyst 50 % anslått sannsynlighet
-for stor sluttendring fra +5 til +60. Behold flere store enn små som
-andel med positiv nedre 95 %-grense i alle år samlet og på begge sider
-innen hvert år. 10 000 parede fireukerstrekk. Separat krav for retning
-på alle ulike og store par. Lavere absolutt skjevhet, høyere balansert
-treff og ingen svekkelse i treff på noen side, Brier eller loggtap.
-Stopp ved svikt. Ingen ommerking, tilpasning, DEV eller TEST.
+**Neste kontroll.** Kvalifiser nytt mål fra siste kjente sluttkurs.
+Samme observerbare M5-start, fast målepunkt én M5-ATR14 fra utstedelse
+og egne sannsynligheter for hver side gjennom +60. Lag separat, kontrollert
+fasit for alle tolv stolper, mangler, åpningstider, rekkefølge og tid
+til treff. Bevar observerte treff før et hull. Ikke gjett et negativt
+utfall etter sensurering. Sammenlign to uavhengige beregninger før fit.
+Behold gamle kontroller. Ingen ommerking av gamle prognoser. Deretter
+sammenlign kalibrering, rangering og sannsynlighetsfeil med kausale
+referanser på identiske senere rader. Én endring om gangen.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -61,6 +61,59 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Ny time ved hver M5-stolpe gir en annen fasit
+
+[MOVE_ABSTAIN 001](gx1/audit/native_m5_post_hit_move_readout_v1.py)
+kontrollerte 106 901 tidspunkter fra juli til desember i tre TRAIN-år.
+Alle kilderader i hvert vindu var fortløpende. 106 509 nabopar lå fem
+minutter fra hverandre. 389 hadde lengre avstand. Ingen utfylling.
+102 217 komplette timer med alle tolv framtidige M5-stolper. 4 684
+ufullstendige ble holdt utenfor sammenligningen. Vinduene overlapper.
+
+**Én M5-ATR14 kjent ved utstedelse.** Mål fra gjeldende sluttkurs
+med høy og lav i neste tolv stolper. Sammenlign med sluttkurs ved +5
+og de neste elleve stolpene til +60. Endring er forskjell mellom fire
+mulige utfall. Første stolpe er antall med minst ett treff innen +5.
+
+| TRAIN | Komplette | Bare OPP | Bare NED | Begge | Ingen | Første stolpe | Endret utfall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 34 139 | 11 154 | 11 701 | 10 350 | 934 | 8 732 | 10 042 |
+| 2023 | 33 926 | 11 147 | 11 493 | 9 927 | 1 359 | 8 789 | 10 049 |
+| 2024 | 34 152 | 12 073 | 10 957 | 10 110 | 1 012 | 8 602 | 10 013 |
+
+I 2024 ga det 64,95 % med treff opp og 61,69 % med treff ned.
+9 917 vinduer traff begge i kjent rekkefølge. 193 traff begge først
+i samme stolpe. Først opp 16 789 og først ned 16 158. 12 715 vinduer
+nådde minst én grense selv om netto fra +5 til +60 var under én ATR.
+Bare 2,96 % traff ingen. Ved tidligere 0,5 ATR traff 21 243 begge og
+kun seks ingen. Grensene er målepunkter. Ingen handelsgrense er valgt.
+Frekvensene beskriver faktiske utfall, ikke prognosekvalitet.
+Forskjellen inkluderer både nytt startnivå og første fem minutter.
+
+**Fast avståelse på det gamle sluttmålet.** Frosne MREAD-sannsynligheter
+over 50 % for minst én ATR i absolutt sluttendring fra +5 til +60.
+Avståelse er separat fra markeds-FLAT og ukjent. Andelen beholdt blant
+store var høyere enn blant mindre i alle tre år og på begge sider.
+Alle ni nedre grenser positive ved 10 000 parede fireukerstrekk. Minst
+100 eksempler av hver størrelse over åtte uker hver. Ingen år besto
+retningskravene på ulike eller store par. Treff på NED falt i 2022 og
+2023. I 2023 økte også absolutt skjevhet, Brier og loggtap. I 2024
+falt treff på OPP fra 92,03 % til 90,67 % på ulike priser.
+
+I 2024 var 34 152 sluttpar kjent. Av 20 495 store ble 17 071 beholdt.
+3 424 store og 3 620 mindre falt bort. Andel store gikk fra 60,01 %
+til 62,97 %. Blant 27 082 beholdte ulike par var fortsatt 24 390
+OPP-valg mot 14 379 oppganger. Balansert treff 50,65 %. På komplette
+timer fra nå ville 9 140 av 10 110 med treff begge veier vært beholdt.
+Ingen endring av grense, modell, merkelapper eller treningsadgang.
+
+**Avstemming.** Gjenskapte alle MREAD-tabeller for halvår, måneder,
+grupper og feil, samt tidligere retning, første treff og vending.
+22 tester. Uavhengig beregning av andeler og blokkvekter på 4 101
+syntetiske rader, separat stolpevis klokke- og rekkefølgekontroll på
+2 011. Kilde `9e409f73b`, terminal `b131e565a14d`, resultat `8356ce4085b8`,
+SOURCE 450 og FINAL 5. Ingen vektoppdateringer, DEV eller TEST.
 
 ### Direkte læring av størrelse ga bedre rangering på begge sider
 
