@@ -32,30 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH23R og FRESH24R 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-er fullført og forbrukt. Én epoke fra hver opprinnelig start før
-2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
-er vurdert. OPP-skjevhet gjenstår å måle.
+**Nyeste kontroll.** [FRESHREAD 001](gx1/audit/native_m5_post_hit_fresh_score_v1.py),
+plannavn M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001.
+Jobben er fullført og forbrukt. Forsøket er forkastet. Ny gradient
+for første side ga 71,62 % OPP-valg ved 49,88 % faktiske OPP.
+Balansert treff 49,89 %. Fortsatt ingen kvalifisert oppskalering.
 
-**Neste kontroll.** [FRESHREAD 001](gx1/audit/native_m5_post_hit_fresh_score_v1.py)
-har plannavn M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001.
-Én samlet måling på de tre senere TRAIN-årene. Seks endelige
-modeller, 1 664 batcher, ingen oppdatering. Prognoser før fasit.
-[Retning, skjevhet og vendinger](gx1/audit/native_m5_post_hit_fresh_metrics_v1.py)
-beregnes fra de samme utstedelsene. Spørsmålet er om den nye
-gradienten bedrer sannsynlighetene og balansen i begge retninger.
-Tidligere målinger tok 996 og 364 sekunder. Anslag rundt 23 minutter
-under grensen på 2 370 sekunder. Stopp skalering ved avvik eller
-manglende dekning. Ingen videre trening eller endring av grensen.
-
-**Vurdering låst før trening.** Se
-paired_path_goal.direction_program.decade.fresh_first_gate.
-Felles sluttprognoser før fasit, målt i neste TRAIN-år. Kun
-entydig første side i fullt observerte timer. Brier og logaritmisk
-tap må ned mot kontroll og tidligere grunnrate. Krev også bedre
-skille, balanse, kalibrering og bevaring av begge retninger,
-vendinger og gamle mål. Sammenlign på hele uker for å ta hensyn
-til overlapp. Ingen endring av FLAT. Ingen skalering ved avvik.
+**Neste kontroll.** Bruk kun lagrede TRAIN-prognoser og fryst fasit.
+Undersøk om den kronologiske prognosen for +5 til +60 også skiller
+OPP først fra NED først ved en ny time fra nå. Krev identiske rader
+og gjenskap opprinnelige målinger før sammenligning. Ingen ny
+modell, terskel, filtrering eller tilpasning. Bind målene før jobb.
+Se neste handling i NEXT_RUN_POLICY og den låste fresh_first_gate.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -107,6 +95,70 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Måling av første retning på tre senere TRAIN-år
+
+Prognoser før fasit, samme M5-rader i begge armer. Ett gjennomløp
+med 1 664 batcher på de seks sluttmodellene. Faste kriterier i
+paired_path_goal.direction_program.decade.fresh_first_gate.
+Bare den nye gradienten til sekvensen skiller forsøket fra kontrollen.
+
+| År | Entydige treff | Faktisk OPP | Valgt OPP | Treff OPP | Treff NED | Balansert | AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 65 387 | 49,31 % | 97,68 % | 97,49 % | 2,13 % | 49,81 % | 0,5041 |
+| 2023 | 64 574 | 49,52 % | 68,19 % | 68,78 % | 32,39 % | 50,58 % | 0,5073 |
+| 2024 | 65 396 | 50,79 % | 48,94 % | 48,91 % | 51,03 % | 49,97 % | 0,5010 |
+| Samlet | 195 357 | 49,88 % | 71,62 % | 71,51 % | 28,27 % | 49,89 % | 0,5019 |
+
+**Første side og begge bevegelser.** Av 212 508 utstedelser var
+9 321 timer ufullstendige. 6 543 komplette timer traff ingen av
+nivåene. 1 287 traff begge først i samme M5. Hold dem utenfor
+førsteretning. Fra ny sluttkurs traff 28 888 OPP så NED og
+29 706 NED så OPP. Etter en kjent oppgang på minst én ATR på
+15 minutter traff 23 231 av 35 006 komplette timer NED.
+NED kom først i 17 291. Ny måling etter nedgang ga OPP i
+23 062 av 34 434. OPP kom først i 16 878. Overlappende vinduer,
+ingen påstand om forutsigbarhet eller utførbar inngang.
+
+**Stopp.** 170 flere riktige førstetreff enn kontrollen. Brier
+0,250116 mot kontrollens 0,250128 og 0,250020 for grunnraten.
+Ingen av de fire ensidige grensene fra 10 000 parede fireukerstrekk
+var under null. På det opprinnelige +5 til +60-målet gikk antall
+riktige ned med 287 av 203 026. 14 av 1 000 sammenligninger
+viste forverret tap ved første treff etter Holm-korreksjon.
+Flere av gruppene overlapper. Ingen endring av FLAT eller modellvalg.
+
+**Kilde og avstemming.** 18 tester samlet og en syntetisk treårskontroll.
+Kilde d81d7abfe. Terminal 561e7cde0eb5, resultat d6d2f9b61d9d,
+SOURCE 474 og FINAL 13. 1 006,5 s. De tre fasitsummene, gamle
+kontrollene, 36 måneder og års- og totalsummer er avstemt.
+[Måling](gx1/audit/native_m5_post_hit_fresh_metrics_v1.py) med
+50 grupper i hver årsrapport og samlet. Ingen modelloppdatering,
+DEV, TEST eller uavhengig bekreftelse.
+
+### Hvor oppstår skjevheten?
+
+Gjennomsnittlig anslått OPP først var 50,51 %. Standardavviket
+var 1,14 prosentpoeng. Små avvik rundt 50 % gir store utslag i
+retningsvalget. Absolutt månedsavvik i OPP-valg falt i bare sju av
+36 måneder. Snitt 24,36 mot 23,13 prosentpoeng i kontrollen.
+
+Etterkontroll fra eksisterende resultater i
+paired_path_goal.evidence.post_hit_fresh_score. Brier minus
+tidligere grunnrate var +95,54 milliondeler. Månedlig nivåfeil
+bidro med +92,27 og variasjon innen måneden minus to ganger
+samvariasjonen med fasit med +3,27. Sistnevnte var +114,57 i
+2024. Ingen framtidsbasert korreksjon er brukt. Vektet etter antall
+OPP–NED-par innen samme måned var AUC 0,5072 for første side og
+0,5151 for opprinnelig +5 til +60. Ulike utfall og populasjoner.
+
+Summert tap før hver av 1 661 oppdateringer per variant, ganget
+med 256 og delt på antall entydige utfall. Begge armer tapte mot
+egen grunnrate i alle seks TRAIN-årsdeler. I forsøket var loggtap
+før 2022, 2023 og 2024 henholdsvis 0,693694, 0,693399 og 0,693375.
+Grunnratene ga 0,693067, 0,693065 og 0,693078. Denne målingen
+følger modellene under læring. Den sier ikke hva en ferdig modell
+oppnår på treningsradene. Ingen årsaksforklaring fra siste batch.
 
 ### Én matchet epoke for første retning
 
