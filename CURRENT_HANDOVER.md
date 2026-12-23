@@ -37,10 +37,16 @@ er fullført og forbrukt. Én epoke fra hver opprinnelig start før
 2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
 er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Neste kontroll.** FRESHREAD 001. Kvalifiser én samlet måling på
-de tre senere TRAIN-årene. Bruk kun de seks endelige modellene.
-Prognoser før fasit. Stopp skalering ved avvik eller manglende
-dekning. Ingen videre trening eller endring av beslutningsgrense.
+**Neste kontroll.** [FRESHREAD 001](gx1/audit/native_m5_post_hit_fresh_score_v1.py)
+har plannavn M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001.
+Én samlet måling på de tre senere TRAIN-årene. Seks endelige
+modeller, 1 664 batcher, ingen oppdatering. Prognoser før fasit.
+[Retning, skjevhet og vendinger](gx1/audit/native_m5_post_hit_fresh_metrics_v1.py)
+beregnes fra de samme utstedelsene. Spørsmålet er om den nye
+gradienten bedrer sannsynlighetene og balansen i begge retninger.
+Tidligere målinger tok 996 og 364 sekunder. Anslag rundt 23 minutter
+under grensen på 2 370 sekunder. Stopp skalering ved avvik eller
+manglende dekning. Ingen videre trening eller endring av grensen.
 
 **Vurdering låst før trening.** Se
 paired_path_goal.direction_program.decade.fresh_first_gate.
