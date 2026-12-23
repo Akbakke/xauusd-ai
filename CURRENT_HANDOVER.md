@@ -21,12 +21,11 @@ sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
 trening er kvalifisert. Behold de kronologiske referansene.
 
-**Hovedproblemet er generalisering og for mange OPP-valg.** I andre
-halvår 2024 fanget kortmodellen 63 av 2 006 nedganger under H1-nedtrend.
-Den lineære korreksjonen HREAD dempet skjevheten og ga 429 færre riktige
-på 102 123 senere TRAIN-utfall. Behold de fryste referansene. HREAD,
-ekstra vekt på siste uke og tilleggstapet for par ved samme klokkeslett
-er forkastet. Se resultatene nedenfor.
+**Nyeste kontroll.** Forkast også fjerning av fellesnivået i de 128
+skjulte verdiene. Den dempet månedlig skjevhet, men ga 855 færre
+riktige og svakere rangering. Se COMMON_MODE nedenfor. Vurder signalet
+i tidsrekkefølge før ny endring av læringsmålet. Ingen ny kalibrering
+eller valg av terskel. Ingen uavhengig prognosefordel eller netto påvist.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -153,17 +152,64 @@ rekonstruksjon fra 36 månedsvarianser og seks vektnormer ga samme tall.
 resultat `a60632f2232c`, SOURCE 444 og FINAL 5.
 Se `paired_path_goal.evidence.post_hit_spread_axis`.
 
-**Neste steg.** Prøv ett avgrenset inngrep i den kronologiske referansens
-+60-retningsskår med fryste signaler. Undersøk om felles nivå på tvers
-av de 128 verdiene ved samme utstedelse gir for mange OPP-valg. Ingen
-informasjon fra andre tidspunkter til nivåberegningen. Ingen oppskalering.
+### Fjerning av fellesnivået kostet 855 riktige prognoser
 
-[COMMON_MODE](gx1/audit/native_m5_post_hit_common_mode_v1.py) trekker
-fra radens gjennomsnitt av de 128 verdiene ganger summen av OPP minus
-NED-vektene. Behold konstantledd, grunnrate, likhetsmasse og alle andre
-prognoser. Samme sammenligning som SPREAD_SCORE med tilleggskrav om
-begge tap under grunnraten, AUC og balansert treff over 50 % og bedre tapsgrenser.
-Ingen tilpasning eller valg av styrke. Gjenbrukt TRAIN.
+[COMMON_MODE](gx1/audit/native_m5_post_hit_common_mode_v1.py) er fullført
+og forbrukt. Tre kronologiske modeller, 203 026 kjente ulike par, alle
+utstedelser i senere TRAIN i 2022–2024. Fra hver +60-logitforskjell
+trakk vi gjennomsnittet av radens 128 signaler ganger summen av OPP-
+minus NED-vektene. Ingen historisk kalibrering eller terskelendring.
+Uendret likhetsmasse, +5, +10, første treff og begge ordnede vendinger.
+I denne rapporten er `recent` original og `history` beregnet uten fellesnivå.
+
+| År | OPP-skjevhet i prosentpoeng før → etter | Riktige før → etter | Balansert treff i prosent | AUC før → etter |
+|---|---:|---:|---:|---:|
+| 2022 | −13,63 → +16,93 | 34 274 → 34 047 | 50,37 → 50,55 | 0,50376 → 0,50335 |
+| 2023 | +17,97 → +12,42 | 34 064 → 34 204 | 50,57 → 50,74 | 0,51141 → 0,51134 |
+| 2024 | +39,75 → +11,42 | 35 460 → 34 692 | 50,43 → 50,57 | 0,51104 → 0,50990 |
+| Samlet | +14,70 → +13,59 | 103 798 → 102 943 | 51,02 → 50,61 | 0,51474 → 0,50808 |
+
+**Beslutning.** Forkast endringen. 1 556 færre rette OPP, 701 flere
+rette NED. Absolutt skjevhet bedret seg i 29 måneder, snitt fra 24,64
+til 14,54 poeng. AUC falt i alle tre år. Samlet AUC-endring −0,00666
+[−0,01230, −0,00234] fra 10 000 parede fireukersutvalg. Endring i
+Brier +0,000140 [−0,000002, +0,000316] og loggtap +0,000279
+[−0,000004, +0,000632]. Begge tapsintervaller omfatter null.
+Seks Holm-utslag på 1 000 kontroller, alle i 2022 blant sterkeste 5,
+10 og 20 % etter PCONTRAST. 245 uavklart. I 2024 var svakeste dekkede
+gruppe UUDUU med 47,52 % på 1 442 par. Samlet var DDDUD svakest med
+48,96 % på 3 259. Ingen gruppevalgte forslag.
+
+**Hvorfor kan hvert år bli bedre i balansert treff og summen verre?**
+Andelen OPP og NED varierer mellom årene. Samlet beregning vekter
+år etter antall faktiske OPP og NED hver for seg. Ved samme årsvekt
+på begge sider, proporsjonalt med antall par, økte treffet 0,163
+prosentpoeng. Ulike årsvekter for hver side bidro −0,576 poeng.
+Netto −0,413. Bare 33,31 % av alle OPP/NED-par i samlet AUC var
+fra samme år og samme modell. For de parene var AUC 0,50873 → 0,50819,
+mot 0,51774 → 0,50803 mellom år. Innen samme måned 0,51515 → 0,51453.
+Et senere tidspunkt kan inneholde informasjon om en tidligere bevegelse.
+Disse oppdelingene etter målingen er beskrivende.
+
+**Grense for binære valg.** Gitt samme kjente par, ingen like skårer og
+ingen svekkelse i treff på noen side, må antallet riktige øke minst
+like mye som absolutt endring i antall OPP-valg. I 2024 traff kontrollen
+32 721 OPP og 2 739 NED. Å gå fra 62 358 OPP-valg til akkurat 35 412
+faktiske oppganger ville krevd minst 62 406 av 67 788 riktige (92,06 %).
+Dette illustrerer kravet. Tidligere forsøk krevde redusert avvik,
+aldri null avvik. Ingen endring av kravene i ettertid. FLAT og
+usikkerhet må behandles separat fra prislikhet og råvalgene her.
+
+188 tester. Kontrollert på nytt fra månedstall og fra én million
+trekk per støttet Holm-sammenligning. Terminal `5064d7c46e06`, resultat
+`a99b91da5191`, SOURCE 449 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_common_mode`.
+
+**Neste steg.** Avklar hvor mye retningsinformasjon som holder når
+hver kronologisk +60-skår bare sammenlignes med tidligere planlagte
+skårer minst én time tilbake. Bruk de eksisterende TRAIN-filene.
+Ingen utvelgelse etter tidligere fasit. Bevar de låste primærmålene.
+Ingen ny modellvariant eller oppskalering før kontrollen.
 
 ### Sekvenskontroll bestått
 
