@@ -27,16 +27,21 @@ tolv kontroller viste sikker rangering etter det avtalte kravet.
 Å bytte mellom prognosene ved uenighet kan ikke alene fjerne skjevheten
 og samtidig bevare treffandelen for både OPP og NED.
 
-**Neste avgrensede kontroll.** Gjenbruk CLOCK_GRAD 002 og CLOCK_MOMENTS.
-Bekreft først ordinære gradienter, masker og lagret AdamW-tilstand for
-alle 78 ukepar på TRAIN. Undersøk deretter ett beregnet utslag i det
-siste laget ved +60. Trekk fra ukens gjennomsnitt av P(OPP gitt ulik
-pris) minus faktisk OPP bare for kjente ulike priser i den modne
-første uken. Behold leddet for lik pris, tidsstempler, terskel og
-begge treffbaner. Lås dekning, usikkerhet og stopp før ny måling i neste
-uke. Krev lavere tap, bedre rangering og mindre absolutt skjevhet med
-begge treffrater bevart mot ordinær gradient. Ingen vektoppdatering,
-DEV, TEST eller oppskalering i denne kontrollen.
+**Låst kontroll.** [CLOCK_CENTER 001](gx1/audit/native_m5_post_hit_clock_moments_v1.py)
+bruker 78 tidligere ukepar fra CLOCK_GRAD 002 og CLOCK_MOMENTS.
+Trekk bare fra gjennomsnittet av P(OPP gitt ulik pris) minus faktisk
+OPP i den modne første uken, på kjente ulike par. Behold leddet for
+lik pris, nevner, masker, terskel og begge treffbaner. Mål beregnet
+AdamW-utslag ved +60 i neste uke mot ordinær gradient på samme tilstand.
+Ingen oppdatering, ny modellkjøring, DEV, TEST eller oppskalering.
+
+Krev bedre AUC, Brier, loggtap og absolutt skjevhet i hvert TRAIN-år
+2022–24 og samlet. Ingen svekkelse i treff per side, balansert treff
+eller loggtap per side og ved ordnet dobbeltreff. Ingen like skårer.
+Krev minst 100 utfall og valg per side over åtte prøveuker. For 2024
+og samlet skal også 95 % intervallene for AUC og begge samlede tap
+vise bedring. 10 000 parede trekk av fire sammenhengende ukepar innen
+år. Alle krav må bestå. Måneder og 50 grupper er beskrivende.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

@@ -28,6 +28,32 @@ SCOPE = "On unchanged earlier-only TRAIN probes isolate the current marginal gra
 KEYS = ("original", "carry", "ordinary")
 
 
+CENTER_NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOCK_CENTER_20261223_001"
+CENTER_ROOT = h.EVIDENCE / CENTER_NAME
+CENTER_QUALIFICATION = h.EVIDENCE / (CENTER_NAME + "_SOURCE_QUALIFICATION.json")
+CENTER_PARENT = dict(
+    path=str(h.EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001" / "TERMINAL.json"),
+    sha256="663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e",
+)
+
+
+def center_protocol():
+    return dict(
+        scope="One analytical +60 readout displacement at frozen TRAIN checkpoints. No model calls, updates, DEV, TEST, selection or scaling.",
+        hypothesis="Removing only the common directional residual will reduce later absolute bias without losing either recall.",
+        change="Subtract the source-week mean of conditional UP probability minus the UP indicator on known unequal pairs only. Preserve the marginal equality derivative, unknown mask and denominator. No subtraction at inference.",
+        control=prior.protocol()["control"],
+        split=prior.protocol()["split"],
+        gate=prior.protocol()["gate"]
+        + " Require strictly smaller absolute bias and neither recall lower in each year and pooled. No ties. Require both outcomes and calls at least 100 each over eight probes. Retain 50 issue groups descriptively. Weak coverage remains unresolved.",
+        uncertainty=prior.protocol()["uncertainty"],
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        optimizer=prior.w.OPT,
+        limitation=prior.protocol()["limitation"],
+    )
+
+
 def protocol():
     return dict(
         scope=SCOPE,
@@ -85,18 +111,21 @@ def frozen(policy):
     return folds, inputs, evidence
 
 
-def plan():
+def plan(*, center=False):
+    name = CENTER_NAME if center else NAME
+    qualification = CENTER_QUALIFICATION if center else QUALIFICATION
+    spec = center_protocol() if center else protocol()
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q = read(ref(QUALIFICATION))
+    q = read(ref(qualification))
     policy = read(ref(h.POLICY))
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     parent = scored.check.closed(policy, PARENT_NAME, PARENT)
     need(
-        q["name"] == NAME
+        q["name"] == name
         and q["source_commit"] == head
-        and q["protocol"] == protocol()
+        and q["protocol"] == spec
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and q["sources"]
@@ -110,11 +139,11 @@ def plan():
         "CARRY_SCOPE",
     )
     results, inputs, evidence = frozen(policy)
-    return dict(
-        name=NAME,
+    out = dict(
+        name=name,
         source_commit=head,
-        qualification=ref(QUALIFICATION),
-        protocol=protocol(),
+        qualification=ref(qualification),
+        protocol=spec,
         parent_terminal=PARENT,
         parent_plan=parent["plan"],
         parent_result=parent["result"],
@@ -124,7 +153,7 @@ def plan():
         years=[job.YEAR for job in pool.FOLDS],
         axes={k: v["axis"] for k, v in results.items()},
         inputs=inputs,
-        output_root=str(ROOT),
+        output_root=str(h.EVIDENCE / name),
         output_names=[],
         expected_boot=read(q["host_observation"])["boot"],
         maximum_invocations=1,
@@ -135,6 +164,25 @@ def plan():
         dev_scored=False,
         TEST_authorized=False,
     )
+    if center:
+        moments = scored.check.closed(policy, NAME, goal["evidence"]["post_hit_clock_moments"]["terminal"])
+        previous = read(moments["plan"], PLAN)
+        need(
+            previous["protocol"] == protocol()
+            and previous["inputs"] == inputs
+            and previous["parent_result"] == parent["result"]
+            and previous["folds"] == results
+            and moments["result"]
+            == program["decade"]["clock_moments_evidence"]
+            == goal["evidence"]["post_hit_clock_moments"]["result"],
+            "CENTER_REFERENCE",
+        )
+        diag.context.archive_verified(moments["final_archive"], moments["plan"], "FINAL", name=NAME)
+        evidence.extend([moments[k] for k in ("terminal", "plan", "result", "final_archive")])
+        evidence.append(CENTER_PARENT)
+        need(CENTER_PARENT == policy["current_work"]["latest_terminal"], "CENTER_PREDECESSOR")
+        out.update(moments=moments["result"], predecessor=CENTER_PARENT)
+    return out
 
 
 def readout(p, guard, fold, year):
@@ -185,13 +233,80 @@ def marginal(features, prob, side):
     return g
 
 
+def centered_step(x, prob, side, ordinary):
+    valid = side > 0
+    need(
+        np.isin(side, (-1, 0, 1, 2)).all()
+        and (side == 1).any()
+        and (side == 2).any()
+        and np.isfinite(prob).all()
+        and (prob > 0).all()
+        and np.max(abs(prob.sum(1) - 1)) < 1e-12,
+        "CENTER_SUPPORT",
+    )
+    p = prob[valid]
+    q = p[:, 1] / (p[:, 1] + p[:, 2])
+    residual = q - (side[valid] == 1)
+    mean = float(residual.mean())
+    scale = len(side) * prior.H
+    offset = mean * x[valid].sum(0) / scale
+    trial = ordinary.clone()
+    trial[1] -= offset
+    trial[2] += offset
+    # Independent decomposition of the equal/unequal and conditional direction terms.
+    error = prob - np.eye(3)[np.maximum(side, 0)]
+    error[side < 0] = 0
+    error[valid, 1] = -p[:, 0] * q + (residual - mean)
+    error[valid, 2] = -p[:, 0] * (1 - q) - (residual - mean)
+    exact = torch.from_numpy(error).T @ x / scale
+    diff = float((trial - exact).abs().max())
+    need(
+        diff < 1e-12
+        and float(trial.norm()) < prior.w.CLIP
+        and torch.equal(trial[0], ordinary[0])
+        and float(trial.sum(0).abs().max()) < 1e-12,
+        "CENTER_DERIVATIVE",
+    )
+    return trial, dict(pairs=len(q), mean=mean, derivative_error=diff, shift_norm=float(offset.norm()))
+
+
+def center_decision(pages):
+    stops = prior.verdict(pages)["stops"]
+    for name, page in pages.items():
+        a, b = (page["scores"][k] for k in ("control", "trial"))
+        if a["ties"] or b["ties"]:
+            stops.append(name + "_ties")
+        if abs(a["up_calls"] - a["up"]) == abs(b["up_calls"] - b["up"]):
+            stops.append(name + "_unchanged_bias")
+        for k in ("recall_up", "recall_down"):
+            if a[k] is None or b[k] is None or b[k] < a[k]:
+                stops.append(name + "_" + k)
+    return dict(status="FAIL" if stops else "LOCAL_TRANSFER_ONLY", stops=stops)
+
+
+def center_groups(d, masks):
+    out = {}
+    for group, mask in masks.items():
+        take = mask & (d["side"] > 0)
+        up = d["side"][take] == 1
+        out[group] = {
+            k: dict(
+                scored.score.binary(d[k][take], up),
+                supported=blocks.counts(d[k][take], up, d["week"][take])["supported"],
+            )
+            for k in ("control", "trial")
+        }
+    need(len(out) == 50 and masks["all"].all(), "CENTER_GROUPS")
+    return out
+
+
 def proposal(params, grad, x):
     theta, m, v, step = params
     delta = prior.adam.directions(theta, m, v, step, grad.float())[-1]
     return (x @ (delta[1] - delta[2])).numpy()
 
 
-def replay(d, data, params, year, cycles):
+def replay(d, data, params, year, cycles, history=None):
     x = torch.from_numpy(np.column_stack([data["hidden"], np.ones(len(d["issue"]))]))
     t = params[0].double()
     gap = (x @ (t[1] - t[2])).numpy() + d["recent_prior"]
@@ -213,12 +328,24 @@ def replay(d, data, params, year, cycles):
             "CARRY_MATURITY",
         )
         original = d["recent"][dst]
-        carry = original + proposal(params, torch.zeros_like(step), x[dst])
+        if history is not None:
+            need(
+                record["first_ns"] == d["issue"][src.start]
+                and record["last_probe_ns"] == d["issue"][dst.stop - 1]
+                and record["source_rows"] == src.stop - src.start
+                and record["probe_rows"] == len(original),
+                "CENTER_CLOCK",
+            )
+            adjusted, audit = centered_step(x[src], prob[src], d["side"][src], step)
+            history.append(dict(audit, year=year, cycle=record["cycle"], ordinary_norm=float(step.norm())))
+            variant = dict(trial=original + proposal(params, adjusted, x[dst]))
+        else:
+            variant = dict(carry=original + proposal(params, torch.zeros_like(step), x[dst]))
         ordinary = original + proposal(params, step, x[dst])
         pieces.append(
             dict(
                 original=original,
-                carry=carry,
+                **variant,
                 ordinary=ordinary,
                 week=np.full(len(original), record["cycle"], dtype=np.int64),
                 **{
@@ -269,8 +396,8 @@ def decision(pages):
     return prior.verdict(recoded)
 
 
-def verify(report, reference):
-    for name, key in (("original", "original"), ("ordinary", "control")):
+def verify(report, reference, control="ordinary"):
+    for name, key in (("original", "original"), (control, "control")):
         old = reference[key]
         new = report[name]
         need(
@@ -287,6 +414,9 @@ def measure(p, guard):
     torch.set_num_threads(1)
     old = read(p["parent_result"])
     pages, months = {}, {}
+    center = p["name"] == CENTER_NAME
+    history = [] if center else None
+    groups, selections = {}, []
     rows, draws = [], []
     rng = np.random.default_rng(blocks.SEED)
     for year, file in zip(prior.YEARS, prior.FILES, strict=True):
@@ -302,24 +432,53 @@ def measure(p, guard):
             and scored.tables(d, year) == read(entry["result"])["table"],
             "CARRY_AXIS",
         )
-        sample = replay(d, data, readout(p, guard, fold, year), year, old["cycles"][key])
+        sample = replay(d, data, readout(p, guard, fold, year), year, old["cycles"][key], history)
         wt = blocks.draws(prior.CYCLES, rng)
-        pages[key] = report(sample, wt)
-        verify(pages[key]["scores"], old["pages"][key]["scores"])
+        if center:
+            sample["control"] = sample["ordinary"]
+            loc = np.searchsorted(d["issue"], sample["issue"])
+            need(np.array_equal(d["issue"][loc], sample["issue"]), "CENTER_PROBES")
+            masks = {k: m[loc] for k, m in blocks.masks(d, fold["cuts"], fold["limits"])}
+            selections.append(masks)
+            pages[key] = prior.summary(sample, wt)
+            verify(pages[key]["scores"], old["pages"][key]["scores"], "control")
+            groups[key] = center_groups(sample, masks)
+        else:
+            pages[key] = report(sample, wt)
+            verify(pages[key]["scores"], old["pages"][key]["scores"])
         for m, sl in prior.w._issue_months(sample["issue"], year).items():
             mask = sample["side"][sl] > 0
             months[m] = {
-                k: scored.score.binary(sample[k][sl][mask], sample["side"][sl][mask] == 1) for k in KEYS
+                k: scored.score.binary(sample[k][sl][mask], sample["side"][sl][mask] == 1)
+                for k in (("original", "ordinary", "trial") if center else KEYS)
             }
             verify(months[m], old["months"][m])
         rows.append(dict(sample, week=sample["week"] + len(draws) * prior.CYCLES))
         draws.append(wt)
     joint = {k: np.concatenate([r[k] for r in rows]) for k in rows[0]}
-    pages["pooled"] = report(joint, np.column_stack(draws))
-    verify(pages["pooled"]["scores"], old["pages"]["pooled"]["scores"])
+    if center:
+        pages["pooled"] = prior.summary(joint, np.column_stack(draws))
+        verify(pages["pooled"]["scores"], old["pages"]["pooled"]["scores"], "control")
+        groups["pooled"] = center_groups(
+            joint, {k: np.concatenate([m[k] for m in selections]) for k in selections[0]}
+        )
+        baseline = read(p["moments"])
+        for year in pool.WINDOWS:
+            verify(
+                pages[year]["scores"],
+                dict(
+                    original=baseline["pages"][year]["scores"]["original"],
+                    control=baseline["pages"][year]["scores"]["ordinary"],
+                ),
+                "control",
+            )
+        need(len(history) == 78, "CENTER_COVERAGE")
+    else:
+        pages["pooled"] = report(joint, np.column_stack(draws))
+        verify(pages["pooled"]["scores"], old["pages"]["pooled"]["scores"])
     need(
         len(months) == 36
-        and pages["pooled"]["scores"]["ordinary"]["n"] == 99973
+        and pages["pooled"]["scores"]["control" if center else "ordinary"]["n"] == 99973
         and set(guard["physical_payload_opens"]) == {v["path"] for v in p["inputs"].values()}
         and not guard["denied_attempts"]
         and h.current_live_boot() == p["expected_boot"],
@@ -328,11 +487,12 @@ def measure(p, guard):
     return dict(
         pages=pages,
         months=months,
-        decision=decision(pages),
+        decision=center_decision(pages) if center else decision(pages),
+        **(dict(history=history, groups=groups) if center else {}),
         model_forwards=0,
         optimizer_updates=0,
         gradient_calls=0,
-        analytic_gradients=3 * prior.CYCLES,
+        analytic_gradients=(6 if center else 3) * prior.CYCLES,
         dev_scored=False,
         dev_fit=False,
         test_data_used=False,
@@ -345,11 +505,17 @@ def measure(p, guard):
 
 
 if __name__ == "__main__":
+    center = sys.argv[1:] == ["center", "run"]
+    if center:
+        sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "CLOCK_MOMENTS_ENTRY")
-    q = read(ref(QUALIFICATION))
+    q = read(ref(CENTER_QUALIFICATION if center else QUALIFICATION))
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "CLOCK_MOMENTS_BOOT")
-    diag.execute(NAME, PARENT, plan, measure, FIREWALL)
+    if center:
+        diag.execute(CENTER_NAME, CENTER_PARENT, lambda: plan(center=True), measure, FIREWALL)
+    else:
+        diag.execute(NAME, PARENT, plan, measure, FIREWALL)

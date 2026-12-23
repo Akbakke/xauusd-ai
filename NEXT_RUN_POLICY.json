@@ -20778,7 +20778,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
+      "next_action": "CLOCK_CENTER 001. Frozen +60 conditional contrast mean removal only. Use 78 matched pairs of TRAIN weeks with the same clock, moments and ordinary AdamW control. Require higher AUC, lower Brier, log loss and absolute bias with neither recall, balanced accuracy nor side and ordered loss worse each year and pooled. Paired intervals wholly improving on AUC and both aggregate losses in 2024 and pooled. Require adequate support. No weight changes, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20904,7 +20904,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
+        "current_milestone": "CLOCK_CENTER 001. Frozen +60 conditional contrast mean removal only. Use 78 matched pairs of TRAIN weeks with the same clock, moments and ordinary AdamW control. Require higher AUC, lower Brier, log loss and absolute bias with neither recall, balanced accuracy nor side and ordered loss worse each year and pooled. Paired intervals wholly improving on AUC and both aggregate losses in 2024 and pooled. Require adequate support. No weight changes, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -78440,7 +78440,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
+    "next_action": "CLOCK_CENTER 001. Frozen +60 conditional contrast mean removal only. Use 78 matched pairs of TRAIN weeks with the same clock, moments and ordinary AdamW control. Require higher AUC, lower Brier, log loss and absolute bias with neither recall, balanced accuracy nor side and ordered loss worse each year and pooled. Paired intervals wholly improving on AUC and both aggregate losses in 2024 and pooled. Require adequate support. No weight changes, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -97569,7 +97569,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
+  "next_action": "CLOCK_CENTER 001. Frozen +60 conditional contrast mean removal only. Use 78 matched pairs of TRAIN weeks with the same clock, moments and ordinary AdamW control. Require higher AUC, lower Brier, log loss and absolute bias with neither recall, balanced accuracy nor side and ordered loss worse each year and pooled. Paired intervals wholly improving on AUC and both aggregate losses in 2024 and pooled. Require adequate support. No weight changes, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

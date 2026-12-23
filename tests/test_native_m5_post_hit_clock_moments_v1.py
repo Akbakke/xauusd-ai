@@ -46,3 +46,98 @@ def test_report_and_additive_differences():
     assert j.decision({k: page for k in j.pool.WINDOWS})["status"] == "FAIL"
     with pytest.raises(ValueError, match="CARRY_REPLAY"):
         j.verify(page["scores"], dict(original=page["scores"]["original"], control=page["scores"]["carry"]))
+
+
+def test_centered_contrast_preserves_unknown_and_equality_derivatives():
+    rng = np.random.default_rng(91)
+    side = np.array([1, 1, 2, 1, 0, -1])
+    prob = rng.dirichlet([2, 3, 5], len(side))
+    x = torch.eye(len(side), dtype=torch.float64)
+    ordinary = j.marginal(x, prob, side)
+    before = ordinary.clone()
+    step, rec = j.centered_step(x, prob, side, ordinary)
+    # Differentiate the conditional loss through deviations from the source mean gap.
+    logits = torch.from_numpy(prob).log().requires_grad_()
+    eq = torch.logsumexp(logits[:, 1:], 1) - logits[:, 0]
+    known = side >= 0
+    active = side > 0
+    gap = logits[active, 1] - logits[active, 2]
+    mean = gap.mean()
+    bce = torch.nn.functional.binary_cross_entropy_with_logits
+    loss = bce(eq[known], torch.from_numpy(active[known]).double(), reduction="sum")
+    loss += bce(gap - mean + mean.detach(), torch.from_numpy(side[active] == 1).double(), reduction="sum")
+    expected = torch.autograd.grad(loss / (len(side) * j.prior.H), logits)[0].T
+    torch.testing.assert_close(step, expected, rtol=0, atol=1e-15)
+    assert torch.equal(before, ordinary) and torch.equal(step[0], before[0])
+    assert torch.equal(step[:, -2:], ordinary[:, -2:]) and not step[:, -1].any()
+    assert rec["pairs"] == 4 and rec["shift_norm"] > 0 and rec["derivative_error"] < 1e-15
+    assert not torch.equal(step, ordinary)
+    with pytest.raises(ValueError, match="CENTER_DERIVATIVE"):
+        j.centered_step(x, prob, side, ordinary + 1e-3)
+    for bad in (np.full_like(side, -1), np.maximum(side, 0).clip(max=1), np.array([1, 2, 2, 0, -2, 0])):
+        with pytest.raises(ValueError, match="CENTER_SUPPORT"):
+            j.centered_step(x, prob, bad, ordinary)
+
+
+def test_centered_trial_rejects_lost_recall_even_if_joint_accuracy_improves():
+    rng = np.random.default_rng(304)
+    ids = np.repeat(np.arange(26), 60)
+    n = len(ids)
+    truth = np.tile([1, 2], n // 2)
+    d = {k: rng.normal(size=n) for k in ("original", "history", "pcontrast", "recent_prior")}
+    d.update(week=ids, state=rng.integers(1, 7, n), side=truth, issued=np.ones(n, bool))
+    d["control"] = np.where(truth == 1, 0.1, np.where(ids % 3, 0.2, -0.1))
+    d["trial"] = np.where((truth == 1) & (ids != 0), 0.5, -0.5)
+    page = j.prior.summary(d, j.blocks.draws(26, rng, 32))
+    pages = {k: page for k in j.pool.WINDOWS}
+    assert page["scores"]["trial"]["correct"] > page["scores"]["control"]["correct"]
+    assert "2024_recall_up" in j.center_decision(pages)["stops"]
+    masks = dict(all=ids >= 0, **{str(i): ids == i for i in range(49)})
+    groups = j.center_groups(d, masks)
+    assert groups["all"]["trial"]["supported"]
+    assert not groups["0"]["control"]["supported"] and groups["48"]["trial"]["n"] == 0
+    assert groups["all"]["trial"]["correct"] == page["scores"]["trial"]["correct"]
+    assert not j.center_decision(pages)["status"].startswith("LOCAL")
+    j.h.encoded(groups)
+
+
+def test_centered_probes_use_only_earlier_sources_and_match_frozen_control():
+    rng = np.random.default_rng(523)
+    year = 2024
+    g = j.prior
+    t = np.arange(g.pair.init.warm.cut_ns(year), g.pair.init.warm.cut_ns(year + 1) - g.DAY, g.DAY // 24)
+    n = len(t)
+    h = rng.normal(size=(n, 4))
+    x = torch.from_numpy(np.column_stack([h, np.ones(n)]))
+    theta = torch.zeros(3, 5)
+    theta[1, 0] = 0.01
+    gap = (x @ theta[1].double()).numpy()
+    p = np.exp(np.column_stack([np.full(n, -5.0), gap, np.zeros(n)]))
+    d = dict(
+        issue=t,
+        side=rng.integers(1, 3, n),
+        context=np.ones((n, 5, 3)),
+        issued=np.ones(n, bool),
+        probs=p / p.sum(1, keepdims=True),
+        recent=gap,
+        history=gap,
+        pcontrast=gap,
+        recent_prior=np.zeros(n),
+        state=rng.integers(1, 7, n),
+    )
+    state = theta, torch.zeros_like(theta), torch.full_like(theta, 1e-9), 831
+    frozen, cycles = g.transfer(d, x, state, year)
+    data = dict(hidden=h, probs=d["probs"])
+    log = []
+    result = j.replay(d, data, state, year, cycles, log)
+    assert len(log) == 26 and all(r["pairs"] == 144 for r in log)
+    assert np.allclose(result["ordinary"], frozen["control"], rtol=0, atol=1e-14)
+    assert np.any(result["trial"] != result["ordinary"])
+    j.h.encoded(log)
+    for _, sl in g.schedule(t, year):
+        d["side"][sl] = 3 - d["side"][sl]
+    changed = j.replay(d, data, state, year, cycles, [])
+    assert np.array_equal(result["trial"], changed["trial"])
+    cycles[-1]["last_probe_ns"] += 1
+    with pytest.raises(ValueError, match="CENTER_CLOCK"):
+        j.replay(d, data, state, year, cycles, [])
