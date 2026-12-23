@@ -101,20 +101,35 @@ kronologisk kontroll for denne målingen. Se
 `9c93cd1d070a`, resultat `b3408c464e81`, SOURCE 432 og FINAL 13.
 Ingen uavhengig bekreftelse eller lønnsomhet påvist.
 
-**Neste steg.** Undersøk om større kontrast mellom OPP- og NED-vektene
-i siste lag forklarer mesteparten av økt spredning innen måned. Bruk
-bare de seks fryste sluttpunktene og lagrede prognosene i en egen
-kvalifisert kontroll. Skill vektnorm fra signalet langs vektretningen
-på samme kjente par i hvert år. Ingen nye terskler, refit eller skalering.
-Ingen ny modellvariant før årsaken er bedre avgrenset.
+### Både siste lag og signalet langs vektenes retning fikk større utslag
 
 [Forhåndsbundet kontroll](gx1/audit/native_m5_post_hit_spread_variance_v1.py)
-på samme 203 026 par. Sentrer +60-logitforskjellen innen hver måned.
-Del endringen i varians symmetrisk mellom kvadrert vektnorm og varians
-langs vektenes enhetsretning. Bruk 10 000 parede fireukersutvalg innen år.
-Krev positiv endring og samme dominerende bidrag i alle tre år og samlet
-med 95 % intervall uten null. Ellers er funnet uavklart. Komponenten langs
-enhetsretningen omfatter også endret retning. Behold avslaget uansett.
+er fullført og forbrukt. Samme 203 026 par. Variansen i +60-forskjellen
+mellom OPP- og NED-logitene økte innen alle 36 måneder. For hver måned
+er variansen produktet av kvadrert lengde på vektforskjellen og variansen
+i signalet langs dens enhetsretning, med avrundingen i lagrede prognoser.
+Vi delte samspillet likt. Separat rekonstruksjon med begge rekkefølger
+for faktorbyttet bekreftet alle bidragene.
+
+| Senere TRAIN | Variansfaktor | Vektlengdens andel av økningen | Signalets andel |
+|---|---:|---:|---:|
+| 2022 | 9,95 | 44,1 % | 55,9 % |
+| 2023 | 17,37 | 49,7 % | 50,3 % |
+| 2024 | 50,84 | 37,8 % | 62,2 % |
+| Samlet | 26,33 | 42,0 % | 58,0 % |
+
+10 000 parede trekk med fireukersblokker innen hvert år. Samlet 95 %
+intervall for vektenes bidrag minus signalets var [−0,01721, −0,01256].
+I 2023 var det [−0,00272, +0,00202]. Forhåndskravet om samme klart
+dominerende faktor i alle år ble dermed ikke oppfylt. Behold avslaget.
+188 tester, 12 fryste filer, ingen modellkall, gradienter eller oppdateringer.
+Terminal `b565472d57a3`, resultat `6c09660859d2`, SOURCE 435 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_spread_variance`.
+
+**Neste steg.** Skill endret vektretning fra endret signal med de fryste
+skjulte verdiene i CLOCK_GRAD 002. Kontroller først de opprinnelige
+logitene, tidspunktene og koblingene til de seks kontrollpunktene. Ingen
+nye prognoser, modellvalg eller oppskalering.
 
 ### Sekvenskontroll bestått
 

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001/TERMINAL.json",
-        "sha256": "9c93cd1d070a12d85d11a3e43e0397298da45975350abad1731bec97e483bc40"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/TERMINAL.json",
+        "sha256": "b565472d57a31bf1b21eba8110d499cfd215d603fe2353ee81f5a37447463b91"
       },
       "latest_terminal_evidence_gaps": [
-        "Annual bias hides month and regime reversals. Source of higher probability dispersion not isolated. No support for multi-epoch expansion.",
+        "The projection includes changes in both learned direction and representation. Expansion stays rejected.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "Three matched endpoints per order, exact controls. 203026 known unequal outcomes on later TRAIN. Bias +14.70 to +3.22 pp, 1428 fewer correct. Pooled Brier +0.006733 and both ordered Briers worse. Independent monthly totals and Holm replay. Reject for expansion.",
+      "latest_terminal_evidence_scope": "Within-month +60 logit variance rose in all 36 months. Symmetric attribution 42.0% to contrast norm, 58.0% to effective unit-axis projection, mixed evidence in 2023. Reconstructed independently using both factor orders.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_spread_score",
+      "latest_terminal_role": "paired_passage_post_hit_spread_variance",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -12771,6 +12771,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_spread_variance_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/CLAIM.json",
+          "sha256": "10cf33973c8bc678e8f089fc803ae605c06a0a3bf487bbdd9d8aa82e97a00089"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_FINAL.receipt.json",
+          "sha256": "dce1abc2c16930e5a24ac271032c47f38df1877d0f7d492b3c2350c478907508"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PLAN.json",
+          "sha256": "fcc49b7ef39c4f76ef8a184dab2de2e20672588904e1d2e636ae6989473cb6cd"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PREFLIGHT.json",
+          "sha256": "1d7771e11c3ed6c801808933dccb3460b5920dcf047be96c77c770792716d62a"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c188356d42ca197e758a57462657e40f5fa9ee471540aff2b47dabce03777a70"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/RESULT.json",
+          "sha256": "6c09660859d2fd9f8b9713200da1fc1f701d53496f91848804a9fcde15ffb58f"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE.receipt.json",
+          "sha256": "15ab0ff38d82742a2d586b4c97c5028f8ddf3aa2e92e996b334732fe35a9d680"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/TERMINAL.json",
+          "sha256": "b565472d57a31bf1b21eba8110d499cfd215d603fe2353ee81f5a37447463b91"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_starts_20261221_001": {
         "TEST_authorized": false,
         "claim": {
@@ -19787,7 +19828,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Reject the stratified order for expansion. Retain chronological controls. Qualify one frozen diagnostic of excess close-direction dispersion from the six existing TRAIN endpoint checkpoints and saved paired scores. Decompose the within-month variance of the +60 UP-minus-DOWN logit into head contrast norm and hidden projection. No refit, threshold, seed, DEV, TEST or scaling.",
+      "next_action": "Keep the stratified order rejected. Separate rotation of the +60 readout from the change of hidden projections using only the verified chronological CLOCK_GRAD 002 cache and the same six frozen endpoints and saved scores. Paired four-week blocks, exact earlier controls, no new model calls, updates, tuning, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -19913,7 +19954,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Reject the stratified order for expansion. Retain chronological controls. Qualify one frozen diagnostic of excess close-direction dispersion from the six existing TRAIN endpoint checkpoints and saved paired scores. Decompose the within-month variance of the +60 UP-minus-DOWN logit into head contrast norm and hidden projection. No refit, threshold, seed, DEV, TEST or scaling.",
+        "current_milestone": "Keep the stratified order rejected. Separate rotation of the +60 readout from the change of hidden projections using only the verified chronological CLOCK_GRAD 002 cache and the same six frozen endpoints and saved scores. Paired four-week blocks, exact earlier controls, no new model calls, updates, tuning, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -20206,6 +20247,10 @@
             "spread_score_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001/RESULT.json",
               "sha256": "b3408c464e81ea0b9d9474adf95f9613484015ef94a88dd1cc86c3b2d56228e6"
+            },
+            "spread_variance_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/RESULT.json",
+              "sha256": "6c09660859d2fd9f8b9713200da1fc1f701d53496f91848804a9fcde15ffb58f"
             },
             "starts": 8,
             "starts_evidence": {
@@ -67821,6 +67866,76 @@
             "up_delta": -12366,
             "wall_seconds": 996.3762221250217
           },
+          "post_hit_spread_variance": {
+            "decision": "UNRESOLVED",
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_FINAL.receipt.json",
+              "sha256": "dce1abc2c16930e5a24ac271032c47f38df1877d0f7d492b3c2350c478907508"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "model_forwards": 0,
+            "monthly_replay": true,
+            "months": 36,
+            "optimizer_updates": 0,
+            "order_rejected": true,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PLAN.json",
+              "sha256": "fcc49b7ef39c4f76ef8a184dab2de2e20672588904e1d2e636ae6989473cb6cd"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PREFLIGHT.json",
+              "sha256": "1d7771e11c3ed6c801808933dccb3460b5920dcf047be96c77c770792716d62a"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "c188356d42ca197e758a57462657e40f5fa9ee471540aff2b47dabce03777a70"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/RESULT.json",
+              "sha256": "6c09660859d2fd9f8b9713200da1fc1f701d53496f91848804a9fcde15ffb58f"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE.receipt.json",
+              "sha256": "15ab0ff38d82742a2d586b4c97c5028f8ddf3aa2e92e996b334732fe35a9d680"
+            },
+            "source_commit": "43e056c13479087694eaae069fb2b794d9f8549a",
+            "source_members": 435,
+            "summary": {
+              "2022": {
+                "n": 67713,
+                "norm_share": 0.44051472293784577,
+                "projection_share": 0.5594852770621542,
+                "variance_ratio": 9.945185359814376
+              },
+              "2023": {
+                "n": 67525,
+                "norm_share": 0.49653523643848835,
+                "projection_share": 0.5034647635615117,
+                "variance_ratio": 17.368395866368438
+              },
+              "2024": {
+                "n": 67788,
+                "norm_share": 0.37805927556021496,
+                "projection_share": 0.621940724439785,
+                "variance_ratio": 50.84125578644033
+              },
+              "pooled": {
+                "n": 203026,
+                "norm_share": 0.42003303151728333,
+                "projection_share": 0.5799669684827168,
+                "variance_ratio": 26.330160521233786
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/TERMINAL.json",
+              "sha256": "b565472d57a31bf1b21eba8110d499cfd215d603fe2353ee81f5a37447463b91"
+            },
+            "test_data_used": false,
+            "wall_seconds": 13.073457296995912
+          },
           "post_hit_starts": {
             "TRAIN_starts": {
               "2022_history": 495693,
@@ -72578,7 +72693,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -73980,16 +74095,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001/TERMINAL.json",
-      "sha256": "9c93cd1d070a12d85d11a3e43e0397298da45975350abad1731bec97e483bc40"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/TERMINAL.json",
+      "sha256": "b565472d57a31bf1b21eba8110d499cfd215d603fe2353ee81f5a37447463b91"
     },
     "latest_terminal_evidence_gaps": [
-      "Annual bias hides month and regime reversals. Source of higher probability dispersion not isolated. No support for multi-epoch expansion.",
+      "The projection includes changes in both learned direction and representation. Expansion stays rejected.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "Three matched endpoints per order, exact controls. 203026 known unequal outcomes on later TRAIN. Bias +14.70 to +3.22 pp, 1428 fewer correct. Pooled Brier +0.006733 and both ordered Briers worse. Independent monthly totals and Holm replay. Reject for expansion.",
+    "latest_terminal_evidence_scope": "Within-month +60 logit variance rose in all 36 months. Symmetric attribution 42.0% to contrast norm, 58.0% to effective unit-axis projection, mixed evidence in 2023. Reconstructed independently using both factor orders.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_spread_score",
+    "latest_terminal_role": "paired_passage_post_hit_spread_variance",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -74002,7 +74117,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Reject the stratified order for expansion. Retain chronological controls. Qualify one frozen diagnostic of excess close-direction dispersion from the six existing TRAIN endpoint checkpoints and saved paired scores. Decompose the within-month variance of the +60 UP-minus-DOWN logit into head contrast norm and hidden projection. No refit, threshold, seed, DEV, TEST or scaling.",
+    "next_action": "Keep the stratified order rejected. Separate rotation of the +60 readout from the change of hidden projections using only the verified chronological CLOCK_GRAD 002 cache and the same six frozen endpoints and saved scores. Paired four-week blocks, exact earlier controls, no new model calls, updates, tuning, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -74325,7 +74440,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -81447,6 +81562,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001/TERMINAL.json",
       "sha256": "9c93cd1d070a12d85d11a3e43e0397298da45975350abad1731bec97e483bc40"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_spread_variance_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/CLAIM.json",
+      "sha256": "10cf33973c8bc678e8f089fc803ae605c06a0a3bf487bbdd9d8aa82e97a00089"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_FINAL.receipt.json",
+      "sha256": "dce1abc2c16930e5a24ac271032c47f38df1877d0f7d492b3c2350c478907508"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PLAN.json",
+      "sha256": "fcc49b7ef39c4f76ef8a184dab2de2e20672588904e1d2e636ae6989473cb6cd"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_PREFLIGHT.json",
+      "sha256": "1d7771e11c3ed6c801808933dccb3460b5920dcf047be96c77c770792716d62a"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c188356d42ca197e758a57462657e40f5fa9ee471540aff2b47dabce03777a70"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/RESULT.json",
+      "sha256": "6c09660859d2fd9f8b9713200da1fc1f701d53496f91848804a9fcde15ffb58f"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001_SOURCE.receipt.json",
+      "sha256": "15ab0ff38d82742a2d586b4c97c5028f8ddf3aa2e92e996b334732fe35a9d680"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001/TERMINAL.json",
+      "sha256": "b565472d57a31bf1b21eba8110d499cfd215d603fe2353ee81f5a37447463b91"
     },
     "training_authorized": false
   },
@@ -92140,14 +92296,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Reject the stratified order for expansion. Retain chronological controls. Qualify one frozen diagnostic of excess close-direction dispersion from the six existing TRAIN endpoint checkpoints and saved paired scores. Decompose the within-month variance of the +60 UP-minus-DOWN logit into head contrast norm and hidden projection. No refit, threshold, seed, DEV, TEST or scaling.",
+  "next_action": "Keep the stratified order rejected. Separate rotation of the +60 readout from the change of hidden projections using only the verified chronological CLOCK_GRAD 002 cache and the same six frozen endpoints and saved scores. Paired four-week blocks, exact earlier controls, no new model calls, updates, tuning, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
