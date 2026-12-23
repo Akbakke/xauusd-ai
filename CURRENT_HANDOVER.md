@@ -21,34 +21,17 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** Brukeren vil fange større bevegelser. Selv ved
-minst én M5-ATR i sluttendring i 2024 valgte modellen OPP i 91,16 %
-mot faktisk 52,88 %. I MOVE_RANK slo styrken på retningsprognosen
-aldri siste kjente M5-spenn i årlig rangering av størrelse. Ikke
-gjør svak retningssikkerhet til FLAT. Behold rolige forløp, liten
-nettoendring, vendinger og usikkerhet hver for seg.
+**Nyeste kontroll.** MREAD 002 besto for størrelse. Direkte læring
+av minst én M5-ATR fra +5 til +60 ga bedre rangering enn siste kjente
+M5-spenn i alle 18 senere TRAIN-måneder. Ingen endring i retning.
+I andre halvår 2024 traff den opprinnelige modellen bare 10,29 % av
+nedgangene blant store bevegelser. Ikke øk antall epoker.
 
-**Låst kontroll.** [MREAD 002](gx1/audit/native_m5_post_hit_move_readout_v1.py)
-lærer sannsynligheten for minst én M5-ATR fra +5 til +60. Samme kjente
-par som MOVE_RANK, lik pris inkludert. Sammenlign siste lukkede M5-spenn
-delt på kjent ATR14 med og uten de 128 fryste sekvensverdiene. Seks
-logistiske modeller med tolv Newton-steg hver. Modning av hele døgnet
-strengt før 1. juli i eget TRAIN-år. Frys standardisering, grunnrate og
-koeffisienter før vurdering fra juli til desember i 2022, 2023 og 2024.
-
-I hvert halvår må AUC overstige både 0,5 og kontrollen samlet og på hver
-side, også innen måned. Begge halvårlige forskjeller må ha positiv nedre
-95 %-grense. Krev lavere Brier og loggtap samlet med øvre grense under
-null hvert år. Samme støtte og 10 000 parede fireukerstrekk som MOVE_RANK.
-Manglende støtte er uavklart. Stopp ved svikt. Ingen endring av retning,
-første treff, vending, FLAT eller sekvensvekter. Ingen DEV eller TEST.
-
-MREAD 001 stoppet ved lagring etter tilpasning. Årstall som første
-tegn er ugyldig i feltnavn. Ingen modellfil eller resultatfil. Planen er
-forbrukt. Terminal `79031e6b0304`, SOURCE 454, FINAL 9. I 002 brukes
-prefikset `move_` ved lagring og lesing. Samme datagrunnlag, oppdeling,
-innstillinger, kriterier og budsjett. Sju fokuserte tester etter
-rettelsen omfattet faktisk lagring og gjenlesing av alle 15 felter.
+**Neste kontroll.** Mål hva vi beholder og mister ved å avstå fra
+retningsprognosen når MREAD anslår høyst 50 % sannsynlighet for en
+stor bevegelse. Én fast grense ved like odds. Ingen tilpasning.
+Hold dette atskilt fra sann markeds-FLAT, usikkerhet, lik pris og
+manglende data. Mål begge retninger og vendinger på de samme radene.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -65,6 +48,51 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Direkte læring av størrelse ga bedre rangering på begge sider
+
+[MREAD 002](gx1/audit/native_m5_post_hit_move_readout_v1.py) er fullført
+og forbrukt. Minst én M5-ATR i absolutt sluttendring fra +5 til +60.
+Siste lukkede M5-spenn delt på kjent Wilder ATR14, uten og med 128 verdier
+fra sekvensmodellen som var fryst før hvert år. To logistiske modeller
+per år med tolv Newton-steg hver. Samme treningsrader, grunnrate og
+standardisering. Alle døgnutfall modne før juli. 100 453 kjente par
+til læring. 552 tidspunkter i modningsmarginen.
+
+| TRAIN juli–desember | Store / kjente | AUC spenn → med sekvens | Δ AUC [95 %] | Brier før → etter |
+|---|---:|---:|---:|---:|
+| 2022 | 20 982 / 34 152 | 0,53967 → 0,59515 | +0,05547 [0,04642, 0,06835] | 0,23634 → 0,23120 |
+| 2023 | 20 073 / 33 926 | 0,54967 → 0,61924 | +0,06957 [0,06353, 0,07684] | 0,24079 → 0,23215 |
+| 2024 | 20 495 / 34 152 | 0,54406 → 0,60803 | +0,06397 [0,05659, 0,07180] | 0,23905 → 0,23202 |
+
+Alle ni halvårsgrupper besto. AUC over 0,5 og kontrollen både over
+halvåret og innen måned. Positive nedre grenser på begge halvårsforskjeller.
+Brier og loggtap lavere i alle tre halvår med øvre grenser under null.
+10 000 parede fireukersblokktrekk, minst 100 av hver størrelse over
+åtte uker hver. Mot tidligere månedsfasit stemte alle rader, størrelser
+og kontrollens AUC. 102 230 kjente, hvorav 107 like priser, 4 671 ukjente.
+Vektet Brier 0,238724 → 0,231789 og loggtap 0,670361 → 0,655754.
+
+I andre halvår 2024 steg AUC for størrelse ved oppgang fra 0,54563
+til 0,60757 og ved nedgang fra 0,54221 til 0,60891. Ved 18 059 ordnede
+vendinger steg den fra 0,54697 til 0,62234. Begge sider slo kontrollen
+i alle 18 måneder. To beskrivende avvik blant grupper med dekning.
+Utenfor hovedøktene i 2022 falt AUC 0,00123 på 979 par og ved DUDDU
+på de fem tidsrammene i 2024 falt den 0,05569 på 309 par.
+
+**Retning.** Uendrede prognoser. På store bevegelser i andre halvår
+2024 var 54,02 % OPP mot 90,54 % OPP-valg. Treff OPP 91,25 %, NED
+10,29 %, balansert 50,77 %. 11 072 riktige mot alltid OPP med 11 071.
+Ingen endring i første treff, vendinger, FLAT eller sekvensvekter.
+Gjenbrukt TRAIN, ingen DEV eller TEST. Ingen bekreftet nettofordel.
+
+**Teknisk.** 001 stoppet ved ugyldig årstall først i feltnavn ved
+lagring. Ingen modellfil eller senere resultat. Terminal `79031e6b0304`,
+SOURCE 454, FINAL 9. 002 brukte prefikset `move_`, samme 22 filer,
+oppdeling og kriterier. 316 tester, separat kontroll på 8 720 syntetiske
+rader og sju tester etter rettelsen med gjenlesing av 15 felter.
+Største restgradient under 7 × 10⁻¹⁸. Kilde `e3870055f`, terminal
+`7838b08b3d88`, resultat `165d2567fecd`, SOURCE 458, FINAL 11.
 
 ### Styrken på retningsprognosen er et svakt mål på størrelse
 
