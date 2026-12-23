@@ -20737,7 +20737,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify the next ranking investigation from existing aggregate receipts only. Check the tie-free arithmetic bounds on unchanged recent and PCONTRAST scores in H2 TRAIN 2022-24, reused DEV 2025, H1 and Q2 2026 and descriptive June. Compute the minimum AUC and number correct for zero call bias preserving each recent recall. Test whether agreement errors alone preclude elimination of the bias using the other prediction only on disagreements. Verify the two disjoint direction partitions and calendar months separately. No new scores or fitted changes. Do not use the actual future UP share as a target or quota.",
+      "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20863,7 +20863,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify the next ranking investigation from existing aggregate receipts only. Check the tie-free arithmetic bounds on unchanged recent and PCONTRAST scores in H2 TRAIN 2022-24, reused DEV 2025, H1 and Q2 2026 and descriptive June. Compute the minimum AUC and number correct for zero call bias preserving each recent recall. Test whether agreement errors alone preclude elimination of the bias using the other prediction only on disagreements. Verify the two disjoint direction partitions and calendar months separately. No new scores or fitted changes. Do not use the actual future UP share as a target or quota.",
+        "current_milestone": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -58124,6 +58124,237 @@
             "wall_seconds": 13.437979043999803
           },
           "post_hit_difit": {
+            "agreement_bounds": {
+              "method": "Only previously published counts of known unequal +5 to +60 pairs with two strict calls. For each side the least possible shared error is max(0, e1+e2-class size) within each cell. Sum disjoint cells only, never across partitions. Perfect call balance preserving each original recall would allow at most min(FP,FN) errors per direction.",
+              "references": {
+                "difit": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIFIT_20261223_001/RESULT.json",
+                  "sha256": "3049e18ff1a4a6b848f51fc79f096472d6f81a0c22c36977649eda7adc34aec5"
+                },
+                "ten_blocks": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_BLOCKS_20261221_001/RESULT.json",
+                  "sha256": "9434c1a5b24ca617a5fbe0fb7540fe085a8d089abcfc79bc6e683013e6e74a5d"
+                },
+                "ten_score": {
+                  "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_TEN_SCORE_20261221_001/RESULT.json",
+                  "sha256": "e2faf8ab374e93573000ab125956a68af0714bde46d087b73b14d19e0a31a6a8"
+                }
+              },
+              "scope": "Necessary arithmetic conditions only. Unknown joint counts. No quotas, row access, refit or new scores.",
+              "source_commit": "9645fabd6697a43659611dd8a83f198bda247729",
+              "windows": {
+                "2022": {
+                  "calls": 13307,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 1954,
+                      "fp": 131
+                    },
+                    "mtf": {
+                      "fn": 5016,
+                      "fp": 3378
+                    },
+                    "regimes": {
+                      "fn": 3114,
+                      "fp": 1503
+                    },
+                    "total": {
+                      "fn": 1549,
+                      "fp": 0
+                    }
+                  },
+                  "max_errors_each": 6821,
+                  "min_auc": 0.3598108628229501,
+                  "min_correct_for_zero_bias": 20481,
+                  "n": 34123,
+                  "pc_correct": 17319,
+                  "recent_auc": 0.5012879948591518,
+                  "recent_correct": 17175,
+                  "remaining_bias_at_least": 0,
+                  "up": 16613
+                },
+                "2023": {
+                  "calls": 23174,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 297,
+                      "fp": 1517
+                    },
+                    "mtf": {
+                      "fn": 2354,
+                      "fp": 3760
+                    },
+                    "regimes": {
+                      "fn": 625,
+                      "fp": 1866
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 1071
+                    }
+                  },
+                  "max_errors_each": 5174,
+                  "min_auc": 0.48244193838090293,
+                  "min_correct_for_zero_bias": 23536,
+                  "n": 33884,
+                  "pc_correct": 17283,
+                  "recent_auc": 0.5118620726803644,
+                  "recent_correct": 17166,
+                  "remaining_bias_at_least": 0,
+                  "up": 16804
+                },
+                "2024": {
+                  "calls": 31227,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 0,
+                      "fp": 3896
+                    },
+                    "mtf": {
+                      "fn": 51,
+                      "fp": 4005
+                    },
+                    "regimes": {
+                      "fn": 0,
+                      "fp": 3896
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 3896
+                    }
+                  },
+                  "max_errors_each": 1441,
+                  "min_auc": 0.8375957558726829,
+                  "min_correct_for_zero_bias": 31234,
+                  "n": 34116,
+                  "pc_correct": 17220,
+                  "recent_auc": 0.5175498786766215,
+                  "recent_correct": 18091,
+                  "remaining_bias_at_least": 2564,
+                  "up": 18084
+                },
+                "2025": {
+                  "calls": 37541,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 396,
+                      "fp": 3204
+                    },
+                    "mtf": {
+                      "fn": 5966,
+                      "fp": 7840
+                    },
+                    "regimes": {
+                      "fn": 1025,
+                      "fp": 3632
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 2736
+                    }
+                  },
+                  "max_errors_each": 15900,
+                  "min_auc": 0.2773813975415742,
+                  "min_correct_for_zero_bias": 35723,
+                  "n": 67523,
+                  "pc_correct": 34066,
+                  "recent_auc": 0.5026750577363676,
+                  "recent_correct": 33934,
+                  "remaining_bias_at_least": 0,
+                  "up": 35752
+                },
+                "H1_2026": {
+                  "calls": 15131,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 880,
+                      "fp": 916
+                    },
+                    "mtf": {
+                      "fn": 3580,
+                      "fp": 3510
+                    },
+                    "regimes": {
+                      "fn": 511,
+                      "fp": 913
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 230
+                    }
+                  },
+                  "max_errors_each": 7657,
+                  "min_auc": 0.2892150499332412,
+                  "min_correct_for_zero_bias": 17818,
+                  "n": 33132,
+                  "pc_correct": 16589,
+                  "recent_auc": 0.4945259409788399,
+                  "recent_correct": 16362,
+                  "remaining_bias_at_least": 0,
+                  "up": 16587
+                },
+                "June_2026": {
+                  "calls": 3340,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 0,
+                      "fp": 416
+                    },
+                    "mtf": {
+                      "fn": 347,
+                      "fp": 922
+                    },
+                    "regimes": {
+                      "fn": 61,
+                      "fp": 532
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 416
+                    }
+                  },
+                  "max_errors_each": 989,
+                  "min_auc": 0.40564792821324885,
+                  "min_correct_for_zero_bias": 3515,
+                  "n": 5493,
+                  "pc_correct": 2763,
+                  "recent_auc": 0.5074832126738008,
+                  "recent_correct": 2701,
+                  "remaining_bias_at_least": 0,
+                  "up": 2526
+                },
+                "Q2_2026": {
+                  "calls": 9229,
+                  "errors_shared_at_least": {
+                    "months": {
+                      "fn": 0,
+                      "fp": 916
+                    },
+                    "mtf": {
+                      "fn": 1276,
+                      "fp": 2225
+                    },
+                    "regimes": {
+                      "fn": 127,
+                      "fp": 1178
+                    },
+                    "total": {
+                      "fn": 0,
+                      "fp": 916
+                    }
+                  },
+                  "max_errors_each": 3476,
+                  "min_auc": 0.3348600521419142,
+                  "min_correct_for_zero_bias": 9598,
+                  "n": 16550,
+                  "pc_correct": 8308,
+                  "recent_auc": 0.5083657054157478,
+                  "recent_correct": 8255,
+                  "remaining_bias_at_least": 0,
+                  "up": 7886
+                }
+              }
+            },
             "binary_bounds": {
               "2022": {
                 "actual_down": 17510,
@@ -77990,7 +78221,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify the next ranking investigation from existing aggregate receipts only. Check the tie-free arithmetic bounds on unchanged recent and PCONTRAST scores in H2 TRAIN 2022-24, reused DEV 2025, H1 and Q2 2026 and descriptive June. Compute the minimum AUC and number correct for zero call bias preserving each recent recall. Test whether agreement errors alone preclude elimination of the bias using the other prediction only on disagreements. Verify the two disjoint direction partitions and calendar months separately. No new scores or fitted changes. Do not use the actual future UP share as a target or quota.",
+    "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -97078,7 +97309,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify the next ranking investigation from existing aggregate receipts only. Check the tie-free arithmetic bounds on unchanged recent and PCONTRAST scores in H2 TRAIN 2022-24, reused DEV 2025, H1 and Q2 2026 and descriptive June. Compute the minimum AUC and number correct for zero call bias preserving each recent recall. Test whether agreement errors alone preclude elimination of the bias using the other prediction only on disagreements. Verify the two disjoint direction partitions and calendar months separately. No new scores or fitted changes. Do not use the actual future UP share as a target or quota.",
+  "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

@@ -26,13 +26,10 @@ modellen. Forkast de fem nye vektene. I andre halvår 2024 økte AUC under
 tilpasningen, men falt i den senere målingen. Alle tre år fikk færre
 riktige prisretninger på forløp med ordnet dobbeltreff.
 
-**Neste kontroll.** Bruk bare verifiserte opptellinger. Gjenta grensen
-for toveisvalg nedenfor på 2025, H1 og Q2 2026, med juni beskrivende.
-Undersøk også om overlappende feil hos kronologisk modell og PCONTRAST
-alene hindrer full korreksjon når bare uenighet kan endre valget. Samme
-kontroll i andre halvår i 2022, 2023 og 2024. Kontroller totale tall,
-måneder, markedsregimer og kombinasjoner av DI-fortegn hver for seg.
-Ingen nye prognoser, grenseendring, kvote, trening eller skalering.
+**Neste kontroll.** Tell samtidige feil hos kronologisk modell og
+PCONTRAST på de samme radene. Kontroller om modellens rangering
+skiller riktige og feilaktige valg når de to prognosene er enige.
+Bare fryste skårer og eksisterende utfall. Se låste krav nedenfor.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -524,6 +521,40 @@ og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
 Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
+
+### Felles feil kan ikke rettes ved bare å bytte mellom to prognoser
+
+**Regnekontroll før radmåling.** Bare eksisterende tabeller fra DIFIT,
+TEN_SCORE og TEN_BLOCKS. Nødvendig treffsikkerhet ved nøyaktig lik
+andel OPP-valg og OPP-utfall med begge opprinnelige treffrater bevart.
+Ingen klassekvote. Nedre grenser gjelder de angitte binære prisparene.
+
+| Vindu | Par | Minst riktige | Andel | Minst felles feil OPP / NED |
+|---|---:|---:|---:|---:|
+| TRAIN H2 2022 | 34 123 | 20 481 | 60,02 % | 3 378 / 5 016 |
+| TRAIN H2 2023 | 33 884 | 23 536 | 69,46 % | 3 760 / 2 354 |
+| TRAIN H2 2024 | 34 116 | 31 234 | 91,55 % | 4 005 / 51 |
+| Gjenbrukt DEV 2025 | 67 523 | 35 723 | 52,90 % | 7 840 / 5 966 |
+| Gjenbrukt DEV H1 2026 | 33 132 | 17 818 | 53,78 % | 3 510 / 3 580 |
+| Gjenbrukt DEV Q2 2026 | 16 550 | 9 598 | 57,99 % | 2 225 / 1 276 |
+| Juni 2026, beskrivende | 5 493 | 3 515 | 63,99 % | 922 / 347 |
+
+Feil OPP betyr OPP på faktisk NED. I hver klasse må minst summen av
+feilene minus klassestørrelsen være felles, med null som nedre grense.
+Avstemt separat på total, måneder, markedsregimer og DI-fortegn.
+Tabellen viser nedre grense fra de gjensidig utelukkende DI-gruppene.
+I andre halvår 2024 gjenstår minst 4 005 − 1 441 = 2 564 for mange
+OPP-valg hvis vi bare endrer ved uenighet og bevarer begge treffrater.
+Svakere grenser ellers lar spørsmålet stå åpent. Q2 inngår i H1, juni
+i Q2. Se `post_hit_difit.agreement_bounds`.
+
+**Låst kontroll av enighet.** Samme vinduer og opprinnelige 50 grupper.
+Avstem faktisk overlapp, reddede og tapte valg i begge retninger.
+Krev AUC for kronologisk skår over 0,5 med nedre 2,5-persentil over
+0,5 både når begge sier OPP og begge sier NED, i hvert hovedvindu.
+Minst 100 utfall per retning over åtte UTC-uker, 10 000 parede trekk
+i fireukersblokker. Juni, undergrupper, uenighet og PCONTRAST er kun
+beskrivende. Ingen utvelgelse, terskelendring, trening eller opptrapping.
 
 ### DIFIT forbedret rangeringen under tilpasning og tapte i 2024
 

@@ -200,6 +200,7 @@ def _passage(repo, role, stage):
         ("sread", "M5_FIRST_PASSAGE_SREAD_20261223_001"),
         ("sread", "M5_FIRST_PASSAGE_SREAD_20261223_002"),
         ("sread", "M5_FIRST_PASSAGE_SREAD_20261223_003"),
+        ("post_hit_agreement", "M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001"),
         ("post_hit_di_close", "M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001"),
         ("post_hit_side_prior", "M5_FIRST_PASSAGE_POST_HIT_SIDE_PRIOR_20261223_001"),
         ("difit", "M5_FIRST_PASSAGE_DIFIT_20261223_001"),

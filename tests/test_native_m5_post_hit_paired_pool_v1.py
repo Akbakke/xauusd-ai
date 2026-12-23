@@ -72,3 +72,85 @@ def test_pooled_success_cannot_override_2024_or_incomplete_precision():
     assert j.decision(annual, valid, ci, clean)["status"] == "FAIL"
     assert j.protocol()["gate"] == j.last.protocol()["gate"]
     assert j.protocol()["seed"] == 20261221 and j.protocol()["draws"] == 10000
+
+
+def test_consensus_uses_only_eligible_pairs_and_respects_ties_and_week_support():
+    from gx1.audit import native_m5_post_hit_agreement_v1 as a
+
+    week = np.repeat(np.arange(12), 120)
+    slot = np.tile(np.arange(120), 12)
+    cell = (slot // 2) % 4
+    up = slot % 2 == 0
+    d = dict(
+        issued=np.ones(len(week), bool),
+        side=np.where(up, 1, 2),
+        recent=np.where(cell < 2, 2.0, -2.0) + up,
+        pcontrast=np.where(cell % 2 == 0, 2.0, -2.0) - up,
+    )
+    d["side"][::120] = 0
+    d["side"][1::120] = -1
+    d["issued"][1::120] = False
+    mask = np.ones(len(week), bool)
+    result = a.joint(d, mask, week, (week, np.ones((25, 12))))
+    assert result["UU"]["up"] == result["UU"]["down"] == 14 * 12
+    for key, c in result.items():
+        assert c["auc"] == [1.0, 0.0]
+        assert c["supported"]
+        if key in ("UU", "DD"):
+            assert c["interval"]["lo"] == 1.0
+        else:
+            assert "interval" not in c
+    pages = {k: {"all": result} for k in (*a.PRIMARY, "June_2026")}
+    assert a.verdict(pages)["status"] == "DIAGNOSTIC_ONLY"
+    pages["2024"] = {"all": a.joint(d, week < 7, week)}
+    assert a.verdict(pages)["status"] == "UNRESOLVED"
+    result["DD"]["interval"]["lo"] = 0.5
+    assert "Q2_2026_DD" in a.verdict(pages)["stops"]
+    d["recent"][3] = 0
+    with pytest.raises(ValueError, match="AGREEMENT_CALL"):
+        a.joint(d, mask, week)
+
+
+def test_joint_disagreements_count_both_rescued_and_lost_forecasts():
+    from gx1.audit import native_m5_post_hit_agreement_v1 as a
+
+    d = dict(
+        issued=np.ones(6, bool),
+        side=np.array([1, 2, 2, 2, 1, 1]),
+        recent=np.array([1, 1, 1, 1, -1, -1]),
+        pcontrast=np.array([-1, -1, -1, 1, 1, -1]),
+    )
+    z = a.joint(d, d["issued"], np.arange(6))
+    assert z["UD"]["up"] == 1 and z["UD"]["down"] == 2
+    assert z["DU"]["up"] == 1 and z["DU"]["down"] == 0
+    assert z["UU"]["down"] == z["DD"]["up"] == 1
+    assert not z["UU"]["supported"] and z["UU"]["auc"] == [None, None]
+
+
+def test_identical_groups_reconcile_to_frozen_train_and_dev(monkeypatch):
+    from gx1.audit import native_m5_post_hit_agreement_v1 as a
+
+    d = panel_data()
+    d["recent"] = d["history"]
+    d["pcontrast"] = -d["history"]
+    d["issue"] = np.arange(8) * j.blocks.WEEK
+    report = a.scored.panel(d, slice(None))
+    train = dict(
+        path=report["path"]["recent"],
+        arms=dict(
+            control=report["direction"]["recent"],
+            pcontrast=report["direction"]["pcontrast"],
+        ),
+    )
+    ids = ["all"] + [str(i) for i in range(49)]
+    monkeypatch.setattr(
+        a.blocks, "masks", lambda *_: ((k, np.ones(8, bool)) for k in ids)
+    )
+    first = a.window("2022", d, slice(None), {}, {}, dict.fromkeys(ids, train))
+    assert first["all"]["UD"]["up"] == first["all"]["DU"]["down"] == 3
+    assert first == a.window(
+        "2025", d, slice(None), {}, {}, dict.fromkeys(ids, dict(report=report))
+    )
+    train["arms"]["control"]["correct"] -= 1
+    with pytest.raises(ValueError, match="AGREEMENT_TRAIN"):
+        a.window("2024", d, slice(None), {}, {}, dict.fromkeys(ids, train))
