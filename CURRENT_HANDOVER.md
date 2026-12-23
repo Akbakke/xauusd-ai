@@ -340,6 +340,19 @@ og fryst kronologisk modell, med Brier, loggtap, skjevhet og treff
 på begge sider. Ingen korreksjon lagt til modellens skårer. Ingen
 ny nettverkstrening, DEV, TEST eller oppskalering i denne kontrollen.
 
+[MOVE_PRIOR](gx1/audit/native_m5_post_hit_move_prior_v1.py) bruker to
+faste OPP-andeler per deling. Alle fire M5-årsfiler kontrolleres mot
+den opprinnelige kilden. Bare modne rader før 1. januar brukes til å
+beregne andelene. Prognosen ved t krever bare sluttkursene ved t−55
+og t, uavhengig av om en rad ved t−60 finnes. Ellers brukes grunnraten.
+
+To separate krav gjelder for referanse mot grunnrate og modell mot
+referanse. Begge tap må være lavere i alle tre år og samlet. Ensidig
+øvre 95 %-grense må være under null i 2024 og samlet. Behold de låste
+kravene til støtte og 10 000 parede trekk av fireukersblokker. Vis
+Holm-kontroll mot modellen, avvik, rangering og begge retninger.
+Manglende støtte gir ingen godkjenning. Ingen ny treningsadgang.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
