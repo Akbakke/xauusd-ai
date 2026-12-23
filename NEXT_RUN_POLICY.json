@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_DIREAD_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_DI_CLOSE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_DIREAD_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_DI_CLOSE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIREAD_20261223_001/TERMINAL.json",
-        "sha256": "e760fc5bc42e5d45cefa14b2453475772d8663c9fb253d7f47366e358217b598"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/TERMINAL.json",
+        "sha256": "bfb110e3cb97464e84e7eb4d158be167f24e47dc0ce3b93bcaed82b0a6cca4fa"
       },
       "latest_terminal_evidence_gaps": [
-        "Did not pass the matched direction gate. D1 has unsupported cells.",
-        "No independent confirmation or net edge."
+        "Lower pooled error than OREAD does not establish ranking in 2023 and 2024. The original recent model ranked better.",
+        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "DIREAD 001. Later TRAIN, July to December of each year 2022 through 2024. 15 heads, 180 Newton updates, no sequence update.",
+      "latest_terminal_evidence_scope": "DI_CLOSE 001, frozen scores on 102123 known unequal price pairs in H2 2022-24. No updates, DEV, TEST or selection.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_diread",
+      "latest_terminal_role": "paired_passage_post_hit_di_close",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -11457,6 +11457,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_BLEND_20261221_001/TERMINAL.json",
           "sha256": "103496fd830aef34e1b8edd5793235987b43f36ade00de0010b3c1561c6680f3"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_di_close_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/CLAIM.json",
+          "sha256": "c661100be59172aff787ae46492769c49aa476c5bb055308c7c820a1293143ac"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_FINAL.receipt.json",
+          "sha256": "ce6e15a86aa759d707b70ebd3d7e19db654a14e0b706c017e55b0c797cd1bcc4"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PLAN.json",
+          "sha256": "c54edd4f60291ccf63bac579b7a0c4a6a2bb87ca60e5adfbcad11dcad46714b9"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PREFLIGHT.json",
+          "sha256": "2f1241b490de3b3464cac51e2c83185215bbb412245c51aa46b74bb2a5e779ff"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "52087df3ffa72d4ab458ff91aaf9435233b27772f85856217d691214ce91294c"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/RESULT.json",
+          "sha256": "9451fbb0be44c580aeb287f3ba8785617f4c0a7e067d75526d04b072672ca50a"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE.receipt.json",
+          "sha256": "977a0954ae133d9f02fad3693c8300f4cbb1485a155c47e40297f6e398d4123c"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/TERMINAL.json",
+          "sha256": "bfb110e3cb97464e84e7eb4d158be167f24e47dc0ce3b93bcaed82b0a6cca4fa"
         },
         "training_authorized": false
       },
@@ -20605,7 +20646,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop escalation of DIREAD. Freeze the M5 OREAD control and DIREAD on July to December 2022-24. Qualify a single no-update TRAIN check of whether their ranking improvement extends to actual +5 to +60 close direction on all issued known unequal pairs without filtering by future activity. Retain chronological recent and PCONTRAST references. Require improved later AUC, proper losses, both recalls, bias, monthly and group support under the same paired block checks, with no selection, DEV, TEST or scaling.",
+      "next_action": "Reject transfer from the active-state readout. Qualify one matched TRAIN comparison for +5 to +60 price direction. Keep the stronger original chronological logit fixed. Add only five slopes on the existing closed signed DI spreads using earlier issued standardization and matured known unequal pairs, 12 Newton steps and the existing ridge rule. Preserve all sequence weights, inputs, 0.5, equality and path outputs. Replay all original references and retain DI_CLOSE stops. No scaling, tuning, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20731,7 +20772,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop escalation of DIREAD. Freeze the M5 OREAD control and DIREAD on July to December 2022-24. Qualify a single no-update TRAIN check of whether their ranking improvement extends to actual +5 to +60 close direction on all issued known unequal pairs without filtering by future activity. Retain chronological recent and PCONTRAST references. Require improved later AUC, proper losses, both recalls, bias, monthly and group support under the same paired block checks, with no selection, DEV, TEST or scaling.",
+        "current_milestone": "Reject transfer from the active-state readout. Qualify one matched TRAIN comparison for +5 to +60 price direction. Keep the stronger original chronological logit fixed. Add only five slopes on the existing closed signed DI spreads using earlier issued standardization and matured known unequal pairs, 12 Newton steps and the existing ridge rule. Preserve all sequence weights, inputs, 0.5, equality and path outputs. Replay all original references and retain DI_CLOSE stops. No scaling, tuning, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -20767,6 +20808,10 @@
             "dev_rank_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DEV_RANK_20261223_001/RESULT.json",
               "sha256": "32cf3a6db84837c81f3476f7c871609efa352ea73b78655d5680ed26a69a10c7"
+            },
+            "di_close_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/RESULT.json",
+              "sha256": "9451fbb0be44c580aeb287f3ba8785617f4c0a7e067d75526d04b072672ca50a"
             },
             "diread_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIREAD_20261223_001/RESULT.json",
@@ -56190,6 +56235,178 @@
             "test_data_used": false,
             "wall_seconds": 13.410918501998822
           },
+          "post_hit_di_close": {
+            "decision": {
+              "group_stop_count": 18,
+              "status": "FAIL",
+              "stop_count": 26,
+              "unresolved": 58
+            },
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_FINAL.receipt.json",
+              "sha256": "ce6e15a86aa759d707b70ebd3d7e19db654a14e0b706c017e55b0c797cd1bcc4"
+            },
+            "final_members": 5,
+            "groups_per_window": 50,
+            "independent_confirmation": false,
+            "latest_issue_utc": "2024-12-30T23:55:00Z",
+            "latest_mature_utc": "2024-12-31T23:55:00Z",
+            "matched_inputs_unchanged": true,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PLAN.json",
+              "sha256": "c54edd4f60291ccf63bac579b7a0c4a6a2bb87ca60e5adfbcad11dcad46714b9"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PREFLIGHT.json",
+              "sha256": "2f1241b490de3b3464cac51e2c83185215bbb412245c51aa46b74bb2a5e779ff"
+            },
+            "prices": {
+              "2022": {
+                "auc": {
+                  "control": 0.49987115221464284,
+                  "pcontrast": 0.5097383500628735,
+                  "recent": 0.5012879948591518,
+                  "trial": 0.5063545702255494
+                },
+                "correct": {
+                  "control": 16945,
+                  "pcontrast": 17319,
+                  "recent": 17175,
+                  "trial": 17128
+                },
+                "delta_brier": {
+                  "ci": [
+                    -0.0002452452810885475,
+                    1.6859373414179148e-05
+                  ],
+                  "delta": -0.00013222947110230624
+                },
+                "mean_absolute_monthly_bias": 0.16349761535772556,
+                "monthly_sd_calls": 0.04618695855405798,
+                "monthly_sd_up": 0.021452851267405374,
+                "n": 34123,
+                "right_down": 6221,
+                "right_up": 10907,
+                "up": 16613,
+                "up_calls": 22196
+              },
+              "2023": {
+                "auc": {
+                  "control": 0.4917936345032157,
+                  "pcontrast": 0.5173177444090205,
+                  "recent": 0.5118620726803644,
+                  "trial": 0.49766344873279306
+                },
+                "correct": {
+                  "control": 16901,
+                  "pcontrast": 17283,
+                  "recent": 17166,
+                  "trial": 17065
+                },
+                "delta_brier": {
+                  "ci": [
+                    -0.00023071324088606228,
+                    5.011008067150421e-05
+                  ],
+                  "delta": -8.738944720990454e-05
+                },
+                "mean_absolute_monthly_bias": 0.2028071818098523,
+                "monthly_sd_calls": 0.08545429210492564,
+                "monthly_sd_up": 0.021277965875663208,
+                "n": 33884,
+                "right_down": 12140,
+                "right_up": 4925,
+                "up": 16804,
+                "up_calls": 9865
+              },
+              "2024": {
+                "auc": {
+                  "control": 0.4952820111822363,
+                  "pcontrast": 0.5174827849278218,
+                  "recent": 0.5175498786766215,
+                  "trial": 0.4980200135285721
+                },
+                "correct": {
+                  "control": 17641,
+                  "pcontrast": 17220,
+                  "recent": 18091,
+                  "trial": 17673
+                },
+                "delta_brier": {
+                  "ci": [
+                    -5.936697448098134e-05,
+                    6.019644787946699e-06
+                  ],
+                  "delta": -2.8749917751278997e-05
+                },
+                "mean_absolute_monthly_bias": 0.2855489514781475,
+                "monthly_sd_calls": 0.04050437418807874,
+                "monthly_sd_up": 0.02364046340990979,
+                "n": 34116,
+                "right_down": 2976,
+                "right_up": 14697,
+                "up": 18084,
+                "up_calls": 27753
+              },
+              "pooled": {
+                "auc": {
+                  "control": 0.5027487672200183,
+                  "pcontrast": 0.5128857811527459,
+                  "recent": 0.5182188950899711,
+                  "trial": 0.5070382165133328
+                },
+                "correct": {
+                  "control": 51487,
+                  "pcontrast": 51822,
+                  "recent": 52432,
+                  "trial": 51866
+                },
+                "delta_brier": {
+                  "ci": [
+                    -0.000139771421376027,
+                    -9.699621762693062e-06
+                  ],
+                  "delta": -8.278255109707936e-05
+                },
+                "mean_absolute_monthly_bias": 0.21728458288190844,
+                "monthly_sd_calls": 0.2259510681072543,
+                "monthly_sd_up": 0.028642283619750138,
+                "n": 102123,
+                "right_down": 21337,
+                "right_up": 30529,
+                "up": 51501,
+                "up_calls": 59814
+              }
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "52087df3ffa72d4ab458ff91aaf9435233b27772f85856217d691214ce91294c"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/RESULT.json",
+              "sha256": "9451fbb0be44c580aeb287f3ba8785617f4c0a7e067d75526d04b072672ca50a"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE.receipt.json",
+              "sha256": "977a0954ae133d9f02fad3693c8300f4cbb1485a155c47e40297f6e398d4123c"
+            },
+            "source_commit": "7c4dae587899e1d00f2a4dd69634de6cf8e0fde3",
+            "source_members": 480,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/TERMINAL.json",
+              "sha256": "bfb110e3cb97464e84e7eb4d158be167f24e47dc0ce3b93bcaed82b0a6cca4fa"
+            },
+            "test_data_used": false,
+            "training_authorized": false,
+            "verdict": "Rejected. Higher AUC and lower point losses than OREAD on actual close pairs do not recover 2023 or 2024 ranking above 0.5. More errors than the original recent model.",
+            "verified_months": 18,
+            "wall_seconds": 11.805937618017197
+          },
           "post_hit_di_magnitude": {
             "analysis": {
               "2022": {
@@ -75910,7 +76127,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_DIREAD_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_DI_CLOSE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -77312,16 +77529,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIREAD_20261223_001/TERMINAL.json",
-      "sha256": "e760fc5bc42e5d45cefa14b2453475772d8663c9fb253d7f47366e358217b598"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/TERMINAL.json",
+      "sha256": "bfb110e3cb97464e84e7eb4d158be167f24e47dc0ce3b93bcaed82b0a6cca4fa"
     },
     "latest_terminal_evidence_gaps": [
-      "Did not pass the matched direction gate. D1 has unsupported cells.",
-      "No independent confirmation or net edge."
+      "Lower pooled error than OREAD does not establish ranking in 2023 and 2024. The original recent model ranked better.",
+      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "DIREAD 001. Later TRAIN, July to December of each year 2022 through 2024. 15 heads, 180 Newton updates, no sequence update.",
+    "latest_terminal_evidence_scope": "DI_CLOSE 001, frozen scores on 102123 known unequal price pairs in H2 2022-24. No updates, DEV, TEST or selection.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_diread",
+    "latest_terminal_role": "paired_passage_post_hit_di_close",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -77334,7 +77551,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop escalation of DIREAD. Freeze the M5 OREAD control and DIREAD on July to December 2022-24. Qualify a single no-update TRAIN check of whether their ranking improvement extends to actual +5 to +60 close direction on all issued known unequal pairs without filtering by future activity. Retain chronological recent and PCONTRAST references. Require improved later AUC, proper losses, both recalls, bias, monthly and group support under the same paired block checks, with no selection, DEV, TEST or scaling.",
+    "next_action": "Reject transfer from the active-state readout. Qualify one matched TRAIN comparison for +5 to +60 price direction. Keep the stronger original chronological logit fixed. Add only five slopes on the existing closed signed DI spreads using earlier issued standardization and matured known unequal pairs, 12 Newton steps and the existing ridge rule. Preserve all sequence weights, inputs, 0.5, equality and path outputs. Replay all original references and retain DI_CLOSE stops. No scaling, tuning, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -77657,7 +77874,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_DIREAD_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_DI_CLOSE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -83468,6 +83685,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_BLEND_20261221_001/TERMINAL.json",
       "sha256": "103496fd830aef34e1b8edd5793235987b43f36ade00de0010b3c1561c6680f3"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_di_close_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/CLAIM.json",
+      "sha256": "c661100be59172aff787ae46492769c49aa476c5bb055308c7c820a1293143ac"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_FINAL.receipt.json",
+      "sha256": "ce6e15a86aa759d707b70ebd3d7e19db654a14e0b706c017e55b0c797cd1bcc4"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PLAN.json",
+      "sha256": "c54edd4f60291ccf63bac579b7a0c4a6a2bb87ca60e5adfbcad11dcad46714b9"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_PREFLIGHT.json",
+      "sha256": "2f1241b490de3b3464cac51e2c83185215bbb412245c51aa46b74bb2a5e779ff"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "52087df3ffa72d4ab458ff91aaf9435233b27772f85856217d691214ce91294c"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/RESULT.json",
+      "sha256": "9451fbb0be44c580aeb287f3ba8785617f4c0a7e067d75526d04b072672ca50a"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001_SOURCE.receipt.json",
+      "sha256": "977a0954ae133d9f02fad3693c8300f4cbb1485a155c47e40297f6e398d4123c"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DI_CLOSE_20261223_001/TERMINAL.json",
+      "sha256": "bfb110e3cb97464e84e7eb4d158be167f24e47dc0ce3b93bcaed82b0a6cca4fa"
     },
     "training_authorized": false
   },
@@ -96290,14 +96548,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop escalation of DIREAD. Freeze the M5 OREAD control and DIREAD on July to December 2022-24. Qualify a single no-update TRAIN check of whether their ranking improvement extends to actual +5 to +60 close direction on all issued known unequal pairs without filtering by future activity. Retain chronological recent and PCONTRAST references. Require improved later AUC, proper losses, both recalls, bias, monthly and group support under the same paired block checks, with no selection, DEV, TEST or scaling.",
+  "next_action": "Reject transfer from the active-state readout. Qualify one matched TRAIN comparison for +5 to +60 price direction. Keep the stronger original chronological logit fixed. Add only five slopes on the existing closed signed DI spreads using earlier issued standardization and matured known unequal pairs, 12 Newton steps and the existing ridge rule. Preserve all sequence weights, inputs, 0.5, equality and path outputs. Replay all original references and retain DI_CLOSE stops. No scaling, tuning, DEV or TEST.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_DIREAD_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_DI_CLOSE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

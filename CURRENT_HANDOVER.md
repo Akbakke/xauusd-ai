@@ -21,26 +21,15 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** DIREAD ga bedre rangering for aktiv retning ved
-+60 i alle 15 kombinasjoner av år og tidsramme. På M5 ble det 270 flere
-riktige av 94 424. OPP-avvik i andre halvår 2024 var fortsatt +28,99
-prosentpoeng, og treff på OPP falt. Kravene til opptrapping er brutt.
-Behold de opprinnelige kronologiske modellene og alle kvitteringer.
+**Nyeste kontroll.** DI_CLOSE ga 379 flere riktige på faktiske prispar
+enn kontrollen fra OREAD. Den kronologiske modellen traff 566 flere enn
+DIREAD. I både 2023 og 2024 var AUC for DIREAD under 0,5. Forkast
+overføring fra aktiv retning til prisendring.
 
-**Forhåndsbundet kontroll.** [DI_CLOSE](gx1/audit/native_m5_post_hit_di_close_v1.py)
-bruker de fryste vektene på TRAIN uten oppdateringer. Mål om bedre M5-rangering i DIREAD mot OREAD
-også gjelder faktiske sluttkursendringer fra +5 til +60. Bruk alle
-utstedte kjente ulike par i juli–desember 2022, 2023 og 2024. Ingen
-filtrering på framtidig aktivitet. Tell lik pris og ukjent separat.
-Behold kronologisk modell og PCONTRAST som referanser. Den primære
-sammenligningen er DIREAD mot kontrollarmen i OREAD med uendret grense
-0,5. Krev høyere AUC over 0,5, balansert treff over 50 %, lavere Brier,
-loggtap og absolutt skjevhet hvert år og samlet. Ingen av treffratene
-eller månedlig absolutt skjevhet i snitt kan bli verre. I 2024 og samlet
-må begge øvre 97,5-persentiler for tapsendring være negative i 10 000
-parede trekk av fireukersblokker innen år. Bruk de samme 50 gruppene
-og stopp ved lavere balansert treff sammen med begge tap verre i en
-dekket gruppe. Manglende dekning er uavklart. Ingen valg eller skalering.
+**Neste avgrensede kontroll.** Tren fem DI-vekter direkte på prisendring
+fra +5 til +60 med den opprinnelige kronologiske prognosen som fast
+utgangspunkt. Lås de samme periodene, radene og stoppkravene først.
+Ingen endring i sekvensvekter, terskel, lik pris eller banemål.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -532,6 +521,59 @@ og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
 Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
+
+### DI_CLOSE ga svakere prisprognoser enn den kronologiske modellen
+
+[DI_CLOSE](gx1/audit/native_m5_post_hit_di_close_v1.py) er avsluttet og forbrukt.
+106 901 tidspunkter, 912 uten planlagt prognose, 3 759 med ukjent pris
+og 107 like par. 102 123 kjente ulike sluttkurspar uten utvalg basert
+på framtidig aktivitet. Gjenbrukt TRAIN, andre halvår i hvert år.
+
+| År | Par | Faktisk OPP | Valgt OPP med DI | AUC kontroll → DI | Riktige kontroll → DI | Kronologisk | PCONTRAST |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 34 123 | 48,69 % | 65,05 % | 0,49987 → 0,50635 | 16 945 → 17 128 | 17 175 | 17 319 |
+| 2023 | 33 884 | 49,59 % | 29,11 % | 0,49179 → 0,49766 | 16 901 → 17 065 | 17 166 | 17 283 |
+| 2024 | 34 116 | 53,01 % | 81,35 % | 0,49528 → 0,49802 | 17 641 → 17 673 | 18 091 | 17 220 |
+| Samlet | 102 123 | 50,43 % | 58,57 % | 0,50275 → 0,50704 | 51 487 → 51 866 | 52 432 | 51 822 |
+
+I 2024 ga DIREAD 262 flere riktige NED og 230 færre riktige OPP enn
+OREAD-kontrollen. OPP-treff 81,27 %, NED-treff 18,56 %, balansert
+49,92 %. Brier-endring mot kontrollen var −29 [−59, +6] milliondeler.
+Mot opprinnelig kronologisk prognose var den +794 [476, 1 159].
+Kronologisk AUC 0,51755. DI ga 411 færre riktige enn alltid OPP.
+Svakeste dekkede gruppe var UUDDD med 47,64 % på 1 354 par.
+I nedtrend var OPP-avviket +36,63 prosentpoeng på 4 376 par.
+
+I samme vindu var snittet av P(OPP) med DI 50,95 %. 47,00 % lå mindre
+enn ett prosentpoeng fra 50 %. Forskjellen mellom andelen OPP-valg og
+snitt P(OPP) var +30,40 prosentpoeng. For alle 18 måneder var månedlig
+standardavvik i andel OPP-valg 22,60 mot 2,86 poeng for utfallene.
+Samlet forbedring i AUC mot OREAD var 0,00429 [0,00091, 0,00646].
+35 flere riktige OPP og 344 flere riktige NED. Samlet AUC for
+kronologisk modell var 0,51822.
+
+Samme prognoser for første og ordnet motsatt treff. Gjenskapte
+referanser og banetap fra månedsresultatene. Etterprøvd opptelling,
+vektede tap, skjevhet, 26 avvisningsgrunner og 58 grupper uten full
+dekning. 201 tester og 11 gjentatt etter rettelsen for tomme grupper.
+11,81 sekunder. Terminal `bfb110e3cb97`, resultat `9451fbb0be44`,
+SOURCE 480 og FINAL 5. Ingen trening, DEV eller TEST.
+Se `paired_path_goal.evidence.post_hit_di_close`.
+
+**Låst metode.** [DI_CLOSE](gx1/audit/native_m5_post_hit_di_close_v1.py)
+bruker de fryste vektene på TRAIN uten oppdateringer. Mål om bedre M5-rangering i DIREAD mot OREAD
+også gjelder faktiske sluttkursendringer fra +5 til +60. Bruk alle
+utstedte kjente ulike par i juli–desember 2022, 2023 og 2024. Ingen
+filtrering på framtidig aktivitet. Tell lik pris og ukjent separat.
+Behold kronologisk modell og PCONTRAST som referanser. Den primære
+sammenligningen er DIREAD mot kontrollarmen i OREAD med uendret grense
+0,5. Krev høyere AUC over 0,5, balansert treff over 50 %, lavere Brier,
+loggtap og absolutt skjevhet hvert år og samlet. Ingen av treffratene
+eller månedlig absolutt skjevhet i snitt kan bli verre. I 2024 og samlet
+må begge øvre 97,5-persentiler for tapsendring være negative i 10 000
+parede trekk av fireukersblokker innen år. Bruk de samme 50 gruppene
+og stopp ved lavere balansert treff sammen med begge tap verre i en
+dekket gruppe. Manglende dekning er uavklart. Ingen valg eller skalering.
 
 ### DIREAD ga bedre rangering og fortsatt store skjevheter
 
