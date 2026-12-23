@@ -14,12 +14,12 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
 ### Sammendrag til neste agent
 
-**Status ved overlevering.** Ingen aktiv eller klargjort
-jobb. Siste engangsplan er fullført og forbrukt. Tre modeller med spredte
-treningsrader er fryst etter én epoke hver. Gjenopptak er kontrollert.
-Neste steg er å sammenligne dem med de kronologiske modellene på
-identiske senere TRAIN-rader. Verken robust prognosefordel eller
-økonomisk edge er påvist. Ingen ny trening er kvalifisert.
+**Status ved overlevering.** Ingen aktiv eller klargjort jobb. Siste
+engangsplan er fullført og forbrukt. Den spredte fordelingen besto
+sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
+**Forkast fordelingen for videre trening.** Færre OPP-valg ga 1 428
+færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
+trening er kvalifisert. Behold de kronologiske referansene.
 
 **Hovedproblemet er generalisering og for mange OPP-valg.** I andre
 halvår 2024 fanget kortmodellen 63 av 2 006 nedganger under H1-nedtrend.
@@ -32,9 +32,9 @@ er forkastet. Se resultatene nedenfor.
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
 tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
 Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
-kl. 23.55 UTC. Omtrent 177 og 176 dager før denne overleveringen.
+kl. 23.55 UTC. Omtrent 176 og 175 dager før denne overleveringen.
 Siste TRAIN-prognose var 30.12.2024 kl. 23.55 UTC og siste modning
-31.12 kl. 23.55 UTC, omtrent 723 og 722 dager tidligere.
+31.12 kl. 23.55 UTC, omtrent 722 og 721 dager tidligere.
 Ingen urørt nyere periode utenfor TEST er kvalifisert. Ved kald start
 trengs minst 471 lukkede D1-stolper. Se `paired_path_goal.evidence.fresh_d1_history`.
 
@@ -44,7 +44,71 @@ Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
 
-### Sekvenskontroll bestått og neste steg på TRAIN
+### Spredte treningsrader ga svakere prognoser på senere TRAIN
+
+[Målingen](gx1/audit/native_m5_post_hit_spread_score_v1.py) er avsluttet.
+De seks fryste modellene produserte prognoser før fasiten ble åpnet.
+1 664 grupper, 996,4 sekunder, ingen vektoppdateringer. Alle opprinnelige
++60-prognoser, første og ordnede motsatte treff ble gjenskapt eksakt.
+Av 212 508 tidspunkter var 9 297 ukjente og 185 hadde lik pris. Retning
+gjelder 203 026 kjente ulike sluttkurser ved +5 og +60. Lik kurs gir
+ikke bevis for FLAT som handelsvalg. Ingen DEV eller TEST i forsøket.
+
+Hver rad viser kronologisk → spredt. Skjevhet er andel OPP-valg minus
+andel faktiske oppganger i prosentpoeng. Treff er balansert treff i prosent.
+
+| Senere TRAIN | Par | OPP-skjevhet | Treff | Riktige | Brier |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 67 713 | −13,63 → +20,44 | 50,37 → 49,97 | 34 274 → 33 610 | 0,250047 → 0,253812 |
+| 2023 | 67 525 | +17,97 → −10,86 | 50,57 → 50,83 | 34 064 → 34 373 | 0,250234 → 0,255052 |
+| 2024 | 67 788 | +39,75 → +0,06 | 50,43 → 50,63 | 35 460 → 34 387 | 0,249434 → 0,261039 |
+| Samlet | 203 026 | +14,70 → +3,22 | 51,02 → 50,40 | 103 798 → 102 370 | 0,249905 → 0,256637 |
+
+**Retning og stabilitet.** Av 102 220 oppganger traff modellene henholdsvis
+67 532 og 55 166. Av 100 806 nedganger traff de 36 266 og 47 204.
+Samlet AUC gikk fra 0,51474 til 0,50729. Loggtap økte fra 0,69296 til
+0,70699. Gjennomsnittlig absolutt månedsskjevhet falt fra 24,64 til
+19,97 prosentpoeng. 22 av 36 måneder fikk mindre absolutt skjevhet,
+16 fikk flere riktige, 34 fikk verre Brier. I 2024 var 52,24 % OPP.
+Modellene valgte OPP i 91,99 og 52,30 %. Nytt månedlig avvik varierte
+fra −37,86 til +25,93 prosentpoeng. Månedlig standardavvik i OPP-andel
+var 2,00 for fasiten og 19,28 for den nye modellen. I nedtrend i 2024
+var ny OPP-skjevhet fortsatt +21,14 poeng, balansert treff 48,68 % og
+AUC 0,4902. I opptrend var skjevheten −30,88 poeng. Svakeste dekkede
+gruppe i 2024 var MTF UUDUU med 47,09 % balansert treff på 1 442 par.
+Samlet var DUDUU svakest med 46,91 % på 924 par. Ingen gruppeutvelgelse.
+
+**Andre låste mål.** Samlet balansert treff ved +5 steg fra 50,21 til
+50,36 %, ved +10 fra 50,050 til 50,055 %. Første treff fikk litt lavere
+loggtap, 0,884202 → 0,883826. Brier for OPP så NED økte fra 0,192301
+til 0,192772 og for NED så OPP fra 0,194014 til 0,194419.
+
+**Dobbeltsjekk.** Separat rekonstruksjon fra alle 36 måneder bekreftet
+treff per side, skjevhet og tap. 10 000 parede trekk i fireukersblokker
+innen år ga 95 % intervall [−1,44, +0,03] prosentpoeng for endret
+balansert treff og [+0,00529, +0,00842] for endret Brier. Av 1 000
+sammenligninger i 50 grupper over år og samlet ga én million trekk og
+Holm-korreksjon 82 forverringer, hvorav 79 stabile mot simuleringsfeil.
+260 forble uavklart. Egen beregning fra overskridelsestall ga samme 82.
+Svakere Brier gjelder alle tre år. Standardavviket i oppgitt P(OPP)
+økte fra 1,90 til 8,85 prosentpoeng. Økt varians bidro +0,007476 til
+Brier, endret gjennomsnitt −0,000036 og bedre samvariasjon −0,000707.
+Dette forklarer regnestykket. Årsaken i modellen er fortsatt uavklart.
+
+I de gjenbrukte rapportene betyr `history` ny fordeling og `recent`
+kronologisk kontroll for denne målingen. Se
+`paired_path_goal.evidence.post_hit_spread_score`. Terminal
+`9c93cd1d070a`, resultat `b3408c464e81`, SOURCE 432 og FINAL 13.
+Ingen uavhengig bekreftelse eller lønnsomhet påvist.
+
+**Neste steg.** Undersøk om større kontrast mellom OPP- og NED-vektene
+i siste lag forklarer mesteparten av økt spredning innen måned. Bruk
+bare de seks fryste sluttpunktene og lagrede prognosene i en egen
+kvalifisert kontroll. Skill vektnorm fra signalet langs vektretningen
+på samme kjente par i hvert år. Ingen nye terskler, refit eller skalering.
+Ingen ny modellvariant før årsaken er bedre avgrenset.
+
+### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
 1 661 grupper ble kontrollert mot de opprinnelige fryste startene. Disse
@@ -90,14 +154,7 @@ TRAIN-parene kreves mindre absolutt OPP-skjevhet og bedre balansert treff
 samlet og i 2024. Ingen svekkelse i treff på noen side, antall riktige,
 rangering, Brier, loggtap eller kontrollmålene for kort retning, første
 treff og vendinger. Skill gruppestøtte og usikkerhet fra punktmål.
-Ingen ny variant eller oppskalering før samlet vurdering.
-
-[Målingen](gx1/audit/native_m5_post_hit_spread_score_v1.py) krever eksakt
-gjenavspilling av alle tre kronologiske +60-prognoser, første treff og
-vendinger før sammenligningen. Alle seks modeller predikerer før målene
-åpnes. I den gjenbrukte målekoden er `history` den nye fordelingen og
-`recent` den kronologiske kontrollen. Samme 50 grupper, ukeutvalg,
-36 måneder og Holm-kontroll med én million trekk. Kun tidligere TRAIN.
+Samlet sammenligning forkastet varianten.
 
 Ved overtakelse kjør `bash scripts/gx1_handover.sh --check` og les
 `next_action`. Ikke relanser noen brukt plan. Gjør ny vertskontroll
