@@ -32,19 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH_INITIAL 001](gx1/audit/native_m5_post_hit_fresh_initial_v1.py)
-er fullført og forbrukt. Alle tre kronologiske startmodeller besto
-uten vektoppdateringer. To like utganger delte én sekvensberegning.
-Gamle tap, gradienter, representasjoner og støttetall var identiske.
+**Nyeste kontroll.** [FRESHW og FRESHC 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+er fullført og forbrukt. De tre modellparene besto i to jobber.
+Nøyaktig gjenopptak av alle par. Ingen senere prognoser med den
+nye utgangen er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Låst kontroll.** [FRESHW 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-kjører tre startmodeller med to varianter og fire steg hver.
-Krev likt første steg, separat klipping, og etterpå ny gradient
-inn i sekvensen kun i forsøket. Kontrollens opprinnelige del skal
-være identisk med F22W, F23W og F24W ved steg 2 og 4. Ta vare på
-tilstanden ved steg 2 for separat gjenopptak. Først etter godkjent
-WARM får FRESHC 001 egen plan og ny prosess. Stopp ved avvik.
-Ingen full epoke eller skalering.
+**Neste kontroll.** Bind én matchet epoke fra hver urørt
+FRESH_INITIAL med uendrede gamle tap, tidsrammer og indikatorer.
+Frys vurderingen før trening. Bruk samme radrekkefølge, start,
+budsjett og separate klipping i begge armer. Kontroller mot
+F22R, F23R og F24R ved uendrede oppdateringer. Ingen skalering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -96,6 +93,25 @@ delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Før ny trening må forbedringskrav
 for første retning, skjevhet, kalibrering, begge sider og bevaring
 av øvrige utfall låses. Uavhengig bekreftelse mangler.
+
+### WARM og COLD for første retning
+
+24 tester i én kjøring, kilde fd304896b. Gjenbruk alle tre
+kronologiske startene. Egen tilstand for AdamW og identiske
+tilfeldige trekk i hvert par. Seks modellvarianter i samme jobb.
+
+- WARM brukte 2 721 radbesøk per variant, 24 tekniske oppdateringer.
+  Begge varianter var like etter steg 1. Kun forsøket fikk ny
+  gradient i sekvensen fra steg 2. Alle 16 grupper med lokale
+  og flertidsspesialister per modell hadde kontakt ved steg 3.
+  Kontrollens opprinnelige vekter, AdamW og RNG matchet F22W,
+  F23W og F24W ved steg 2 og 4. Windows-aktivitet før oppstart
+  gikk over av seg selv. Bare vertskontrollen ble tatt på nytt.
+  Terminal cc8827e7852c, resultat de6734601f5d, 263,7 s.
+- COLD gjenskapte de siste 1 185 radbesøkene per variant og
+  12 oppdateringer. Tre identiske par med optimizer og RNG.
+  Ingen ny treningsinformasjon. Terminal 2d23a0227a29, resultat
+  d6faf9e53cb0, 158,3 s. Begge arkivpar er verifisert.
 
 ### Startkontroll i sekvensmodellen
 
