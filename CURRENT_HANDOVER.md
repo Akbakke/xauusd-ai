@@ -21,13 +21,12 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** SREAD 003 er avsluttet. De fryste sekvensverdiene
-bedret prognosene for markedstilstand samlet, men OPP/NED blant aktive
-var ustabilt. På M5 i andre halvår 2024 valgte utgangslaget OPP i
-82,48 % av tilfellene mot 51,82 % faktisk OPP. Det traff bare 17,64 %
-av nedgangene. På de samme radene som videreført kjent retning ga H4
-ett færre riktig og D1 uendret antall. Ingen oppskalering.
-Se SREAD nedenfor og `paired_path_goal.evidence.post_hit_sread_state`.
+**Nyeste kontroll.** OREAD forverret OPP-skjevheten. På M5 i andre
+halvår 2024 var 51,82 % av utfallene OPP. Modellen valgte OPP i 84,16 %
+og traff 16,14 % av nedgangene. Begge startretninger hadde grunnrate
+over 50 % OPP i aktive perioder. Mål bidraget fra det felles nivået ved
+å holde resten av begge OREAD-armene fryst. Ingen ny trening eller
+opptrapping er kvalifisert.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -481,6 +480,44 @@ gradienter var over grensen etter fire steg. Etter tolv var største
 absolutte gradient 3,17 × 10⁻¹⁷. 540 Newton-steg, 29,82 sekunder.
 Terminal `d787cba19035`, resultat `65d6a399d629`, SOURCE 470, FINAL 11.
 Ingen DEV eller TEST. Begge tekniske avbrudd er bevart nedenfor.
+
+### OREAD ga flere OPP-valg og svakere treff på NED
+
+[OREAD](gx1/audit/native_m5_post_hit_state_readout_v1.py) er forkastet.
+I kontrollen ble retningslaget tilpasset på nytt på samme rader med
+kjent start som forsøket. Dermed har kontrollen andre tall enn SREAD.
+Aktivitet og første vending ble gjenskapt uendret, også alle tap.
+
+| M5, juli–desember | Aktiv kjent | Faktisk OPP | OPP-valg kontroll → forsøk | Balansert treff | Endring i riktige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 31 643 | 49,08 % | 66,63 → 82,81 % | 50,15 → 50,19 % | −81 |
+| 2023 | 30 888 | 49,84 % | 26,34 → 30,92 % | 50,32 → 50,80 % | +144 |
+| 2024 | 31 893 | 51,82 % | 82,29 → 84,16 % | 50,11 → 50,29 % | +80 |
+| Samlet | 94 424 | 50,25 % | 58,74 → 66,29 % | 50,47 → 50,58 % | +143 |
+
+I 2024 på M5 fikk vi 338 flere riktige OPP og 258 færre riktige NED.
+NED-treff falt fra 17,82 til 16,14 %. OPP-avviket var +30,41 til +33,52
+prosentpoeng i alle seks måneder. Brier-endring i milliondeler −45
+[−201, +142]. Av 31 652 med kjent start hadde 30 913 en første vending.
+15 678 endte i motsatt retning, 15 235 vendte tilbake.
+5 607 riktige og 5 266 feilaktige skiftevalg ga 341 flere riktige enn
+videreført retning, mot 261 for kontrollen.
+
+På samme 2024-vindu ga M15 32 færre riktige, H1 41 flere, H4 7 flere
+og D1 like mange som kontrollen. Ingen av de fem hadde hele intervallet
+for retnings-Brier under null. D1 ble svakere med +1 721 [660, 2 906]
+milliondeler. Begge retningsfeil falt i 9 av 15 års- og skalapar.
+Svakeste dekkede gruppe i 2024 var H1 DUUDU, 38,96 % balansert treff
+på 340 rader, samlet samme gruppe 45,19 % på 580. 111 overlappende
+gruppeutslag blant 216 avvisningsgrunner. Åtte dekningsavvik på D1.
+
+Alle 30 tilpasninger, 360 steg, 18 måneder, 50 grupper per skala og
+skifter mot videreføring ble avstemt. 340 tester. Rettet sorteringen
+av avvisningsgrunner etter kjøring og verifiserte samme 216 grunner
+og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
+Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
+`070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
+Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
 
 ### Låst kontroll av startretning og skifte ved +60
 

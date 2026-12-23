@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_SREAD_STATE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_OREAD_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_SREAD_STATE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_OREAD_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SREAD_20261223_003/TERMINAL.json",
-        "sha256": "d787cba190353cda77ae8d38b1d8cff6851c2b0b3ba96af8501dd9ce8eab1433"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/TERMINAL.json",
+        "sha256": "070625ea7dc00909dabff2f9d644d1afba48f6e1440ce1ded88ec66b576d68fc"
       },
       "latest_terminal_evidence_gaps": [
-        "SREAD failed direction and stability. D1 has unseen cells. Strong activity or first-turn performance does not establish directional skill or trade value.",
-        "No independent confirmation or net edge. Do not choose a period, scale or threshold from this evidence."
+        "Did not pass the matched direction gate. D1 has unsupported cells.",
+        "No independent confirmation or net edge."
       ],
-      "latest_terminal_evidence_scope": "SREAD 003. Later TRAIN, July to December of each year 2022 through 2024. 45 heads, 540 Newton updates, no sequence update.",
+      "latest_terminal_evidence_scope": "OREAD 001. Later TRAIN, July to December of each year 2022 through 2024. 30 heads, 360 Newton updates, no sequence update.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_sread",
+      "latest_terminal_role": "paired_passage_oread",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -10391,6 +10391,97 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001/TERMINAL.json",
           "sha256": "e7a8037e78a81dda82352946c6fc8fd4a6912d83bc76f566033902476ef84910"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_oread_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/CLAIM.json",
+          "sha256": "50645df188c60fdbc09d76462b5d87d8573b8be5d277c6d1a07a510d17db6a87"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_FINAL.receipt.json",
+          "sha256": "7ff6c03f01d604b5c3bff504ec1f819ccc2d29a88cc8977ea002e4e4d303d778"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_HOST_SCOPE.json",
+          "sha256": "b616ca2994375dd3153e43aa92ed85241a8bdbe968d83cfd52fb3b2dd20b1ffb"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PLAN.json",
+          "sha256": "7d3df2067a11db63da56c9714864455ff9c819295f3d1a35eb7d3688cd7bbe7c"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "b1d2479b8c330e6a7b5c428fdac64d98d01793b6eabb545457363e0794a451a6"
+        },
+        "postboot_qualified": true,
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PREFLIGHT.json",
+          "sha256": "363b25d9eaba715c6ceda4ede1b2446e206d1f1a142971cbfc085326cce9ea37"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "7754dd5fb77b31b3dc8f6b0a147d8a4a889fa65c58f81cb0594bcf508209b477"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/RESULT.json",
+          "sha256": "db8529c085aed938cf2254ba8f6a6a255c37fb3e9b1707170a9d3555a94cc58f"
+        },
+        "second_queue_proof": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-23T04:54:32.214402+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "3885aa6358f5e2c0fbbdb7950fb326c3e9e7ee14fbe18174efa75f9a4b63dd34"
+        },
+        "shared_boot": true,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE.receipt.json",
+          "sha256": "d006a827a66c59688d1dc8c60e051e32cf8bd2b45eb383532b3a12ba208c5578"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/TERMINAL.json",
+          "sha256": "070625ea7dc00909dabff2f9d644d1afba48f6e1440ce1ded88ec66b576d68fc"
         },
         "training_authorized": false
       },
@@ -20382,7 +20473,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Do not scale either row interleaving or SREAD. Qualify one matched TRAIN control of direction conditional on the confirmed starting direction. Keep all five scales. Only orient the 128 frozen features by the known starting sign in the side correction. Compare identical issued rows, priors, masks, 12-step solver and frozen activity and turn outputs. Leave unknown starting direction unchanged. Require later improvements, both recalls, persistence and regime checks before any expansion. This is not launch authority.",
+      "next_action": "Measure whether the common part of fit-only direction log odds accounts for call imbalance. Remove only the mean of the UP-start and DOWN-start offsets within each known current activity cell, with both starts observed. Replay both frozen OREAD arms. No refitting, threshold search, scaling or selection.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20508,7 +20599,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Do not scale either row interleaving or SREAD. Qualify one matched TRAIN control of direction conditional on the confirmed starting direction. Keep all five scales. Only orient the 128 frozen features by the known starting sign in the side correction. Compare identical issued rows, priors, masks, 12-step solver and frozen activity and turn outputs. Leave unknown starting direction unchanged. Require later improvements, both recalls, persistence and regime checks before any expansion. This is not launch authority.",
+        "current_milestone": "Measure whether the common part of fit-only direction log odds accounts for call imbalance. Remove only the mean of the UP-start and DOWN-start offsets within each known current activity cell, with both starts observed. Replay both frozen OREAD arms. No refitting, threshold search, scaling or selection.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -20714,6 +20805,10 @@
               "stop": "Any failed gate, unsupported required comparison, weight or input drift, nonfinite state, missing contact, replay or guard failure stops escalation. No seed retries or intermediate selection. Separate decisions at 1, 3, 5, 10 and up to 30. TEST sealed.",
               "support": "For each direction require at least 100 outcomes, 100 calls and observations in at least 8 UTC weeks per group. Otherwise unresolved. Report weakest supported period and group. No future filter at issue.",
               "uncertainty": "Paired differences on whole UTC weeks, contiguous four-week moving blocks within each year, 10000 draws, seed 20261221. One-sided 95% upper bounds below zero on both pooled primary loss deltas vs recent. Require point improvement on 2024 and at least one earlier fold. No subgroup selection."
+            },
+            "oread_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/RESULT.json",
+              "sha256": "db8529c085aed938cf2254ba8f6a6a255c37fb3e9b1707170a9d3555a94cc58f"
             },
             "paired22_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_PAIRED22_20261222_001/RESULT.json",
@@ -63586,6 +63681,447 @@
               }
             }
           },
+          "post_hit_oread": {
+            "M5": {
+              "2022": {
+                "brier": {
+                  "ci": [
+                    -0.00016650928310220462,
+                    0.00012436246618424728
+                  ],
+                  "control": 0.25024477045714205,
+                  "delta": -4.5374734482845606e-05,
+                  "trial": 0.2501993957226592
+                },
+                "control_up": 21084,
+                "delta_right_down": -2600,
+                "delta_right_up": 2519,
+                "log": {
+                  "ci": [
+                    -0.00033326483805936924,
+                    0.00024871654633471066
+                  ],
+                  "control": 0.6936373177228229,
+                  "delta": -9.089541864636816e-05,
+                  "trial": 0.6935464223041764
+                },
+                "n": 31643,
+                "oriented_up": 26203,
+                "switches": {
+                  "changed": 15823,
+                  "control": {
+                    "change_auc": 0.4940499343849698,
+                    "correct_switch": 9123,
+                    "tie_continuation": 0,
+                    "wrong_switch": 9065
+                  },
+                  "first_and_changed": 15822,
+                  "n": 31426,
+                  "observed_first": 30611,
+                  "returned": 14788,
+                  "trial": {
+                    "change_auc": 0.4911704101292081,
+                    "correct_switch": 10064,
+                    "tie_continuation": 0,
+                    "wrong_switch": 10087
+                  },
+                  "unknown_start": 217
+                },
+                "up": 15529
+              },
+              "2023": {
+                "brier": {
+                  "ci": [
+                    -0.00023889574579387445,
+                    6.287652542735738e-05
+                  ],
+                  "control": 0.2500461513342244,
+                  "delta": -9.566875999966863e-05,
+                  "trial": 0.2499504825742247
+                },
+                "control_up": 8136,
+                "delta_right_down": -636,
+                "delta_right_up": 780,
+                "log": {
+                  "ci": [
+                    -0.00047799736985820935,
+                    0.00012573739664327184
+                  ],
+                  "control": 0.6932396221961769,
+                  "delta": -0.00019141927973018727,
+                  "trial": 0.6930482029164465
+                },
+                "n": 30888,
+                "oriented_up": 9552,
+                "switches": {
+                  "changed": 15272,
+                  "control": {
+                    "change_auc": 0.5041378239223906,
+                    "correct_switch": 8779,
+                    "tie_continuation": 0,
+                    "wrong_switch": 8729
+                  },
+                  "first_and_changed": 15272,
+                  "n": 30678,
+                  "observed_first": 29968,
+                  "returned": 14696,
+                  "trial": {
+                    "change_auc": 0.5089222464535427,
+                    "correct_switch": 7593,
+                    "tie_continuation": 0,
+                    "wrong_switch": 7399
+                  },
+                  "unknown_start": 210
+                },
+                "up": 15395
+              },
+              "2024": {
+                "brier": {
+                  "ci": [
+                    -0.0002012541571042683,
+                    0.000141720358746561
+                  ],
+                  "control": 0.24976599231087535,
+                  "delta": -4.517679216229218e-05,
+                  "trial": 0.24972081551871309
+                },
+                "control_up": 26246,
+                "delta_right_down": -258,
+                "delta_right_up": 338,
+                "log": {
+                  "ci": [
+                    -0.00040296947737257727,
+                    0.0002834722654807647
+                  ],
+                  "control": 0.6926806166656082,
+                  "delta": -9.05109835964043e-05,
+                  "trial": 0.6925901056820118
+                },
+                "n": 31893,
+                "oriented_up": 26842,
+                "switches": {
+                  "changed": 15678,
+                  "control": {
+                    "change_auc": 0.5188020244595388,
+                    "correct_switch": 6136,
+                    "tie_continuation": 0,
+                    "wrong_switch": 5875
+                  },
+                  "first_and_changed": 15678,
+                  "n": 31652,
+                  "observed_first": 30913,
+                  "returned": 15235,
+                  "trial": {
+                    "change_auc": 0.5207942990916816,
+                    "correct_switch": 5607,
+                    "tie_continuation": 0,
+                    "wrong_switch": 5266
+                  },
+                  "unknown_start": 241
+                },
+                "up": 16527
+              },
+              "pooled": {
+                "brier": {
+                  "ci": [
+                    -0.00013193405174370746,
+                    4.9652694531049485e-05
+                  ],
+                  "control": 0.250018084245082,
+                  "delta": -6.176006962787461e-05,
+                  "trial": 0.24995632417545408
+                },
+                "control_up": 55466,
+                "delta_right_down": -3494,
+                "delta_right_up": 3637,
+                "log": {
+                  "ci": [
+                    -0.00026403305367706333,
+                    9.924457816949636e-05
+                  ],
+                  "control": 0.6931840845803507,
+                  "delta": -0.00012364895836199666,
+                  "trial": 0.6930604356219888
+                },
+                "n": 94424,
+                "oriented_up": 62597,
+                "switches": {
+                  "changed": 46773,
+                  "control": {
+                    "change_auc": 0.5066714276538229,
+                    "correct_switch": 24038,
+                    "tie_continuation": 0,
+                    "wrong_switch": 23669
+                  },
+                  "first_and_changed": 46772,
+                  "n": 93756,
+                  "observed_first": 91492,
+                  "returned": 44719,
+                  "trial": {
+                    "change_auc": 0.5082579360084972,
+                    "correct_switch": 23264,
+                    "tie_continuation": 0,
+                    "wrong_switch": 22752
+                  },
+                  "unknown_start": 668
+                },
+                "up": 47451
+              }
+            },
+            "activity_and_turn_matched": true,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/CLAIM.json",
+              "sha256": "50645df188c60fdbc09d76462b5d87d8573b8be5d277c6d1a07a510d17db6a87"
+            },
+            "control_retrained_on_known_starts": true,
+            "decision": {
+              "group_stops": 111,
+              "missing": [
+                "2022_D1_activity",
+                "2022_D1_side",
+                "2022_D1_turn",
+                "2023_D1_activity",
+                "2024_D1_activity",
+                "pooled_D1_activity",
+                "pooled_D1_side",
+                "pooled_D1_turn"
+              ],
+              "status": "FAIL",
+              "stop_count": 216
+            },
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_FINAL.receipt.json",
+              "sha256": "7ff6c03f01d604b5c3bff504ec1f819ccc2d29a88cc8977ea002e4e4d303d778"
+            },
+            "final_members": 11,
+            "groups_per_scale": 50,
+            "heads": 30,
+            "independent_confirmation": false,
+            "latest_issue_utc": "2024-12-30T23:55:00Z",
+            "latest_mature_utc": "2024-12-31T23:55:00Z",
+            "latest_other_scales": {
+              "D1": {
+                "brier": {
+                  "ci": [
+                    0.0006604932389836578,
+                    0.002906185614262775
+                  ],
+                  "control": 0.05233569692534138,
+                  "delta": 0.0017211523569717925,
+                  "trial": 0.05405684928231316
+                },
+                "control_up": 11647,
+                "delta_right_down": 0,
+                "delta_right_up": 0,
+                "log": {
+                  "ci": [
+                    0.005237702898314743,
+                    0.023460322157196768
+                  ],
+                  "control": 0.19893687255113915,
+                  "delta": 0.013962763172135385,
+                  "trial": 0.21289963572327453
+                },
+                "n": 20447,
+                "oriented_up": 11647,
+                "switches": {
+                  "changed": 1022,
+                  "control": {
+                    "change_auc": 0.7876287581671305,
+                    "correct_switch": 0,
+                    "tie_continuation": 0,
+                    "wrong_switch": 0
+                  },
+                  "first_and_changed": 1022,
+                  "n": 19267,
+                  "observed_first": 1022,
+                  "returned": 0,
+                  "trial": {
+                    "change_auc": 0.6583987570784479,
+                    "correct_switch": 0,
+                    "tie_continuation": 0,
+                    "wrong_switch": 0
+                  },
+                  "unknown_start": 1180
+                },
+                "up": 11450
+              },
+              "H1": {
+                "brier": {
+                  "ci": [
+                    -0.0009918970810737446,
+                    0.0007283424778458929
+                  ],
+                  "control": 0.24823304941965593,
+                  "delta": 4.648102847408352e-07,
+                  "trial": 0.24823351422994067
+                },
+                "control_up": 16288,
+                "delta_right_down": -1368,
+                "delta_right_up": 1409,
+                "log": {
+                  "ci": [
+                    -0.002026846410868901,
+                    0.0014662557070322174
+                  ],
+                  "control": 0.6896023740199302,
+                  "delta": -9.629828191661867e-06,
+                  "trial": 0.6895927441917387
+                },
+                "n": 29796,
+                "oriented_up": 19065,
+                "switches": {
+                  "changed": 13365,
+                  "control": {
+                    "change_auc": 0.5391459209374486,
+                    "correct_switch": 158,
+                    "tie_continuation": 0,
+                    "wrong_switch": 139
+                  },
+                  "first_and_changed": 13365,
+                  "n": 28751,
+                  "observed_first": 17725,
+                  "returned": 4360,
+                  "trial": {
+                    "change_auc": 0.5396117196440723,
+                    "correct_switch": 1747,
+                    "tie_continuation": 0,
+                    "wrong_switch": 1687
+                  },
+                  "unknown_start": 1045
+                },
+                "up": 16280
+              },
+              "H4": {
+                "brier": {
+                  "ci": [
+                    -0.0029097351715977908,
+                    0.001092436444234467
+                  ],
+                  "control": 0.18678624142873756,
+                  "delta": -0.0012548878718324232,
+                  "trial": 0.1855313535569052
+                },
+                "control_up": 16959,
+                "delta_right_down": -5,
+                "delta_right_up": 12,
+                "log": {
+                  "ci": [
+                    -0.006137950599765362,
+                    0.0037282603308781874
+                  ],
+                  "control": 0.5581201866664156,
+                  "delta": -0.0019082066833199121,
+                  "trial": 0.5562119799830957
+                },
+                "n": 29205,
+                "oriented_up": 16976,
+                "switches": {
+                  "changed": 7107,
+                  "control": {
+                    "change_auc": 0.6431933867936575,
+                    "correct_switch": 0,
+                    "tie_continuation": 0,
+                    "wrong_switch": 0
+                  },
+                  "first_and_changed": 7107,
+                  "n": 27985,
+                  "observed_first": 7854,
+                  "returned": 747,
+                  "trial": {
+                    "change_auc": 0.6068039275334417,
+                    "correct_switch": 12,
+                    "tie_continuation": 0,
+                    "wrong_switch": 5
+                  },
+                  "unknown_start": 1220
+                },
+                "up": 17177
+              },
+              "M15": {
+                "brier": {
+                  "ci": [
+                    -4.807406456367201e-05,
+                    0.00043510024194525805
+                  ],
+                  "control": 0.24971098786968862,
+                  "delta": 0.00014948627614046135,
+                  "trial": 0.24986047414582904
+                },
+                "control_up": 24224,
+                "delta_right_down": -845,
+                "delta_right_up": 813,
+                "log": {
+                  "ci": [
+                    -9.676541406770627e-05,
+                    0.0008709778636628282
+                  ],
+                  "control": 0.6925712709868963,
+                  "delta": 0.0002991486299638472,
+                  "trial": 0.6928704196168601
+                },
+                "n": 30716,
+                "oriented_up": 25882,
+                "switches": {
+                  "changed": 15109,
+                  "control": {
+                    "change_auc": 0.525231269471741,
+                    "correct_switch": 8367,
+                    "tie_continuation": 0,
+                    "wrong_switch": 7717
+                  },
+                  "first_and_changed": 15109,
+                  "n": 30158,
+                  "observed_first": 26694,
+                  "returned": 11585,
+                  "trial": {
+                    "change_auc": 0.5200220326442523,
+                    "correct_switch": 8306,
+                    "tie_continuation": 0,
+                    "wrong_switch": 7688
+                  },
+                  "unknown_start": 558
+                },
+                "up": 16159
+              }
+            },
+            "optimizer_updates": 360,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PLAN.json",
+              "sha256": "7d3df2067a11db63da56c9714864455ff9c819295f3d1a35eb7d3688cd7bbe7c"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PREFLIGHT.json",
+              "sha256": "363b25d9eaba715c6ceda4ede1b2446e206d1f1a142971cbfc085326cce9ea37"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "7754dd5fb77b31b3dc8f6b0a147d8a4a889fa65c58f81cb0594bcf508209b477"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/RESULT.json",
+              "sha256": "db8529c085aed938cf2254ba8f6a6a255c37fb3e9b1707170a9d3555a94cc58f"
+            },
+            "scaling_authorized": false,
+            "sequence_updates": 0,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE.receipt.json",
+              "sha256": "d006a827a66c59688d1dc8c60e051e32cf8bd2b45eb383532b3a12ba208c5578"
+            },
+            "source_commit": "78e6dd66812aece77990b8dffada35c5103f03ab",
+            "source_members": 475,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/TERMINAL.json",
+              "sha256": "070625ea7dc00909dabff2f9d644d1afba48f6e1440ce1ded88ec66b576d68fc"
+            },
+            "test_data_used": false,
+            "verdict": "REJECT_DIRECTION_ORIENTATION",
+            "verified_months": 18,
+            "verified_reason_counts": true,
+            "wall_seconds": 28.86494293101714
+          },
           "post_hit_paired22": {
             "checks": {
               "checks": {
@@ -74747,7 +75283,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_SREAD_STATE_COMPLETE",
+      "status": "FIRST_PASSAGE_OREAD_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -76149,16 +76685,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_SREAD_20261223_003/TERMINAL.json",
-      "sha256": "d787cba190353cda77ae8d38b1d8cff6851c2b0b3ba96af8501dd9ce8eab1433"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/TERMINAL.json",
+      "sha256": "070625ea7dc00909dabff2f9d644d1afba48f6e1440ce1ded88ec66b576d68fc"
     },
     "latest_terminal_evidence_gaps": [
-      "SREAD failed direction and stability. D1 has unseen cells. Strong activity or first-turn performance does not establish directional skill or trade value.",
-      "No independent confirmation or net edge. Do not choose a period, scale or threshold from this evidence."
+      "Did not pass the matched direction gate. D1 has unsupported cells.",
+      "No independent confirmation or net edge."
     ],
-    "latest_terminal_evidence_scope": "SREAD 003. Later TRAIN, July to December of each year 2022 through 2024. 45 heads, 540 Newton updates, no sequence update.",
+    "latest_terminal_evidence_scope": "OREAD 001. Later TRAIN, July to December of each year 2022 through 2024. 30 heads, 360 Newton updates, no sequence update.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_sread",
+    "latest_terminal_role": "paired_passage_oread",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -76171,7 +76707,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Do not scale either row interleaving or SREAD. Qualify one matched TRAIN control of direction conditional on the confirmed starting direction. Keep all five scales. Only orient the 128 frozen features by the known starting sign in the side correction. Compare identical issued rows, priors, masks, 12-step solver and frozen activity and turn outputs. Leave unknown starting direction unchanged. Require later improvements, both recalls, persistence and regime checks before any expansion. This is not launch authority.",
+    "next_action": "Measure whether the common part of fit-only direction log odds accounts for call imbalance. Remove only the mean of the UP-start and DOWN-start offsets within each known current activity cell, with both starts observed. Replay both frozen OREAD arms. No refitting, threshold search, scaling or selection.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -76494,7 +77030,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_SREAD_STATE_COMPLETE",
+    "status": "FIRST_PASSAGE_OREAD_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -81239,6 +81775,97 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_ORDERED_CHECK_20261220_001/TERMINAL.json",
       "sha256": "e7a8037e78a81dda82352946c6fc8fd4a6912d83bc76f566033902476ef84910"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_oread_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/CLAIM.json",
+      "sha256": "50645df188c60fdbc09d76462b5d87d8573b8be5d277c6d1a07a510d17db6a87"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_FINAL.receipt.json",
+      "sha256": "7ff6c03f01d604b5c3bff504ec1f819ccc2d29a88cc8977ea002e4e4d303d778"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_HOST_SCOPE.json",
+      "sha256": "b616ca2994375dd3153e43aa92ed85241a8bdbe968d83cfd52fb3b2dd20b1ffb"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PLAN.json",
+      "sha256": "7d3df2067a11db63da56c9714864455ff9c819295f3d1a35eb7d3688cd7bbe7c"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "b1d2479b8c330e6a7b5c428fdac64d98d01793b6eabb545457363e0794a451a6"
+    },
+    "postboot_qualified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PREFLIGHT.json",
+      "sha256": "363b25d9eaba715c6ceda4ede1b2446e206d1f1a142971cbfc085326cce9ea37"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "7754dd5fb77b31b3dc8f6b0a147d8a4a889fa65c58f81cb0594bcf508209b477"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/RESULT.json",
+      "sha256": "db8529c085aed938cf2254ba8f6a6a255c37fb3e9b1707170a9d3555a94cc58f"
+    },
+    "second_queue_proof": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-23T04:54:32.214402+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "3885aa6358f5e2c0fbbdb7950fb326c3e9e7ee14fbe18174efa75f9a4b63dd34"
+    },
+    "shared_boot": true,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001_SOURCE.receipt.json",
+      "sha256": "d006a827a66c59688d1dc8c60e051e32cf8bd2b45eb383532b3a12ba208c5578"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_OREAD_20261223_001/TERMINAL.json",
+      "sha256": "070625ea7dc00909dabff2f9d644d1afba48f6e1440ce1ded88ec66b576d68fc"
     },
     "training_authorized": false
   },
@@ -94904,14 +95531,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Do not scale either row interleaving or SREAD. Qualify one matched TRAIN control of direction conditional on the confirmed starting direction. Keep all five scales. Only orient the 128 frozen features by the known starting sign in the side correction. Compare identical issued rows, priors, masks, 12-step solver and frozen activity and turn outputs. Leave unknown starting direction unchanged. Require later improvements, both recalls, persistence and regime checks before any expansion. This is not launch authority.",
+  "next_action": "Measure whether the common part of fit-only direction log odds accounts for call imbalance. Remove only the mean of the UP-start and DOWN-start offsets within each known current activity cell, with both starts observed. Replay both frozen OREAD arms. No refitting, threshold search, scaling or selection.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_SREAD_STATE_COMPLETE",
+  "status": "FIRST_PASSAGE_OREAD_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

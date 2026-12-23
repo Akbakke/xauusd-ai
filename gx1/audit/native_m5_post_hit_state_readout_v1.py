@@ -440,7 +440,9 @@ def decision(pages, months, regimes=None):
     stops, missing = [], []
     for key in pool.WINDOWS:
         group = [
-            m for k, m in months.items() if key == "pooled" or k.startswith(key + "-")
+            m
+            for k, m in sorted(months.items())
+            if key == "pooled" or k.startswith(key + "-")
         ]
         need(len(group) == (18 if key == "pooled" else 6), "SREAD_MONTHS")
         for tf in SCALES:
@@ -470,7 +472,7 @@ def decision(pages, months, regimes=None):
                 ):
                     missing.append(prefix + task)
             if oriented:
-                for name, arm in regimes[key][tf].items():
+                for name, arm in sorted(regimes[key][tf].items()):
                     c0, t0 = arm["control"], arm["trial"]
                     if (
                         c0["supported"]

@@ -243,6 +243,19 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
             assert page["activity"]["control"] == old["activity"]["trial"]
             assert page["turn"]["trial"] == old["turn"]["trial"]
             assert page["switches"]["n"] == page["side"]["matched"]["n"]
+    # JSON publication sorts dictionary keys. A replay must give identical reasons.
+    for label in ("z_group", "a_group"):
+        paired["regimes"]["2024"]["M5"][label] = dict(
+            control=dict(supported=True, balanced=0.51, brier=0.23, log_loss=0.67),
+            trial=dict(supported=True, balanced=0.49, brier=0.24, log_loss=0.68),
+        )
+
+    def verdict(data):
+        return r.decision(data["pages"], data["months"], data["regimes"])
+
+    before = verdict(paired)
+    assert "2024_M5_group_z_group" in before["stops"]
+    assert before == verdict(json.loads(json.dumps(paired, sort_keys=True)))
     (tmp_path / r.PAIR).unlink()
     (tmp_path / r.CK).unlink()
 
