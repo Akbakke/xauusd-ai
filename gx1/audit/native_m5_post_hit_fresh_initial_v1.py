@@ -1,6 +1,7 @@
 """Chronological TRAIN INITIAL. Two fresh heads share each frozen sequence pass."""
 
 import math
+import sys
 
 import numpy as np
 import torch
@@ -38,9 +39,17 @@ def protocol():
 
 
 def plan():
+    return bound_plan(sys.modules[__name__], prev, "fresh_prefix")
+
+
+def bound_plan(job, prev, tag):
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q, live, policy = read(ref(QUALIFICATION)), read(ref(RUNTIME)), read(ref(h.POLICY))
+    q, live, policy = (
+        read(ref(job.QUALIFICATION)),
+        read(ref(job.RUNTIME)),
+        read(ref(h.POLICY)),
+    )
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     program, ev = goal["direction_program"], goal["evidence"]
@@ -48,10 +57,10 @@ def plan():
     cuda.core.future_cuda_require_runtime(live)
     boot.require_idle_queue(host["observation"], q["queued_maintenance"])
     need(
-        q["name"] == NAME
+        q["name"] == job.NAME
         and q["source_commit"] == live["source_commit"] == head
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
-        and q["protocol"] == protocol()
+        and q["protocol"] == job.protocol()
         and q["cases_passed"] > 0
         and not q["real_models_or_data_loaded"]
         and q["sources"]
@@ -70,27 +79,27 @@ def plan():
         "FRESH_SCOPE",
     )
     closed = prefix.s.check.closed
-    parent = closed(policy, prev.NAME, PARENT)
+    parent = closed(policy, prev.NAME, job.PARENT)
     source = closed(policy, old.NAME, ev["post_hit_spread_initial"]["terminal"])
-    for lane, job, tag in (
-        (parent, prev, "fresh_prefix"),
+    for lane, module, key in (
+        (parent, prev, tag),
         (source, old, "spread_initial"),
     ):
         need(
             all(
-                lane[k] == ev["post_hit_" + tag][k]
+                lane[k] == ev["post_hit_" + key][k]
                 for k in ("terminal", "plan", "result", "final_archive")
             ),
             "FRESH_BINDING",
         )
         diag.context.archive_verified(
-            lane["final_archive"], lane["plan"], "FINAL", name=job.NAME
+            lane["final_archive"], lane["plan"], "FINAL", name=module.NAME
         )
     pl, result = read(parent["plan"]), read(parent["result"])
     base, prior = read(source["plan"], old.PLAN), read(source["result"])
     need(
-        work["latest_terminal"] == PARENT
-        and parent["result"] == program["decade"]["fresh_prefix_evidence"]
+        work["latest_terminal"] == job.PARENT
+        and parent["result"] == program["decade"][tag + "_evidence"]
         and pl["protocol"] == prev.protocol()
         and result["plan"] == parent["plan"]
         and result["decision"] == prev.verdict(result["pages"])
@@ -112,12 +121,12 @@ def plan():
         and all(base[k] == pl[k] for k in ("axes", "years", "label_result"))
         and set(base["inputs"]) == {"archive", *CONTROLS, *map(str, prev.YEARS)}
         and all(
-            pl["folds"][str(job.CUT)]
+            pl["folds"][str(control.CUT)]
             == dict(
                 schedule=base["schedules"][key],
-                axis=base["chronology"][str(job.CUT)]["recent"],
+                axis=base["chronology"][str(control.CUT)]["recent"],
             )
-            for key, (job, _) in CONTROLS.items()
+            for key, (control, _) in CONTROLS.items()
         ),
         "FRESH_BASIS",
     )
@@ -125,19 +134,19 @@ def plan():
     h.typed(fresh, prev.ROOT / prev.FILE)
     return dict(
         base,
-        name=NAME,
-        output_root=str(ROOT),
+        name=job.NAME,
+        output_root=str(job.ROOT),
         source_commit=head,
-        qualification=ref(QUALIFICATION),
-        protocol=protocol(),
-        runtime=ref(RUNTIME),
+        qualification=ref(job.QUALIFICATION),
+        protocol=job.protocol(),
+        runtime=ref(job.RUNTIME),
         metadata=dict(runtime=live),
-        parent_terminal=PARENT,
+        parent_terminal=job.PARENT,
         parent_plan=parent["plan"],
         parent_result=parent["result"],
         parent_final=parent["final_archive"],
         evidence=[
-            ref(RUNTIME),
+            ref(job.RUNTIME),
             q["host_observation"],
             source["terminal"],
             source["plan"],
@@ -148,6 +157,7 @@ def plan():
         inputs=dict(base["inputs"], fresh=fresh),
         pages=result["pages"],
         maximum_native_forwards=1664,
+        **({"allow_masked": True} if tag == "h1_prefix" else {}),
     )
 
 
@@ -156,11 +166,14 @@ def heads(width, counts):
 
 
 @torch.inference_mode(False)
-def probe(pair, hidden, side):
+def probe(pair, hidden, side, *, masked=False):
     """Use the same endpoint features, outside inference mode, with no model replay."""
     x = hidden.detach().clone().requires_grad_(True)
     y = side.clone()
-    need((y >= 0).any(), "FRESH_PROBE_SUPPORT")
+    need(
+        type(masked) is bool and bool((y < 0).all()) == masked,
+        "FRESH_PROBE_SUPPORT",
+    )
     gradients = []
     for shared, head in zip((False, True), pair, strict=True):
         logits = head(x, shared=shared)
@@ -179,6 +192,11 @@ def probe(pair, hidden, side):
             and not g[y < 0].count_nonzero(),
             "FRESH_PROBE",
         )
+        if masked:
+            need(
+                loss == 0 and not weight.count_nonzero() and not bias.count_nonzero(),
+                "FRESH_MASKED",
+            )
         gradients.append((g, weight, bias))
     need(
         all(torch.equal(u, v) for u, v in zip(*gradients, strict=True)),
@@ -200,7 +218,16 @@ def probe(pair, hidden, side):
     )
 
 
-def evaluate(model, provider, data, pair, side):
+def _probe_batches(informative, allow_masked):
+    active = np.flatnonzero(informative)
+    need(
+        len(active) and (allow_masked or (informative[0] and informative[-1])),
+        "FRESH_PROBE_SUPPORT",
+    )
+    return sorted({0, len(informative) - 1, int(active[0]), int(active[-1])})
+
+
+def evaluate(model, provider, data, pair, side, *, allow_masked=False):
     rows, y, clock = data
     issue = provider.issue_ns[rows]
     need(
@@ -220,6 +247,8 @@ def evaluate(model, provider, data, pair, side):
         and np.all(np.diff(issue) > 0),
         "FRESH_AXIS",
     )
+    informative = np.logical_or.reduceat(side >= 0, np.arange(0, len(side), a.B))
+    probes = _probe_batches(informative, allow_masked)
     tails = prefix.s.check.check_tails(provider, rows, issue)
     labels = torch.from_numpy(side).to(
         device=model.readout.weight.device, dtype=torch.long
@@ -241,8 +270,11 @@ def evaluate(model, provider, data, pair, side):
         )
         losses.append(float(first_nll(left, target, nominal_batch_rows=a.B)))
         support.append(np.bincount(side[cursor:stop] + 1, minlength=3).tolist())
-        if cursor == 0 or stop == len(rows):
-            gradients.append(probe(pair, hidden, target))
+        index = cursor // a.B
+        if not informative[index]:
+            need(losses[-1] == 0, "FRESH_MASKED")
+        if index in probes:
+            gradients.append(probe(pair, hidden, target, masked=not informative[index]))
         cursor = stop
 
     with model.register_forward_hook(capture):
@@ -254,6 +286,8 @@ def evaluate(model, provider, data, pair, side):
         gradients=gradients,
         side_sha256=digest(side),
     )
+    if allow_masked:
+        fresh["probe_batches"] = probes
     return dict(
         row,
         tails=tails,
@@ -263,7 +297,7 @@ def evaluate(model, provider, data, pair, side):
     )
 
 
-def check_year(row, item, control, counts):
+def check_year(row, item, control, counts, *, allow_masked=False):
     init.check_year(row, item, control["loss_sums"])
     fresh = row["fresh"]
     support = np.asarray(fresh["support"])
@@ -277,13 +311,23 @@ def check_year(row, item, control, counts):
         and support.shape == (size, 3)
         and np.issubdtype(support.dtype, np.integer)
         and (support >= 0).all()
-        and support.sum(1).tolist() == [min(a.B, n - i * a.B) for i in range(size)]
-        and len(fresh["gradients"]) == min(size, 2)
+        and support.sum(1).tolist() == [min(a.B, n - i * a.B) for i in range(size)],
+        "FRESH_CONTROL",
+    )
+    informative = support[:, 1:].any(1)
+    probes = _probe_batches(informative, allow_masked)
+    need(
+        (not allow_masked or fresh.get("probe_batches") == probes)
+        and len(fresh["gradients"]) == len(probes)
         and all(
             0 <= g["max_error"] <= TOL
             and 0 <= g["weight_norm"] < math.inf
             and 0 <= g["bias_norm"] < math.inf
-            for g in fresh["gradients"]
+            and (
+                informative[i]
+                or g["max_error"] == g["weight_norm"] == g["bias_norm"] == 0
+            )
+            for i, g in zip(probes, fresh["gradients"], strict=True)
         ),
         "FRESH_CONTROL",
     )
@@ -338,7 +382,9 @@ def check_result(out, p):
         for item in p["schedules"][key]:
             y = str(item["year"])
             row = arm["years"][y]
-            check_year(row, item, control[y], counts)
+            check_year(
+                row, item, control[y], counts, allow_masked=p.get("allow_masked", False)
+            )
             calls += row["batches"]
             support.extend(row["fresh"]["support"])
             losses.append(row["fresh"]["nll_sum"])
@@ -442,10 +488,18 @@ def measure(p, guard):
             item = p["schedules"][key][year - 2021]
             data = prefix.partition(annual, item, provider, job.CUT)
             labels = side[item["first"] - first : item["stop"] - first]
-            row = evaluate(models[key], provider, data, pairs[key], labels)
+            row = evaluate(
+                models[key],
+                provider,
+                data,
+                pairs[key],
+                labels,
+                allow_masked=p.get("allow_masked", False),
+            )
             arms[key]["years"][y] = row
             calls += row["batches"]
-            print("FRESH_INITIAL", key, y, row["rows"], row["batches"], flush=True)
+            stage = "H1_INITIAL" if p.get("allow_masked") else "FRESH_INITIAL"
+            print(stage, key, y, row["rows"], row["batches"], flush=True)
             del data
         del annual
     need(

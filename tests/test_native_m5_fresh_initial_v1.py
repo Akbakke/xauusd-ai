@@ -7,13 +7,26 @@ import pytest
 import torch
 
 from gx1.audit import native_m5_post_hit_fresh_initial_v1 as j
+from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
+@pytest.mark.parametrize("job", [j, h1], ids=["m5", "h1"])
 @pytest.mark.parametrize("dry", [True, False])
-def test_protected_route(monkeypatch, tmp_path, dry):
-    monkeypatch.setattr(full, "j", j)
+def test_protected_route(monkeypatch, tmp_path, dry, job):
+    monkeypatch.setattr(full, "j", job)
     full.test_protected_route(monkeypatch, tmp_path, dry)
+
+
+def test_initial_binds_its_own_prefix(monkeypatch):
+    monkeypatch.setattr(j, "bound_plan", lambda job, prev, tag: (job, prev, tag))
+    assert j.plan() == (j, j.prev, "fresh_prefix")
+    assert h1.plan() == (h1, h1.prev, "h1_prefix")
+    assert h1.PLAN != j.PLAN and h1.PARENT != j.PARENT
+    assert h1.protocol()["target"] == h1.prev.protocol()["side"]
+    assert (
+        j.protocol()["target"] == j.prev.protocol()["side"] != h1.protocol()["target"]
+    )
 
 
 def test_probe_rejects_hidden_gradient_even_with_unchanged_logits():
@@ -40,10 +53,10 @@ def test_probe_rejects_hidden_gradient_even_with_unchanged_logits():
         j.probe(pair, hidden, side)
 
 
-def test_frozen_chronology_with_distinct_tail_support(monkeypatch):
+def chronology(monkeypatch, n):
     model, provider, y, clock = full.synthetic()
     model.width = 9
-    rows = np.arange(264, dtype=np.int64)
+    rows = np.arange(n, dtype=np.int64)
     provider.issue_ns = rows + 5
     gather = provider.gather
     provider.gather = lambda ids, max_rows: gather(ids % len(clock), max_rows)
@@ -57,8 +70,36 @@ def test_frozen_chronology_with_distinct_tail_support(monkeypatch):
     monkeypatch.setattr(
         j.prefix.s.check, "check_tails", lambda *args: dict.fromkeys(j.TF, {})
     )
-    item = dict(year=2021, first=0, stop=len(rows), rows=len(rows), batches=2, tail=8)
-    control = j.init.evaluate(model, provider, *data)
+    item = dict(year=2021, first=0, stop=n, rows=n, batches=n // 256 + 1, tail=8)
+    return model, provider, data, item, j.init.evaluate(model, provider, *data)
+
+
+def test_masked_endpoints_keep_a_real_probe_and_require_support(monkeypatch):
+    model, provider, data, item, control = chronology(monkeypatch, 520)
+    counts = [2, 1]
+    pair = j.heads(model.width, torch.tensor(counts))
+    side = np.full(520, -1, np.int8)
+    with pytest.raises(ValueError, match="FRESH_PROBE_SUPPORT"):
+        j.evaluate(model, provider, data, pair, side, allow_masked=True)
+    side[256:259] = [0, 1, 0]
+    with pytest.raises(ValueError, match="FRESH_PROBE_SUPPORT"):
+        j.evaluate(model, provider, data, pair, side)
+    row = j.evaluate(model, provider, data, pair, side, allow_masked=True)
+    assert j.check_year(row, item, control, counts, allow_masked=True)
+    f = row["fresh"]
+    assert f["support"] == [[256, 0, 0], [253, 2, 1], [8, 0, 0]]
+    assert f["probe_batches"] == [0, 1, 2]
+    left, real, tail = f["gradients"]
+    assert left == tail == dict(weight_norm=0, bias_norm=0, max_error=0)
+    assert real["weight_norm"] > 0
+    bad = dict(f, gradients=[left, real, dict(tail, bias_norm=1.0)])
+    with pytest.raises(ValueError, match="FRESH_CONTROL"):
+        j.check_year(dict(row, fresh=bad), item, control, counts, allow_masked=True)
+
+
+def test_frozen_chronology_with_distinct_tail_support(monkeypatch):
+    model, provider, data, item, control = chronology(monkeypatch, 264)
+    rows = data[0]
     support = [[16, 128, 112], [3, 1, 4]]
     side = np.concatenate(
         [np.repeat(np.array([-1, 0, 1], np.int8), n) for n in support]

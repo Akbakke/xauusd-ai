@@ -37,13 +37,15 @@ kvalifiserte større avstand ved samme M5-tidspunkter i alle tre
 TRAIN-delinger. 50 015 entydige første treff mot 194 302 før.
 Kontrollen gjaldt fasiten og tapsberegningen. Ingen nye prognoser.
 
-**Neste kontroll.** H1_INITIAL 001. Bruk de tre fryste sekvensløpene
+**Neste kontroll.** [H1_INITIAL 001](gx1/audit/native_m5_post_hit_h1_initial_v1.py).
+Bruk de tre fryste sekvensløpene
 med samme grunnmodell og to identiske nye utganger. Avstem alle
 1 661 batcher mot opprinnelig INITIAL, også restene. Kontroller
 gradienter ved faktisk støtte og null bidrag ved tom maske. Krev
 kontakt med alle fem tidsrammer, åtte familier og D1. Ingen
 vektoppdatering, DEV eller TEST. Matchet WARM og kald omstart før
-en eventuell kontrollert treningsrunde.
+en eventuell kontrollert treningsrunde. Se `h1_initial_gate`. Samme
+antall modellkall som FRESH_INITIAL, som tok 14 min 27 s.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
