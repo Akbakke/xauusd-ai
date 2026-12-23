@@ -32,21 +32,21 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1READ 002 bekreftet at kun samtidig
-første treff i fit for 2022 manglet. Deretter stoppet løseren i
-RESIDUAL_DESCENT. Porten er lukket og 001 og 002 er forbrukt.
-Ingen fil med koeffisienter eller måling av senere halvår.
+**Nyeste kontroll.** [H1READ 003](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+fullført. Modellen rangerte OPP- og NED-treff ved én H1-ATR bedre
+enn kontrollen i alle 36 kombinasjoner av måned og side. Kalibreringen
+ble svakere i 35. Første retning var ustabil og fem av seks krav
+til rangering etter en tidligere bevegelse sviktet. Stopp på 23 krav.
+Behold referansene. Ingen oppskalering.
 
-**Neste kontroll.** [H1READ 003](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
-beholder alle 18 tellinger fra 002, innganger, mål og krav til
-alle prognoser. Bare steglengde i løseren kan endres. Ved økt
-tap utover toleransen på 10⁻¹² skal begge armer bruke Armijo
-med halvering fra den eksisterende femtidsrammemodellen.
-Logg avvist forslag og godkjent steg. Ikke godta noen ikke-endelig
-verdi. Krev fortsatt 12 steg, lavere sluttap og maksimal absolutt
-gradient under 10⁻⁹. Se h1read_003_gate i policy.
-Regn med omtrent 40 s for modell og måling. Hard grense 870 s.
-Ingen sekvensoppdatering, DEV, TEST eller handel.
+**Neste steg.** Frys de seks utfallene og gjenskap H1READ 003
+før én sammenligning. Undersøk om sannsynligheten for bevegelse
+er systematisk for høy. Juster bare konstanten for minst ett treff
+blant timer uten samtidig første treff. Bruk tidligere TRAIN for
+hvert år og hver arm. Behold alle vekter ellers, mål og inndelinger.
+Kontroller at betinget første side er uendret. Mål kalibrering og
+sannsynlighetsfeil i senere halvår. En slik rettelse kan ikke
+dokumentere bedre retningsvalg. Krever egen plan før tilpasning.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -98,6 +98,62 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Hvor godt varsler modellen større bevegelser den neste timen?
+
+[H1READ 003](gx1/audit/native_m5_post_hit_rolling_readout_v1.py).
+Hvert femte minutt flyttes startkurs og timevindu. Bruk sist
+lukkede H1-ATR14. Ett treff hver vei teller for begge. Samtidige
+første treff har ukjent rekkefølge. Seks sannsynligheter per rad.
+Sammenlign sist lukkede M5-spenn delt på M5-ATR med samme mål
+og 128 fryste sekvensverdier. Hver arm bruker fire betingede
+modeller per år og samme tidligere grunnrate for samtidige treff.
+
+100 442 komplette timer i tidligere TRAIN-halvår med et døgns
+modning før juli. 528 komplette timer utelatt ved delingene.
+102 217 komplette, overlappende timer i juli–desember til måling.
+Siste prognose 30.12.2024 kl. 23.55 UTC. Siste timeutfall
+31.12.2024 kl. 00.55 UTC. Begge omtrent 722 dager gamle.
+Ingen nye data fra DEV eller TEST.
+
+| Senere TRAIN | Timer | AUC OPP, kontroll → forsøk | AUC NED, kontroll → forsøk | Første OPP, AUC med 95 % intervall | Valgt / faktisk OPP først |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 34 139 | 0,591 → 0,731 | 0,595 → 0,743 | 0,514 [0,487, 0,537] | 33,82 / 50,39 % |
+| 2023 | 33 926 | 0,627 → 0,761 | 0,599 → 0,761 | 0,505 [0,471, 0,532] | 30,68 / 49,41 % |
+| 2024 | 34 152 | 0,623 → 0,727 | 0,605 → 0,736 | 0,538 [0,498, 0,569] | 48,59 / 49,49 % |
+
+AUC måler rangering. Første side er betinget på entydig første
+treff. Blant 8 634 slike vinduer i 2024 var OPP først i 4 273.
+Forsøket valgte OPP 4 195 ganger. Treff OPP 52,24 % og NED 54,99 %.
+Balansert treff 53,61 %. Andelen OPP-valg varierte 17,91 prosentpoeng
+mellom årene mot 0,98 for fasiten. Skjevheten er fortsatt ustabil.
+Første side hadde høyere Brier og loggtap enn kontrollen hvert år.
+
+Begge treff hadde bedre rangering og lavere Brier og loggtap i
+36 av 36 måned–side-kombinasjoner. Kalibreringsfeil i ti grupper
+steg i 35. I 2024 var anslått OPP i snitt 14,81 % mot 12,92 %
+observert og NED 14,79 % mot 13,27 %. Sannsynlighetene gir ingen
+bekreftet handelsfordel. Samlet tap for de seks utfallene falt
+hvert år. Av 270 vurderinger av markedsgruppe og side hadde 132 nok
+støtte. Laveste støttede AUC var 0,5225 for OPP i mtf_UUDUU i 2023.
+
+Etter en stor oppgang siste kvarter i 2024 traff 117 av 288
+nednivået innen ny time. AUC 0,521 → 0,666. Etter en stor nedgang
+traff 131 av 377 oppnivået. AUC 0,540 → 0,607. Kun førstnevnte
+besto begge krav til rangering av vendinger. 10 000 parede
+fireukerstrekk. Alle 15 primære paneler hadde støtte. Ingen
+uavhengig bekreftelse eller måling av økonomisk resultat.
+
+**Teknisk avstemming.** [Løser](gx1/audit/native_m5_post_hit_residual_v1.py).
+Første steg for OPP etter NED i forsøket i 2022 økte tapet fra
+0,132572 til 0,134541. Et halvt steg ga 0,112268. Dette var
+eneste avkorting i 24 × 12 steg. Alle sluttgradienter under
+2,61 × 10⁻¹⁷. Beholdt tellingene fra 002. Kontrollerte alle
+månedssummer, begge siders tap og treff, alle 135 markedsgrupper
+og 23 stoppgrunner. 15 fokuserte tester, tre syntetiske år og
+identiske vekter og tap ved uendrede fulle steg. Kilde `9ccd8e941`,
+terminal `7dfb7a980490`, resultat `6896420b235f`, SOURCE 506,
+FINAL 11. 37,3 s. Ingen endring av sekvensvektene.
 
 ### Stopp før H1-resultat
 

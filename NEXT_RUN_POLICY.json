@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_H1READ_002_ABORTED",
+    "current_activity": "FIRST_PASSAGE_H1READ_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_H1READ_002_ABORTED",
+      "current_activity": "FIRST_PASSAGE_H1READ_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,14 +5505,14 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/TERMINAL.json",
-        "sha256": "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/TERMINAL.json",
+        "sha256": "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
       },
       "latest_terminal_evidence_gaps": [
-        "RESIDUAL_DESCENT. No result, saved coefficients, later scores or relaunch. Failed arm and update not reported."
+        "Reused TRAIN only. Stable improvement in ranking of touch occurrence versus simple M5 range. Calibration, first side and reversal gates failed. No sequence updates, independent evidence or economic validation."
       ],
-      "latest_terminal_evidence_scope": "H1READ 002. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "H1READ 003. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_h1read",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -9462,6 +9462,97 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/TERMINAL.json",
           "sha256": "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_h1read_20261223_003": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/CLAIM.json",
+          "sha256": "14e360386a09f9c9f9f26f20305c22fd5d5dbe864ad562afce9f613ee43045bc"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_FINAL.receipt.json",
+          "sha256": "1a22b9d2743fe2deca7b06063d0bc45ff236564780d43faf8b543c728af919ac"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_HOST_SCOPE.json",
+          "sha256": "87f0ee4f55c51c04ad72b2f034d7f5c457f80cc4e052a082114133c756d517b9"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PLAN.json",
+          "sha256": "2e7cefc6015f8cd01832e1271788db23db82ec92da3e0eccf0b6a062e7d90186"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "cf7ed2dc2525b321e04c1b935afd91933692abc30cf03d8cc8623f41bea7e9a7"
+        },
+        "postboot_qualified": true,
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PREFLIGHT.json",
+          "sha256": "4987d2eab6771633e46806d62b269755ca3461aeb30ae397455c7ce1f877d685"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE_QUALIFICATION.json",
+          "sha256": "019f03134595717e2be9fa1bf1ad8a0799049590d9bf4c6b16583cc2f11d5b39"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/RESULT.json",
+          "sha256": "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
+        },
+        "second_queue_proof": {
+          "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+          "observed_utc": "2026-12-23T17:45:58.405175+00:00",
+          "tasks": [
+            {
+              "instances": 0,
+              "name": "Metadata Refresh",
+              "path": "\\Microsoft\\Windows\\Device Setup\\",
+              "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+            },
+            {
+              "instances": 0,
+              "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+              "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+              "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+            },
+            {
+              "instances": 0,
+              "name": "VerifyWinRE",
+              "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+              "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+              "registered_state": 2,
+              "running_including_hidden": 0,
+              "state": "Queued",
+              "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+            }
+          ]
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "6c72a1227f0b83bddece9e47cbee1b140db7ef82abfbbf4cb5660143948d15de"
+        },
+        "shared_boot": true,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE.receipt.json",
+          "sha256": "942846c56f22b3739d4edfc437193e18fc36fb458d1e071677e88bbb4a27dfd8"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/TERMINAL.json",
+          "sha256": "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
         },
         "training_authorized": false
       },
@@ -22456,7 +22547,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1READ 003. H1READ 002 reproduced exactly one empty same-bar fit class in 2022, then stopped at RESIDUAL_DESCENT before any saved coefficients or evaluation. Keep all counts, arm inputs, outputs, chronology, Laplace mass and statistical gates fixed. Only safeguard the Newton step for this role, using existing GX1 Armijo backtracking solely if the full finite step increases the objective past its existing tolerance. Require a trace of the rejected step and the accepted fraction. Never admit nonfinite values or relax convergence. Fresh qualification and exact admission only. No replay of 001 or 002, scaling, sequence updates, DEV, TEST or trade.",
+      "next_action": "Stop scaling. H1READ 003 completed but failed the frozen probability gates. Both touch rankings and losses beat the M5 range control in all 36 month-side panels, while ten-bin calibration weakened in 35. Unique-first direction is unstable. The next comparison must isolate the shared probability of movement from direction using the saved six-state fit. In one registered TRAIN comparison change only the intercept for any non-simultaneous touch to match that conditional's earlier fit frequency per year and arm. Preserve all slopes, side and reversal conditionals, cuts and clock. Verify the unmodified scores first and require identical conditional first probabilities. Measure calibration and probability losses on later halves on the same rows. Do not claim directional improvement from an activity correction. No use of later outcomes for fitting, selection, sequence updates, extra epochs, DEV, TEST or trades.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -22583,7 +22674,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1READ 003. H1READ 002 reproduced exactly one empty same-bar fit class in 2022, then stopped at RESIDUAL_DESCENT before any saved coefficients or evaluation. Keep all counts, arm inputs, outputs, chronology, Laplace mass and statistical gates fixed. Only safeguard the Newton step for this role, using existing GX1 Armijo backtracking solely if the full finite step increases the objective past its existing tolerance. Require a trace of the rejected step and the accepted fraction. Never admit nonfinite values or relax convergence. Fresh qualification and exact admission only. No replay of 001 or 002, scaling, sequence updates, DEV, TEST or trade.",
+        "current_milestone": "Stop scaling. H1READ 003 completed but failed the frozen probability gates. Both touch rankings and losses beat the M5 range control in all 36 month-side panels, while ten-bin calibration weakened in 35. Unique-first direction is unstable. The next comparison must isolate the shared probability of movement from direction using the saved six-state fit. In one registered TRAIN comparison change only the intercept for any non-simultaneous touch to match that conditional's earlier fit frequency per year and arm. Preserve all slopes, side and reversal conditionals, cuts and clock. Verify the unmodified scores first and require identical conditional first probabilities. Measure calibration and probability losses on later halves on the same rows. Do not claim directional improvement from an activity correction. No use of later outcomes for fitting, selection, sequence updates, extra epochs, DEV, TEST or trades.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -22846,6 +22937,10 @@
             "h1read_abort": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_001/TERMINAL.json",
               "sha256": "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"
+            },
+            "h1read_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/RESULT.json",
+              "sha256": "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
             },
             "h1read_gate": {
               "arms": "Fit identical conditional models with and without the 128 frozen chronological coordinates. Fit frequency for simultaneous touches. Four binary conditionals with training-only normalization and fixed offsets, twelve zero-start Newton steps per conditional per arm per year. Compose and check all six probabilities before masking. Preserve both hits and unknown order.",
@@ -65861,6 +65956,97 @@
             "test_data_used": false,
             "wall_seconds": 263.6597681539715
           },
+          "post_hit_h1read": {
+            "checkpoint_sha256": "3530d43f2b67d06c0c04165ff03e7fb4316dcc58c5fc8506d51989495796c95c",
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/CLAIM.json",
+              "sha256": "14e360386a09f9c9f9f26f20305c22fd5d5dbe864ad562afce9f613ee43045bc"
+            },
+            "complete_purged": 528,
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2022_up_calibration",
+                "2022_down_calibration",
+                "2022_first_auc",
+                "2022_first_brier",
+                "2022_first_log_loss",
+                "2022_first_calibration",
+                "2022_back_up_auc",
+                "2022_back_down_auc",
+                "2023_up_calibration",
+                "2023_down_calibration",
+                "2023_first_auc",
+                "2023_first_brier",
+                "2023_first_log_loss",
+                "2023_first_calibration",
+                "2023_back_up_auc",
+                "2023_back_down_auc",
+                "2024_up_calibration",
+                "2024_down_calibration",
+                "2024_first_auc",
+                "2024_first_brier",
+                "2024_first_log_loss",
+                "2024_first_calibration",
+                "2024_back_up_auc"
+              ]
+            },
+            "dev_scored": false,
+            "directional_months": 36,
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_FINAL.receipt.json",
+              "sha256": "1a22b9d2743fe2deca7b06063d0bc45ff236564780d43faf8b543c728af919ac"
+            },
+            "final_members": 11,
+            "full_fit": 100442,
+            "full_later": 102217,
+            "independent_check": "All 24 traces, coefficient shapes, 18 starting counts and 18 monthly scores with calls and probability losses, 15 primary panels, 135 combined market groups and all decision stops verified. Reused TRAIN only.",
+            "independent_confirmation": false,
+            "market_groups": 135,
+            "months": 18,
+            "native_forwards": 0,
+            "optimizer_updates": 288,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PLAN.json",
+              "sha256": "2e7cefc6015f8cd01832e1271788db23db82ec92da3e0eccf0b6a062e7d90186"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "cf7ed2dc2525b321e04c1b935afd91933692abc30cf03d8cc8623f41bea7e9a7"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PREFLIGHT.json",
+              "sha256": "4987d2eab6771633e46806d62b269755ca3461aeb30ae397455c7ce1f877d685"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE_QUALIFICATION.json",
+              "sha256": "019f03134595717e2be9fa1bf1ad8a0799049590d9bf4c6b16583cc2f11d5b39"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/RESULT.json",
+              "sha256": "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
+            },
+            "scaling_authorized": false,
+            "scope": "H1READ 003. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
+            "sequence_updates": 0,
+            "shortened_steps": 1,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE.receipt.json",
+              "sha256": "942846c56f22b3739d4edfc437193e18fc36fb458d1e071677e88bbb4a27dfd8"
+            },
+            "source_commit": "9ccd8e9417182b9e397d51afcc68b1cdf09685d0",
+            "source_members": 506,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/TERMINAL.json",
+              "sha256": "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
+            },
+            "test_data_used": false,
+            "touch_month_better_ranking_and_losses": 36,
+            "touch_month_worse_calibration": 35,
+            "wall_seconds": 37.300571391999256
+          },
           "post_hit_h1read_002_abort": {
             "claim": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/CLAIM.json",
@@ -83329,9 +83515,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_H1READ_002_ABORTED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_H1READ_COMPLETE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -84732,14 +84918,14 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/TERMINAL.json",
-      "sha256": "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/TERMINAL.json",
+      "sha256": "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
     },
     "latest_terminal_evidence_gaps": [
-      "RESIDUAL_DESCENT. No result, saved coefficients, later scores or relaunch. Failed arm and update not reported."
+      "Reused TRAIN only. Stable improvement in ranking of touch occurrence versus simple M5 range. Calibration, first side and reversal gates failed. No sequence updates, independent evidence or economic validation."
     ],
-    "latest_terminal_evidence_scope": "H1READ 002. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "H1READ 003. Same M5 range over M5 ATR14 control and frozen sequence trial, six H1-scale outcomes and original gates. Verify all six fit counts independently in all years before any update. Stop unless only same-bar firsts are absent in one or more years. No hit and local quiet remain distinct. No selection, sequence updates, DEV, TEST or scaling.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_h1read",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -84753,7 +84939,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1READ 003. H1READ 002 reproduced exactly one empty same-bar fit class in 2022, then stopped at RESIDUAL_DESCENT before any saved coefficients or evaluation. Keep all counts, arm inputs, outputs, chronology, Laplace mass and statistical gates fixed. Only safeguard the Newton step for this role, using existing GX1 Armijo backtracking solely if the full finite step increases the objective past its existing tolerance. Require a trace of the rejected step and the accepted fraction. Never admit nonfinite values or relax convergence. Fresh qualification and exact admission only. No replay of 001 or 002, scaling, sequence updates, DEV, TEST or trade.",
+    "next_action": "Stop scaling. H1READ 003 completed but failed the frozen probability gates. Both touch rankings and losses beat the M5 range control in all 36 month-side panels, while ten-bin calibration weakened in 35. Unique-first direction is unstable. The next comparison must isolate the shared probability of movement from direction using the saved six-state fit. In one registered TRAIN comparison change only the intercept for any non-simultaneous touch to match that conditional's earlier fit frequency per year and arm. Preserve all slopes, side and reversal conditionals, cuts and clock. Verify the unmodified scores first and require identical conditional first probabilities. Measure calibration and probability losses on later halves on the same rows. Do not claim directional improvement from an activity correction. No use of later outcomes for fitting, selection, sequence updates, extra epochs, DEV, TEST or trades.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -85075,9 +85261,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_H1READ_002_ABORTED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_H1READ_COMPLETE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -88893,6 +89079,97 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/TERMINAL.json",
       "sha256": "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_h1read_20261223_003": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/CLAIM.json",
+      "sha256": "14e360386a09f9c9f9f26f20305c22fd5d5dbe864ad562afce9f613ee43045bc"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_FINAL.receipt.json",
+      "sha256": "1a22b9d2743fe2deca7b06063d0bc45ff236564780d43faf8b543c728af919ac"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_HOST_SCOPE.json",
+      "sha256": "87f0ee4f55c51c04ad72b2f034d7f5c457f80cc4e052a082114133c756d517b9"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PLAN.json",
+      "sha256": "2e7cefc6015f8cd01832e1271788db23db82ec92da3e0eccf0b6a062e7d90186"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "cf7ed2dc2525b321e04c1b935afd91933692abc30cf03d8cc8623f41bea7e9a7"
+    },
+    "postboot_qualified": true,
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PREFLIGHT.json",
+      "sha256": "4987d2eab6771633e46806d62b269755ca3461aeb30ae397455c7ce1f877d685"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE_QUALIFICATION.json",
+      "sha256": "019f03134595717e2be9fa1bf1ad8a0799049590d9bf4c6b16583cc2f11d5b39"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/RESULT.json",
+      "sha256": "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
+    },
+    "second_queue_proof": {
+      "method": "elevated_Task_Scheduler_COM_GetInstances_and_GetRunningTasks_including_hidden",
+      "observed_utc": "2026-12-23T17:45:58.405175+00:00",
+      "tasks": [
+        {
+          "instances": 0,
+          "name": "Metadata Refresh",
+          "path": "\\Microsoft\\Windows\\Device Setup\\",
+          "registered_path": "\\Microsoft\\Windows\\Device Setup\\Metadata Refresh",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "4a2ae3f9ada75fc9a80bd10d534b50d01a70be633f1f42ed4dcd67e9c2f0e3af"
+        },
+        {
+          "instances": 0,
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "registered_path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "97bef9b5a0cdd2698aa6de220944f720d2f32e47c044524240e80c7380be7d96"
+        },
+        {
+          "instances": 0,
+          "name": "VerifyWinRE",
+          "path": "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+          "registered_path": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+          "registered_state": 2,
+          "running_including_hidden": 0,
+          "state": "Queued",
+          "xml_sha256": "3ed732891d5909c96291b4534af99dbafa5fa8f5f947f2ca5b35fe39d43a27b6"
+        }
+      ]
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "6c72a1227f0b83bddece9e47cbee1b140db7ef82abfbbf4cb5660143948d15de"
+    },
+    "shared_boot": true,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003_SOURCE.receipt.json",
+      "sha256": "942846c56f22b3739d4edfc437193e18fc36fb458d1e071677e88bbb4a27dfd8"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_003/TERMINAL.json",
+      "sha256": "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
     },
     "training_authorized": false
   },
@@ -105561,14 +105838,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1READ 003. H1READ 002 reproduced exactly one empty same-bar fit class in 2022, then stopped at RESIDUAL_DESCENT before any saved coefficients or evaluation. Keep all counts, arm inputs, outputs, chronology, Laplace mass and statistical gates fixed. Only safeguard the Newton step for this role, using existing GX1 Armijo backtracking solely if the full finite step increases the objective past its existing tolerance. Require a trace of the rejected step and the accepted fraction. Never admit nonfinite values or relax convergence. Fresh qualification and exact admission only. No replay of 001 or 002, scaling, sequence updates, DEV, TEST or trade.",
+  "next_action": "Stop scaling. H1READ 003 completed but failed the frozen probability gates. Both touch rankings and losses beat the M5 range control in all 36 month-side panels, while ten-bin calibration weakened in 35. Unique-first direction is unstable. The next comparison must isolate the shared probability of movement from direction using the saved six-state fit. In one registered TRAIN comparison change only the intercept for any non-simultaneous touch to match that conditional's earlier fit frequency per year and arm. Preserve all slopes, side and reversal conditionals, cuts and clock. Verify the unmodified scores first and require identical conditional first probabilities. Measure calibration and probability losses on later halves on the same rows. Do not claim directional improvement from an activity correction. No use of later outcomes for fitting, selection, sequence updates, extra epochs, DEV, TEST or trades.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_H1READ_002_ABORTED",
+  "status": "FIRST_PASSAGE_H1READ_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
