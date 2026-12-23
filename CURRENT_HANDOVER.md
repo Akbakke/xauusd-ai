@@ -32,20 +32,19 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_PREFIX 001](gx1/audit/native_m5_post_hit_h1_prefix_v1.py)
-kvalifiserte større avstand ved samme M5-tidspunkter i alle tre
-TRAIN-delinger. 50 015 entydige første treff mot 194 302 før.
-Kontrollen gjaldt fasiten og tapsberegningen. Ingen nye prognoser.
+**Nyeste kontroll.** [H1_INITIAL 001](gx1/audit/native_m5_post_hit_h1_initial_v1.py)
+besto i selve sekvensmodellen på de tre modne TRAIN-delingene.
+Samme modellpassering ga kontroll og forsøk. Alle 1 661 batcher
+hadde treff. Ingen vektoppdatering. Vi har ikke målt læring på
+den større avstanden ennå.
 
-**Neste kontroll.** [H1_INITIAL 001](gx1/audit/native_m5_post_hit_h1_initial_v1.py).
-Bruk de tre fryste sekvensløpene
-med samme grunnmodell og to identiske nye utganger. Avstem alle
-1 661 batcher mot opprinnelig INITIAL, også restene. Kontroller
-gradienter ved faktisk støtte og null bidrag ved tom maske. Krev
-kontakt med alle fem tidsrammer, åtte familier og D1. Ingen
-vektoppdatering, DEV eller TEST. Matchet WARM og kald omstart før
-en eventuell kontrollert treningsrunde. Se `h1_initial_gate`. Samme
-antall modellkall som FRESH_INITIAL, som tok 14 min 27 s.
+**Neste kontroll.** Kvalifiser én WARM for begge armer og alle tre
+delinger, deretter COLD i egen prosess. Etter steg 2 skal steg 3
+og 4 bli nøyaktig like ved gjenopptak. Behold kontrollen, separate
+gradientgrenser og samme oppstart. Første oppdatering lik,
+deretter skal bare forsøket sende ny gradient til felles lag.
+Bind krav til senere markeder før eventuell epoke. Ingen
+oppskalering, DEV, TEST eller handel.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -97,6 +96,20 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Fungerer H1-fasiten gjennom hele sekvensmodellen?
+
+H1_INITIAL brukte samme 424 746 radbesøk og 1 661 sekvenskall som
+FRESH_INITIAL samt tre separate kontroller av indikatorfamilier.
+Samme inndata utenom ny fasit. Alle opprinnelige utganger, skjulte
+tilstander, tap, gradienter, vekter, tidsakser og tilstand for
+tilfeldige tall stemte. Åtte familier var i bruk på M5, M15, H1,
+H4 og D1. Minst to entydige treff i hver batch. Største avvik ved
+12 parvise gradientkontroller var 3,83 × 10⁻⁸, grense 10⁻⁶.
+15 målrettede tester, 868 s for sekvenskontrollen.
+Se `post_hit_h1_initial` i policy. Den nye utgangen ga bare
+treningsdelingens grunnrate ved oppstart. Bedre prognoser og
+mindre OPP-skjevhet er fortsatt ubekreftet.
 
 ### Hvor mange første treff gjenstår ved én H1-ATR14?
 
