@@ -518,6 +518,23 @@ Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
 
+### Låst kontroll av DI ved utstedelse
+
+[DIREAD](gx1/audit/native_m5_post_hit_side_prior_v1.py) beholder OREADs
+uendrede kontrollarm. Den eneste endringen er å legge til fem vekter
+for `di_spread_signed` fra siste lukkede stolpe på M5, M15, H1, H4 og
+D1. Beregn snitt og standardavvik på de utstedte tilpasningsradene
+i hvert år. Tren ett lag per målskala og år på aktive, kjente utfall
+med kjent start og 24 timer fullført før juli. Bruk kontrollens skår
+som fast utgangspunkt, 12 Newton-steg fra null, enhetsvekter, samme
+regel for regularisering, intet nytt konstantledd og fast grense 0,5.
+Behold alle sekvensvekter, aktivitet, første vending og ukjent start.
+
+Les alle 15 lag tilbake før måling i andre halvår 2022, 2023 og 2024.
+Krev nøyaktig kontroll, streng reduksjon i absolutt M5-skjevhet hvert
+år og samlet samt alle kravene fra OREAD nedenfor. Behold stopp ved
+manglende dekning. Ingen utvelgelse, DEV, TEST eller opptrapping.
+
 ### Mindre OPP-avvik i 18 av 18 måneder kostet riktige prognoser
 
 [SIDE_PRIOR](gx1/audit/native_m5_post_hit_side_prior_v1.py) er avsluttet og forkastet.

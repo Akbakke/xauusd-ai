@@ -16,13 +16,26 @@ h, need, ref, read, blocks, a = (
 run, boot, solver, w = prior.run, prior.boot, prior.residual, prior.w
 ROLE, CK = "sread", "STATE_READOUT.npz"
 ORIENT, PAIR = "oread", "ORIENTED_SIDE.npz"
+DIRECT, DI_CK = "diread", "DIRECT_DI.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
-    need(role in (ROLE, ORIENT), "SREAD_ROLE")
+    need(role in (ROLE, ORIENT, DIRECT), "SREAD_ROLE")
+    if role == DIRECT:
+        parent = recipe(ORIENT)
+        return dict(
+            parent,
+            role=DIRECT,
+            field="di_spread_signed",
+            scales=list(SCALES),
+            control="Exact uncentered OREAD control including the fixed prior, 128 coordinates, original activity, first reversal and unknown-start forecasts.",
+            trial="Add only five slopes on the last closed signed DI spreads. Standardize by issued earlier fit rows within year. Fit only known starts with issued active known side, same 12 zero-start Newton steps with unit weights, initial mean Hessian diagonal as ridge, no intercept or threshold change. Reload all 15 heads before later assessment.",
+            decision=parent["decision"]
+            + " Also require strictly smaller absolute M5 bias in each year and pooled.",
+        )
     if role == ORIENT:
         return dict(
             recipe(),
@@ -187,9 +200,12 @@ def make(role=ROLE):
         ),
         "SREAD_BOOT",
     )
-    lane, old, inputs, evidence = (oriented_sources if role == ORIENT else sources)(
-        read(ref(h.POLICY)), ctx
-    )
+    source = oriented_sources if role == ORIENT else sources
+    if role == DIRECT:
+        from gx1.audit import native_m5_post_hit_side_prior_v1 as direct
+
+        source = direct.direct_sources
+    lane, old, inputs, evidence = source(read(ref(h.POLICY)), ctx)
     return dict(
         schema="gx1_state_readout_v1",
         name=name,
@@ -205,7 +221,12 @@ def make(role=ROLE):
         evidence=evidence,
         inputs=inputs,
         output_root=str(h.EVIDENCE / name),
-        output_names=[PAIR if role == ORIENT else CK],
+        output_names=[DI_CK if role == DIRECT else PAIR if role == ORIENT else CK],
+        **(
+            {k: old[k] for k in ("parent_result", "state_result")}
+            if role == DIRECT
+            else {}
+        ),
         folds=old["folds"],
         state_certificate=old["state_certificate"],
         train_rows=old["train_rows"],

@@ -1,4 +1,4 @@
-"""Isolate the common fitted UP level with both OREAD branches frozen."""
+"""Replay frozen OREAD branches for the prior and direct DI controls."""
 
 from gx1.contracts.native_m5_direction_io_firewall_v1 import (
     install_native_m5_direction_io_firewall,
@@ -168,7 +168,88 @@ def check_branch(original, branch, pages, months, regimes):
     return stops
 
 
+def direct_sources(policy, ctx):
+    lane = r.pool.first.pcfit.ten.previous(ctx, policy)
+    old = read(lane["plan"], PLAN)
+    goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    source, original, inputs, evidence = r.oriented_sources(
+        policy, boot.oriented_readout_boot()
+    )
+    parent = r.pool.scored.check.closed(policy, boot.OREAD, PARENT)
+    inputs[r.PAIR] = read(parent["result"])["outputs"][r.PAIR]["arrays"]
+    h.typed(inputs[r.PAIR], h.EVIDENCE / boot.OREAD / r.PAIR)
+    need(
+        lane["result"]
+        == goal["evidence"]["post_hit_side_prior"]["result"]
+        == goal["direction_program"]["decade"]["side_prior_evidence"]
+        and old["protocol"] == protocol()
+        and old["parent_terminal"] == PARENT
+        and old["parent_result"] == parent["result"]
+        and old["parent_plan"] == parent["plan"]
+        and old["parent_final"] == parent["final_archive"]
+        and old["state_result"] == source["result"]
+        and old["inputs"] == inputs
+        and old["evidence"][1:] == evidence
+        and all(
+            old[k] == original[k] for k in ("folds", "state_certificate", "train_rows")
+        ),
+        "DIREAD_PARENT",
+    )
+    refs = list(old["evidence"])
+    for item in (parent, lane):
+        refs.extend(
+            item[k] for k in ("terminal", "plan", "claim", "result", "final_archive")
+        )
+    return lane, old, inputs, refs
+
+
+def direct_fit(x, issued, use, y, offset):
+    mu, sd = x[issued].mean(axis=0), x[issued].std(axis=0)
+    need((sd > 0).all() and not (use & ~issued).any(), "DIREAD_SCALE")
+    z = (x[use] - mu) / sd
+    y, offset = y[use], offset[use]
+    beta, tr = r.solver.fit(z, y, np.ones(len(y)), offset, steps=r.STEPS)
+    tr["fit"] = {
+        name: r.pool.first.dm.forecast_stats(gap, y)
+        for name, gap in zip(ARMS, (offset, offset + z @ beta), strict=True)
+    }
+    return np.concatenate((mu, sd, beta)), tr
+
+
+def direct_predict(x, known, before, coeff):
+    mu, sd, beta = np.split(coeff, 3)
+    after = before.copy()
+    after[known] += ((x[known] - mu) / sd) @ beta
+    return np.column_stack((before, after))
+
+
+def fit_direct(p, guard):
+    need(
+        p["role"] == r.DIRECT
+        and p["trajectory"]["recipe"] == r.recipe(r.DIRECT)
+        and p["output_names"] == [r.DI_CK]
+        and p["updates_per_arm"] == r.STEPS == 12
+        and tuple(r.blocks.regimes.TF) == tuple(r.SCALES)
+        and not any(
+            p[k]
+            for k in (
+                "selection",
+                "dev_scored",
+                "TEST_authorized",
+                "full_epoch",
+                "scaling_authorized",
+            )
+        ),
+        "DIREAD_PLAN",
+    )
+    return _frozen(p, guard, direct=True)
+
+
 def measure(p, guard):
+    return _frozen(p, guard, direct=False)
+
+
+def _frozen(p, guard, *, direct):
     parent, base = read(p["parent_result"]), read(p["state_result"])
     saved, pair = (
         r.a.load_named(p["inputs"][name], guard, tuple(out["trace"]))
@@ -184,9 +265,10 @@ def measure(p, guard):
     need(unchanged(), "SIDE_PRIOR_WEIGHTS")
     states = r.state.states(p, guard)
     rows, masks, levels = {}, {}, {}
+    coeff, trace = {}, {}
     for year, file in zip(r.prior.grad.YEARS, r.prior.grad.FILES, strict=True):
         key = str(year)
-        d, raw, cache, _, later, axis = r.read_fold(p, guard, states, year, file)
+        d, raw, cache, fit, later, axis = r.read_fold(p, guard, states, year, file)
         entry = p["folds"][key]
         old = read(entry["plan"])
         need(
@@ -198,6 +280,14 @@ def measure(p, guard):
             k: v[later] for k, v in r.blocks.masks(raw, old["cuts"], old["limits"])
         }
         levels[key] = {}
+        if direct:
+            field = r.blocks.regimes.FIELDS.index(p["trajectory"]["recipe"]["field"])
+            x = d["direct_di"] = raw["context"][:, :, field].astype(float)
+            need(
+                x.shape == (len(d["issued"]), 5) and (np.abs(x) <= 1).all(),
+                "DIREAD_DOMAIN",
+            )
+            before_hash = (r.w.digest(raw), r.w.digest(cache))
         for j, tf in enumerate(r.SCALES):
             ids = r.cells(d, j)
             for task in r.TASKS:
@@ -213,6 +303,21 @@ def measure(p, guard):
                 d[tf + "_frozen"] = r.orient_predict(
                     ids, cache["hidden"], saved[k], pair[k], pair[k + "_oriented"]
                 )
+                if direct:
+                    use, y = r.labels(d, j)["side"]
+                    mask = use[fit] & d["current_direction_known"][fit, j]
+                    coeff[k], trace[k] = direct_fit(
+                        x[fit],
+                        d["issued"][fit],
+                        mask,
+                        y[fit],
+                        d[tf + "_frozen"][fit, 0],
+                    )
+                    need(
+                        trace[k]["fit"]["control"] == parent["trace"][k]["fit"],
+                        "DIREAD_MATCHED_FIT",
+                    )
+                    continue
                 delta, level = center(ids, pair[k][:9], parent["trace"][k]["counts"])
                 d[tf + "_shift"] = delta
                 mask = r.labels(d, j)["side"][0][later]
@@ -222,6 +327,57 @@ def measure(p, guard):
                 )
                 levels[key][tf] = level
         rows[key] = {k: v[later] for k, v in d.items()}
+        if direct:
+            need(
+                before_hash == (r.w.digest(raw), r.w.digest(cache)), "DIREAD_UNCHANGED"
+            )
+    if direct:
+        need(
+            len(coeff) == 15
+            and not guard["denied_attempts"]
+            and set(guard["physical_payload_opens"])
+            == {x["path"] for x in p["inputs"].values()},
+            "DIREAD_INPUTS",
+        )
+        item = r.a.save(p, r.DI_CK, coeff)
+        back = r.a.load_named(item["arrays"], guard, tuple(coeff))
+        digest = r.w.digest(coeff)
+        need(r.w.digest(back) == digest, "DIREAD_CHECKPOINT")
+        for key, d in rows.items():
+            for j, tf in enumerate(r.SCALES):
+                d[tf + "side"] = direct_predict(
+                    d["direct_di"],
+                    d["current_direction_known"][:, j],
+                    d[tf + "_frozen"][:, 0],
+                    back[f"beta_{key}_{tf}_side"],
+                )
+        pages, months, regimes = r.assess(rows, masks, parent)
+        verdict = check_branch(parent, "control", pages, months, regimes)
+        need(unchanged() and r.w.digest(back) == digest, "DIREAD_WEIGHTS")
+        return dict(
+            role=r.DIRECT,
+            trajectory=p["trajectory"],
+            outputs={r.DI_CK: item},
+            checkpoint_sha256=digest,
+            trace=trace,
+            axis=parent["axis"],
+            pages=pages,
+            months=months,
+            regimes=regimes,
+            decision=verdict,
+            matched_inputs_unchanged=True,
+            native_forwards=0,
+            sequence_updates=0,
+            updates_per_arm=r.STEPS,
+            optimizer_updates=len(coeff) * r.STEPS,
+            full_epoch=False,
+            selection=False,
+            dev_scored=False,
+            test_data_used=False,
+            scaling_authorized=False,
+            independent_confirmation=False,
+            economic_edge_proven=False,
+        )
     branches = {}
     for i, branch in enumerate(ARMS):
         for d in rows.values():

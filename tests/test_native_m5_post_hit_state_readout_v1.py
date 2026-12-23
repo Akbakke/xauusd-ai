@@ -192,6 +192,7 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
             d[field] = np.ones((n, 5), bool)
         d["current_direction_known"][::13] = False
         d["continuous"] = d["current_direction_known"].copy()
+        d["context"] = rng.uniform(-0.9, 0.9, (n, 5, 3))
         p["folds"][key] = dict(
             file=key, axis=key, plan=dict(cuts={}, limits={}), result=dict(table=year)
         )
@@ -203,7 +204,7 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
         guard["physical_payload_opens"].append(path)
         if path in files:
             return files[path]
-        assert len(keys) in (30, 45) and all(k.startswith("beta_") for k in keys)
+        assert len(keys) in (15, 30, 45) and all(k.startswith("beta_") for k in keys)
         return real_load(binding, guard, keys)
 
     monkeypatch.setattr(r.a, "load_named", load)
@@ -259,6 +260,22 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
         )
         assert len(copy["months"]) == 18
     assert json.loads(json.dumps(stable, allow_nan=False)) == stable
+    p.update(
+        role=r.DIRECT,
+        trajectory=dict(recipe=r.recipe(r.DIRECT)),
+        output_names=[r.DI_CK],
+    )
+    direct = side.fit_direct(p, dict(physical_payload_opens=[], denied_attempts=[]))
+    assert direct["optimizer_updates"] == 180 and len(direct["trace"]) == 15
+    assert direct["axis"] == paired["axis"]
+    assert json.loads(json.dumps(direct, allow_nan=False)) == direct
+    assert len(direct["months"]) == 18
+    for key, panels in direct["pages"].items():
+        for tf, page in panels.items():
+            assert (
+                page["side"]["control"] == paired["pages"][key][tf]["side"]["control"]
+            )
+    (tmp_path / r.DI_CK).unlink()
     # JSON publication sorts dictionary keys. A replay must give identical reasons.
     for label in ("z_group", "a_group"):
         paired["regimes"]["2024"]["M5"][label] = dict(
@@ -341,4 +358,38 @@ def test_center_prior_preserves_contrast_and_does_not_infer_missing_cells():
     assert centered[8] - centered[7] == pytest.approx(prior[8] - prior[7])
     assert np.array_equal(
         shift[::-1], side.center(ids[::-1], prior, [1, 1, 1, 1, 0, 1, 1, 1, 100])[0]
+    )
+
+
+def test_direct_di_frozen_start_and_independent_equation():
+    from gx1.audit import native_m5_post_hit_side_prior_v1 as side
+
+    rng = np.random.default_rng(23)
+    n = 1024
+    x = rng.uniform(-1, 1, (n, 5))
+    issued = rng.random(n) > 0.2
+    known = rng.random(n) > 0.3
+    use = issued & known
+    y = x[:, 0] + rng.normal(size=n) > 0
+    offset = rng.normal(size=n)
+    ck, tr = side.direct_fit(x, issued, use, y, offset)
+    mu, sd, beta = np.split(ck, 3)
+    np.testing.assert_allclose(mu, x[issued].mean(0))
+    np.testing.assert_allclose(sd, x[issued].std(0))
+    shifted = x.copy()
+    shifted[~issued] = 100.0
+    np.testing.assert_array_equal(
+        side.direct_fit(shifted, issued, use, y, offset)[0], ck
+    )
+    z = (x[use] - mu) / sd
+    pred = side.direct_predict(x, known, offset, ck)
+    np.testing.assert_array_equal(pred[:, 0], offset)
+    np.testing.assert_array_equal(pred[~known, 1], offset[~known])
+    np.testing.assert_allclose(pred[use, 1], offset[use] + z @ beta)
+    prob = 1 / (1 + np.exp(-pred[use, 1]))
+    p0 = 1 / (1 + np.exp(-offset[use]))
+    ridge = np.mean((p0 * (1 - p0))[:, None] * z**2)
+    assert tr["ridge"] == pytest.approx(ridge)
+    np.testing.assert_allclose(
+        z.T @ (prob - y[use]) / len(z) + ridge * beta, 0, atol=1e-9
     )
