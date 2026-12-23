@@ -27,14 +27,19 @@ En felles nedvekting som bevarer treffratene på begge sider kan fjerne
 høyst 164 av 12 137 overskytende OPP-valg i 2023 og 2 av 26 946 i
 2024. Denne korreksjonen er forkastet. Se ANNUAL_HEAD og ANNUAL_LIMIT.
 
-**Neste kontroll.** Før ny trening, forhåndsbind én måling av hvor
-godt endringen i de 128 fryste skjulte verdiene over nøyaktig én time
-skiller OPP fra NED. Timen følger eksisterende +60-horisont. En
-tidskonstant komponent faller bort ved subtraksjon. Bruk samme deling
-og modell for begge tidspunkter. Kontroller UTC-klokke og manglende
-historikk uten å velge bort utstedelser. Sammenlign med de opprinnelige
-skårene, særskilt i 2024 og per regime. Bevar første og motsatt treff.
-Ingen justering av terskler, nye tilpasninger eller kjøretilgang her.
+**Låst kontroll.** HOUR_CHANGE 001. Mål endringen i det fryste
++60-signalet over nøyaktig én time i juli–desember 2022, 2023 og 2024.
+Sjekk mot endringen i de 128 skjulte verdiene med samme modell og
+to oppslag i UTC. Behold originalen ved manglende eller ikke planlagt
+tidligere utstedelse. Samme utstedelser og referanser som DIFIT.
+Krev bedre AUC over 0,5, balansert treff over 50 %, lavere Brier,
+loggtap og absolutt skjevhet hvert år og samlet. Ingen svekkelse
+i treff på noen side, riktig retning ved ordnet dobbeltreff eller
+gjennomsnittlig absolutt månedsskjevhet. Stopp ved svakere balansert
+treff og begge tap verre i en dekket gruppe. Krev minst 100 valg og
+utfall per side over åtte uker. Tynn dekning er uavklart. I 2024 og
+samlet må 95 % intervallene vise bedre AUC og begge tap i 10 000
+parede fireukersblokktrekk innen år. Ingen trening eller utvelgelse.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

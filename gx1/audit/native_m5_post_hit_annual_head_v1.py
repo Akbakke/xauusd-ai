@@ -9,6 +9,7 @@ import json
 import sys
 import numpy as np
 from gx1.audit import native_m5_post_hit_clock_moments_v1 as mom
+from gx1.audit import native_m5_post_hit_di_close_v1 as price
 
 h, diag, boot, need, ref, read = mom.h, mom.diag, mom.boot, mom.need, mom.ref, mom.read
 cache, scored, blocks = mom.prior, mom.scored, mom.blocks
@@ -304,19 +305,19 @@ def limit_protocol():
     )
 
 
-def limit_plan():
+def followup(name, parent, terminal, qualification, spec, key):
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q, p = read(ref(LIMIT_QUALIFICATION)), read(ref(h.POLICY))
+    q, p = read(ref(qualification)), read(ref(h.POLICY))
     goal = p["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     prog = goal["direction_program"]
-    lane = scored.check.closed(p, NAME, LIMIT_PARENT)
-    old, result = read(lane["plan"], PLAN), read(lane["result"], ROOT / "RESULT.json")
-    evidence = goal["evidence"]["post_hit_annual_head"]
+    lane = scored.check.closed(p, parent, terminal)
+    old = read(lane["plan"], h.EVIDENCE / (parent + "_PLAN.json"))
+    result = read(lane["result"], h.EVIDENCE / parent / "RESULT.json")
     need(
-        q["name"] == LIMIT_NAME
+        q["name"] == name
         and q["source_commit"] == head
-        and q["protocol"] == limit_protocol()
+        and q["protocol"] == spec
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and not q["real_models_or_data_loaded"]
@@ -326,13 +327,10 @@ def limit_plan():
         and not prog["launch_authority"]
         and not prog["regime_robustness"]["scale_authority"]
         and not prog["decade"]["scaling_authorized"]
-        and lane["result"] == evidence["result"] == prog["decade"]["annual_head_evidence"]
-        and result["decision"]
-        == verdict(result["pages"])
-        == dict(status="FIXED_FEATURE_DOMINANCE_ONLY", stops=[], missing=[])
+        and lane["result"]
+        == goal["evidence"]["post_hit_" + key]["result"]
+        == prog["decade"][key + "_evidence"]
         and result["plan"] == lane["plan"]
-        and old["protocol"] == protocol()
-        and old["parent_terminal"] == PARENT
         and len(old["inputs"]) == 15
         and old["maximum_invocations"] == 1
         and not any(
@@ -345,18 +343,17 @@ def limit_plan():
                 "optimizer_updates",
                 "model_forwards",
             )
-        )
-        and q["bounds"] == evidence["loss_bounds"],
-        "LIMIT_SCOPE",
+        ),
+        "ANNUAL_SCOPE",
     )
-    diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=NAME)
-    return dict(
+    diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=parent)
+    plan = dict(
         old,
-        name=LIMIT_NAME,
+        name=name,
         source_commit=head,
-        qualification=ref(LIMIT_QUALIFICATION),
-        protocol=limit_protocol(),
-        parent_terminal=LIMIT_PARENT,
+        qualification=ref(qualification),
+        protocol=spec,
+        parent_terminal=terminal,
         parent_plan=lane["plan"],
         parent_result=lane["result"],
         parent_final=lane["final_archive"],
@@ -368,10 +365,26 @@ def limit_plan():
             old["parent_result"],
             old["parent_final"],
         ],
-        bounds=q["bounds"],
         expected_boot=read(q["host_observation"])["boot"],
-        output_root=str(LIMIT_ROOT),
+        output_root=str(h.EVIDENCE / name),
     )
+    return plan, old, result, goal, q
+
+
+def limit_plan():
+    plan, old, result, goal, q = followup(
+        LIMIT_NAME, NAME, LIMIT_PARENT, LIMIT_QUALIFICATION, limit_protocol(), "annual_head"
+    )
+    need(
+        result["decision"]
+        == verdict(result["pages"])
+        == dict(status="FIXED_FEATURE_DOMINANCE_ONLY", stops=[], missing=[])
+        and old["protocol"] == protocol()
+        and old["parent_terminal"] == PARENT
+        and q["bounds"] == goal["evidence"]["post_hit_annual_head"]["loss_bounds"],
+        "LIMIT_SCOPE",
+    )
+    return dict(plan, bounds=q["bounds"])
 
 
 def call_bound(gap, last, up):
@@ -452,7 +465,136 @@ def limit_decision(pages):
     return dict(status="POSITIVE_FLOOR_BOTH" if len(blocked) == 2 else "UNRESOLVED", positive_floor=blocked)
 
 
+HOUR_NAME = "M5_FIRST_PASSAGE_POST_HIT_HOUR_CHANGE_20261223_001"
+HOUR_ROOT = h.EVIDENCE / HOUR_NAME
+HOUR_PARENT = dict(
+    path=str(LIMIT_ROOT / "TERMINAL.json"),
+    sha256="276dd3ff7f46d7b883a6a60fbc276e0fcecd227d969f1724c174850d397bdaf1",
+)
+HOUR_QUALIFICATION = h.EVIDENCE / (HOUR_NAME + "_SOURCE_QUALIFICATION.json")
+
+
+def hour_protocol():
+    return dict(
+        scope="HOUR_CHANGE 001. Reuse three chronological TRAIN folds. July to December 2022, 2023 and 2024. The sole change is the difference between the original +60 direction logits exactly one hour apart, equivalent to the frozen projection of the hidden change. Keep original if either issue is unscheduled or the lag is absent. Reuse DIFIT controls and decision, require positive AUC change lower bound in 2024 and pooled too. No fitting, selection, model calls, DEV, TEST or scaling.",
+        coverage="Same year and same model. Check the exact UTC match by two lookups. Count gaps, unscheduled and eligible rows. Require complete control and PCONTRAST replay, unchanged first and ordered forecasts.",
+        reference=price.price_recipe()["decision"],
+        support=price.protocol()["support"],
+        uncertainty=price.protocol()["uncertainty"],
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        block_weeks=blocks.BLOCK,
+    )
+
+
+def hour_plan():
+    plan, old, result, goal, _ = followup(
+        HOUR_NAME, LIMIT_NAME, HOUR_PARENT, HOUR_QUALIFICATION, hour_protocol(), "annual_limit"
+    )
+    other = goal["evidence"]["post_hit_difit"]
+    need(
+        result["decision"] == limit_decision(result["pages"])
+        and result["decision"]["status"] == "POSITIVE_FLOOR_BOTH"
+        and old["protocol"] == limit_protocol()
+        and old["parent_terminal"] == LIMIT_PARENT
+        and other["result"] == goal["direction_program"]["decade"]["difit_evidence"]
+        and read(other["result"])["plan"] == other["plan"]
+        and old["folds"] == read(other["plan"])["folds"],
+        "HOUR_SCOPE",
+    )
+    plan.pop("bounds")
+    plan["evidence"].extend([other["plan"], other["result"]])
+    return dict(plan, reference=other["result"])
+
+
+def hourly(t, issued, gap, x, w, start=0):
+    hour = cache.DAY // 24
+    need(
+        t.ndim == 1
+        and t.dtype == np.int64
+        and 0 <= start < len(t)
+        and (np.diff(t) > 0).all()
+        and issued.dtype == bool
+        and issued.shape == gap.shape == t.shape
+        and np.isfinite(gap).all()
+        and x.shape == (len(t), 128)
+        and w.shape == (128,),
+        "HOUR_INPUT",
+    )
+    before = np.searchsorted(t, t - hour)
+    exists = t[before] == t - hour
+    current = issued & (np.arange(len(t)) >= start)
+    here = np.flatnonzero(exists & current & issued[before])
+    past = before[here]
+    i = np.flatnonzero(issued)
+    j = np.flatnonzero(current)
+    _, a, b = np.intersect1d(t[j], t[i] + hour, assume_unique=True, return_indices=True)
+    need(np.array_equal(here, j[a]) and np.array_equal(past, i[b]) and (past < here).all(), "HOUR_MATCH")
+    trial = gap.astype(np.float64, copy=True)
+    trial[here] -= gap[past]
+    proj = (x[here].astype(np.float64) - x[past]) @ w
+    err = float(np.max(abs(proj - trial[here]), initial=0.0))
+    need(err < 2e-5, "HOUR_PROJECTION")
+    return trial, dict(
+        scheduled=int(current.sum()),
+        paired=len(here),
+        missing=int((current & ~exists).sum()),
+        unscheduled_lag=int((current & exists & ~issued[before]).sum()),
+        replay=err,
+    )
+
+
+def hour_decision(pages, months):
+    result = price.price_verdict(pages, months)
+    for y in ("2024", "pooled"):
+        ci = pages[y]["all"]["auc_change"]
+        if ci is None:
+            result["missing"].append(y + "_auc_interval")
+        elif ci["lo"] <= 0:
+            result["stops"].append(y + "_auc_interval")
+    if result["stops"]:
+        result["status"] = "FAIL"
+    elif result["missing"]:
+        result["status"] = "UNRESOLVED"
+    return result
+
+
+def hour_assess(p, rows, masks, coverage):
+    prev = read(p["reference"])
+    pages, months = price.assess(rows, masks, arms=("control", "trial", "pcontrast"))
+    for group, original in [(months, prev["months"])] + [
+        (pages[y], prev["pages"][y]) for y in mom.pool.WINDOWS
+    ]:
+        need(
+            group.keys() == original.keys()
+            and all(
+                all(
+                    v[k] == original[name][k]
+                    for k in ("path", "rows", "n", "equal", "unscheduled", "unknown")
+                )
+                and all(v["arms"][k] == original[name]["arms"][k] for k in ("control", "pcontrast"))
+                and all(
+                    v["ordered"][k] == original[name]["ordered"][k] for k in ("n", "control", "pcontrast")
+                )
+                for name, v in group.items()
+            ),
+            "HOUR_CONTROLS",
+        )
+    for y, c in coverage.items():
+        a = pages[y]["all"]
+        need(
+            c["scheduled"]
+            == c["paired"] + c["missing"] + c["unscheduled_lag"]
+            == a["rows"] - a["unscheduled"]
+            and c["paired"] > 0,
+            "HOUR_COVERAGE",
+        )
+    return dict(pages=pages, months=months, coverage=coverage, decision=hour_decision(pages, months))
+
+
 def measure(p, guard):
+    hour = p["name"] == HOUR_NAME
+    rows, masks, coverage = {}, {}, {}
     limits = p["name"] == LIMIT_NAME
     previous = read(p["parent_result"])["pages"] if limits else None
     rng = np.random.default_rng(blocks.SEED)
@@ -478,6 +620,16 @@ def measure(p, guard):
         prior, heads = states(p, guard, fold)
         need((prior == d["recent_prior"]).all() and len(heads) == year - 2020, "ANNUAL_PRIOR")
         terms, meta = decompose(saved["hidden"], prior, heads, d["recent"], saved["probs"])
+        if hour:
+            _, later = price.r.prior.split(d["issue"], year)
+            fields = ("issue", "issued", "side", "pcontrast", "recent_first", "recent_turn", "event", "state")
+            rows[y] = {k: d[k][later] for k in fields}
+            trial, coverage[y] = hourly(
+                d["issue"], d["issued"], d["recent"], saved["hidden"], heads[-1, :-1], later.start
+            )
+            rows[y].update(control=d["recent"][later], trial=trial[later])
+            masks[y] = {k: v[later] for k, v in blocks.masks(d, fold["cuts"], fold["limits"])}
+            continue
         weeks = (d["issue"] + 3 * cache.DAY) // blocks.WEEK
         slots = weeks - weeks[0]
         wt = blocks.draws(int(slots[-1]) + 1, rng)
@@ -507,6 +659,11 @@ def measure(p, guard):
             "ANNUAL_COVERAGE",
         )
         pages[y] = dict(meta=meta, groups=groups, months=months)
+    results = (
+        hour_assess(p, rows, masks, coverage)
+        if hour
+        else dict(pages=pages, decision=limit_decision(pages) if limits else verdict(pages))
+    )
     need(
         not guard["denied_attempts"]
         and set(guard["physical_payload_opens"]) == {v["path"] for v in p["inputs"].values()}
@@ -514,8 +671,7 @@ def measure(p, guard):
         "ANNUAL_COMPLETE",
     )
     return dict(
-        pages=pages,
-        decision=limit_decision(pages) if limits else verdict(pages),
+        **results,
         model_forwards=0,
         optimizer_updates=0,
         dev_scored=False,
@@ -531,16 +687,19 @@ def measure(p, guard):
 
 if __name__ == "__main__":
     limit = sys.argv[1:] == ["limit", "run"]
-    if limit:
+    hour = sys.argv[1:] == ["hour", "run"]
+    if limit or hour:
         sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "ANNUAL_ENTRY")
-    q = read(ref(LIMIT_QUALIFICATION if limit else QUALIFICATION))
+    q = read(ref(HOUR_QUALIFICATION if hour else LIMIT_QUALIFICATION if limit else QUALIFICATION))
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "ANNUAL_BOOT")
-    if limit:
+    if hour:
+        diag.execute(HOUR_NAME, HOUR_PARENT, hour_plan, measure, FIREWALL)
+    elif limit:
         diag.execute(LIMIT_NAME, LIMIT_PARENT, limit_plan, measure, FIREWALL)
     else:
         diag.execute(NAME, PARENT, plan, measure, FIREWALL)

@@ -255,3 +255,40 @@ def test_annual_loss_slope_matches_finite_difference_and_rejects_wrong_bound():
     with pytest.raises(ValueError, match="LIMIT_BOUNDS"):
         ann.limit_panel(d, z, slots, weights, dict(attenuate_up=9.0, alt_up=9.0))
     ann.h.encoded(tab)
+
+
+def test_hourly_uses_only_the_frozen_exact_issued_predecessor_and_keeps_gaps():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    t = np.array([0, 5, 10, 60, 65, 70, 125, 190, 250], dtype=np.int64) * 60_000_000_000
+    issued = np.array([True, False, True, True, True, False, True, True, True])
+    gap = np.array([0.1, 0.2, 0.3, 0.4, 0.5, -0.6, -0.7, -0.8, 0.9])
+    x, w = np.zeros((len(t), 128)), np.zeros(128)
+    w[-1] = 2
+    x[:, -1] = (gap + 0.25) / 2
+    trial, c = ann.hourly(t, issued, gap, x, w, 3)
+    assert (c["scheduled"], c["paired"], c["missing"], c["unscheduled_lag"]) == (5, 3, 1, 1)
+    np.testing.assert_allclose(trial, [0.1, 0.2, 0.3, 0.3, 0.5, -0.6, -1.2, -0.8, 1.7])
+    np.testing.assert_array_equal(gap, [0.1, 0.2, 0.3, 0.4, 0.5, -0.6, -0.7, -0.8, 0.9])
+    x[-1, -1] += 1
+    with pytest.raises(ValueError, match="HOUR_PROJECTION"):
+        ann.hourly(t, issued, gap, x, w)
+    t[-1] = t[-2]
+    with pytest.raises(ValueError, match="HOUR_INPUT"):
+        ann.hourly(t, issued, gap, x, w)
+
+
+def test_hourly_zero_or_missing_lower_auc_bound_cannot_pass(monkeypatch):
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    monkeypatch.setattr(
+        ann.price, "price_verdict", lambda *a: dict(status="DIAGNOSTIC_ONLY", stops=[], missing=[])
+    )
+    pages = {k: {"all": dict(auc_change=dict(lo=0.001))} for k in ("2024", "pooled")}
+    assert ann.hour_decision(pages, {})["status"] == "DIAGNOSTIC_ONLY"
+    pages["2024"]["all"]["auc_change"] = None
+    assert ann.hour_decision(pages, {})["status"] == "UNRESOLVED"
+    pages["pooled"]["all"]["auc_change"]["lo"] = 0
+    assert ann.hour_decision(pages, {}) == dict(
+        status="FAIL", stops=["pooled_auc_interval"], missing=["2024_auc_interval"]
+    )
