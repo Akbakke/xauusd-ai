@@ -1941,7 +1941,7 @@ matches_bound_m5_first_hit_training() {
   local name="${5##*/}"
   name="${name%_PLAN.json}"
   if [[ "$3" == gx1.audit.native_m5_first_passage_training_run_v1 ]]; then
-    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD|PEPOCH|PCONTRAST)_20261220_001|M5_FIRST_PASSAGE_DRPILOT_20261221_003|M5_FIRST_PASSAGE_PRESID_20261221_001|M5_FIRST_PASSAGE_(TSPILOT|TWARM|TCOLD|TEPOCH|TRESUME|F22W|F22C|F22R|F22PC|H22W|H22C|H22R)_20261221_001|M5_FIRST_PASSAGE_(F23W|F23C|F23R|F23PC|H23W|H23C|H23R|H23S|F24W|F24C|F24R|F24PC|H24W|H24C|H24R|HREAD)_20261222_001|M5_FIRST_PASSAGE_S2[234][WCR]_20261223_001|M5_FIRST_PASSAGE_SREAD_20261223_003|M5_FIRST_PASSAGE_OREAD_20261223_001|M5_FIRST_PASSAGE_DIREAD_20261223_001)$ ]] || return 1
+    [[ "$name" =~ ^(M5_FIRST_PASSAGE_WARM_20261219_004|M5_FIRST_PASSAGE_(COLD|FIT|MWARM|MCOLD|MFIT)_20261219_001|M5_FIRST_PASSAGE_EXTEND_20261219_002|M5_FIRST_PASSAGE_(PWARM|PCOLD|PEPOCH|PCONTRAST)_20261220_001|M5_FIRST_PASSAGE_DRPILOT_20261221_003|M5_FIRST_PASSAGE_PRESID_20261221_001|M5_FIRST_PASSAGE_(TSPILOT|TWARM|TCOLD|TEPOCH|TRESUME|F22W|F22C|F22R|F22PC|H22W|H22C|H22R)_20261221_001|M5_FIRST_PASSAGE_(F23W|F23C|F23R|F23PC|H23W|H23C|H23R|H23S|F24W|F24C|F24R|F24PC|H24W|H24C|H24R|HREAD)_20261222_001|M5_FIRST_PASSAGE_S2[234][WCR]_20261223_001|M5_FIRST_PASSAGE_SREAD_20261223_003|M5_FIRST_PASSAGE_OREAD_20261223_001|M5_FIRST_PASSAGE_DIREAD_20261223_001|M5_FIRST_PASSAGE_DIFIT_20261223_001)$ ]] || return 1
   elif [[ "$3" == gx1.audit.native_m5_price_fact_centered_up_mechanics_run_v1 ]]; then
     [[ "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_WARM_20261215_002 \
       || "$name" == M5_PRICE_FACT_AUX0_CENTERED_UP_COLD_20261215_002 ]] || return 1
@@ -2024,6 +2024,7 @@ configure_m5_first_hit_training() {
       M5_FIRST_PASSAGE_F23R_20261222_001) fact="f23r 21630 21600" ;;
       M5_FIRST_PASSAGE_F23PC_20261222_001) fact="f23pc 900 870" ;;
       M5_FIRST_PASSAGE_F24PC_20261222_001) fact="f24pc 900 870" ;;
+      M5_FIRST_PASSAGE_DIFIT_20261223_001) fact="difit 900 870" ;;
       M5_FIRST_PASSAGE_DIREAD_20261223_001) fact="diread 900 870" ;;
       M5_FIRST_PASSAGE_OREAD_20261223_001) fact="oread 900 870" ;;
       M5_FIRST_PASSAGE_SREAD_20261223_003) fact="sread 900 870" ;;
@@ -2068,6 +2069,7 @@ configure_m5_first_hit_training() {
   [[ ( "$role" =~ ^(warm|cold|scientific)$ || ( "$role" == extension && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_EXTEND_20261219_002 )
         || ( "$role" =~ ^(twarm|tcold|tepoch|tresume|f22w|f22c|f22r|f22pc|h22w|h22c|h22r)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261221_001" )
         || ( "$role" =~ ^(f23w|f23c|f23r|f23pc|h23w|h23c|h23r|h23s|f24w|f24c|f24r|f24pc|h24w|h24c|h24r|hread)$ && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == "M5_FIRST_PASSAGE_${role^^}_20261222_001" )
+        || ( "$role" == difit && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_DIFIT_20261223_001 )
         || ( "$role" == diread && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_DIREAD_20261223_001 )
         || ( "$role" == oread && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_OREAD_20261223_001 )
         || ( "$role" == sread && "$3" == gx1.audit.native_m5_first_passage_training_run_v1 && "${output##*/}" == M5_FIRST_PASSAGE_SREAD_20261223_003 )

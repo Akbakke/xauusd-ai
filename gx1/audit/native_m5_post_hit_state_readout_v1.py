@@ -17,13 +17,18 @@ run, boot, solver, w = prior.run, prior.boot, prior.residual, prior.w
 ROLE, CK = "sread", "STATE_READOUT.npz"
 ORIENT, PAIR = "oread", "ORIENTED_SIDE.npz"
 DIRECT, DI_CK = "diread", "DIRECT_DI.npz"
+PRICE, PRICE_CK = "difit", "PRICE_DI.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
-    need(role in (ROLE, ORIENT, DIRECT), "SREAD_ROLE")
+    need(role in (ROLE, ORIENT, DIRECT, PRICE), "SREAD_ROLE")
+    if role == PRICE:
+        from gx1.audit import native_m5_post_hit_di_close_v1 as di_close
+
+        return di_close.price_recipe()
     if role == DIRECT:
         parent = recipe(ORIENT)
         return dict(
@@ -205,6 +210,10 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_side_prior_v1 as direct
 
         source = direct.direct_sources
+    if role == PRICE:
+        from gx1.audit import native_m5_post_hit_di_close_v1 as di_close
+
+        source = di_close.price_sources
     lane, old, inputs, evidence = source(read(ref(h.POLICY)), ctx)
     return dict(
         schema="gx1_state_readout_v1",
@@ -221,15 +230,18 @@ def make(role=ROLE):
         evidence=evidence,
         inputs=inputs,
         output_root=str(h.EVIDENCE / name),
-        output_names=[DI_CK if role == DIRECT else PAIR if role == ORIENT else CK],
+        output_names=[{ROLE: CK, ORIENT: PAIR, DIRECT: DI_CK, PRICE: PRICE_CK}[role]],
         **(
             {k: old[k] for k in ("parent_result", "state_result")}
             if role == DIRECT
             else {}
         ),
         folds=old["folds"],
-        state_certificate=old["state_certificate"],
-        train_rows=old["train_rows"],
+        **(
+            {k: old[k] for k in ("state_certificate", "train_rows")}
+            if role != PRICE
+            else {}
+        ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),
         updates_per_arm=STEPS,
         full_epoch=False,

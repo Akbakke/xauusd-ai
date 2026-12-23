@@ -129,7 +129,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r"),
         TEST_authorized=False,
     )
     x = dict(

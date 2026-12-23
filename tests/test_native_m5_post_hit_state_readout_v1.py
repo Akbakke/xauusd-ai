@@ -204,7 +204,10 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
         guard["physical_payload_opens"].append(path)
         if path in files:
             return files[path]
-        assert len(keys) in (15, 30, 45) and all(k.startswith("beta_") for k in keys)
+        expected = {r.CK: 45, r.PAIR: 30, r.DI_CK: 15, r.PRICE_CK: 3}
+        assert len(keys) == expected[path.rsplit("/", 1)[-1]] and all(
+            k.startswith("beta_") for k in keys
+        )
         return real_load(binding, guard, keys)
 
     monkeypatch.setattr(r.a, "load_named", load)
@@ -295,6 +298,8 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
         d["side"][::9] = 0
         d["side"][1::9] = -1
 
+    real_fit = r.solver.fit
+
     def no_fit(*args, **kwargs):
         pytest.fail("Unexpected fit in a frozen comparison")
 
@@ -334,6 +339,35 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
     assert replay["decision"] == close.verdict(
         json.loads(json.dumps(replay["pages"], sort_keys=True)), replay["months"]
     )
+    monkeypatch.setattr(r.solver, "fit", real_fit)
+    p.update(
+        previous_result=replay,
+        role=r.PRICE,
+        trajectory=dict(recipe=r.recipe(r.PRICE)),
+        output_names=[r.PRICE_CK],
+        inputs={k: p["inputs"][k] for k in p["folds"]},
+    )
+    price = close.fit_price(p, dict(physical_payload_opens=[], denied_attempts=[]))
+    assert (
+        price["optimizer_updates"] == 36
+        and price["sequence_updates"] == 0
+        and len(price["trace"]) == 3
+    )
+    assert json.loads(json.dumps(price, allow_nan=False)) == price
+    for y, entry in p["folds"].items():
+        a = price["pages"][y]["all"]
+        assert a["arms"]["control"] == replay["pages"][y]["all"]["arms"]["recent"]
+        assert a["path"] == replay["pages"][y]["all"]["path"]
+        n = price["axis"][y]["fit"]
+        assert price["trace"]["beta_" + y]["rows"] == int(
+            (files[y]["side"][:n] > 0).sum()
+        )
+    assert price["pages"]["pooled"]["all"]["ordered"]["n"] == 0
+    price["pages"]["2024"]["all"]["ordered"] = dict(n=3, control=2, trial=1)
+    assert (
+        "2024_ordered" in close.price_verdict(price["pages"], price["months"])["stops"]
+    )
+    (tmp_path / r.PRICE_CK).unlink()
     (tmp_path / r.DI_CK).unlink()
     # JSON publication sorts dictionary keys. A replay must give identical reasons.
     for label in ("z_group", "a_group"):

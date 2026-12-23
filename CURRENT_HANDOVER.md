@@ -26,10 +26,17 @@ enn kontrollen fra OREAD. Den kronologiske modellen traff 566 flere enn
 DIREAD. I både 2023 og 2024 var AUC for DIREAD under 0,5. Forkast
 overføring fra aktiv retning til prisendring.
 
-**Neste avgrensede kontroll.** Tren fem DI-vekter direkte på prisendring
-fra +5 til +60 med den opprinnelige kronologiske prognosen som fast
-utgangspunkt. Lås de samme periodene, radene og stoppkravene først.
-Ingen endring i sekvensvekter, terskel, lik pris eller banemål.
+**Forhåndsbundet kontroll.** [DIFIT](gx1/audit/native_m5_post_hit_di_close_v1.py)
+trener kun fem vekter på de siste lukkede DI-spennene fra M5 til D1.
+Fast utgangspunkt er den kronologiske modellens loggodds for OPP mot
+NED fra +5 til +60. Standardiser på utstedte tilpasningsrader. Bruk
+kjente ulike prispar med hele døgnet modnet før juli, separat i hvert
+av årene 2022–2024. Samme regel for regularisering som DIREAD,
+12 Newton-steg fra null, ingen ny konstant og uendret grense 0,5.
+Last alle tre lag tilbake før måling. Følg DI_CLOSE med samme utvalg,
+tidsvinduer, usikkerhet, dekning og stoppkrav. Stopp også ved færre
+riktige prisretninger blant ordnede dobbeltreff i noe vindu. Behold
+PCONTRAST separat. Ingen endring av andre utganger eller sekvensvekter.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

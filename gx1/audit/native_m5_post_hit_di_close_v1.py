@@ -137,7 +137,7 @@ def plan():
     )
 
 
-def close_panel(d, take, weeks, sampling=None):
+def close_panel(d, take, weeks, sampling=None, *, arms=ARMS):
     side = d["side"][take]
     issued = d["issued"][take]
     need(
@@ -146,7 +146,7 @@ def close_panel(d, take, weeks, sampling=None):
     )
     use = take & (d["side"] > 0)
     up = d["side"][use] == 1
-    gaps = {k: d[k][use] for k in ARMS}
+    gaps = {k: d[k][use] for k in arms}
     stats = {
         k: dict(
             pool.scored.score.binary(v, up), counts=blocks.counts(v, up, weeks[use])
@@ -163,6 +163,14 @@ def close_panel(d, take, weeks, sampling=None):
         path=pool.scored.path_scores(
             *(d[k][take] for k in ("recent_first", "recent_turn", "event", "state"))
         ),
+    )
+    ordered = np.isin(d["state"][use], [5, 6])
+    page["ordered"] = dict(
+        n=int(ordered.sum()),
+        **{
+            k: int((ordered & np.where(up, gaps[k] > 0, gaps[k] < 0)).sum())
+            for k in arms
+        },
     )
     if sampling is not None:
         slots, wt = sampling
@@ -183,12 +191,12 @@ def close_panel(d, take, weeks, sampling=None):
                 name: r.paired(a - b, idx, wt)
                 for name, a, b in zip(LOSSES, trial, losses(gaps[k]), strict=True)
             }
-            for k in ARMS
+            for k in arms
             if k != "trial"
         }
         rank = [
             blocks.weighted_auc(idx, gaps[k], up, np.vstack([np.ones(wt.shape[1]), wt]))
-            for k in ARMS[:2]
+            for k in arms[:2]
         ]
         need(
             all(
@@ -294,36 +302,8 @@ def replay(d, raw, cache, later, year, weights, parent):
     return dict(data, control=gap[:, 0], trial=gap[:, 1])
 
 
-def measure(p, guard):
-    results = [read(p[k]) for k in ("state_result", "oriented_result", "parent_result")]
-    weights = [
-        r.a.load_named(p["inputs"][name], guard, tuple(out["trace"]))
-        for name, out in zip((r.CK, r.PAIR, r.DI_CK), results, strict=True)
-    ]
-
-    def unchanged():
-        return all(
-            r.w.digest(w) == z["checkpoint_sha256"]
-            for w, z in zip(weights, results, strict=True)
-        )
-
-    need(unchanged() and tuple(blocks.regimes.TF) == tuple(r.SCALES), "DI_CLOSE_DIGEST")
-    states = r.state.states(p, guard)
-    rows, masks, pages, months = {}, {}, {}, {}
-    for year, file in zip(r.prior.grad.YEARS, r.prior.grad.FILES, strict=True):
-        y = str(year)
-        entry = p["folds"][y]
-        old = read(entry["plan"])
-        d, raw, cache, _, later, axis = r.read_fold(p, guard, states, year, file)
-        need(
-            axis == results[-1]["axis"][y]
-            and pool.scored.tables(raw, year) == read(entry["result"])["table"],
-            "DI_CLOSE_AXIS",
-        )
-        rows[y] = replay(d, raw, cache, later, y, weights, results[-1])
-        masks[y] = {
-            k: v[later] for k, v in blocks.masks(raw, old["cuts"], old["limits"])
-        }
+def assess(rows, masks, *, arms=ARMS):
+    pages, months = {}, {}
     for y in pool.WINDOWS:
         pooled = y == "pooled"
 
@@ -342,7 +322,9 @@ def measure(p, guard):
             [v["issue"] for v in rows.values()] if pooled else [d["issue"]]
         )
         pages[y] = {
-            k: close_panel(d, mask, weeks, (slots, wt) if k == "all" else None)
+            k: close_panel(
+                d, mask, weeks, (slots, wt) if k == "all" else None, arms=arms
+            )
             for k, mask in groups.items()
         }
         if not pooled:
@@ -350,7 +332,41 @@ def measure(p, guard):
                 if sl.stop > sl.start:
                     mask = np.zeros(len(weeks), bool)
                     mask[sl] = True
-                    months[m] = close_panel(d, mask, weeks)
+                    months[m] = close_panel(d, mask, weeks, arms=arms)
+    return pages, months
+
+
+def measure(p, guard):
+    results = [read(p[k]) for k in ("state_result", "oriented_result", "parent_result")]
+    weights = [
+        r.a.load_named(p["inputs"][name], guard, tuple(out["trace"]))
+        for name, out in zip((r.CK, r.PAIR, r.DI_CK), results, strict=True)
+    ]
+
+    def unchanged():
+        return all(
+            r.w.digest(w) == z["checkpoint_sha256"]
+            for w, z in zip(weights, results, strict=True)
+        )
+
+    need(unchanged() and tuple(blocks.regimes.TF) == tuple(r.SCALES), "DI_CLOSE_DIGEST")
+    states = r.state.states(p, guard)
+    rows, masks = {}, {}
+    for year, file in zip(r.prior.grad.YEARS, r.prior.grad.FILES, strict=True):
+        y = str(year)
+        entry = p["folds"][y]
+        old = read(entry["plan"])
+        d, raw, cache, _, later, axis = r.read_fold(p, guard, states, year, file)
+        need(
+            axis == results[-1]["axis"][y]
+            and pool.scored.tables(raw, year) == read(entry["result"])["table"],
+            "DI_CLOSE_AXIS",
+        )
+        rows[y] = replay(d, raw, cache, later, y, weights, results[-1])
+        masks[y] = {
+            k: v[later] for k, v in blocks.masks(raw, old["cuts"], old["limits"])
+        }
+    pages, months = assess(rows, masks)
     need(
         unchanged()
         and len(months) == 18
@@ -370,6 +386,189 @@ def measure(p, guard):
         model_forwards=0,
         optimizer_updates=0,
         training_authorized=False,
+        selection=False,
+        dev_scored=False,
+        test_data_used=False,
+        scaling_authorized=False,
+        independent_confirmation=False,
+        economic_edge_proven=False,
+    )
+
+
+def price_recipe():
+    spec = protocol()
+    return dict(
+        role=r.PRICE,
+        field="di_spread_signed",
+        scales=list(r.SCALES),
+        control="Original chronological recent logit for known unequal +5 to +60 close, matched to DI_CLOSE. PCONTRAST is a separate reference.",
+        trial="Add five slopes using the last closed signed DI spreads. Standardize on issued earlier rows and train only known unequal pairs. No intercept. Per-year unit-weight 12 zero-start Newton steps using initial mean diagonal ridge. Do not alter threshold, other horizons, equal mass, first or ordered hit.",
+        split="TRAIN 2022-24 separately. Fit only issue + 24h strictly before July 1. Reload all three heads before assessing July to December. No sequence updates, selection, DEV, TEST or scaling.",
+        support=spec["support"],
+        uncertainty=spec["uncertainty"],
+        seed=spec["seed"],
+        decision=spec["decision"]
+        + " Also reject fewer correct ordered double-hit cases. No scale or selection.",
+    )
+
+
+def price_sources(policy, ctx):
+    lane = pool.first.pcfit.ten.previous(ctx, policy)
+    old = read(lane["plan"], PLAN)
+    out = read(lane["result"], ROOT / "RESULT.json")
+    goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
+    folds, inputs, evidence = pool.folds(policy)
+    need(
+        lane["result"]
+        == goal["evidence"]["post_hit_di_close"]["result"]
+        == goal["direction_program"]["decade"]["di_close_evidence"]
+        and out["decision"] == verdict(out["pages"], out["months"])
+        and out["source_unchanged"]
+        and out["matched_inputs_unchanged"]
+        and not out["payload"]["denied_attempts"]
+        and old["protocol"] == protocol()
+        and old["parent_terminal"] == PARENT
+        and old["folds"] == folds
+        and all(old["inputs"][k] == v for k, v in inputs.items()),
+        "DIFIT_SOURCE",
+    )
+    evidence.extend(
+        lane[k] for k in ("terminal", "plan", "claim", "result", "final_archive")
+    )
+    return lane, old, inputs, evidence
+
+
+def price_verdict(pages, months):
+    v = verdict(pages, months)
+    for y in pool.WINDOWS:
+        ordered = pages[y]["all"]["ordered"]
+        if ordered["trial"] < ordered["control"]:
+            v["stops"].append(y + "_ordered")
+            v["status"] = "FAIL"
+    return v
+
+
+def fit_price(p, guard):
+    need(
+        p["role"] == r.PRICE
+        and p["trajectory"]["recipe"] == price_recipe()
+        and p["output_names"] == [r.PRICE_CK]
+        and p["updates_per_arm"] == r.STEPS == 12
+        and not any(
+            p[k]
+            for k in (
+                "selection",
+                "dev_scored",
+                "TEST_authorized",
+                "full_epoch",
+                "scaling_authorized",
+            )
+        )
+        and tuple(blocks.regimes.TF) == tuple(r.SCALES),
+        "DIFIT_PLAN",
+    )
+    parent = read(p["previous_result"])
+    coeff, trace, rows, masks = {}, {}, {}, {}
+    for y in pool.WINDOWS[:-1]:
+        entry = p["folds"][y]
+        raw = r.a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
+        fit, later = r.prior.split(raw["issue"], int(y))
+        axis = parent["axis"][y]
+        need(
+            r.state.decade.year_axis(y, raw["rows"], raw["issue"]) == entry["axis"]
+            and axis["fit"] == fit.stop
+            and axis["purged"] == later.start - fit.stop
+            and axis["first_assessed"] == int(raw["issue"][later.start])
+            and axis["last_fit_mature"] == int(raw["issue"][fit.stop - 1] + r.prior.DAY)
+            and np.isin(raw["side"], [-1, 0, 1, 2]).all()
+            and (raw["issued"] | (raw["side"] == -1)).all(),
+            "DIFIT_AXIS",
+        )
+        x = raw["context"][
+            :, :, blocks.regimes.FIELDS.index("di_spread_signed")
+        ].astype(float)
+        need(
+            x.shape == (len(raw["side"]), 5) and (np.abs(x) <= 1).all(), "DIFIT_DOMAIN"
+        )
+        key = "beta_" + y
+        side = raw["side"][fit]
+        digest = r.w.digest(raw)
+        coeff[key], trace[key] = source.direct_fit(
+            x[fit], raw["issued"][fit], side > 0, side == 1, raw["recent"][fit]
+        )
+        rows[y] = (raw, x, later, digest)
+    need(
+        len(coeff) == 3
+        and not guard["denied_attempts"]
+        and set(guard["physical_payload_opens"])
+        == {v["path"] for v in p["inputs"].values()},
+        "DIFIT_INPUTS",
+    )
+    item = r.a.save(p, r.PRICE_CK, coeff)
+    back = r.a.load_named(item["arrays"], guard, tuple(coeff))
+    digest = r.w.digest(coeff)
+    need(r.w.digest(back) == digest, "DIFIT_CHECKPOINT")
+    for y, (raw, x, later, initial) in rows.items():
+        entry = p["folds"][y]
+        old = read(entry["plan"])
+        before = raw["recent"][later]
+        gap = source.direct_predict(
+            x[later], raw["issued"][later], before, back["beta_" + y]
+        )
+        rows[y] = {
+            k: raw[k][later]
+            for k in (
+                "issue",
+                "issued",
+                "side",
+                "pcontrast",
+                "recent_first",
+                "recent_turn",
+                "event",
+                "state",
+            )
+        }
+        rows[y].update(control=before, trial=gap[:, 1])
+        masks[y] = {
+            k: v[later] for k, v in blocks.masks(raw, old["cuts"], old["limits"])
+        }
+        need(
+            initial == r.w.digest(raw)
+            and pool.scored.tables(raw, int(y)) == read(entry["result"])["table"],
+            "DIFIT_UNCHANGED",
+        )
+    pages, months = assess(rows, masks, arms=("control", "trial", "pcontrast"))
+    for group, previous in [(months, parent["months"])] + [
+        (pages[k], parent["pages"][k]) for k in pool.WINDOWS
+    ]:
+        need(
+            group.keys() == previous.keys()
+            and all(
+                v["arms"]["control"] == previous[k]["arms"]["recent"]
+                and v["arms"]["pcontrast"] == previous[k]["arms"]["pcontrast"]
+                and v["path"] == previous[k]["path"]
+                for k, v in group.items()
+            ),
+            "DIFIT_MATCH",
+        )
+    need(r.w.digest(back) == digest, "DIFIT_DIGEST")
+    return dict(
+        role=r.PRICE,
+        trajectory=p["trajectory"],
+        outputs={r.PRICE_CK: item},
+        checkpoint_sha256=digest,
+        trace=trace,
+        axis=parent["axis"],
+        pages=pages,
+        months=months,
+        decision=price_verdict(pages, months),
+        matched_inputs_unchanged=True,
+        first_and_turn_unchanged=True,
+        native_forwards=0,
+        sequence_updates=0,
+        updates_per_arm=r.STEPS,
+        optimizer_updates=len(coeff) * r.STEPS,
+        full_epoch=False,
         selection=False,
         dev_scored=False,
         test_data_used=False,
