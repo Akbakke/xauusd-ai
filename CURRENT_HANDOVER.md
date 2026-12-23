@@ -32,29 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH_SCALE 001](gx1/audit/native_m5_post_hit_fresh_scale_v1.py)
-fullført og forbrukt. Med siste lukkede H1-ATR14 var 14,89 % av
-komplette timevinduer lokalt rolige. Alle grupper hadde nok utfall
-hvert år. Den gamle retningsskåren feilet på rangeringen.
-Ingen terskel endret i trening. Ingen modelloppdatering.
+**Nyeste kontroll.** H1READ 001 stoppet på RREAD_SUPPORT.
+Engangsplanen er brukt og porten lukket. Minst én av seks
+tilstander manglet i minst ett tidligere treningshalvår.
+Årsdekning alene var utilstrekkelig. Ingen resultatfil eller
+vekter ble lagret. Hvilket utfall som manglet er ennå ukjent.
 
-**Neste kontroll.** [H1READ 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
-gjentar sammenligningen i RREAD med én endring i fasiten.
-Bruk siste lukkede H1-ATR14 ved start av hver time og ved start
-av det foregående kvarteret for den tidligere bevegelsen.
-Behold kontrollen med M5-spenn delt på M5-ATR. Mål bidraget
-fra de 128 fryste sekvensverdiene. Samme 22 innganger, fire
-betingede utfall og 12 steg per utfall, arm og år. Tilpass på
-første del av hvert TRAIN-år 2022–24 med full døgnmodning før
-juli. Mål bare senere halvår. Frys alle seks sannsynligheter før
-måling. Ingen sekvensoppdatering, DEV, TEST eller oppskalering.
-
-**Krav låst før tilpasning.** Begge treff, første side og begge
-vendinger må alle bestå hvert år. Kravene i RREAD til støtte,
-rangering, begge tap, kalibrering og fravær av samlet forverring
-i dekkede markedsgrupper består. Se h1read_gate i policy.
-Kvalifiser delt oppstart og engangsplan. RREAD tok 20,5 s.
-Nå kommer H1-beregningen i tillegg. Hard grense 870 s for modellen.
+**Neste steg.** Kontroller alle seks tellinger i hver tidligere
+treningsdel før noen oppdatering. Krev at eventuell mangel er
+avgrenset til samtidig treff uten kjent første side. Forhåndsbind
+bare én rettelse av denne grunnraten fra tidligere TRAIN i begge
+armer. Behold alle krav til observerte utfall og senere måling.
+Ny kvalifisering og egen engangsplan. Ingen relansering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -106,6 +95,18 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Stopp før H1-resultat
+
+[H1READ 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+avstemte tre H1-mål mot FRESH_SCALE før kall til tilpasningen.
+Stopp ved kravet om alle seks klasser i fit. Årsstatus kunne ikke
+avdekke mangelen i tidligere halvår. Loggen inneholder verken
+klassetelling, år eller antall eventuelt fullførte tilpasninger.
+Ingen prognoser å vurdere. 11 tester, tre syntetiske år og alle
+22 referansefiler kontrollert. Kilde `1b87d1a4f`, terminal
+`f411a699ea15`, SOURCE 498 og FINAL 9. 21,4 s. Forbrukt med
+exit 1 og uten tillatelse til ny start. Ingen DEV eller TEST.
 
 ### Hvor ofte er en rullerende time rolig?
 
