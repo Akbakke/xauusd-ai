@@ -297,3 +297,38 @@ def test_rolling_swap_does_not_count_both_as_direction_and_fails_weak_support():
     assert y.first_check(r)["status"] == "PASS"
     assert y.first_check(dict(r, calls=[600, 620]))["status"] == "FAIL"
     assert y.first_check(dict(r, true_positive=[380, 370]))["status"] == "FAIL"
+
+
+def test_rolling_offset_preserves_discrimination_and_all_other_conditionals():
+    from gx1.audit import native_m5_post_hit_rolling_offset_v1 as z
+
+    rng = np.random.default_rng(2024)
+    x = rng.normal(size=(2700, 129))
+    state = rng.choice(6, len(x), p=[0.04, 0.38, 0.25, 0.17, 0.15, 0.01])
+    ck, _ = z.x.fit(x, state)
+    old = z.x.predict(x, ck)
+    new = z.center(x, ck, old)
+    np.testing.assert_array_equal(new[:, 0], old[:, 0])
+    a, b = [
+        np.log((v[:, 1, 1] + v[:, 1, 3]) / (v[:, 1, 2] + v[:, 1, 4]))
+        for v in (old, new)
+    ]
+    np.testing.assert_allclose(a - b, ck["first_up_prior"].item(), rtol=0, atol=1e-12)
+    np.testing.assert_array_equal(a.argsort(), b.argsort())
+    with pytest.raises(ValueError, match="OFFSET_PRIOR"):
+        z.center(x, dict(ck, first_up_prior=np.array([0.0])), old)
+
+
+def test_rolling_offset_bias_is_paired_and_unknowns_and_same_bar_stay_out():
+    from gx1.audit import native_m5_post_hit_rolling_offset_v1 as z
+
+    s = np.tile(np.arange(-1, 6), 400)
+    p = np.full((len(s), 2, 6), 0.1)
+    p[:, 0, 1] = np.where(s == 2, 0.01, 0.4)
+    p[:, 1, 1] = np.where(s == 2, 0.01, np.where(s == 4, 0.01, 0.4))
+    w = np.arange(len(s)) // 140
+    wt = z.r.blocks.draws(20, np.random.default_rng(7), 21)
+    out = z.sensitivity(s, p, w, wt)
+    np.testing.assert_allclose(out["bias"], [0.25, 0])
+    np.testing.assert_allclose(out["ci"], [0.25, 0.25])
+    assert z.sensitivity(s, p, np.zeros_like(w), wt)["ci"] is None

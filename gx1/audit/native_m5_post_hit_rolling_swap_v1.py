@@ -207,10 +207,12 @@ def verdict(pages):
     )
 
 
-def measure(p, guard):
+def measure(p, guard, *, center=None, detail=None, decide=verdict):
     t, prices, atr = x.moves.size_source(p, guard)
-    old = read(p["parent_result"])
-    targets = read(read(p["parent_plan"])["previous_result"])["pages"]
+    old = read(p.get("frozen_result", p["parent_result"]))
+    targets = read(read(p.get("frozen_plan", p["parent_plan"]))["previous_result"])[
+        "pages"
+    ]
     checkpoint = old["outputs"][r.ROLL_CK]
     saved = a.load_named(
         checkpoint["arrays"], guard, tuple(checkpoint["array_headers"])
@@ -243,7 +245,9 @@ def measure(p, guard):
             ((prices[rows, 1] - prices[rows, 2]) / atr[rows], cache["hidden"])
         )
         pair = x.predict(features, ck)
-        changed = substitute(features, ck, pair)[sl]
+        counts = np.asarray(targets[key]["fit"]["full_states"])
+        need(np.array_equal(ck["frequency"], counts / counts.sum()), "SWAP_FREQUENCY")
+        changed = (substitute if center is None else center)(features, ck, pair)[sl]
         pair = pair[sl]
         fold = read(entry["plan"])
         _, week, wt = pool.stratified([sub["issue"]])
@@ -262,19 +266,25 @@ def measure(p, guard):
             matches(replay, {k: v for k, v in old["pages"][key].items() if k != "fit"}),
             "SWAP_REPLAY",
         )
-        versus = score(np.stack((pair[:, 1], changed[:, 1]), axis=1))
+        comparison = np.stack((pair[:, 1], changed[:, 1]), axis=1)
+        versus = score(comparison)
         control = score(changed)
         before = old["pages"][key]["primary"]["first"]
         now = versus["primary"]["first"]
-        need(
-            all(
-                now[k] == before[k][::-1]
-                for k in ("calls", "true_positive", "true_negative")
-            )
-            and matches(now["mean"], before["mean"][::-1]),
-            "SWAP_FIRST",
-        )
         pages[key] = dict(range=control, original=versus, extra=extra)
+        if detail is not None:
+            pages[key]["offset"] = detail(
+                sub, state, comparison, week, wt, ck, now, year
+            )
+        else:
+            need(
+                all(
+                    now[k] == before[k][::-1]
+                    for k in ("calls", "true_positive", "true_negative")
+                )
+                and matches(now["mean"], before["mean"][::-1]),
+                "SWAP_FIRST",
+            )
     need(
         r.w.digest(saved) == old["checkpoint_sha256"]
         and not guard["denied_attempts"]
@@ -285,7 +295,7 @@ def measure(p, guard):
     )
     return dict(
         pages=pages,
-        decision=verdict(pages),
+        decision=decide(pages),
         model_forwards=0,
         optimizer_updates=0,
         training_authorized=False,

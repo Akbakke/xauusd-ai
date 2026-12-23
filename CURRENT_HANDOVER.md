@@ -38,11 +38,13 @@ først gikk fra 66,93 % til 98,36 % i 2024 mot 50,96 % i fasiten.
 Fordelen for treff i begge retninger overlevde byttet i alle år.
 På timer med kun ett nivå truffet er retningen fortsatt usikker.
 
-**Neste kontroll.** Isoler kun grunnraten i den fryste RREAD-prognosen
-for første side. Fjern det faste loggoddsbidraget fra første halvår.
-Mål avvik i valg, begge treffrater, kalibrering og sannsynlighetsfeil
-på de samme radene. Et konstant skift kan ikke bedre rangeringen.
-Ingen ny tilpasning, terskelvalg, DEV, TEST eller oppskalering.
+**Låst kontroll.** [ROLLING_OFFSET 001](gx1/audit/native_m5_post_hit_rolling_offset_v1.py)
+fjerner kun det faste loggoddsbidraget fra tidligere TRAIN for OPP
+først i RREAD. Behold standardisering, alle koeffisienter, referanser
+og samme komplette timer. Mål absolutt avvik i førstevalg med parede
+fireukerstrekk. Kontroller begge treffrater, kalibrering, feil og
+uendret rangering. Kravene står i `protocol()`. Kun årsaksanalyse.
+Ingen tilpasning, terskelvalg, DEV, TEST eller oppskalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

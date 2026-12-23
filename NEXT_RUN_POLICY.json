@@ -21581,7 +21581,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "The first-direction swap failed. Isolate just the fit log-odds offset for first UP in frozen RREAD. Center that constant at neutral log odds, retaining all coefficients and outputs for every other factor. Check sensitivity of calls, balanced accuracy, probability losses, calibration and spillovers with identical rows. Monotone shifts cannot improve first ranking. No refit, threshold search, DEV, TEST or scaling.",
+      "next_action": "ROLLING_OFFSET 001. Remove just the fit log odds offset of the frozen RREAD first-UP conditional. Preserve all standardized inputs, coefficients and remaining probability factors. Verify first ranking and measure sensitivity of bias, both recalls, calibration and joint losses on the same later TRAIN hours. No fit, threshold search, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21708,7 +21708,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "The first-direction swap failed. Isolate just the fit log-odds offset for first UP in frozen RREAD. Center that constant at neutral log odds, retaining all coefficients and outputs for every other factor. Check sensitivity of calls, balanced accuracy, probability losses, calibration and spillovers with identical rows. Monotone shifts cannot improve first ranking. No refit, threshold search, DEV, TEST or scaling.",
+        "current_milestone": "ROLLING_OFFSET 001. Remove just the fit log odds offset of the frozen RREAD first-UP conditional. Preserve all standardized inputs, coefficients and remaining probability factors. Verify first ranking and measure sensitivity of bias, both recalls, calibration and joint losses on the same later TRAIN hours. No fit, threshold search, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -81485,7 +81485,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "The first-direction swap failed. Isolate just the fit log-odds offset for first UP in frozen RREAD. Center that constant at neutral log odds, retaining all coefficients and outputs for every other factor. Check sensitivity of calls, balanced accuracy, probability losses, calibration and spillovers with identical rows. Monotone shifts cannot improve first ranking. No refit, threshold search, DEV, TEST or scaling.",
+    "next_action": "ROLLING_OFFSET 001. Remove just the fit log odds offset of the frozen RREAD first-UP conditional. Preserve all standardized inputs, coefficients and remaining probability factors. Verify first ranking and measure sensitivity of bias, both recalls, calibration and joint losses on the same later TRAIN hours. No fit, threshold search, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -101417,7 +101417,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "The first-direction swap failed. Isolate just the fit log-odds offset for first UP in frozen RREAD. Center that constant at neutral log odds, retaining all coefficients and outputs for every other factor. Check sensitivity of calls, balanced accuracy, probability losses, calibration and spillovers with identical rows. Monotone shifts cannot improve first ranking. No refit, threshold search, DEV, TEST or scaling.",
+  "next_action": "ROLLING_OFFSET 001. Remove just the fit log odds offset of the frozen RREAD first-UP conditional. Preserve all standardized inputs, coefficients and remaining probability factors. Verify first ranking and measure sensitivity of bias, both recalls, calibration and joint losses on the same later TRAIN hours. No fit, threshold search, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
