@@ -21,25 +21,21 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** Siste treningsår flyttet +60-skåren mot OPP
-i 24 av 24 måneder. Utgangslaget dominerte dette skiftet i begge
-beregningsrekkefølger. I 2024 falt treff på faktiske nedganger fra
-43,94 til 8,46 %. ANNUAL_SIGNAL fant ingen stabil forbedring i skillet
-mellom oppganger og nedganger for noen av de to delene av modellen.
-ANNUAL_LIMIT utelukker enkel nedvekting med begge treffratene bevart.
+**Nyeste kontroll.** CLOCK_PROJECT er forkastet. 38 færre riktige
+av 99 973 og dårligere rangering i alle tre år. Siste treningsår
+løftet +60-skåren mot OPP i 24 av 24 måneder, mest via utgangslaget.
+ANNUAL_SIGNAL fant ingen stabil forbedring i retningsskillet.
 
-**Låst kontroll.** CLOCK_PROJECT 001. Etter ordinær AdamW-skalering
-fjerner vi fra endringen i +60-vektene for OPP minus NED bare komponenten
-langs snittet av de 128 skjulte signalene i ukens planlagte rader.
-Behold steg i konstantledd, gradient, momenter og alle andre utganger.
-Beregn virkningen i neste uke. Fryst utgangspunkt for hvert av 78 modne
-ukepar i TRAIN 2022–2024. Samme kontroll og krav som CLOCK_CENTER.
-Krev lavere absolutt skjevhet, Brier og loggtap, bedre AUC og ingen
-svekkelse av treff eller loggtap på noen side eller ved ordnet vending.
-Ingen like skårer. Minst 100 utfall og valg per side over åtte uker per
-år og samlet. 95 % intervall skal vise bedre AUC og begge samlede tap
-i 2024 og samlet i 10 000 parede trekk av fire ukepar innen år. Ingen
-modellkall eller vektoppdatering.
+**Låst kontroll.** Brukeren vil vurdere mer FLAT for å skille ut
+småbevegelser. MOVE_SIZE 001 gjenbruker kronologiske TRAIN-prognoser
+fra 2022–2024. Skill høy–lav på neste M5-bar, absolutt sluttendring
+fra +5 til +60 og ordnede treff i begge retninger. Mål ved eksisterende
+0,5 og 1 M5-ATR14 kjent ved utstedelse. Ingen ny FLAT-grense. Beregn
+om OPP-skjevheten i 2024 består selv ved minst én ATR i nettoendring.
+Krev positiv nedre 2,5-persentil i 10 000 parede fireukersuttrekk og
+minst 100 utfall og valg per retning over åtte uker. Resten beskrivende.
+Behold små utfall, like priser, hull og vendinger atskilt. Ingen
+framtidig bevegelse brukes til å velge prognoser eller handler.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -56,6 +52,42 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Fjerning av felles skift etter AdamW ga dårligere rangering
+
+[CLOCK_PROJECT 001](gx1/audit/native_m5_post_hit_clock_moments_v1.py)
+er forbrukt og forkastet. Samme fryste modell, momenter og ordinære
+gradient som CLOCK_GRAD 002. Etter AdamW fjernet vi fra endringen i
+OPP- minus NED-vektene ved +60 bare komponenten langs snittet av
+skjulte verdier på ukens planlagte rader. Konstantleddet beholdt
+sitt ordinære steg. Hvert av 78 ukepar startet på nytt.
+
+| Senere TRAIN | Riktige før → etter | Treff OPP / NED i antall, endring | OPP-avvik i poeng | AUC |
+|---|---:|---:|---:|---:|
+| 2022 | 16 774 → 16 734 | −160 / +120 | −15,58 → −16,42 | 0,50015 → 0,49947 |
+| 2023 | 17 028 → 17 039 | −258 / +269 | +19,13 → +17,55 | 0,51945 → 0,51878 |
+| 2024 | 17 371 → 17 362 | −34 / +25 | +40,50 → +40,33 | 0,50821 → 0,50760 |
+| Samlet | 51 173 → 51 135 | −452 / +414 | +14,65 → +13,79 | 0,51276 → 0,51231 |
+
+Samme krav som CLOCK_CENTER. Brier, loggtap og loggtap ved ordnede
+vendinger steg hvert år. I 2024 falt treff på OPP fra 92,83 til 92,63 %
+og treff på NED steg fra 8,47 til 8,63 %. Månedlig standardavvik i
+OPP-valg gikk fra 1,48 til 1,49 poeng mot 2,22 for faktiske utfall.
+AUC-endring −0,000613 [−0,001088, −0,000145], Brier +17,02 [7,61, 30,89]
+milliondeler. 10 000 parede trekk av fire ukepar innen år. Svakest
+med dekning i 2024 var MTF DUUUU med 49,08 % balansert treff på
+1 949 par. 19 av 50 grupper hadde dekning.
+
+Avstemte 34 stopp, 200 grupper og 36 måneder. 214 tester og seks
+sammenligninger med PyTorch AdamW og uavhengig projeksjon. Største
+avvik i vektbidrag fra null ved ukesnittet var under 1,56 × 10⁻¹⁸.
+To vertskontroller stanset før plan, først med ekstra loggprosess og
+så med sppsvc. Fersk full kontroll besto uten omstart. Ni fryste filer,
+11,85 sekunder. Terminal `3a9a499dde33`, resultat `0069cef85143`,
+SOURCE 415, FINAL 5. Se `paired_path_goal.evidence.post_hit_clock_project`.
+Siste utstedelse 27.12.2024 kl. 22 UTC, modnet 28.12 kl. 22 UTC,
+omtrent 725 og 724 dager tidligere. Ingen modellkall, vektendringer,
+DEV eller TEST.
 
 ### Ingen stabil bedring i retningsskillet innen måned
 
