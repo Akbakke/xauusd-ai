@@ -32,21 +32,17 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_INITIAL 001](gx1/audit/native_m5_post_hit_h1_initial_v1.py)
-besto i selve sekvensmodellen på de tre modne TRAIN-delingene.
-Samme modellpassering ga kontroll og forsøk. Alle 1 661 batcher
-hadde treff. Ingen vektoppdatering. Vi har ikke målt læring på
+**Nyeste kontroll.** [H1FRESHW og H1FRESHC](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+besto. De tre parene gjenskapte alle oppdateringer fra steg 2
+i en ny prosess. Ingen hel epoke eller senere prognoser med
 den større avstanden ennå.
 
-**Neste kontroll.** H1FRESHW 001 for begge armer og alle tre
-delinger, deretter H1FRESHC 001 i egen prosess ved bestått kontroll.
-Se `h1_fresh_mechanics_gate`. Tidligere tilsvarende jobber tok
-264 og 158 sekunder. Etter steg 2 skal steg 3
-og 4 bli nøyaktig like ved gjenopptak. Behold kontrollen, separate
-gradientgrenser og samme oppstart. Første oppdatering lik,
-deretter skal bare forsøket sende ny gradient til felles lag.
-Bind krav til senere markeder før eventuell epoke. Ingen
-oppskalering, DEV, TEST eller handel.
+**Neste kontroll.** Bind sammenligningen på senere TRAIN-år før
+en kontrollert epoke per deling og arm. Bruk H1_INITIAL fra start,
+samme rekkefølge og treningsbudsjett som F22R, F23R og F24R.
+Krev bedre retning, mindre OPP-skjevhet, bevar første treff,
+vendinger og alle tidshorisonter. Ingen valg av terskel eller
+mellomvekter. TEST forseglet.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -98,6 +94,21 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Gjenskapes de første oppdateringene ved større avstand?
+
+H1FRESHW gjennomførte fire oppdateringer for hvert av seks
+modelløp. Alle fulgte opprinnelig kontroll i steg 1. Fra steg 2
+fikk bare forsøket gradient fra første retning inn i felles lag.
+Alle 16 kontrollerte parametergrupper hadde kontakt i hver deling.
+Den minste gruppen inneholdt to entydige NED og 26 maskerte rader.
+De opprinnelige kontrollene stemte på alle tolv steg.
+
+H1FRESHC lastet tilstanden etter steg 2 i egen prosess og gjenskapte
+alle tolv oppdateringene i steg 3 og 4 eksakt. Samme vekter, AdamW,
+tilstand for tilfeldige tall og målte tap. 18 tester. WARM tok 268 s,
+COLD 163 s. Se `post_hit_h1freshw` og `post_hit_h1freshc`.
+Bruk kun som kontroll av treningsmekanikken.
 
 ### Fungerer H1-fasiten gjennom hele sekvensmodellen?
 
