@@ -21,22 +21,18 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** DI_CLOSE ga 379 flere riktige på faktiske prispar
-enn kontrollen fra OREAD. Den kronologiske modellen traff 566 flere enn
-DIREAD. I både 2023 og 2024 var AUC for DIREAD under 0,5. Forkast
-overføring fra aktiv retning til prisendring.
+**Nyeste kontroll.** DIFIT ga 131 færre riktige enn den kronologiske
+modellen. Forkast de fem nye vektene. I andre halvår 2024 økte AUC under
+tilpasningen, men falt i den senere målingen. Alle tre år fikk færre
+riktige prisretninger på forløp med ordnet dobbeltreff.
 
-**Forhåndsbundet kontroll.** [DIFIT](gx1/audit/native_m5_post_hit_di_close_v1.py)
-trener kun fem vekter på de siste lukkede DI-spennene fra M5 til D1.
-Fast utgangspunkt er den kronologiske modellens loggodds for OPP mot
-NED fra +5 til +60. Standardiser på utstedte tilpasningsrader. Bruk
-kjente ulike prispar med hele døgnet modnet før juli, separat i hvert
-av årene 2022–2024. Samme regel for regularisering som DIREAD,
-12 Newton-steg fra null, ingen ny konstant og uendret grense 0,5.
-Last alle tre lag tilbake før måling. Følg DI_CLOSE med samme utvalg,
-tidsvinduer, usikkerhet, dekning og stoppkrav. Stopp også ved færre
-riktige prisretninger blant ordnede dobbeltreff i noe vindu. Behold
-PCONTRAST separat. Ingen endring av andre utganger eller sekvensvekter.
+**Neste kontroll.** Bruk bare verifiserte opptellinger. Gjenta grensen
+for toveisvalg nedenfor på 2025, H1 og Q2 2026, med juni beskrivende.
+Undersøk også om overlappende feil hos kronologisk modell og PCONTRAST
+alene hindrer full korreksjon når bare uenighet kan endre valget. Samme
+kontroll i andre halvår i 2022, 2023 og 2024. Kontroller totale tall,
+måneder, markedsregimer og kombinasjoner av DI-fortegn hver for seg.
+Ingen nye prognoser, grenseendring, kvote, trening eller skalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -528,6 +524,69 @@ og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
 Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
+
+### DIFIT forbedret rangeringen under tilpasning og tapte i 2024
+
+[DIFIT](gx1/audit/native_m5_post_hit_di_close_v1.py) er avsluttet og forkastet.
+Tre separate tilpasninger på 33 326, 33 400 og 33 649 tidligere kjente
+ulike par. 552 tidspunkter fjernet ved modningsgrensen. De 36
+Newton-stegene endret kun de fem nye vektene per år. Alle tre sett
+ble lest tilbake før senere måling på gjenbrukt TRAIN.
+
+| Andre halvår | Par | AUC ved tilpasning | AUC senere | OPP-avvik i prosentpoeng | Endring i riktige |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 34 123 | 0,50729 → 0,51579 | 0,50129 → 0,50686 | −9,69 → −11,21 | +74 |
+| 2023 | 33 884 | 0,51086 → 0,51898 | 0,51186 → 0,51399 | +18,80 → +23,06 | −89 |
+| 2024 | 34 116 | 0,50647 → 0,50877 | 0,51755 → 0,51641 | +38,52 → +36,37 | −116 |
+| Samlet | 102 123 | | 0,51822 → 0,51988 | +15,87 → +16,06 | −131 |
+
+**2024.** 53,01 % OPP. OPP-valg 91,53 → 89,37 %. 426 færre riktige
+OPP og 310 flere riktige NED. Treffratene ble 89,68 og 10,97 %.
+Brier-endring i milliondeler +31 [−55, +155]. Endring i AUC −0,00114
+[−0,00573, +0,00371]. Svakeste dekkede gruppe var nedtrend med
+49,00 % balansert treff og +42,96 poeng OPP-avvik på 4 376 par.
+Svakeste måned var desember med 49,13 % balansert treff.
+
+**Samlet.** Antall riktige gikk fra 52 432 til 52 301, 29 flere OPP
+og 160 færre NED. Brier-endring −66 [−177, +53] milliondeler. Lavere
+absolutt avvik i 12 av 18 måneder og flere riktige i seks. Månedlig
+standardavvik i OPP-andel var 22,82 poeng mot 2,86 for utfallene.
+Av 53 650 med ordnet dobbeltreff sank riktige fra 27 284 til 27 205.
+Selve prognosene for første treff og ordnet vending var uendret.
+
+**Hva krever nøyaktig null skjevhet på samme rader?** Ved to strenge
+valg uten uavgjort er antallet feil på OPP og NED da likt. Beviset
+gjelder bare disse binære prisparene. I 2024 traff kontrollen 16 643
+av 18 084 OPP og 1 448 av 16 032 NED. Å bevare begge treffrater ved
+helt riktig OPP-andel tillater høyst 1 441 feil av hver type. Minst
+31 234 riktige av 34 116 kreves, altså 91,55 %. Hver korrekt OPP
+rangerer over hver korrekt NED. AUC må derfor minst være produktet
+av de to nødvendige treffratene, 0,83760. Faktisk AUC var 0,51755
+i kontrollen. Med den AUC-en er minst 5 576 ekstra OPP-valg uunngåelig
+ved bevarte treff, selv om vi ser bort fra andre begrensninger.
+Kontrollert ved å telle alle mulige tabeller med likt antall feil.
+Dette er en nødvendig betingelse for full korreksjon på disse radene.
+Ingen ny terskel eller treningskvote. Delvis bedring er fortsatt mulig.
+
+**Etterkontroll.** 355 tester besto, inkludert ny kontroll etter
+retting av forventet antall lag per fil i testen. 11,86 sekunder.
+Gjenskapte kontrollen og PCONTRAST, 18 måneder, 50 grupper per vindu,
+begge retninger, vektede tap, 53 avvisningsgrunner og 78 grupper uten
+full dekning. Terminal `8f7c5a83dd26`, resultat `3049e18ff1a4`,
+SOURCE 448 og FINAL 11. Se `paired_path_goal.evidence.post_hit_difit`.
+Ingen DEV eller TEST i treningsforsøket.
+
+**Låst metode.** [DIFIT](gx1/audit/native_m5_post_hit_di_close_v1.py)
+trener kun fem vekter på de siste lukkede DI-spennene fra M5 til D1.
+Fast utgangspunkt er den kronologiske modellens loggodds for OPP mot
+NED fra +5 til +60. Standardiser på utstedte tilpasningsrader. Bruk
+kjente ulike prispar med hele døgnet modnet før juli, separat i hvert
+av årene 2022–2024. Samme regel for regularisering som DIREAD,
+12 Newton-steg fra null, ingen ny konstant og uendret grense 0,5.
+Last alle tre lag tilbake før måling. Følg DI_CLOSE med samme utvalg,
+tidsvinduer, usikkerhet, dekning og stoppkrav. Stopp også ved færre
+riktige prisretninger blant ordnede dobbeltreff i noe vindu. Behold
+PCONTRAST separat. Ingen endring av andre utganger eller sekvensvekter.
 
 ### DI_CLOSE ga svakere prisprognoser enn den kronologiske modellen
 
