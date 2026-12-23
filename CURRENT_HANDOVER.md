@@ -21,12 +21,11 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** OREAD forverret OPP-skjevheten. På M5 i andre
-halvår 2024 var 51,82 % av utfallene OPP. Modellen valgte OPP i 84,16 %
-og traff 16,14 % av nedgangene. Begge startretninger hadde grunnrate
-over 50 % OPP i aktive perioder. Mål bidraget fra det felles nivået ved
-å holde resten av begge OREAD-armene fryst. Ingen ny trening eller
-opptrapping er kvalifisert.
+**Nyeste kontroll.** SIDE_PRIOR reduserte absolutt OPP-avvik på M5
+i alle 18 måneder i begge varianter. Antall riktige og samlet rangering
+falt. Forkast justeringen. Behold den uendrede kontrollen fra OREAD.
+Neste spørsmål er om de fem observerte DI-verdiene gir bedre rangering
+når de går direkte til retningslaget. Ingen opptrapping er godkjent.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -518,6 +517,38 @@ og samme avgjørelse i begge leserekkefølger. Åtte berørte tester besto.
 Opprinnelig kvittering er uendret. 28,86 sekunder. Terminal
 `070625ea7dc0`, resultat `db8529c085ae`, SOURCE 475, FINAL 11.
 Se `paired_path_goal.evidence.post_hit_oread`. Ingen DEV eller TEST.
+
+### Mindre OPP-avvik i 18 av 18 måneder kostet riktige prognoser
+
+[SIDE_PRIOR](gx1/audit/native_m5_post_hit_side_prior_v1.py) er avsluttet og forkastet.
+Begge opprinnelige OREAD-varianter ble gjenskapt. Begge fikk lavere
+absolutt OPP-avvik på M5 hver av de 18 månedene da fellesnivået ble
+fjernet. Den justerte kontrollen mistet 409 riktige av 94 424, den
+justerte forsøksarmen mistet 389. Samlet AUC falt fra 0,50659 til
+0,50260 og fra 0,50833 til 0,50440. Balansert treff falt fra 50,47
+til 50,10 % og fra 50,58 til 50,25 %.
+
+M5 fra juli til desember 2024, 31 893 aktive med kjent retning.
+51,82 % var OPP. Brier-avvik i milliondeler med parvise 95 %-intervaller.
+
+| Samme fryste arm før → etter | OPP-valg | Riktige OPP | Riktige NED | Netto riktige | Endring i Brier |
+|---|---:|---:|---:|---:|---:|
+| Kontroll | 82,29 → 43,91 % | −6 288 | +5 953 | −335 | +324 [145, 578] |
+| Med startfortegn | 84,16 → 45,19 % | −6 439 | +5 992 | −447 | +326 [173, 555] |
+
+NED-treff i forsøksarmen steg fra 16,14 til 55,13 %. OPP-treff falt fra
+84,44 til 45,48 %. AUC gikk fra 0,50769 til 0,50751. Fra juli til
+desember 2024 ga justeringen −580/−664 riktige på M15, −44/−137 på H1,
+0/−7 på H4 og 0/0 på D1. Svakeste dekkede grupper var H1 DUUDU i
+kontrollen med 41,39 % på 340 tidspunkt og H1 DUUDD i forsøksarmen med
+42,90 % på 350. I 2022 manglet 24 D1-rader tidligere dekning for
+begge startretninger. Prognosene ble bevart.
+
+Alle tidligere grunnrater ble avstemt fra opptellingene. Kontrollert
+månedssummer, rangpar, tapsvekter og de 50 gruppene på hver skala.
+197 tester, 21,81 sekunder. Terminal `63f609cec915`, resultat
+`aac62ed78eb8`, SOURCE 468 og FINAL 5. Ingen nye vekter, DEV eller
+TEST. Se `paired_path_goal.evidence.post_hit_side_prior`.
 
 ### Forhåndsbundet kontroll av nivået i retningsprognosen
 
