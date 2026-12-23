@@ -275,6 +275,65 @@ def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
             assert (
                 page["side"]["control"] == paired["pages"][key][tf]["side"]["control"]
             )
+
+    from gx1.audit import native_m5_post_hit_di_close_v1 as close
+
+    monkeypatch.setattr(close, "read", lambda x: x)
+    p.update(parent_result=direct, oriented_result=paired)
+    p["inputs"][r.DI_CK] = direct["outputs"][r.DI_CK]["arrays"]
+    for yr in p["folds"]:
+        d = files[yr]
+        n = len(d["issue"])
+        d.update(
+            side=rng.integers(1, 3, n),
+            pcontrast=rng.normal(size=n),
+            recent_first=np.full((n, 4), 0.25),
+            recent_turn=np.full((n, 2), 0.125),
+            event=np.ones(n, int),
+            state=np.ones(n, int),
+        )
+        d["side"][::9] = 0
+        d["side"][1::9] = -1
+
+    def no_fit(*args, **kwargs):
+        pytest.fail("Unexpected fit in a frozen comparison")
+
+    monkeypatch.setattr(r.solver, "fit", no_fit)
+    replay = close.measure(p, dict(physical_payload_opens=[], denied_attempts=[]))
+    assert (
+        replay["optimizer_updates"] == replay["model_forwards"] == 0
+        and len(replay["months"]) == 18
+    )
+    assert replay["axis"] == direct["axis"]
+    # No rows is unresolved too. Zero coverage must not count as a pass.
+    from copy import deepcopy
+
+    empty = deepcopy(replay["pages"]["2022"]["all"])
+    empty["n"] = 0
+    for arm in close.ARMS:
+        empty["arms"][arm]["counts"]["supported"] = False
+    replay["pages"]["2022"]["1"] = empty
+    assert "2022_1" in close.verdict(replay["pages"], replay["months"])["missing"]
+    replay["pages"]["2022"]["1"] = replay["pages"]["2022"]["2"]
+    for k in ("2022", "2023", "2024"):
+        d = files[k]
+        sel = d["issue"] >= np.datetime64(k + "-07-01", "ns").astype(np.int64)
+        got = replay["pages"][k]["all"]
+        assert got["equal"] == int((d["side"][sel] == 0).sum())
+        assert got["unknown"] == int((d["side"][sel] == -1).sum())
+        assert (
+            got["n"]
+            == int((d["side"][sel] > 0).sum())
+            > direct["pages"][k]["M5"]["side"]["n"]
+        )
+        for loss in close.LOSSES:
+            assert got["paired"]["control"][loss]["delta"] == pytest.approx(
+                got["arms"]["trial"][loss] - got["arms"]["control"][loss]
+            )
+    assert json.loads(json.dumps(replay, allow_nan=False)) == replay
+    assert replay["decision"] == close.verdict(
+        json.loads(json.dumps(replay["pages"], sort_keys=True)), replay["months"]
+    )
     (tmp_path / r.DI_CK).unlink()
     # JSON publication sorts dictionary keys. A replay must give identical reasons.
     for label in ("z_group", "a_group"):
@@ -393,3 +452,30 @@ def test_direct_di_frozen_start_and_independent_equation():
     np.testing.assert_allclose(
         z.T @ (prob - y[use]) / len(z) + ridge * beta, 0, atol=1e-9
     )
+
+
+def test_close_transfer_keeps_equal_unknown_and_unscheduled_distinct():
+    from gx1.audit import native_m5_post_hit_di_close_v1 as close
+
+    n = 9
+    side = np.array([-1, -1, 0, 1, 2, 1, 2, 1, 2])
+    gap = np.array([-9.0, 9.0, 1.0, 2.0, -2.0, 0.0, -1.0, -1.0, 1.0])
+    d = dict(
+        side=side,
+        issued=np.arange(n) > 0,
+        state=np.zeros(n, int),
+        event=np.zeros(n, int),
+        recent_first=np.full((n, 4), 0.25),
+        recent_turn=np.zeros((n, 2)),
+        **{k: gap for k in close.ARMS},
+    )
+    take = np.ones(n, bool)
+    result = close.close_panel(d, take, np.arange(n))
+    assert [result[k] for k in ("unscheduled", "unknown", "equal", "n")] == [1, 1, 1, 6]
+    t = result["arms"]["trial"]
+    assert t["ties"] == 1 and t["correct"] == 3 and t["up"] == 3
+    assert t["counts"]["up"]["correct"] == 1 and t["counts"]["down"]["correct"] == 2
+    assert not t["counts"]["supported"]
+    d["issued"][4] = False
+    with pytest.raises(ValueError, match="DI_CLOSE_COVERAGE"):
+        close.close_panel(d, take, np.arange(n))

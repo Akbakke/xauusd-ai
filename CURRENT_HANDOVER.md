@@ -27,15 +27,20 @@ riktige av 94 424. OPP-avvik i andre halvår 2024 var fortsatt +28,99
 prosentpoeng, og treff på OPP falt. Kravene til opptrapping er brutt.
 Behold de opprinnelige kronologiske modellene og alle kvitteringer.
 
-**Neste avgrensede kontroll.** Kvalifiser én fryst sammenligning på
-TRAIN uten oppdateringer. Mål om bedre M5-rangering i DIREAD mot OREAD
+**Forhåndsbundet kontroll.** [DI_CLOSE](gx1/audit/native_m5_post_hit_di_close_v1.py)
+bruker de fryste vektene på TRAIN uten oppdateringer. Mål om bedre M5-rangering i DIREAD mot OREAD
 også gjelder faktiske sluttkursendringer fra +5 til +60. Bruk alle
 utstedte kjente ulike par i juli–desember 2022, 2023 og 2024. Ingen
 filtrering på framtidig aktivitet. Tell lik pris og ukjent separat.
-Behold kronologisk modell og PCONTRAST som referanser. Lås samme
-tidsvinduer, grupper, blokkmetode og krav til rangering, Brier, loggtap,
-begge treffrater og skjevhet før måling. Ingen ny grense, utvelgelse
-eller opptrapping. Forsøket er ikke startet.
+Behold kronologisk modell og PCONTRAST som referanser. Den primære
+sammenligningen er DIREAD mot kontrollarmen i OREAD med uendret grense
+0,5. Krev høyere AUC over 0,5, balansert treff over 50 %, lavere Brier,
+loggtap og absolutt skjevhet hvert år og samlet. Ingen av treffratene
+eller månedlig absolutt skjevhet i snitt kan bli verre. I 2024 og samlet
+må begge øvre 97,5-persentiler for tapsendring være negative i 10 000
+parede trekk av fireukersblokker innen år. Bruk de samme 50 gruppene
+og stopp ved lavere balansert treff sammen med begge tap verre i en
+dekket gruppe. Manglende dekning er uavklart. Ingen valg eller skalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
