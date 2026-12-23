@@ -38,12 +38,21 @@ Også FRESH_SCORE er forkastet. Ved 49,88 % faktiske OPP valgte
 forsøket OPP i 71,62 % av entydige timer. Ingen ny terskel eller
 opptrapping til flere epoker.
 
-**Neste steg.** Skill betydningen av startpris fra forskjellen
-mellom første treff og sluttretning. Utform en forhåndsbundet
-sammenligning på lagrede prognoser med endring fra nå til +60 som
-mellomledd. Behold både treff og vendinger innen timen uavhengig av
-sluttkurs. Nytt kontrollomfang krever egen plan. Ingen trening,
-DEV eller TEST under avsluttede planer.
+**Neste kontroll.** [FRESH_BRIDGE 001](gx1/audit/native_m5_post_hit_fresh_bridge_v1.py)
+måler den samme lagrede prognosen på tre fasiter. A er retning
+fra +5 til +60. B er retning fra nå til +60. C er første treff fra
+nå. Bekreft A og C mot de 36 opprinnelige månedene før måling
+på felles M5-rader med alle tre retninger kjent. Lik sluttkurs er
+en egen kategori. Behold begge bevegelser, ukjent rekkefølge,
+ufullstendige timer og lokal FLAT adskilt.
+
+**Krav låst før måling.** For AUC innen måned er tap ved flytting
+av startkurs A−B. Tap ved endret hendelse er B−C. Mål forskjellen
+2B−A−C med 10 000 parede fireukerstrekk. Krev positivt totalt tap
+og samme fortegn på forskjellen i alle tre år og samlet. Tosidig
+95 % intervall må utelukke null samlet, i 2024 og minst ett tidligere
+år. Se fresh_bridge_gate i policy. Tilsvarende lesing tok 8,2 s.
+Ingen modellkall, tilpasning, terskelendring, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
