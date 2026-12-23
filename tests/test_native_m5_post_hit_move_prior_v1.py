@@ -235,3 +235,91 @@ def test_move_readout_checkpoint_roundtrip_uses_valid_names(tmp_path):
         tag = m.checkpoint_prefix(str(year))
         read = {k.removeprefix(tag): v for k, v in back.items() if k.startswith(tag)}
         np.testing.assert_array_equal(m.predict(x, ck), m.predict(x, read))
+
+
+def test_abstain_even_odds_preserves_issued_missing_and_opposite_events():
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    issue = (
+        np.arange("2024-07-01", "2024-12-28", dtype="datetime64[3h]")
+        .astype("datetime64[ns]")
+        .astype(np.int64)
+    )
+    n = len(issue)
+
+    def tile(u):
+        return np.resize(np.array(u), n)
+
+    side = tile([0, 1, 2, 1, 2, -1, -1, 1, 2, 1, 2])
+    net = tile([0, 2, 2, 0, 1, -1, -1, 2, 2, 0, 1])
+    score = tile([1.0, 0.1, 0.1, 0.0, -0.01, 0.1, 0.1, -1.0, 1.0, 1.0, 0.0])
+    issued = np.arange(n) % 11 != 6
+    d = dict(
+        side=side,
+        state=tile([5, 5, 6, 0, 0, 4, 4, 5, 6, 3, 4]),
+        issue=issue,
+        issued=issued,
+        context=np.zeros((n, 5, 3)),
+        pcontrast=np.zeros(n),
+        recent=tile([1.0, -1.0]),
+    )
+    fold = dict(cuts={}, limits=dict(adx14=[0.1, 0.3], atr_bps_14=[0.1, 0.3]))
+    _, slots, wt = m.pool.stratified([issue], draws=45)
+    page = m.audit_page(d, net, score, slots, wt, fold, 2024)
+    keep = issued & (score > 0)
+    u = page["groups"]["all"]["keep"]
+    assert u["issued"] == keep.sum() and u["equal"] == (keep & (side == 0)).sum()
+    assert (
+        u["missing"] == (keep & (side < 0)).sum()
+        and u["direction"]["n"] == (keep & (side > 0)).sum()
+    )
+    assert u["ordered"] == (keep & np.isin(d["state"], [5, 6])).sum()
+    assert u["simultaneous"] == (keep & (d["state"] == 3)).sum()
+    assert page["size"]["all"]["interval"]["lo"] > 0
+    assert page["size"]["up"]["interval"]["point"] == 0
+    assert (
+        m.verdict({k: page for k in ("2022", "2023", "2024")})["2024"]["size"] == "FAIL"
+    )
+    score[0] = np.nan
+    with pytest.raises(ValueError, match="ABSTAIN_ISSUED"):
+        m.audit_page(d, net, score, slots, wt, fold, 2024)
+
+
+def test_abstain_sparse_weeks_unresolved():
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    net = np.tile([0, 2], 500)
+    v = m.comparison(net, net == 2, net >= 0, np.arange(len(net)) % 7, np.eye(7))
+    assert v["interval"] is None
+
+
+def test_hour_includes_first_m5_resets_anchor_and_rejects_gaps():
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    x = np.full((14, 4), 100.0)
+    x[1, 1] = 102.0
+    x[1, 3] = 101.0
+    x[2, 1] = 101.0
+    t = np.arange(len(x)) * j.BAR
+    rows = np.array([0, 1])
+    d = dict(rows=rows, issue=t[rows], issued=np.ones(2, bool), state=np.array([2, 0]))
+
+    def run(clock, prices):
+        return m.hour_paths(
+            clock, prices, np.full(len(clock), 2.0), d, np.array([True, False])
+        )
+
+    p = run(t, x)
+    assert p["steps_m5"] == 1 and p["full"] == 2
+    assert p["one"]["now_by_delayed"][1][0] == 1 and p["one"]["first_bar"] == 1
+    assert p["one"]["kept"] == [0, 1, 0, 0]
+    assert (
+        p["half"]["now_by_delayed"][1][2] == 1
+        and p["half"]["now_by_delayed"][2][0] == 1
+    )
+    x[1, 2] = 98.0
+    assert run(t, x)["one"]["simultaneous"] == 1
+    assert run(np.delete(t, 4), np.delete(x, 4, axis=0))["incomplete"] == 2
+    d["state"][0] = 0
+    with pytest.raises(ValueError, match="HOUR_ORDER"):
+        run(t, x)

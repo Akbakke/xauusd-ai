@@ -1,5 +1,13 @@
 """Compare large-move forecasts from a closed M5 range with and without the frozen sequence."""
 
+import sys
+from gx1.contracts.native_m5_direction_io_firewall_v1 import (
+    install_native_m5_direction_io_firewall,
+)
+
+if __name__ == "__main__":
+    FIREWALL = install_native_m5_direction_io_firewall()
+
 import numpy as np
 from gx1.audit import native_m5_post_hit_move_prior_v1 as moves
 from gx1.audit import native_m5_post_hit_state_readout_v1 as r
@@ -298,3 +306,354 @@ def measure(p, guard):
         economic_edge_proven=False,
         independent_confirmation=False,
     )
+
+
+h, boot, diag, ref = moves.h, moves.boot, moves.diag, moves.ref
+NAME = "M5_FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_20261223_001"
+ROOT = h.EVIDENCE / NAME
+QUALIFICATION = h.EVIDENCE / (NAME + "_SOURCE_QUALIFICATION.json")
+PARENT = dict(
+    path=str(h.EVIDENCE / boot.MREAD / "TERMINAL.json"),
+    sha256="7838b08b3d88be122446110b06c47d4ef8a7c731559996f8ed9d5bbc3bcea515",
+)
+
+
+def protocol():
+    return dict(
+        clock="Check the rolling next hour from each current M5 close versus the delayed +5 anchor. All 12 exact high-low bars for the comparison. Record incomplete hours separately. Fixed half and one issue M5 ATR. Order ambiguous on the same bar. Any target disagreement rules out equivalence. No transfer of delayed probabilities to current-close targets.",
+        scope="MOVE_ABSTAIN 001. On the frozen MREAD later TRAIN halves, report direction only if the predicted probability of a move of at least one M5 ATR is strictly above one half. Compare with no abstention. Keep FLAT, first and ordered labels unchanged. No fitting, threshold search, DEV, TEST or scaling.",
+        rule="Fixed even odds. Retain scheduled original direction if MREAD trial log odds > 0. All other scheduled issues marked abstain only. Missing, equal, simultaneous and ordered outcomes separate. No direction input into the rule.",
+        size="Each year on the later half, all known and separately true UP and DOWN. Require a larger proportion retained among large than smaller known pairs, with strictly positive paired lower 2.5 percentile in all nine. Report counts and costs in missed moves, not economic value.",
+        direction="Separate stop. Among retained unequal pairs and separately retained large pairs each year require strictly lower absolute UP call bias and strictly higher balanced accuracy versus all in each set. Neither recall, Brier nor log loss may worsen. No improvements inferred from dropping rows alone. Monthly and market strata descriptive.",
+        support="Each size needs 100 examples over eight weeks. Each direction panel needs 100 outcomes and calls each side over eight weeks. Insufficient support unresolved.",
+        seed=r.blocks.SEED,
+        draws=r.blocks.DRAWS,
+        uncertainty=pool.protocol()["blocks"],
+    )
+
+
+def plan():
+    head = h.git("rev-parse", "HEAD")
+    h.head_clear(head)
+    q, policy = read(ref(QUALIFICATION)), read(ref(h.POLICY))
+    work = policy["current_work"]
+    goal = work["direction_low_adverse_work"]["paired_path_goal"]
+    previous = pool.scored.check.closed(policy, boot.MREAD, PARENT)
+    pl = read(previous["plan"])
+    out = read(previous["result"])
+    lane, raw, inputs, evidence = sources(policy, boot.passage_boot(boot.MREAD))
+    need(
+        q["name"] == NAME
+        and q["source_commit"] == head
+        and q["protocol"] == protocol()
+        and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
+        and q["cases_passed"] > 0
+        and q["sources"]
+        and not q["real_models_or_data_loaded"]
+        and all(ref(h.typed(x)) == x for x in q["sources"])
+        and q["first_comparison"] == goal["direction_program"]["first_comparison"]
+        and not goal["direction_program"]["launch_authority"]
+        and not goal["direction_program"]["regime_robustness"]["scale_authority"]
+        and PARENT == work["latest_terminal"]
+        and previous["result"]
+        == goal["evidence"]["post_hit_mread"]["result"]
+        == goal["direction_program"]["decade"]["mread_evidence"]
+        and pl["inputs"] == inputs
+        and pl["trajectory"]["recipe"] == recipe()
+        and pl["folds"] == raw["folds"]
+        and pl["previous_result"] == lane["result"]
+        and out["plan"] == previous["plan"]
+        and out["decision"]
+        == decision(out["pages"])
+        == dict(status="SIZE_ONLY", stops=[], missing=[])
+        and out["source_unchanged"]
+        and not out["sequence_updates"]
+        and not out["test_data_used"]
+        and not out["dev_scored"]
+        and not pl["TEST_authorized"],
+        "ABSTAIN_SOURCE",
+    )
+    diag.context.archive_verified(
+        previous["final_archive"], previous["plan"], "FINAL", name=boot.MREAD
+    )
+    inputs[r.MOVE_CK] = out["outputs"][r.MOVE_CK]["arrays"]
+    h.typed(inputs[r.MOVE_CK], h.EVIDENCE / boot.MREAD / r.MOVE_CK)
+    return dict(
+        raw,
+        name=NAME,
+        output_root=str(ROOT),
+        source_commit=head,
+        qualification=ref(QUALIFICATION),
+        parent_terminal=PARENT,
+        parent_plan=previous["plan"],
+        parent_result=previous["result"],
+        parent_final=previous["final_archive"],
+        inputs=inputs,
+        expected_boot=read(q["host_observation"])["boot"],
+        evidence=[q["host_observation"], *evidence],
+        protocol=protocol(),
+    )
+
+
+def comparison(net, select, mask, slots, wt):
+    vals = []
+    result = {}
+    for key, big in (("large", True), ("smaller", False)):
+        take = mask & (net >= 0) & ((net == 2) == big)
+        ids = slots[take]
+        result[key] = dict(
+            n=len(ids), kept=int(select[take].sum()), weeks=len(np.unique(ids))
+        )
+        if len(ids) < 100 or result[key]["weeks"] < 8:
+            continue
+        total = wt @ np.bincount(ids, minlength=wt.shape[1])
+        if (total > 0).all():
+            vals.append(
+                (
+                    select[take].mean(),
+                    (wt @ np.bincount(ids[select[take]], minlength=wt.shape[1]))
+                    / total,
+                )
+            )
+    result["interval"] = (
+        r.blocks.summary(vals[0][0] - vals[1][0], vals[0][1] - vals[1][1], test=False)
+        if len(vals) == 2
+        else None
+    )
+    return result
+
+
+def audit_page(d, net, logit, slots, wt, fold, year):
+    need(
+        np.isfinite(logit).all()
+        and logit.shape == net.shape
+        and not ((net >= 0) & ~d["issued"]).any(),
+        "ABSTAIN_ISSUED",
+    )
+    keep = d["issued"] & (logit > 0)
+    side = d["side"]
+    masks = dict(all=side >= 0, up=side == 1, down=side == 2)
+    contrast = {k: comparison(net, keep, take, slots, wt) for k, take in masks.items()}
+
+    def panel(mask):
+        known = mask & (side > 0)
+        return dict(
+            issued=int((mask & d["issued"]).sum()),
+            missing=int((mask & d["issued"] & (side < 0)).sum()),
+            equal=int((mask & (side == 0)).sum()),
+            large=int((mask & (net == 2)).sum()),
+            ordered=int((mask & np.isin(d["state"], [5, 6]) & (side >= 0)).sum()),
+            simultaneous=int((mask & (d["state"] == 3) & (side >= 0)).sum()),
+            direction=pool.scored.score.binary(d["recent"][known], side[known] == 1),
+        )
+
+    splits = {"all": d["issued"], "large": net == 2}
+    splits.update(
+        {
+            k: v
+            for k, v in r.blocks.masks(d, fold["cuts"], fold["limits"])
+            if k.startswith(("regime_", "session_", "volatility_", "mtf_"))
+        }
+    )
+    for mo, sl in r.w._issue_months(d["issue"], year).items():
+        if sl.stop > sl.start:
+            splits[mo] = np.zeros(len(net), bool)
+            splits[mo][sl] = True
+    groups = {}
+    for name, v in splits.items():
+        pair = {}
+        for arm, mask in (("base", v), ("keep", v & keep)):
+            pair[arm] = panel(mask)
+            use = mask & (side > 0)
+            pair[arm]["supported"] = r.blocks.counts(
+                d["recent"][use], side[use] == 1, slots[use]
+            )["supported"]
+        groups[name] = pair
+    return dict(size=contrast, groups=groups)
+
+
+def verdict(pages):
+    out = {}
+    for year in ("2022", "2023", "2024"):
+        page = pages[year]
+        effects = [page["size"][k]["interval"] for k in ("all", "up", "down")]
+        size = (
+            "UNRESOLVED"
+            if not all(effects)
+            else "PASS"
+            if all(min(e["lo"], e["point"]) > 0 for e in effects)
+            else "FAIL"
+        )
+        checks = {}
+        for k in ("all", "large"):
+            x, y = (page["groups"][k][arm] for arm in ("base", "keep"))
+            if not (x["supported"] and y["supported"]):
+                checks[k] = "UNRESOLVED"
+                continue
+            a, b = x["direction"], y["direction"]
+            checks[k] = (
+                "PASS"
+                if (
+                    abs(b["up_bias"]) < abs(a["up_bias"])
+                    and b["balanced"] > a["balanced"]
+                    and all(b[t] >= a[t] for t in ("recall_up", "recall_down"))
+                    and all(b[t] <= a[t] for t in ("brier", "log_loss"))
+                )
+                else "FAIL"
+            )
+        out[year] = dict(size=size, direction=checks)
+    return out
+
+
+def hour_paths(t, prices, atr, d, keep):
+    """Same issues. Only full wall-clock hours enter comparisons of the two anchors."""
+    issue, rows = d["issue"], d["rows"]
+    need(
+        np.array_equal(t[rows], issue)
+        and np.all(np.diff(rows) == 1)
+        and np.all(issue % moves.BAR == 0)
+        and np.all(np.diff(issue) > 0)
+        and keep.shape == issue.shape,
+        "HOUR_CLOCK",
+    )
+    grid = issue[:, None] + moves.BAR * np.arange(1, 13)
+    at = np.minimum(np.searchsorted(t, grid), len(t) - 1)
+    whole = (t[at] == grid).all(1)
+    need(
+        d["issued"][whole].all()
+        and np.isfinite(atr[rows]).all()
+        and (atr[rows] > 0).all(),
+        "HOUR_OBSERVABLE",
+    )
+    bars = prices[at[whole]]
+    width = atr[rows[whole], None]
+    current = prices[rows[whole], 3:4]
+    later = bars[:, 0, 3, None]
+    result = dict(
+        rows=len(issue),
+        steps_m5=int((np.diff(issue) == moves.BAR).sum()),
+        gaps=int((np.diff(issue) > moves.BAR).sum()),
+        full=int(whole.sum()),
+        incomplete=int((~whole).sum()),
+    )
+
+    def hits(anchor, start, dist):
+        up = bars[:, start:, 1] - anchor >= dist
+        down = anchor - bars[:, start:, 2] >= dist
+        return tuple(
+            np.where(a.any(1), a.argmax(1) + start + 1, 13) for a in (up, down)
+        )
+
+    for name, scale in (("half", 0.5), ("one", 1.0)):
+        u, v = hits(current, 0, scale * width)
+        a, b = hits(later, 1, scale * width)
+        if scale == 0.5:
+            prev = np.select(
+                [(a == 13) & (b == 13), b == 13, a == 13, a == b, a < b],
+                [0, 1, 2, 3, 5],
+                default=6,
+            )
+            need(np.array_equal(prev, d["state"][whole]), "HOUR_ORDER")
+        up, down = u <= 12, v <= 12
+        both = up & down
+        legacy = (a <= 12).astype(int) + 2 * (b <= 12)
+        now = up.astype(int) + 2 * down
+        matrix = np.bincount(4 * now + legacy, minlength=16).reshape(4, 4)
+        result[name] = dict(
+            now_by_delayed=matrix.tolist(),
+            up_first=int((u < v).sum()),
+            down_first=int((u > v).sum()),
+            simultaneous=int((both & (u == v)).sum()),
+            ordered=int((both & (u != v)).sum()),
+            first_bar=int(((u == 1) | (v == 1)).sum()),
+            net_small_after_touch=int(
+                (
+                    (now != 0)
+                    & (abs(bars[:, -1, 3] - later[:, 0]) < scale * width[:, 0])
+                ).sum()
+            ),
+            kept=np.bincount(now[keep[whole]], minlength=4).tolist(),
+        )
+    return result
+
+
+def assess(p, guard):
+    t, prices, atr = moves.size_source(p, guard)
+    old = read(p["parent_result"])
+    ck = old["outputs"][r.MOVE_CK]
+    arrays = a.load_named(ck["arrays"], guard, tuple(ck["array_headers"]))
+    need(r.w.digest(arrays) == old["checkpoint_sha256"], "ABSTAIN_RESTORE")
+    pages = {}
+    for year, file in zip(grad.YEARS, grad.FILES, strict=True):
+        key = str(year)
+        entry = p["folds"][key]
+        d = a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
+        cache = a.load_named(p["inputs"][file], guard, grad.KEYS)
+        rows, issue = d["rows"], d["issue"]
+        need(
+            moves.decade.year_axis(key, rows, issue) == entry["axis"]
+            and np.array_equal(t[rows], issue)
+            and all(np.array_equal(d[k], cache[k]) for k in ("issue", "rows"))
+            and pool.scored.tables(d, year) == read(entry["result"])["table"],
+            "ABSTAIN_AXIS",
+        )
+        _, sl = r.prior.split(issue, year)
+        x = np.column_stack(
+            ((prices[rows, 1] - prices[rows, 2]) / atr[rows], cache["hidden"])
+        )
+        tag = checkpoint_prefix(key)
+        z = predict(
+            x, {k.removeprefix(tag): v for k, v in arrays.items() if k.startswith(tag)}
+        )[sl]
+        net = moves.size_bands(t, prices, issue, atr[rows], d["side"], d["state"])[
+            "net"
+        ][sl]
+        sub = {k: v[sl] for k, v in d.items()}
+        _, slots, wt = pool.stratified([sub["issue"]])
+        fold = read(entry["plan"])
+        before = old["pages"][key]
+        need(
+            errors(z, net, slots, wt) == before["losses"]
+            and moves.rank_page(
+                sub, dict(net=net), x[sl, 0], slots, wt, fold, year, paired=z
+            )
+            == {k: before[k] for k in ("primary", "groups", "months")},
+            "ABSTAIN_REPLAY",
+        )
+        pages[key] = audit_page(sub, net, z[:, 1], slots, wt, fold, year)
+        pages[key]["hour"] = hour_paths(
+            t, prices, atr, sub, sub["issued"] & (z[:, 1] > 0)
+        )
+    need(
+        r.w.digest(arrays) == old["checkpoint_sha256"]
+        and not guard["denied_attempts"]
+        and h.current_live_boot() == p["expected_boot"]
+        and set(guard["physical_payload_opens"])
+        == {x["path"] for x in p["inputs"].values()},
+        "ABSTAIN_COMPLETE",
+    )
+    return dict(
+        pages=pages,
+        decision=verdict(pages),
+        model_forwards=0,
+        readout_replays=3,
+        optimizer_updates=0,
+        training_authorized=False,
+        selection=False,
+        dev_scored=False,
+        dev_fit=False,
+        test_data_used=False,
+        scaling_authorized=False,
+        independent_confirmation=False,
+        economic_edge_proven=False,
+    )
+
+
+if __name__ == "__main__":
+    need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "ABSTAIN_ENTRY")
+    q = read(ref(QUALIFICATION))
+    obs = read(q["host_observation"])
+    h.fresh(obs["observation"]["completed_utc"])
+    boot.require_idle_queue(obs["observation"], q["queued_maintenance"])
+    need(obs["boot"] == h.current_live_boot(), "ABSTAIN_BOOT")
+    diag.execute(NAME, PARENT, plan, assess, FIREWALL)

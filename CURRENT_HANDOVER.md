@@ -27,11 +27,24 @@ M5-spenn i alle 18 senere TRAIN-måneder. Ingen endring i retning.
 I andre halvår 2024 traff den opprinnelige modellen bare 10,29 % av
 nedgangene blant store bevegelser. Ikke øk antall epoker.
 
-**Neste kontroll.** Mål hva vi beholder og mister ved å avstå fra
-retningsprognosen når MREAD anslår høyst 50 % sannsynlighet for en
-stor bevegelse. Én fast grense ved like odds. Ingen tilpasning.
-Hold dette atskilt fra sann markeds-FLAT, usikkerhet, lik pris og
-manglende data. Mål begge retninger og vendinger på de samme radene.
+**Mål presisert 23. desember.** Ved hver ny lukket M5-stolpe skal
+GX1 beregne sannsynlighet for bevegelse opp og ned fra nå og 60 minutter
+fram. Begge kan skje. Første fem minutter er med. Startpunkt og slutt
+flyttes ved hver ny vurdering. Tidligere sluttmål fra +5 til +60 og
+første grenser fra +5 beholdes som egne referanser.
+
+**Låst kontroll.** MOVE_ABSTAIN 001. Samme senere halvår og låste
+MREAD-vekter. Tell faktiske timeforløp fra nå og fra +5 på identiske
+rader med alle tolv M5-stolper ved 0,5 og 1 M5-ATR14. Manglende timer
+vises separat. Ethvert avvik avkrefter likhet. Skalaene er målepunkter.
+
+Prøv samtidig én fast avståelse ved høyst 50 % anslått sannsynlighet
+for stor sluttendring fra +5 til +60. Behold flere store enn små som
+andel med positiv nedre 95 %-grense i alle år samlet og på begge sider
+innen hvert år. 10 000 parede fireukerstrekk. Separat krav for retning
+på alle ulike og store par. Lavere absolutt skjevhet, høyere balansert
+treff og ingen svekkelse i treff på noen side, Brier eller loggtap.
+Stopp ved svikt. Ingen ommerking, tilpasning, DEV eller TEST.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -1275,10 +1288,21 @@ noen side. Målet er stabil retning med alle genuine indikatorer og mange
 epoker på alle kvalifiserte TRAIN-år. Øk omfanget bare med støtte i målingene.
 Ingen handelsadgang.
 
-Finn ut når GX1 kan forutsi retningen fra +5 til +60 minutter i nyere
-markeder. Behold sekvensmodellen ved steg 1 109 og PCONTRAST som separate
-referanser. Arbeidsstatus ligger i `paired_path_goal` i NEXT_RUN_POLICY.json.
-Målet gir ingen startadgang. Siste kjøring er avsluttet og forbrukt.
+Presisering 23.12.2026. Beregn ved hver lukket og kvalifisert M5
+sannsynligheten for at kursen når opp og ned i løpet av de neste tolv
+M5-stolpene fra den nettopp observerte sluttkursen. Horisonten er
+60 klokkeminutter. Hver oppdatering bruker bare da kjent informasjon.
+Registrer hva som skjer først, hvor lang tid det tar, om begge sider
+treffes, størrelsen og motbevegelsen. Samtidig treff gir ingen antatt
+rekkefølge. Behold uavklarte forløp, lokal FLAT og avståelse hver for
+seg. Vurder sannsynligheter og kalibrering for hver side. Ingen
+tilbakedatering av mulig inngang eller antakelse om utførelse til
+sluttkurs. Klokken angir ingen maksimal holdetid.
+
+Behold alle 288 horisonter. Skill utstedelse fra senere utførbar pris.
+Sammenlign også med +5 til +60, steg 1 109 og PCONTRAST som egne
+referanser. Arbeidsstatus står i `paired_path_goal` i NEXT_RUN_POLICY.json.
+Målet gir ingen startadgang.
 
 1. **Kartlegg signalstyrke.** Mål de sterkeste 1, 5, 10 og 20 prosentene
    på begge sider. Undersøk også trend, sidelengs marked, volatilitet,
