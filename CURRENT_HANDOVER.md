@@ -21,27 +21,21 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** Den kronologiske modellen og varianten PCONTRAST
-delte 7 258 av modellens 8 295 feil i andre kvartal 2026. Bare én av
-tolv kontroller viste sikker rangering etter det avtalte kravet.
-Å bytte mellom prognosene ved uenighet kan ikke alene fjerne skjevheten
-og samtidig bevare treffandelen for både OPP og NED.
+**Nyeste kontroll.** CLOCK_CENTER ga 103 færre riktige på 99 973
+senere TRAIN-par. 114 flere riktige OPP og 217 færre riktige NED.
+Behold ordinær gradient. Ingen opptrapping. Ved steg 831 var OPP-andelen
+allerede 92,82 % på egne treningsrader. Se F24_SCORE og tallene under.
 
-**Låst kontroll.** [CLOCK_CENTER 001](gx1/audit/native_m5_post_hit_clock_moments_v1.py)
-bruker 78 tidligere ukepar fra CLOCK_GRAD 002 og CLOCK_MOMENTS.
-Trekk bare fra gjennomsnittet av P(OPP gitt ulik pris) minus faktisk
-OPP i den modne første uken, på kjente ulike par. Behold leddet for
-lik pris, nevner, masker, terskel og begge treffbaner. Mål beregnet
-AdamW-utslag ved +60 i neste uke mot ordinær gradient på samme tilstand.
-Ingen oppdatering, ny modellkjøring, DEV, TEST eller oppskalering.
-
-Krev bedre AUC, Brier, loggtap og absolutt skjevhet i hvert TRAIN-år
-2022–24 og samlet. Ingen svekkelse i treff per side, balansert treff
-eller loggtap per side og ved ordnet dobbeltreff. Ingen like skårer.
-Krev minst 100 utfall og valg per side over åtte prøveuker. For 2024
-og samlet skal også 95 % intervallene for AUC og begge samlede tap
-vise bedring. 10 000 parede trekk av fire sammenhengende ukepar innen
-år. Alle krav må bestå. Måneder og 50 grupper er beskrivende.
+**Neste kontroll.** Hvor mye av nivået ved +60 kom fra endringen i
+utgangsvekter og konstantledd gjennom hvert treningsår? Årsfilene i
+F22R, F23R og F24R er oppført i de opprinnelige resultatene. Bruk den
+enkelte delingens egne fryste sluttsignaler fra CLOCK_GRAD 002 og samme
+grunnrate. Gjenskap hver logit før oppdeling. Krev at bidragene summerer
+tilbake til sluttverdien. Lås dekning, usikkerhet og stoppkriterier før
+filene åpnes. Undersøk om siste års bidrag dominerer på tvers av måneder
+og regimer, spesielt i 2024. Hold delingene adskilt. Den eldre YEARS-
+analysen inkluderte 2024 i normaliseringen. Kun regnskapsmessig oppdeling
+på TRAIN. Ingen alternative prognoser, terskelendring eller trening.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -1121,6 +1115,59 @@ ca. 725 og 724 dager siden. 207 tester, 150 analytiske gradienter,
 ingen modellkall, vektoppdatering, DEV eller TEST. Kilde `f2d9b8b20`,
 terminal `2b8c31b3065d`, resultat `ef7f8b940184`, arkiv 413 og 5.
 Se `paired_path_goal.evidence.post_hit_clock_lag`.
+
+### Fjerning av ukens felles retningsfeil ga svakere treff i alle tre år
+
+[CLOCK_CENTER 001](gx1/audit/native_m5_post_hit_clock_moments_v1.py)
+er forbrukt og forkastet. Ved +60 trakk vi fra ukens gjennomsnitt av
+P(OPP gitt ulik pris) minus faktisk OPP på 99 905 modne, kjente ulike
+par i første uke. Likhetsledd, ukjente utfall, nevner, terskel og
+treffbaner uendret. Samme fryste tilstand og lagrede AdamW-momenter som
+i CLOCK_GRAD 002 og CLOCK_MOMENTS. Hvert ukepar startet på nytt.
+Sammenligningen gjelder beregnet utslag i siste lag på den neste uken.
+
+| Senere TRAIN | Par | Ordinær → sentrert, riktige | Endret treff OPP / NED | OPP-avvik i prosentpoeng | AUC |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 33 437 | 16 774 → 16 742 | +101 / −133 | −15,58 → −14,88 | 0,50015 → 0,49953 |
+| 2023 | 33 181 | 17 028 → 16 970 | +32 / −90 | +19,13 → +19,50 | 0,51945 → 0,51858 |
+| 2024 | 33 355 | 17 371 → 17 358 | −19 / +6 | +40,50 → +40,43 | 0,50821 → 0,50779 |
+| Samlet | 99 973 | 51 173 → 51 070 | +114 / −217 | +14,65 → +14,99 | 0,51276 → 0,51216 |
+
+**Usikkerhet.** 10 000 parede trekk av fire sammenhengende ukepar
+innen år. Samlet balansert treff falt 0,107 prosentpoeng med 95 %
+intervall [−0,218, −0,027]. Endret AUC −0,000607 [−0,001078, −0,000242].
+Brier og loggtap økte med henholdsvis 24,81 [12,43, 44,07] og 49,74
+[24,89, 88,40] milliondeler. Begge tap økte hvert år. I 2024 var
+intervallet for endret AUC [−0,000812, +0,000031]. Loggtap for retning
+ved ordnet dobbeltreff økte hvert år, 52 480 par samlet.
+
+**Stabilitet.** 27 av 36 måneder fikk dårligere Brier, 17 mindre
+absolutt skjevhet og 12 flere riktige. I 2024 valgte varianten OPP i
+92,12 % mot faktisk 51,70 %. Andelen OPP-valg varierte månedlig fra
+89,00 til 93,97 %, faktiske oppganger fra 47,39 til 54,98 %. Treff på
+OPP falt fra 92,83 til 92,72 %, på NED steg det fra 8,47 til 8,51 %.
+Svakeste måned i 2024 var desember med 48,38 % balansert treff.
+
+**Beskrivende grupper.** Minst 100 valg og utfall per retning over
+åtte prøveuker for begge varianter ga dekning i 33, 34 og 19 av 50
+grupper, 46 samlet. Svakest i 2024 var DUUUU med 49,29 % balansert
+treff på 1 949 par. Samlet var DUDUU svakest med 42,11 % på 409 par.
+68 av 200 grupper er uavklart. Ingen utvelgelse.
+
+**Etterkontroll.** Alle 36 stoppgrunner, år, måneder, gruppesummer
+og begge sider er kontrollert mot originalene. Nullgradient med
+lagrede momenter ga 51 122 riktige. Ordinær gradient ga 51 flere,
+sentrert 52 færre. Største avvik mellom to gradientberegninger var
+under 9,81 × 10⁻¹⁹. Første vertskontroll stoppet før plan med en ekstra
+loggprosess. Ny full kontroll besto med tre inaktive køoppgaver.
+
+207 tester. Ni fryste filer, 78 ukepar, 156 analytiske gradienter,
+11,99 sekunder. Ingen modellkall, vektoppdatering, DEV eller TEST.
+Utstedt senest 27.12.2024 kl. 22 UTC, modnet 28.12 kl. 22 UTC,
+omtrent 725 og 724 dager siden. Ingen urørt bekreftelse eller
+dokumentert økonomisk fordel. Kilde `afb45027c`, terminal `62a1a4ddbe9e`,
+resultat `3797e73fcb1e`, SOURCE 414 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_clock_center`.
 
 ### Siste ukes gradient ga 51 flere riktige enn bare lagret AdamW-tilstand
 
