@@ -21,25 +21,20 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** ANNUAL_STEP 001 er avsluttet. Siste treningsår
-flyttet +60-skåren mot OPP i begge flerårige modeller. Endringen i
-utgangslaget dominerte i alle 24 måneder. I 2024 falt treff på faktiske
-nedganger fra 43,94 til 8,46 %. Den lavere sannsynlighetsfeilen i 2024
-kan forklares av bedre månedssnitt. Behold de kronologiske referansene.
-ANNUAL_LIMIT utelukker en tilstrekkelig rettelse ved enkel nedvekting
-med begge treffratene bevart. HOUR_CHANGE er forkastet.
+**Nyeste kontroll.** Siste treningsår flyttet +60-skåren mot OPP
+i 24 av 24 måneder. Utgangslaget dominerte dette skiftet i begge
+beregningsrekkefølger. I 2024 falt treff på faktiske nedganger fra
+43,94 til 8,46 %. ANNUAL_SIGNAL fant ingen stabil forbedring i skillet
+mellom oppganger og nedganger for noen av de to delene av modellen.
+ANNUAL_LIMIT utelukker enkel nedvekting med begge treffratene bevart.
 
-**Låst kontroll.** ANNUAL_SIGNAL 001 bruker kun lagrede verdier fra
-F23R og F24R. Mål endringen i gjennomsnittlig forskjell mellom
-+60-skårene for oppganger og nedganger innen samme måned. Vekt med
-antall OPP–NED-par innen måneden, også i hvert av 10 000 parede trekk
-av fire UTC-uker innen år. Fordel endringen på utgangslaget og de
-skjulte signalene med begge rekkefølger. For å tilskrive en av delene
-stabil forbedring kreves positiv nedre 2,5-persentil i begge år i
-begge rekkefølger og positivt punktestimat i alle fire regimer per år.
-Ensidig Bonferroni for to påstander. Minst 100 utfall per retning per
-måned totalt og over åtte uker i året og hvert regime. Manglende par i
-et trekk eller tynn dekning er uavklart. Ingen nye prognoser eller valg.
+**Neste kontroll.** Mål én endring etter AdamW-skalering. Fjern fra
+endringen i OPP- minus NED-vektene ved +60 bare komponenten langs
+gjennomsnittet av de 128 skjulte signalene i ukens planlagte rader.
+Behold endring i konstantledd, gradienter, momenter og øvrige utganger.
+Bruk samme 78 modne ukepar og ordinære kontroll som CLOCK_GRAD 002,
+samme stoppkrav som CLOCK_CENTER. Egen plan før beregning. Ingen valg
+av terskel eller justering av vekter i modellen.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -56,6 +51,43 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Ingen stabil bedring i retningsskillet innen måned
+
+[ANNUAL_SIGNAL 001](gx1/audit/native_m5_post_hit_annual_head_v1.py)
+er fullført og forbrukt. Samme to modellpar og 135 313 avgjørbare
+TRAIN-rader som ANNUAL_STEP. Forskjell i gjennomsnittlig +60-logit
+mellom faktiske OPP og NED. Et felles nivåskift faller bort. Kun
+OPP–NED-par innen samme måned. 95 144 454 par i 2023 og 95 641 091 i
+2024 med gjenbruk av rader. Antall par beregnet på nytt i hvert av
+10 000 parede fireukersuttrekk innen år.
+
+| Senere TRAIN | Før → etter siste treningsår | Endring med 95 % intervall | Bedre måneder |
+|---|---:|---:|---:|
+| 2023 | 0,002104 → 0,004775 | +0,002671 [−0,000030, +0,005383] | 7 av 12 |
+| 2024 | 0,003142 → 0,002438 | −0,000704 [−0,002659, +0,000953] | 5 av 12 |
+
+**Begge rekkefølger.** I 2023 bidro utgangslaget og de skjulte verdiene
+med +0,001284 og +0,001387 eller +0,000980 og +0,001691. I 2024 var
+bidragene +0,000409 og −0,001113 eller +0,000107 og −0,000811.
+Svakest i 2024 var nedtrend, fra 0,007606 til 0,003283, endring
+−0,004323 [−0,010008, +0,002536]. I 2023 ga samme regime størst
+økning (+0,005418). Intervallene tillater ingen sikker konklusjon om
+forverring i 2024. Se ANNUAL_STEP for treff, rangering og banetap.
+
+For hver av to påstander krevde vi positiv nedre 2,5-persentil
+i begge år og begge rekkefølger og positivt bidrag i fire regimer
+i hvert år. Ensidig Bonferroni for de to delene. Minst 100 utfall per
+side per måned totalt, og over åtte uker i hvert år og regime. Dekning
+bestått. Ni brudd for utgangslaget og ti for skjulte verdier. Ingen
+grunn til å velge eller fryse én del av modellen på dette grunnlaget.
+
+211 tester. Uavhengig sjekk med gjennomsnittlige skjulte verdier på
+3 679 syntetiske rader. Avstemte alle 70 estimater fra månedstall,
+kontrollerte begge rekkefølger og alle stopp. 13 fryste filer, 14,65
+sekunder, ingen modellkall, oppdateringer, DEV eller TEST. Terminal
+`b4072da713fc`, resultat `e3e17f315de9`, SOURCE 471, FINAL 5.
+Se `paired_path_goal.evidence.post_hit_annual_signal`.
 
 ### Utgangslaget forklarer mest av dreiningen mot OPP
 
