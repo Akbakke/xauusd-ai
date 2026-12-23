@@ -277,7 +277,12 @@ def test_h1read_reset_uses_prior_quarter_scale_and_fresh_hour_atr():
     x[16] = [102, 102, 98, 98]
     atr = np.where(t < t[4], 2.0, 4.0)
     z = task.targets(t, x, rows, atr[rows], cutoff=int(t[-1] + B))
-    report = v.h1_expected(z, rows, t[rows], x, atr, later)
+    report = v.h1_expected(z, rows, t[rows], x, atr, later, count_events=True)
+    assert report["multiplicity"].tolist() == [3, 3, 3, 1]
+    altered = z["first"].copy()
+    altered[1, 0] -= 1
+    with pytest.raises(ValueError, match="H1READ_FIRST_CLOCK"):
+        v.h1_expected(dict(z, first=altered), rows, t[rows], x, atr, later, count_events=True)
     assert report["full_states"] == [0, 3, 1, 0, 0, 0]
     turn = report["refresh"]["15"]["up_down"]
     assert (turn["outbound"], turn["by_60"], turn["fresh_hour"]) == (1, 0, 1)
@@ -291,7 +296,7 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
     from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
-    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_003"
+    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_004"
     state = np.tile([-1, 0, 0, 1, 2, 3, 4, 5], 101)
     x = np.random.default_rng(142).normal(size=(len(state), 129))
     x[:, 0] += state > 0
@@ -387,6 +392,54 @@ def test_h1cal_first_uses_only_unique_rows_for_fit_and_all_five_scales_at_issue(
         cal.fit_first(di, np.where(state == 3, 3, 0), original)
     with pytest.raises(ValueError, match="H1CAL_DI"):
         cal.fit_first(di[:, :-1], state, original)
+
+
+def test_h1cal_counts_distinct_hit_bars_and_sides_including_twelve_refreshes():
+    from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+
+    issue, _ = path(21)
+    issue[2:] += B
+    state = np.array([1, 3, 2, 4, -1, 5, 0, 2, 1] + [1] * 12, np.int8)
+    first = np.array(
+        [[9, 0], [8, 11], [0, 6], [9, 5], [4, -1], [3, 3], [0, 0], [0, 1], [1, 0]]
+        + [[k, 0] for k in range(12, 0, -1)],
+        np.int8,
+    )
+    weight, hist = cal.event_weights(issue, state, first)
+    # At 00:45 two UP and three DOWN share time, but each side has its own mass.
+    sizes = [2, 3, 1, 12]
+    assert hist == dict(up=[1, 1] + [0] * 9 + [1], down=[0, 0, 1] + [0] * 9)
+    np.testing.assert_allclose(weight, 4.5 / np.repeat(sizes, sizes))
+    assert weight.sum() == pytest.approx(18)
+    first[1] = [11, 8]
+    with pytest.raises(ValueError, match="H1CAL_EVENT_ORDER"):
+        cal.event_weights(issue, state, first)
+
+
+def test_h1cal_overlap_changes_only_first_likelihood_not_ridge_or_prior():
+    from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    state = np.tile([-1, 0, 1, 1, 2, 3, 4, 5], 80)
+    x = np.random.default_rng(118).normal(size=(len(state), 129))
+    x[:, 0] += state == 1
+    ck, base = v.fit(x, state, smooth_same=True)
+    digest = v.r.w.digest(ck)
+    use = (state >= 1) & (state <= 4)
+    y = np.isin(state[use], [1, 3])
+    unit, _ = cal.fit_overlap(x, state, ck, np.ones(len(y)))
+    weights = np.tile([0.625, 0.625, 1.25, 1.25, 1.25], 80)
+    coeff, trace = cal.fit_overlap(x, state, ck, weights)
+    assert v.r.w.digest(ck) == digest
+    z = (x[use] - x[use].mean(0)) / x[use].std(0)
+    for arm, width in (("control", 1), ("trial", 129)):
+        np.testing.assert_array_equal(unit[arm], ck["first_up_" + arm])
+        beta, ridge = coeff[arm], base["first_up"][arm]["ridge"]
+        assert trace[arm]["ridge"] == ridge and not np.allclose(beta, unit[arm])
+        design = z[:, :width]
+        p = 1 / (1 + np.exp(-(np.log(3 / 2) + design @ beta)))
+        grad = design.T @ (weights * (p - y)) / len(y) + ridge * beta
+        np.testing.assert_allclose(grad, 0, atol=1e-9)
 
 
 def test_h1cal_paired_ece_matches_repeated_weeks():

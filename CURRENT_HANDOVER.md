@@ -39,16 +39,19 @@ Brier var høyere enn ved bruk av den tidligere grunnraten hvert år.
 Forkastet som endring. Ingen av de tre justeringene tas videre.
 H1READ 003 er fortsatt referansen. Ingen oppskalering.
 
-**Neste kontroll.** Nye timevinduer hvert femte minutt kan gi
-samme første treff i flere treningsrader. Forhåndsbind én kontroll
-på alle tre år. Mål først gjentakelse av samme første M5-treffstolpe
-og side på modne treningsrader. Ved gjentakelser skal hver slik
-kombinasjon få lik samlet vekt ved tilpasning av første side.
-Behold totalvekt, samtlige rader, tidligere normalisering og
-grunnrate, indikatorer og alle øvrige betingede modeller. Mål som
-før uten omvekting på hver senere M5. Krev lavere skjevhet og tap,
-bedre rangering og bevarte treff begge veier, også etter store
-utslag. Ingen ny sekvenstrening, DEV, TEST eller handel.
+**Neste kontroll.** [H1CAL 004](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+skal først telle hvor ofte ulike M5-utstedelser deler både første
+treffstolpe og retning. Krev samsvar mellom prisbanen og opptelling
+fra klokkeslett før oppdatering i noen av årene. Ved gjentakelser
+får hver kombinasjon lik samlet vekt i tidligere TRAIN. Behold alle
+rader, totalvekten, grunnraten, normaliseringen, samme styrke på
+regulariseringen og øvrige betingede modeller fra H1READ 003.
+
+Mål uvektet på samme senere halvår med ny time hver M5. Krev lavere
+skjevhet og tap, bedre rangering og bevarte treff begge veier. Se
+h1cal_004_gate for parede grenser og krav til vendinger og grupper.
+Ingen ny sekvenstrening, DEV, TEST eller handel. Forrige jobb tok 38 s.
+Modellgrense 870 s.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

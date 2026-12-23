@@ -1258,7 +1258,8 @@ H1READ_SECOND = "M5_FIRST_PASSAGE_H1READ_20261223_002"
 H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_003"
 H1CAL_001 = "M5_FIRST_PASSAGE_H1CAL_20261223_001"
 H1CAL_002 = "M5_FIRST_PASSAGE_H1CAL_20261223_002"
-H1CAL = "M5_FIRST_PASSAGE_H1CAL_20261223_003"
+H1CAL_003 = "M5_FIRST_PASSAGE_H1CAL_20261223_003"
+H1CAL = "M5_FIRST_PASSAGE_H1CAL_20261223_004"
 
 
 def state_readout_initial():
@@ -1525,10 +1526,15 @@ def h1_calibration_boot():
         "8054a6ecbe7ba727d3162c1658f1d2ea1eabfa98d2693761a409f6c2790a840a",
         "39bfa6bd9ea6a8e35abdc22195336b1937c3549b16d79fb7ddc9d3cd05b4d0fa",
     )
-    return _h1_calibration_stage(
-        second, H1CAL, "h1cal", 2, 12,
+    third = _h1_calibration_stage(
+        second, H1CAL_003, "h1cal", 2, 12,
         "dcda84cefacb1b441b7c2024fda8046f4d759bb63c54a7f4992dd553d696c09c",
         "38528354c4b23ffa7de3426e2f95bd9c1b1fefe0a87d9998ef2a3aa5b5484c3f",
+    )
+    return _h1_calibration_stage(
+        third, H1CAL, "h1cal", 12, 72,
+        "da683ab5378ab67d087d2bc3a94a4b27e015c2ee88b18b3cfcd0b63a7ac62998",
+        "bd895b8c27c73e2f4681595c7bf3a34de80048070000b357ef603c5a37628340",
     )
 
 

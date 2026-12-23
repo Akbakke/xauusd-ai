@@ -434,7 +434,7 @@ def previous_move(issue, rows, prices, atr, *, with_group=False):
     return out
 
 
-def h1_expected(z, rows, issue, prices, atr, later):
+def h1_expected(z, rows, issue, prices, atr, later, *, count_events=False):
     """Reconstruct both crossing orders from raw highs and lows within the supplied split."""
     full = z["seen"][later].all(1)
     i = rows[later][full]
@@ -452,10 +452,22 @@ def h1_expected(z, rows, issue, prices, atr, later):
         default=5,
     )
     need(np.array_equal(state, z["state"][later][full]), "H1READ_STATES")
-    return dict(
+    result = dict(
         full_states=np.bincount(state, minlength=6).tolist(),
         refresh={"15": hour.refresh(z, rows, issue, prices, atr, later, 3)},
     )
+    if count_events:
+        # Independent of the UTC grouping. Tied firsts and no hits have u == d.
+        from collections import Counter
+
+        raw = np.column_stack((np.where(u == 12, 0, u + 1), np.where(d == 12, 0, d + 1)))
+        need(np.array_equal(raw, z["first"][later][full]), "H1READ_FIRST_CLOCK")
+        unique = u != d
+        hits = (i + 1 + np.minimum(u, d))[unique]
+        keys = list(zip(hits, (u < d)[unique], strict=True))
+        count = Counter(keys)
+        result["multiplicity"] = np.array([count[k] for k in keys], dtype=np.int64)
+    return result
 
 
 def input_matrix(rows, prices, m5, hidden):
@@ -492,7 +504,7 @@ def measure(p, guard):
         bound = scale.h1_scale(t, prices)
         atr = bound[0]
         original = read(p["rread_result"])["axis"]
-    data, coeff, trace, axis, expected, groups = {}, {}, {}, {}, {}, {}
+    data, coeff, trace, axis, expected, events = {}, {}, {}, {}, {}, {}
 
     def train(key, x, state, prefix, tag):
         ck, trace[key] = fit(x[prefix], state[prefix], smooth_same=h1)
@@ -543,7 +555,7 @@ def measure(p, guard):
                 and digest == previous["h1_target_sha256"][key],
                 "H1READ_TARGET:" + key,
             )
-            prefix_check = h1_expected(z, rows, issue, prices, atr, prefix)
+            prefix_check = h1_expected(z, rows, issue, prices, atr, prefix, count_events=calibrate)
             counts = prefix_check["full_states"]
             known = state[prefix]
             need(
@@ -554,26 +566,8 @@ def measure(p, guard):
             axis[key].update(target_sha256=digest, context=context, fit_states=counts)
             expected[key] = h1_expected(z, rows, issue, prices, atr, later)
         if calibrate:
-            # Use only past closes in the same split. Keep the purge out of both fits.
-            group = groups[key] = np.full(len(issue), -1, np.int8)
-            _, group[prefix] = previous_move(
-                issue[prefix], rows[prefix], prices, atr, with_group=True
-            )
-            back, group[later] = previous_move(
-                issue[later], rows[later], prices, atr, with_group=True
-            )
-            # Independently count pairs forward. Never use this outcome mask as input.
-            for sl, check in ((prefix, prefix_check), (later, expected[key])):
-                paired = check["refresh"]["15"]
-                complete = group[sl][state[sl] >= 0]
-                need(
-                    (complete >= 0).sum() == paired["pairs"]
-                    and (complete == 1).sum()
-                    == paired["up_down"]["outbound"] + paired["down_up"]["outbound"],
-                    "H1CAL_HISTORY:" + key,
-                )
-        else:
-            back = previous_move(issue[later], rows[later], prices, atr)
+            events[key] = (z["first"][prefix].copy(), prefix_check["multiplicity"])
+        back = previous_move(issue[later], rows[later], prices, atr)
         data[key] = (d, x, state, prefix, later, back, tag, r.w.digest(d))
     if h1:
         counts = {k: v["fit_states"] for k, v in axis.items()}
@@ -583,7 +577,7 @@ def measure(p, guard):
         if calibrate:
             from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
 
-            return cal.measure(p, guard, data, axis, expected, groups)
+            return cal.measure(p, guard, data, axis, expected, events)
         for key, (_, x, state, prefix, _, _, tag, _) in data.items():
             train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)

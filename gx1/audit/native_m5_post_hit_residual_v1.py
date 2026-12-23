@@ -138,7 +138,7 @@ def objective(beta, x, y, weight, offset, ridge):
     )
 
 
-def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False):
+def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False, unit_ridge=False):
     need(
         x.ndim == 2
         and len(x) == len(y) > x.shape[1]
@@ -155,7 +155,10 @@ def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False):
     need(type(steps) is int and steps >= STEPS, "RESIDUAL_STEPS")
     beta = np.zeros(x.shape[1])
     initial = pc.objective(beta, x, y, weight, offset)
-    ridge = float(np.trace(initial[2]) / len(beta))
+    # A matched reweighting changes the likelihood alone, not the reference penalty.
+    need(type(unit_ridge) is bool, "RESIDUAL_RIDGE_MODE")
+    curvature = pc.objective(beta, x, y, np.ones_like(weight), offset)[2] if unit_ridge else initial[2]
+    ridge = float(np.trace(curvature) / len(beta))
     need(np.isfinite(ridge) and ridge > 0, "RESIDUAL_CURVATURE")
     need(type(backtrack) is bool, "RESIDUAL_BACKTRACK")
     losses, changes = [], []
