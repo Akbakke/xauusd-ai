@@ -8,6 +8,7 @@ if __name__ == "__main__":
 import json
 import sys
 import numpy as np
+import torch
 from gx1.audit import native_m5_post_hit_clock_moments_v1 as mom
 from gx1.audit import native_m5_post_hit_di_close_v1 as price
 
@@ -590,6 +591,419 @@ def hour_assess(p, rows, masks, coverage):
             "HOUR_COVERAGE",
         )
     return dict(pages=pages, months=months, coverage=coverage, decision=hour_decision(pages, months))
+
+
+class AnnualStep:
+    """Use the guarded frozen-forward route for the two missing endpoints only."""
+
+    h = h
+    NAME = "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_STEP_20261223_001"
+    ROOT = h.EVIDENCE / NAME
+    PLAN = h.EVIDENCE / (NAME + "_PLAN.json")
+    QUALIFICATION = h.EVIDENCE / (NAME + "_SOURCE_QUALIFICATION.json")
+    RUNTIME = h.EVIDENCE / (NAME + "_RUNTIME.json")
+    PARENT = dict(
+        path=str(HOUR_ROOT / "TERMINAL.json"),
+        sha256="a619a116ea2b3603fd9adc4bcc1671a5cf152a9529db297cc235e09117c00f3d",
+    )
+    YEARS = (2023, 2024)
+    FILES = ("BEFORE_2023.npz", "BEFORE_2024.npz")
+    KEYS = ("rows", "issue", "history", "history_first", "history_turn", "hidden")
+    CALLS = 555
+
+    @staticmethod
+    def protocol():
+        return dict(
+            scope="ANNUAL_STEP 001. Only the missing penultimate full-model predictions in F23R and F24R on the original 2023 and 2024 TRAIN rows. Test whether the last annual readout change dominates the hidden change toward UP under both orders of decomposition. Preserve all five clocks and compare both sides, first hit and ordered reversals. No fit, selection, DEV, TEST or scaling.",
+            primary=list(PRIMARY),
+            roles=dict(history="penultimate", recent="final"),
+            accounting="Final minus penultimate +60 UP minus DOWN logit on all scheduled issues. Decompose once with final hidden and once with earlier hidden fixed. Verify both paths including bias, prior, and rounding. No predictions at mixed states.",
+            gate="One conjunction. Require mean readout change above absolute mean hidden change by over 2e-5 in both orders every month and a paired 2.5 percentile over 2e-5 on both years and each of four regimes within each year. Require at least 100 known outcomes per side over eight weeks per interval. Missing support unresolved. Any failure rules out the dominance claim.",
+            quality="Report both strict recalls, AUC, signed bias, losses, first and ordered hits and reversals on all original rows. 50 groups and 12 months per year. Paired metrics are penultimate minus final. All secondary statistics descriptive only. This diagnostic cannot select a checkpoint.",
+            seed=blocks.SEED,
+            draws=blocks.DRAWS,
+            block_weeks=blocks.BLOCK,
+            support=blocks.protocol()["support"],
+            groups=blocks.protocol()["groups"],
+        )
+
+    @classmethod
+    def plan(cls):
+        p, prev, result, goal, q = followup(
+            cls.NAME, HOUR_NAME, cls.PARENT, cls.QUALIFICATION, cls.protocol(), "hour_change"
+        )
+        live = read(ref(cls.RUNTIME))
+        cache.cuda.core.future_cuda_require_runtime(live)
+        host = read(q["host_observation"])
+        boot.require_idle_queue(host["observation"], q["queued_maintenance"])
+        original = goal["evidence"]["post_hit_annual_head"]
+        origin = read(original["plan"])
+        need(
+            prev["protocol"] == hour_protocol()
+            and prev["parent_terminal"] == HOUR_PARENT
+            and result["decision"] == hour_decision(result["pages"], result["months"])
+            and result["decision"]["status"] == "FAIL"
+            and prev["inputs"] == origin["inputs"]
+            and prev["folds"] == origin["folds"]
+            and prev["starts"] == origin["starts"]
+            and original["result"] == goal["direction_program"]["decade"]["annual_head_evidence"]
+            and read(original["result"])["plan"] == original["plan"]
+            and goal["direction_program"]["decade"]["one_epoch_gate"] == scored.ten.evaluation()
+            and not host["training_authority"]
+            and host["blocker_count"] == 0
+            and live["source_commit"] == p["source_commit"]
+            and all(host["boot"][k] == live[k] for k in ("physical_windows_boot_id", "wsl_boot_id")),
+            "STEP_SOURCE",
+        )
+        folds = {str(y): prev["folds"][str(y)] for y in cls.YEARS}
+        base = read(folds["2023"]["plan"])
+        inputs = dict(archive=base["inputs"]["archive"])
+        evidence = [*p["evidence"], ref(cls.RUNTIME), base["snapshot"], original["plan"], original["result"]]
+        for y, entry in folds.items():
+            fold = read(entry["plan"])
+            arm = fold["arms"]["recent"]
+            train, out = read(arm["plan"]), read(arm["result"])
+            annual = list(schedule(arm, train, out))
+            previous, final = annual[-2:]
+            key = arm["key"]
+            need(
+                key == y + "_recent"
+                and arm["result"] == goal["evidence"]["post_hit_f" + y[-2:] + "r"]["result"]
+                and entry["axis"] == fold["axes"][y]
+                and entry["axis"]["rows"] == mom.pool.first.year_contract(int(y))[0]
+                and train["chronology"][y]["recent"]["last_target_maturity_ns"]
+                < mom.pool.first.init.warm.cut_ns(int(y))
+                <= entry["axis"]["first_issue_ns"]
+                and entry["axis"]["last_target_maturity_ns"] < mom.pool.first.init.warm.cut_ns(int(y) + 1)
+                and fold["execution"] == base["execution"]
+                and fold["execution"]["guard_limits"] == cache.cuda.GUARD_LIMITS
+                and previous[2] + train["schedule"][-1]["batches"] == final[2] == arm["steps"]
+                and final[3] == fold["weights"]["recent"]
+                and previous[3] != final[3]
+                and train["starts"] == p["starts"]
+                and train["inputs"][key] == prev["inputs"][key]
+                and all(
+                    v["snapshot"] == base["snapshot"]
+                    and v["inputs"]["archive"] == inputs["archive"]
+                    and v["cublas_workspace_config"] == ":4096:8"
+                    and all(v["metadata"]["runtime"][k] == live[k] for k in ("gpu", "library_versions"))
+                    for v in (fold, train)
+                ),
+                "STEP_FOLD:" + y,
+            )
+            inputs[key] = prev["inputs"][key]
+            for tag, item, _, _ in annual:
+                need(prev["inputs"][tag] == item["arrays"], "STEP_STATE")
+                inputs[tag] = item["arrays"]
+            for file in (entry["file"], "CLOCK_HEAD_" + y + ".npz"):
+                inputs[file] = prev["inputs"][file]
+            evidence.extend([arm["plan"], arm["result"], entry["plan"], entry["result"]])
+        need(len(inputs) == len({v["path"] for v in inputs.values()}) == 12, "STEP_INPUTS")
+        p.pop("model_forwards")
+        p.pop("reference")
+        return dict(
+            p,
+            folds=folds,
+            inputs=inputs,
+            years=list(cls.YEARS),
+            annual_result=original["result"],
+            axes={y: e["axis"] for y, e in folds.items()},
+            snapshot=base["snapshot"],
+            execution=base["execution"],
+            evidence=list({b["path"]: b for b in evidence}.values()),
+            runtime=ref(cls.RUNTIME),
+            metadata=dict(runtime=live),
+            cublas_workspace_config=":4096:8",
+            output_names=list(cls.FILES),
+            maximum_native_forwards=cls.CALLS,
+        )
+
+    @staticmethod
+    def changes(before, after, heads, prior, g0, g1):
+        """Return [output change, readout on final, hidden at old, readout on old, hidden at final]."""
+        need(
+            before.shape == after.shape == (len(g1), 128)
+            and heads.shape == (2, 129)
+            and g0.shape == g1.shape,
+            "STEP_SHAPE",
+        )
+        x0, x1 = before.astype(float), after.astype(float)
+        w0, w1 = heads[:, :-1]
+        b0, b1 = heads[:, -1]
+        err = max(
+            float(np.max(abs(x @ w + b + prior - g))) for x, w, b, g in ((x0, w0, b0, g0), (x1, w1, b1, g1))
+        )
+        v = np.column_stack(
+            (g1 - g0, x1 @ (w1 - w0) + (b1 - b0), (x1 - x0) @ w0, x0 @ (w1 - w0) + (b1 - b0), (x1 - x0) @ w1)
+        )
+        r1, r2 = v[:, 1] + v[:, 2], v[:, 3] + v[:, 4]
+        need(err < 1e-5 and np.max(abs(r1 - r2)) < 1e-12 and np.max(abs(v[:, 0] - r1)) < 2e-5, "STEP_REPLAY")
+        return v, err
+
+    @staticmethod
+    def attribution(d, v, take, slots, wt=None):
+        mask = take & d["issued"]
+        q = v[mask]
+        out = dict(n=len(q))
+        if not len(q):
+            return out
+
+        def margin(x):
+            return np.minimum(x[..., 1] - abs(x[..., 2]), x[..., 3] - abs(x[..., 4]))
+
+        mu = q.mean(0)
+        out.update(means=mu.tolist(), margin=float(margin(mu)), toward_up=int((q[:, 0] > 0).sum()))
+        if wt is not None:
+            out["interval"] = None
+            halves = [mask & (d["side"] == k) for k in (1, 2)]
+            if all(m.sum() >= 100 and len(np.unique(slots[m])) >= 8 for m in halves):
+
+                def total(z=None):
+                    return wt @ np.bincount(slots[mask], weights=z, minlength=wt.shape[1])
+
+                counts = total()
+                if (counts > 0).all():
+                    out["interval"] = blocks.summary(
+                        out["margin"], margin(np.column_stack([total(z) / counts for z in q.T])), test=False
+                    )
+        return out
+
+    @classmethod
+    def assess(cls, d, fold, entry, v, original):
+        year = fold["years"][0]
+        masks = dict(blocks.masks(d, fold["cuts"], fold["limits"]))
+        weeks, slots, wt = mom.pool.stratified([d["issue"]])
+        groups = mom.pool.evaluate(d, masks, weeks, slots, wt)
+        months = {}
+        for k, sl in cache.w._issue_months(d["issue"], year).items():
+            months[k] = scored.panel(d, sl)
+            take = masks[k] = np.zeros(len(slots), bool)
+            take[sl] = True
+        old = read(entry["result"])
+        effects = {}
+        for k, take in masks.items():
+            refpanel = old["table"]["months"][k] if k in months else old["analysis"]["groups"][k]["report"]
+            r = months[k] if k in months else groups[k]["report"]
+            part = original["months" if k in months else "groups"][k]
+            a = effects[k] = cls.attribution(d, v, take, slots, wt if k in PRIMARY else None)
+            need(
+                r["issued"] == part["n"] == a["n"]
+                and (not a["n"] or abs(a["means"][1] - part["means"][-1]) < 1e-11)
+                and r["path"]["recent"] == refpanel["path"]["recent"]
+                and all(
+                    r["direction"][arm] == refpanel["direction"][arm]
+                    for arm in ("recent", "pcontrast", "recent_prior")
+                ),
+                "STEP_CONTROL:" + k,
+            )
+        use = d["side"] > 0
+        comp = cache.previous.paired(dict(d, candidate=d["history"], week=slots), use, wt)
+        scores = groups["all"]["report"]["direction"]
+        need(
+            comp["scores"]["candidate"] == scores["history"]
+            and comp["scores"]["recent"] == scores["recent"]
+            and len(groups) == 50
+            and len(months) == 12,
+            "STEP_MATCH",
+        )
+        ordered = use & np.isin(d["state"], [5, 6])
+        both = {k: scored.score.binary(d[k][ordered], d["side"][ordered] == 1) for k in ("history", "recent")}
+        transitions = {}
+        for side in (1, 2):
+            mask = d["side"] == side
+            idx = 3 * (1 + np.sign(d["history"][mask])) + (1 + np.sign(d["recent"][mask]))
+            transitions[str(side)] = np.bincount(idx.astype(int), minlength=9).reshape(3, 3).tolist()
+        return dict(
+            groups=groups,
+            months=months,
+            effects=effects,
+            delta=comp["delta"],
+            ordered=both,
+            transitions=transitions,
+        )
+
+    @classmethod
+    def decision(cls, pages):
+        failed, missing = [], []
+        for y in map(str, cls.YEARS):
+            part = pages[y]
+            for k in PRIMARY:
+                ci = part["effects"][k].get("interval")
+                if ci is None:
+                    missing.append(y + "_" + k)
+                elif ci["lo"] <= 2e-5:
+                    failed.append(y + "_" + k)
+            for k in part["months"]:
+                effect = part["effects"][k]
+                if not effect["n"]:
+                    missing.append(k)
+                elif effect["margin"] <= 2e-5:
+                    failed.append(k)
+        return dict(
+            status="FAIL" if failed else "UNRESOLVED" if missing else "READOUT_DOMINATES_BOTH_ORDERS",
+            stops=sorted(failed),
+            missing=sorted(missing),
+        )
+
+    @classmethod
+    @torch.no_grad()
+    def measure(cls, p, guard):
+        a, pair = mom.a, mom.pool.first
+        need(
+            p["protocol"] == cls.protocol()
+            and p["expected_boot"] == h.current_live_boot()
+            and p["output_names"] == list(cls.FILES),
+            "STEP_START",
+        )
+        a.reset()
+        provider = scored.check.load_provider(p, "archive", guard)
+        models, axes, tails, forecasts = {}, {}, {}, {}
+        opened = {"archive"}
+        for y, entry in p["folds"].items():
+            fold = read(entry["plan"])
+            rows, issue = scored.check.axis_rows(entry["axis"], int(y), provider, False)
+            need(pair.init.decade.year_axis(y, rows, issue) == p["axes"][y], "STEP_AXIS")
+            tails[y] = scored.check.check_tails(provider, rows, issue)
+            axes[y] = rows, issue, a.clock(issue)
+            models[y] = pair.restore(fold, guard, provider, "recent", penultimate=True)
+            opened.update((y + "_recent", y + "_recent_" + str(int(y) - 2)))
+        device = cache.cuda.core.future_cuda_seed_and_runtime(
+            dict(recipe=dict(seed=pair.init.base.SEED), metadata=p["metadata"])
+        )["device"]
+        torch.set_num_threads(1)
+        rng = torch.get_rng_state(), torch.cuda.get_rng_state()
+        calls = 0
+        for y, (rows, issue, clock) in axes.items():
+            model, before, prior = models.pop(y)
+            actual, n = cache.level.unroll(
+                model.to(device), provider, dict(source_rows=rows, issue_ns=issue), clock
+            )
+            need(n == (len(rows) + a.B - 1) // a.B and actual["prior"][0] == prior, "STEP_CALLS")
+            a.bookend(model, before)
+            del model, before
+            forecasts[y] = dict(
+                rows=rows,
+                issue=issue,
+                history=actual["raw"],
+                history_first=actual["first"],
+                history_turn=actual["turn"],
+                hidden=actual["hidden"],
+            )
+            calls += n
+            print("predicted", y, n, flush=True)
+        need(
+            calls == cls.CALLS
+            and not models
+            and torch.equal(rng[0], torch.get_rng_state())
+            and torch.equal(rng[1], torch.cuda.get_rng_state())
+            and not guard["denied_attempts"]
+            and set(guard["physical_payload_opens"]) == {p["inputs"][k]["path"] for k in opened},
+            "STEP_BEFORE_LABELS",
+        )
+        pages, outputs = {}, {}
+        original = read(p["annual_result"])["pages"]
+        for y, file in zip(axes, cls.FILES, strict=True):
+            entry = p["folds"][y]
+            fold = read(entry["plan"])
+            data = forecasts.pop(y)
+            item = outputs[file] = a.save(p, file, data)
+            back = a.load_named(item["arrays"], guard, cls.KEYS)
+            d = a.load_named(p["inputs"][entry["file"]], guard, pair.KEYS)
+            saved = a.load_named(p["inputs"]["CLOCK_HEAD_" + y + ".npz"], guard, cache.KEYS)
+            clock = axes[y][2]
+            prior, heads = states(p, guard, fold)
+            need(
+                cache.w.digest(data) == cache.w.digest(back)
+                and all(np.array_equal(d[k], src[k]) for k in ("issue", "rows") for src in (back, saved))
+                and np.array_equal((clock[:, 0] & clock[:, cache.AT]).numpy(), d["issued"])
+                and (d["recent_prior"] == prior).all()
+                and scored.tables(d, int(y)) == read(entry["result"])["table"],
+                "STEP_REFERENCE",
+            )
+            _, meta = decompose(saved["hidden"], prior, heads, d["recent"], saved["probs"])
+            need(meta == original[y]["meta"], "STEP_FINAL")
+            v, err = cls.changes(
+                back["hidden"], saved["hidden"], heads[-2:], prior, back["history"], d["recent"]
+            )
+            combined = dict(
+                d,
+                history_prior=d["recent_prior"],
+                **{k: back[k] for k in ("history", "history_first", "history_turn")},
+            )
+            pages[y] = dict(cls.assess(combined, fold, entry, v, original[y]), replay=err)
+            print("scored", y, flush=True)
+        out = dict(
+            pages=pages,
+            decision=cls.decision(pages),
+            outputs=outputs,
+            tails=tails,
+            native_forwards=calls,
+            model_weights_unchanged=True,
+            control_exact=True,
+            cuda_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+            optimizer_updates=0,
+            gradient_calls=0,
+            training_authorized=False,
+            dev_scored=False,
+            test_data_used=False,
+            selection=False,
+            scaling_authorized=False,
+            independent_confirmation=False,
+            economic_edge_proven=False,
+        )
+        cls.check_result(out, p)
+        return out
+
+    @classmethod
+    def check_result(cls, out, p):
+        pages = out["pages"]
+        need(
+            p["protocol"] == cls.protocol()
+            and p["years"] == list(cls.YEARS)
+            and set(pages) == set(map(str, cls.YEARS))
+            and p["maximum_native_forwards"] == out["native_forwards"] == cls.CALLS
+            and out["decision"] == cls.decision(pages)
+            and out["control_exact"]
+            and out["model_weights_unchanged"]
+            and set(out["outputs"]) == set(cls.FILES)
+            and 0 < out["cuda_peak_reserved_bytes"] <= cache.cuda.core.LARGER_VRAM_MAX
+            and not any(
+                out[k]
+                for k in (
+                    "optimizer_updates",
+                    "gradient_calls",
+                    "training_authorized",
+                    "dev_scored",
+                    "test_data_used",
+                    "selection",
+                    "scaling_authorized",
+                    "independent_confirmation",
+                    "economic_edge_proven",
+                )
+            ),
+            "STEP_RESULT",
+        )
+        for year, file in zip(cls.YEARS, cls.FILES, strict=True):
+            y = str(year)
+            page = pages[y]
+            old = read(p["folds"][y]["result"])["table"]["overall"]
+            now = page["groups"]["all"]["report"]
+            need(
+                set(out["outputs"][file]["array_headers"]) == set(cls.KEYS)
+                and len(out["tails"][y]) == 5
+                and len(page["months"]) == 12
+                and len(page["groups"]) == 50
+                and len(page["effects"]) == 62
+                and now["direction"]["recent"] == old["direction"]["recent"]
+                and now["path"]["recent"] == old["path"]["recent"]
+                and all(
+                    now["direction"][arm][k] == sum(m["direction"][arm][k] for m in page["months"].values())
+                    for arm in ("history", "recent")
+                    for k in ("correct", "up_calls", "n", "ties", "up")
+                ),
+                "STEP_TOTALS",
+            )
+        return True
 
 
 def measure(p, guard):

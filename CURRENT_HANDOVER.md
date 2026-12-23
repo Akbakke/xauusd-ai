@@ -28,17 +28,24 @@ Behold de kronologiske modellene. Nedvekting av siste treningsår i
 utgangslaget kan fjerne høyst 2 av 26 946 ekstra OPP-valg i hele 2024
 med begge treffratene bevart. Se ANNUAL_HEAD og ANNUAL_LIMIT.
 
-**Neste kontroll.** Påvirket siste treningsår hele sekvensmodellen
-i samme retning som utgangslaget? Av 38 relevante planer brukte bare
-ANNUAL_HEAD, ANNUAL_LIMIT og HOUR_CHANGE de aktuelle tidligere vektene.
-Ingen av dem kjørte nettverket på nytt. SWAP brukte en annen
-normaliseringspopulasjon. Gjenbruk de siste prognosene. Forhåndsbind
-kun manglende prognoser fra nest siste hele årskontrollpunkt i hver
-deling. F23R etter 2021 på 70 684 tidspunkter i 2023 og F24R etter
-2022 på 70 943 i 2024. Behold samme normalisering, grunnrate, alle
-indikatorene og de fem tidsrammene innen deling. Skill endret nivå
-fra rangering og mål første og motsatt treff. Lås stoppkriteriene
-før modellkall. Ingen utvelgelse av kontrollpunkt eller trening her.
+**Låst kontroll.** ANNUAL_STEP 001. Tidligere prognoser mangler for
+F23R etter steg 277 på 70 684 tidspunkter i 2023 og F24R etter steg 554
+på 70 943 i 2024. Bruk de samme fryste delingene, normaliseringen og
+grunnratene som ved henholdsvis steg 554 og 831. Bare 555 nye grupper
+uten vektoppdateringer. Gjenbruk sluttmodellens skjulte verdier og
+prognoser. Beregn prognoser før åpning av fasit og tidligere skårer.
+
+Mål endring i OPP minus NED ved +60 med begge rekkefølger for bytte
+av vekter og skjulte verdier. For hver rekkefølge må gjennomsnittlig
+bidrag fra utgangslaget mot OPP overstige absolutt gjennomsnittlig
+bidrag fra endrede signaler med mer enn 0,00002 hver måned. Samme krav
+til nedre 2,5-persentil av minste margin i begge år og fire regimer
+hver for seg. 10 000 parede fireukersblokker innen hvert år. Minst
+100 utfall per side over åtte uker. Svikt stopper konklusjonen og tynn
+dekning er uavklart. Rapporter begge treffrater, skjevhet, AUC, tap,
+første treff og ordnet vending separat. Ingen valg av modell eller
+oppskalering. Begge kontrollpunkter bruker delingens hele tidligere
+TRAIN for normalisering og prior. Ingen validering inne i treningsårene.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

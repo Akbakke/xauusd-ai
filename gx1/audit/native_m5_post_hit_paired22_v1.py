@@ -268,7 +268,7 @@ def build_plan(stage, previous, files, spec):
     )
 
 
-def restore(p, guard, provider, owner):
+def restore(p, guard, provider, owner, *, penultimate=False):
     a.reset()
     (year,) = p["years"]
     origin, _, _, _ = pcfit.source(year)
@@ -278,12 +278,28 @@ def restore(p, guard, provider, owner):
         train, arm["key"], read(train["starts"])["starts"][arm["key"]], guard, provider
     )
     models, opts = {"sequence": model}, {"sequence": w.optimizer(model)}
-    item = read(arm["result"])["outputs"][origin.CHECKPOINT]
-    arrays = a.load_named(p["inputs"][owner], guard, tuple(item["array_headers"]))
-    need(w.digest(arrays) == p["weights"][owner] and not torch.cuda.is_initialized(), "PAIRED_STATE")
+    result = read(arm["result"])
+    filename, step, digest = origin.CHECKPOINT, arm["steps"], p["weights"][owner]
+    if penultimate:
+        need(
+            owner == "recent"
+            and year in (2023, 2024)
+            and train["schedule"][-1]["year"] == year - 1
+            and result["cursor"] == step
+            and result["final_sha256"] == digest,
+            "PAIRED_PENULTIMATE",
+        )
+        filename = f"PAIRED_STATE_{year - 2}.npz"
+        step -= train["schedule"][-1]["batches"]
+        digest = result["annual_sha256"][str(year - 2)]
+    item = result["outputs"][filename]
+    if not penultimate:
+        need(p["inputs"][owner] == item["arrays"], "PAIRED_FINAL_PATH")
+    arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
+    need(w.digest(arrays) == digest and not torch.cuda.is_initialized(), "PAIRED_STATE")
     rng = arrays.pop("rng_cuda")
-    w.restore(models, opts, arrays, arm["steps"], train["trajectory"], w.digest(arrays))
-    score.check.intact((models, opts, rng), train, arm["steps"], p["weights"][owner])
+    w.restore(models, opts, arrays, step, train["trajectory"], w.digest(arrays))
+    score.check.intact((models, opts, rng), train, step, digest)
     head = model.readout.close_base[score.AT].double()
     return model.eval(), a.state_arrays(model), float(head[1] - head[2])
 

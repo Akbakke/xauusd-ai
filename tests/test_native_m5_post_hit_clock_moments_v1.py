@@ -292,3 +292,87 @@ def test_hourly_zero_or_missing_lower_auc_bound_cannot_pass(monkeypatch):
     assert ann.hour_decision(pages, {}) == dict(
         status="FAIL", stops=["pooled_auc_interval"], missing=["2024_auc_interval"]
     )
+
+
+@pytest.mark.parametrize("dry", [True, False])
+def test_annual_step_guarded_route(monkeypatch, tmp_path, dry):
+    from tests import test_native_m5_post_hit_ten_initial_v1 as route
+    from gx1.audit.native_m5_post_hit_annual_head_v1 import AnnualStep
+
+    monkeypatch.setattr(route, "j", AnnualStep)
+    route.test_protected_route(monkeypatch, tmp_path, dry)
+
+
+def test_change_in_both_orders_and_missing_coverage():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    job = ann.AnnualStep
+    slots = np.repeat(np.arange(12), 24)
+    n = len(slots)
+    before = np.zeros((n, 128))
+    after = before.copy()
+    after[:, 0] = 1
+    weights = np.zeros((2, 129))
+    weights[:, 0] = [-0.125, 0.125]
+    weights[1, -1] = 0.5
+    v, err = job.changes(before, after, weights, 0.25, np.full(n, 0.25), np.full(n, 0.875))
+    assert err == 0 and np.all(v == [0.625, 0.75, -0.125, 0.5, 0.125])
+    with pytest.raises(ValueError, match="STEP_REPLAY"):
+        job.changes(before, after, weights, 0.25, np.full(n, 0.25), np.full(n, 0.9))
+    d = dict(issued=np.ones(n, bool), side=np.tile([1, 2], n // 2))
+    wt = ann.blocks.draws(12, np.random.default_rng(4), 32)
+    page = job.attribution(d, v, d["issued"], slots, wt)
+    assert page["interval"]["lo"] == 0.375
+    effects = {k: page for k in (*ann.PRIMARY, "month")}
+    result = {y: dict(effects=dict(effects), months={"month": {}}) for y in ("2023", "2024")}
+    assert job.decision(result)["status"] == "READOUT_DOMINATES_BOTH_ORDERS"
+    result["2024"]["effects"]["all"] = job.attribution(d, v, slots < 7, slots, wt)
+    assert job.decision(result)["status"] == "UNRESOLVED"
+    result["2023"]["effects"]["month"] = dict(n=4, margin=0)
+    assert job.decision(result) == dict(status="FAIL", stops=["month"], missing=["2024_all"])
+
+
+def test_penultimate_restore_uses_the_matched_state_and_cursor(monkeypatch):
+    from gx1.audit import native_m5_post_hit_paired22_v1 as pair
+    from types import SimpleNamespace
+
+    key = "2024_recent"
+    arm = dict(key=key, plan="fit", result="result", steps=831)
+    plan = dict(
+        years=[2024], arms=dict(recent=arm), weights=dict(recent="after"), inputs=dict(recent="final_file")
+    )
+    state = dict(arrays="earlier_file", array_headers={"rng_cuda": {}, "model": {}})
+    out = dict(
+        cursor=831,
+        final_sha256="after",
+        annual_sha256={"2022": "prev"},
+        outputs={"PAIRED_STATE_2022.npz": state},
+    )
+    train = dict(starts="start", trajectory={}, schedule=[dict(year=2023, batches=277)])
+    rec = dict(start=dict(starts={key: {}}), fit=train, result=out)
+    monkeypatch.setattr(pair, "read", rec.__getitem__)
+    model = torch.nn.Linear(1, 1)
+    model.readout = SimpleNamespace(close_base=torch.zeros(288, 3))
+    monkeypatch.setattr(pair.init.cold, "restore", lambda *a: (model, None))
+    monkeypatch.setattr(pair.w, "optimizer", lambda *a: None)
+    monkeypatch.setattr(pair.w, "digest", lambda d: "prev" if "rng_cuda" in d else "data")
+    log = []
+
+    def load(binding, guard, keys):
+        log.append(binding)
+        return {"rng_cuda": 0, "model": 1}
+
+    monkeypatch.setattr(pair.a, "load_named", load)
+    monkeypatch.setattr(pair.w, "restore", lambda m, o, a, s, c, d: log.append(s))
+    monkeypatch.setattr(
+        pair.score.check, "intact", lambda state, tr, step, checksum: log.append((step, checksum))
+    )
+    pair.restore(plan, {}, None, "recent", penultimate=True)
+    assert log == ["earlier_file", 554, (554, "prev")]
+    out["cursor"] = 554
+    with pytest.raises(ValueError, match="PAIRED_PENULTIMATE"):
+        pair.restore(plan, {}, None, "recent", penultimate=True)
+    out["cursor"] = 831
+    out["annual_sha256"]["2022"] = "after"
+    with pytest.raises(ValueError, match="PAIRED_STATE"):
+        pair.restore(plan, {}, None, "recent", penultimate=True)
