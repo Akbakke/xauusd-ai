@@ -1252,6 +1252,7 @@ DIREAD = "M5_FIRST_PASSAGE_DIREAD_20261223_001"
 DIFIT = "M5_FIRST_PASSAGE_DIFIT_20261223_001"
 MREAD_INITIAL = "M5_FIRST_PASSAGE_MREAD_20261223_001"
 MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_002"
+RREAD = "M5_FIRST_PASSAGE_RREAD_20261223_001"
 
 
 def state_readout_initial():
@@ -1391,7 +1392,30 @@ def move_readout_boot():
                              "d4f149470f21f2f8a73c771f8396a720cb93a22f832f6455e5c0008ee5c34e88")
 
 
+def rolling_readout_boot():
+    parent = move_readout_boot()
+    prior = "M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    previous = host.file_ref(parent.post_path)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    proof = host.read(previous)
+    need(terminal["sha256"] == "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
+         and t["result"]["sha256"] == "5e2747d1b552edc2dba17c850c4f347657e1aa11ae36d83931aaea63f176a8ad"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["source_unchanged"] and not t["relaunch_allowed"] and not t["test_data_used"]
+         and p["name"] == prior and t["plan"] == r["plan"] and t["claim"] == r["claim"]
+         and r["source_unchanged"] and not r["dev_scored"] and not r["test_data_used"]
+         and r["decision"]["status"] == "TARGET_ONLY" and r["optimizer_updates"] == 0
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and proof["after"] == p["expected_boot"], "RREAD_PREDECESSOR")
+    return BootContext(RREAD, terminal, previous, RREAD.lower(), parent.shared_boot)
+
+
 def passage_boot(name):
+    if name == RREAD:
+        return rolling_readout_boot()
     if name == MREAD:
         return move_readout_boot()
     if name == DIFIT:
@@ -1523,7 +1547,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1545,7 +1569,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
@@ -1595,6 +1619,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or (context.name == SREAD and context == state_readout_boot())
               or (context.name == MREAD and context == move_readout_boot())
+              or (context.name == RREAD and context == rolling_readout_boot())
               or (context.name == RANK_PILOT and context == rank_pilot_boot())
               or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or (context.name in (TEN_RESUME, H23_RESUME) and context == ten_resume_boot(context.name))

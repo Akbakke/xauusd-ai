@@ -132,3 +132,82 @@ def test_ambiguous_intrabar_leg_is_not_scored_as_reversal_or_negative():
     assert z["leg"][0].tolist() == [1, 1] and z["order"][0] == 5
     assert z["state"][0] == 1
     assert labels(t, np.full_like(x, 100.0))["leg"][0].tolist() == [0, 0]
+
+
+def test_rread_fit_masks_incomplete_combines_both_and_keeps_prior_ties():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    rng = np.random.default_rng(891)
+    x = rng.normal(size=(4100, 129))
+    s = rng.choice(6, len(x), p=[0.035, 0.34, 0.34, 0.14, 0.14, 0.005])
+    s[:11] = -1
+    ck, trace = v.fit(x[:4000], s[:4000])
+    assert all(
+        arm["max_gradient"] < 1e-9 for pair in trace.values() for arm in pair.values()
+    )
+    q = v.predict(x, ck)
+    assert q.shape == (len(x), 2, 6)
+    np.testing.assert_allclose(q[:, :, 5], (s[:4000] == 5).sum() / 3989)
+    np.testing.assert_allclose(q.sum(2), 1)
+    slots = np.arange(len(s)) // 190
+    report = v.panel(s, q, slots, ck["frequency"], *v.EVENTS["up"])
+    yes = (s == 1) | (s >= 3)
+    p = 1 - q[:, :, 0] - q[:, :, 2]
+    assert report["n"] == 4089 and report["positive"] == yes.sum()
+    np.testing.assert_allclose(report["mean"], p[11:].mean(0))
+    np.testing.assert_allclose(
+        report["brier"]["trial"], ((p[11:, 1] - yes[11:]) ** 2).mean()
+    )
+    assert (
+        v.panel(s, q, slots, ck["frequency"], *v.EVENTS["first"])["n"]
+        == ((s > 0) & (s < 5)).sum()
+    )
+    x[:11] = np.nan
+    x[4000:] += 1.0
+    s[4000:] = 3
+    again, _ = v.fit(x[:4000], s[:4000])
+    assert v.r.w.digest(ck) == v.r.w.digest(again)
+    with pytest.raises(ValueError, match="RREAD_SUPPORT"):
+        v.fit(x, np.zeros(len(x), int))
+
+
+def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    t, x = path(12)
+    x[:, 3] = np.array([100, 100, 100, 102, 97, 102, 99, 98, 102, 102, 103, 100])
+    t[6:] += B
+    atr = np.full(len(x), 2.0)
+    atr[3] = 6.0
+    z = v.previous_move(t, np.arange(12), x, atr)
+    assert z.tolist() == [0, 0, 0, 1, -1, 1, 0, 0, 0, 1, 1, -1]
+    x[9:, 3] = 0
+    assert (v.previous_move(t, np.arange(12), x, atr)[:9] == z[:9]).all()
+
+
+def test_rread_each_side_and_year_must_pass_and_support_is_required():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    loss = dict(control=0.2, trial=0.1, ci=[-0.2, -0.01], prior=0.3, delta=-0.1)
+
+    def page():
+        primary = {
+            k: dict(
+                supported=True,
+                bounds=[dict(lo=0.01)] * 2,
+                auc=0.57,
+                control_auc=0.55,
+                brier=loss,
+                log_loss=loss,
+                ece=[0.03, 0.02],
+            )
+            for k in v.MAIN
+        }
+        return dict(primary=primary, groups={}, joint=dict(brier=loss, log_loss=loss))
+
+    pages = {y: page() for y in ("2022", "2023", "2024")}
+    assert v.decision(pages)["status"] == "TRAIN_ONLY"
+    pages["2024"]["primary"]["back_down"]["auc"] = 0.5
+    assert v.decision(pages)["stops"] == ["2024_back_down_auc"]
+    pages["2022"]["primary"]["up"]["supported"] = False
+    assert v.decision(pages)["status"] == "UNRESOLVED"

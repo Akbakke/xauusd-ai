@@ -39,12 +39,16 @@ målingen overser. Målet er presisert i `direction_program.objective`.
 Gamle prognoser regner fra +5. Hold dem adskilt. Forkast fast
 avståelse fra MREAD som rettelse av retningsskjevhet.
 
-**Neste kontroll.** Lær sannsynligheten for treff opp og ned
-fra hver ferske M5-sluttkurs til +60. Sammenlign siste M5-spenn
-delt på ATR14 med og uten fryste kronologiske sekvensverdier.
-Bruk de samme modne TRAIN-radene. Kontroller kalibrering, felles
-utfall, første side og returer ved nye vurderinger. Ingen økning
-i antall epoker eller bruk av framtidige ekstrempunkter som input.
+**Låst kontroll.** [RREAD 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+skal teste første og motsatt treff på samme komplette timer fra hver
+ny M5-sluttkurs. Sammenlign siste M5-spenn delt på ATR14 med og uten
+128 fryste sekvensverdier. Fire betingede logistiske modeller per arm
+og år, fast andel samtidige treff fra tidligere TRAIN, 12 oppdateringer
+hver. Første halvår med modenhetskrav til læring. Andre halvår kun til
+måling. Krev bedre rangering og sannsynlighetsfeil i hvert år for OPP,
+NED, første side og returer etter ±1 ATR siste 15 minutter. Kontroller
+kalibrering, felles utfall, grupper og usikkerhet. Stoppkriterier i
+`recipe()`. Ingen endring av sekvensvekter, DEV, TEST eller oppskalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
