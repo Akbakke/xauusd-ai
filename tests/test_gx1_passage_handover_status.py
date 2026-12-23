@@ -145,6 +145,7 @@ def _passage(repo, role, stage):
         ("post_hit_move_rank", "M5_FIRST_PASSAGE_POST_HIT_MOVE_RANK_20261223_001"),
         ("post_hit_move_abstain", "M5_FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_20261223_001"),
         ("post_hit_rolling_hour", "M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001"),
+        ("post_hit_rolling_swap", "M5_FIRST_PASSAGE_POST_HIT_ROLLING_SWAP_20261223_001"),
         ("post_hit_active_state", "M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001"),
         ("post_hit_hidden_groups", "M5_FIRST_PASSAGE_POST_HIT_HIDDEN_GROUPS_20261222_001"),
         ("post_hit_clock_lag", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_LAG_20261222_001"),

@@ -211,3 +211,66 @@ def test_rread_each_side_and_year_must_pass_and_support_is_required():
     assert v.decision(pages)["stops"] == ["2024_back_down_auc"]
     pages["2022"]["primary"]["up"]["supported"] = False
     assert v.decision(pages)["status"] == "UNRESOLVED"
+
+
+def test_rolling_swap_only_first_side_changes_never_uses_labels():
+    from gx1.audit import native_m5_post_hit_rolling_swap_v1 as y
+
+    rng = np.random.default_rng(658)
+    ck = {"frequency": np.ones(6) / 6}
+    for task_name in y.x.HEADS:
+        for k, v in dict(
+            control=np.array([0.3]),
+            trial=0.05 * rng.normal(size=129),
+            mu=np.zeros(129),
+            sd=np.ones(129),
+            prior=np.array([0.15]),
+        ).items():
+            ck[task_name + "_" + k] = v
+    x = rng.normal(size=(1801, 129))
+    prior = y.r.w.digest(ck)
+    q = y.x.predict(x, ck)
+    a = y.substitute(x, ck, q)
+    assert y.r.w.digest(ck) == prior
+    assert not np.allclose(q[:, 1, 1], a[:, 1, 1])
+    np.testing.assert_array_equal(a[:, 0], q[:, 0])
+    np.testing.assert_allclose(
+        (a[:, 1, 1] + a[:, 1, 3]) / a[:, 1, 1:5].sum(1),
+        1 / (1 + np.exp(-0.3 * x[:, 0] - 0.15)),
+    )
+    q[2, 1, 3] += 0.1
+    with pytest.raises(ValueError, match="SWAP_MASS"):
+        y.substitute(x, ck, q)
+
+
+def test_rolling_swap_does_not_count_both_as_direction_and_fails_weak_support():
+    from gx1.audit import native_m5_post_hit_rolling_swap_v1 as y
+
+    state = np.tile(np.arange(-1, 6), 70)
+    p = np.ones((len(state), 2, 6)) / 6
+    for k, n, v in (("both", 420, 210), ("single_up", 140, 70)):
+        result = y.x.panel(
+            state, p, np.arange(len(p)) // 30, np.ones(6) / 6, *y.EXTRA[k]
+        )
+        assert (
+            result["n"] == n
+            and result["positive"] == v
+            and y.advantage(result) == "UNRESOLVED"
+        )
+    assert y.matches(dict(a=[0.2, 3]), dict(a=[0.2 + 1e-14, 3]))
+    assert not y.matches(dict(a=[0.2, 3]), dict(a=[0.2, 4]))
+    err = dict(delta=-0.02, ci=[-0.03, -0.01])
+    r = dict(
+        supported=True,
+        n=1000,
+        positive=500,
+        calls=[600, 520],
+        true_positive=[380, 390],
+        true_negative=[280, 370],
+        ece=[0.2, 0.1],
+        brier=err,
+        log_loss=err,
+    )
+    assert y.first_check(r)["status"] == "PASS"
+    assert y.first_check(dict(r, calls=[600, 620]))["status"] == "FAIL"
+    assert y.first_check(dict(r, true_positive=[380, 370]))["status"] == "FAIL"

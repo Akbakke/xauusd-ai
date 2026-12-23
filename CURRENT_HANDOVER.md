@@ -39,13 +39,13 @@ og ned i alle 18 måneder. Første side og kalibrering sviktet.
 I andre halvår 2024 kom OPP først i 50,96 % av de entydige tilfellene.
 Modellen valgte OPP først i 66,93 %. Ikke øk epoketallet.
 
-**Neste kontroll.** Behold de to fryste RREAD-armene. Bytt kun
-sannsynligheten for OPP først i forsøket med den fra kontrollen.
-Mål om fordelen for treff i timen og returer ved nye M5-vurderinger
-består uten sekvensens informasjon om første side. Kontroller felles
-utfall, kalibrering, skjevhet og dekkede markedsforhold. Forhåndsbind
-effekt og usikkerhet på samme TRAIN-rader. Ingen ny tilpasning,
-terskelvalg, DEV, TEST eller oppskalering.
+**Låst kontroll.** [ROLLING_SWAP 001](gx1/audit/native_m5_post_hit_rolling_swap_v1.py)
+bytter kun sannsynligheten for OPP først i forsøket med kontrollens.
+Krev gjengivelse av RREAD og mål forskjellene mot begge fryste
+prognoser på samme TRAIN-rader. Test treff, returer og første side
+separat. Del også opp i treff på begge sider og retning ved kun ett
+treff. Forhåndsbundne krav i `protocol()`. Ingen tilpasning, DEV,
+TEST eller oppskalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
