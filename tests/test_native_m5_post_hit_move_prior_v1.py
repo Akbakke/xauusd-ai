@@ -213,3 +213,25 @@ def test_move_readout_stops_on_loss_bound_and_reversed_signal():
     pages["2024"]["losses"]["brier"]["ci"][1] = 0.0
     pages["2023"]["primary"]["down"]["within"]["auc"] = 0.49
     assert m.decision(pages)["stops"] == ["2023_down", "2024_brier"]
+
+
+def test_move_readout_checkpoint_roundtrip_uses_valid_names(tmp_path):
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    p = dict(output_root=str(tmp_path), output_names=[m.r.MOVE_CK])
+    rng = np.random.default_rng(440)
+    x = rng.normal(size=(300, 129))
+    net = rng.integers(-1, 3, len(x))
+    ck, _ = m.fit(x, net)
+    with pytest.raises(ValueError, match="NPZ_ARRAY_NAME"):
+        m.a.save(p, m.r.MOVE_CK, {"2022_mu": ck["mu"]})
+    arrays = {
+        m.checkpoint_prefix(str(y)) + k: v for y in m.grad.YEARS for k, v in ck.items()
+    }
+    item = m.a.save(p, m.r.MOVE_CK, arrays)
+    back = m.a.load_named(item["arrays"], {}, tuple(arrays))
+    assert len(back) == 15 and m.r.w.digest(back) == m.r.w.digest(arrays)
+    for year in m.grad.YEARS:
+        tag = m.checkpoint_prefix(str(year))
+        read = {k.removeprefix(tag): v for k, v in back.items() if k.startswith(tag)}
+        np.testing.assert_array_equal(m.predict(x, ck), m.predict(x, read))

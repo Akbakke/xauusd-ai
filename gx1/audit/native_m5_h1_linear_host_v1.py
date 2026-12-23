@@ -1250,7 +1250,8 @@ SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_003"
 OREAD = "M5_FIRST_PASSAGE_OREAD_20261223_001"
 DIREAD = "M5_FIRST_PASSAGE_DIREAD_20261223_001"
 DIFIT = "M5_FIRST_PASSAGE_DIFIT_20261223_001"
-MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_001"
+MREAD_INITIAL = "M5_FIRST_PASSAGE_MREAD_20261223_001"
+MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_002"
 
 
 def state_readout_initial():
@@ -1384,7 +1385,10 @@ def move_readout_boot():
          and r["decision"]["status"] == "FAIL" and r["optimizer_updates"] == 0
          and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == p["expected_boot"], "MREAD_PREDECESSOR")
-    return BootContext(MREAD, terminal, previous, MREAD.lower(), parent.shared_boot)
+    first = BootContext(MREAD_INITIAL, terminal, previous, MREAD_INITIAL.lower(), parent.shared_boot)
+    return _consumed_readout(first, MREAD, 12, "FULL_DIRECTION_STUDY_DIRECTION_PATH_NPZ_ARRAY_NAME",
+                             "79031e6b030464fd683226b4610e05e8899d2d26ad9231f3ae6b3cb4f16cb9b4",
+                             "d4f149470f21f2f8a73c771f8396a720cb93a22f832f6455e5c0008ee5c34e88")
 
 
 def passage_boot(name):
@@ -1590,6 +1594,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or (context.name == SREAD and context == state_readout_boot())
+              or (context.name == MREAD and context == move_readout_boot())
               or (context.name == RANK_PILOT and context == rank_pilot_boot())
               or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or (context.name in (TEN_RESUME, H23_RESUME) and context == ten_resume_boot(context.name))

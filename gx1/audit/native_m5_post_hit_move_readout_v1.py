@@ -11,7 +11,7 @@ grad = r.prior.grad
 def recipe():
     return dict(
         role=r.MOVE,
-        scope="MREAD 001. Test direct supervision of large versus smaller known +5 to +60 moves. Pair the last closed M5 range divided by issue ATR14 with and without 128 frozen chronological sequence coordinates. Fit only on mature first-half TRAIN in 2022, 2023, 2024, score later halves. Keep all directions, quiet states and ordered events unchanged. No threshold search, DEV, TEST, sequence update, selection or scaling.",
+        scope="MREAD 002. Test direct supervision of large versus smaller known +5 to +60 moves. Pair the last closed M5 range divided by issue ATR14 with and without 128 frozen chronological sequence coordinates. Fit only on mature first-half TRAIN in 2022, 2023, 2024, score later halves. Keep all directions, quiet states and ordered events unchanged. No threshold search, DEV, TEST, sequence update, selection or scaling.",
         target="Exactly MOVE_SIZE >=1 issue M5 ATR14 in absolute change from +5 to +60. Include equal as smaller. Unknown masked. Realized sign and reversal never predictors.",
         backbones=r.prior.recipe()["backbones"],
         split="Per year, issue plus one day strictly before July 1 UTC for learning. Assess July to December on all known pairs mature before January 1. HREAD split and frozen inputs. Report fit separately.",
@@ -41,12 +41,33 @@ def sources(policy, ctx):
         )
         links.append(lane)
     parent, hidden = links
+    aborted = policy[r.boot.MREAD_INITIAL.lower()]
+    first = read(aborted["plan"])
+    need(
+        aborted
+        == policy["current_work"]["direction_low_adverse_work"][
+            r.boot.MREAD_INITIAL.lower()
+        ]
+        and aborted["state"] == "ABORTED_CONSUMED"
+        and aborted["remaining_invocations"] == 0
+        and aborted["terminal"]
+        == ctx.previous_terminal
+        == goal["evidence"]["post_hit_mread_abort"]["terminal"]
+        and first["previous_terminal"] == parent["terminal"]
+        and first["trajectory"]["recipe"]
+        == dict(recipe(), scope=recipe()["scope"].replace("002.", "001."))
+        and first["output_names"] == [r.MOVE_CK],
+        "MREAD_RECOVERY",
+    )
+    moves.diag.context.archive_verified(
+        aborted["final_archive"], aborted["plan"], "FINAL", name=r.boot.MREAD_INITIAL
+    )
     pl = read(parent["plan"])
     prior = read(hidden["plan"])
     old = read(parent["result"])
     folds, inputs, evidence = pool.folds(policy)
     need(
-        parent["terminal"] == ctx.previous_terminal
+        first["previous_result"] == parent["result"]
         and pl["protocol"] == moves.rank_protocol()
         and old["plan"] == parent["plan"]
         and old["decision"] == moves.rank_decision(old["pages"])
@@ -79,7 +100,19 @@ def sources(policy, ctx):
         x[k] for x in links for k in ("terminal", "plan", "result", "final_archive")
     )
     evidence.extend([pl["source_spec"]["manifest"], pl["parent_result"]])
+    need(
+        first["inputs"] == inputs
+        and first["folds"] == folds
+        and first["evidence"] == evidence
+        and all(first[k] == pl[k] for k in ("source_metadata", "source_spec")),
+        "MREAD_IDENTICAL",
+    )
+    evidence.extend(aborted[k] for k in ("terminal", "plan", "claim", "final_archive"))
     return parent, pl, inputs, evidence
+
+
+def checkpoint_prefix(year):
+    return f"move_{year}_"
 
 
 def fit(x, net):
@@ -186,7 +219,7 @@ def measure(p, guard):
         )
         prefix, later = r.prior.split(issue, year)
         ck, trace[key] = fit(x[prefix], net[prefix])
-        coeff.update({key + "_" + k: v for k, v in ck.items()})
+        coeff.update({checkpoint_prefix(key) + k: v for k, v in ck.items()})
         axis[key] = dict(
             fit=prefix.stop,
             purged=later.start - prefix.stop,
@@ -203,7 +236,8 @@ def measure(p, guard):
     need(digest == r.w.digest(back), "MREAD_READBACK")
     pages = {}
     for key, (d, x, net, prefix, later, sig) in data.items():
-        ck = {k[5:]: v for k, v in back.items() if k.startswith(key + "_")}
+        tag = checkpoint_prefix(key)
+        ck = {k.removeprefix(tag): v for k, v in back.items() if k.startswith(tag)}
         logits = predict(x, ck)
         z = logits[later]
         subset = {k: v[later] for k, v in d.items()}

@@ -28,7 +28,7 @@ aldri siste kjente M5-spenn i årlig rangering av størrelse. Ikke
 gjør svak retningssikkerhet til FLAT. Behold rolige forløp, liten
 nettoendring, vendinger og usikkerhet hver for seg.
 
-**Låst kontroll.** [MREAD 001](gx1/audit/native_m5_post_hit_move_readout_v1.py)
+**Låst kontroll.** [MREAD 002](gx1/audit/native_m5_post_hit_move_readout_v1.py)
 lærer sannsynligheten for minst én M5-ATR fra +5 til +60. Samme kjente
 par som MOVE_RANK, lik pris inkludert. Sammenlign siste lukkede M5-spenn
 delt på kjent ATR14 med og uten de 128 fryste sekvensverdiene. Seks
@@ -42,6 +42,13 @@ side, også innen måned. Begge halvårlige forskjeller må ha positiv nedre
 null hvert år. Samme støtte og 10 000 parede fireukerstrekk som MOVE_RANK.
 Manglende støtte er uavklart. Stopp ved svikt. Ingen endring av retning,
 første treff, vending, FLAT eller sekvensvekter. Ingen DEV eller TEST.
+
+MREAD 001 stoppet ved lagring etter tilpasning. Årstall som første
+tegn er ugyldig i feltnavn. Ingen modellfil eller resultatfil. Planen er
+forbrukt. Terminal `79031e6b0304`, SOURCE 454, FINAL 9. I 002 brukes
+prefikset `move_` ved lagring og lesing. Samme datagrunnlag, oppdeling,
+innstillinger, kriterier og budsjett. Sju fokuserte tester etter
+rettelsen omfattet faktisk lagring og gjenlesing av alle 15 felter.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
