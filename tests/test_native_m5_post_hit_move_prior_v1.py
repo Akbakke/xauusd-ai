@@ -160,3 +160,56 @@ def test_size_rank_needs_both_directions_and_within_month_gain():
     assert j.rank_decision(pages)["stops"] == ["2022_up", "2024_down"]
     pages["2023"]["primary"]["all"]["bounds"] = [None, None]
     assert j.rank_decision(pages)["status"] == "UNRESOLVED"
+
+
+def test_move_readout_fit_masks_unknown_includes_equal_and_never_uses_later():
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    rng = np.random.default_rng(412)
+    x = rng.normal(size=(700, 129))
+    net = np.where(x[:, 0] + x[:, 1] + rng.normal(size=len(x)) > 0, 2, 0)
+    net[:7] = -1
+    ck, trace = m.fit(x[:600], net[:600])
+    assert all(
+        row["rows"] == 593 and row["max_gradient"] < 1e-9 for row in trace.values()
+    )
+    before = m.predict(x, ck)
+    assert before.shape == (700, 2) and (ck["control"] > 0).all()
+    np.testing.assert_allclose(ck["mu"], x[7:600].mean(0))
+    np.testing.assert_allclose(ck["sd"], x[7:600].std(0))
+    x[:7] = np.nan
+    x[600:] += 100
+    net[600:] = 2
+    check, _ = m.fit(x[:600], net[:600])
+    assert m.r.w.digest(ck) == m.r.w.digest(check)
+    np.testing.assert_array_equal(m.predict(x, ck)[7:600], before[7:600])
+    with pytest.raises(ValueError, match="MREAD_FIT"):
+        m.fit(x, np.full(len(x), 2))
+
+
+def test_move_readout_stops_on_loss_bound_and_reversed_signal():
+    from gx1.audit import native_m5_post_hit_move_readout_v1 as m
+
+    def panel():
+        return dict(
+            auc=0.6,
+            reference=0.52,
+            supported=True,
+            within=dict(auc=0.56, reference=0.53),
+            bounds=[dict(lo=0.02), dict(lo=0.01)],
+        )
+
+    pages = {
+        year: dict(
+            primary={k: panel() for k in ("all", "up", "down")},
+            losses={
+                k: dict(delta=-0.001, ci=[-0.002, -0.0001])
+                for k in ("brier", "log_loss")
+            },
+        )
+        for year in ("2022", "2023", "2024")
+    }
+    assert m.decision(pages)["status"] == "SIZE_ONLY"
+    pages["2024"]["losses"]["brier"]["ci"][1] = 0.0
+    pages["2023"]["primary"]["down"]["within"]["auc"] = 0.49
+    assert m.decision(pages)["stops"] == ["2023_down", "2024_brier"]

@@ -1250,6 +1250,7 @@ SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_003"
 OREAD = "M5_FIRST_PASSAGE_OREAD_20261223_001"
 DIREAD = "M5_FIRST_PASSAGE_DIREAD_20261223_001"
 DIFIT = "M5_FIRST_PASSAGE_DIFIT_20261223_001"
+MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_001"
 
 
 def state_readout_initial():
@@ -1365,7 +1366,30 @@ def price_di_boot():
     return BootContext(DIFIT, terminal, previous, DIFIT.lower(), parent.shared_boot)
 
 
+def move_readout_boot():
+    parent = price_di_boot()
+    prior = "M5_FIRST_PASSAGE_POST_HIT_MOVE_RANK_20261223_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    previous = host.file_ref(parent.post_path)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    proof = host.read(previous)
+    need(terminal["sha256"] == "93b7e0164f73ed26386f0738a32ad7b5022d9bb4d34d0c70f16228dfb16528e6"
+         and t["result"]["sha256"] == "82b58200e4d889b76b76e48e5bff372bbb113b163e57c7d09f9b21892dab0933"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["source_unchanged"] and not t["relaunch_allowed"] and not t["test_data_used"]
+         and p["name"] == prior and t["plan"] == r["plan"] and t["claim"] == r["claim"]
+         and r["source_unchanged"] and not r["dev_scored"] and not r["test_data_used"]
+         and r["decision"]["status"] == "FAIL" and r["optimizer_updates"] == 0
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and proof["after"] == p["expected_boot"], "MREAD_PREDECESSOR")
+    return BootContext(MREAD, terminal, previous, MREAD.lower(), parent.shared_boot)
+
+
 def passage_boot(name):
+    if name == MREAD:
+        return move_readout_boot()
     if name == DIFIT:
         return price_di_boot()
     if name == DIREAD:
@@ -1495,7 +1519,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1517,7 +1541,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

@@ -18,13 +18,18 @@ ROLE, CK = "sread", "STATE_READOUT.npz"
 ORIENT, PAIR = "oread", "ORIENTED_SIDE.npz"
 DIRECT, DI_CK = "diread", "DIRECT_DI.npz"
 PRICE, PRICE_CK = "difit", "PRICE_DI.npz"
+MOVE, MOVE_CK = "mread", "MOVE_READOUT.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
-    need(role in (ROLE, ORIENT, DIRECT, PRICE), "SREAD_ROLE")
+    need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE), "SREAD_ROLE")
+    if role == MOVE:
+        from gx1.audit import native_m5_post_hit_move_readout_v1 as movement
+
+        return movement.recipe()
     if role == PRICE:
         from gx1.audit import native_m5_post_hit_di_close_v1 as di_close
 
@@ -214,6 +219,10 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_di_close_v1 as di_close
 
         source = di_close.price_sources
+    if role == MOVE:
+        from gx1.audit import native_m5_post_hit_move_readout_v1 as movement
+
+        source = movement.sources
     lane, old, inputs, evidence = source(read(ref(h.POLICY)), ctx)
     return dict(
         schema="gx1_state_readout_v1",
@@ -230,7 +239,11 @@ def make(role=ROLE):
         evidence=evidence,
         inputs=inputs,
         output_root=str(h.EVIDENCE / name),
-        output_names=[{ROLE: CK, ORIENT: PAIR, DIRECT: DI_CK, PRICE: PRICE_CK}[role]],
+        output_names=[
+            {ROLE: CK, ORIENT: PAIR, DIRECT: DI_CK, PRICE: PRICE_CK, MOVE: MOVE_CK}[
+                role
+            ]
+        ],
         **(
             {k: old[k] for k in ("parent_result", "state_result")}
             if role == DIRECT
@@ -239,7 +252,9 @@ def make(role=ROLE):
         folds=old["folds"],
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
-            if role != PRICE
+            if role not in (PRICE, MOVE)
+            else {k: old[k] for k in ("source_spec", "source_metadata")}
+            if role == MOVE
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),

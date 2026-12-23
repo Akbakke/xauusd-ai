@@ -28,12 +28,20 @@ aldri siste kjente M5-spenn i årlig rangering av størrelse. Ikke
 gjør svak retningssikkerhet til FLAT. Behold rolige forløp, liten
 nettoendring, vendinger og usikkerhet hver for seg.
 
-**Neste kontroll.** MREAD. Kan de 128 fryste sekvensverdiene tilføre
-noe når vi lærer størrelse direkte? Samme kjente utfall og M5-spenn
-som MOVE_RANK. Sammenlign med og uten sekvensverdiene, på modne data
-før juli og senere måneder for hvert TRAIN-år. Lås støtte, feilkrav og
-stopp før trening. Behold alle opprinnelige prognoser. Ingen
-terskelsøk, ny definisjon av FLAT eller endring av sekvensvektene.
+**Låst kontroll.** [MREAD 001](gx1/audit/native_m5_post_hit_move_readout_v1.py)
+lærer sannsynligheten for minst én M5-ATR fra +5 til +60. Samme kjente
+par som MOVE_RANK, lik pris inkludert. Sammenlign siste lukkede M5-spenn
+delt på kjent ATR14 med og uten de 128 fryste sekvensverdiene. Seks
+logistiske modeller med tolv Newton-steg hver. Modning av hele døgnet
+strengt før 1. juli i eget TRAIN-år. Frys standardisering, grunnrate og
+koeffisienter før vurdering fra juli til desember i 2022, 2023 og 2024.
+
+I hvert halvår må AUC overstige både 0,5 og kontrollen samlet og på hver
+side, også innen måned. Begge halvårlige forskjeller må ha positiv nedre
+95 %-grense. Krev lavere Brier og loggtap samlet med øvre grense under
+null hvert år. Samme støtte og 10 000 parede fireukerstrekk som MOVE_RANK.
+Manglende støtte er uavklart. Stopp ved svikt. Ingen endring av retning,
+første treff, vending, FLAT eller sekvensvekter. Ingen DEV eller TEST.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

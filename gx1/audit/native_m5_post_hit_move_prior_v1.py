@@ -687,14 +687,19 @@ def rank_panel(scores, net, take, slots, wt=None):
     return result
 
 
-def rank_page(d, b, span, slots, wt, fold, year):
-    scores = (abs(d["recent"]), span)
+def rank_page(d, b, span, slots, wt, fold, year, *, paired=None):
+    scores = (
+        (abs(d["recent"]), span) if paired is None else (paired[:, 1], paired[:, 0])
+    )
     need(np.isfinite(span).all() and (span >= 0).all(), "RANK_ISSUE_RANGE")
     net = b["net"]
     masks = dict(all=net >= 0, up=d["side"] == 1, down=d["side"] == 2)
     primary = {k: rank_panel(scores, net, v, slots, wt) for k, v in masks.items()}
     months = {}
     for m, sl in w._issue_months(d["issue"], year).items():
+        if paired is not None and m < f"{year}-07":
+            need(sl.stop == sl.start, "RANK_FIT_OVERLAP")
+            continue
         inside = np.zeros(len(net), bool)
         inside[sl] = True
         months[m] = {
@@ -703,7 +708,7 @@ def rank_page(d, b, span, slots, wt, fold, year):
     for k, record in primary.items():
         rows = [x[k] for x in months.values()]
         need(
-            len(rows) == 12
+            len(rows) == (12 if paired is None else 6)
             and all(sum(y[c] for y in rows) == record[c] for c in ("n", "large")),
             "RANK_MONTHS",
         )
@@ -751,7 +756,7 @@ def rank_decision(pages):
     )
 
 
-def size_measure(p, guard):
+def size_source(p, guard):
     import pandas as pd
 
     guard["active_inputs"] = [x["path"] for x in p["source_spec"]["parts"]]
@@ -767,6 +772,11 @@ def size_measure(p, guard):
     atr = labels.native.wilder_atr(
         *(pd.Series(prices[:, i]) for i in (1, 2, 3)), 14
     ).to_numpy()
+    return t, prices, atr
+
+
+def size_measure(p, guard):
+    t, prices, atr = size_source(p, guard)
     pages = {}
     rank = p["name"] == RANK_NAME
     prior = read(p["parent_result"])["pages"] if rank else None
