@@ -32,26 +32,19 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** MOVE_ABSTAIN 001 er fullført og forbrukt.
-Hovedmålet er oppdatert i `paired_path_goal.direction_program.objective`.
-Modellen utsteder prognoser ved M5, men måler første treff og vending
-fra +5. Sluttmålet ved +60 er også relativt til +5. Ved én M5-ATR
-endret timeutfallet kategori på 29,45 % av komplette vinduer fra de
-tre senere TRAIN-halvårene ved måling fra nå. Modellen er ennå ikke
-trent for dette korrigerte målet. Forkast fast avståelse fra MREAD
-som rettelse av retningsskjevhet. Ikke øk epoketallet.
+**Nyeste kontroll.** ROLLING_HOUR 001 er fullført og forbrukt.
+To beregninger av fasiten er avstemt på 212 508 TRAIN-rader.
+Ett nytt timevindu ved hver M5 registrerer returer den første
+målingen overser. Målet er presisert i `direction_program.objective`.
+Gamle prognoser regner fra +5. Hold dem adskilt. Forkast fast
+avståelse fra MREAD som rettelse av retningsskjevhet.
 
-**Låst kontroll.** [ROLLING_HOUR 001](gx1/audit/native_m5_post_hit_rolling_hour_v1.py)
-skal kvalifisere [timefasiten](gx1/contracts/native_m5_rolling_hour_v1.py)
-fra siste kjente M5-sluttkurs ved én M5-ATR14. Ta med alle tolv
-stolper, treff på begge sider, tid, rekkefølge, planlagte stengninger
-og hull. Uavhengig kontroll av klokke, treff, grenser for motbevegelse
-og tidligere komplette timer. Sjekk begge mulige rekkefølger for høy
-og lav i samme stolpe. Sammenlign utfall fra første og hver ny
-M5-sluttkurs fram til +60 på komplette par. Stopp ved avvik. Ingen trening eller
-ommerking av gamle prognoser. Neste skritt ved bestått kontroll er
-egne sannsynligheter for hver side mot kausale referanser på samme
-senere TRAIN-rader. Bevar alle tidligere kontroller.
+**Neste kontroll.** Lær sannsynligheten for treff opp og ned
+fra hver ferske M5-sluttkurs til +60. Sammenlign siste M5-spenn
+delt på ATR14 med og uten fryste kronologiske sekvensverdier.
+Bruk de samme modne TRAIN-radene. Kontroller kalibrering, felles
+utfall, første side og returer ved nye vurderinger. Ingen økning
+i antall epoker eller bruk av framtidige ekstrempunkter som input.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -68,6 +61,47 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Begge veier på en rundtur
+
+[ROLLING_HOUR 001](gx1/audit/native_m5_post_hit_rolling_hour_v1.py)
+avstemte [fasiten](gx1/contracts/native_m5_rolling_hour_v1.py) fra hvert
+M5-tidspunkt med den eksisterende prisbaneberegningen. Klokke, mangler,
+rekkefølge, tid og motbevegelse ble sjekket for begge sider og alle tolv
+stolper. 212 508 rader fra 2022–24. På de senere halvårene samsvarte
+alle 102 217 komplette timer med MOVE_ABSTAIN.
+
+For hvert steg fra +5 til +60 sammenlignet vi to komplette timer i
+samme halvår. Først minst én M5-ATR14 fra første sluttkurs til den
+nye sluttkursen. Deretter retur minst én fersk M5-ATR14 fra den nye
+sluttkursen målt med høy eller lav. «Oversett» betyr at returen innen
+første time aldri traff motsatt nivå målt fra opprinnelig sluttkurs.
+Siste kolonne inkluderer returer etter at første time var over.
+
+| Senere TRAIN 2024 | Første bevegelse | Antall | Retur innen første time | Oversett | Retur innen ny time |
+|---|---|---:|---:|---:|---:|
+| +10 | OPP | 4 512 | 2 801 | 1 646 | 2 932 |
+| +10 | NED | 4 282 | 2 832 | 1 563 | 2 957 |
+| +15 | OPP | 5 992 | 3 621 | 2 286 | 3 913 |
+| +15 | NED | 5 575 | 3 554 | 2 130 | 3 823 |
+| +30 | OPP | 8 671 | 4 440 | 2 994 | 5 549 |
+| +30 | NED | 7 688 | 4 267 | 2 875 | 5 211 |
+
+Ved +15 i 2022, 2023 og 2024 samlet ble det 21 784 returer innen
+første time. 13 421 ble oversett fra første sluttkurs. 23 492 med
+retur innen den nye timen. Overlappende observasjoner kan ikke telles
+som separate handler. Ingen modellprognoser i denne kontrollen.
+
+Målt fra løpende høy og lav var det i 2024 minst én bevegelse
+hver vei i 32 605 av 34 152 komplette timer. Bare 9 746 av disse
+hadde adskilte tidsintervaller for første treff hver vei. Denne
+fasiten blir for vanlig til å tolke som et signal alene. Prioriter
+derfor prognoser fra faktisk kjente M5-sluttkurser. Bevar intervaller
+ved usikker rekkefølge og avstå fra antagelser om mulige innganger.
+
+Kilde `2cd4e4e64`, terminal `1516766253d2`, resultat `5e2747d1b552`.
+Åtte tester og 2 463 ekstra syntetiske vinduer. SOURCE 440 og FINAL 5.
+363,5 sekunder. Ingen modell, oppdatering, DEV eller TEST.
 
 ### Ny time ved hver M5-stolpe gir en annen fasit
 

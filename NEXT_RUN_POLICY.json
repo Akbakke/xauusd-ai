@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_20261223_001/TERMINAL.json",
-        "sha256": "b131e565a14d553da34216ab3b260735a987842d0637d541258c8c37d64734ee"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/TERMINAL.json",
+        "sha256": "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
       },
       "latest_terminal_evidence_gaps": [
-        "Delayed scores do not forecast the rolling events from the current close. No claim of predictive value for the new target.",
+        "Measured target events only. Overlapping hours and historical extremes are not trading opportunities or evidence of prediction. No model fitted to these targets yet.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "Every available later-half TRAIN M5 issue in 2022/23/24. Matched full next hour at the current close versus delayed anchor, plus frozen MREAD coverage and original direction.",
+      "latest_terminal_evidence_scope": "All 212508 eligible TRAIN M5 issues in 2022/23/24. Each fresh full hour, initial touches, path leg bounds and the +5 through +60 rolling resets checked independently.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_move_abstain",
+      "latest_terminal_role": "paired_passage_post_hit_rolling_hour",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -13781,6 +13781,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_rolling_hour_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/CLAIM.json",
+          "sha256": "5e0f0faac175fe11c23a5ecae34aa71c4d2fa9600fe2801f7fa30a71eb106c4a"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_FINAL.receipt.json",
+          "sha256": "ef13913202eadc9282327bbb6ff279ac632c556f8393321ca88874ac68a2a629"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PLAN.json",
+          "sha256": "a7847a40c322987841bcc13daa8d2c64051e7306537dd7e525ec23cc28316529"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PREFLIGHT.json",
+          "sha256": "74a5bbfbe8998637544121c4e44c5e8e822023e87ae38d4ad0836bc792f145ce"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "57828c060886b4e0f1418df2c9187da5028dde991a0683e269432674847f1380"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/RESULT.json",
+          "sha256": "5e2747d1b552edc2dba17c850c4f347657e1aa11ae36d83931aaea63f176a8ad"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE.receipt.json",
+          "sha256": "54aa78dfe52ac9864d62fb847ea8307c03c2b48dc212c6b1930d139748226da7"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/TERMINAL.json",
+          "sha256": "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_score_20261220_001": {
         "TEST_authorized": false,
         "claim": {
@@ -21408,7 +21449,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
+      "next_action": "At each M5 close prioritize the fresh next 60 minutes. Fit separate UP and DOWN touches from that close in the same matched control and trial on mature first-half TRAIN. Add only the frozen chronological sequence representation to the causal range reference. Check joint outcomes, first side, calibrated probabilities, uncertainty and later reversals at fresh closes on both sides in each later half. Running-extreme legs are retrospective diagnostics only. No threshold search, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21535,7 +21576,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
+        "current_milestone": "At each M5 close prioritize the fresh next 60 minutes. Fit separate UP and DOWN touches from that close in the same matched control and trial on mature first-half TRAIN. Add only the frozen chronological sequence representation to the causal range reference. Check joint outcomes, first side, calibrated probabilities, uncertainty and later reversals at fresh closes on both sides in each later half. Running-extreme legs are retrospective diagnostics only. No threshold search, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -21862,6 +21903,10 @@
             "restore_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_RESTORE_20261221_001/RESULT.json",
               "sha256": "0e6260d9476fb3705e13548cd2df35de3192a159333cb6fd50ea91623bdf47de"
+            },
+            "rolling_hour_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/RESULT.json",
+              "sha256": "5e2747d1b552edc2dba17c850c4f347657e1aa11ae36d83931aaea63f176a8ad"
             },
             "s22c_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_S22C_20261223_001/RESULT.json",
@@ -72832,6 +72877,50 @@
             "test_data_used": false,
             "wall_seconds": 169.3855598959999
           },
+          "post_hit_rolling_hour": {
+            "decision": {
+              "status": "TARGET_ONLY"
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_FINAL.receipt.json",
+              "sha256": "ef13913202eadc9282327bbb6ff279ac632c556f8393321ca88874ac68a2a629"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PLAN.json",
+              "sha256": "a7847a40c322987841bcc13daa8d2c64051e7306537dd7e525ec23cc28316529"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PREFLIGHT.json",
+              "sha256": "74a5bbfbe8998637544121c4e44c5e8e822023e87ae38d4ad0836bc792f145ce"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "57828c060886b4e0f1418df2c9187da5028dde991a0683e269432674847f1380"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/RESULT.json",
+              "sha256": "5e2747d1b552edc2dba17c850c4f347657e1aa11ae36d83931aaea63f176a8ad"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE.receipt.json",
+              "sha256": "54aa78dfe52ac9864d62fb847ea8307c03c2b48dc212c6b1930d139748226da7"
+            },
+            "source_commit": "2cd4e4e647d60adb31a2453ad4c7ad2d98fe7202",
+            "source_members": 440,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/TERMINAL.json",
+              "sha256": "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
+            },
+            "test_data_used": false,
+            "wall_seconds": 363.54615767800715
+          },
           "post_hit_s22c": {
             "TRAIN_issues": 446,
             "checkpoint_sha256": "d07d67daf532d1400b8f71c29d8acdfc3679b4a8d5e76655aeb79db0dff08e3d",
@@ -79477,7 +79566,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -80879,16 +80968,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_20261223_001/TERMINAL.json",
-      "sha256": "b131e565a14d553da34216ab3b260735a987842d0637d541258c8c37d64734ee"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/TERMINAL.json",
+      "sha256": "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
     },
     "latest_terminal_evidence_gaps": [
-      "Delayed scores do not forecast the rolling events from the current close. No claim of predictive value for the new target.",
+      "Measured target events only. Overlapping hours and historical extremes are not trading opportunities or evidence of prediction. No model fitted to these targets yet.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "Every available later-half TRAIN M5 issue in 2022/23/24. Matched full next hour at the current close versus delayed anchor, plus frozen MREAD coverage and original direction.",
+    "latest_terminal_evidence_scope": "All 212508 eligible TRAIN M5 issues in 2022/23/24. Each fresh full hour, initial touches, path leg bounds and the +5 through +60 rolling resets checked independently.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_move_abstain",
+    "latest_terminal_role": "paired_passage_post_hit_rolling_hour",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -80901,7 +80990,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
+    "next_action": "At each M5 close prioritize the fresh next 60 minutes. Fit separate UP and DOWN touches from that close in the same matched control and trial on mature first-half TRAIN. Add only the frozen chronological sequence representation to the causal range reference. Check joint outcomes, first side, calibrated probabilities, uncertainty and later reversals at fresh closes on both sides in each later half. Running-extreme legs are retrospective diagnostics only. No threshold search, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -81224,7 +81313,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -89356,6 +89445,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_RESTORE_20261221_001/TERMINAL.json",
       "sha256": "514c2f4ce35e677e06a70b99b4f30000c55a895e040ae12c32d7c52366b518fd"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_rolling_hour_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/CLAIM.json",
+      "sha256": "5e0f0faac175fe11c23a5ecae34aa71c4d2fa9600fe2801f7fa30a71eb106c4a"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_FINAL.receipt.json",
+      "sha256": "ef13913202eadc9282327bbb6ff279ac632c556f8393321ca88874ac68a2a629"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PLAN.json",
+      "sha256": "a7847a40c322987841bcc13daa8d2c64051e7306537dd7e525ec23cc28316529"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_PREFLIGHT.json",
+      "sha256": "74a5bbfbe8998637544121c4e44c5e8e822023e87ae38d4ad0836bc792f145ce"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "57828c060886b4e0f1418df2c9187da5028dde991a0683e269432674847f1380"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/RESULT.json",
+      "sha256": "5e2747d1b552edc2dba17c850c4f347657e1aa11ae36d83931aaea63f176a8ad"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001_SOURCE.receipt.json",
+      "sha256": "54aa78dfe52ac9864d62fb847ea8307c03c2b48dc212c6b1930d139748226da7"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/TERMINAL.json",
+      "sha256": "1516766253d2fb648a21d0601e87cf158c87c8387d0408ea2da34d4765ec44fe"
     },
     "training_authorized": false
   },
@@ -100660,14 +100790,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "ROLLING_HOUR 001. Qualify both moves in the first hour at every 2022-24 TRAIN M5 close. Check initial touches and legs from subsequent extremes even on a return to the start, timing, adverse bounds, gaps, ambiguous order and fresh 60-minute targets at +5 through +60. Fixed issue M5 ATR14. No model, updates, threshold search, DEV, TEST or scaling.",
+  "next_action": "At each M5 close prioritize the fresh next 60 minutes. Fit separate UP and DOWN touches from that close in the same matched control and trial on mature first-half TRAIN. Add only the frozen chronological sequence representation to the causal range reference. Check joint outcomes, first side, calibrated probabilities, uncertainty and later reversals at fresh closes on both sides in each later half. Running-extreme legs are retrospective diagnostics only. No threshold search, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_MOVE_ABSTAIN_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
