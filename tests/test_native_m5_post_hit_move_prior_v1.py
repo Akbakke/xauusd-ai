@@ -103,3 +103,24 @@ def test_large_bias_needs_support_and_positive_lower_bound():
     assert j.size_decision(pages)["status"] == "UP_EXCESS_ON_LARGE_MOVES"
     item["support"]["supported"] = False
     assert j.size_decision(pages)["status"] == "UNRESOLVED"
+
+
+def test_size_coverage_requires_the_undirected_key_even_when_empty():
+    x = np.zeros((4, 5, 3))
+    x[:, 2, 1] = [0, 2, 4, 4]
+    x[:, 2, 0] = [0, 0, 1, -1]
+
+    def actual():
+        groups = dict(
+            j.blocks.regimes.groups(x, {"adx14": [1, 3], "atr_bps_14": [1, 3]})
+        )["regime"]
+        return {"regime_" + k: {"n": int(m.sum())} for k, m in groups.items()}
+
+    empty = actual()
+    assert empty["regime_undirected"]["n"] == 0 and j.size_coverage(empty, 4)
+    empty.pop("regime_undirected")
+    assert not j.size_coverage(empty, 4)
+    x[-1, 2, 0] = 0
+    real = actual()
+    assert real["regime_undirected"]["n"] == 1 and j.size_coverage(real, 4)
+    assert not j.size_coverage(real, 3)

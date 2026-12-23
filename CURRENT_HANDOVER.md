@@ -27,7 +27,7 @@ løftet +60-skåren mot OPP i 24 av 24 måneder, mest via utgangslaget.
 ANNUAL_SIGNAL fant ingen stabil forbedring i retningsskillet.
 
 **Låst kontroll.** Brukeren vil vurdere mer FLAT for å skille ut
-småbevegelser. MOVE_SIZE 001 gjenbruker kronologiske TRAIN-prognoser
+småbevegelser. MOVE_SIZE 002 gjenbruker kronologiske TRAIN-prognoser
 fra 2022–2024. Skill høy–lav på neste M5-bar, absolutt sluttendring
 fra +5 til +60 og ordnede treff i begge retninger. Mål ved eksisterende
 0,5 og 1 M5-ATR14 kjent ved utstedelse. Ingen ny FLAT-grense. Beregn
@@ -36,6 +36,12 @@ Krev positiv nedre 2,5-persentil i 10 000 parede fireukersuttrekk og
 minst 100 utfall og valg per retning over åtte uker. Resten beskrivende.
 Behold små utfall, like priser, hull og vendinger atskilt. Ingen
 framtidig bevegelse brukes til å velge prognoser eller handler.
+
+MOVE_SIZE 001 er avbrutt og forbrukt. Ingen resultatfil. Kontroll av
+gruppesummen ventet fire regimer. Eieren leverer også en egen gruppe
+for uavklart retning med null rader i alle tre referanseår. 002 krever
+alle fem navn og samme total. Identiske innganger og målekrav.
+Terminal `9498c05033d9`, FINAL 4.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

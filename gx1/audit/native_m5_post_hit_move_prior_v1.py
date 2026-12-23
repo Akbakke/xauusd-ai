@@ -59,7 +59,12 @@ def protocol():
     )
 
 
-SIZE_NAME = "M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001"
+SIZE_FIRST = "M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001"
+SIZE_NAME = "M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002"
+SIZE_PREDECESSOR = dict(
+    path=str(h.EVIDENCE / SIZE_FIRST / "TERMINAL.json"),
+    sha256="9498c05033d9ef4c5c0f5562d54b5723174f363125dfde035310aaaeb87fdf41",
+)
 SIZE_ROOT = h.EVIDENCE / SIZE_NAME
 SIZE_QUALIFICATION = h.EVIDENCE / (SIZE_NAME + "_SOURCE_QUALIFICATION.json")
 SIZE_PARENT = dict(
@@ -74,7 +79,7 @@ SIZE_PARENT = dict(
 
 def size_protocol():
     return dict(
-        scope="MOVE_SIZE 001. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+        scope="MOVE_SIZE 002. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
         source="Original 2009-24 M5 prefix for the causal Wilder ATR14 at issue. Same 2022-24 forecasts and +5/+60 labels, no later data. No value chosen on model performance.",
         bands="Absolute net change <0.5, [0.5,1), >=1 M5 ATR. Equal separate. Next whole M5 high-low separately at same cutoffs. Known endpoints survive a missing interior but an incomplete path cannot be called quiet. Count both sides hit in known order and same-bar ambiguity separately.",
         primary="Does excess UP persist among >=1 ATR unequal endpoints in 2024? Require point and paired 2.5 percentile strictly positive. Missing support unresolved. Other estimates descriptive. No future size or range available at issue.",
@@ -153,6 +158,27 @@ def plan(*, size=False):
     )
     parent = PARENT
     if size:
+        abort = policy[SIZE_FIRST.lower()]
+        term = read(SIZE_PREDECESSOR)
+        first = read(abort["plan"])
+        need(
+            abort
+            == policy["current_work"]["direction_low_adverse_work"][SIZE_FIRST.lower()]
+            and abort["state"] == "ABORTED_CONSUMED"
+            and abort["terminal"] == SIZE_PREDECESSOR
+            and term["status"] == "ABORTED"
+            and term["failure"] == "EARLY_DEVELOPMENT_DATA_SIZE_TOTALS"
+            and term["plan"] == abort["plan"]
+            and not term["relaunch_allowed"]
+            and not term["remaining_invocations"]
+            and first["protocol"]
+            == dict(specification, scope=specification["scope"].replace("002.", "001."))
+            and first["folds"] == folds
+            and first["inputs"] == {**inputs, **raw["inputs"]}
+            and first["parent_terminal"] == SIZE_PARENT,
+            "SIZE_PREDECESSOR",
+        )
+        evidence.extend(abort[k] for k in ("terminal", "plan", "final_archive"))
         parent = SIZE_PARENT
         evidence.extend(
             lane[k] for k in ("terminal", "plan", "result", "final_archive")
@@ -162,7 +188,7 @@ def plan(*, size=False):
         )
         need(
             lane["result"] == goal["evidence"]["post_hit_clock_project"]["result"]
-            and parent == policy["current_work"]["latest_terminal"]
+            and SIZE_PREDECESSOR == policy["current_work"]["latest_terminal"]
             and labels.a.first.hit.THRESHOLD == 0.5
             and labels.native.EMA50_200_ATR_PERIOD == 14,
             "SIZE_CONTEXT",
@@ -563,6 +589,23 @@ def size_decision(pages):
     )
 
 
+def size_coverage(groups, n):
+    return (
+        set(groups)
+        == {
+            "regime_" + k
+            for k in (
+                "range_proxy",
+                "transition",
+                "trend_up",
+                "trend_down",
+                "undirected",
+            )
+        }
+        and sum(g["n"] for g in groups.values()) == n
+    )
+
+
 def size_measure(p, guard):
     import pandas as pd
 
@@ -610,11 +653,10 @@ def size_measure(p, guard):
             if k.startswith("regime_")
         }
         need(
-            len(groups) == 4
+            size_coverage(groups, bands["large"]["n"])
             and len(months) == 12
             and bands["all"]["n"]
-            == sum(bands[k]["n"] for k in ("small", "middle", "large"))
-            and sum(g["n"] for g in groups.values()) == bands["large"]["n"],
+            == sum(bands[k]["n"] for k in ("small", "middle", "large")),
             "SIZE_TOTALS",
         )
         pages[key] = dict(
@@ -664,7 +706,7 @@ if __name__ == "__main__":
     need(observation["boot"] == h.current_live_boot(), "MOVE_PRIOR_BOOT")
     if size:
         diag.execute(
-            SIZE_NAME, SIZE_PARENT, lambda: plan(size=True), size_measure, FIREWALL
+            SIZE_NAME, SIZE_PREDECESSOR, lambda: plan(size=True), size_measure, FIREWALL
         )
     else:
         diag.execute(NAME, PARENT, plan, measure, FIREWALL)
