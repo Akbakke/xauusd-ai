@@ -158,6 +158,13 @@ Se `paired_path_goal.evidence.post_hit_spread_axis`.
 av de 128 verdiene ved samme utstedelse gir for mange OPP-valg. Ingen
 informasjon fra andre tidspunkter til nivåberegningen. Ingen oppskalering.
 
+[COMMON_MODE](gx1/audit/native_m5_post_hit_common_mode_v1.py) trekker
+fra radens gjennomsnitt av de 128 verdiene ganger summen av OPP minus
+NED-vektene. Behold konstantledd, grunnrate, likhetsmasse og alle andre
+prognoser. Samme sammenligning som SPREAD_SCORE med tilleggskrav om
+begge tap under grunnraten, AUC og balansert treff over 50 % og bedre tapsgrenser.
+Ingen tilpasning eller valg av styrke. Gjenbrukt TRAIN.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
