@@ -211,6 +211,15 @@ skårer minst én time tilbake. Bruk de eksisterende TRAIN-filene.
 Ingen utvelgelse etter tidligere fasit. Bevar de låste primærmålene.
 Ingen ny modellvariant eller oppskalering før kontrollen.
 
+[POST_HIT_PAST_RANK](gx1/audit/native_m5_post_hit_past_rank_v1.py)
+bruker bare kontrollens tidligere planlagte skårer samme UTC-måned
+til og med én time tilbake. Ingen fasit i historikken. Gi +1 for høyere,
+−1 for lavere og null for samme skår, ta snitt per utstedelse. Mål
+gjennomsnitt av rang ganger (OPP-indikator minus TRAIN-grunnrate), og
+snittrang ved OPP minus snittrang ved NED. Krev begge positive med 95 %
+intervall over null i alle år og samlet, samt positive punktmål i alle
+tolv samlede femminuttsfaser. Ingen ny terskel eller tilpasning.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
