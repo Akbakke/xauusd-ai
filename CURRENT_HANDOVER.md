@@ -37,11 +37,23 @@ fullført og forbrukt. Fra nå til +60 min hadde best rangering i
 alle tre år. Vi kunne ikke fastslå hvilken forskjell som betyr
 mest i 2024. Ingen endring i modell, treningsmål eller FLAT.
 
-**Neste kontroll.** Kvalifiser en separat timeanalyse med siste
-lukkede H1-ATR14. En halv M5-ATR var større enn spennet i bare én
-av 203 187 fullt observerte timer. Hold faktorene 0,5 for rolig
-spenn og 1 for treff uendret. Forny prognosevinduet hver M5.
-Ingen terskelsøk, ny trening, DEV eller TEST.
+**Neste kontroll.** [FRESH_SCALE 001](gx1/audit/native_m5_post_hit_fresh_scale_v1.py)
+endrer kun målestokk fra M5 til sist lukkede H1-ATR14 i en
+diagnose på de samme 212 508 TRAIN-vinduene. Avstem begge mot
+lagret kontekst og gjenskap M5-resultatet før tolkning.
+Behold 0,5 for rolig spenn og 1 for hvert retningsnivå. Et
+tidligere kvarter bruker skalaen ved starten av kvarteret.
+
+**Krav låst før måling.** Hver gruppe krever minst 100 utfall i
+minst åtte UTC-uker per år. Sjekk lokal ro, aktivitet, hvert treff
+og fravær, første side, ingen og begge treff, samt vending fra begge
+sider. Mål separat om den gamle skåren rangerer hvert treff og
+entydig første side. Krev AUC innen måned over 0,5 hvert år.
+Nedre ensidige 95 % grenser fra 10 000 parede fireukerstrekk må
+overstige 0,5 samlet, i 2024 og ett felles tidligere år for alle tre.
+Se fresh_scale_gate i policy. Tidligere lesing tok 7,8 s. Nå kommer
+H1-beregning og måling på begge skalaer i tillegg. Ingen valg etter
+treff, endring av treningsmål, modellkall, trening, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

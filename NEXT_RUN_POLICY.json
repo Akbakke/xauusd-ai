@@ -22588,6 +22588,14 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_RETURN_20261223_001/RESULT.json",
               "sha256": "d4a200083f6c70310f4d8a166f390e58ea1e9a06643106335be1185741aa863c"
             },
+            "fresh_scale_gate": {
+              "analysis": "Use the complete rolling hours. Local quiet means the full range including the anchor is below 0.5 ATR. UP occurrence and DOWN occurrence are distinct binary outcomes with both hits positive for both, including tied first touches. Score unique first UP versus DOWN separately. Use the frozen chronological recent gap for UP and first UP and its negative for DOWN. Use within-month AUC with half ties, weighted by actual positive times negative pairs. Describe paired H1 minus M5 differences. The score is not a calibrated touch probability.",
+              "population": "Same later TRAIN issues in 2022, 2023 and 2024. Replay the M5 bridge, including its exact outcome counts. Verify closed H1 timing and ATR in basis points against stored as-of context. Preserve one new forecast per eligible M5, current close through exactly +60 minutes and all incomplete issues. Change only the reference scale. Keep the 0.5 range and 1.0 touch factors. Use the scale at the start of a past 15-minute move for that move.",
+              "question": "Does the last closed H1 Wilder ATR14 provide adequate coverage of both directions and locally quiet rolling hours when the M5 scale has just one quiet hour? Assess the frozen score separately.",
+              "stop": "H1 ranking requires all three within-month AUCs strictly above 0.5 every year and one-sided 95 percent lower bounds above 0.5 for all three pooled, in 2024 and in at least one common earlier year. Report coverage separately. Do not select scale or thresholds on ranking. Diagnostic only. No update to production targets, model call, fitting, scaling, DEV, TEST, trading or promotion.",
+              "support": "For H1 geometry require at least 100 outcomes over at least 8 distinct UTC weeks per class per year for quiet versus active, UP and DOWN occurrence versus absence individually, first UP and first DOWN, neither and both hits, and after each sign of the earlier 15-minute move an opposite hit versus no opposite hit. Require causal context and exact replay. Insufficient coverage leaves geometry unresolved independently of ranking.",
+              "uncertainty": "Use 10000 paired moving four-week samples within years with seed 20261221. Preserve all overlapping issues and identical resampled weeks across comparisons. Require estimable bounds for ranking."
+            },
             "fresh_score_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001/RESULT.json",
               "sha256": "d6d2f9b61d9dfc0bd075125713370665388ffb5f8a29299b48934a7afa99f2b3"
