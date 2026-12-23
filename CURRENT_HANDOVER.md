@@ -32,27 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH_ALIGNMENT 001](gx1/audit/native_m5_post_hit_fresh_alignment_v1.py)
-fullført og forbrukt. Kravet til første side fra nå feilet i 2024.
-Også FRESH_SCORE er forkastet. Ved 49,88 % faktiske OPP valgte
-forsøket OPP i 71,62 % av entydige timer. Ingen ny terskel eller
-opptrapping til flere epoker.
+**Nyeste kontroll.** [FRESH_BRIDGE 001](gx1/audit/native_m5_post_hit_fresh_bridge_v1.py)
+fullført og forbrukt. Fra nå til +60 min hadde best rangering i
+alle tre år. Vi kunne ikke fastslå hvilken forskjell som betyr
+mest i 2024. Ingen endring i modell, treningsmål eller FLAT.
 
-**Neste kontroll.** [FRESH_BRIDGE 001](gx1/audit/native_m5_post_hit_fresh_bridge_v1.py)
-måler den samme lagrede prognosen på tre fasiter. A er retning
-fra +5 til +60. B er retning fra nå til +60. C er første treff fra
-nå. Bekreft A og C mot de 36 opprinnelige månedene før måling
-på felles M5-rader med alle tre retninger kjent. Lik sluttkurs er
-en egen kategori. Behold begge bevegelser, ukjent rekkefølge,
-ufullstendige timer og lokal FLAT adskilt.
-
-**Krav låst før måling.** For AUC innen måned er tap ved flytting
-av startkurs A−B. Tap ved endret hendelse er B−C. Mål forskjellen
-2B−A−C med 10 000 parede fireukerstrekk. Krev positivt totalt tap
-og samme fortegn på forskjellen i alle tre år og samlet. Tosidig
-95 % intervall må utelukke null samlet, i 2024 og minst ett tidligere
-år. Se fresh_bridge_gate i policy. Tilsvarende lesing tok 8,2 s.
-Ingen modellkall, tilpasning, terskelendring, DEV eller TEST.
+**Neste kontroll.** Kvalifiser en separat timeanalyse med siste
+lukkede H1-ATR14. En halv M5-ATR var større enn spennet i bare én
+av 203 187 fullt observerte timer. Hold faktorene 0,5 for rolig
+spenn og 1 for treff uendret. Forny prognosevinduet hver M5.
+Ingen terskelsøk, ny trening, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -104,6 +93,40 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Hva endrer rangeringen av samme M5-prognose?
+
+[Kontroll av startkurs og første treff](gx1/audit/native_m5_post_hit_fresh_bridge_metrics_v1.py).
+A er sluttretning fra +5 til +60. B er sluttretning fra nå til +60.
+C er første treff fra nå ved én M5-ATR. Samme kronologiske skår på
+alle tre utfall. Alle 36 måneder avstemt. Av 195 197 utstedelser
+med kjent A og C hadde 168 lik start- og sluttkurs for B.
+
+| Senere TRAIN | Felles | AUC A | AUC B | AUC C | 2B−A−C, 95 % intervall |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 65 281 | 0,5140 | 0,5171 | 0,5100 | +0,0102 [+0,0012, +0,0210] |
+| 2023 | 64 443 | 0,5196 | 0,5224 | 0,5086 | +0,0166 [+0,0035, +0,0296] |
+| 2024 | 65 305 | 0,5130 | 0,5139 | 0,5083 | +0,0065 [−0,0061, +0,0187] |
+| Samlet | 195 029 | 0,5155 | 0,5178 | 0,5090 | +0,0111 [+0,0038, +0,0186] |
+
+A og B hadde ulik retning 19 012 ganger (9,75 %). B og C var ulike
+55 875 ganger (28,65 %). Samlet A−B var −0,00227 og B−C +0,00880.
+Forskjellen mellom tapene var positiv i alle år. Intervallet
+krysset null i 2024. Stopp uten å tilskrive hovedårsaken.
+
+Av 212 508 vinduer var 9 321 ufullstendige. 40 456 komplette
+timer endte mindre enn 0,5 M5-ATR fra start. Av disse hadde
+39 187 dokumenterte bevegelser begge veier på minst én M5-ATR
+fra løpende bunn eller topp. 11 220 traff begge nivåer fra
+startkursen. 192 endte nøyaktig ved start. 187 av disse hadde
+begge lokale bevegelser og 59 traff begge nivåer fra start.
+Uklart hvilken vei som kom først i mange vinduer. Bare én time
+hadde samlet spenn inklusive start under en halv M5-ATR.
+
+Åtte tester og separat partelling over 36 syntetiske måneder.
+10 000 parede fireukerstrekk. Kilde 219581a8e, terminal 3490c3dfef10,
+resultat cdc575bcd829, SOURCE 473 og FINAL 5. 7,8 sekunder.
+Én lesing med verifikasjon av 19 kilder. Ingen nye modellkall.
 
 ### Kan den gamle prognosen skille første bevegelse fra nå?
 
