@@ -66,6 +66,8 @@ HISTORY24 = ("h24w", "h24c", "h24r")
 ROLES.update(zip(HISTORY24, boot.HISTORY24, strict=True))
 SPREAD = tuple(name.split("_")[3].lower() for name in boot.SPREAD)
 ROLES.update(zip(SPREAD, boot.SPREAD, strict=True))
+FRESH = ("freshw", "freshc")
+ROLES.update(zip(FRESH, boot.FRESH, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -245,6 +247,9 @@ def qualified(ctx):
 
 
 def make(role):
+    if role in FRESH:
+        from gx1.audit import native_m5_post_hit_fresh_plan_v1 as fresh_plan
+        return fresh_plan.make(role)
     if role in ("sread", "oread", "diread", "difit", "mread", "rread"):
         from gx1.audit import native_m5_post_hit_state_readout_v1 as state_readout
         return state_readout.make(role)
@@ -530,7 +535,10 @@ def run(binding, role, dry):
     signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role == "rread":
+        if role in FRESH:
+            from gx1.audit import native_m5_post_hit_fresh_training_v1 as fresh
+            out = fresh.measure(p, guard)
+        elif role == "rread":
             from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
             out = rolling.measure(p, guard)
         elif role == "mread":
@@ -579,7 +587,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (24 if role == "rread" else 6 if role == "mread" else 3 if role == "difit" else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (6 if role in FRESH else 24 if role == "rread" else 6 if role == "mread" else 3 if role == "difit" else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -677,7 +685,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread"):
+        if role in FRESH + TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread"):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)

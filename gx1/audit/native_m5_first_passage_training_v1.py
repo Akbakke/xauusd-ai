@@ -134,6 +134,12 @@ def manifest(models, opts, cursor, contract):
             from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
             bound = fold.recipe(role in ("f22r", "h22r"), history=role in ("h22_mechanics", "h22r"))
             need(set(models) == {"sequence"}, "FOLD22_SEQUENCE_ONLY")
+        if role == "fresh_mechanics":
+            from gx1.audit import native_m5_post_hit_fresh_training_v1 as fresh
+
+            bound = fresh.recipe()
+            need(set(models) == {"control_sequence", "sequence"}
+                 and all(hasattr(m.readout, "fresh") for m in models.values()), "FRESH_PAIR")
         need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
     return dict(cursor=cursor, contract=contract, owners=owners, recipe=bound)
 
@@ -410,7 +416,7 @@ def family_contact(backbone, changed, cursor):
     return local, mtf
 
 
-def apply_step(model, opt, cursor):
+def apply_step(model, opt, cursor, *, separate_fresh=False):
     pairs = [(n, p) for n, p in model.named_parameters() if p.grad is not None]
     need(
         pairs and all(allowed(k) and v.requires_grad for k, v in pairs),
@@ -433,8 +439,21 @@ def apply_step(model, opt, cursor):
             if not k.startswith("readout."):
                 v.grad = None
     before = {n: v.detach().clone() for n, v in pairs if n in live}
+    params = opt.param_groups[0]["params"]
+    extra = {}
+    if separate_fresh:
+        # Even a detached auxiliary head changes the original update if clipped jointly.
+        fresh = {n: v for n, v in pairs if n.startswith("readout.fresh.")}
+        need(set(fresh) == {"readout.fresh.weight", "readout.fresh.bias"}, "FRESH_GRADS")
+        ids = {id(v) for v in fresh.values()}
+        main = [v for v in params if id(v) not in ids]
+        need(len(ids) == len(params) - len(main) == 2, "FRESH_OWNERS")
+        extra["fresh_norm_before_clip"] = float(torch.nn.utils.clip_grad_norm_(
+            list(fresh.values()), CLIP, error_if_nonfinite=True, foreach=False
+        ))
+        params = main
     norm = torch.nn.utils.clip_grad_norm_(
-        opt.param_groups[0]["params"], CLIP, error_if_nonfinite=True, foreach=False
+        params, CLIP, error_if_nonfinite=True, foreach=False
     )
     opt.step()
     delta = torch.stack(
@@ -451,8 +470,14 @@ def apply_step(model, opt, cursor):
     families, mtf = [], []
     if hasattr(model, "backbone") and cursor > 1:
         families, mtf = family_contact(model.backbone, changed, cursor)
+    if separate_fresh:
+        extra["fresh_active"] = len(live.intersection(fresh))
+        extra["fresh_changed"] = len(changed.intersection(fresh))
+        live.difference_update(fresh)
+        changed.difference_update(fresh)
     opt.zero_grad(set_to_none=True)
     return dict(
+        **extra,
         norm_before_clip=float(norm),
         active=len(live),
         changed=len(changed),

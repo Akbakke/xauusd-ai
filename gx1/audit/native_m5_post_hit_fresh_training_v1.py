@@ -1,0 +1,431 @@
+"""Three chronological paired rehearsals with exact detached-control replay."""
+
+import json
+import time
+
+import numpy as np
+import torch
+
+from gx1.audit import native_m5_post_hit_fresh_initial_v1 as initial
+from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
+from gx1.audit import native_m5_post_hit_signed_pilot_v1 as signed
+from gx1.models import native_m5_fresh_first_v1 as fresh
+
+a, w, post, ten, need, read = fold.a, fold.w, fold.post, fold.ten, fold.need, fold.read
+KEYS = signed.KEYS
+FILES = {key: f"FRESH_{key[:4]}.npz" for key in initial.CONTROLS}
+
+
+def checkpoint(key):
+    return FILES[key]
+
+
+def recipe():
+    return dict(
+        ten.recipe(False),
+        role="fresh_mechanics",
+        arms=list(KEYS),
+        versions=["detached", "shared"],
+        fresh=fresh.FUNCTION,
+        order="Original four chronological F22W, F23W and F24W groups. Reset each fold to its own INITIAL and pair each dropout draw.",
+        change="Both add first_nll per nominal 256 on fused M5. Only sequence backpropagates it through hidden.",
+        fresh_clip=w.CLIP,
+        checks="Separate norm clipping for the fresh head. One AdamW per arm. Match both arms at step one and recover the original detached checkpoint including moments and RNG at steps two and four.",
+    )
+
+
+def branch(model, counts):
+    dev = model.readout.weight.device
+    rng = post.rng_state(dev)
+    need(not hasattr(model.readout, "fresh"), "FRESH_ALREADY_ATTACHED")
+    model.readout.fresh = fresh.FreshFirst(model.width, counts).to(dev)
+    models, opts = signed.branch(model, w.optimizer(model))
+    need(
+        post.same_rng(rng, post.rng_state(dev))
+        and not any(o.state for o in opts.values()),
+        "FRESH_BRANCH",
+    )
+    return models, opts
+
+
+def legacy_digest(arrays, trajectory):
+    """Project the paired checkpoint onto the exact original sequence and AdamW layout."""
+    manifest = json.loads(arrays["manifest"].tobytes())
+    names = manifest["owners"][KEYS[0]]
+    need(
+        names == manifest["owners"][KEYS[1]]
+        and names[-2:] == ["readout.fresh.weight", "readout.fresh.bias"],
+        "FRESH_OWNERS",
+    )
+    original = dict(
+        cursor=manifest["cursor"],
+        contract=trajectory,
+        owners={"sequence": names[:-2]},
+        recipe=trajectory["post_hit_recipe"],
+    )
+    result = {k: v for k, v in arrays.items() if k.startswith("rng_")}
+    result["manifest"] = np.frombuffer(w.f.h.encoded(original), dtype=np.uint8)
+    prefix = KEYS[0] + "_"
+    for key, value in arrays.items():
+        if not key.startswith(prefix):
+            continue
+        name = key[len(prefix) :]
+        if name.startswith(a.base.state_key("readout.fresh.")):
+            continue
+        if name.startswith("adam_") and int(name.split("_")[1]) >= len(names) - 2:
+            continue
+        result["sequence_" + name] = value
+    return w.digest(result)
+
+
+def apply(model, opt, cursor, report):
+    head = model.readout
+    weights = (head.opposite.weight, head.close_weight, head.fresh.weight)
+    before = [v.detach().clone() for v in weights]
+    need(
+        all(v.grad is not None and v.grad.count_nonzero() for v in weights),
+        "FRESH_HEAD_GRADIENT",
+    )
+    metrics = w.apply_step(model, opt, cursor, separate_fresh=True)
+    for v, prior in zip(weights, before, strict=True):
+        state = opt.state[v]
+        need(
+            state["step"].item() == cursor
+            and not torch.equal(v, prior)
+            and state["exp_avg"].count_nonzero()
+            and state["exp_avg_sq"].count_nonzero(),
+            "FRESH_HEAD_UPDATE",
+        )
+    for k in ("norm_before_clip", "active", "changed"):
+        report[k] = metrics.pop("fresh_" + k)
+    return metrics
+
+
+def update(models, opts, data, cursor, index, size):
+    need(tuple(models) == KEYS == tuple(opts), "FRESH_ARM_ORDER")
+    dev = models["sequence"].readout.weight.device
+    totals = {k: np.zeros(3) for k in KEYS}
+    reports = {k: dict(loss=0.0, hidden_norm=0.0) for k in KEYS}
+    contacts, support = {}, 0
+    for model in models.values():
+        model.train()
+    labels = data[2][-1][index * a.B : index * a.B + size]
+    counts = torch.bincount(labels.long() + 1, minlength=3).tolist()
+    need(len(labels) == size and counts[0] < size, "FRESH_SUPPORT")
+    for j, (_, features, y, clock) in enumerate(
+        w.batches(*data, index, dev, expected_rows=size, sequence_only=True)
+    ):
+        support += int(a.risk._observed(y[0], y[1], clock)[0].sum())
+        rng = post.rng_state(dev)
+        after = None
+        for key, model in models.items():
+            shared = key == "sequence"
+            if shared:
+                post.reset_rng(rng, dev)
+            out, hidden = model(**features)
+            costs = post.path.terms(out, *y[:5], clock, nominal_batch_rows=a.B)
+            terms = torch.stack(costs)
+            logit = model.readout.fresh(hidden[:, 0], shared=shared)
+            extra = fresh.first_nll(logit, y[5], nominal_batch_rows=a.B)
+            (grad,) = torch.autograd.grad(
+                extra, hidden, retain_graph=True, allow_unused=True
+            )
+            need((grad is not None) == shared, "FRESH_ROUTE")
+            report = reports[key]
+            if shared:
+                need(
+                    torch.isfinite(grad).all()
+                    and not grad[:, 1:].count_nonzero()
+                    and not grad[y[5] < 0].count_nonzero(),
+                    "FRESH_MASK",
+                )
+                report["hidden_norm"] += float(grad.square().sum())
+            if cursor == 3 and j == 0:
+                contacts[key] = dict(
+                    opposite=post.contact(model, costs.opposite),
+                    close=post.contact(model, costs.close),
+                )
+            if shared and cursor == 3 and "contact" not in report and (y[5] >= 0).any():
+                report["contact"] = post.contact(model, extra)
+            loss = terms.sum() + extra
+            need(torch.isfinite(loss), "FRESH_LOSS")
+            loss.backward()
+            totals[key] += terms.detach().cpu().numpy()
+            report["loss"] += float(extra.detach())
+            if shared:
+                need(post.same_rng(after, post.rng_state(dev)), "FRESH_PAIRED_RNG")
+            else:
+                after = post.rng_state(dev)
+            del out, hidden, costs, terms, logit, extra, grad, loss
+    reports["sequence"]["hidden_norm"] **= 0.5
+    need(
+        support > 0
+        and all(r["loss"] > 0 for r in reports.values())
+        and (reports["sequence"]["hidden_norm"] > 0) == (cursor > 1)
+        and ("contact" in reports["sequence"]) == (cursor == 3),
+        "FRESH_TRANSITION",
+    )
+    arms = {k: apply(m, opts[k], cursor, reports[k]) for k, m in models.items()}
+    if cursor == 1:
+        left, right = KEYS
+        need(
+            np.array_equal(totals[left], totals[right])
+            and reports[left] == reports[right]
+            and arms[left] == arms[right],
+            "FRESH_FIRST_STEP",
+        )
+    return dict(
+        cursor=cursor,
+        support=support,
+        losses={k: v.tolist() for k, v in totals.items()},
+        arms=arms,
+        contacts=contacts,
+        fresh=reports,
+        fresh_support=counts,
+    )
+
+
+def check_step(step, reference):
+    """Compare the original part of the detached arm with its historical WARM."""
+    actual = {k: step[k] for k in ("cursor", "support", "visit", "support_by_loss")}
+    for k in ("losses", "arms", "contacts"):
+        actual[k] = {"sequence": step[k][KEYS[0]]} if step[k] else {}
+    need(actual == reference, "FRESH_HISTORICAL_STEP")
+
+
+def snapshot(models, opts, cursor, tr, original):
+    arrays = w.snapshot(models, opts, cursor, tr)
+    if cursor == 1:
+        left, right = (
+            w.digest(
+                {
+                    k[len(arm) + 1 :]: v
+                    for k, v in arrays.items()
+                    if k.startswith(arm + "_")
+                }
+            )
+            for arm in KEYS
+        )
+        need(left == right, "FRESH_IDENTICAL_STEP")
+    else:
+        expected = original[
+            "checkpoint_sha256" if cursor == post.RESUME else "final_sha256"
+        ]
+        need(
+            legacy_digest(arrays, original["trajectory"]) == expected,
+            "FRESH_HISTORICAL_STATE",
+        )
+        need(
+            any(
+                not torch.equal(v, u)
+                for (k, v), u in zip(
+                    models[KEYS[0]].named_parameters(),
+                    models[KEYS[1]].parameters(),
+                    strict=True,
+                )
+                if v.requires_grad and not k.startswith("readout.")
+            ),
+            "FRESH_SHARED_CHANGE",
+        )
+    return arrays
+
+
+def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
+    tr = p["trajectory"]
+    cold = previous is not None
+    page = p["pages"][key[:4]]
+    models, opts = branch(
+        model, torch.tensor([page["down"], page["up"]], dtype=torch.long)
+    )
+    visits = fold.visits(p["schedules"][key], False, cut=int(key[:4]))
+    original = read(tr["controls"][key])
+    need(
+        w.digest(a.state_arrays(model))
+        == tr["fresh_sha256"][key]
+        == baseline["fresh_sha256"]
+        and visits == tr["visits"][key] == original["trajectory"]["visits"]
+        and original["trajectory"]["initial_sha256"] == tr["initial_sha256"][key],
+        "FRESH_START",
+    )
+    name = checkpoint(key)
+    saved = None
+    if cold:
+        item = previous["outputs"][name]
+        need(item["arrays"] == p["inputs"][name], "FRESH_COLD_INPUT")
+        arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
+        saved = previous["checkpoint_sha256"][key]
+        w.restore(models, opts, arrays, post.RESUME, tr, saved)
+        need(
+            legacy_digest(arrays, original["trajectory"])
+            == original["checkpoint_sha256"],
+            "FRESH_COLD_CONTROL",
+        )
+        del arrays
+    steps, times = [], []
+    for cursor, visit in enumerate(visits, 1):
+        if cold and cursor <= post.RESUME:
+            continue
+        start = time.monotonic()
+        _, _, year, index, size = visit
+        data = partition(key, year)
+        row = baseline["years"][str(year)]
+        support = fold.epoch.support(data[2][:5], data[3], index, size)
+        need(support == row["support"][index], "FRESH_ORIGINAL_SUPPORT")
+        step = update(models, opts, data, cursor, index, size)
+        del data
+        need(
+            step["fresh_support"] == row["fresh"]["support"][index],
+            "FRESH_BATCH_SUPPORT",
+        )
+        step.update(visit=visit, support_by_loss=support)
+        check_step(step, original["steps"][cursor - 1])
+        steps.append(step)
+        if cursor == 1:
+            snapshot(models, opts, cursor, tr, original)
+        if cursor == post.RESUME:
+            arrays = snapshot(models, opts, cursor, tr, original)
+            saved = w.digest(arrays)
+            item = outputs[name] = a.save(p, name, arrays)
+            keys = tuple(arrays)
+            del arrays
+            need(
+                w.digest(a.load_named(item["arrays"], guard, keys)) == saved,
+                "FRESH_SAVE",
+            )
+        torch.cuda.synchronize()
+        times.append(time.monotonic() - start)
+        print("FRESH", key, cursor, year, index, size, round(times[-1], 2), flush=True)
+    final = w.digest(snapshot(models, opts, cursor, tr, original))
+    need(
+        saved and saved != final and cursor == 4 and len(steps) == p["updates_per_arm"],
+        "FRESH_FOLD",
+    )
+    report = dict(
+        steps=steps,
+        step_seconds=times,
+        cursor=cursor,
+        checkpoint_sha256=saved,
+        final_sha256=final,
+        rows=sum(s["visit"][-1] for s in steps),
+    )
+    if cold:
+        post.require_replay(
+            dict(report, trajectory=tr),
+            dict(previous["folds"][key], trajectory=previous["trajectory"]),
+        )
+    return report
+
+
+def measure(p, guard):
+    role, tr = p["role"], p["trajectory"]
+    cold = role == "freshc"
+    need(
+        role in ("freshw", "freshc")
+        and not p["full_epoch"]
+        and tr["post_hit_recipe"] == recipe()
+        and tr["initial_sha256"] == p["initial_sha256"]
+        and p["updates_per_arm"] == (2 if cold else 4)
+        and set(tr["visits"]) == set(tr["controls"]) == set(FILES),
+        "FRESH_ROLE",
+    )
+    baseline = read(tr["initial_result"])["arms"]
+    previous = read(p["previous_result"]) if cold else None
+    provider = initial.prefix.s.check.load_provider(p, "archive", guard)
+    starts = read(p["starts"])["starts"]
+    side = a.load_named(p["inputs"]["fresh"], guard, ("side",))["side"]
+    first = p["axes"]["2021"]["first_source_row"]
+    need(
+        side.dtype == np.int8 and side.shape == (p["pages"]["2024"]["rows"],),
+        "FRESH_LABELS",
+    )
+    models = {}
+    for key in FILES:
+        page = p["pages"][key[:4]]
+        need(
+            initial.digest(side[: page["rows"]])
+            == page["side_sha256"]
+            == baseline[key]["side_sha256"],
+            "FRESH_SIDE_HASH",
+        )
+        a.reset()
+        model, before = initial.init.cold.restore(p, key, starts[key], guard, provider)
+        need(
+            w.digest(before) == tr["initial_sha256"][key]
+            and not model.training
+            and not torch.cuda.is_initialized(),
+            "FRESH_CPU",
+        )
+        models[key] = model
+        del before, model
+    dev = torch.device(
+        initial.cuda.core.future_cuda_seed_and_runtime(
+            dict(recipe=dict(seed=initial.init.base.SEED), metadata=p["metadata"])
+        )["device"]
+    )
+    torch.set_num_threads(1)
+    rng = post.rng_state(dev)
+    records = read(p["label_result"])["years"]
+    cache, opened = {}, []
+
+    def partition(key, year):
+        if year not in cache:
+            need(year not in opened, "FRESH_REREAD")
+            cache.clear()
+            cache[year] = initial.init.partition(
+                p, guard, year, records[str(year)], provider
+            )
+            opened.append(year)
+        item = p["schedules"][key][year - 2021]
+        rows, y, clock = initial.prefix.partition(
+            cache[year], item, provider, int(key[:4])
+        )
+        labels = side[item["first"] - first : item["stop"] - first]
+        need(
+            initial.digest(labels)
+            == baseline[key]["years"][str(year)]["fresh"]["side_sha256"],
+            "FRESH_ANNUAL_LABELS",
+        )
+        return provider, dict(source_rows=rows), (*y, torch.from_numpy(labels)), clock
+
+    outputs, folds = {}, {}
+    for key in FILES:
+        post.reset_rng(rng, dev)
+        folds[key] = rehearsal(
+            p,
+            guard,
+            key,
+            models.pop(key).to(dev),
+            baseline[key],
+            previous,
+            outputs,
+            partition,
+        )
+    peak = torch.cuda.max_memory_reserved()
+    updates = sum(len(f["steps"]) for f in folds.values()) * len(KEYS)
+    need(
+        opened == p["years"] == list(initial.prev.YEARS)
+        and set(outputs) == set(p["output_names"])
+        and updates == (12 if cold else 24)
+        and 0 < peak <= initial.cuda.core.LARGER_VRAM_MAX,
+        "FRESH_COMPLETE",
+    )
+    return dict(
+        role=role,
+        trajectory=tr,
+        folds=folds,
+        cursor=4,
+        updates_per_arm=p["updates_per_arm"],
+        optimizer_updates=updates,
+        outputs=outputs,
+        rows=sum(f["rows"] for f in folds.values()),
+        checkpoint_sha256={k: f["checkpoint_sha256"] for k, f in folds.items()},
+        final_sha256={k: f["final_sha256"] for k, f in folds.items()},
+        replay_exact=cold,
+        full_epoch=False,
+        cuda_peak_reserved_bytes=peak,
+        dev_scored=False,
+        test_data_used=False,
+        economic_edge_proven=False,
+        selection=False,
+        scaling_authorized=False,
+    )

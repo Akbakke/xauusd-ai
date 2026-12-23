@@ -37,12 +37,14 @@ er fullført og forbrukt. Alle tre kronologiske startmodeller besto
 uten vektoppdateringer. To like utganger delte én sekvensberegning.
 Gamle tap, gradienter, representasjoner og støttetall var identiske.
 
-**Neste kontroll.** Bind én samlet WARM og separat COLD i ny prosess
-for alle tre startene. Krev identisk første oppdatering. Kontroller
-at kun forsøket får ny gradient inn i sekvensen etter nullstart.
-Lagre ved steg 2 og gjenskap steg 3 og 4 eksakt, inkludert AdamW og
-tilfeldighetsgeneratorene. Egen plan per jobb. Fastsett målekrav og
-stoppkriterier før ny tilpasning. Ingen skalering.
+**Låst kontroll.** [FRESHW 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+kjører tre startmodeller med to varianter og fire steg hver.
+Krev likt første steg, separat klipping, og etterpå ny gradient
+inn i sekvensen kun i forsøket. Kontrollens opprinnelige del skal
+være identisk med F22W, F23W og F24W ved steg 2 og 4. Ta vare på
+tilstanden ved steg 2 for separat gjenopptak. Først etter godkjent
+WARM får FRESHC 001 egen plan og ny prosess. Stopp ved avvik.
+Ingen full epoke eller skalering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
