@@ -8,6 +8,7 @@ if __name__ == "__main__":
     FIREWALL = install_native_m5_direction_io_firewall()
 
 import sys
+from pathlib import Path
 import numpy as np
 from gx1.audit import native_m5_post_hit_past_move_v1 as prev
 from gx1.audit import native_m5_post_hit_paired_holm_v1 as holm
@@ -58,10 +59,41 @@ def protocol():
     )
 
 
-def plan():
+SIZE_NAME = "M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001"
+SIZE_ROOT = h.EVIDENCE / SIZE_NAME
+SIZE_QUALIFICATION = h.EVIDENCE / (SIZE_NAME + "_SOURCE_QUALIFICATION.json")
+SIZE_PARENT = dict(
+    path=str(
+        h.EVIDENCE
+        / "M5_FIRST_PASSAGE_POST_HIT_CLOCK_PROJECT_20261223_001"
+        / "TERMINAL.json"
+    ),
+    sha256="3a9a499dde33557d2687895dd6f0e6d0f181bb518b0629ab22b7a601a11536b9",
+)
+
+
+def size_protocol():
+    return dict(
+        scope="MOVE_SIZE 001. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+        source="Original 2009-24 M5 prefix for the causal Wilder ATR14 at issue. Same 2022-24 forecasts and +5/+60 labels, no later data. No value chosen on model performance.",
+        bands="Absolute net change <0.5, [0.5,1), >=1 M5 ATR. Equal separate. Next whole M5 high-low separately at same cutoffs. Known endpoints survive a missing interior but an incomplete path cannot be called quiet. Count both sides hit in known order and same-bar ambiguity separately.",
+        primary="Does excess UP persist among >=1 ATR unequal endpoints in 2024? Require point and paired 2.5 percentile strictly positive. Missing support unresolved. Other estimates descriptive. No future size or range available at issue.",
+        support=blocks.protocol()["support"],
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        block_weeks=blocks.BLOCK,
+    )
+
+
+def plan(*, size=False):
+    name, qual, specification = (
+        (SIZE_NAME, SIZE_QUALIFICATION, size_protocol())
+        if size
+        else (NAME, QUALIFICATION, protocol())
+    )
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q, policy = read(ref(QUALIFICATION)), read(ref(h.POLICY))
+    q, policy = read(ref(qual)), read(ref(h.POLICY))
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     prog = goal["direction_program"]
     lane = pool.scored.check.closed(policy, prev.NAME, PARENT)
@@ -73,9 +105,9 @@ def plan():
     labels.check_result(records, raw)
     folds, inputs, evidence = pool.folds(policy)
     need(
-        q["name"] == NAME
+        q["name"] == name
         and q["source_commit"] == head
-        and q["protocol"] == protocol()
+        and q["protocol"] == specification
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and q["sources"]
@@ -113,9 +145,35 @@ def plan():
             link["final_archive"], link["plan"], "FINAL", name=job.NAME
         )
     spec = raw["source_spec"]
-    parts = spec["parts"][-4:]
-    need(spec["cutoff_ns"] == decade.END and len(parts) == 4, "MOVE_PRIOR_SOURCE")
-    for y, part in enumerate(parts, 2021):
+    start = 2009 if size else 2021
+    parts = spec["parts"][start - 2025 :]
+    need(
+        spec["cutoff_ns"] == decade.END and len(parts) == 2025 - start,
+        "MOVE_PRIOR_SOURCE",
+    )
+    parent = PARENT
+    if size:
+        parent = SIZE_PARENT
+        evidence.extend(
+            lane[k] for k in ("terminal", "plan", "result", "final_archive")
+        )
+        lane = pool.scored.check.closed(
+            policy, Path(parent["path"]).parent.name, parent
+        )
+        need(
+            lane["result"] == goal["evidence"]["post_hit_clock_project"]["result"]
+            and parent == policy["current_work"]["latest_terminal"]
+            and labels.a.first.hit.THRESHOLD == 0.5
+            and labels.native.EMA50_200_ATR_PERIOD == 14,
+            "SIZE_CONTEXT",
+        )
+        diag.context.archive_verified(
+            lane["final_archive"],
+            lane["plan"],
+            "FINAL",
+            name=Path(parent["path"]).parent.name,
+        )
+    for y, part in enumerate(parts, start):
         key = f"year={y}"
         x = raw["inputs"][key]
         need(
@@ -127,15 +185,15 @@ def plan():
         inputs[key] = x
     return dict(
         old,
-        name=NAME,
+        name=name,
         source_commit=head,
-        protocol=protocol(),
-        qualification=ref(QUALIFICATION),
-        parent_terminal=PARENT,
+        protocol=specification,
+        qualification=ref(qual),
+        parent_terminal=parent,
         parent_plan=lane["plan"],
         parent_result=lane["result"],
         parent_final=lane["final_archive"],
-        output_root=str(ROOT),
+        output_root=str(h.EVIDENCE / name),
         expected_boot=read(q["host_observation"])["boot"],
         inputs=inputs,
         source_spec=dict(spec, parts=parts),
@@ -420,12 +478,193 @@ def measure(p, guard):
     )
 
 
+def size_bands(t, ohlc, issue, atr, side, state):
+    """Separate the next bar, net movement, and order of material excursions after the +5 close."""
+    need(
+        atr.shape == issue.shape
+        and np.isfinite(atr).all()
+        and (atr > 0).all()
+        and np.array_equal(side, sign_at(t, ohlc[:, 3], issue + BAR, issue + HOUR)),
+        "SIZE_ENDPOINTS",
+    )
+    grid = issue[:, None] + BAR * np.arange(1, 13)
+    idx = np.minimum(np.searchsorted(t, grid), len(t) - 1)
+    seen = t[idx] == grid
+    complete = seen.all(1)
+    a = ohlc[idx[:, 0], 3]
+    amount = abs(ohlc[idx[:, -1], 3] - a)
+    span = ohlc[idx[:, 0], 1] - ohlc[idx[:, 0], 2]
+
+    def bins(v, ok):
+        return np.where(ok, (v >= atr * 0.5).astype(int) + (v >= atr), -1)
+
+    high, low = ohlc[idx[:, 1:], 1], ohlc[idx[:, 1:], 2]
+    plus = high - a[:, None] >= atr[:, None] * 0.5
+    minus = a[:, None] - low >= atr[:, None] * 0.5
+
+    def lead(mask):
+        return np.where(mask.any(1), mask.argmax(1), 12)
+
+    u, d = lead(plus), lead(minus)
+    ordered = np.isin(state, [5, 6])
+    need(
+        np.array_equal(
+            ordered[complete], ((u != d) & (np.maximum(u, d) < 12))[complete]
+        )
+        and np.array_equal((state == 3)[complete], ((u == d) & (u < 12))[complete]),
+        "SIZE_ORDER",
+    )
+    return dict(
+        net=bins(amount, side >= 0),
+        bar=bins(span, seen[:, 0]),
+        complete=complete,
+        quiet_path=complete
+        & (np.maximum(high.max(1), a) - np.minimum(low.min(1), a) < 0.5 * atr),
+    )
+
+
+def size_panel(d, b, take, slots=None, wt=None):
+    mask = take & (d["side"] > 0)
+    gap = d["recent"][mask]
+    up = d["side"][mask] == 1
+    out = pool.scored.score.binary(gap, up)
+    out.update(
+        ordered=int(np.count_nonzero(mask & np.isin(d["state"], [5, 6]))),
+        simultaneous=int(np.count_nonzero(mask & (d["state"] == 3))),
+        complete=int(np.count_nonzero(mask & b["complete"])),
+        quiet_path=int(np.count_nonzero(mask & b["quiet_path"])),
+        next_bar_counts=np.bincount(b["bar"][mask], minlength=3).tolist(),
+    )
+    if wt is not None:
+        support = blocks.counts(gap, up, slots[mask])
+        out.update(support=support, interval=None)
+        if support["supported"]:
+
+            def sums(z=None):
+                return wt @ np.bincount(slots[mask], weights=z, minlength=wt.shape[1])
+
+            n = sums()
+            if (n > 0).all():
+                out["interval"] = blocks.summary(
+                    out["up_bias"], sums((gap > 0).astype(float) - up) / n, test=False
+                )
+    return out
+
+
+def size_decision(pages):
+    x = pages["2024"]["bands"]["large"]
+    ci = x["interval"]
+    if ci is None or not x["support"]["supported"]:
+        return dict(status="UNRESOLVED")
+    return dict(
+        status="UP_EXCESS_ON_LARGE_MOVES"
+        if ci["lo"] > 0 and x["up_bias"] > 0
+        else "NOT_ESTABLISHED"
+    )
+
+
+def size_measure(p, guard):
+    import pandas as pd
+
+    guard["active_inputs"] = [x["path"] for x in p["source_spec"]["parts"]]
+    source.checked_inputs(p)
+    bars, prices, decoded = source.read_source(p)
+    source.checked_inputs(p)
+    guard["active_inputs"] = []
+    t = bars + BAR
+    need(
+        len(t) == decoded == 1109657 and t[-1] < decade.END and (np.diff(t) > 0).all(),
+        "SIZE_CLOCK",
+    )
+    atr = labels.native.wilder_atr(
+        *(pd.Series(prices[:, i]) for i in (1, 2, 3)), 14
+    ).to_numpy()
+    pages = {}
+    for key, entry in p["folds"].items():
+        d = a.load_named(p["inputs"][entry["file"]], guard, pool.first.KEYS)
+        issue, rows = d["issue"], d["rows"]
+        need(
+            decade.year_axis(key, rows, issue) == entry["axis"]
+            and np.array_equal(t[rows], issue)
+            and pool.scored.tables(d, int(key)) == read(entry["result"])["table"],
+            "SIZE_REPLAY",
+        )
+        b = size_bands(t, prices, issue, atr[rows], d["side"], d["state"])
+        _, slots, wt = pool.stratified([issue])
+        takes = dict(
+            all=np.ones(len(issue), bool),
+            small=b["net"] == 0,
+            middle=b["net"] == 1,
+            large=b["net"] == 2,
+        )
+        bands = {k: size_panel(d, b, v, slots, wt) for k, v in takes.items()}
+        months = {}
+        for m, sl in w._issue_months(issue, int(key)).items():
+            take = np.zeros(len(issue), bool)
+            take[sl] = True
+            months[m] = {n: size_panel(d, b, v & take) for n, v in takes.items()}
+        fold = read(entry["plan"])
+        groups = {
+            k: size_panel(d, b, take & takes["large"], slots, wt)
+            for k, take in blocks.masks(d, fold["cuts"], fold["limits"])
+            if k.startswith("regime_")
+        }
+        need(
+            len(groups) == 4
+            and len(months) == 12
+            and bands["all"]["n"]
+            == sum(bands[k]["n"] for k in ("small", "middle", "large"))
+            and sum(g["n"] for g in groups.values()) == bands["large"]["n"],
+            "SIZE_TOTALS",
+        )
+        pages[key] = dict(
+            bands=bands,
+            months=months,
+            large_regimes=groups,
+            rows=len(rows),
+            unknown=int((d["side"] < 0).sum()),
+            equal=int((d["side"] == 0).sum()),
+            equal_ordered=int(((d["side"] == 0) & np.isin(d["state"], [5, 6])).sum()),
+            next_bar=np.bincount(b["bar"] + 1, minlength=4).tolist(),
+        )
+    need(
+        set(pages) == {"2022", "2023", "2024"}
+        and not guard["denied_attempts"]
+        and h.current_live_boot() == p["expected_boot"]
+        and set(guard["physical_payload_opens"])
+        == {v["path"] for v in p["inputs"].values()},
+        "SIZE_COMPLETE",
+    )
+    return dict(
+        pages=pages,
+        decision=size_decision(pages),
+        model_forwards=0,
+        optimizer_updates=0,
+        training_authorized=False,
+        selection=False,
+        dev_scored=False,
+        dev_fit=False,
+        test_data_used=False,
+        scaling_authorized=False,
+        independent_confirmation=False,
+        economic_edge_proven=False,
+    )
+
+
 if __name__ == "__main__":
+    size = sys.argv[1:] == ["size", "run"]
+    if size:
+        sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "MOVE_PRIOR_ENTRY")
-    q = read(ref(QUALIFICATION))
+    q = read(ref(SIZE_QUALIFICATION if size else QUALIFICATION))
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "MOVE_PRIOR_BOOT")
-    diag.execute(NAME, PARENT, plan, measure, FIREWALL)
+    if size:
+        diag.execute(
+            SIZE_NAME, SIZE_PARENT, lambda: plan(size=True), size_measure, FIREWALL
+        )
+    else:
+        diag.execute(NAME, PARENT, plan, measure, FIREWALL)

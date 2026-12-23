@@ -62,3 +62,44 @@ def test_paired_error_sign_and_recent_year_stops():
     verdict = j.comparison(pages)
     assert verdict["reference_vs_prior"]["status"] == "UNRESOLVED"
     assert verdict["sequence_vs_reference"]["stops"] == ["2024_brier_bound"]
+
+
+def test_size_separates_flat_start_large_round_trip_missing_path_and_band_edges():
+    t = j.BAR * np.arange(1, 13)
+    x = np.full((12, 4), 100.0, float)
+    issue = np.array([0])
+    a = np.array([2.0])
+
+    def bands(y, side, state, clock=t):
+        return j.size_bands(clock, y, issue, a, np.array([side]), np.array([state]))
+
+    assert bands(x, 0, 0)["quiet_path"][0]
+    x[1, 1] = 101.0
+    x[2, 2] = 99.0
+    x[-1, 3] = x[-1, 1] = 100.1
+    b = bands(x, 1, 5)
+    assert (
+        b["bar"][0] == b["net"][0] == 0 and b["complete"][0] and not b["quiet_path"][0]
+    )
+    with pytest.raises(ValueError, match="SIZE_ORDER"):
+        bands(x, 1, 0)
+    x[1, 2] = 99.0
+    x[-1, 3] = x[-1, 1] = 101.0
+    assert bands(x, 1, 3)["net"][0] == 1
+    x[-1, 3] = x[-1, 1] = 102.0
+    assert bands(x, 1, 3)["net"][0] == 2
+    b = bands(np.delete(x, 1, axis=0), 1, 4, np.delete(t, 1))
+    assert b["net"][0] == 2 and not b["complete"][0] and not b["quiet_path"][0]
+    assert bands(x[:-1], -1, 3, t[:-1])["net"][0] == -1
+    with pytest.raises(ValueError, match="SIZE_ENDPOINTS"):
+        bands(x, 2, 3)
+
+
+def test_large_bias_needs_support_and_positive_lower_bound():
+    item = dict(interval=dict(lo=0.0), up_bias=0.2, support=dict(supported=True))
+    pages = {"2024": dict(bands=dict(large=item))}
+    assert j.size_decision(pages)["status"] == "NOT_ESTABLISHED"
+    item["interval"]["lo"] = 0.01
+    assert j.size_decision(pages)["status"] == "UP_EXCESS_ON_LARGE_MOVES"
+    item["support"]["supported"] = False
+    assert j.size_decision(pages)["status"] == "UNRESOLVED"
