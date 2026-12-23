@@ -32,17 +32,17 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESH_PREFIX 001](gx1/audit/native_m5_post_hit_fresh_prefix_v1.py)
-er fullført og forbrukt. Alle tre TRAIN-delinger besto i én kjøring.
-Gjenbruk FRESH_FIRST.npz fra kvitteringen, 36 665 byte. Se tabellen
-nedenfor. Kun fasit og tapsberegning er kvalifisert for det nye målet.
+**Nyeste kontroll.** [FRESH_INITIAL 001](gx1/audit/native_m5_post_hit_fresh_initial_v1.py)
+er fullført og forbrukt. Alle tre kronologiske startmodeller besto
+uten vektoppdateringer. To like utganger delte én sekvensberegning.
+Gamle tap, gradienter, representasjoner og støttetall var identiske.
 
-**Låst kontroll.** [FRESH_INITIAL 001](gx1/audit/native_m5_post_hit_fresh_initial_v1.py)
-kjører alle tre kronologiske startmodeller én gang for begge armer.
-Maks 1 661 sekvensbatcher og tre kontroller på CPU. Krev samme
-representasjoner, tap og gradienter som i hver opprinnelig INITIAL.
-Sjekk utgangene fra ny M5-sluttkurs, tap og gradienter, alle fem
-tidsrammer, åtte familier og D1. Ingen oppdatering eller skalering.
+**Neste kontroll.** Bind én samlet WARM og separat COLD i ny prosess
+for alle tre startene. Krev identisk første oppdatering. Kontroller
+at kun forsøket får ny gradient inn i sekvensen etter nullstart.
+Lagre ved steg 2 og gjenskap steg 3 og 4 eksakt, inkludert AdamW og
+tilfeldighetsgeneratorene. Egen plan per jobb. Fastsett målekrav og
+stoppkriterier før ny tilpasning. Ingen skalering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -94,6 +94,24 @@ delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Før ny trening må forbedringskrav
 for første retning, skjevhet, kalibrering, begge sider og bevaring
 av øvrige utfall låses. Uavhengig bekreftelse mangler.
+
+### Startkontroll i sekvensmodellen
+
+Fryste startmodeller fra F22R, F23R og F24R. 1 661 GPU-batcher,
+424 746 radbesøk på seks årsdeler. Tre ekstra CPU-kall for kontakt.
+Begge utgangene på samme representasjon med 128 verdier. Alle
+fem tidsrammer og åtte familier, inkludert D1. Samme støtte, tap,
+gradienter og SHA for skjulte verdier som ved opprinnelig INITIAL.
+Alle rad- og tidsakser og de tre nye førstesidene avstemt mot
+FRESH_PREFIX. Maks feil i 12 nye gradientprober var 7,93 × 10⁻⁸
+avrundet opp. Krav 10⁻⁶. Ved nullstilte utgangsvekter er første
+bidrag til den delte gradienten null. WARM må vise hva som skjer
+etter den første oppdateringen. Ingen måling av forbedret retning.
+
+19 samlede tester. Kilde fdb36be98, terminal 262b8b3194b6,
+resultat fd5d50c389b0, SOURCE 454, FINAL 10. 866,5 sekunder.
+Bruk fresh_sha256 per arm fra resultatet ved montering på
+readout.fresh. Behold den originale kontrollen uendret.
 
 ### Fasit for første side fra hver ny M5-sluttkurs
 
