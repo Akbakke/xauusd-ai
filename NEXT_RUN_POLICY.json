@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_SCORE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_SCORE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001/TERMINAL.json",
-        "sha256": "561e7cde0eb53daf45fa9da6b7b35c8cafc3b1ec57ff605807790cf563dfed9e"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/TERMINAL.json",
+        "sha256": "d8ce9c820aaea7d4c508f1c4a139a79c5e418a57162ee7d6b8bde86ddbc81435"
       },
       "latest_terminal_evidence_gaps": [
-        "Failed fresh_first_gate with full required support. Weak separation, unstable monthly bias, worse preserved first-hit and reversal metrics. No scaling, DEV, selection or independent confirmation.",
-        "Reused historical TRAIN, no independent confirmation or evidence of net value."
+        "Primary lower bound in 2024 missed 0.5. Different time anchors and events. No result qualifies a model, threshold or larger run.",
+        "Reused TRAIN years only, no independent confirmation, forecast calibration or net trading result."
       ],
-      "latest_terminal_evidence_scope": "Frozen later TRAIN in 2022, 2023 and 2024. One cleared plan for the paired six final models. Score the first threshold side only on complete, unambiguous hours and measure both touches, ordered legs and previous 15 minute changes separately.",
+      "latest_terminal_evidence_scope": "Within-month AUC on 195197 matched reused TRAIN issues in 2022-24. Both original populations and all 36 months replayed before matching. All FRESH_SCORE and PAIRED years and original ROLLING_HOUR targets. No new model calls, updates or selection.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_fresh_score",
+      "latest_terminal_role": "paired_passage_post_hit_fresh_alignment",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -12913,6 +12913,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FOLD_PARTS_20261222_001/TERMINAL.json",
           "sha256": "c08dfef2a5cf2f047bce5e08b0986f2837305005c17f93bc1c5d0f04cbfe67c6"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_fresh_alignment_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/CLAIM.json",
+          "sha256": "01a89012b19edbcf772de4ab3527f993e6edca37f402c1e6c6f2c5af3c15cc17"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_FINAL.receipt.json",
+          "sha256": "83dea1dbf3b8c190042cac640393eb5af154fbda8573a47a127033217f5afc4e"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PLAN.json",
+          "sha256": "33c40556860ec77edb3cb8ef8a4d46f40991b89c94827c6443a03752d4d145f6"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PREFLIGHT.json",
+          "sha256": "789fde5feea3ea6843fd3eb6949f6bd1ca0b98d5e50beb554310999d04271ae3"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "760197f2ef0079f9a5dad871f9a93bbc56b59b325a8dcb3347c24e7fde8bb532"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/RESULT.json",
+          "sha256": "0661db206b81a5cf2aa4678155275a15a7d75d6dccc3b88388e86ebc76ac8383"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE.receipt.json",
+          "sha256": "00c73678be004c408af139ee6e6cdcc01c48a33ec39a5b2361ee69b8d8ee52a5"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/TERMINAL.json",
+          "sha256": "d8ce9c820aaea7d4c508f1c4a139a79c5e418a57162ee7d6b8bde86ddbc81435"
         },
         "training_authorized": false
       },
@@ -22158,7 +22199,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Close FRESH_SCORE for scaling. Investigate target alignment using frozen TRAIN forecasts only. Does the original chronological +5 to +60 score rank fresh UP-first outcomes on the same eligible M5 rows, or is its within-month separation confined to the delayed task? Before any new job, bind one paired replay of the three later years and existing ROLLING_HOUR targets. Reproduce both originals and all monthly counts first. Require positive within-month separation pooled, in 2024 and in an earlier year with paired whole-week uncertainty. Stop on drift, missing support or inconsistent sign. No fitting, threshold, filtering, head replacement, scaling, DEV, TEST or trading.",
+      "next_action": "Hold scaling closed. FRESH_SCORE and FRESH_ALIGNMENT failed. Retain the original chronological controls. Before any new fitting, separate the change of anchor from the change of event using frozen TRAIN outputs. Assess +0 to +60 close as a bridge between +5 to +60 and rolling first side on identical issues. Preserve both touches, ordered reversals, prior 15-minute moves, incomplete outcomes and FLAT separately. Require a new precommitted comparison and stop criteria. No threshold search, training, DEV, TEST, promotion or trades under the completed plans.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -22285,7 +22326,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Close FRESH_SCORE for scaling. Investigate target alignment using frozen TRAIN forecasts only. Does the original chronological +5 to +60 score rank fresh UP-first outcomes on the same eligible M5 rows, or is its within-month separation confined to the delayed task? Before any new job, bind one paired replay of the three later years and existing ROLLING_HOUR targets. Reproduce both originals and all monthly counts first. Require positive within-month separation pooled, in 2024 and in an earlier year with paired whole-week uncertainty. Stop on drift, missing support or inconsistent sign. No fitting, threshold, filtering, head replacement, scaling, DEV, TEST or trading.",
+        "current_milestone": "Hold scaling closed. FRESH_SCORE and FRESH_ALIGNMENT failed. Retain the original chronological controls. Before any new fitting, separate the change of anchor from the change of event using frozen TRAIN outputs. Assess +0 to +60 close as a bridge between +5 to +60 and rolling first side on identical issues. Preserve both touches, ordered reversals, prior 15-minute moves, incomplete outcomes and FLAT separately. Require a new precommitted comparison and stop criteria. No threshold search, training, DEV, TEST, promotion or trades under the completed plans.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -22457,6 +22498,10 @@
             "fresh24r_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESH24R_20261223_001/RESULT.json",
               "sha256": "1cd2c60609a784e0573d221c618744c6ea54232cd035608a8357d979adc160ca"
+            },
+            "fresh_alignment_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/RESULT.json",
+              "sha256": "0661db206b81a5cf2aa4678155275a15a7d75d6dccc3b88388e86ebc76ac8383"
             },
             "fresh_alignment_gate": {
               "endpoint": "Within-month AUC of the frozen original chronological gap on the fresh first side. Weight UTC months by positive times negative counts. Count ties as one half. Report the same gap on its original outcomes and both frozen fresh heads on fresh outcomes on the same population, with paired differences.",
@@ -63743,6 +63788,320 @@
             "test_data_used": false,
             "wall_seconds": 10420.673517821997
           },
+          "post_hit_fresh_alignment": {
+            "decision": {
+              "checks": {
+                "2022_positive": true,
+                "2023_positive": true,
+                "2024_positive": true,
+                "earlier_bound": true,
+                "latest_bound": false,
+                "pooled_bound": true,
+                "pooled_positive": true
+              },
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "latest_bound"
+              ]
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_FINAL.receipt.json",
+              "sha256": "83dea1dbf3b8c190042cac640393eb5af154fbda8573a47a127033217f5afc4e"
+            },
+            "final_members": 5,
+            "fresh_population": 195357,
+            "independent_confirmation": false,
+            "model_forwards": 0,
+            "months_above_half": {
+              "2022": {
+                "alignment": 9,
+                "control": 10,
+                "original": 8,
+                "shared": 9
+              },
+              "2023": {
+                "alignment": 8,
+                "control": 8,
+                "original": 9,
+                "shared": 8
+              },
+              "2024": {
+                "alignment": 10,
+                "control": 5,
+                "original": 11,
+                "shared": 5
+              },
+              "pooled": {
+                "alignment": 27,
+                "control": 23,
+                "original": 28,
+                "shared": 22
+              }
+            },
+            "optimizer_updates": 0,
+            "original_population": 203026,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PLAN.json",
+              "sha256": "33c40556860ec77edb3cb8ef8a4d46f40991b89c94827c6443a03752d4d145f6"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PREFLIGHT.json",
+              "sha256": "789fde5feea3ea6843fd3eb6949f6bd1ca0b98d5e50beb554310999d04271ae3"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "760197f2ef0079f9a5dad871f9a93bbc56b59b325a8dcb3347c24e7fde8bb532"
+            },
+            "replayed_months": 36,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/RESULT.json",
+              "sha256": "0661db206b81a5cf2aa4678155275a15a7d75d6dccc3b88388e86ebc76ac8383"
+            },
+            "rows": 195197,
+            "scaling_authorized": false,
+            "scope": "Within-month AUC on 195197 matched reused TRAIN issues in 2022-24. Both original populations and all 36 months replayed before matching. All FRESH_SCORE and PAIRED years and original ROLLING_HOUR targets. No new model calls, updates or selection.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE.receipt.json",
+              "sha256": "00c73678be004c408af139ee6e6cdcc01c48a33ec39a5b2361ee69b8d8ee52a5"
+            },
+            "source_commit": "e89575c27873e192d6d48bdf44551f09398157bb",
+            "source_members": 466,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/TERMINAL.json",
+              "sha256": "d8ce9c820aaea7d4c508f1c4a139a79c5e418a57162ee7d6b8bde86ddbc81435"
+            },
+            "test_data_used": false,
+            "wall_seconds": 8.184314426995115,
+            "windows": {
+              "2022": {
+                "alignment": {
+                  "auc": 0.510088550930107,
+                  "lower95": 0.5027342949972318,
+                  "pairs": 89024926,
+                  "upper95": 0.5229840107030201
+                },
+                "control": {
+                  "auc": 0.5097985871956805,
+                  "lower95": 0.5020473102730106,
+                  "pairs": 89024926,
+                  "upper95": 0.520921428284122
+                },
+                "down": 33122,
+                "down_weeks": 53,
+                "n": 65341,
+                "original": {
+                  "auc": 0.5139379052711741,
+                  "lower95": 0.5039730908968098,
+                  "pairs": 88939369,
+                  "upper95": 0.5324274031728125
+                },
+                "original_support": {
+                  "down": 33196,
+                  "down_weeks": 53,
+                  "supported": true,
+                  "up": 32145,
+                  "up_weeks": 53
+                },
+                "paired": {
+                  "control": {
+                    "delta": 0.0002899637344264683,
+                    "lower95": -0.003031002368526464,
+                    "upper95": 0.0047577701149258515
+                  },
+                  "original": {
+                    "delta": -0.003849354341067146,
+                    "lower95": -0.010290023239442798,
+                    "upper95": 0.0009831536869174407
+                  },
+                  "shared": {
+                    "delta": -0.0006117780990909649,
+                    "lower95": -0.003470138638702741,
+                    "upper95": 0.004095545797865503
+                  }
+                },
+                "shared": {
+                  "auc": 0.5107003290291979,
+                  "lower95": 0.5037947147273676,
+                  "pairs": 89024926,
+                  "upper95": 0.5218579428073851
+                },
+                "supported": true,
+                "up": 32219,
+                "up_weeks": 52
+              },
+              "2023": {
+                "alignment": {
+                  "auc": 0.5086640155081981,
+                  "lower95": 0.4988454291550718,
+                  "pairs": 86931054,
+                  "upper95": 0.518517780485439
+                },
+                "control": {
+                  "auc": 0.5084638223758337,
+                  "lower95": 0.4985319205106986,
+                  "pairs": 86931054,
+                  "upper95": 0.5186321347748852
+                },
+                "down": 32557,
+                "down_weeks": 52,
+                "n": 64510,
+                "original": {
+                  "auc": 0.5194304514429908,
+                  "lower95": 0.5029674974626296,
+                  "pairs": 86848574,
+                  "upper95": 0.5366906827355101
+                },
+                "original_support": {
+                  "down": 32440,
+                  "down_weeks": 52,
+                  "supported": true,
+                  "up": 32070,
+                  "up_weeks": 52
+                },
+                "paired": {
+                  "control": {
+                    "delta": 0.00020019313236441239,
+                    "lower95": -0.006239315055385114,
+                    "upper95": 0.006105592994983381
+                  },
+                  "original": {
+                    "delta": -0.010766435934792762,
+                    "lower95": -0.021913412313303127,
+                    "upper95": -0.0003649584093367413
+                  },
+                  "shared": {
+                    "delta": -0.0008852417687239544,
+                    "lower95": -0.00779860311557472,
+                    "upper95": 0.0050552757448916515
+                  }
+                },
+                "shared": {
+                  "auc": 0.509549257276922,
+                  "lower95": 0.49904330635162775,
+                  "pairs": 86931054,
+                  "upper95": 0.5205579887504234
+                },
+                "supported": true,
+                "up": 31953,
+                "up_weeks": 52
+              },
+              "2024": {
+                "alignment": {
+                  "auc": 0.5082594466947098,
+                  "lower95": 0.4993827917657865,
+                  "pairs": 89111962,
+                  "upper95": 0.5164171437639612
+                },
+                "control": {
+                  "auc": 0.498840228655273,
+                  "lower95": 0.48580695925824907,
+                  "pairs": 89111962,
+                  "upper95": 0.5111548074886677
+                },
+                "down": 32161,
+                "down_weeks": 53,
+                "n": 65346,
+                "original": {
+                  "auc": 0.5130161560851728,
+                  "lower95": 0.5022571691418585,
+                  "pairs": 88868249,
+                  "upper95": 0.521814697246685
+                },
+                "original_support": {
+                  "down": 31208,
+                  "down_weeks": 53,
+                  "supported": true,
+                  "up": 34138,
+                  "up_weeks": 53
+                },
+                "paired": {
+                  "control": {
+                    "delta": 0.009419218039436794,
+                    "lower95": -0.0026631108094646466,
+                    "upper95": 0.021676261878426827
+                  },
+                  "original": {
+                    "delta": -0.004756709390463021,
+                    "lower95": -0.01519362695040872,
+                    "upper95": 0.005785159626381926
+                  },
+                  "shared": {
+                    "delta": 0.006961562578994829,
+                    "lower95": -0.004680564788745523,
+                    "upper95": 0.01948740366096533
+                  }
+                },
+                "shared": {
+                  "auc": 0.501297884115715,
+                  "lower95": 0.4879722718678964,
+                  "pairs": 89111962,
+                  "upper95": 0.5138848187380403
+                },
+                "supported": true,
+                "up": 33185,
+                "up_weeks": 53
+              },
+              "pooled": {
+                "alignment": {
+                  "auc": 0.5090064456002755,
+                  "lower95": 0.5041337190083873,
+                  "pairs": 265067942,
+                  "upper95": 0.5156061297012995
+                },
+                "control": {
+                  "auc": 0.5056768011576444,
+                  "lower95": 0.4992926620232899,
+                  "pairs": 265067942,
+                  "upper95": 0.5123032108625396
+                },
+                "down": 97840,
+                "down_weeks": 158,
+                "n": 195197,
+                "original": {
+                  "auc": 0.5154308065461775,
+                  "lower95": 0.5081910938268717,
+                  "pairs": 264656192,
+                  "upper95": 0.5248238412498831
+                },
+                "original_support": {
+                  "down": 96844,
+                  "down_weeks": 158,
+                  "supported": true,
+                  "up": 98353,
+                  "up_weeks": 158
+                },
+                "paired": {
+                  "control": {
+                    "delta": 0.0033296444426311744,
+                    "lower95": -0.0011502927656893034,
+                    "upper95": 0.00901314121412252
+                  },
+                  "original": {
+                    "delta": -0.00642436094590193,
+                    "lower95": -0.01223475098060251,
+                    "upper95": -0.0009497925884799167
+                  },
+                  "shared": {
+                    "delta": 0.0018445836803606674,
+                    "lower95": -0.0025600462865925265,
+                    "upper95": 0.007533841707542681
+                  }
+                },
+                "shared": {
+                  "auc": 0.5071618619199149,
+                  "lower95": 0.5007922514608576,
+                  "pairs": 265067942,
+                  "upper95": 0.514114397466565
+                },
+                "supported": true,
+                "up": 97357,
+                "up_weeks": 157
+              }
+            }
+          },
           "post_hit_fresh_initial": {
             "batches": 1661,
             "cuda_preflight": {
@@ -81998,7 +82357,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_FRESH_SCORE_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -83400,16 +83759,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001/TERMINAL.json",
-      "sha256": "561e7cde0eb53daf45fa9da6b7b35c8cafc3b1ec57ff605807790cf563dfed9e"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/TERMINAL.json",
+      "sha256": "d8ce9c820aaea7d4c508f1c4a139a79c5e418a57162ee7d6b8bde86ddbc81435"
     },
     "latest_terminal_evidence_gaps": [
-      "Failed fresh_first_gate with full required support. Weak separation, unstable monthly bias, worse preserved first-hit and reversal metrics. No scaling, DEV, selection or independent confirmation.",
-      "Reused historical TRAIN, no independent confirmation or evidence of net value."
+      "Primary lower bound in 2024 missed 0.5. Different time anchors and events. No result qualifies a model, threshold or larger run.",
+      "Reused TRAIN years only, no independent confirmation, forecast calibration or net trading result."
     ],
-    "latest_terminal_evidence_scope": "Frozen later TRAIN in 2022, 2023 and 2024. One cleared plan for the paired six final models. Score the first threshold side only on complete, unambiguous hours and measure both touches, ordered legs and previous 15 minute changes separately.",
+    "latest_terminal_evidence_scope": "Within-month AUC on 195197 matched reused TRAIN issues in 2022-24. Both original populations and all 36 months replayed before matching. All FRESH_SCORE and PAIRED years and original ROLLING_HOUR targets. No new model calls, updates or selection.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_fresh_score",
+    "latest_terminal_role": "paired_passage_post_hit_fresh_alignment",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -83422,7 +83781,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Close FRESH_SCORE for scaling. Investigate target alignment using frozen TRAIN forecasts only. Does the original chronological +5 to +60 score rank fresh UP-first outcomes on the same eligible M5 rows, or is its within-month separation confined to the delayed task? Before any new job, bind one paired replay of the three later years and existing ROLLING_HOUR targets. Reproduce both originals and all monthly counts first. Require positive within-month separation pooled, in 2024 and in an earlier year with paired whole-week uncertainty. Stop on drift, missing support or inconsistent sign. No fitting, threshold, filtering, head replacement, scaling, DEV, TEST or trading.",
+    "next_action": "Hold scaling closed. FRESH_SCORE and FRESH_ALIGNMENT failed. Retain the original chronological controls. Before any new fitting, separate the change of anchor from the change of event using frozen TRAIN outputs. Assess +0 to +60 close as a bridge between +5 to +60 and rolling first side on identical issues. Preserve both touches, ordered reversals, prior 15-minute moves, incomplete outcomes and FLAT separately. Require a new precommitted comparison and stop criteria. No threshold search, training, DEV, TEST, promotion or trades under the completed plans.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -83745,7 +84104,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_FRESH_SCORE_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -91012,6 +91371,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FOLD_PARTS_20261222_001/TERMINAL.json",
       "sha256": "c08dfef2a5cf2f047bce5e08b0986f2837305005c17f93bc1c5d0f04cbfe67c6"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_fresh_alignment_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/CLAIM.json",
+      "sha256": "01a89012b19edbcf772de4ab3527f993e6edca37f402c1e6c6f2c5af3c15cc17"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_FINAL.receipt.json",
+      "sha256": "83dea1dbf3b8c190042cac640393eb5af154fbda8573a47a127033217f5afc4e"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PLAN.json",
+      "sha256": "33c40556860ec77edb3cb8ef8a4d46f40991b89c94827c6443a03752d4d145f6"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_PREFLIGHT.json",
+      "sha256": "789fde5feea3ea6843fd3eb6949f6bd1ca0b98d5e50beb554310999d04271ae3"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "760197f2ef0079f9a5dad871f9a93bbc56b59b325a8dcb3347c24e7fde8bb532"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/RESULT.json",
+      "sha256": "0661db206b81a5cf2aa4678155275a15a7d75d6dccc3b88388e86ebc76ac8383"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001_SOURCE.receipt.json",
+      "sha256": "00c73678be004c408af139ee6e6cdcc01c48a33ec39a5b2361ee69b8d8ee52a5"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_20261223_001/TERMINAL.json",
+      "sha256": "d8ce9c820aaea7d4c508f1c4a139a79c5e418a57162ee7d6b8bde86ddbc81435"
     },
     "training_authorized": false
   },
@@ -103931,14 +104331,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Close FRESH_SCORE for scaling. Investigate target alignment using frozen TRAIN forecasts only. Does the original chronological +5 to +60 score rank fresh UP-first outcomes on the same eligible M5 rows, or is its within-month separation confined to the delayed task? Before any new job, bind one paired replay of the three later years and existing ROLLING_HOUR targets. Reproduce both originals and all monthly counts first. Require positive within-month separation pooled, in 2024 and in an earlier year with paired whole-week uncertainty. Stop on drift, missing support or inconsistent sign. No fitting, threshold, filtering, head replacement, scaling, DEV, TEST or trading.",
+  "next_action": "Hold scaling closed. FRESH_SCORE and FRESH_ALIGNMENT failed. Retain the original chronological controls. Before any new fitting, separate the change of anchor from the change of event using frozen TRAIN outputs. Assess +0 to +60 close as a bridge between +5 to +60 and rolling first side on identical issues. Preserve both touches, ordered reversals, prior 15-minute moves, incomplete outcomes and FLAT separately. Require a new precommitted comparison and stop criteria. No threshold search, training, DEV, TEST, promotion or trades under the completed plans.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_FRESH_SCORE_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_FRESH_ALIGNMENT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

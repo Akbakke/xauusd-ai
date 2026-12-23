@@ -32,22 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESHREAD 001](gx1/audit/native_m5_post_hit_fresh_score_v1.py),
-plannavn M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001.
-Jobben er fullført og forbrukt. Forsøket er forkastet. Ny gradient
-for første side ga 71,62 % OPP-valg ved 49,88 % faktiske OPP.
-Balansert treff 49,89 %. Fortsatt ingen kvalifisert oppskalering.
+**Nyeste kontroll.** [FRESH_ALIGNMENT 001](gx1/audit/native_m5_post_hit_fresh_alignment_v1.py)
+fullført og forbrukt. Kravet til første side fra nå feilet i 2024.
+Også FRESH_SCORE er forkastet. Ved 49,88 % faktiske OPP valgte
+forsøket OPP i 71,62 % av entydige timer. Ingen ny terskel eller
+opptrapping til flere epoker.
 
-**Neste kontroll.** [FRESH_ALIGNMENT 001](gx1/audit/native_m5_post_hit_fresh_alignment_v1.py)
-bruker lagrede TRAIN-prognoser og fryst fasit. Samme utstedelser med
-kjent +5 til +60-retning og entydig førstetreff i en komplett ny
-time. Gjenskap begge populasjoner før sammenligning. Skiller den
-opprinnelige kronologiske prognosen også OPP først fra NED først?
-Krev AUC over 0,5 innen måned i alle tre år. Nedre ensidig 95 %
-grense over 0,5 samlet, i 2024 og minst ett tidligere år.
-10 000 parede fireukerstrekk. Se fresh_alignment_gate i policy.
-Anslag omtrent seks minutter til data og tid til kontroll og
-beregning. Ingen modellkall, terskelendring eller tilpasning.
+**Neste steg.** Skill betydningen av startpris fra forskjellen
+mellom første treff og sluttretning. Utform en forhåndsbundet
+sammenligning på lagrede prognoser med endring fra nå til +60 som
+mellomledd. Behold både treff og vendinger innen timen uavhengig av
+sluttkurs. Nytt kontrollomfang krever egen plan. Ingen trening,
+DEV eller TEST under avsluttede planer.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -99,6 +95,37 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Kan den gamle prognosen skille første bevegelse fra nå?
+
+Gjenbrukte 203 026 kjente ulike +5 til +60-par og 195 357 entydige
+førstetreff. 195 197 utstedelser hadde begge fasiter. Prognosene
+er utstedt ved samme M5-slutt. [AUC innen måned](gx1/audit/native_m5_post_hit_fresh_alignment_metrics_v1.py)
+vektes med antall OPP–NED-par. Både opprinnelig retning og første
+side bruker den samme frosne kronologiske prognosen i tabellen.
+Siste kolonne bruker forsøket fra FRESH_SCORE på den ferske fasiten.
+
+| Senere TRAIN | Felles | +5 til +60 | Første side fra nå | Nedre 95 % for første side | Ny modell på første side |
+|---|---:|---:|---:|---:|---:|
+| 2022 | 65 341 | 0,5139 | 0,5101 | 0,5027 | 0,5107 |
+| 2023 | 64 510 | 0,5194 | 0,5087 | 0,4988 | 0,5095 |
+| 2024 | 65 346 | 0,5130 | 0,5083 | 0,4994 | 0,5013 |
+| Samlet | 195 197 | 0,5154 | 0,5090 | 0,5041 | 0,5072 |
+
+Stopp ved kravet til 2024. Nedre ensidige 95 % grense skulle være
+over 0,5 samlet, i 2024 og i minst ett tidligere år. Ved opprinnelig
+sluttretning var nedre grense over 0,5 i alle årene. Første side
+ga 0,0064 lavere samlet AUC. Ved sammenligning med det nye forsøket
+lå forskjellen i første side på +0,0018. Femte og 95. persentil
+var −0,0026 og +0,0075. Ingen påvist sikker vinner. Gruppering
+innen måned gir ingen sanntidskalibrering eller handelsregel.
+
+Alle 36 opprinnelige måneder og tre fasithasher ble gjenskapt.
+Separat telling av OPP–NED-par med halv uttelling for lik skår.
+10 000 felles fireukerstrekk innen år. Fem tester og en syntetisk
+treårssammenligning mot direkte telling av par. Kilde e89575c27,
+terminal d8ce9c820aae, resultat 0661db206b81, SOURCE 466 og FINAL 5.
+8,2 s. Ingen nye modellkall eller prognosefiler.
 
 ### Måling av første retning på tre senere TRAIN-år
 
