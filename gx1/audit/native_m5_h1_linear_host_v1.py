@@ -1256,6 +1256,7 @@ RREAD = "M5_FIRST_PASSAGE_RREAD_20261223_001"
 H1READ_INITIAL = "M5_FIRST_PASSAGE_H1READ_20261223_001"
 H1READ_SECOND = "M5_FIRST_PASSAGE_H1READ_20261223_002"
 H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_003"
+H1CAL = "M5_FIRST_PASSAGE_H1CAL_20261223_001"
 
 
 def state_readout_initial():
@@ -1489,7 +1490,31 @@ def h1_readout_boot():
                              "aeef9d93f3a8d015667a6fb6b7700f4011934018fc637eb62d7eab0158e61501")
 
 
+def h1_calibration_boot():
+    parent = h1_readout_boot()
+    terminal = host.file_ref(EVIDENCE / parent.name / "TERMINAL.json")
+    t = host.read(terminal)
+    previous = host.file_ref(parent.post_path)
+    p = host.read(t["plan"], EVIDENCE / (parent.name + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / parent.name / "RESULT.json")
+    proof = host.read(previous)
+    need(terminal["sha256"] == "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
+         and t["result"]["sha256"] == "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["source_unchanged"] and not t["relaunch_allowed"] and not t["test_data_used"]
+         and p["name"] == parent.name and p["previous_terminal"] == parent.previous_terminal
+         and t["plan"] == r["plan"] and t["claim"] == r["claim"] and r["source_unchanged"]
+         and not r["dev_scored"] and not r["test_data_used"] and not r["sequence_updates"]
+         and p["role"] == r["role"] == "h1read" and p["updates_per_arm"] == r["updates_per_arm"] == 12
+         and r["optimizer_updates"] == 288 and r["decision"]["status"] == "FAIL" and not r["scaling_authorized"]
+         and previous == p["reboot"] and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and proof["after"] == host.read(parent.previous_boot)["after"], "H1CAL_PREDECESSOR")
+    return BootContext(H1CAL, terminal, previous, H1CAL.lower(), parent.shared_boot)
+
+
 def passage_boot(name):
+    if name == H1CAL:
+        return h1_calibration_boot()
     if name == H1READ:
         return h1_readout_boot()
     if name in FRESH + FRESH_FIT:
@@ -1627,7 +1652,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1649,7 +1674,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

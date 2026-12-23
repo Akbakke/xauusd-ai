@@ -284,6 +284,72 @@ def test_h1read_reset_uses_prior_quarter_scale_and_fresh_hour_atr():
         v.h1_expected(z, rows, t[rows], x, atr, later)
 
 
+def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_turn():
+    from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_001"
+    state = np.tile([-1, 0, 0, 1, 2, 3, 4, 5], 101)
+    x = np.random.default_rng(142).normal(size=(len(state), 129))
+    x[:, 0] += state > 0
+    fit = slice(0, 800)
+    ck, _ = v.fit(x[fit], state[fit], smooth_same=True)
+    digest = v.r.w.digest(ck)
+    old = v.predict(x, ck)
+    delta, report = cal.fit(x[fit], ck, state[fit])
+    assert (report["n"], report["positive"], report["rate"]) == (600, 400, 2 / 3)
+    assert delta[0] != delta[1] and (delta != 0).all()
+    new = cal.predict(x, ck, old, delta)
+    assert v.r.w.digest(ck) == digest
+    np.testing.assert_array_equal(new[:, :, 5], old[:, :, 5])
+    # The joint distribution given a unique first also fixes each reversal rate.
+    a, b = (q[:, :, 1:5].sum(2) for q in (old, new))
+    np.testing.assert_allclose(
+        old[:, :, 1:5] / a[:, :, None], new[:, :, 1:5] / b[:, :, None]
+    )
+    log_change = np.log(b / new[:, :, 0]) - np.log(a / old[:, :, 0])
+    np.testing.assert_allclose(log_change, np.broadcast_to(delta, b.shape), atol=1e-12)
+    mask = (state >= 0) & (state < 5) & (np.arange(len(state)) < 800)
+    p = b / (b + new[:, :, 0])
+    np.testing.assert_allclose(p[mask].mean(0), 2 / 3, rtol=0, atol=1e-12)
+    x[~mask] += 1
+    state[800:] = 0
+    np.testing.assert_array_equal(cal.fit(x[fit], ck, state[fit])[0], delta)
+    with pytest.raises(ValueError, match="H1CAL_FIT_CHECKPOINT"):
+        cal.fit(x, ck, state)
+
+
+def test_h1cal_paired_ece_matches_repeated_weeks():
+    from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    state = np.array([-1, 0, 1, 2, 3, 4, 5, -1])
+    pair = np.random.default_rng(512).dirichlet(np.ones(6), size=(8, 2))
+    rows = np.arange(len(state))
+    week = rows // 2
+    wt = np.array([[2, 0, 1, 1], [0, 1, 1, 2], [1, 0, 3, 0]], float)
+    got = cal.ece_change(state, pair, week, wt)
+    empty = cal.ece_change(state, pair, rows, np.eye(8)[:1])
+    assert all(item["upper95"] is None for item in empty.values())
+    for side, hits in (("up", [1, 3, 4, 5]), ("down", [2, 3, 4, 5])):
+        scores = []
+        for weights in np.vstack((np.ones(4), wt)):
+            i = np.repeat(rows, weights[week].astype(int))
+            i = i[state[i] >= 0]
+            p = pair[i][:, :, hits].sum(2)
+            scores.append([v.calibration(q, np.isin(state[i], hits)) for q in p.T])
+        before, after = scores[0]
+        delta = np.diff(scores, axis=1).ravel()
+        assert got[side] == pytest.approx(
+            dict(
+                before=before,
+                after=after,
+                delta=delta[0],
+                upper95=np.quantile(delta[1:], 0.95),
+            )
+        )
+
+
 def test_rread_each_side_and_year_must_pass_and_support_is_required():
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 

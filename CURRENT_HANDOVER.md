@@ -39,14 +39,23 @@ ble svakere i 35. Første retning var ustabil og fem av seks krav
 til rangering etter en tidligere bevegelse sviktet. Stopp på 23 krav.
 Behold referansene. Ingen oppskalering.
 
-**Neste steg.** Frys de seks utfallene og gjenskap H1READ 003
-før én sammenligning. Undersøk om sannsynligheten for bevegelse
-er systematisk for høy. Juster bare konstanten for minst ett treff
-blant timer uten samtidig første treff. Bruk tidligere TRAIN for
-hvert år og hver arm. Behold alle vekter ellers, mål og inndelinger.
-Kontroller at betinget første side er uendret. Mål kalibrering og
-sannsynlighetsfeil i senere halvår. En slik rettelse kan ikke
-dokumentere bedre retningsvalg. Krever egen plan før tilpasning.
+**Neste kontroll.** [H1CAL 001](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+skal gjenskape H1READ 003 i alle år og tilpasse seks konstanter.
+Gjenbruk alle 22 innganger og de lagrede vektene. Én konstant
+per arm og år for sannsynlighet for minst ett treff gitt at første
+treff ikke er samtidig. Tilpass til faktisk frekvens i hele
+vinduer fra tidligere TRAIN før juli. Behold alle øvrige vekter,
+fasiter, betingede retningsvalg og samtidig sannsynlighet.
+Sammenlign på samme senere halvår mot den opprinnelige
+sekvensen og mot tilsvarende justert M5-kontroll.
+
+Krev lavere kalibreringsfeil, Brier og loggtap i hver retning og
+hvert år med parede grenser under null. Behold rangering over
+kontroll og kravene i h1cal_gate, også for vendinger og grupper.
+Vis opprinnelige H1READ-krav separat. Ingen konklusjon om bedre
+første retning. Ingen sekvensoppdatering, DEV, TEST eller handel.
+H1READ 003 tok 37,3 s. Nå kommer ny skåring av de samme årene.
+Hard modellgrense 870 s.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

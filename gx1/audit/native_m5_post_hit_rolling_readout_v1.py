@@ -10,6 +10,10 @@ MAIN = ("up", "down", "first", "back_up", "back_down")
 
 
 def recipe(role=r.ROLL, *, initial=False, second=False):
+    if role == r.H1CAL:
+        from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+
+        return cal.recipe()
     need(role in (r.ROLL, r.H1READ), "RREAD_ROLE")
     if role == r.H1READ:
         if not initial and not second:
@@ -138,6 +142,10 @@ def h1_sources(policy, ctx):
 
 
 def sources(policy, ctx):
+    if ctx.name == r.boot.H1CAL:
+        from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+
+        return cal.sources(policy, ctx)
     if ctx.name == r.boot.H1READ:
         return h1_sources(policy, ctx)
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
@@ -452,12 +460,13 @@ def input_matrix(rows, prices, m5, hidden):
 
 def measure(p, guard):
     role = p["role"]
-    h1 = role == r.H1READ
+    calibrate = role == r.H1CAL
+    h1 = role == r.H1READ or calibrate
     need(
-        role in (r.ROLL, r.H1READ)
+        role in (r.ROLL, r.H1READ, r.H1CAL)
         and p["trajectory"]["recipe"] == recipe(role)
-        and p["updates_per_arm"] == r.STEPS == 12
-        and p["output_names"] == [r.ROLL_CK]
+        and p["updates_per_arm"] == (1 if calibrate else r.STEPS) and r.STEPS == 12
+        and p["output_names"] == [r.CAL_CK if calibrate else r.ROLL_CK]
         and not any(
             p[k]
             for k in (
@@ -471,7 +480,7 @@ def measure(p, guard):
         "RREAD_PLAN",
     )
     t, prices, m5 = moves.size_source(p, guard)
-    previous = read(p["previous_result"])
+    previous = read(p["scale_result"] if calibrate else p["previous_result"])
     atr = m5
     if h1:
         from gx1.audit import native_m5_post_hit_fresh_scale_v1 as scale
@@ -546,6 +555,10 @@ def measure(p, guard):
         print("H1READ_FIT_STATES", counts, flush=True)
         h1_support(counts)
         need(counts == p["fit_states"], "H1READ_FIT_REPLAY")
+        if calibrate:
+            from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
+
+            return cal.measure(p, guard, data, axis, expected)
         for key, (_, x, state, prefix, _, _, tag, _) in data.items():
             train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)

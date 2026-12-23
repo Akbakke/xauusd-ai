@@ -129,7 +129,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r"),
         TEST_authorized=False,
     )
     x = dict(
@@ -152,7 +152,7 @@ def test_binding(role):
     for k in ["training_enabled", "full_epoch_training_allowed", "tf32_allowed"]:
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate({**p, k: not p[k]}, plan, b, True)
-    if role in ("rread", "h1read"):
+    if role in ("rread", "h1read", "h1cal"):
         lane["research_fit_authorized"] = False
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate(p, plan, b, True)

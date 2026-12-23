@@ -22919,6 +22919,12 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
             },
+            "h1cal_gate": {
+              "change": "One intercept adjustment to any non-simultaneous touch per arm and year, using mature TRAIN before July only. Solve for mean predicted probability equal to the observed conditional rate on complete states 0 to 4. No use of same-bar or incomplete windows for fitting. Reuse the 22 inputs and the frozen readout unchanged. Replay the original fit and later scores before the six adjustments. Require identical first-side and reversal conditionals and fixed same-bar mass. No label or threshold change.",
+              "comparison": "Earlier and later halves of 2022, 2023, 2024 exactly as H1READ 003. Compare adjusted sequence vs frozen sequence, and vs equally adjusted M5 range control. For each direction and year separately require lower ten-bin ECE with one-sided 95 percent paired upper bound below zero versus frozen sequence. Require both Brier and log loss lower with upper paired two-sided 95 percent bounds below zero. Require annual joint losses below original, and touch AUC above both 0.5 and adjusted control with both lower paired bounds positive.",
+              "question": "H1READ 003 overestimated both yearly hit rates each year despite improved ranking. Does matching the earlier fit mean of the shared any-touch conditional improve later calibration without damaging the original touch and reversal forecasts?",
+              "stop": "Use the same 100 positive and negative outcomes in at least 8 UTC weeks each, 10000 paired four-week draws, seed 20261221. Missing required support or intervals is unresolved. Stop if both losses worsen after a prior 15-minute move in any direction or year. Stop on any supported group with worse AUC and both losses versus frozen sequence. Separately report all original H1READ gates vs adjusted control. No first-side improvement or scaling authority from this correction. No model selection, sequence updates, DEV, TEST, trading or promotion."
+            },
             "h1read_002_abort": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_002/TERMINAL.json",
               "sha256": "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c"

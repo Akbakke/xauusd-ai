@@ -21,14 +21,15 @@ PRICE, PRICE_CK = "difit", "PRICE_DI.npz"
 MOVE, MOVE_CK = "mread", "MOVE_READOUT.npz"
 ROLL, ROLL_CK = "rread", "ROLLING_READOUT.npz"
 H1READ = "h1read"
+H1CAL, CAL_CK = "h1cal", "H1_CALIBRATION.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
-    need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE, ROLL, H1READ), "SREAD_ROLE")
-    if role in (ROLL, H1READ):
+    need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE, ROLL, H1READ, H1CAL), "SREAD_ROLE")
+    if role in (ROLL, H1READ, H1CAL):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
 
         return rolling.recipe(role)
@@ -229,7 +230,7 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_move_readout_v1 as movement
 
         source = movement.sources
-    if role in (ROLL, H1READ):
+    if role in (ROLL, H1READ, H1CAL):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
 
         source = rolling.sources
@@ -258,6 +259,7 @@ def make(role=ROLE):
                 MOVE: MOVE_CK,
                 ROLL: ROLL_CK,
                 H1READ: ROLL_CK,
+                H1CAL: CAL_CK,
             }[role]
         ],
         **(
@@ -266,16 +268,17 @@ def make(role=ROLE):
             else {}
         ),
         folds=old["folds"],
-        **({k: old[k] for k in ("rread_result", "fit_states")} if role == H1READ else {}),
+        **({k: old[k] for k in ("rread_result", "fit_states")} if role in (H1READ, H1CAL) else {}),
+        **({"scale_result": old["previous_result"]} if role == H1CAL else {}),
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
-            if role not in (PRICE, MOVE, ROLL, H1READ)
+            if role not in (PRICE, MOVE, ROLL, H1READ, H1CAL)
             else {k: old[k] for k in ("source_spec", "source_metadata")}
-            if role in (MOVE, ROLL, H1READ)
+            if role in (MOVE, ROLL, H1READ, H1CAL)
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),
-        updates_per_arm=STEPS,
+        updates_per_arm=1 if role == H1CAL else STEPS,
         full_epoch=False,
         maximum_invocations=1,
         execution=dict(
