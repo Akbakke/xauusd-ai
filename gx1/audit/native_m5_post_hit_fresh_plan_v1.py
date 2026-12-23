@@ -1,4 +1,4 @@
-"""One chronological rehearsal per prefix and a separate exact cold replay."""
+"""Bind chronological rehearsals, exact cold replay and matched single epochs."""
 
 from gx1.audit import native_m5_post_hit_fresh_initial_v1 as initial
 from gx1.audit import native_m5_post_hit_fresh_training_v1 as training
@@ -26,40 +26,97 @@ def cold_inputs(prior, trajectory):
     return inputs
 
 
-def controls(policy, goal, base):
-    """Bind the original four chronological visits, without opening old weights."""
+def fit_files(role, base):
+    keys = training.EPOCHS[role]
+    schedules = base["schedules"]
+    years = list(range(2021, int(keys[-1][:4])))
+    need(
+        all([r["year"] for r in schedules[k]] == list(range(2021, int(k[:4]))) for k in keys)
+        and sum(r["batches"] for k in keys for r in schedules[k]) == training.BUDGET[role],
+        "FRESH_FIT_FILES",
+    )
+    inputs = {k: base["inputs"][k] for k in ("archive", "fresh", *keys, *map(str, years))}
+    outputs = [training.checkpoint(k, r["year"]) for k in keys for r in schedules[k]]
+    return years, inputs, outputs
+
+
+def receipt(policy, goal, role, refs):
+    item = goal["evidence"]["post_hit_" + role]
+    lane = initial.prefix.s.check.closed(policy, run.ROLES[role], item["terminal"])
+    plan, out = read(item["plan"]), read(item["result"])
+    need(
+        item["result"] == lane["result"] == goal["direction_program"]["decade"][role + "_evidence"]
+        and item["plan"] == lane["plan"] == out["plan"]
+        and plan["role"] == out["role"] == role
+        and plan["trajectory"] == out["trajectory"]
+        and all(item[k] == out[k] for k in ("final_sha256", "checkpoint_sha256", "optimizer_updates"))
+        and out["source_unchanged"] and not out["dev_scored"] and not out["test_data_used"],
+        "FRESH_RECEIPT:" + role,
+    )
+    refs.extend((item["terminal"], item["plan"], item["result"]))
+    return plan, out, item["result"]
+
+
+def controls(policy, goal, base, role):
+    """Match all visits against the original chronology without opening old weights."""
     visits, results, refs = {}, {}, []
-    for key, (job, _) in initial.CONTROLS.items():
-        cut = job.CUT
-        role = f"f{cut % 100}w"
-        item = goal["evidence"]["post_hit_" + role]
-        lane = initial.prefix.s.check.closed(policy, run.ROLES[role], item["terminal"])
-        plan, out = read(item["plan"]), read(item["result"])
+    full = role in run.FRESH_FIT
+    for key in training.EPOCHS.get(role, initial.CONTROLS):
+        cut = initial.CONTROLS[key][0].CUT
+        control = f"f{cut % 100}" + ("r" if full else "w")
+        plan, out, results[key] = receipt(policy, goal, control, refs)
         old = out["trajectory"]
-        visits[key] = fold.visits(base["schedules"][key], False, cut=cut)
+        visits[key] = fold.visits(base["schedules"][key], full, cut=cut)
         need(
-            item["result"] == lane["result"] == goal["direction_program"]["decade"][role + "_evidence"]
-            and item["plan"] == lane["plan"] == out["plan"]
-            and plan["role"] == out["role"] == role
-            and plan["trajectory"] == old
-            and plan["schedule"] == base["schedules"][key]
+            plan["schedule"] == base["schedules"][key]
             and all(base["inputs"][k] == v for k, v in plan["inputs"].items())
             and old["initial_result"] == base["controls"][key]
             and old["initial_sha256"] == base["initial_sha256"][key]
-            and old["post_hit_recipe"] == fold.recipe(False, cut=cut)
+            and old["post_hit_recipe"] == fold.recipe(full, cut=cut)
             and old["visits"] == visits[key] == [s["visit"] for s in out["steps"]]
-            and out["source_unchanged"]
-            and out["cursor"] == out["optimizer_updates"] == 4
-            and not out["full_epoch"] and not out["replay_exact"],
+            and out["cursor"] == out["optimizer_updates"] == len(visits[key])
+            and out["full_epoch"] is full and not out["replay_exact"],
             "FRESH_CONTROL:" + key,
         )
-        results[key] = item["result"]
-        refs.extend((item["terminal"], item["plan"], item["result"]))
     return visits, results, refs
 
 
+def require_mechanics(policy, goal, base, start, refs, fit_recipe):
+    """Use the verified replay as evidence only. No rehearsal states enter fit."""
+    wp, warm, wr = receipt(policy, goal, "freshw", refs)
+    cp, cold, cr = receipt(policy, goal, "freshc", refs)
+    tr = warm["trajectory"]
+    recipe = training.recipe()
+    changes = {"role", "full_epoch", "order", "checks", "checkpoint_unit", "checkpoint_after"}
+    need(
+        wp["previous_result"] == tr["initial_result"] == goal["evidence"]["post_hit_fresh_initial"]["result"]
+        and tr["initial_plan"] == goal["evidence"]["post_hit_fresh_initial"]["plan"]
+        and cp["previous_result"] == wr
+        and tr == cold["trajectory"] and tr["post_hit_recipe"] == recipe
+        and fit_recipe.keys() == recipe.keys()
+        and all(fit_recipe[k] == recipe[k] for k in recipe.keys() - changes)
+        and tr["initial_sha256"] == base["initial_sha256"]
+        and tr["fresh_sha256"] == {k: v["fresh_sha256"] for k, v in start["arms"].items()}
+        and wp["inputs"] == base["inputs"]
+        and warm["optimizer_updates"] == 24 and cold["optimizer_updates"] == 12
+        and not warm["replay_exact"] and cold["replay_exact"]
+        and not warm["full_epoch"] and not cold["full_epoch"]
+        and warm["checkpoint_sha256"] == cold["checkpoint_sha256"]
+        and warm["final_sha256"] == cold["final_sha256"]
+        and set(warm["folds"]) == set(cold["folds"]) == set(initial.CONTROLS),
+        "FRESH_REHEARSAL",
+    )
+    for key in initial.CONTROLS:
+        fold.post.require_replay(
+            dict(cold["folds"][key], trajectory=tr),
+            dict(warm["folds"][key], trajectory=tr),
+        )
+    return cr
+
+
 def make(role):
-    need(role in run.FRESH, "FRESH_MECHANICS_ROLE")
+    need(role in run.FRESH + run.FRESH_FIT, "FRESH_ROLE")
+    full = role in run.FRESH_FIT
     cold = role == "freshc"
     name = run.ROLES[role]
     ctx = boot.passage_boot(name)
@@ -72,10 +129,10 @@ def make(role):
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and q["real_models_or_data_loaded"] is False
-        and q["recipe"] == training.recipe()
+        and q["recipe"] == training.recipe(full)
         and {__file__, training.__file__} <= {s["path"] for s in q["sources"]}
         and all(ref(h.typed(s)) == s for s in q["sources"]),
-        "FRESH_MECHANICS_SOURCE",
+        "FRESH_SOURCE",
     )
     proof = boot.require_current_boot(
         reboot, source_commit=head, source_qualification=qref, context=ctx
@@ -88,7 +145,7 @@ def make(role):
     program = goal["direction_program"]
     parent = ten.previous(ctx, policy)
     item = goal["evidence"]["post_hit_fresh_initial"]
-    bound = boot.passage_boot(boot.FRESH[0]).previous_terminal if cold else ctx.previous_terminal
+    bound = boot.passage_boot(boot.FRESH[0]).previous_terminal if cold or full else ctx.previous_terminal
     lane = initial.prefix.s.check.closed(policy, initial.NAME, bound)
     base = read(item["plan"], initial.PLAN)
     start = read(item["result"], initial.ROOT / "RESULT.json")
@@ -108,38 +165,61 @@ def make(role):
         and not program["launch_authority"]
         and not program["decade"]["scaling_authorized"]
         and not program["regime_robustness"]["scale_authority"],
-        "FRESH_MECHANICS_BASE",
+        "FRESH_BASE",
     )
-    visits, matched, refs = controls(policy, goal, base)
+    visits, matched, refs = controls(policy, goal, base, role)
     trajectory = dict(
         initial_plan=item["plan"], initial_result=item["result"],
-        initial_sha256=base["initial_sha256"],
-        fresh_sha256={k: arm["fresh_sha256"] for k, arm in start["arms"].items()},
+        initial_sha256={k: base["initial_sha256"][k] for k in visits},
+        fresh_sha256={k: start["arms"][k]["fresh_sha256"] for k in visits},
         visits=visits, controls=matched, post_hit_recipe=q["recipe"],
     )
-    inputs = dict(base["inputs"])
-    if cold:
-        inputs.update(cold_inputs(read(parent["result"]), trajectory))
+    if full:
+        cold_result = require_mechanics(policy, goal, base, start, refs, q["recipe"])
+        gate = program["decade"]["fresh_first_gate"]
+        need(isinstance(gate, dict) and gate and gate == q["evaluation"], "FRESH_FIT_GATE")
+        trajectory["evaluation"] = gate
+        if role == run.FRESH_FIT[0]:
+            need(parent["result"] == cold_result, "FRESH_FIT_PARENT")
+        else:
+            previous = read(parent["plan"])
+            need(
+                previous["role"] == run.FRESH_FIT[0]
+                and previous["previous_result"] == cold_result
+                and previous["trajectory"]["evaluation"] == gate
+                and previous["trajectory"]["post_hit_recipe"] == trajectory["post_hit_recipe"],
+                "FRESH_FIT_PAIR",
+            )
+        years, inputs, outputs = fit_files(role, base)
+        updates = training.BUDGET[role]
+    else:
+        years, inputs = base["years"], dict(base["inputs"])
+        outputs = [] if cold else list(training.FILES.values())
+        updates = 2 if cold else 4
+        if cold:
+            inputs.update(cold_inputs(read(parent["result"]), trajectory))
     refs.extend([
         bound, item["plan"], item["result"], ctx.previous_terminal, parent["plan"],
         parent["result"], parent["final_archive"], base["parent_result"],
         base["starts"], base["restore"], base["snapshot"], base["label_result"],
-        *base["controls"].values(),
+        *(base["controls"][k] for k in visits),
     ])
     return dict(
         {k: base[k] for k in (
-            "axes", "factory", "snapshot", "starts", "schedules", "chronology",
-            "initial_sha256", "label_result", "years", "cublas_workspace_config",
-            "pages", "controls",
+            "axes", "factory", "snapshot", "starts", "chronology",
+            "label_result", "cublas_workspace_config", "pages",
         )},
-        schema="gx1_fresh_first_mechanics_v1",
+        years=years, initial_sha256=trajectory["initial_sha256"],
+        schedules={k: base["schedules"][k] for k in visits},
+        controls={k: base["controls"][k] for k in visits},
+        schema="gx1_fresh_first_epoch_v1" if full else "gx1_fresh_first_mechanics_v1",
         name=name, role=role, source_commit=head, qualification=qref,
         previous_terminal=ctx.previous_terminal, previous_result=parent["result"],
         parent_final=parent["final_archive"], reboot=reboot, runtime=runtime,
         metadata=dict(runtime=live), trajectory=trajectory, inputs=inputs,
         output_root=str(h.EVIDENCE / name),
-        output_names=[] if cold else list(training.FILES.values()),
-        updates_per_arm=2 if cold else 4, full_epoch=False, maximum_invocations=1,
+        output_names=outputs, updates_per_arm=updates,
+        full_epoch=full, maximum_invocations=1,
         evidence=list({r["path"]: r for r in refs}.values()),
         execution=dict(guard_limits=run.limits(role), memory="20G", swap="512M", job_class="trainer"),
         TEST_authorized=False, scaling_authorized=False, dev_scored=False, selection=False,

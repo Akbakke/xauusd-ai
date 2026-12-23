@@ -37,11 +37,21 @@ er fullført og forbrukt. De tre modellparene besto i to jobber.
 Nøyaktig gjenopptak av alle par. Ingen senere prognoser med den
 nye utgangen er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Neste kontroll.** Bind én matchet epoke fra hver urørt
-FRESH_INITIAL med uendrede gamle tap, tidsrammer og indikatorer.
-Frys vurderingen før trening. Bruk samme radrekkefølge, start,
-budsjett og separate klipping i begge armer. Kontroller mot
-F22R, F23R og F24R ved uendrede oppdateringer. Ingen skalering.
+**Låst kontroll.** FRESH23R 001 kjører én kronologisk epoke
+i to varianter fra hver opprinnelig start før 2022 og 2023.
+830 batcher per variant. FRESH24R 001 krever egen plan etterpå
+for de siste 831. Årskontroll mot F22R, F23R og F24R, inkludert
+AdamW og RNG. Bruk aldri WARM-vektene i forsøket. Ingen valg
+av mellomsteg. Stopp ved avvik.
+
+**Vurdering låst før trening.** Se
+paired_path_goal.direction_program.decade.fresh_first_gate.
+Felles sluttprognoser før fasit, målt i neste TRAIN-år. Kun
+entydig første side i fullt observerte timer. Brier og logaritmisk
+tap må ned mot kontroll og tidligere grunnrate. Krev også bedre
+skille, balanse, kalibrering og bevaring av begge retninger,
+vendinger og gamle mål. Sammenlign på hele uker for å ta hensyn
+til overlapp. Ingen endring av FLAT. Ingen skalering ved avvik.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

@@ -1,4 +1,4 @@
-"""Three chronological paired rehearsals with exact detached-control replay."""
+"""Paired chronological TRAIN updates with exact historical control replay."""
 
 import json
 import time
@@ -16,11 +16,28 @@ KEYS = signed.KEYS
 FILES = {key: f"FRESH_{key[:4]}.npz" for key in initial.CONTROLS}
 
 
-def checkpoint(key):
-    return FILES[key]
+EPOCHS = {"fresh23r": ("2022_recent", "2023_recent"), "fresh24r": ("2024_recent",)}
+BUDGET = {"fresh23r": 830, "fresh24r": 831}
 
 
-def recipe():
+def checkpoint(key, year=None):
+    if year is None:
+        return FILES[key]
+    need(key in FILES and 2021 <= year < int(key[:4]), "FRESH_CHECKPOINT_YEAR")
+    return f"FRESH_{key[:4]}_{year}.npz"
+
+
+def recipe(full=False):
+    if full:
+        return dict(
+            recipe(),
+            role="fresh_epoch",
+            full_epoch=True,
+            order="One chronological TRAIN pass from each original INITIAL. Pair dropout draws and retain the F22R, F23R and F24R groups and tails.",
+            checks="Separate norm clipping for the fresh head. One AdamW per arm. Match both arms at step one, every historical control step and each year-end state including moments and RNG.",
+            checkpoint_unit="year",
+            checkpoint_after="each fold year",
+        )
     return dict(
         ten.recipe(False),
         role="fresh_mechanics",
@@ -186,14 +203,35 @@ def update(models, opts, data, cursor, index, size):
 
 
 def check_step(step, reference):
-    """Compare the original part of the detached arm with its historical WARM."""
+    """Compare the original part of the detached arm with its historical step."""
     actual = {k: step[k] for k in ("cursor", "support", "visit", "support_by_loss")}
     for k in ("losses", "arms", "contacts"):
         actual[k] = {"sequence": step[k][KEYS[0]]} if step[k] else {}
     need(actual == reference, "FRESH_HISTORICAL_STEP")
 
 
-def snapshot(models, opts, cursor, tr, original):
+def annual_digest(original, year):
+    """F22R has just one year and stored only its final digest."""
+    role = original["role"]
+    need(
+        role in ("f22r", "f23r", "f24r") and original["full_epoch"], "FRESH_ANNUAL_ROLE"
+    )
+    years = [str(y) for y in range(2021, 2000 + int(role[1:3]))]
+    states = original.get("annual_sha256", {"2021": original["final_sha256"]})
+    need(
+        str(year) in years
+        and set(states) == set(years)
+        and len(set(states.values())) == len(years)
+        and all(len(v) == 64 for v in states.values())
+        and states[years[-1]]
+        == original["final_sha256"]
+        == original["checkpoint_sha256"],
+        "FRESH_ANNUAL_DIGEST",
+    )
+    return states[str(year)]
+
+
+def snapshot(models, opts, cursor, tr, original, *, year=None):
     arrays = w.snapshot(models, opts, cursor, tr)
     if cursor == 1:
         left, right = (
@@ -208,9 +246,13 @@ def snapshot(models, opts, cursor, tr, original):
         )
         need(left == right, "FRESH_IDENTICAL_STEP")
     else:
-        expected = original[
-            "checkpoint_sha256" if cursor == post.RESUME else "final_sha256"
-        ]
+        expected = (
+            annual_digest(original, year)
+            if year is not None
+            else original[
+                "checkpoint_sha256" if cursor == post.RESUME else "final_sha256"
+            ]
+        )
         need(
             legacy_digest(arrays, original["trajectory"]) == expected,
             "FRESH_HISTORICAL_STATE",
@@ -230,14 +272,14 @@ def snapshot(models, opts, cursor, tr, original):
     return arrays
 
 
-def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
-    tr = p["trajectory"]
+def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
+    tr, full = p["trajectory"], p["full_epoch"]
     cold = previous is not None
     page = p["pages"][key[:4]]
     models, opts = branch(
         model, torch.tensor([page["down"], page["up"]], dtype=torch.long)
     )
-    visits = fold.visits(p["schedules"][key], False, cut=int(key[:4]))
+    visits = fold.visits(p["schedules"][key], full, cut=int(key[:4]))
     original = read(tr["controls"][key])
     need(
         w.digest(a.state_arrays(model))
@@ -247,9 +289,9 @@ def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
         and original["trajectory"]["initial_sha256"] == tr["initial_sha256"][key],
         "FRESH_START",
     )
-    name = checkpoint(key)
-    saved = None
+    saved, annual = None, {}
     if cold:
+        name = checkpoint(key)
         item = previous["outputs"][name]
         need(item["arrays"] == p["inputs"][name], "FRESH_COLD_INPUT")
         arrays = a.load_named(item["arrays"], guard, tuple(item["array_headers"]))
@@ -282,24 +324,55 @@ def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
         steps.append(step)
         if cursor == 1:
             snapshot(models, opts, cursor, tr, original)
-        if cursor == post.RESUME:
-            arrays = snapshot(models, opts, cursor, tr, original)
+        end = full and (cursor == len(visits) or visits[cursor][2] != year)
+        if end or (not full and cursor == post.RESUME):
+            boundary = year if end else None
+            name = checkpoint(key, boundary)
+            arrays = snapshot(models, opts, cursor, tr, original, year=boundary)
             saved = w.digest(arrays)
             item = outputs[name] = a.save(p, name, arrays)
             keys = tuple(arrays)
             del arrays
-            need(
-                w.digest(a.load_named(item["arrays"], guard, keys)) == saved,
-                "FRESH_SAVE",
-            )
+            back = a.load_named(item["arrays"], guard, keys)
+            if full:
+                w.restore(models, opts, back, cursor, tr, saved)
+                annual[str(year)] = saved
+            else:
+                need(w.digest(back) == saved, "FRESH_SAVE")
+            del back
         torch.cuda.synchronize()
         times.append(time.monotonic() - start)
-        print("FRESH", key, cursor, year, index, size, round(times[-1], 2), flush=True)
-    final = w.digest(snapshot(models, opts, cursor, tr, original))
-    need(
-        saved and saved != final and cursor == 4 and len(steps) == p["updates_per_arm"],
-        "FRESH_FOLD",
-    )
+        if not full or cursor == 1 or cursor % 50 == 0 or end:
+            print(
+                "FRESH",
+                key,
+                cursor,
+                year,
+                index,
+                size,
+                round(times[-1], 2),
+                saved if end else "",
+                flush=True,
+            )
+    if full:
+        # w.restore has already re-snapshotted and verified the final live state.
+        final = saved
+        need(
+            set(annual) == set(baseline["years"])
+            and len(set(annual.values())) == len(annual)
+            and cursor == len(steps) == len(visits) == original["cursor"]
+            and sum(s["visit"][-1] for s in steps) == page["rows"],
+            "FRESH_EPOCH",
+        )
+    else:
+        final = w.digest(snapshot(models, opts, cursor, tr, original))
+        need(
+            saved
+            and saved != final
+            and cursor == 4
+            and len(steps) == p["updates_per_arm"],
+            "FRESH_FOLD",
+        )
     report = dict(
         steps=steps,
         step_seconds=times,
@@ -308,6 +381,8 @@ def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
         final_sha256=final,
         rows=sum(s["visit"][-1] for s in steps),
     )
+    if full:
+        report["annual_sha256"] = annual
     if cold:
         post.require_replay(
             dict(report, trajectory=tr),
@@ -318,14 +393,16 @@ def rehearsal(p, guard, key, model, baseline, previous, outputs, partition):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    cold = role == "freshc"
+    cold, full = role == "freshc", role in EPOCHS
+    keys = EPOCHS.get(role, tuple(FILES))
+    budget = BUDGET[role] if full else 2 if cold else 4
     need(
-        role in ("freshw", "freshc")
-        and not p["full_epoch"]
-        and tr["post_hit_recipe"] == recipe()
+        (full or role in ("freshw", "freshc"))
+        and p["full_epoch"] is full
+        and tr["post_hit_recipe"] == recipe(full)
         and tr["initial_sha256"] == p["initial_sha256"]
-        and p["updates_per_arm"] == (2 if cold else 4)
-        and set(tr["visits"]) == set(tr["controls"]) == set(FILES),
+        and p["updates_per_arm"] == budget
+        and set(tr["visits"]) == set(tr["controls"]) == set(keys),
         "FRESH_ROLE",
     )
     baseline = read(tr["initial_result"])["arms"]
@@ -339,7 +416,7 @@ def measure(p, guard):
         "FRESH_LABELS",
     )
     models = {}
-    for key in FILES:
+    for key in keys:
         page = p["pages"][key[:4]]
         need(
             initial.digest(side[: page["rows"]])
@@ -368,6 +445,8 @@ def measure(p, guard):
     cache, opened = {}, []
 
     def partition(key, year):
+        if (key, year) in cache:
+            return cache[key, year]
         if year not in cache:
             need(year not in opened, "FRESH_REREAD")
             cache.clear()
@@ -385,12 +464,18 @@ def measure(p, guard):
             == baseline[key]["years"][str(year)]["fresh"]["side_sha256"],
             "FRESH_ANNUAL_LABELS",
         )
-        return provider, dict(source_rows=rows), (*y, torch.from_numpy(labels)), clock
+        cache[key, year] = (
+            provider,
+            dict(source_rows=rows),
+            (*y, torch.from_numpy(labels)),
+            clock,
+        )
+        return cache[key, year]
 
     outputs, folds = {}, {}
-    for key in FILES:
+    for key in keys:
         post.reset_rng(rng, dev)
-        folds[key] = rehearsal(
+        folds[key] = run_fold(
             p,
             guard,
             key,
@@ -403,9 +488,9 @@ def measure(p, guard):
     peak = torch.cuda.max_memory_reserved()
     updates = sum(len(f["steps"]) for f in folds.values()) * len(KEYS)
     need(
-        opened == p["years"] == list(initial.prev.YEARS)
+        opened == p["years"] == list(range(2021, int(keys[-1][:4])))
         and set(outputs) == set(p["output_names"])
-        and updates == (12 if cold else 24)
+        and updates == (2 * budget if full else 12 if cold else 24)
         and 0 < peak <= initial.cuda.core.LARGER_VRAM_MAX,
         "FRESH_COMPLETE",
     )
@@ -413,7 +498,7 @@ def measure(p, guard):
         role=role,
         trajectory=tr,
         folds=folds,
-        cursor=4,
+        cursor=budget if full else 4,
         updates_per_arm=p["updates_per_arm"],
         optimizer_updates=updates,
         outputs=outputs,
@@ -421,7 +506,12 @@ def measure(p, guard):
         checkpoint_sha256={k: f["checkpoint_sha256"] for k, f in folds.items()},
         final_sha256={k: f["final_sha256"] for k, f in folds.items()},
         replay_exact=cold,
-        full_epoch=False,
+        full_epoch=full,
+        **(
+            dict(annual_sha256={k: f["annual_sha256"] for k, f in folds.items()})
+            if full
+            else {}
+        ),
         cuda_peak_reserved_bytes=peak,
         dev_scored=False,
         test_data_used=False,

@@ -1,4 +1,4 @@
-"""CPU-only paired dropout, clipping and recovery for fresh-hour mechanics."""
+"""Synthetic paired controls, exact recovery and one chronological TRAIN epoch."""
 
 import copy
 
@@ -16,10 +16,12 @@ from tests.test_native_m5_post_hit_v1 import refs
 w = post.w
 
 
-@pytest.mark.parametrize("role", ["freshw", "freshc"])
+@pytest.mark.parametrize("role", ["freshw", "freshc", "fresh23r", "fresh24r"])
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
     assert run.FRESH == ("freshw", "freshc")
     assert tuple(run.ROLES[k] for k in run.FRESH) == tuple(run.boot.FRESH)
+    assert run.FRESH_FIT == ("fresh23r", "fresh24r")
+    assert tuple(run.ROLES[k] for k in run.FRESH_FIT) == tuple(run.boot.FRESH_FIT)
     path = str(run.side(run.ROLES[role], "PLAN"))
     ref = dict(path=path, sha256="1" * 64)
     prefix = run.PREFIX
@@ -31,10 +33,11 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         "GX1_TRAINER_ATTENDED_STAGE_REQUIRED": "false",
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
         "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
-        **{"GX1_TRAINER_" + k: str(v) for k, v in run.LIMITS.items()},
+        **{"GX1_TRAINER_" + k: str(v) for k, v in run.limits(role).items()},
     }
     args = ["--plan-json", path, "--plan-sha256", ref["sha256"]]
-    other = "freshc" if role == "freshw" else "freshw"
+    roles = run.FRESH_FIT if role in run.FRESH_FIT else run.FRESH
+    other = roles[1 - roles.index(role)]
     for dry in (False, True):
         argv = args + (["--preflight"] if dry else [])
         run.route(ref, role, dry, argv, env)
@@ -76,6 +79,101 @@ def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path):
     ):
         with pytest.raises(ValueError, match="FRESH_WARM_RECEIPT"):
             plan.cold_inputs(dict(prior, **defect), trajectory)
+
+
+def test_single_epoch_keeps_the_rehearsed_method():
+    warm, fit = fresh.recipe(), fresh.recipe(True)
+    assert warm.keys() == fit.keys()
+    assert {k for k in fit if warm[k] != fit[k]} == {
+        "role",
+        "full_epoch",
+        "order",
+        "checks",
+        "checkpoint_after",
+        "checkpoint_unit",
+    }
+    assert fit["full_epoch"] and fit["role"] == "fresh_epoch"
+    assert fit["checkpoint_unit"] == "year"
+    assert not any(fit[k] for k in ("DEV", "TEST"))
+
+
+@pytest.mark.parametrize(
+    "role, cuts, budget", [("fresh23r", (2022, 2023), 830), ("fresh24r", (2024,), 831)]
+)
+def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
+    from tests.test_native_m5_post_hit_prefix_training_v1 import schedule
+    from tests.test_native_m5_post_hit_ten_training_v1 import schedule as decade
+
+    keys = tuple(f"{cut}_recent" for cut in cuts)
+    assert fresh.EPOCHS[role] == keys and fresh.BUDGET[role] == budget
+    schedules = {
+        "2022_recent": schedule(),
+        "2023_recent": decade()[6:8],
+        "2024_recent": decade()[6:9],
+    }
+    all_inputs = dict.fromkeys(
+        ("archive", "fresh", "2021", "2022", "2023", *schedules, *fresh.FILES.values())
+    )
+    base = dict(inputs=all_inputs, schedules=schedules)
+    years, inputs, outputs = plan.fit_files(role, base)
+    assert years == list(range(2021, max(cuts)))
+    assert set(inputs) == {"archive", "fresh", *keys, *map(str, years)}
+    assert outputs == [
+        f"FRESH_{cut}_{year}.npz" for cut in cuts for year in range(2021, cut)
+    ]
+    assert (
+        sum(
+            len(plan.fold.visits(schedules[key], True, cut=cut))
+            for key, cut in zip(keys, cuts, strict=True)
+        )
+        == budget
+    )
+    with pytest.raises(ValueError, match="FRESH_CHECKPOINT_YEAR"):
+        fresh.checkpoint(keys[-1], cuts[-1])
+    tr = dict(
+        post_hit_recipe=fresh.recipe(True),
+        initial_sha256={},
+        visits=keys,
+        controls=keys,
+    )
+    cfg = dict(
+        role=role,
+        trajectory=tr,
+        full_epoch=True,
+        updates_per_arm=budget,
+        initial_sha256={},
+    )
+    for defect in (
+        dict(full_epoch=False),
+        dict(updates_per_arm=budget + 1),
+        dict(trajectory=dict(tr, controls=())),
+    ):
+        with pytest.raises(ValueError, match="FRESH_ROLE"):
+            fresh.measure(dict(cfg, **defect), {})
+    schedules[keys[-1]][-1]["batches"] += 1
+    with pytest.raises(ValueError, match="FRESH_FIT_FILES"):
+        plan.fit_files(role, base)
+
+
+def test_epoch_reference_requires_the_correct_year_and_final_checkpoint():
+    first, last = "a" * 64, "b" * 64
+    ref = dict(
+        role="f23r",
+        full_epoch=True,
+        annual_sha256={"2021": first, "2022": last},
+        final_sha256=last,
+        checkpoint_sha256=last,
+    )
+    assert fresh.annual_digest(ref, 2021) == first
+    assert fresh.annual_digest(ref, 2022) == last
+    for defect in (
+        dict(full_epoch=False),
+        dict(role="f23w"),
+        dict(final_sha256=first),
+        dict(checkpoint_sha256=first),
+    ):
+        with pytest.raises(ValueError, match="FRESH_ANNUAL_"):
+            fresh.annual_digest(dict(ref, **defect), 2022)
 
 
 class Sequence(Toy):
@@ -155,8 +253,14 @@ def test_exact_dropout_control_and_cold_replay(monkeypatch):
         torch.set_rng_state(start)
         row = fresh.update(*warm, data, cursor, 0, n)
         assert torch.equal(after, torch.get_rng_state())
-        for k in ("arms", "losses"):
-            assert row[k]["control_sequence"] == control[k]["sequence"]
+        meta = dict(
+            visit=[cursor, 1, 2021, 0, n],
+            support_by_loss=plan.fold.epoch.support(y, clock, 0, n),
+        )
+        step = dict(row, **meta)
+        fresh.check_step(step, dict(control, **meta))
+        with pytest.raises(ValueError, match="FRESH_HISTORICAL_STEP"):
+            fresh.check_step(step, dict(control, **meta, cursor=cursor + 1))
         assert row["fresh_support"] == torch.bincount(side + 1).tolist()
         heads = row["fresh"]
         assert heads["control_sequence"]["hidden_norm"] == 0
@@ -172,8 +276,32 @@ def test_exact_dropout_control_and_cold_replay(monkeypatch):
         if cursor > 2:
             history.append((data, cursor, n, row))
     final = w.digest(state)
+
+    epoch = dict(post_hit_recipe=fresh.recipe(True))
+    prior_epoch = dict(post_hit_recipe=plan.fold.recipe(True, cut=2022))
+    control_sha = w.digest(w.snapshot(*old, 4, prior_epoch))
+    ref = dict(
+        role="f22r",
+        full_epoch=True,
+        trajectory=prior_epoch,
+        final_sha256=control_sha,
+        checkpoint_sha256=control_sha,
+    )
+    annual = fresh.snapshot(*warm, 4, epoch, ref, year=2021)
+    assert fresh.legacy_digest(annual, prior_epoch) == control_sha
+    assert w.digest(annual) != final
+    with pytest.raises(ValueError, match="FRESH_HISTORICAL_STATE"):
+        fresh.snapshot(
+            *warm,
+            4,
+            epoch,
+            dict(ref, final_sha256=legacy, checkpoint_sha256=legacy),
+            year=2021,
+        )
     cold = fresh.branch(initial(), counts)
     sha = w.digest(saved)
+    with pytest.raises(ValueError, match="CHECKPOINT_IDENTITY"):
+        w.restore(*cold, saved, 2, epoch, sha)
     for key in (
         "rng_cpu",
         "sequence_model_readout__fresh__weight",

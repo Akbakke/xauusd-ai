@@ -134,10 +134,10 @@ def manifest(models, opts, cursor, contract):
             from gx1.audit import native_m5_post_hit_prefix_training_v1 as fold
             bound = fold.recipe(role in ("f22r", "h22r"), history=role in ("h22_mechanics", "h22r"))
             need(set(models) == {"sequence"}, "FOLD22_SEQUENCE_ONLY")
-        if role == "fresh_mechanics":
+        if role in ("fresh_mechanics", "fresh_epoch"):
             from gx1.audit import native_m5_post_hit_fresh_training_v1 as fresh
 
-            bound = fresh.recipe()
+            bound = fresh.recipe(role == "fresh_epoch")
             need(set(models) == {"control_sequence", "sequence"}
                  and all(hasattr(m.readout, "fresh") for m in models.values()), "FRESH_PAIR")
         need(contract.get("post_hit_recipe") == bound, "POST_CHECKPOINT_CONTRACT")
