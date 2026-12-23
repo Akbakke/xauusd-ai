@@ -15,7 +15,7 @@ skal ha en egen kvalifisert plan. TEST forblir forseglet.
 ### Sammendrag til neste agent
 
 **Status ved overlevering.** Ingen aktiv eller klargjort jobb. Siste
-engangsplan er fullført og forbrukt. Den spredte fordelingen besto
+engangsplan er avbrutt og forbrukt. Den spredte fordelingen besto
 sekvenskontroll og gjenopptak. Tre modeller er fryst etter én epoke hver.
 **Forkast fordelingen for videre trening.** Færre OPP-valg ga 1 428
 færre riktige og høyere sannsynlighetsfeil på senere TRAIN. Ingen ny
@@ -25,7 +25,7 @@ trening er kvalifisert. Behold de kronologiske referansene.
 og i alle måneder også blant aktive med kjent retning. Modellen
 anslo fortegnet på endringen i sluttkurs. Aktivitet, bekreftet
 retning og første vending er egne mål. Se ACTIVE_STATE. Neste
-avgrensede forsøk gjelder et eget utgangslag på fryste sekvensverdier.
+avgrensede forsøk gjelder utgangslaget med tolv Newton-steg.
 Ingen full trening, uavhengig bekreftelse eller nettofordel påvist her.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
@@ -443,6 +443,15 @@ rader. Minst 100 av hvert utfall over åtte uker og samme dekning for begge
 retningsvalg. Manglende støtte eller tidligere usett celle kan ikke gi
 bestått. Alle 50 grupper vises uten utvalg. Rolig aktivitet er ikke
 en beslutning om å stå utenfor markedet. Ingen oppskalering følger her.
+
+**SREAD 001 er forbrukt.** Første forsøk stanset etter 4,06 sekunder i
+`RESIDUAL_CONVERGENCE` før lagring og vurdering. Ingen skårer fra
+senere måneder. Terminal `f2feb09ae73e`, SOURCE 466, FINAL 9, 326 tester.
+Den forrige planens terminal hevder ikke uendret kilde ved avbrudd.
+Ny engangsplan SREAD 002 endrer bare løserens faste budsjett fra fire
+til tolv Newton-steg for hvert utgangslag. Samme krav om avtakende tap
+og maksimal absolutt gradient under 10⁻⁹. Registrer gradient også ved
+steg fire. Den gamle planen er stengt. 333 fokuserte tester besto.
 
 ### Sekvenskontroll bestått
 

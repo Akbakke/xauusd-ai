@@ -1244,10 +1244,11 @@ def hidden_readout_boot():
     return BootContext(HREAD, terminal, previous, HREAD.lower(), signed_pilot_boot().shared_boot)
 
 
-SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_001"
+SREAD_INITIAL = "M5_FIRST_PASSAGE_SREAD_20261223_001"
+SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_002"
 
 
-def state_readout_boot():
+def state_readout_initial():
     prior = "M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001"
     terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
     t = host.read(terminal)
@@ -1264,7 +1265,26 @@ def state_readout_boot():
          and r["decision"]["status"] == "UP_EXCESS_PERSISTS"
          and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == p["expected_boot"], "SREAD_PREDECESSOR")
-    return BootContext(SREAD, terminal, previous, SREAD.lower(), signed_pilot_boot().shared_boot)
+    return BootContext(SREAD_INITIAL, terminal, previous, SREAD_INITIAL.lower(), signed_pilot_boot().shared_boot)
+
+
+def state_readout_boot():
+    parent = state_readout_initial()
+    terminal = host.file_ref(EVIDENCE / parent.name / "TERMINAL.json")
+    t = host.read(terminal)
+    previous = host.file_ref(parent.post_path)
+    plan = host.read(t["plan"], EVIDENCE / (parent.name + "_PLAN.json"))
+    proof = host.read(previous)
+    need(terminal["sha256"] == "f2feb09ae73e55d3759cf64fdec7c053bfa95555bf8149df649df8064d28204b"
+         and t["status"] == "ABORTED" and t["exit_code"] == 1 and "result" not in t
+         and t["remaining_invocations"] == 0 and not t["relaunch_allowed"] and not t["test_data_used"]
+         and t["failure"] == "EARLY_DEVELOPMENT_DATA_RESIDUAL_CONVERGENCE"
+         and t["plan"]["sha256"] == "ade5ecfa36c0522f8e71d3144bb8bee140a2025e33f1f32cca895a283f232c62"
+         and plan["name"] == parent.name and plan["previous_terminal"] == parent.previous_terminal
+         and plan["reboot"] == previous and plan["updates_per_arm"] == 4
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and proof["after"] == host.read(parent.previous_boot)["after"], "SREAD_SOLVER_PREDECESSOR")
+    return BootContext(SREAD, terminal, previous, SREAD.lower(), parent.shared_boot)
 
 
 def passage_boot(name):
@@ -1461,7 +1481,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or (context.name == RANK_PILOT and context == rank_pilot_boot())
+         and (previous_complete or (context.name == SREAD and context == state_readout_boot())
+              or (context.name == RANK_PILOT and context == rank_pilot_boot())
               or passage_observer_stop or provider_scaler_rejected or centered_up_observer_rejected or reader_span_solver_rejected
               or (context.name in (TEN_RESUME, H23_RESUME) and context == ten_resume_boot(context.name))
               or five_side_recovery or historical_recovery)

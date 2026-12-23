@@ -15,6 +15,7 @@ h, need, ref, read, blocks, a = (
 )
 run, boot, solver, w = prior.run, prior.boot, prior.residual, prior.w
 ROLE, CK = "sread", "STATE_READOUT.npz"
+STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
@@ -26,7 +27,7 @@ def recipe():
         backbones=prior.recipe()["backbones"],
         split="Each TRAIN year 2022-24 separately. All scheduled issued forecasts including price ties. Fit only on issue + 24h strictly before July 1. Assess July to December with full maturity before January 1. No DEV, TEST, selection, sequence update or scaling.",
         control="Log odds with one pseudocount per class in every current activity x confirmed direction cell (unknown values separate). Report unseen cells and disallow a pass on them. Never infer future activity at issue.",
-        trial="Same offset plus the 128 frozen coordinates. Four zero-start Newton steps per binary head. Unit weights, fit-only mean initial Hessian diagonal as ridge, no intercept. Save and verify all coefficients before later scores.",
+        trial="Same offset plus the 128 frozen coordinates. Twelve zero-start Newton steps per binary head. Unit weights, fit-only mean initial Hessian diagonal as ridge, no intercept. Save and verify all coefficients before later scores.",
         targets="Every scale at +60. Known activity, UP conditional on known active direction, first true reversal through +60 on observable risk including positives before censoring. DOWN, QUIET, UP mass from the first two heads. QUIET retains latent direction. No trading action.",
         support=blocks.protocol()["support"],
         uncertainty=pool.protocol()["blocks"],
@@ -36,7 +37,8 @@ def recipe():
 
 
 def sources(policy, ctx):
-    lane = pool.first.pcfit.ten.previous(ctx, policy)
+    parent = boot.state_readout_initial()
+    lane = pool.first.pcfit.ten.previous(parent, policy)
     old = read(lane["plan"], state.PLAN)
     result = read(lane["result"], state.ROOT / "RESULT.json")
     node = policy["current_work"]["direction_low_adverse_work"]
@@ -59,10 +61,53 @@ def sources(policy, ctx):
         and old["train_rows"] == 1109657 - state.decade.PRIOR,
         "SREAD_FROZEN",
     )
+    failed = policy[boot.SREAD_INITIAL.lower()]
+    original = read(failed["plan"])
+    need(
+        failed == node[boot.SREAD_INITIAL.lower()]
+        and failed["terminal"] == ctx.previous_terminal
+        and failed["state"] == "FAILED_CONSUMED"
+        and failed["remaining_invocations"] == 0
+        and failed["result"] is None
+        and failed["claim"] == read(ctx.previous_terminal)["claim"]
+        and failed["final_archive"]["sha256"]
+        == "806bfa209c9683ebab81df7df36c3edd03a3994b985b2fc25fe1cef4e93e8ff7"
+        and not any(
+            failed[k]
+            for k in (
+                "relaunch_allowed",
+                "training_authorized",
+                "execution_authorized",
+                "research_fit_authorized",
+                "TEST_authorized",
+            )
+        )
+        and original["folds"] == folds
+        and original["inputs"] == dict(inputs, states=target)
+        and original["state_certificate"] == cert
+        and original["train_rows"] == old["train_rows"]
+        and original["trajectory"]["recipe"]
+        == dict(
+            recipe(),
+            trial=recipe()["trial"].replace("Twelve zero-start", "Four zero-start"),
+        ),
+        "SREAD_UNCHANGED_DESIGN",
+    )
+    state.diag.context.archive_verified(
+        failed["final_archive"], failed["plan"], "FINAL", name=boot.SREAD_INITIAL
+    )
+    evidence.extend(
+        [
+            ctx.previous_terminal,
+            failed["plan"],
+            failed["claim"],
+            failed["final_archive"],
+        ]
+    )
     evidence.extend(
         [
             *proof,
-            ctx.previous_terminal,
+            parent.previous_terminal,
             lane["plan"],
             lane["result"],
             lane["final_archive"],
@@ -125,7 +170,7 @@ def make():
         state_certificate=old["state_certificate"],
         train_rows=old["train_rows"],
         trajectory=dict(recipe=recipe(), evaluation=q["evaluation"]),
-        updates_per_arm=solver.STEPS,
+        updates_per_arm=STEPS,
         full_epoch=False,
         maximum_invocations=1,
         execution=dict(
@@ -165,7 +210,9 @@ def fit_cell(ids, x, y):
     counts = np.bincount(ids, minlength=9)
     up = np.bincount(ids[y], minlength=9)
     offset = np.log(up + 1.0) - np.log(counts - up + 1.0)
-    beta, trace = solver.fit(x.astype(float), y, np.ones(len(y)), offset[ids])
+    beta, trace = solver.fit(
+        x.astype(float), y, np.ones(len(y)), offset[ids], steps=STEPS
+    )
     trace.update(counts=counts.tolist(), positives=up.tolist())
     return np.r_[offset, beta], trace
 
@@ -339,7 +386,7 @@ def measure(p, guard):
         p["role"] == ROLE
         and p["trajectory"]["recipe"] == recipe()
         and p["output_names"] == [CK]
-        and p["updates_per_arm"] == solver.STEPS == 4
+        and p["updates_per_arm"] == STEPS == 12
         and not any(
             p[k]
             for k in (
@@ -479,8 +526,8 @@ def measure(p, guard):
         matched_inputs_unchanged=True,
         native_forwards=0,
         sequence_updates=0,
-        updates_per_arm=solver.STEPS,
-        optimizer_updates=len(coeff) * solver.STEPS,
+        updates_per_arm=STEPS,
+        optimizer_updates=len(coeff) * STEPS,
         full_epoch=False,
         selection=False,
         dev_scored=False,

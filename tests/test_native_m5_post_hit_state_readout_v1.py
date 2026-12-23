@@ -118,3 +118,19 @@ def test_full_state_comparison_and_gate():
     assert r.decision(pages, months)["status"] == "UNRESOLVED"
     model["turn"]["brier"]["ci"][1] = 0.1
     assert "2024_D1_turn_brier" in r.decision(pages, months)["stops"]
+
+
+def test_four_step_rejection_and_fixed_longer_solve():
+    rng = np.random.default_rng(603)
+    x = rng.normal(size=(4096, 128))
+    x[:, 0] *= 5.0
+    y = x[:, 0] + rng.normal(size=len(x)) > 0
+    ids = np.zeros(len(y), int)
+    logit = np.log(y.sum() + 1.0) - np.log((~y).sum() + 1.0)
+    with pytest.raises(ValueError, match="RESIDUAL_CONVERGENCE"):
+        r.solver.fit(x, y, np.ones(len(y)), np.full(len(y), logit))
+    ck, trace = r.fit_cell(ids, x, y)
+    assert len(trace["objective"]) == r.STEPS + 1 == 13
+    assert trace["max_gradient_at_four"] >= 1e-9 > trace["max_gradient"]
+    assert (np.diff(trace["objective"]) <= 1e-12).all()
+    assert np.isfinite(ck).all()

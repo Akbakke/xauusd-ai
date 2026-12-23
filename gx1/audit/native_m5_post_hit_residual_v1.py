@@ -138,7 +138,7 @@ def objective(beta, x, y, weight, offset, ridge):
     )
 
 
-def fit(x, y, weight, offset):
+def fit(x, y, weight, offset, *, steps=STEPS):
     need(
         x.ndim == 2
         and len(x) == len(y) > x.shape[1]
@@ -152,12 +152,13 @@ def fit(x, y, weight, offset):
         and (weight > 0).all(),
         "RESIDUAL_FIT_AXIS",
     )
+    need(type(steps) is int and steps >= STEPS, "RESIDUAL_STEPS")
     beta = np.zeros(x.shape[1])
     initial = pc.objective(beta, x, y, weight, offset)
     ridge = float(np.trace(initial[2]) / len(beta))
     need(np.isfinite(ridge) and ridge > 0, "RESIDUAL_CURVATURE")
     losses = []
-    for step in range(STEPS + 1):
+    for step in range(steps + 1):
         value, grad, H = objective(beta, x, y, weight, offset, ridge)
         need(
             np.isfinite(value)
@@ -167,7 +168,9 @@ def fit(x, y, weight, offset):
             "RESIDUAL_DESCENT",
         )
         losses.append(value)
-        if step < STEPS:
+        if step == STEPS:
+            norm_at_four = float(np.max(np.abs(grad)))
+        if step < steps:
             beta -= np.linalg.solve(H, grad)
     norm = float(np.max(np.abs(grad)))
     need(norm < 1e-9 and losses[-1] < losses[0], "RESIDUAL_CONVERGENCE")
@@ -175,6 +178,7 @@ def fit(x, y, weight, offset):
         objective=losses,
         ridge=ridge,
         max_gradient=norm,
+        **({"max_gradient_at_four": norm_at_four} if steps != STEPS else {}),
         rows=len(y),
         initial_gradient=float(np.linalg.norm(initial[1])),
         norm=float(np.linalg.norm(beta)),
