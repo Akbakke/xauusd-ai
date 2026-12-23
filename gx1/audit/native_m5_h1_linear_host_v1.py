@@ -1244,9 +1244,34 @@ def hidden_readout_boot():
     return BootContext(HREAD, terminal, previous, HREAD.lower(), signed_pilot_boot().shared_boot)
 
 
+SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_001"
+
+
+def state_readout_boot():
+    prior = "M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001"
+    terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
+    t = host.read(terminal)
+    p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
+    r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
+    previous = host.file_ref(EVIDENCE / (SPREAD[-1] + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+    proof = host.read(previous)
+    need(terminal["sha256"] == "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
+         and previous["sha256"] == "db57450f4727c1473efb2b35fb340294efec90b9baa2c278e4dcbfd62f58c6a0"
+         and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
+         and t["plan"] == r["plan"] and t["claim"] == r["claim"] and p["name"] == prior
+         and not r["dev_scored"] and not r["test_data_used"] and r["optimizer_updates"] == 0
+         and r["decision"]["status"] == "UP_EXCESS_PERSISTS"
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and proof["after"] == p["expected_boot"], "SREAD_PREDECESSOR")
+    return BootContext(SREAD, terminal, previous, SREAD.lower(), signed_pilot_boot().shared_boot)
+
+
 def passage_boot(name):
     if name in SPREAD:
         return spread_boot(name)
+    if name == SREAD:
+        return state_readout_boot()
     if name == HREAD:
         return hidden_readout_boot()
     if name in (F22PC, F23PC, F24PC):
@@ -1366,7 +1391,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1388,7 +1413,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + [F22PC, F23PC, F24PC, HREAD, SREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

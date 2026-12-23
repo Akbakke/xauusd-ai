@@ -421,6 +421,29 @@ til læring og juli–desember til vurdering i hvert TRAIN-år 2022–2024.
 Frys koeffisientene før vurderingen. Ingen endring i sekvensvektene,
 DEV, TEST eller oppskalering.
 
+### Forhåndsbundet forsøk med utgangslag for markedstilstand
+
+[SREAD](gx1/audit/native_m5_post_hit_state_readout_v1.py) sammenligner en
+referanse basert på observert aktivitet og siste bekreftede retning med
+samme referanse pluss 128 fryste sekvensverdier. Egen kategori for ukjent
+i hvert felt. Ett pseudotilfelle per utfall i hver celle i begge armer.
+Én lineær korreksjon uten konstantledd, fire Newton-steg med samme
+regularisering som HREAD. 45 tilpasninger fordelt på tre år, fem
+tidsskalaer og tre mål. Bare prognoser som kunne utstedes, også ved lik
+pris. Tilpasning krever full modning før 1. juli. Alle koeffisientene skal
+lagres og leses tilbake før vurdering i juli–desember.
+
+Krev lavere Brier og logaritmisk tap for aktivitet, OPP blant aktive med
+kjent retning, første vending og samlet NED/rolig/OPP i hvert år og samlet.
+I 2024 og samlet skal 97,5-persentilen for hvert tapsavvik være negativ ved
+10 000 parede trekk av fireukersblokker innen år. Krev høyere AUC for
+retning og intet tap i treff for noen side, absolutt OPP-avvik totalt
+eller i månedssnitt, eller treff mot videreført kjent retning på samme
+rader. Minst 100 av hvert utfall over åtte uker og samme dekning for begge
+retningsvalg. Manglende støtte eller tidligere usett celle kan ikke gi
+bestått. Alle 50 grupper vises uten utvalg. Rolig aktivitet er ikke
+en beslutning om å stå utenfor markedet. Ingen oppskalering følger her.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
