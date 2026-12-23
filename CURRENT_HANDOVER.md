@@ -108,6 +108,14 @@ kvalifisert kontroll. Skill vektnorm fra signalet langs vektretningen
 på samme kjente par i hvert år. Ingen nye terskler, refit eller skalering.
 Ingen ny modellvariant før årsaken er bedre avgrenset.
 
+[Forhåndsbundet kontroll](gx1/audit/native_m5_post_hit_spread_variance_v1.py)
+på samme 203 026 par. Sentrer +60-logitforskjellen innen hver måned.
+Del endringen i varians symmetrisk mellom kvadrert vektnorm og varians
+langs vektenes enhetsretning. Bruk 10 000 parede fireukersutvalg innen år.
+Krev positiv endring og samme dominerende bidrag i alle tre år og samlet
+med 95 % intervall uten null. Ellers er funnet uavklart. Komponenten langs
+enhetsretningen omfatter også endret retning. Behold avslaget uansett.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
