@@ -170,7 +170,8 @@ def test_rread_fit_masks_incomplete_combines_both_and_keeps_prior_ties():
     with pytest.raises(ValueError, match="RREAD_SUPPORT"):
         v.fit(x[:4000], missing)
     for state in (fit, missing):
-        again, _ = v.fit(x[:4000], state, smooth_same=True)
+        again, safe_trace = v.fit(x[:4000], state, smooth_same=True)
+        assert safe_trace == trace
         counts = np.bincount(state[state >= 0], minlength=6)
         n = counts.sum()
         same = (counts[5] + 1) / (n + 2)
@@ -197,6 +198,27 @@ def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
     assert (v.previous_move(t, np.arange(12), x, atr)[:9] == z[:9]).all()
 
 
+def test_h1read_shortens_only_the_overshooting_newton_step():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    # Six of 200 UP-first hours turn down, all in a group of twelve.
+    state = np.repeat([3, 1, 4, 2, 0, 5], [6, 194, 100, 100, 100, 2])
+    i = np.arange(len(state))
+    x = np.broadcast_to((i % 2)[:, None], (len(i), 129)).astype(float)
+    x[:, 0] = (i < 12) | ((i >= 200) & (i < 204))
+    with pytest.raises(ValueError, match="RESIDUAL_DESCENT"):
+        v.fit(x, state)
+    _, trace = v.fit(x, state, smooth_same=True)
+    for arm in ("control", "trial"):
+        fit = trace["down_after_up"][arm]
+        (step,) = fit["backtracks"]
+        assert (step["step"], step["trials"], step["fraction"]) == (1, 2, 0.5)
+        assert step["rejected"] > step["before"] + 1e-12 and step["slope"] < 0
+        assert step["after"] <= step["before"] + 1e-4 * step["fraction"] * step["slope"]
+        assert fit["objective"][:2] == [step["before"], step["after"]]
+        assert len(fit["objective"]) == 13 and fit["max_gradient"] < 1e-9
+
+
 def test_h1read_requires_only_same_bar_missing_before_any_fit():
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
@@ -217,12 +239,14 @@ def test_h1read_preserves_rread_inputs_fit_and_gates():
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
     base, h1 = v.recipe(), v.r.recipe("h1read")
-    assert v.r.run.ROLES["h1read"] == "M5_FIRST_PASSAGE_H1READ_20261223_002"
+    assert v.r.run.ROLES["h1read"] == "M5_FIRST_PASSAGE_H1READ_20261223_003"
     assert h1 == v.recipe("h1read") and h1["role"] == "h1read"
     initial = v.recipe("h1read", initial=True)
     change = ("role", "scope", "target", "primary")
     assert initial == dict(base, **{k: initial[k] for k in change})
-    assert h1 == dict(initial, scope=h1["scope"], control=h1["control"])
+    second = v.recipe("h1read", second=True)
+    assert second == dict(initial, scope=second["scope"], control=second["control"])
+    assert h1 == dict(second, scope=h1["scope"], control=h1["control"])
     target = h1["target"]
     assert "last closed H1 Wilder ATR14" in target["anchor"]
     assert target["contract_sha256"] != base["target"]["contract_sha256"]

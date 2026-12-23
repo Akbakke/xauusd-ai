@@ -138,7 +138,7 @@ def objective(beta, x, y, weight, offset, ridge):
     )
 
 
-def fit(x, y, weight, offset, *, steps=STEPS):
+def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False):
     need(
         x.ndim == 2
         and len(x) == len(y) > x.shape[1]
@@ -157,25 +157,59 @@ def fit(x, y, weight, offset, *, steps=STEPS):
     initial = pc.objective(beta, x, y, weight, offset)
     ridge = float(np.trace(initial[2]) / len(beta))
     need(np.isfinite(ridge) and ridge > 0, "RESIDUAL_CURVATURE")
-    losses = []
-    for step in range(steps + 1):
-        value, grad, H = objective(beta, x, y, weight, offset, ridge)
+    need(type(backtrack) is bool, "RESIDUAL_BACKTRACK")
+    losses, changes = [], []
+
+    def evaluate(candidate, *, start=False):
+        need(np.isfinite(candidate).all(), "RESIDUAL_DESCENT")
+        if start:
+            # Reuse the zero-start derivatives that fixed the ridge.
+            value, grad, H = initial
+            H = H + ridge * np.eye(len(candidate))
+        else:
+            value, grad, H = objective(candidate, x, y, weight, offset, ridge)
         need(
-            np.isfinite(value)
-            and np.isfinite(grad).all()
-            and np.isfinite(H).all()
-            and (not losses or value <= losses[-1] + 1e-12),
+            np.isfinite(value) and np.isfinite(grad).all() and np.isfinite(H).all(),
             "RESIDUAL_DESCENT",
         )
+        return value, grad, H
+
+    value, grad, H = evaluate(beta, start=True)
+    losses.append(value)
+    for step in range(1, steps + 1):
+        delta = np.linalg.solve(H, grad)
+        trial = beta - delta
+        value, g, hess = evaluate(trial)
+        before = losses[-1]
+        if value > before + 1e-12:
+            need(backtrack, "RESIDUAL_DESCENT")
+            from gx1.audit import native_m5_five_tf_probability_model_v1 as search
+
+            slope = -float(grad @ delta)
+            need(np.isfinite(slope) and slope < 0, "RESIDUAL_SLOPE")
+            rejected, fraction = value, 1.0
+            # The full Newton step already consumed trial one.
+            for trials in range(2, search.LINE_SEARCH_TRIALS + 1):
+                fraction *= search.BACKTRACK_FACTOR
+                trial = beta - fraction * delta
+                value, g, hess = evaluate(trial)
+                if value <= before + search.ARMIJO_FRACTION * fraction * slope and not np.array_equal(trial, beta):
+                    changes.append(dict(
+                        step=step, before=before, rejected=rejected, rejected_fraction=1.0,
+                        fraction=fraction, after=value, slope=slope, trials=trials,
+                    ))
+                    break
+            else:
+                need(False, "RESIDUAL_LINE_SEARCH")
+        beta, grad, H = trial, g, hess
         losses.append(value)
         if step == STEPS:
             norm_at_four = float(np.max(np.abs(grad)))
-        if step < steps:
-            beta -= np.linalg.solve(H, grad)
     norm = float(np.max(np.abs(grad)))
     need(norm < 1e-9 and losses[-1] < losses[0], "RESIDUAL_CONVERGENCE")
     return beta, dict(
         objective=losses,
+        **({"backtracks": changes} if changes else {}),
         ridge=ridge,
         max_gradient=norm,
         **({"max_gradient_at_four": norm_at_four} if steps != STEPS else {}),

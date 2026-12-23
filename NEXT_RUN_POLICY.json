@@ -22838,6 +22838,11 @@
               "mechanism": "The joint six-way fit stopped when a class was absent from an earlier half despite annual support. Hypothesis to confirm before any optimization: only the same-bar outcome, which has no learned directional conditional, is absent in one or more fit sections.",
               "precondition": "Use exactly H1READ 001 inputs, state hashes, clocks, prior move and chronological cuts. Reconstruct all six fit state counts from the price paths in all three years before any model fitting. Print or record the counts and stop unless at least one earlier half has zero simultaneous first touches and all earlier halves have all five other outcomes."
             },
+            "h1read_003_gate": {
+              "cause": "H1READ 002 stopped at the joint finiteness and descent guard. The exact failure mode is not assumed. Require all 18 actual fit counts from 002 before fitting.",
+              "change": "Only the numerical step in the H1READ comparison. Try the existing full Newton step for both arms. If and only if its objective, gradient and curvature are finite but its loss exceeds the previous objective by more than 1e-12, use the existing five-timeframe Armijo constants (fraction 1e-4, halving, maximum 50 trials including full). Trace the rejected objective and accepted fraction for every shortened step.",
+              "stop": "Require evidence of the reproduced finite increase before attributing it. Reject any nonfinite trial, failure to find a descending step, nondecreasing final objective or maximum absolute gradient at least 1e-9. Exactly twelve accepted steps. H1READ 001 and 002 gates, Laplace mass, original comparisons, support, uncertainty and exclusions remain fixed. No selection, model scaling, sequence updates, DEV, TEST or trading."
+            },
             "h1read_abort": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1READ_20261223_001/TERMINAL.json",
               "sha256": "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"

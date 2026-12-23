@@ -123,7 +123,7 @@ def checkpoint_prefix(year):
     return f"move_{year}_"
 
 
-def fit(x, net):
+def fit(x, net, *, backtrack=False):
     known = net >= 0
     z = x[known]
     y = net[known] == 2
@@ -140,7 +140,8 @@ def fit(x, net):
     trace = {}
     for k, width in (("control", 1), ("trial", 129)):
         ck[k], trace[k] = r.solver.fit(
-            z[:, :width], y, np.ones(len(y)), np.full(len(y), prior), steps=r.STEPS
+            z[:, :width], y, np.ones(len(y)), np.full(len(y), prior),
+            steps=r.STEPS, backtrack=backtrack,
         )
     return ck, trace
 

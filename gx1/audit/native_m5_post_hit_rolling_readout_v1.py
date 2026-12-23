@@ -9,9 +9,16 @@ HEADS = ("any", "first_up", "down_after_up", "up_after_down")
 MAIN = ("up", "down", "first", "back_up", "back_down")
 
 
-def recipe(role=r.ROLL, *, initial=False):
+def recipe(role=r.ROLL, *, initial=False, second=False):
     need(role in (r.ROLL, r.H1READ), "RREAD_ROLE")
     if role == r.H1READ:
+        if not initial and not second:
+            base = recipe(role, second=True)
+            return dict(
+                base,
+                scope=base["scope"].replace("002.", "003."),
+                control=base["control"] + " Reject nonfinite steps. Only if the finite Newton proposal raises the loss beyond 1e-12, use GX1 Armijo halving. Record the full and accepted losses. Keep 12 steps and final gradient below 1e-9.",
+            )
         if not initial:
             base = recipe(role, initial=True)
             return dict(
@@ -61,9 +68,8 @@ def h1_sources(policy, ctx):
     need(
         failed == work["direction_low_adverse_work"][r.boot.H1READ_INITIAL.lower()]
         and failed["state"] == "ABORTED_CONSUMED" and failed["remaining_invocations"] == 0
-        and failed["terminal"] == ctx.previous_terminal == work["latest_terminal"]
-        == ev["post_hit_h1read_abort"]["terminal"] == decade["h1read_abort"]
-        and ctx.previous_terminal["sha256"] == "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"
+        and failed["terminal"] == ev["post_hit_h1read_abort"]["terminal"] == decade["h1read_abort"]
+        and failed["terminal"]["sha256"] == "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb"
         and failed["failure"] == "EARLY_DEVELOPMENT_DATA_RREAD_SUPPORT"
         and not any(failed[k] for k in ("relaunch_allowed", "training_authorized", "execution_authorized", "research_fit_authorized", "TEST_authorized")),
         "H1READ_ABORT",
@@ -107,7 +113,28 @@ def h1_sources(policy, ctx):
         failed["final_archive"], failed["plan"], "FINAL", name=r.boot.H1READ_INITIAL
     )
     evidence.extend(failed[k] for k in ("terminal", "plan", "claim", "final_archive"))
-    return lane, dict(pl, rread_result=old["result"]), inputs, evidence
+    stopped = policy[r.boot.H1READ_SECOND.lower()]
+    record = ev["post_hit_h1read_002_abort"]
+    second = read(stopped["plan"])
+    need(
+        stopped == work["direction_low_adverse_work"][r.boot.H1READ_SECOND.lower()]
+        and stopped["state"] == "ABORTED_CONSUMED" and stopped["remaining_invocations"] == 0
+        and stopped["terminal"] == ctx.previous_terminal == work["latest_terminal"]
+        == record["terminal"] == decade["h1read_002_abort"]
+        and stopped["failure"] == "EARLY_DEVELOPMENT_DATA_RESIDUAL_DESCENT"
+        and not any(stopped[k] for k in ("relaunch_allowed", "training_authorized",
+                                       "execution_authorized", "research_fit_authorized", "TEST_authorized"))
+        and second["previous_terminal"] == failed["terminal"] and second["evidence"] == evidence
+        and second["trajectory"] == dict(first["trajectory"], recipe=recipe(r.H1READ, second=True))
+        and all(second[k] == first[k] for k in ("inputs", "folds", "source_spec", "source_metadata",
+                "updates_per_arm", "output_names", "previous_result", "rread_result")),
+        "H1READ_DESCENT",
+    )
+    hour.diag.context.archive_verified(
+        stopped["final_archive"], stopped["plan"], "FINAL", name=r.boot.H1READ_SECOND
+    )
+    evidence.extend(stopped[k] for k in ("terminal", "plan", "claim", "final_archive"))
+    return lane, dict(pl, rread_result=old["result"], fit_states=record["fit_states"]), inputs, evidence
 
 
 def sources(policy, ctx):
@@ -176,7 +203,7 @@ def fit(x, state, *, smooth_same=False):
         coeff["same_probability"] = np.array([(counts[5] + 1) / (counts.sum() + 2)])
     trace = {}
     for key, (keep, label) in zip(HEADS, tasks, strict=True):
-        ck, trace[key] = m.fit(x, np.where(keep, 2 * label, -1))
+        ck, trace[key] = m.fit(x, np.where(keep, 2 * label, -1), backtrack=smooth_same)
         coeff.update({key + "_" + name: v for name, v in ck.items()})
     return coeff, trace
 
@@ -518,6 +545,7 @@ def measure(p, guard):
         counts = {k: v["fit_states"] for k, v in axis.items()}
         print("H1READ_FIT_STATES", counts, flush=True)
         h1_support(counts)
+        need(counts == p["fit_states"], "H1READ_FIT_REPLAY")
         for key, (_, x, state, prefix, _, _, tag, _) in data.items():
             train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)

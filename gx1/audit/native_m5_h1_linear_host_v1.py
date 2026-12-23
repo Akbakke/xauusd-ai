@@ -1254,7 +1254,8 @@ MREAD_INITIAL = "M5_FIRST_PASSAGE_MREAD_20261223_001"
 MREAD = "M5_FIRST_PASSAGE_MREAD_20261223_002"
 RREAD = "M5_FIRST_PASSAGE_RREAD_20261223_001"
 H1READ_INITIAL = "M5_FIRST_PASSAGE_H1READ_20261223_001"
-H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_002"
+H1READ_SECOND = "M5_FIRST_PASSAGE_H1READ_20261223_002"
+H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_003"
 
 
 def state_readout_initial():
@@ -1480,9 +1481,12 @@ def h1_readout_boot():
          and proof["name"] == origin.name and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == p["expected_boot"], "H1READ_PREDECESSOR")
     first = BootContext(H1READ_INITIAL, terminal, previous, H1READ_INITIAL.lower(), origin.shared_boot)
-    return _consumed_readout(first, H1READ, 12, "EARLY_DEVELOPMENT_DATA_RREAD_SUPPORT",
-                             "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb",
-                             "1d98553c87fbd20a8baefbe5d5bd9e69192d7d52c6b0f2a4e1df2a603130bab6")
+    second = _consumed_readout(first, H1READ_SECOND, 12, "EARLY_DEVELOPMENT_DATA_RREAD_SUPPORT",
+                               "f411a699ea153ce189146e8f620fb0f01f6a7ca006de6371fec5e133ce5a58bb",
+                               "1d98553c87fbd20a8baefbe5d5bd9e69192d7d52c6b0f2a4e1df2a603130bab6")
+    return _consumed_readout(second, H1READ, 12, "EARLY_DEVELOPMENT_DATA_RESIDUAL_DESCENT",
+                             "79b804611b8b6787ddb48744258e91aa4635c12e5da8a177af446e076571bc1c",
+                             "aeef9d93f3a8d015667a6fb6b7700f4011934018fc637eb62d7eab0158e61501")
 
 
 def passage_boot(name):

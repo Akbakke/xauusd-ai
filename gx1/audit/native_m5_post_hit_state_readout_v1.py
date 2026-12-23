@@ -266,7 +266,7 @@ def make(role=ROLE):
             else {}
         ),
         folds=old["folds"],
-        **({"rread_result": old["rread_result"]} if role == H1READ else {}),
+        **({k: old[k] for k in ("rread_result", "fit_states")} if role == H1READ else {}),
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
             if role not in (PRICE, MOVE, ROLL, H1READ)

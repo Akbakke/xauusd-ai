@@ -37,10 +37,16 @@ første treff i fit for 2022 manglet. Deretter stoppet løseren i
 RESIDUAL_DESCENT. Porten er lukket og 001 og 002 er forbrukt.
 Ingen fil med koeffisienter eller måling av senere halvår.
 
-**Neste steg.** Sikre bare Newton-steget ved påvist økning av
-tapet. Bruk eksisterende Armijo-konvensjon i begge armer i egen
-H1READ-plan. Behold krav til endelig gradient, alle 12 steg,
-observasjoner, grunnrater og statistiske krav. Ingen relansering.
+**Neste kontroll.** [H1READ 003](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+beholder alle 18 tellinger fra 002, innganger, mål og krav til
+alle prognoser. Bare steglengde i løseren kan endres. Ved økt
+tap utover toleransen på 10⁻¹² skal begge armer bruke Armijo
+med halvering fra den eksisterende femtidsrammemodellen.
+Logg avvist forslag og godkjent steg. Ikke godta noen ikke-endelig
+verdi. Krev fortsatt 12 steg, lavere sluttap og maksimal absolutt
+gradient under 10⁻⁹. Se h1read_003_gate i policy.
+Regn med omtrent 40 s for modell og måling. Hard grense 870 s.
+Ingen sekvensoppdatering, DEV, TEST eller handel.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
