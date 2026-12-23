@@ -241,6 +241,12 @@ fra uendret steg 1 109 i gjenbrukt DEV. Vis 2025, H1 og andre kvartal
 2026 og juni separat. Kun de to tidligere skårede filene. Ingen ny
 modellvariant, terskel, tilpasning, TEST eller oppskalering.
 
+[DEV_RANK](gx1/audit/native_m5_post_hit_dev_rank_v1.py) bruker samme
+måling og krever begge nedre grenser over null i 2025, H1 2026 og
+Q2 2026 samt positive punktmål i alle tolv faser på 2025 og H1 samlet.
+Q2 inngår i H1. Juni har under åtte uker og vises bare beskrivende.
+Det tidligere TRAIN-avslaget står fast uansett.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i

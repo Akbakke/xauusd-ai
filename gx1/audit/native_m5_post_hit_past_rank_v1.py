@@ -219,6 +219,52 @@ def verdict(pages):
     )
 
 
+def monthly(d, key, months):
+    issue = d["issue"]
+    s = w._issue_months(issue, int(key))
+    rank = np.full(len(issue), np.nan)
+    for m, take in s.items():
+        rank[take] = ranks(issue[take], d["recent"][take], d["issued"][take])
+    data = dict(
+        issue=issue,
+        rank=rank,
+        prior=blocks.prob(d["recent_prior"]),
+        **{k: d[k] for k in ("issued", "side", "recent")},
+    )
+    weeks = (issue + 3 * pool.scored.check.decade.DAY) // blocks.WEEK
+    for m, sl in s.items():
+        month = np.zeros(len(issue), dtype=bool)
+        month[sl] = True
+        months[m] = panel(data, month, weeks, None)
+    return data
+
+
+def window(rows, chosen):
+    weeks, slots, weights = pool.stratified([d["issue"] for d in rows])
+    d = {k: np.concatenate([z[k] for z in rows]) for k in rows[0]}
+    phases = (d["issue"] // (past.HOUR // 12)) % 12
+    groups = {
+        k: panel(
+            d,
+            np.concatenate([z[k] for z in chosen]),
+            weeks,
+            slots,
+            weights if k == "all" else None,
+        )
+        for k in chosen[0]
+    }
+    offsets = {str(k): panel(d, phases == k, weeks, slots) for k in range(12)}
+    need(
+        len(groups) == 50
+        and all(
+            groups["all"][k] == sum(v[k] for v in offsets.values())
+            for k in ("n", "up", "known", "scheduled")
+        ),
+        "PAST_CLOSE_COUNTS",
+    )
+    return dict(groups=groups, phases=offsets)
+
+
 def measure(p, guard):
     pages, months, arrays, masks = {}, {}, [], []
     for key, entry in p["folds"].items():
@@ -232,49 +278,12 @@ def measure(p, guard):
             "PAST_CLOSE_REFERENCE",
         )
         select = dict(blocks.masks(d, old["cuts"], old["limits"]))
-        s = w._issue_months(issue, int(key))
-        rank = np.full(len(issue), np.nan)
-        for m, take in s.items():
-            rank[take] = ranks(issue[take], d["recent"][take], d["issued"][take])
-        data = dict(
-            issue=issue,
-            rank=rank,
-            prior=blocks.prob(d["recent_prior"]),
-            **{k: d[k] for k in ("issued", "side", "recent")},
-        )
-        arrays.append(data)
+        arrays.append(monthly(d, key, months))
         masks.append(select)
-        weeks = (issue + 3 * pool.scored.check.decade.DAY) // blocks.WEEK
-        for m, sl in s.items():
-            month = np.zeros(len(issue), dtype=bool)
-            month[sl] = True
-            months[m] = panel(data, month, weeks, None)
     for i, key in enumerate(pool.WINDOWS):
         rows = arrays if key == "pooled" else [arrays[i]]
         chosen = masks if key == "pooled" else [masks[i]]
-        weeks, slots, weights = pool.stratified([d["issue"] for d in rows])
-        d = {k: np.concatenate([z[k] for z in rows]) for k in rows[0]}
-        phases = (d["issue"] // (past.HOUR // 12)) % 12
-        groups = {
-            k: panel(
-                d,
-                np.concatenate([z[k] for z in chosen]),
-                weeks,
-                slots,
-                weights if k == "all" else None,
-            )
-            for k in chosen[0]
-        }
-        offsets = {str(k): panel(d, phases == k, weeks, slots) for k in range(12)}
-        need(
-            len(groups) == 50
-            and all(
-                groups["all"][k] == sum(v[k] for v in offsets.values())
-                for k in ("n", "up", "known", "scheduled")
-            ),
-            "PAST_CLOSE_COUNTS",
-        )
-        pages[key] = dict(groups=groups, phases=offsets)
+        pages[key] = window(rows, chosen)
     full = pages["pooled"]["groups"]["all"]
     need(
         len(months) == 36
