@@ -32,19 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** ROLLING_SWAP 001 er fullført og forbrukt.
-Forkast bytte av første side med den enkle kontrollen. Andelen OPP
-først gikk fra 66,93 % til 98,36 % i 2024 mot 50,96 % i fasiten.
-Fordelen for treff i begge retninger overlevde byttet i alle år.
-På timer med kun ett nivå truffet er retningen fortsatt usikker.
+**Nyeste kontroll.** ROLLING_OFFSET 001 er fullført og forbrukt.
+Grunnraten for OPP først forklarer mye av avviket i valg i 2023
+og 2024. I 2024 falt OPP-valg fra 66,93 % til 50,38 % mot 50,96 %
+faktisk. Ingen bedre rangering og noe høyere sannsynlighetsfeil
+i alle år. Behold den opprinnelige RREAD som fryst referanse.
 
-**Låst kontroll.** [ROLLING_OFFSET 001](gx1/audit/native_m5_post_hit_rolling_offset_v1.py)
-fjerner kun det faste loggoddsbidraget fra tidligere TRAIN for OPP
-først i RREAD. Behold standardisering, alle koeffisienter, referanser
-og samme komplette timer. Mål absolutt avvik i førstevalg med parede
-fireukerstrekk. Kontroller begge treffrater, kalibrering, feil og
-uendret rangering. Kravene står i `protocol()`. Kun årsaksanalyse.
-Ingen tilpasning, terskelvalg, DEV, TEST eller oppskalering.
+**Neste kontroll.** Ved hver ny vurdering etter en oppgang eller
+nedgang siste 15 minutter på minst én daværende M5-ATR14, mål
+hvor ofte OPP treffes først. Test om forskjellen etter nedgang
+mot etter oppgang er større enn i prognosene. Bruk de samme
+TRAIN-radene som ved kontroll av returer og kun entydig første
+treff for retningsmåling. Ingen tilpasning, DEV, TEST eller skalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -61,6 +60,36 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Førstevalget er følsomt for små endringer i grunnraten
+
+[ROLLING_OFFSET 001](gx1/audit/native_m5_post_hit_rolling_offset_v1.py)
+fjernet kun grunnratens loggodds fra RREAD ved måling av første
+retning. Standardisering, koeffisienter og øvrige betingede
+sannsynligheter var uendret. Rekkefølgen mellom prognoser for OPP
+først var uendret. Hvert år valgte vi siden med høyest sannsynlighet
+på timer med entydig første treff. Tall i prosent.
+
+| Senere TRAIN | Grunnrate fra fit | Faktisk OPP | Valgt OPP før → etter | Balansert treff før → etter |
+|---|---:|---:|---:|---:|
+| 2022 | 49,79 | 48,96 | 44,33 → 49,49 | 50,31 → 50,32 |
+| 2023 | 49,59 | 49,42 | 30,69 → 42,32 | 49,60 → 49,73 |
+| 2024 | 50,63 | 50,96 | 66,93 → 50,38 | 50,25 → 50,99 |
+
+Endret 1 699, 3 766 og 5 451 valg. Absolutt skjevhet falt i 16
+av 18 måneder. Årlig reduksjon i prosentpoeng med 95 % intervaller
+fra 10 000 parede fireukerstrekk var 4,09 [−4,83, 5,37], 11,63
+[11,05, 12,25] og 15,39 [11,28, 16,51]. Første sides Brier og
+loggtap økte litt alle år. I 2024 økte Brier fra 0,24985 til 0,24994.
+Kalibreringsfeilen økte i 2022 og 2024. Ingen år besto kravene
+til bevart kvalitet. I 2024 steg treff NED fra 33,33 til 50,63 %,
+mens treff OPP falt fra 67,17 til 51,35 %. Ingen ny terskel eller modell.
+
+Ti tester. Sjekket uavhengig 10 320 syntetiske rader med 47 uttrekk,
+alle 18 måneder og 135 grupper. Avstemt tidligere grunnrater og
+alle 98 290 entydige utfall. Kilde `3f92c9a03`, terminal `9988ffe2c89c`,
+resultat `7a0aceab520c`, SOURCE 463, FINAL 5. 17,4 sekunder.
+Ingen oppdatering, DEV eller TEST.
 
 ### Prognoser for svingninger begge veier er sterkere enn for første retning
 
