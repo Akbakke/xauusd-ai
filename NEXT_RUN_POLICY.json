@@ -22998,7 +22998,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1 WARM followed by separate-process COLD. Prebind the existing matched update and evaluation protocol for the larger first-touch distance. All three starts and both arms together per job. Verify exact original control, isolated clipping, all fresh and original moments, RNG and steps 3-4 after restoration from 2. Shared gradient only after identical step 1. Require later-year acceptance criteria, exact restart and admissible budgets before a controlled epoch. No scaling, DEV, TEST or trading.",
+      "next_action": "H1FRESHW 001. Keep the closed H1 distance from H1_INITIAL. Rehearse all three chronological TRAIN starts together. Four matched AdamW updates per arm and prefix on the original F22W, F23W and F24W visits. Only fresh first-side gradients into the shared encoder differ. Require separate clipping, equal first updates, active shared contact thereafter, exact old detached controls at steps 2 and 4 and a paired checkpoint at step 2. Stop on any mismatch. No full epoch, selection, scaling, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23125,7 +23125,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1 WARM followed by separate-process COLD. Prebind the existing matched update and evaluation protocol for the larger first-touch distance. All three starts and both arms together per job. Verify exact original control, isolated clipping, all fresh and original moments, RNG and steps 3-4 after restoration from 2. Shared gradient only after identical step 1. Require later-year acceptance criteria, exact restart and admissible budgets before a controlled epoch. No scaling, DEV, TEST or trading.",
+        "current_milestone": "H1FRESHW 001. Keep the closed H1 distance from H1_INITIAL. Rehearse all three chronological TRAIN starts together. Four matched AdamW updates per arm and prefix on the original F22W, F23W and F24W visits. Only fresh first-side gradients into the shared encoder differ. Require separate clipping, equal first updates, active shared contact thereafter, exact old detached controls at steps 2 and 4 and a paired checkpoint at step 2. Stop on any mismatch. No full epoch, selection, scaling, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23369,6 +23369,13 @@
             "freshw_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
+            },
+            "h1_fresh_mechanics_gate": {
+              "change": "Reuse the frozen larger-distance H1_INITIAL targets, original F22W, F23W and F24W visits, all clocks and families. Same paired AdamW recipe. The only difference within each pair is whether the first-direction loss updates the shared encoder.",
+              "checks": "Each prefix and arm must have supervised cases on all four updates. Require isolated clipping, exact update 1 equality and positive additional shared gradient on updates 2 through 4. Match original detached controls including optimizer and RNG at 2 and 4. Save a paired checkpoint at 2. In a new process require exact replay of 3 and 4 for all six arms including outputs, gradients, all moments, RNG and final state.",
+              "estimate": "Previous same-size FRESHW and FRESHC took 264 and 158 seconds.",
+              "question": "Can the new head train both at the larger H1 distance and through the encoder without breaking the exact detached reference or reproducible restart?",
+              "stop": "Stop on any mismatch, nonfinite value, access violation, guard or failed run. Separate plans and fresh observed host for both. No full epochs, scaling, selection, DEV, TEST or trading. No claim of learning from a rehearsal."
             },
             "h1_initial_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_INITIAL_20261223_001/RESULT.json",
@@ -86473,7 +86480,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1 WARM followed by separate-process COLD. Prebind the existing matched update and evaluation protocol for the larger first-touch distance. All three starts and both arms together per job. Verify exact original control, isolated clipping, all fresh and original moments, RNG and steps 3-4 after restoration from 2. Shared gradient only after identical step 1. Require later-year acceptance criteria, exact restart and admissible budgets before a controlled epoch. No scaling, DEV, TEST or trading.",
+    "next_action": "H1FRESHW 001. Keep the closed H1 distance from H1_INITIAL. Rehearse all three chronological TRAIN starts together. Four matched AdamW updates per arm and prefix on the original F22W, F23W and F24W visits. Only fresh first-side gradients into the shared encoder differ. Require separate clipping, equal first updates, active shared contact thereafter, exact old detached controls at steps 2 and 4 and a paired checkpoint at step 2. Stop on any mismatch. No full epoch, selection, scaling, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -107822,7 +107829,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1 WARM followed by separate-process COLD. Prebind the existing matched update and evaluation protocol for the larger first-touch distance. All three starts and both arms together per job. Verify exact original control, isolated clipping, all fresh and original moments, RNG and steps 3-4 after restoration from 2. Shared gradient only after identical step 1. Require later-year acceptance criteria, exact restart and admissible budgets before a controlled epoch. No scaling, DEV, TEST or trading.",
+  "next_action": "H1FRESHW 001. Keep the closed H1 distance from H1_INITIAL. Rehearse all three chronological TRAIN starts together. Four matched AdamW updates per arm and prefix on the original F22W, F23W and F24W visits. Only fresh first-side gradients into the shared encoder differ. Require separate clipping, equal first updates, active shared contact thereafter, exact old detached controls at steps 2 and 4 and a paired checkpoint at step 2. Stop on any mismatch. No full epoch, selection, scaling, DEV or TEST.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

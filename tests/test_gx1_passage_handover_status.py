@@ -239,6 +239,8 @@ def _passage(repo, role, stage):
         ("h1read", "M5_FIRST_PASSAGE_H1READ_20261223_003"),
         ("freshw", "M5_FIRST_PASSAGE_FRESHW_20261223_001"),
         ("freshc", "M5_FIRST_PASSAGE_FRESHC_20261223_001"),
+        ("h1freshw", "M5_FIRST_PASSAGE_H1FRESHW_20261223_001"),
+        ("h1freshc", "M5_FIRST_PASSAGE_H1FRESHC_20261223_001"),
         ("fresh23r", "M5_FIRST_PASSAGE_FRESH23R_20261223_001"),
         ("fresh24r", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"),
         ("diread", "M5_FIRST_PASSAGE_DIREAD_20261223_001"),

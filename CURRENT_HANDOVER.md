@@ -38,8 +38,10 @@ Samme modellpassering ga kontroll og forsøk. Alle 1 661 batcher
 hadde treff. Ingen vektoppdatering. Vi har ikke målt læring på
 den større avstanden ennå.
 
-**Neste kontroll.** Kvalifiser én WARM for begge armer og alle tre
-delinger, deretter COLD i egen prosess. Etter steg 2 skal steg 3
+**Neste kontroll.** H1FRESHW 001 for begge armer og alle tre
+delinger, deretter H1FRESHC 001 i egen prosess ved bestått kontroll.
+Se `h1_fresh_mechanics_gate`. Tidligere tilsvarende jobber tok
+264 og 158 sekunder. Etter steg 2 skal steg 3
 og 4 bli nøyaktig like ved gjenopptak. Behold kontrollen, separate
 gradientgrenser og samme oppstart. Første oppdatering lik,
 deretter skal bare forsøket sende ny gradient til felles lag.

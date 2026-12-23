@@ -393,11 +393,12 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    cold, full = role == "freshc", role in EPOCHS
+    warm, cold_role = fold.run.H1_FRESH if role in fold.run.H1_FRESH else fold.run.FRESH
+    cold, full = role == cold_role, role in EPOCHS
     keys = EPOCHS.get(role, tuple(FILES))
     budget = BUDGET[role] if full else 2 if cold else 4
     need(
-        (full or role in ("freshw", "freshc"))
+        (full or role in (warm, cold_role))
         and p["full_epoch"] is full
         and tr["post_hit_recipe"] == recipe(full)
         and tr["initial_sha256"] == p["initial_sha256"]
@@ -406,7 +407,16 @@ def measure(p, guard):
         "FRESH_ROLE",
     )
     baseline = read(tr["initial_result"])["arms"]
-    previous = read(p["previous_result"]) if cold else None
+    previous = None
+    if cold:
+        previous = read(
+            p["previous_result"],
+            initial.h.EVIDENCE / fold.run.ROLES[warm] / "RESULT.json",
+        )
+        need(
+            previous["role"] == warm and previous["trajectory"] == tr,
+            "FRESH_WARM_RECEIPT",
+        )
     provider = initial.prefix.s.check.load_provider(p, "archive", guard)
     starts = read(p["starts"])["starts"]
     side = a.load_named(p["inputs"]["fresh"], guard, ("side",))["side"]

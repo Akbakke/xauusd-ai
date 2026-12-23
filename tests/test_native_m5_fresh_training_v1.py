@@ -16,9 +16,20 @@ from tests.test_native_m5_post_hit_v1 import refs
 w = post.w
 
 
-@pytest.mark.parametrize("role", ["freshw", "freshc", "fresh23r", "fresh24r"])
+@pytest.mark.parametrize(
+    "role", ["freshw", "freshc", "fresh23r", "fresh24r", "h1freshw", "h1freshc"]
+)
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
     assert run.FRESH == ("freshw", "freshc")
+    assert run.H1_FRESH == ("h1freshw", "h1freshc")
+    assert (
+        [run.ROLES[k] for k in run.H1_FRESH]
+        == list(run.boot.H1_FRESH)
+        == [
+            "M5_FIRST_PASSAGE_H1FRESHW_20261223_001",
+            "M5_FIRST_PASSAGE_H1FRESHC_20261223_001",
+        ]
+    )
     assert tuple(run.ROLES[k] for k in run.FRESH) == tuple(run.boot.FRESH)
     assert run.FRESH_FIT == ("fresh23r", "fresh24r")
     assert tuple(run.ROLES[k] for k in run.FRESH_FIT) == tuple(run.boot.FRESH_FIT)
@@ -36,7 +47,7 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         **{"GX1_TRAINER_" + k: str(v) for k, v in run.limits(role).items()},
     }
     args = ["--plan-json", path, "--plan-sha256", ref["sha256"]]
-    roles = run.FRESH_FIT if role in run.FRESH_FIT else run.FRESH
+    roles = next(g for g in (run.FRESH, run.H1_FRESH, run.FRESH_FIT) if role in g)
     other = roles[1 - roles.index(role)]
     for dry in (False, True):
         argv = args + (["--preflight"] if dry else [])
@@ -47,19 +58,26 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             run.route(ref, other, dry, argv, {**env, prefix + "_ROLE": other})
 
 
-def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path):
+@pytest.mark.parametrize("cold", ["freshc", "h1freshc"])
+def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path, cold):
+    from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
+
     monkeypatch.setattr(plan.h, "EVIDENCE", tmp_path)
-    root = tmp_path / run.boot.FRESH[0]
+    warm, other = (
+        ("h1freshw", "freshw") if cold == "h1freshc" else ("freshw", "h1freshw")
+    )
+    plans = dict(freshw=str(plan.initial.PLAN), h1freshw=str(h1.PLAN))
+    root = tmp_path / run.ROLES[warm]
     root.mkdir()
     files = {}
     for name in fresh.FILES.values():
         (root / name).touch()
         files[name] = plan.h.file_ref(root / name)
     assert len(files) == 3
-    trajectory = dict(post_hit_recipe=fresh.recipe())
+    trajectory = dict(post_hit_recipe=fresh.recipe(), initial_plan=plans[warm])
     outputs = {k: dict(arrays=v) for k, v in files.items()}
     prior = dict(
-        role="freshw",
+        role=warm,
         trajectory=trajectory,
         cursor=4,
         updates_per_arm=4,
@@ -69,16 +87,26 @@ def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path):
         replay_exact=False,
         outputs=outputs,
     )
-    assert plan.cold_inputs(prior, trajectory) == files
+    assert plan.cold_inputs(prior, trajectory, role=cold) == files
     for defect in (
-        dict(role="freshc"),
+        dict(role=cold),
+        dict(role=other),
+        dict(trajectory=dict(trajectory, initial_plan=plans[other])),
         dict(optimizer_updates=12),
-        dict(trajectory={}),
         dict(outputs={}),
         dict(source_unchanged=False),
     ):
         with pytest.raises(ValueError, match="FRESH_WARM_RECEIPT"):
-            plan.cold_inputs(dict(prior, **defect), trajectory)
+            plan.cold_inputs(dict(prior, **defect), trajectory, role=cold)
+
+    # Same role, trajectory, filename and digest, but the wrong WARM directory.
+    name = next(iter(files))
+    wrong = tmp_path / run.ROLES[other] / name
+    wrong.parent.mkdir()
+    wrong.touch()
+    outputs[name] = dict(arrays=plan.h.file_ref(wrong))
+    with pytest.raises(ValueError, match="REF_CANONICAL_PATH"):
+        plan.cold_inputs(prior, trajectory, role=cold)
 
 
 def test_single_epoch_keeps_the_rehearsed_method():

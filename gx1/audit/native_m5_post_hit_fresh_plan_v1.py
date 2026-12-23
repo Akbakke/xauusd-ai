@@ -8,9 +8,10 @@ h, need, read, ref = initial.h, initial.need, initial.read, initial.ref
 boot, run, ten = fold.boot, fold.run, fold.ten
 
 
-def cold_inputs(prior, trajectory):
+def cold_inputs(prior, trajectory, role="freshc"):
+    warm, cold = run.H1_FRESH if role in run.H1_FRESH else run.FRESH
     need(
-        prior["role"] == "freshw"
+        role == cold and prior["role"] == warm
         and prior["trajectory"] == trajectory
         and prior["cursor"] == prior["updates_per_arm"] == 4
         and prior["optimizer_updates"] == 24
@@ -22,7 +23,7 @@ def cold_inputs(prior, trajectory):
     inputs = {}
     for name in training.FILES.values():
         inputs[name] = prior["outputs"][name]["arrays"]
-        h.typed(inputs[name], h.EVIDENCE / boot.FRESH[0] / name)
+        h.typed(inputs[name], h.EVIDENCE / run.ROLES[warm] / name)
     return inputs
 
 
@@ -115,9 +116,11 @@ def require_mechanics(policy, goal, base, start, refs, fit_recipe):
 
 
 def make(role):
-    need(role in run.FRESH + run.FRESH_FIT, "FRESH_ROLE")
+    need(role in run.FRESH + run.H1_FRESH + run.FRESH_FIT, "FRESH_ROLE")
+    h1 = role in run.H1_FRESH
+    warm, cold_role = run.H1_FRESH if h1 else run.FRESH
     full = role in run.FRESH_FIT
-    cold = role == "freshc"
+    cold = role == cold_role
     name = run.ROLES[role]
     ctx = boot.passage_boot(name)
     qref, reboot = ref(ctx.qual_path), ref(ctx.post_path)
@@ -144,20 +147,26 @@ def make(role):
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     parent = ten.previous(ctx, policy)
-    item = goal["evidence"]["post_hit_fresh_initial"]
-    bound = boot.passage_boot(boot.FRESH[0]).previous_terminal if cold or full else ctx.previous_terminal
-    lane = initial.prefix.s.check.closed(policy, initial.NAME, bound)
-    base = read(item["plan"], initial.PLAN)
-    start = read(item["result"], initial.ROOT / "RESULT.json")
+    if h1:
+        from gx1.audit import native_m5_post_hit_h1_initial_v1 as owner
+    else:
+        owner = initial
+    tag = "h1" if h1 else "fresh"
+    item = goal["evidence"]["post_hit_" + tag + "_initial"]
+    bound = boot.passage_boot(run.ROLES[warm]).previous_terminal if cold or full else ctx.previous_terminal
+    lane = initial.prefix.s.check.closed(policy, owner.NAME, bound)
+    base = read(item["plan"], owner.PLAN)
+    start = read(item["result"], owner.ROOT / "RESULT.json")
+    h.typed(base["inputs"]["fresh"], owner.prev.ROOT / owner.prev.FILE)
     need(
         item["terminal"] == bound
         and item["plan"] == lane["plan"] == start["plan"]
-        and item["result"] == lane["result"] == program["decade"]["fresh_initial_evidence"]
-        and start["source_unchanged"] and initial.check_result(start, base)
-        and base["protocol"] == initial.protocol()
-        and base["parent_result"] == program["decade"]["fresh_prefix_evidence"]
+        and item["result"] == lane["result"] == program["decade"][tag + "_initial_evidence"]
+        and start["source_unchanged"] and owner.check_result(start, base)
+        and base["protocol"] == owner.protocol()
+        and base["parent_result"] == program["decade"][tag + "_prefix_evidence"]
         and base["cublas_workspace_config"] == ":4096:8"
-        and set(base["inputs"]) == {"archive", "fresh", *initial.CONTROLS, *map(str, initial.prev.YEARS)}
+        and set(base["inputs"]) == {"archive", "fresh", *initial.CONTROLS, *map(str, owner.prev.YEARS)}
         and live["source_commit"] == head
         and all(live[k] == proof["after"][k] for k in ("wsl_boot_id", "physical_windows_boot_id"))
         and all(live[k] == base["metadata"]["runtime"][k] for k in ("gpu", "library_versions"))
@@ -197,7 +206,7 @@ def make(role):
         outputs = [] if cold else list(training.FILES.values())
         updates = 2 if cold else 4
         if cold:
-            inputs.update(cold_inputs(read(parent["result"]), trajectory))
+            inputs.update(cold_inputs(read(parent["result"]), trajectory, role))
     refs.extend([
         bound, item["plan"], item["result"], ctx.previous_terminal, parent["plan"],
         parent["result"], parent["final_archive"], base["parent_result"],
