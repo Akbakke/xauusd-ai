@@ -21,27 +21,22 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** CLOCK_PROJECT er forkastet. 38 færre riktige
-av 99 973 og dårligere rangering i alle tre år. Siste treningsår
-løftet +60-skåren mot OPP i 24 av 24 måneder, mest via utgangslaget.
-ANNUAL_SIGNAL fant ingen stabil forbedring i retningsskillet.
+**Nyeste kontroll.** Brukeren ønsker å fange større bevegelser og
+vurderer mer FLAT. MOVE_SIZE 002 viser at OPP-skjevheten består også
+ved store sluttendringer. Ved minst én M5-ATR i 2024 foreslo modellen
+OPP i 91,16 % mot faktisk 52,88 %. 65,34 % av de små endringene hadde
+treff på begge sider i kjent rekkefølge. Behold skillet mellom rolige
+forløp, liten nettoendring, vendinger og usikkerhet. Ingen ny terskel,
+ommerking eller trening. CLOCK_PROJECT er forkastet.
 
-**Låst kontroll.** Brukeren vil vurdere mer FLAT for å skille ut
-småbevegelser. MOVE_SIZE 002 gjenbruker kronologiske TRAIN-prognoser
-fra 2022–2024. Skill høy–lav på neste M5-bar, absolutt sluttendring
-fra +5 til +60 og ordnede treff i begge retninger. Mål ved eksisterende
-0,5 og 1 M5-ATR14 kjent ved utstedelse. Ingen ny FLAT-grense. Beregn
-om OPP-skjevheten i 2024 består selv ved minst én ATR i nettoendring.
-Krev positiv nedre 2,5-persentil i 10 000 parede fireukersuttrekk og
-minst 100 utfall og valg per retning over åtte uker. Resten beskrivende.
-Behold små utfall, like priser, hull og vendinger atskilt. Ingen
-framtidig bevegelse brukes til å velge prognoser eller handler.
-
-MOVE_SIZE 001 er avbrutt og forbrukt. Ingen resultatfil. Kontroll av
-gruppesummen ventet fire regimer. Eieren leverer også en egen gruppe
-for uavklart retning med null rader i alle tre referanseår. 002 krever
-alle fem navn og samme total. Identiske innganger og målekrav.
-Terminal `9498c05033d9`, FINAL 4.
+**Neste kontroll.** Kan modellen ved utstedelse skille større fra
+mindre bevegelser? Forhåndsbind én kontroll av rangeringen fra absolutt
+forskjell mellom modellens OPP- og NED-logit ved +60. Bruk lagrede
+prognoser fra samme tidligere TRAIN-år, en kausal referanse, begge
+retninger og alle kjente utfall. Behold lik pris som eget utfall,
+ukjente som ukjente og ordnede vendinger. Én M5-ATR er måleskala for
+størrelse. Ikke velg terskel på disse resultatene. Avklar om størrelsen
+kan forutses før vi vurderer en endring i læringsmålet.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -58,6 +53,59 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Små sluttendringer skjuler ofte store bevegelser i begge retninger
+
+[MOVE_SIZE 002](gx1/audit/native_m5_post_hit_move_prior_v1.py) er
+fullført og forbrukt. Uendrede kronologiske prognoser trent før hvert
+prøveår. Sammenligning av sluttkursene ved +5 og +60 minutter ga 203 026
+kjente ulike prispar, 185 like og 9 297 ukjente. Wilder ATR14 fra M5 var kjent ved
+utstedelse. Framtidig bevegelse brukes kun til etterkontroll.
+
+**Store bevegelser.** Minst én M5-ATR i absolutt sluttendring. Treff
+på OPP og NED måles hver for seg. Skjevhet er andel OPP-valg minus
+faktiske oppganger i prosentpoeng.
+
+| TRAIN | Antall | Faktisk OPP | Valgt OPP | Treff OPP / NED | Balansert treff | Skjevhet [95 %] |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 41 354 | 49,14 % | 36,59 % | 37,05 / 63,86 % | 50,45 % | −12,55 [−20,99, −2,38] |
+| 2023 | 40 578 | 49,78 % | 69,49 % | 70,40 / 31,40 % | 50,90 % | +19,71 [14,25, 27,13] |
+| 2024 | 40 658 | 52,88 % | 91,16 % | 91,68 / 9,44 % | 50,56 % | +38,28 [36,10, 39,81] |
+
+Bare positiv OPP-skjevhet blant store bevegelser i 2024 var primær.
+Krevde positiv nedre 2,5-persentil i 10 000 parede fireukersuttrekk
+og minst 100 valg og utfall per side over åtte uker. OPP-skjevhet i
+alle tolv måneder. Månedlig standardavvik i OPP-valg 1,30 poeng mot
+2,44 for fasiten. Svakest i nedtrend med 49,21 % balansert treff på
+5 058 par, svakeste måned april med 49,30 %. 19 712 av 21 500 oppganger
+og 1 808 av 19 158 nedganger riktig. 20 flere treff enn alltid OPP.
+AUC 0,51293. Øvrige observasjoner er beskrivende.
+
+**FLAT og vendinger i 2024.** 14 201 ulike par endte under 0,5 ATR i
+absolutt endring. 9 279 av disse passerte begge grenser på ±0,5 ATR
+fra +5 i kjent rekkefølge. Ytterligere 823 hadde første treff på begge
+sider i samme bar. En liten nettoendring kan altså skjule en vending.
+Av 5 424 kjente ulike par etter en første M5-bar med høy–lav under
+0,5 ATR hadde 2 784 minst én ATR i påfølgende nettoendring. Ved et
+første spenn fra 0,5 til under 1 ATR var det 19 912 av 34 794. En rolig
+første bar er ikke bevis for en rolig time. Ingen ny FLAT-grense valgt.
+
+**Beste tenkelige filtrering.** Behold alle store endringer og la alle
+gjenværende valg stå fast. Blant mindre endringer var 12 287 falske
+OPP. Selv om bare disse fjernes ved hjelp av fasiten, gjenstår 14 659
+flere OPP-valg enn faktiske oppganger på 55 501 par (+26,41 poeng).
+Kontrollert for alle mulige antall fjernede falske OPP. Grensen sier
+ingenting om effekten av ny trening.
+
+**Kontroll.** 001 stoppet på fire forventede regimer. Eieren har også
+en gruppe for uavklart retning, tom i alle tre år. Ingen resultatfil.
+Terminal `9498c05033d9`. 002 krevde alle fem navn og samme total, med
+identiske 19 filer og samme målekrav. 201 tester først, ni etter
+rettelsen. Separat kontroll på 2 161 syntetiske rader. Avstemte alle
+36 måneder, 15 regimegrupper og opprinnelige prognoser. 6,18 sekunder.
+Terminal `5b677bc5f703`, resultat `d1334e13700b`, SOURCE 443, FINAL 5.
+Se `paired_path_goal.evidence.post_hit_move_size`. Ingen nye modellkall,
+vektoppdateringer, DEV, TEST eller uavhengig bekreftelse.
 
 ### Fjerning av felles skift etter AdamW ga dårligere rangering
 

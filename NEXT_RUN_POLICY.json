@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,14 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001/TERMINAL.json",
-        "sha256": "9498c05033d9ef4c5c0f5562d54b5723174f363125dfde035310aaaeb87fdf41"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/TERMINAL.json",
+        "sha256": "5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590"
       },
       "latest_terminal_evidence_gaps": [
-        "Correct regime accounting and keep original scope in a separate plan. No training, selection, DEV or TEST."
+        "Future size is unknown at issue. No assessment of retraining, independent confirmation or economic value.",
+        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "001 aborted on the fifth regime key. No result or use of partial data.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "Fixed chronological 2022-24 TRAIN predictions. Net movement from +5 to +60, next M5 range and ordered barriers. No relabeling, threshold selection, model call, training, DEV or TEST.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_post_hit_move_size",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -12873,6 +12874,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001/TERMINAL.json",
           "sha256": "9498c05033d9ef4c5c0f5562d54b5723174f363125dfde035310aaaeb87fdf41"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_move_size_20261223_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/CLAIM.json",
+          "sha256": "62b10f4557856c4324bca7de6a5315f44566fc38a85ac68a5ff7a7aa35466d81"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_FINAL.receipt.json",
+          "sha256": "5177076c0695656230c175e9f5d3188866839ee10122ac5eb5cf64c6ca02e818"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PLAN.json",
+          "sha256": "28999e379a249f85cb0b86d96e9289564c157827011960fb675945a7dcbd8b9f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PREFLIGHT.json",
+          "sha256": "a9863f94d6c3ae96e57f3c3887cc2ce26e20b7a7ebd130b35a514581f7ef7eaa"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE_QUALIFICATION.json",
+          "sha256": "bfe390aa98b8498e83f0b7a8241391c5b757e7df40a100fd941a903a434c2090"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/RESULT.json",
+          "sha256": "d1334e13700b8901d8e0abeab7929815d465ab8f96547324aa976e3e5ee9e4d6"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE.receipt.json",
+          "sha256": "c61e9abcea035d6e7d5c96cf12e9119abc177df586f0a15b226cbafbf497dd20"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/TERMINAL.json",
+          "sha256": "5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590"
         },
         "training_authorized": false
       },
@@ -21105,7 +21147,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "MOVE_SIZE 002. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+      "next_action": "The operator wants larger moves. Keep FLAT for quiet paths, preserve reversals and record uncertainty separately. Before any fit, test whether the magnitude of the existing frozen +60 UP versus DOWN logit ranks moves of at least one issue M5 ATR in both directions at issuance. Use the same earlier-only TRAIN folds and causal baseline. Prebind one threshold-free ranking check, coverage and stops. No inferred live filter, label change or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21231,7 +21273,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "MOVE_SIZE 002. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+        "current_milestone": "The operator wants larger moves. Keep FLAT for quiet paths, preserve reversals and record uncertainty separately. Before any fit, test whether the magnitude of the existing frozen +60 UP versus DOWN logit ranks moves of at least one issue M5 ATR in both directions at issuance. Use the same earlier-only TRAIN folds and causal baseline. Prebind one threshold-free ranking check, coverage and stops. No inferred live filter, label change or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -21469,6 +21511,10 @@
             "move_prior_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_PRIOR_20261223_001/RESULT.json",
               "sha256": "55e4b87a949c096aef9eda79c7b357619a222f266587b173e22f44aa164bcfe1"
+            },
+            "move_size_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/RESULT.json",
+              "sha256": "d1334e13700b8901d8e0abeab7929815d465ab8f96547324aa976e3e5ee9e4d6"
             },
             "one_epoch_gate": {
               "chronology": "Train 2015 or 2021 to strictly before each of 2022, 2023 and 2024. Purge immature labels and refit all preprocessing per cutoff. Compare on the subsequent year only. Full 2024 fit cannot validate those years.",
@@ -66848,6 +66894,178 @@
               }
             }
           },
+          "post_hit_move_size": {
+            "additional_bound_2024": {
+              "excess_up": 14659,
+              "kept": 55501,
+              "minimum_excess_fraction": 0.2641213671825733,
+              "removed": 12287,
+              "rule": "Keep original calls and every move >=1 M5 ATR. Hypothetically omit all and only false UP calls on smaller net moves. Descriptive oracle lower bound, unavailable at issue."
+            },
+            "decision": {
+              "status": "UP_EXCESS_ON_LARGE_MOVES"
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "economic_edge_proven": false,
+            "eligible": 203026,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_FINAL.receipt.json",
+              "sha256": "5177076c0695656230c175e9f5d3188866839ee10122ac5eb5cf64c6ca02e818"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "latest_issue_utc": "2024-12-30T23:55:00+00:00",
+            "latest_mature_utc": "2024-12-31T23:55:00+00:00",
+            "model_forwards": 0,
+            "months_verified": 36,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PLAN.json",
+              "sha256": "28999e379a249f85cb0b86d96e9289564c157827011960fb675945a7dcbd8b9f"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PREFLIGHT.json",
+              "sha256": "a9863f94d6c3ae96e57f3c3887cc2ce26e20b7a7ebd130b35a514581f7ef7eaa"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE_QUALIFICATION.json",
+              "sha256": "bfe390aa98b8498e83f0b7a8241391c5b757e7df40a100fd941a903a434c2090"
+            },
+            "regime_panels_verified": 15,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/RESULT.json",
+              "sha256": "d1334e13700b8901d8e0abeab7929815d465ab8f96547324aa976e3e5ee9e4d6"
+            },
+            "rows": 212508,
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE.receipt.json",
+              "sha256": "c61e9abcea035d6e7d5c96cf12e9119abc177df586f0a15b226cbafbf497dd20"
+            },
+            "source_commit": "0800cd4599a01ae3461192e5e4cd651ff4cc9ad3",
+            "source_members": 443,
+            "summary": {
+              "2022": {
+                "equal": 51,
+                "known": 67713,
+                "large": 41354,
+                "large_after_medium": 20468,
+                "large_after_quiet": 3158,
+                "large_auc": 0.5063516245896375,
+                "large_balanced": 0.5045425879925066,
+                "large_bias_interval": {
+                  "hi": -0.023761533978620353,
+                  "lo": -0.20988962169838032,
+                  "p_worse": null,
+                  "point": -0.1255017652464091,
+                  "upper95": -0.0378059792022687
+                },
+                "large_positive_bias_months": 5,
+                "large_recall_down": 0.6385507797641689,
+                "large_recall_up": 0.3705343962208444,
+                "large_up": 20322,
+                "large_up_calls": 15132,
+                "medium_starts": 34669,
+                "middle": 12628,
+                "monthly_sd": [
+                  0.03099189547939233,
+                  0.14018190858264495
+                ],
+                "ordered": 35821,
+                "ordered_without_endpoint": 454,
+                "quiet_path": 3,
+                "quiet_starts": 5810,
+                "small": 13731,
+                "small_ordered": 8946,
+                "small_simultaneous": 812,
+                "unknown": 3117,
+                "weakest_month": "2022-01",
+                "weakest_regime": "regime_range_proxy"
+              },
+              "2023": {
+                "equal": 75,
+                "known": 67525,
+                "large": 40578,
+                "large_after_medium": 19597,
+                "large_after_quiet": 3257,
+                "large_auc": 0.5180955165128904,
+                "large_balanced": 0.5090027876755717,
+                "large_bias_interval": {
+                  "hi": 0.27127516848922095,
+                  "lo": 0.1425476486853942,
+                  "p_worse": null,
+                  "point": 0.1971018778648529,
+                  "upper95": 0.26184234975231696
+                },
+                "large_positive_bias_months": 12,
+                "large_recall_down": 0.3140305246110811,
+                "large_recall_up": 0.7039750507400624,
+                "large_up": 20201,
+                "large_up_calls": 28199,
+                "medium_starts": 34196,
+                "middle": 12787,
+                "monthly_sd": [
+                  0.02606262060200616,
+                  0.09842879459762621
+                ],
+                "ordered": 34945,
+                "ordered_without_endpoint": 413,
+                "quiet_path": 0,
+                "quiet_starts": 6214,
+                "small": 14160,
+                "small_ordered": 8971,
+                "small_simultaneous": 763,
+                "unknown": 3084,
+                "weakest_month": "2023-03",
+                "weakest_regime": "regime_trend_up"
+              },
+              "2024": {
+                "equal": 59,
+                "known": 67788,
+                "large": 40658,
+                "large_after_medium": 19912,
+                "large_after_quiet": 2784,
+                "large_auc": 0.5129334603068243,
+                "large_balanced": 0.5056051585711963,
+                "large_bias_interval": {
+                  "hi": 0.3980766391938193,
+                  "lo": 0.36100315174560016,
+                  "p_worse": null,
+                  "point": 0.3827537016085395,
+                  "upper95": 0.39510521814556354
+                },
+                "large_positive_bias_months": 12,
+                "large_recall_down": 0.09437310784006682,
+                "large_recall_up": 0.9168372093023256,
+                "large_up": 21500,
+                "large_up_calls": 37062,
+                "medium_starts": 34794,
+                "middle": 12929,
+                "monthly_sd": [
+                  0.02435711161170831,
+                  0.012957693446676702
+                ],
+                "ordered": 35655,
+                "ordered_without_endpoint": 560,
+                "quiet_path": 0,
+                "quiet_starts": 5424,
+                "small": 14201,
+                "small_ordered": 9279,
+                "small_simultaneous": 823,
+                "unknown": 3096,
+                "weakest_month": "2024-04",
+                "weakest_regime": "regime_trend_down"
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/TERMINAL.json",
+              "sha256": "5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590"
+            },
+            "test_data_used": false,
+            "threshold_changed": false,
+            "wall_seconds": 6.18482582498109
+          },
           "post_hit_move_size_abort": {
             "claim": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001/CLAIM.json",
@@ -78766,9 +78984,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_COMPLETE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -80169,14 +80387,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001/TERMINAL.json",
-      "sha256": "9498c05033d9ef4c5c0f5562d54b5723174f363125dfde035310aaaeb87fdf41"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/TERMINAL.json",
+      "sha256": "5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590"
     },
     "latest_terminal_evidence_gaps": [
-      "Correct regime accounting and keep original scope in a separate plan. No training, selection, DEV or TEST."
+      "Future size is unknown at issue. No assessment of retraining, independent confirmation or economic value.",
+      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "001 aborted on the fifth regime key. No result or use of partial data.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "Fixed chronological 2022-24 TRAIN predictions. Net movement from +5 to +60, next M5 range and ordered barriers. No relabeling, threshold selection, model call, training, DEV or TEST.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_post_hit_move_size",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -80190,7 +80409,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "MOVE_SIZE 002. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+    "next_action": "The operator wants larger moves. Keep FLAT for quiet paths, preserve reversals and record uncertainty separately. Before any fit, test whether the magnitude of the existing frozen +60 UP versus DOWN logit ranks moves of at least one issue M5 ATR in both directions at issuance. Use the same earlier-only TRAIN folds and causal baseline. Prebind one threshold-free ranking check, coverage and stops. No inferred live filter, label change or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -80512,9 +80731,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_COMPLETE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -87741,6 +87960,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_001/TERMINAL.json",
       "sha256": "9498c05033d9ef4c5c0f5562d54b5723174f363125dfde035310aaaeb87fdf41"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_move_size_20261223_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/CLAIM.json",
+      "sha256": "62b10f4557856c4324bca7de6a5315f44566fc38a85ac68a5ff7a7aa35466d81"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_FINAL.receipt.json",
+      "sha256": "5177076c0695656230c175e9f5d3188866839ee10122ac5eb5cf64c6ca02e818"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PLAN.json",
+      "sha256": "28999e379a249f85cb0b86d96e9289564c157827011960fb675945a7dcbd8b9f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_PREFLIGHT.json",
+      "sha256": "a9863f94d6c3ae96e57f3c3887cc2ce26e20b7a7ebd130b35a514581f7ef7eaa"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE_QUALIFICATION.json",
+      "sha256": "bfe390aa98b8498e83f0b7a8241391c5b757e7df40a100fd941a903a434c2090"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/RESULT.json",
+      "sha256": "d1334e13700b8901d8e0abeab7929815d465ab8f96547324aa976e3e5ee9e4d6"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002_SOURCE.receipt.json",
+      "sha256": "c61e9abcea035d6e7d5c96cf12e9119abc177df586f0a15b226cbafbf497dd20"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_MOVE_SIZE_20261223_002/TERMINAL.json",
+      "sha256": "5b677bc5f703ec81efe16a455c7e9a13e41c3d9e70d9eb01575d85f0ee4e4590"
     },
     "training_authorized": false
   },
@@ -99647,14 +99907,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "MOVE_SIZE 002. Check the operator FLAT question on fixed chronological 2022-24 TRAIN forecasts. Separate next M5 bar range, +5 to +60 absolute close change and intervening two-sided hits at existing 0.5 and 1 M5 ATR scales. No threshold selection, relabeling, new forecasts, fit, DEV, TEST or scaling.",
+  "next_action": "The operator wants larger moves. Keep FLAT for quiet paths, preserve reversals and record uncertainty separately. Before any fit, test whether the magnitude of the existing frozen +60 UP versus DOWN logit ranks moves of at least one issue M5 ATR in both directions at issuance. Use the same earlier-only TRAIN folds and causal baseline. Prebind one threshold-free ranking check, coverage and stops. No inferred live filter, label change or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_ABORTED",
+  "status": "FIRST_PASSAGE_POST_HIT_MOVE_SIZE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
