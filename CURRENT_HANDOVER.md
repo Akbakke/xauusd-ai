@@ -26,16 +26,21 @@ senere TRAIN-par. 114 flere riktige OPP og 217 færre riktige NED.
 Behold ordinær gradient. Ingen opptrapping. Ved steg 831 var OPP-andelen
 allerede 92,82 % på egne treningsrader. Se F24_SCORE og tallene under.
 
-**Neste kontroll.** Hvor mye av nivået ved +60 kom fra endringen i
-utgangsvekter og konstantledd gjennom hvert treningsår? Årsfilene i
-F22R, F23R og F24R er oppført i de opprinnelige resultatene. Bruk den
-enkelte delingens egne fryste sluttsignaler fra CLOCK_GRAD 002 og samme
-grunnrate. Gjenskap hver logit før oppdeling. Krev at bidragene summerer
-tilbake til sluttverdien. Lås dekning, usikkerhet og stoppkriterier før
-filene åpnes. Undersøk om siste års bidrag dominerer på tvers av måneder
-og regimer, spesielt i 2024. Hold delingene adskilt. Den eldre YEARS-
-analysen inkluderte 2024 i normaliseringen. Kun regnskapsmessig oppdeling
-på TRAIN. Ingen alternative prognoser, terskelendring eller trening.
+**Låst kontroll.** [ANNUAL_HEAD 001](gx1/audit/native_m5_post_hit_annual_head_v1.py)
+deler den opprinnelige forskjellen mellom OPP- og NED-logit ved +60 i
+grunnrate og årlige endringer i vekter og konstantledd. Bruk delingens
+egne fryste sluttsignaler fra CLOCK_GRAD 002. Gjenskap hver logit og
+krev at bidragene summerer tilbake til sluttverdien. Ingen alternative
+prognoser, endring i vekter, DEV, TEST eller oppskalering.
+
+På planlagte utstedelser i 2023 og 2024 skal siste års gjennomsnittlige
+bidrag være større enn summen av absolutt grunnverdi og absoluttverdiene
+av tidligere årsbidrag i hver måned. Krev også positiv nedre 2,5-persentil
+for differansen i hvert år og i opptrend, nedtrend, sideveis og overgang.
+10 000 parede trekk av fire sammenhengende UTC-uker innen år. Minst
+100 utfall per side over åtte uker per intervall. Alle krav må bestå.
+2022 har ett treningsår og er en referanse. Skillet mellom kjente
+oppganger og nedganger i hvert ledd er beskrivende.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

@@ -141,3 +141,66 @@ def test_centered_probes_use_only_earlier_sources_and_match_frozen_control():
     cycles[-1]["last_probe_ns"] += 1
     with pytest.raises(ValueError, match="CENTER_CLOCK"):
         j.replay(d, data, state, year, cycles, [])
+
+
+def test_year_end_contrast_replays_the_final_fold_and_is_invariant_to_shared_logits():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    rng = np.random.default_rng(19)
+    x = rng.normal(size=(55, 128))
+    heads = np.vstack([np.zeros(129), rng.normal(0, 0.002, size=(3, 129))])
+    base = -0.03
+    gap = x @ heads[-1, :-1] + heads[-1, -1] + base
+    logits = np.column_stack([np.zeros(len(x)), gap, np.zeros(len(x))]) + rng.normal(size=(len(x), 1))
+    p = np.exp(logits)
+    p /= p.sum(1, keepdims=True)
+    terms, meta = ann.decompose(x, base, heads, gap, p)
+    aug = np.column_stack([x, np.ones(len(x))])
+    np.testing.assert_allclose(terms, np.diff(aug @ heads.T, axis=1), atol=1e-14)
+    assert meta["telescope"] < 1e-14
+    with pytest.raises(ValueError, match="ANNUAL_REPLAY"):
+        ann.decompose(x, base, heads, gap + 1e-3, p)
+    with pytest.raises(ValueError, match="ANNUAL_REPLAY"):
+        ann.decompose(x, base, heads, gap, p[:, [0, 2, 1]])
+    with pytest.raises(ValueError, match="ANNUAL_SHAPE"):
+        ann.decompose(x, base, heads[1:], gap, p)
+
+
+def test_yearly_offset_and_class_separation_have_different_masks():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    week = np.repeat(np.arange(12), 50)
+    side = np.tile([1, 2, 0, -1, -1], len(week) // 5)
+    issued = np.tile([True] * 4 + [False], len(week) // 5)
+    # A missing target still gets a scheduled forecast. An unscheduled row has no weight.
+    last = np.tile([4.0, 2.0, 1.0, 5.0, -1000.0], len(week) // 5)
+    terms = np.column_stack([np.full(len(week), -1.0), np.full(len(week), 0.5), last])
+    d = dict(issued=issued, side=side, recent=terms.sum(1) - 0.25)
+    wt = ann.blocks.draws(12, np.random.default_rng(12), 64)
+    report = ann.panel(d, terms, -0.25, np.ones(len(week), bool), week, wt)
+    assert report["means"] == [-1, 0.5, 3] and report["separation"] == [0, 0, 2]
+    assert report["n"] == 480 and report["up"] == report["down"] == 120
+    assert report["margin"] == report["interval"]["lo"] == 1.25
+    assert ann.panel(d, terms, -0.25, week < 7, week, wt)["interval"] is None
+    assert ann.panel(d, terms, -0.25, week < 0, week, wt)["n"] == 0
+    ann.h.encoded(report)
+
+
+def test_annual_dominance_requires_both_multiyear_folds_all_months_and_regimes():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    pages = {
+        y: dict(
+            months={f"{y}-{m:02}": dict(n=300, margin=0.3) for m in range(1, 13)},
+            groups={k: dict(interval=dict(lo=0.1)) for k in ann.PRIMARY},
+        )
+        for y in ("2023", "2024")
+    }
+    assert ann.verdict(pages)["status"] == "FIXED_FEATURE_DOMINANCE_ONLY"
+    pages["2023"]["groups"]["regime_transition"]["interval"] = None
+    assert ann.verdict(pages)["status"] == "UNRESOLVED"
+    pages["2024"]["months"]["2024-04"]["margin"] = 0
+    pages["2024"]["groups"]["all"]["interval"]["lo"] = -0.2
+    assert ann.verdict(pages) == dict(
+        status="FAIL", stops=["2024-04", "2024_all"], missing=["2023_regime_transition"]
+    )

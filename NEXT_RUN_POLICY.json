@@ -20819,7 +20819,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Retain ordinary chronological training. Reject CLOCK_CENTER. On TRAIN only, attribute the original frozen +60 gap to annual changes of the output weights and bias within each of F22R, F23R and F24R. Hold that fold's own final hidden rows and prior fixed. Replay original logits first, then require exact telescoping by year. Check whether the latest contribution dominates the signed offset consistently per month and regime, especially in 2024. Prebind uncertainty and stops before reading arrays. Do not turn hybrid components into forecasts, change thresholds, run new fits or scale.",
+      "next_action": "ANNUAL_HEAD 001. Use only F22R, F23R and F24R, their original states, matched rows and frozen CLOCK_GRAD 002 features. Verify every original +60 logit and the sum of annual changes. On all scheduled rows in each 2023 and 2024 month require latest mean greater than absolute prior plus sum of absolute earlier means. Require positive paired lower 2.5 percentile in each year and each of four regimes separately, 100 outcomes per side across eight UTC weeks, 10000 four-week block draws. 2022 is a single-year reference. No forecasts from mixed states, updates, selection, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20945,7 +20945,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Retain ordinary chronological training. Reject CLOCK_CENTER. On TRAIN only, attribute the original frozen +60 gap to annual changes of the output weights and bias within each of F22R, F23R and F24R. Hold that fold's own final hidden rows and prior fixed. Replay original logits first, then require exact telescoping by year. Check whether the latest contribution dominates the signed offset consistently per month and regime, especially in 2024. Prebind uncertainty and stops before reading arrays. Do not turn hybrid components into forecasts, change thresholds, run new fits or scale.",
+        "current_milestone": "ANNUAL_HEAD 001. Use only F22R, F23R and F24R, their original states, matched rows and frozen CLOCK_GRAD 002 features. Verify every original +60 logit and the sum of annual changes. On all scheduled rows in each 2023 and 2024 month require latest mean greater than absolute prior plus sum of absolute earlier means. Require positive paired lower 2.5 percentile in each year and each of four regimes separately, 100 outcomes per side across eight UTC weeks, 10000 four-week block draws. 2022 is a single-year reference. No forecasts from mixed states, updates, selection, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -78646,7 +78646,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Retain ordinary chronological training. Reject CLOCK_CENTER. On TRAIN only, attribute the original frozen +60 gap to annual changes of the output weights and bias within each of F22R, F23R and F24R. Hold that fold's own final hidden rows and prior fixed. Replay original logits first, then require exact telescoping by year. Check whether the latest contribution dominates the signed offset consistently per month and regime, especially in 2024. Prebind uncertainty and stops before reading arrays. Do not turn hybrid components into forecasts, change thresholds, run new fits or scale.",
+    "next_action": "ANNUAL_HEAD 001. Use only F22R, F23R and F24R, their original states, matched rows and frozen CLOCK_GRAD 002 features. Verify every original +60 logit and the sum of annual changes. On all scheduled rows in each 2023 and 2024 month require latest mean greater than absolute prior plus sum of absolute earlier means. Require positive paired lower 2.5 percentile in each year and each of four regimes separately, 100 outcomes per side across eight UTC weeks, 10000 four-week block draws. 2022 is a single-year reference. No forecasts from mixed states, updates, selection, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -97816,7 +97816,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Retain ordinary chronological training. Reject CLOCK_CENTER. On TRAIN only, attribute the original frozen +60 gap to annual changes of the output weights and bias within each of F22R, F23R and F24R. Hold that fold's own final hidden rows and prior fixed. Replay original logits first, then require exact telescoping by year. Check whether the latest contribution dominates the signed offset consistently per month and regime, especially in 2024. Prebind uncertainty and stops before reading arrays. Do not turn hybrid components into forecasts, change thresholds, run new fits or scale.",
+  "next_action": "ANNUAL_HEAD 001. Use only F22R, F23R and F24R, their original states, matched rows and frozen CLOCK_GRAD 002 features. Verify every original +60 logit and the sum of annual changes. On all scheduled rows in each 2023 and 2024 month require latest mean greater than absolute prior plus sum of absolute earlier means. Require positive paired lower 2.5 percentile in each year and each of four regimes separately, 100 outcomes per side across eight UTC weeks, 10000 four-week block draws. 2022 is a single-year reference. No forecasts from mixed states, updates, selection, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
