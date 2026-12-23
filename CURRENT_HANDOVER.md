@@ -38,12 +38,13 @@ og 2024. I 2024 falt OPP-valg fra 66,93 % til 50,38 % mot 50,96 %
 faktisk. Ingen bedre rangering og noe høyere sannsynlighetsfeil
 i alle år. Behold den opprinnelige RREAD som fryst referanse.
 
-**Neste kontroll.** Ved hver ny vurdering etter en oppgang eller
-nedgang siste 15 minutter på minst én daværende M5-ATR14, mål
-hvor ofte OPP treffes først. Test om forskjellen etter nedgang
-mot etter oppgang er større enn i prognosene. Bruk de samme
-TRAIN-radene som ved kontroll av returer og kun entydig første
-treff for retningsmåling. Ingen tilpasning, DEV, TEST eller skalering.
+**Låst kontroll.** [FRESH_RETURN 001](gx1/audit/native_m5_post_hit_fresh_return_v1.py)
+måler første OPP etter minst én ATR ned mot etter minst én ATR opp
+i de siste 15 minuttene ved hver ny M5-vurdering. Krev positiv nedre
+95 %-grense for faktisk forskjell og for forskjell utover prognosene
+hvert år. Hold samtidige, uteblitte og uobserverte treff adskilt.
+Avstem mot RREAD og kjente returer. Kun fryste TRAIN-prognoser.
+Ingen tilpasning, utvalg, DEV, TEST eller skalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

@@ -332,3 +332,28 @@ def test_rolling_offset_bias_is_paired_and_unknowns_and_same_bar_stay_out():
     np.testing.assert_allclose(out["bias"], [0.25, 0])
     np.testing.assert_allclose(out["ci"], [0.25, 0.25])
     assert z.sensitivity(s, p, np.zeros_like(w), wt)["ci"] is None
+
+
+def test_fresh_return_excludes_unknown_and_simultaneous_firsts_and_uses_frozen_probs():
+    from gx1.audit import native_m5_post_hit_fresh_return_v1 as u
+
+    state = np.tile([-1, 0, 1, 3, 4, 5, 1, 2, 4, 5, 1], 230)
+    back = np.tile([-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 0], 230)
+    w = np.arange(len(state)) // 110
+    wt = u.r.blocks.draws(23, np.random.default_rng(17), 53)
+    q = np.ones((len(state), 2, 6)) / 6
+    q[back < 0, 1, 1] = 2 / 6
+    q[back < 0, 1, 0] = 0.0
+    r = u.contrasts(state, q, back, w, wt)
+    d = r["by_previous"]["down"]
+    assert (
+        d["n"] == 690 and d["up"] == 460 and d["states"] == [230, 230, 0, 230, 230, 230]
+    )
+    np.testing.assert_allclose(d["predicted"], [345, 414])
+    np.testing.assert_allclose(r["ci"], [[1 / 3, 1 / 3], [1 / 3 - 0.1, 1 / 3 - 0.1]])
+    pages = dict.fromkeys(["2022", "2023", "2024"], r)
+    assert u.verdict(pages)["status"] == "CONTRAST_ONLY"
+    pages["2023"] = dict(r, ci=[[0.01, 0.2], [-0.01, 0.1]])
+    assert u.verdict(pages)["stops"] == ["2023_residual"]
+    pages["2024"] = u.contrasts(state, q, back, np.zeros_like(w), wt)
+    assert u.verdict(pages)["status"] == "UNRESOLVED"

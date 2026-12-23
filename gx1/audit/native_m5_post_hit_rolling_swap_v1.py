@@ -207,7 +207,7 @@ def verdict(pages):
     )
 
 
-def measure(p, guard, *, center=None, detail=None, decide=verdict):
+def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict):
     t, prices, atr = x.moves.size_source(p, guard)
     old = read(p.get("frozen_result", p["parent_result"]))
     targets = read(read(p.get("frozen_plan", p["parent_plan"]))["previous_result"])[
@@ -247,7 +247,8 @@ def measure(p, guard, *, center=None, detail=None, decide=verdict):
         pair = x.predict(features, ck)
         counts = np.asarray(targets[key]["fit"]["full_states"])
         need(np.array_equal(ck["frequency"], counts / counts.sum()), "SWAP_FREQUENCY")
-        changed = (substitute if center is None else center)(features, ck, pair)[sl]
+        if probe is None:
+            changed = (substitute if center is None else center)(features, ck, pair)[sl]
         pair = pair[sl]
         fold = read(entry["plan"])
         _, week, wt = pool.stratified([sub["issue"]])
@@ -266,6 +267,9 @@ def measure(p, guard, *, center=None, detail=None, decide=verdict):
             matches(replay, {k: v for k, v in old["pages"][key].items() if k != "fit"}),
             "SWAP_REPLAY",
         )
+        if probe is not None:
+            pages[key] = probe(sub, state, pair, back, week, wt, fold, year, replay)
+            continue
         comparison = np.stack((pair[:, 1], changed[:, 1]), axis=1)
         versus = score(comparison)
         control = score(changed)
@@ -299,7 +303,7 @@ def measure(p, guard, *, center=None, detail=None, decide=verdict):
         model_forwards=0,
         optimizer_updates=0,
         training_authorized=False,
-        readout_replays=6,
+        readout_replays=6 if probe is None else 3,
         selection=False,
         dev_scored=False,
         dev_fit=False,
