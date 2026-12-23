@@ -134,3 +134,92 @@ def test_four_step_rejection_and_fixed_longer_solve():
     assert trace["max_gradient_at_four"] >= 1e-9 > trace["max_gradient"]
     assert (np.diff(trace["objective"]) <= 1e-12).all()
     assert np.isfinite(ck).all()
+
+
+def test_real_checkpoint_roundtrip_and_full_assessment(tmp_path, monkeypatch):
+    import json
+
+    rng = np.random.default_rng(27)
+    p = dict(
+        role=r.ROLE,
+        output_root=str(tmp_path),
+        output_names=[r.CK],
+        trajectory=dict(recipe=r.recipe()),
+        folds={},
+        inputs={},
+        updates_per_arm=12,
+        selection=False,
+        dev_scored=False,
+        TEST_authorized=False,
+        full_epoch=False,
+        scaling_authorized=False,
+    )
+    files = {}
+    guard = dict(physical_payload_opens=[], denied_attempts=[])
+    for year, name in zip(r.prior.grad.YEARS, r.prior.grad.FILES, strict=True):
+        key = str(year)
+        t = (
+            np.arange(f"{year}-01-01", f"{year}-12-28", dtype="datetime64[4h]")
+            .astype("datetime64[ns]")
+            .astype(np.int64)
+        )
+        n = len(t)
+        rows = np.arange(n)
+        d = files[key] = dict(
+            issue=t, rows=rows, recent=np.zeros(n), issued=np.ones(n, bool)
+        )
+        files[name] = dict(
+            issue=t,
+            rows=rows,
+            hidden=rng.normal(size=(n, 128)),
+            probs=np.full((n, 3), 1.0 / 3),
+        )
+        for field in (
+            "current_activity",
+            "current_up",
+            "state_activity",
+            "state_up",
+            "turn",
+        ):
+            d[field] = rng.random((n, 5)) < 0.5
+        for field in (
+            "state_activity_known",
+            "state_direction_known",
+            "current_activity_known",
+            "current_direction_known",
+            "turn_known",
+        ):
+            d[field] = np.ones((n, 5), bool)
+        p["folds"][key] = dict(
+            file=key, axis=key, plan=dict(cuts={}, limits={}), result=dict(table=year)
+        )
+    p["inputs"] = {k: dict(path=k) for k in files}
+    real_load = r.a.load_named
+
+    def load(binding, guard, keys):
+        path = binding["path"]
+        guard["physical_payload_opens"].append(path)
+        if path in files:
+            return files[path]
+        assert len(keys) == 45 and all(k.startswith("beta_") for k in keys)
+        return real_load(binding, guard, keys)
+
+    monkeypatch.setattr(r.a, "load_named", load)
+    monkeypatch.setattr(r, "read", lambda v: v)
+    monkeypatch.setattr(r.state, "states", lambda p, g: None)
+    monkeypatch.setattr(r.state, "align", lambda s, d: d.copy())
+    monkeypatch.setattr(r.state.decade, "year_axis", lambda key, *args: key)
+    monkeypatch.setattr(r.pool.scored, "tables", lambda d, year: year)
+    monkeypatch.setattr(
+        r.blocks,
+        "masks",
+        lambda raw, *args: ((str(i), raw["issued"]) for i in range(50)),
+    )
+    stratified = r.pool.stratified
+    monkeypatch.setattr(r.pool, "stratified", lambda axes: stratified(axes, 100))
+    out = r.measure(p, guard)
+    assert out["optimizer_updates"] == 540 and not out["sequence_updates"]
+    assert len(out["outputs"][r.CK]["array_headers"]) == len(out["trace"]) == 45
+    assert len(out["months"]) == 18 and all(m[-2:] >= "07" for m in out["months"])
+    assert json.loads(json.dumps(out, allow_nan=False)) == out
+    (tmp_path / r.CK).unlink()

@@ -1245,7 +1245,8 @@ def hidden_readout_boot():
 
 
 SREAD_INITIAL = "M5_FIRST_PASSAGE_SREAD_20261223_001"
-SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_002"
+SREAD_SOLVER = "M5_FIRST_PASSAGE_SREAD_20261223_002"
+SREAD = "M5_FIRST_PASSAGE_SREAD_20261223_003"
 
 
 def state_readout_initial():
@@ -1269,22 +1270,31 @@ def state_readout_initial():
 
 
 def state_readout_boot():
-    parent = state_readout_initial()
+    first = state_readout_initial()
+    parent = _consumed_readout(first, SREAD_SOLVER, 4, "EARLY_DEVELOPMENT_DATA_RESIDUAL_CONVERGENCE",
+                               "f2feb09ae73e55d3759cf64fdec7c053bfa95555bf8149df649df8064d28204b",
+                               "ade5ecfa36c0522f8e71d3144bb8bee140a2025e33f1f32cca895a283f232c62")
+    return _consumed_readout(parent, SREAD, 12, "FULL_DIRECTION_STUDY_DIRECTION_PATH_NPZ_ARRAY_NAME",
+                             "9b51df7485061fbdb227e6f0b7e09dfcb1bb4658a9864811ca883f6b81794f1f",
+                             "ee943d34b7c7721d197b3b56cab53bbe143b7c410c613d8afafda7df8f2b801c")
+
+
+def _consumed_readout(parent, name, steps, error, term_sha, plan_sha):
     terminal = host.file_ref(EVIDENCE / parent.name / "TERMINAL.json")
     t = host.read(terminal)
     previous = host.file_ref(parent.post_path)
     plan = host.read(t["plan"], EVIDENCE / (parent.name + "_PLAN.json"))
     proof = host.read(previous)
-    need(terminal["sha256"] == "f2feb09ae73e55d3759cf64fdec7c053bfa95555bf8149df649df8064d28204b"
+    need(terminal["sha256"] == term_sha
          and t["status"] == "ABORTED" and t["exit_code"] == 1 and "result" not in t
          and t["remaining_invocations"] == 0 and not t["relaunch_allowed"] and not t["test_data_used"]
-         and t["failure"] == "EARLY_DEVELOPMENT_DATA_RESIDUAL_CONVERGENCE"
-         and t["plan"]["sha256"] == "ade5ecfa36c0522f8e71d3144bb8bee140a2025e33f1f32cca895a283f232c62"
+         and t["failure"] == error
+         and t["plan"]["sha256"] == plan_sha
          and plan["name"] == parent.name and plan["previous_terminal"] == parent.previous_terminal
-         and plan["reboot"] == previous and plan["updates_per_arm"] == 4
+         and plan["reboot"] == previous and plan["updates_per_arm"] == steps
          and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == host.read(parent.previous_boot)["after"], "SREAD_SOLVER_PREDECESSOR")
-    return BootContext(SREAD, terminal, previous, SREAD.lower(), parent.shared_boot)
+    return BootContext(name, terminal, previous, name.lower(), parent.shared_boot)
 
 
 def passage_boot(name):

@@ -453,6 +453,14 @@ til tolv Newton-steg for hvert utgangslag. Samme krav om avtakende tap
 og maksimal absolutt gradient under 10⁻⁹. Registrer gradient også ved
 steg fire. Den gamle planen er stengt. 333 fokuserte tester besto.
 
+**SREAD 002 er forbrukt.** Alle 45 tilpasninger nådde lagring etter
+tolv steg. Lagringskontrollen avviste navn innledet med årstall.
+Ingen koeffisientfil eller senere skårer. Terminal `9b51df748506`,
+SOURCE 470, FINAL 9. SREAD 003 beholder forsøket uendret og bruker
+`beta_` foran år, skala og mål. Hele lagringen, tilbakelesingen og
+skåringen er testet med syntetiske verdier. 334 beståtte tester og
+én rettet test som deretter besto. Ingen endring i datagrunnlaget.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i

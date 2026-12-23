@@ -61,17 +61,17 @@ def sources(policy, ctx):
         and old["train_rows"] == 1109657 - state.decade.PRIOR,
         "SREAD_FROZEN",
     )
-    failed = policy[boot.SREAD_INITIAL.lower()]
+    failed = policy[boot.SREAD_SOLVER.lower()]
     original = read(failed["plan"])
     need(
-        failed == node[boot.SREAD_INITIAL.lower()]
+        failed == node[boot.SREAD_SOLVER.lower()]
         and failed["terminal"] == ctx.previous_terminal
         and failed["state"] == "FAILED_CONSUMED"
         and failed["remaining_invocations"] == 0
         and failed["result"] is None
         and failed["claim"] == read(ctx.previous_terminal)["claim"]
         and failed["final_archive"]["sha256"]
-        == "806bfa209c9683ebab81df7df36c3edd03a3994b985b2fc25fe1cef4e93e8ff7"
+        == "82ec8b9515dc4d475f7ee195ca5d6b18e86bd3d3e7a5c2a81a818e0e8e14a5fa"
         and not any(
             failed[k]
             for k in (
@@ -86,15 +86,12 @@ def sources(policy, ctx):
         and original["inputs"] == dict(inputs, states=target)
         and original["state_certificate"] == cert
         and original["train_rows"] == old["train_rows"]
-        and original["trajectory"]["recipe"]
-        == dict(
-            recipe(),
-            trial=recipe()["trial"].replace("Twelve zero-start", "Four zero-start"),
-        ),
+        and original["trajectory"]["recipe"] == recipe()
+        and original["updates_per_arm"] == STEPS,
         "SREAD_UNCHANGED_DESIGN",
     )
     state.diag.context.archive_verified(
-        failed["final_archive"], failed["plan"], "FINAL", name=boot.SREAD_INITIAL
+        failed["final_archive"], failed["plan"], "FINAL", name=boot.SREAD_SOLVER
     )
     evidence.extend(
         [
@@ -434,7 +431,7 @@ def measure(p, guard):
         for j, tf in enumerate(SCALES):
             ids = cells(d, j)[fit]
             for task, (use, y) in labels(d, j).items():
-                k = key + tf + task
+                k = "beta_" + key + "_" + tf + "_" + task
                 mask = use[fit]
                 coeff[k], trace[k] = fit_cell(
                     ids[mask], cache["hidden"][fit][mask], y[fit][mask]
@@ -457,7 +454,7 @@ def measure(p, guard):
         for j, tf in enumerate(SCALES):
             ids = cells(d, j)
             for task, (use, y) in labels(d, j).items():
-                k = key + tf + task
+                k = "beta_" + key + "_" + tf + "_" + task
                 back[k].setflags(write=False)
                 gap = d[tf + task] = predict(ids, cache["hidden"], back[k])
                 d[tf + task + "_unseen"] = np.array(trace[k]["counts"])[ids] == 0
