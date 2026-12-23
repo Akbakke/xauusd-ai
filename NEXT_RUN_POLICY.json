@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_DIFIT_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_AGREEMENT_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_DIFIT_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_AGREEMENT_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIFIT_20261223_001/TERMINAL.json",
-        "sha256": "8f7c5a83dd26b8b477a19a9057a859caeb8fdae6421da20450e4c1eb10376c4b"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/TERMINAL.json",
+        "sha256": "663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e"
       },
       "latest_terminal_evidence_gaps": [
-        "Price direction gains did not persist in 2024. Ordered outcomes deteriorated.",
-        "No independent confirmation or net edge."
+        "Q2 2026 is a subset of H1 and June is a descriptive subset of Q2. No stable ranking across signs and windows.",
+        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "DIFIT 001. Later TRAIN, July to December of each year 2022 through 2024. 3 heads, 36 Newton updates, no sequence update.",
+      "latest_terminal_evidence_scope": "Paired directional agreement on three H2 TRAIN windows and four reused DEV windows. Only one of twelve lower bounds exceeded 0.5. No refit, selection or TEST.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_difit",
+      "latest_terminal_role": "paired_passage_post_hit_agreement",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -11077,6 +11077,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
           "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_agreement_20261223_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/CLAIM.json",
+          "sha256": "aed4e5a77c884ad13ea46eb80f439955158ebc51095bc529f582e15abd328e8c"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_FINAL.receipt.json",
+          "sha256": "bff590d47a057d6ec0dae33aadee0e28234221704edb6d3134a20ef6a230acae"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PLAN.json",
+          "sha256": "208bbf26d39dd374534280726d5ebb3a576002a6ce5afece8baf1ab6b925d7fc"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PREFLIGHT.json",
+          "sha256": "655d36da922166a97127b8e03169be3d56c06086287ae136671167d86a6a708d"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE_QUALIFICATION.json",
+          "sha256": "48554ea7f376060a0daa3e2b3e3897e1b0f33ad7e58933a2bba5793676dd1778"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/RESULT.json",
+          "sha256": "0a03ed9b0ff4c49a5292a4af1c2833096e2f590a833468ea6c2218813a6a74bf"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE.receipt.json",
+          "sha256": "d17b4cec0b12a8a27148f07271c9003699c95cbe41b5af5d141abd91e22e378c"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/TERMINAL.json",
+          "sha256": "663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e"
         },
         "training_authorized": false
       },
@@ -20737,7 +20778,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
+      "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -20863,7 +20904,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
+        "current_milestone": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -20871,6 +20912,10 @@
             "active_state_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/RESULT.json",
               "sha256": "883a892f218978887feb12b3de6ed916d7b175e6e2beca94633339fb426d32bd"
+            },
+            "agreement_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/RESULT.json",
+              "sha256": "0a03ed9b0ff4c49a5292a4af1c2833096e2f590a833468ea6c2218813a6a74bf"
             },
             "annual_tails": true,
             "batches_one_joint_pass": 2772,
@@ -52951,6 +52996,180 @@
               }
             }
           },
+          "post_hit_agreement": {
+            "bound": "Absolute call imbalance remaining if only disagreements can change and neither chronological recall can fall. Max of zero and the larger shared error count minus the smaller original error count. Uses labels for an arithmetic limit only. June is part of Q2, Q2 is part of H1.",
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2022_UU",
+                "2022_DD",
+                "2023_UU",
+                "2023_DD",
+                "2024_UU",
+                "2024_DD",
+                "2025_UU",
+                "2025_DD",
+                "H1_2026_UU",
+                "H1_2026_DD",
+                "Q2_2026_DD"
+              ]
+            },
+            "dev_fit": false,
+            "dev_scored": true,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_FINAL.receipt.json",
+              "sha256": "bff590d47a057d6ec0dae33aadee0e28234221704edb6d3134a20ef6a230acae"
+            },
+            "final_members": 5,
+            "groups_per_window": 50,
+            "independent_confirmation": false,
+            "joint": {
+              "2022": {
+                "agreed_down": 16031,
+                "agreed_up": 12562,
+                "broken": 2693,
+                "calls": 13307,
+                "dd_auc": 0.4891858818086136,
+                "disagree": 5530,
+                "n": 34123,
+                "remaining_bias_with_recall_preserved": 852,
+                "rescued": 2837,
+                "shared_false_down": 7673,
+                "shared_false_up": 6438,
+                "up": 16613,
+                "uu_auc": 0.4928428126881358
+              },
+              "2023": {
+                "agreed_down": 10710,
+                "agreed_up": 13417,
+                "broken": 4820,
+                "calls": 23174,
+                "dd_auc": 0.5176512006452896,
+                "disagree": 9757,
+                "n": 33884,
+                "remaining_bias_with_recall_preserved": 1433,
+                "rescued": 4937,
+                "shared_false_down": 5174,
+                "shared_false_up": 6607,
+                "up": 16804,
+                "uu_auc": 0.5059248556519172
+              },
+              "2024": {
+                "agreed_down": 2889,
+                "agreed_up": 11876,
+                "broken": 10111,
+                "calls": 31227,
+                "dd_auc": 0.492562907127877,
+                "disagree": 19351,
+                "n": 34116,
+                "remaining_bias_with_recall_preserved": 3903,
+                "rescued": 9240,
+                "shared_false_down": 1441,
+                "shared_false_up": 5344,
+                "up": 18084,
+                "uu_auc": 0.49609816172156607
+              },
+              "2025": {
+                "agreed_down": 25770,
+                "agreed_up": 31719,
+                "broken": 4951,
+                "calls": 37541,
+                "dd_auc": 0.5039714212240723,
+                "disagree": 10034,
+                "n": 67523,
+                "remaining_bias_with_recall_preserved": 0,
+                "rescued": 5083,
+                "shared_false_down": 13631,
+                "shared_false_up": 14875,
+                "up": 35752,
+                "uu_auc": 0.507607245130301
+              },
+              "H1_2026": {
+                "agreed_down": 13707,
+                "agreed_up": 13986,
+                "broken": 2606,
+                "calls": 15131,
+                "dd_auc": 0.4837720605931469,
+                "disagree": 5439,
+                "n": 33132,
+                "remaining_bias_with_recall_preserved": 0,
+                "rescued": 2833,
+                "shared_false_down": 6888,
+                "shared_false_up": 7049,
+                "up": 16587,
+                "uu_auc": 0.5145944859755881
+              },
+              "June_2026": {
+                "agreed_down": 2035,
+                "agreed_up": 2838,
+                "broken": 279,
+                "calls": 3340,
+                "dd_auc": 0.5220588664899595,
+                "disagree": 620,
+                "n": 5493,
+                "remaining_bias_with_recall_preserved": 536,
+                "rescued": 341,
+                "shared_false_down": 926,
+                "shared_false_up": 1525,
+                "up": 2526,
+                "uu_auc": 0.5069306930693069
+              },
+              "Q2_2026": {
+                "agreed_down": 6342,
+                "agreed_up": 8187,
+                "broken": 984,
+                "calls": 9229,
+                "dd_auc": 0.4975772208476335,
+                "disagree": 2021,
+                "n": 16550,
+                "remaining_bias_with_recall_preserved": 790,
+                "rescued": 1037,
+                "shared_false_down": 2992,
+                "shared_false_up": 4266,
+                "up": 7886,
+                "uu_auc": 0.5259982880358721
+              }
+            },
+            "latest_issue_utc": "2026-06-29T23:55:00Z",
+            "latest_mature_utc": "2026-06-30T23:55:00Z",
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "passed": [
+              "Q2_2026_UU"
+            ],
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PLAN.json",
+              "sha256": "208bbf26d39dd374534280726d5ebb3a576002a6ce5afece8baf1ab6b925d7fc"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PREFLIGHT.json",
+              "sha256": "655d36da922166a97127b8e03169be3d56c06086287ae136671167d86a6a708d"
+            },
+            "primary_checks": 12,
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE_QUALIFICATION.json",
+              "sha256": "48554ea7f376060a0daa3e2b3e3897e1b0f33ad7e58933a2bba5793676dd1778"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/RESULT.json",
+              "sha256": "0a03ed9b0ff4c49a5292a4af1c2833096e2f590a833468ea6c2218813a6a74bf"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE.receipt.json",
+              "sha256": "d17b4cec0b12a8a27148f07271c9003699c95cbe41b5af5d141abd91e22e378c"
+            },
+            "source_commit": "c8d221ecf368e36b4a34dbfeb2e5c2cc11ffffeb",
+            "source_members": 446,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/TERMINAL.json",
+              "sha256": "663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e"
+            },
+            "test_data_used": false,
+            "verdict": "Reject stable within-agreement ranking. PCONTRAST shares the original model's errors. No selection or scaling.",
+            "wall_seconds": 7.515585318993544
+          },
           "post_hit_bias": {
             "boundary_tested": 0.5031453403174652,
             "checkpoint_sha256": "844cfb70676ed8939dafd85ce56a47aac202b7254c29d9ab83e9ac24e2494c35",
@@ -76797,7 +77016,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_DIFIT_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_AGREEMENT_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -78199,16 +78418,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_DIFIT_20261223_001/TERMINAL.json",
-      "sha256": "8f7c5a83dd26b8b477a19a9057a859caeb8fdae6421da20450e4c1eb10376c4b"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/TERMINAL.json",
+      "sha256": "663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e"
     },
     "latest_terminal_evidence_gaps": [
-      "Price direction gains did not persist in 2024. Ordered outcomes deteriorated.",
-      "No independent confirmation or net edge."
+      "Q2 2026 is a subset of H1 and June is a descriptive subset of Q2. No stable ranking across signs and windows.",
+      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "DIFIT 001. Later TRAIN, July to December of each year 2022 through 2024. 3 heads, 36 Newton updates, no sequence update.",
+    "latest_terminal_evidence_scope": "Paired directional agreement on three H2 TRAIN windows and four reused DEV windows. Only one of twelve lower bounds exceeded 0.5. No refit, selection or TEST.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_difit",
+    "latest_terminal_role": "paired_passage_post_hit_agreement",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -78221,7 +78440,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
+    "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -78544,7 +78763,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_DIFIT_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_AGREEMENT_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -83975,6 +84194,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001/TERMINAL.json",
       "sha256": "1c778af07d11b4aaa07caf8ed3ad67347cd5487f279c1f782c1dd59971c422eb"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_agreement_20261223_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/CLAIM.json",
+      "sha256": "aed4e5a77c884ad13ea46eb80f439955158ebc51095bc529f582e15abd328e8c"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_FINAL.receipt.json",
+      "sha256": "bff590d47a057d6ec0dae33aadee0e28234221704edb6d3134a20ef6a230acae"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PLAN.json",
+      "sha256": "208bbf26d39dd374534280726d5ebb3a576002a6ce5afece8baf1ab6b925d7fc"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_PREFLIGHT.json",
+      "sha256": "655d36da922166a97127b8e03169be3d56c06086287ae136671167d86a6a708d"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE_QUALIFICATION.json",
+      "sha256": "48554ea7f376060a0daa3e2b3e3897e1b0f33ad7e58933a2bba5793676dd1778"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/RESULT.json",
+      "sha256": "0a03ed9b0ff4c49a5292a4af1c2833096e2f590a833468ea6c2218813a6a74bf"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001_SOURCE.receipt.json",
+      "sha256": "d17b4cec0b12a8a27148f07271c9003699c95cbe41b5af5d141abd91e22e378c"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_AGREEMENT_20261223_001/TERMINAL.json",
+      "sha256": "663c991f4c063514129f2ab4e8e6d8eed17bac385eebdc7b1cf985aa09ef9e6e"
     },
     "training_authorized": false
   },
@@ -97309,14 +97569,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Verify overlap of directional mistakes on the exact known unequal pairs. Use only original chronological and PCONTRAST scores, fixed before each window. H2 TRAIN 2022, 2023, 2024, separately reused DEV 2025, H1 and Q2 2026, June descriptive. Count shared UP and DOWN mistakes, corrections and broken calls in all 50 groups, compare with arithmetic lower bounds. On both agreement signs require original chronological AUC above 0.5 with lower 2.5 percentile above 0.5 on each primary window, 100 outcomes per sign over eight UTC weeks, 10000 paired four-week block draws. Disagreement and PCONTRAST within-group scores are descriptive. No selection, threshold change, updates, TEST or scaling.",
+  "next_action": "Keep the chronological reference. Reuse CLOCK_GRAD 002 and CLOCK_MOMENTS on TRAIN only. Before any new trial verify the original 78 weekly gradients, moments and masks. Check one change analytically in the +60 output layer: remove the fit-week mean of the conditional UP versus DOWN residual on known unequal pairs only. Keep the equality term, clocks, inputs, paths and threshold fixed. Require lower later loss, better ranking and smaller absolute bias with both recalls protected versus the ordinary AdamW response. Bind uncertainty and support before evaluation. No weight writes, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_DIFIT_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_AGREEMENT_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

@@ -21,15 +21,22 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** DIFIT ga 131 færre riktige enn den kronologiske
-modellen. Forkast de fem nye vektene. I andre halvår 2024 økte AUC under
-tilpasningen, men falt i den senere målingen. Alle tre år fikk færre
-riktige prisretninger på forløp med ordnet dobbeltreff.
+**Nyeste kontroll.** Den kronologiske modellen og varianten PCONTRAST
+delte 7 258 av modellens 8 295 feil i andre kvartal 2026. Bare én av
+tolv kontroller viste sikker rangering etter det avtalte kravet.
+Å bytte mellom prognosene ved uenighet kan ikke alene fjerne skjevheten
+og samtidig bevare treffandelen for både OPP og NED.
 
-**Neste kontroll.** Tell samtidige feil hos kronologisk modell og
-PCONTRAST på de samme radene. Kontroller om modellens rangering
-skiller riktige og feilaktige valg når de to prognosene er enige.
-Bare fryste skårer og eksisterende utfall. Se låste krav nedenfor.
+**Neste avgrensede kontroll.** Gjenbruk CLOCK_GRAD 002 og CLOCK_MOMENTS.
+Bekreft først ordinære gradienter, masker og lagret AdamW-tilstand for
+alle 78 ukepar på TRAIN. Undersøk deretter ett beregnet utslag i det
+siste laget ved +60. Trekk fra ukens gjennomsnitt av P(OPP gitt ulik
+pris) minus faktisk OPP bare for kjente ulike priser i den modne
+første uken. Behold leddet for lik pris, tidsstempler, terskel og
+begge treffbaner. Lås dekning, usikkerhet og stopp før ny måling i neste
+uke. Krev lavere tap, bedre rangering og mindre absolutt skjevhet med
+begge treffrater bevart mot ordinær gradient. Ingen vektoppdatering,
+DEV, TEST eller oppskalering i denne kontrollen.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -548,13 +555,39 @@ OPP-valg hvis vi bare endrer ved uenighet og bevarer begge treffrater.
 Svakere grenser ellers lar spørsmålet stå åpent. Q2 inngår i H1, juni
 i Q2. Se `post_hit_difit.agreement_bounds`.
 
-**Låst kontroll av enighet.** Samme vinduer og opprinnelige 50 grupper.
-Avstem faktisk overlapp, reddede og tapte valg i begge retninger.
-Krev AUC for kronologisk skår over 0,5 med nedre 2,5-persentil over
-0,5 både når begge sier OPP og begge sier NED, i hvert hovedvindu.
-Minst 100 utfall per retning over åtte UTC-uker, 10 000 parede trekk
-i fireukersblokker. Juni, undergrupper, uenighet og PCONTRAST er kun
-beskrivende. Ingen utvelgelse, terskelendring, trening eller opptrapping.
+**[AGREEMENT](gx1/audit/native_m5_post_hit_agreement_v1.py) er avsluttet.**
+PCONTRAST er en variant av den kronologiske modellen. Tabellen viser
+faktiske felles feil, valg som PCONTRAST reddet eller ødela, og minste
+gjenværende avvik hvis bare uenigheter kan endres. Begge opprinnelige
+treffrater skal bevares. Pluss betyr for mange OPP, minus for mange NED.
+
+| Vindu | Felles feil OPP / NED | Reddet | Tapt | Minste avvik | AUC ved felles OPP / NED |
+|---|---:|---:|---:|---:|---:|
+| TRAIN H2 2022 | 6 438 / 7 673 | 2 837 | 2 693 | −852 | 0,49284 / 0,48919 |
+| TRAIN H2 2023 | 6 607 / 5 174 | 4 937 | 4 820 | +1 433 | 0,50592 / 0,51765 |
+| TRAIN H2 2024 | 5 344 / 1 441 | 9 240 | 10 111 | +3 903 | 0,49610 / 0,49256 |
+| Gjenbrukt DEV 2025 | 14 875 / 13 631 | 5 083 | 4 951 | 0 | 0,50761 / 0,50397 |
+| Gjenbrukt DEV H1 2026 | 7 049 / 6 888 | 2 833 | 2 606 | 0 | 0,51459 / 0,48377 |
+| Gjenbrukt DEV Q2 2026 | 4 266 / 2 992 | 1 037 | 984 | +790 | 0,52600 / 0,49758 |
+| Juni 2026, beskrivende | 1 525 / 926 | 341 | 279 | +536 | 0,50693 / 0,52206 |
+
+I Q2 valgte modellen OPP 9 229 ganger mot 7 886 oppganger. Av 1 343
+overskytende valg kan høyst 553 rettes uten å miste riktige OPP-valg
+netto. Selv med fasit gjenstår 790, eller 4,77 prosentpoeng. Dette
+er en regnegrense. Null i tabellen garanterer ingen brukbar regel.
+
+**Rangering.** Kronologisk P(OPP) skulle skille oppgang fra nedgang
+innen hver felles retning i seks vinduer. Krav om minst 100 av hvert
+utfall over åtte UTC-uker og nedre 2,5-persentil over 0,5 for AUC.
+10 000 parede trekk i fireukersblokker. Bare felles OPP i Q2 besto
+med [0,51042, 0,54681]. I H1 ga felles NED [0,47064, 0,49555].
+Juni og undergruppene er beskrivende. Forkast stabil rangering.
+
+Avstemt mot begge originaler i 350 grupper, også første og motsatt
+treff. 206 tester, fem fryste inndata, 7,52 sekunder, ingen modellkall,
+tilpasning eller TEST. Ingen urørt bekreftelse. Terminal `663c991f4c06`,
+resultat `0a03ed9b0ff4`, SOURCE 446, FINAL 5. Se
+`paired_path_goal.evidence.post_hit_agreement`.
 
 ### DIFIT forbedret rangeringen under tilpasning og tapte i 2024
 
@@ -7362,12 +7395,9 @@ PATH_HISTORY 001, SWING 001 og SWING 002 er forbrukt.
 Mac-oppfølging og planlagt ChatGPT-oppgave ble stående i ro ved
 forrige overlevering. Ingen automatisk gjenopptakelse eller relansering.
 
-**Arbeidsgrense.** Én integrator. Fase 1–4 og 7 innen fryst TRAIN-diagnose
-og faglig gjennomgang. Den lille treningstesten er forbrukt.
-Ingen fase 5 eller 6, ny trening, GC, DEV-utvalg
-eller TEST. Se `current_work.direction_low_adverse_work.paired_path_goal`
-i `NEXT_RUN_POLICY.json`. 0,5 ATR er kontrollen. Den målte OPP-skjevheten
-står uløst. Se SOLO_RANK 001 og ORDERED_CHECK 001 ovenfor.
+**Arbeidsgrense.** Vedtaket 20.12 erstatter den tidligere avgrensningen
+til én liten trening. Bare en ny kvalifisert engangsplan åpner neste
+kjøring. Se gjeldende status øverst og `paired_path_goal.automatic_offline`.
 
 **Fildekning ved `84f87130e`.** `E/GX1_SOURCE_REVIEW_84f87130ee9f.json`,
 SHA-256 `bf7d27679d00e1a5b18ab2a5c90c2a20a767e1c5b98c05357d5ee17764b67900`.
