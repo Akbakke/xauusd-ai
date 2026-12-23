@@ -32,17 +32,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [FRESHW og FRESHC 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-er fullført og forbrukt. De tre modellparene besto i to jobber.
-Nøyaktig gjenopptak av alle par. Ingen senere prognoser med den
-nye utgangen er vurdert. OPP-skjevhet gjenstår å måle.
+**Nyeste kontroll.** [FRESH23R og FRESH24R 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+er fullført og forbrukt. Én epoke fra hver opprinnelig start før
+2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
+er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Låst kontroll.** FRESH23R 001 kjører én kronologisk epoke
-i to varianter fra hver opprinnelig start før 2022 og 2023.
-830 batcher per variant. FRESH24R 001 krever egen plan etterpå
-for de siste 831. Årskontroll mot F22R, F23R og F24R, inkludert
-AdamW og RNG. Bruk aldri WARM-vektene i forsøket. Ingen valg
-av mellomsteg. Stopp ved avvik.
+**Neste kontroll.** FRESHREAD 001. Kvalifiser én samlet måling på
+de tre senere TRAIN-årene. Bruk kun de seks endelige modellene.
+Prognoser før fasit. Stopp skalering ved avvik eller manglende
+dekning. Ingen videre trening eller endring av beslutningsgrense.
 
 **Vurdering låst før trening.** Se
 paired_path_goal.direction_program.decade.fresh_first_gate.
@@ -58,7 +56,9 @@ implementering, tester og uavhengig kontroll. Integrator eier policy,
 én maskinjobb om gangen og samlet verifisering. Samle uavhengige
 kontroller på samme datagrunnlag i én plan. Gjenbruk godkjente
 resultater og regn ut felles mål én gang. Behold egne prosesser der
-en ny oppstart skal bevises. Vent på resultat ved stabil drift.
+en ny oppstart skal bevises. Ved stabil drift venter vi på at
+prosessen avsluttes. Maskinvaktene følger jobben. Vekk agenten
+ved fullføring eller feil, uten løpende modellrunder.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -95,14 +95,30 @@ Hold de opprinnelige tre tapene, alle 288 horisonter, hovedklokke,
 åtte familier, alle fem tidsrammer, D1, rekkefølge og budsjett faste.
 Klipp de nye parameterne separat i begge armer. Felles klipping
 ville påvirket den gamle kontrollen selv med avbrutt gradient.
-Krev identisk INITIAL i begge armer, separat WARM og COLD.
-Ingen trening før dette er kvalifisert.
+Identisk INITIAL og separat WARM og COLD er bekreftet.
 
 **Måling.** Felles rader med komplett time som i RREAD. Registrer
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
-samtidige eller uteblitte treff. Før ny trening må forbedringskrav
-for første retning, skjevhet, kalibrering, begge sider og bevaring
-av øvrige utfall låses. Uavhengig bekreftelse mangler.
+samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
+begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Én matchet epoke for første retning
+
+Kilde 93fdb27da. 31 tester samlet én gang. To jobber under hver
+sin tidsgrense. Samme start, rekkefølge, maskering og budsjett.
+Én forskjell i gradienten fra det nye målet til sekvensen.
+Kontrollen stemte ved alle 1 661 steg og seks årsslutter,
+inkludert opprinnelige vekter, AdamW og RNG. Alle 16 grupper per
+deling mottok gradient fra nytt mål ved steg 3 i forsøket.
+
+| TRAIN før | Batcher per variant | Radbesøk per variant | Terminal | Resultat | Sekunder |
+|---|---:|---:|---|---|---:|
+| 2022 og 2023 | 830 | 212 326 | 2bac866663d0 | 94cf0b4d43c8 | 10 511,4 |
+| 2024 | 831 | 212 420 | 5735df7f9fc5 | 1cd2c60609a7 | 10 420,7 |
+
+Begge arkivpar er verifisert. 424 746 radbesøk per variant,
+med overlapp. 3 322 oppdateringer til sammen. Ingen modellvalg,
+DEV, TEST eller dokumentert handelsverdi.
 
 ### WARM og COLD for første retning
 
@@ -133,8 +149,8 @@ gradienter og SHA for skjulte verdier som ved opprinnelig INITIAL.
 Alle rad- og tidsakser og de tre nye førstesidene avstemt mot
 FRESH_PREFIX. Maks feil i 12 nye gradientprober var 7,93 × 10⁻⁸
 avrundet opp. Krav 10⁻⁶. Ved nullstilte utgangsvekter er første
-bidrag til den delte gradienten null. WARM må vise hva som skjer
-etter den første oppdateringen. Ingen måling av forbedret retning.
+bidrag til den delte gradienten null. WARM bekreftet bidrag
+fra den andre oppdateringen. Ingen måling av forbedret retning.
 
 19 samlede tester. Kilde fdb36be98, terminal 262b8b3194b6,
 resultat fd5d50c389b0, SOURCE 454, FINAL 10. 866,5 sekunder.
