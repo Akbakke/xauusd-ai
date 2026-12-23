@@ -21,26 +21,17 @@ Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
 forkastet for videre trening.
 
-**Nyeste kontroll.** CLOCK_CENTER ga 103 færre riktige på 99 973
-senere TRAIN-par. 114 flere riktige OPP og 217 færre riktige NED.
-Behold ordinær gradient. Ingen opptrapping. Ved steg 831 var OPP-andelen
-allerede 92,82 % på egne treningsrader. Se F24_SCORE og tallene under.
+**Nyeste kontroll.** Siste treningsår dominerte nivået i +60-skåren
+i alle 24 prøvemåneder i 2023 og 2024 med sluttsignalene holdt faste.
+Det sto for 26,8 og 24,2 % av forskjellen i gjennomsnittsskår mellom
+faktiske oppganger og nedganger. Se ANNUAL_HEAD.
 
-**Låst kontroll.** [ANNUAL_HEAD 001](gx1/audit/native_m5_post_hit_annual_head_v1.py)
-deler den opprinnelige forskjellen mellom OPP- og NED-logit ved +60 i
-grunnrate og årlige endringer i vekter og konstantledd. Bruk delingens
-egne fryste sluttsignaler fra CLOCK_GRAD 002. Gjenskap hver logit og
-krev at bidragene summerer tilbake til sluttverdien. Ingen alternative
-prognoser, endring i vekter, DEV, TEST eller oppskalering.
-
-På planlagte utstedelser i 2023 og 2024 skal siste års gjennomsnittlige
-bidrag være større enn summen av absolutt grunnverdi og absoluttverdiene
-av tidligere årsbidrag i hver måned. Krev også positiv nedre 2,5-persentil
-for differansen i hvert år og i opptrend, nedtrend, sideveis og overgang.
-10 000 parede trekk av fire sammenhengende UTC-uker innen år. Minst
-100 utfall per side over åtte uker per intervall. Alle krav må bestå.
-2022 har ett treningsår og er en referanse. Skillet mellom kjente
-oppganger og nedganger i hvert ledd er beskrivende.
+**Neste regnekontroll.** Kan én faktor på siste treningsårs bidrag
+bevare loggtapet på begge sider? Bruk bare eksisterende tabeller for
+2023 og 2024. Kontroller krumningen og avgrens den deriverte på hver
+side ved opprinnelig vekt. Forkast lik skalering hvis nedvekting må
+skade OPP og oppvekting må skade NED med grense større enn 10⁻⁸ i
+begge år. Sjekk samlet tap separat. Ingen nye prognoser eller tilpasning.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -1120,6 +1111,55 @@ ca. 725 og 724 dager siden. 207 tester, 150 analytiske gradienter,
 ingen modellkall, vektoppdatering, DEV eller TEST. Kilde `f2d9b8b20`,
 terminal `2b8c31b3065d`, resultat `ef7f8b940184`, arkiv 413 og 5.
 Se `paired_path_goal.evidence.post_hit_clock_lag`.
+
+### Siste treningsår dominerte nivået i utgangslaget
+
+[ANNUAL_HEAD 001](gx1/audit/native_m5_post_hit_annual_head_v1.py) er
+fullført og forbrukt. Tre separate kronologiske delinger med start i
+2021, hver med egen normalisering og grunnrate før prøveåret. For
+hver deling holdt vi de 128 siste skjulte verdiene per rad fast. Vi
+multipliserte dem med årlige endringer i OPP- minus NED-vektene ved
++60 og la til årlige endringer i konstantleddet. Ingen nye prognoser.
+
+| Senere TRAIN | Planlagt | Grunnverdi | Fra 2021 | Fra 2022 | Fra 2023 | Opprinnelig snitt |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 70 281 | +0,006524 | −0,025075 | | | −0,018550 |
+| 2023 | 70 084 | −0,012703 | +0,002394 | +0,059078 | | +0,048769 |
+| 2024 | 70 343 | −0,013138 | −0,027378 | +0,033791 | +0,087771 | +0,081046 |
+
+**Låst nivåkontroll.** For begge flerårige modeller var siste års
+gjennomsnittlige bidrag større enn summen av absolutt grunnverdi og
+absoluttverdiene til tidligere årsbidrag. Dette gjaldt alle 24
+måneder. Minste margin var 0,017321 i 2023 og 0,009792 i 2024.
+10 000 parede trekk av fire sammenhengende UTC-uker innen år ga 95 %
+intervall for årsmarginen [0,036350, 0,045826] og [0,011415, 0,015052].
+Nedre grense var positiv også i alle åtte kombinasjoner av år og regime.
+Svakest var nedtrend i 2023 (+0,000960) og opptrend i 2024 (+0,001912).
+Minst 100 utfall per side over åtte uker per intervall. 2022 hadde ett
+treningsår og bidraget gikk mot NED.
+
+**Skille mellom utfall.** Ved kjente ulike priser målte vi forskjellen i
+gjennomsnittlig logitbidrag på faktiske OPP og NED. I 2023 sto siste
+treningsår for +0,000845 av +0,003150 (26,8 %). I 2024 var det
++0,000568 av +0,002348 (24,2 %). Begge år hadde positivt bidrag i sju
+av tolv måneder. I 2024 var det negativt i opptrend og sideveis.
+Dette er beskrivende. Det sier ikke hvor ofte retningen ble riktig.
+
+**Grense.** I 2024 kom +0,086482 av siste bidrag fra vektene og
++0,001290 fra konstantleddet. Endring i de skjulte signalene er ikke
+isolert. Det er ikke bevist at å fjerne eller svekke siste år hjelper.
+Årsfiler fra én deling brukes aldri som modell i en annen deling.
+
+210 tester. Alle 212 508 skårer ble gjenskapt innen 1,16 × 10⁻⁷,
+største avvik i oppdelingen 2,23 × 10⁻¹⁶ eller mindre. Uavhengig
+avstemming av antall, snitt og varians fra 36 måneder og 150 grupper,
+inkludert de opprinnelige referansene for første og motsatt treff.
+210 708 planlagte utstedelser, 203 026 avgjørbare. Siste utstedelse
+30.12.2024 kl. 23.55 UTC, fullt modent 31.12 kl. 23.55 UTC, omtrent
+722 og 721 dager tidligere. 15 fryste filer, 17,35 sekunder, ingen
+modellkall, trening, DEV eller TEST. Kilde `12c2465df`, terminal
+`74e7a7e1283f`, resultat `3ba89f3b6ed4`, SOURCE 422 og FINAL 5.
+Se `paired_path_goal.evidence.post_hit_annual_head`.
 
 ### Fjerning av ukens felles retningsfeil ga svakere treff i alle tre år
 
