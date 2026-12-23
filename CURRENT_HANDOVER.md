@@ -131,6 +131,13 @@ skjulte verdiene i CLOCK_GRAD 002. Kontroller først de opprinnelige
 logitene, tidspunktene og koblingene til de seks kontrollpunktene. Ingen
 nye prognoser, modellvalg eller oppskalering.
 
+[Kontroll av retningen](gx1/audit/native_m5_post_hit_spread_axis_v1.py)
+med fast rekkefølge. Mål først hva endringen i retningen på siste lags
+vekter gjør med variasjonen på de gamle skjulte verdiene. Hold deretter
+den nye retningen fast og mål resten, inkludert samspillet. Bruk samme
+måneder og uketrekk. Krev samme klart største bidrag i hvert år og samlet
+med 95 % intervall uten null. Ingen tilpasning eller valg etter utfall.
+
 ### Sekvenskontroll bestått
 
 `post_hit_spread_initial` er fullført og forbrukt. Alle 424 746 radbesøk i
