@@ -20,17 +20,18 @@ DIRECT, DI_CK = "diread", "DIRECT_DI.npz"
 PRICE, PRICE_CK = "difit", "PRICE_DI.npz"
 MOVE, MOVE_CK = "mread", "MOVE_READOUT.npz"
 ROLL, ROLL_CK = "rread", "ROLLING_READOUT.npz"
+H1READ = "h1read"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
-    need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE, ROLL), "SREAD_ROLE")
-    if role == ROLL:
+    need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE, ROLL, H1READ), "SREAD_ROLE")
+    if role in (ROLL, H1READ):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
 
-        return rolling.recipe()
+        return rolling.recipe(role)
     if role == MOVE:
         from gx1.audit import native_m5_post_hit_move_readout_v1 as movement
 
@@ -228,7 +229,7 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_move_readout_v1 as movement
 
         source = movement.sources
-    if role == ROLL:
+    if role in (ROLL, H1READ):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
 
         source = rolling.sources
@@ -256,6 +257,7 @@ def make(role=ROLE):
                 PRICE: PRICE_CK,
                 MOVE: MOVE_CK,
                 ROLL: ROLL_CK,
+                H1READ: ROLL_CK,
             }[role]
         ],
         **(
@@ -264,11 +266,12 @@ def make(role=ROLE):
             else {}
         ),
         folds=old["folds"],
+        **({"rread_result": old["rread_result"]} if role == H1READ else {}),
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
-            if role not in (PRICE, MOVE, ROLL)
+            if role not in (PRICE, MOVE, ROLL, H1READ)
             else {k: old[k] for k in ("source_spec", "source_metadata")}
-            if role in (MOVE, ROLL)
+            if role in (MOVE, ROLL, H1READ)
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),

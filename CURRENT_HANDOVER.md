@@ -38,14 +38,23 @@ komplette timevinduer lokalt rolige. Alle grupper hadde nok utfall
 hvert år. Den gamle retningsskåren feilet på rangeringen.
 Ingen terskel endret i trening. Ingen modelloppdatering.
 
-**Neste steg.** Kvalifiser H1READ som én matchet sammenligning av
-sannsynlighetene for større bevegelser. Gjenbruk RREAD med samme
-innganger og kontroll. Bytt bare målestokken i fasiten til den
-kvalifiserte H1-skalaen. Behold seks utfall, begge retninger og
-vending fra forrige kvarter. Tidligere halvår per TRAIN-år 2022–24
-til tilpasning av utgangene og senere halvår til måling. Behold
-kravene til dekning, rangering, sannsynlighetsfeil og kalibrering.
-Ingen endring av sekvensen, valg etter resultat, DEV eller TEST.
+**Neste kontroll.** [H1READ 001](gx1/audit/native_m5_post_hit_rolling_readout_v1.py)
+gjentar sammenligningen i RREAD med én endring i fasiten.
+Bruk siste lukkede H1-ATR14 ved start av hver time og ved start
+av det foregående kvarteret for den tidligere bevegelsen.
+Behold kontrollen med M5-spenn delt på M5-ATR. Mål bidraget
+fra de 128 fryste sekvensverdiene. Samme 22 innganger, fire
+betingede utfall og 12 steg per utfall, arm og år. Tilpass på
+første del av hvert TRAIN-år 2022–24 med full døgnmodning før
+juli. Mål bare senere halvår. Frys alle seks sannsynligheter før
+måling. Ingen sekvensoppdatering, DEV, TEST eller oppskalering.
+
+**Krav låst før tilpasning.** Begge treff, første side og begge
+vendinger må alle bestå hvert år. Kravene i RREAD til støtte,
+rangering, begge tap, kalibrering og fravær av samlet forverring
+i dekkede markedsgrupper består. Se h1read_gate i policy.
+Kvalifiser delt oppstart og engangsplan. RREAD tok 20,5 s.
+Nå kommer H1-beregningen i tillegg. Hard grense 870 s for modellen.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

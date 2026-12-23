@@ -9,7 +9,19 @@ HEADS = ("any", "first_up", "down_after_up", "up_after_down")
 MAIN = ("up", "down", "first", "back_up", "back_down")
 
 
-def recipe():
+def recipe(role=r.ROLL):
+    need(role in (r.ROLL, r.H1READ), "RREAD_ROLE")
+    if role == r.H1READ:
+        target = task.specification()
+        del target["contract_sha256"]
+        target["anchor"] = "Current M5 close and last closed H1 Wilder ATR14 at issue. High minus close and close minus low >= one ATR. Include bar ending +5."
+        return dict(
+            recipe(),
+            role=role,
+            scope="H1READ 001. Only the outcome scale changes. Keep the control at last M5 range divided by M5 ATR14. Add the frozen 128 sequence coordinates only in the trial. Estimate all six fresh-hour outcomes at every M5 close. No hit and local quiet are distinct. No selection, sequence updates, DEV, TEST or scaling.",
+            target=task.hit.source._seal(target),
+            primary="UP and DOWN within the next hour including both, UP given unique first, UP after DOWN and DOWN after UP. Use one last closed H1 ATR14 at the start of the previous 15 minutes for the prior move, and a fresh one at issue for the next 60 minutes. Match FRESH_SCALE and report monthly first-side calls. No trading threshold.",
+        )
     return dict(
         role=r.ROLL,
         scope="RREAD 001. Learn joint first and opposite touches in a fresh 60-minute window after every M5 close at one issue ATR14. Compare the last closed M5 range over ATR with and without the frozen chronological sequence coordinates. Matched earlier halves in TRAIN 2022-24, later halves for scoring only. No tuning, sequence updates, DEV, TEST or scaling.",
@@ -28,7 +40,44 @@ def recipe():
     )
 
 
+def h1_sources(policy, ctx):
+    from gx1.audit import native_m5_post_hit_fresh_scale_v1 as scale
+
+    work = policy["current_work"]
+    goal = work["direction_low_adverse_work"]["paired_path_goal"]
+    ev, decade = goal["evidence"], goal["direction_program"]["decade"]
+    lane = pool.scored.check.closed(policy, scale.NAME, ctx.previous_terminal)
+    pl, result = read(lane["plan"]), read(lane["result"])
+    # Reuse the original chain through MREAD, including the three frozen hidden arrays.
+    origin, base, inputs, evidence = sources(policy, r.boot.rolling_readout_boot())
+    old = pool.scored.check.closed(policy, r.boot.RREAD, ev["post_hit_rread"]["terminal"])
+    frozen = read(old["plan"])
+    need(
+        work["latest_terminal"] == ctx.previous_terminal
+        and ctx.previous_terminal["sha256"] == "7b28b869a5e3b322c291846c13561b54c84fa6dbf5c0e7f77f8decc1d1e523a5"
+        and lane["result"] == ev["post_hit_fresh_scale"]["result"] == decade["fresh_scale_evidence"]
+        and result["plan"] == lane["plan"] and result["claim"] == lane["claim"]
+        and result["source_unchanged"] and scale.check_result(result, pl)
+        and result["decision"]["geometry"] == "GEOMETRY_ONLY"
+        and result["decision"]["ranking"] == "FAIL"
+        and old["result"] == ev["post_hit_rread"]["result"] == decade["rread_evidence"]
+        and frozen["previous_result"] == origin["result"]
+        and frozen["trajectory"]["recipe"] == recipe()
+        and frozen["inputs"] == inputs and len(inputs) == 22
+        and pl["inputs"] == base["inputs"] and len(pl["inputs"]) == 19
+        and all(pl[k] == base[k] == frozen[k] for k in ("folds", "source_spec", "source_metadata"))
+        and pl["axes"] == {k: v["axis"] for k, v in base["folds"].items()},
+        "H1READ_PARENT",
+    )
+    for source, name in ((old, r.boot.RREAD), (lane, scale.NAME)):
+        hour.diag.context.archive_verified(source["final_archive"], source["plan"], "FINAL", name=name)
+        evidence.extend(source[k] for k in ("terminal", "plan", "result", "final_archive"))
+    return lane, dict(pl, rread_result=old["result"]), inputs, evidence
+
+
 def sources(policy, ctx):
+    if ctx.name == r.boot.H1READ:
+        return h1_sources(policy, ctx)
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     lane = pool.scored.check.closed(policy, hour.NAME, ctx.previous_terminal)
     pl, result = read(lane["plan"]), read(lane["result"])
@@ -164,7 +213,7 @@ EVENTS = dict(
 )
 
 
-def assess(d, state, q, prior, back, fold, year, expected):
+def assess(d, state, q, prior, back, fold, year, expected, *, first_monthly=False):
     _, week, wt = pool.stratified([d["issue"]])
     full = state >= 0
     need(
@@ -192,13 +241,14 @@ def assess(d, state, q, prior, back, fold, year, expected):
         counts=expected["full_states"],
     )
 
-    def both(i):
+    def both(i, first=False):
         return {
-            k: panel(state[i], q[i], week[i], prior, *EVENTS[k]) for k in ("up", "down")
+            k: panel(state[i], q[i], week[i], prior, *EVENTS[k])
+            for k in (EVENTS if first else ("up", "down"))
         }
 
     months = {
-        key: both(i)
+        key: both(i, first_monthly)
         for key, i in moves.w._issue_months(d["issue"], year).items()
         if i.start < i.stop
     }
@@ -295,10 +345,40 @@ def previous_move(issue, rows, prices, atr):
     return out
 
 
+def h1_expected(z, rows, issue, prices, atr, later):
+    """Reconstruct both crossing orders from raw highs and lows on complete later hours."""
+    full = z["seen"][later].all(1)
+    i = rows[later][full]
+    start = prices[i, 3, None]
+    bars = i[:, None] + np.arange(1, 13)
+
+    def first(change):
+        hits = change >= atr[i, None]
+        return np.where(hits.any(1), hits.argmax(1), 12)
+
+    u, d = first(prices[bars, 1] - start), first(start - prices[bars, 2])
+    state = np.select(
+        [(u == 12) & (d == 12), d == 12, u == 12, u < d, d < u],
+        [0, 1, 2, 3, 4],
+        default=5,
+    )
+    need(np.array_equal(state, z["state"][later][full]), "H1READ_STATES")
+    return dict(
+        full_states=np.bincount(state, minlength=6).tolist(),
+        refresh={"15": hour.refresh(z, rows, issue, prices, atr, later, 3)},
+    )
+
+
+def input_matrix(rows, prices, m5, hidden):
+    return np.column_stack(((prices[rows, 1] - prices[rows, 2]) / m5[rows], hidden))
+
+
 def measure(p, guard):
+    role = p["role"]
+    h1 = role == r.H1READ
     need(
-        p["role"] == r.ROLL
-        and p["trajectory"]["recipe"] == recipe()
+        role in (r.ROLL, r.H1READ)
+        and p["trajectory"]["recipe"] == recipe(role)
         and p["updates_per_arm"] == r.STEPS == 12
         and p["output_names"] == [r.ROLL_CK]
         and not any(
@@ -313,9 +393,21 @@ def measure(p, guard):
         ),
         "RREAD_PLAN",
     )
-    t, prices, atr = moves.size_source(p, guard)
-    previous = read(p["previous_result"])["pages"]
-    data, coeff, trace, axis = {}, {}, {}, {}
+    t, prices, m5 = moves.size_source(p, guard)
+    previous = read(p["previous_result"])
+    atr = m5
+    if h1:
+        from gx1.audit import native_m5_post_hit_fresh_scale_v1 as scale
+
+        bound = scale.h1_scale(t, prices)
+        atr = bound[0]
+        original = read(p["rread_result"])["axis"]
+    data, coeff, trace, axis, expected = {}, {}, {}, {}, {}
+
+    def train(key, x, state, prefix, tag):
+        ck, trace[key] = fit(x[prefix], state[prefix])
+        coeff.update({tag + k: v for k, v in ck.items()})
+
     for year, file in zip(m.grad.YEARS, m.grad.FILES, strict=True):
         key = str(year)
         entry = p["folds"][key]
@@ -331,15 +423,16 @@ def measure(p, guard):
         )
         _, cut, _ = a.base.year_bounds(year)
         z = task.targets(t, prices, rows, atr[rows], cutoff=int(cut))
-        need(r.w.digest(z) == previous[key]["target_sha256"], "RREAD_TARGET")
+        digest = r.w.digest(z)
         state = np.where(z["seen"].all(1), z["state"], -1)
-        x = np.column_stack(
-            ((prices[rows, 1] - prices[rows, 2]) / atr[rows], cache["hidden"])
-        )
+        x = input_matrix(rows, prices, m5, cache["hidden"])
         prefix, later = r.prior.split(issue, year)
-        ck, trace[key] = fit(x[prefix], state[prefix])
         tag = "hour_" + key + "_"
-        coeff.update({tag + k: v for k, v in ck.items()})
+        if not h1:
+            prior = previous["pages"][key]
+            need(digest == prior["target_sha256"], "RREAD_TARGET")
+            expected[key] = prior["later"]
+            train(key, x, state, prefix, tag)
         axis[key] = dict(
             fit=prefix.stop,
             purged=later.start - prefix.stop,
@@ -351,8 +444,21 @@ def measure(p, guard):
             last_issue=int(issue[-1]),
             last_hour=int(issue[-1] + 12 * task.BAR),
         )
+        if h1:
+            context = scale.verify_context(t, prices, rows, m5, bound, d["context"])
+            need(
+                axis[key] == original[key] and context == previous["context"][key]
+                and digest == previous["h1_target_sha256"][key],
+                "H1READ_TARGET:" + key,
+            )
+            axis[key].update(target_sha256=digest, context=context)
+            expected[key] = h1_expected(z, rows, issue, prices, atr, later)
         back = previous_move(issue[later], rows[later], prices, atr)
         data[key] = (d, x, state, prefix, later, back, tag, r.w.digest(d))
+    if h1:
+        # Bind all three target digests and original splits before the first fit.
+        for key, (_, x, state, prefix, _, _, tag, _) in data.items():
+            train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)
     saved = a.load_named(item["arrays"], guard, tuple(coeff))
     digest = r.w.digest(coeff)
@@ -371,7 +477,8 @@ def measure(p, guard):
             back,
             read(p["folds"][key]["plan"]),
             int(key),
-            previous[key]["later"],
+            expected[key],
+            first_monthly=h1,
         )
         _, slots, _ = pool.stratified([d["issue"][prefix]], draws=1)
         page["fit"] = {
@@ -382,7 +489,7 @@ def measure(p, guard):
         pages[key] = page
     need(r.w.digest(saved) == digest and not guard["denied_attempts"], "RREAD_COMPLETE")
     return dict(
-        role=r.ROLL,
+        role=role,
         trajectory=p["trajectory"],
         outputs={r.ROLL_CK: item},
         checkpoint_sha256=digest,

@@ -22653,6 +22653,14 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FRESHW_20261223_001/RESULT.json",
               "sha256": "de6734601f5db193aa63486f7f8976c4ad0667b6c54809fba545ab00b4705c8c"
             },
+            "h1read_gate": {
+              "arms": "Fit identical conditional models with and without the 128 frozen chronological coordinates. Fit frequency for simultaneous touches. Four binary conditionals with training-only normalization and fixed offsets, twelve zero-start Newton steps per conditional per arm per year. Compose and check all six probabilities before masking. Preserve both hits and unknown order.",
+              "change": "Reuse RREAD exactly except the outcome scale. At each eligible M5 close fix the last closed H1 Wilder ATR14. Check context and each FRESH_SCALE hourly digest. The 15-minute move uses the H1 ATR then known at its own start. The reference input remains M5 range / M5 ATR. A complete hour with neither touch is distinct from local quiet.",
+              "gates": "All five primary panels each year. Require 100 positives and 100 negatives across at least eight UTC weeks each. Require AUC greater than 0.5 and the reference with both paired lower 95 percent bounds positive. Brier and log loss lower than reference and fit rate with upper paired bounds on deltas below zero versus reference. No increased ten-bin calibration error. Both six-state joint losses lower. Use 10000 paired four-week moving block draws, seed 20261221.",
+              "hypothesis": "Does direct supervision at one closed H1 ATR14 give the frozen chronological sequence incremental value over current M5 range divided by current M5 ATR14 for hourly touches, first side and subsequent reversals?",
+              "split": "Reused TRAIN 2022, 2023 and 2024 separately. Fit only issues whose 24-hour maturity is strictly before July 1 UTC in each year. Score July to December separately. Match the fixed 22 inputs and chronological split to RREAD. No new sequence call.",
+              "stop": "Missing primary support or intervals is unresolved. Stop on any failure, including lower AUC and worse Brier and log loss together for either side in any covered market group. Report both recalls and call bias for unique first, months, volatility, regime, sessions and timeframes. No subgroup selection, follow-on training, threshold tuning, sequence updates, DEV, TEST, scaling, trading or promotion."
+            },
             "h22_initial_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H22_INITIAL_20261221_001/RESULT.json",
               "sha256": "7e26ff347a04880355cc3b61f6d98440088b37bd3ca059cb35544b4d5cb78355"

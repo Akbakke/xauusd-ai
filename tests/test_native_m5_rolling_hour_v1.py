@@ -185,6 +185,49 @@ def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
     assert (v.previous_move(t, np.arange(12), x, atr)[:9] == z[:9]).all()
 
 
+def test_h1read_preserves_rread_inputs_fit_and_gates():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    base, h1 = v.recipe(), v.r.recipe("h1read")
+    assert v.r.run.ROLES["h1read"] == "M5_FIRST_PASSAGE_H1READ_20261223_001"
+    assert h1 == v.recipe("h1read") and h1["role"] == "h1read"
+    change = ("role", "scope", "target", "primary")
+    assert h1 == dict(base, **{k: h1[k] for k in change})
+    target = h1["target"]
+    assert "last closed H1 Wilder ATR14" in target["anchor"]
+    assert target["contract_sha256"] != base["target"]["contract_sha256"]
+    assert target == dict(
+        base["target"], anchor=target["anchor"], contract_sha256=target["contract_sha256"]
+    )
+
+    _, prices = path(5)
+    prices[[1, 4], 1:3] = [[102, 99], [103, 97]]
+    hidden = np.arange(256, dtype=float).reshape(2, 128)
+    x = v.input_matrix(np.array([1, 4]), prices, np.arange(1, 6, dtype=float), hidden)
+    np.testing.assert_array_equal(x[:, 0], [3 / 2, 6 / 5])
+    np.testing.assert_array_equal(x[:, 1:], hidden)
+
+
+def test_h1read_reset_uses_prior_quarter_scale_and_fresh_hour_atr():
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    t, x = path(17, "2024-01-03T13:40")
+    rows, later = np.arange(5), slice(1, None)
+    x[4] = [100, 102, 100, 102]
+    x[5:16] = 102
+    x[16] = [102, 102, 98, 98]
+    atr = np.where(t < t[4], 2.0, 4.0)
+    z = task.targets(t, x, rows, atr[rows], cutoff=int(t[-1] + B))
+    report = v.h1_expected(z, rows, t[rows], x, atr, later)
+    assert report["full_states"] == [0, 3, 1, 0, 0, 0]
+    turn = report["refresh"]["15"]["up_down"]
+    assert (turn["outbound"], turn["by_60"], turn["fresh_hour"]) == (1, 0, 1)
+    assert v.previous_move(t[rows[later]], rows[later], x, atr).tolist() == [0, 0, 0, 1]
+    z["state"][-1] = 1
+    with pytest.raises(ValueError, match="H1READ_STATES"):
+        v.h1_expected(z, rows, t[rows], x, atr, later)
+
+
 def test_rread_each_side_and_year_must_pass_and_support_is_required():
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
