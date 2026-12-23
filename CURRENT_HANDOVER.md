@@ -32,19 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** ROLLING_OFFSET 001 er fullført og forbrukt.
-Grunnraten for OPP først forklarer mye av avviket i valg i 2023
-og 2024. I 2024 falt OPP-valg fra 66,93 % til 50,38 % mot 50,96 %
-faktisk. Ingen bedre rangering og noe høyere sannsynlighetsfeil
-i alle år. Behold den opprinnelige RREAD som fryst referanse.
+**Nyeste kontroll.** FRESH_RETURN 001 er fullført og forbrukt.
+Forkast fast korreksjon for vending etter 15 minutter. Bare 2023
+viste en stabil forskjell utover prognosene. I 2024 ga 5 992 målte
+oppganger 3 913 nedtreff innen den nye timen, derav 2 910 NED først.
 
-**Låst kontroll.** [FRESH_RETURN 001](gx1/audit/native_m5_post_hit_fresh_return_v1.py)
-måler første OPP etter minst én ATR ned mot etter minst én ATR opp
-i de siste 15 minuttene ved hver ny M5-vurdering. Krev positiv nedre
-95 %-grense for faktisk forskjell og for forskjell utover prognosene
-hvert år. Hold samtidige, uteblitte og uobserverte treff adskilt.
-Avstem mot RREAD og kjente returer. Kun fryste TRAIN-prognoser.
-Ingen tilpasning, utvalg, DEV, TEST eller skalering.
+**Neste kontroll.** Kvalifiser fasit for direkte læring av første
+side fra ny M5-sluttkurs i den virkelige sekvensen. Samme tidligere
+TRAIN-rader som F22R, F23R og F24R. Kontroller 2021–23 mot prisbanen,
+fryste radakser og ROLLING_HOUR. Behold alle tidligere kontroller,
+tap og indikatorer. Følg planen nedenfor. Ingen skalering.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -61,6 +58,58 @@ er `post_hit_interleave` fra 22.12 med status `MECHANICS_ONLY`.
 Den reduserte variasjonen i +60-gradientene ved fryste vekter. Ved +5 og
 +10 økte variasjonen i konstantleddet. Det eldre `passage_interleave`
 fra 20.12 gjaldt 8 192 rader og en annen fordeling. Det er forkastet.
+
+### Nytt mål for første retning i selve sekvensen
+
+[Treningssløyfen](gx1/audit/native_m5_post_hit_training_v1.py)
+summerer tre tap. [Prisbanen](gx1/audit/native_m5_post_hit_v1.py)
+bruker sluttkurs ved +5 for ordnede treff og senere sluttpriser.
+[Første fem minutter](gx1/audit/native_m5_passage_ordered_check_v1.py)
+inngår ikke i ordnede treff fra dette ankeret. RREAD endret bare
+avlesningen. Den ga ingen gradient til sekvensmodellen for den nye timen.
+
+**Én endring.** Samme nye binære utgang i begge armer. Ved hver
+utstedelse anslå OPP gitt entydig første treff de neste tolv M5
+fra gjeldende sluttkurs ved én kjent M5-ATR14. Felles fryst grunnrate
+fra den tidligere treningsdelen og nullstilte restvekter uten nye
+tilfeldige trekk. I kontrollen brytes gradienten fra den nye utgangen
+til den delte representasjonen. I forsøket får den gå gjennom.
+Hold de opprinnelige tre tapene, alle 288 horisonter, hovedklokke,
+åtte familier, alle fem tidsrammer, D1, rekkefølge og budsjett faste.
+Kontroller klipping og optimizer særskilt. Identisk INITIAL i begge
+armer, separat WARM og COLD. Ingen trening før dette er kvalifisert.
+
+**Måling.** Felles rader med komplett time som i RREAD. Registrer
+delvis kjente treff separat. Ingen tvungen retning for uobserverte,
+samtidige eller uteblitte treff. Før ny trening må forbedringskrav
+for første retning, skjevhet, kalibrering, begge sider og bevaring
+av øvrige utfall låses. Uavhengig bekreftelse mangler.
+
+### Kommer returen først etter et kjent kvarter?
+
+[FRESH_RETURN 001](gx1/audit/native_m5_post_hit_fresh_return_v1.py)
+undersøkte 35 061 overlappende timevinduer med bevegelse siste
+15 minutter på minst én da kjent ATR. 34 056 entydige førstetreff.
+Forskjell i OPP først etter nedgang minus etter oppgang, i
+prosentpoeng. Siste kolonne trekker fra modellens anslåtte forskjell.
+
+| Senere TRAIN | Faktisk forskjell | Anslått | Rest med 95 % intervall |
+|---|---:|---:|---:|
+| 2022 | +1,44 | +0,83 | +0,61 [−1,13, +1,87] |
+| 2023 | +4,05 | −0,40 | +4,45 [+2,34, +6,65] |
+| 2024 | −0,06 | −0,17 | +0,11 [−2,03, +1,88] |
+
+I 2024 etter oppgang kom NED først 2 910 ganger, etter et OPP-treff
+941 ganger og i samme stolpe som OPP 62 ganger. Etter nedgang kom
+OPP først 2 722 ganger, etter NED 1 061 ganger og samtidig 40 ganger
+på 5 575 vinduer. Rekkefølge ukjent i samme stolpe. Ingen påvist
+generell vendingsregel. 2022 og 2024 feilet begge krav. Ingen
+tilpasning eller valg ut fra markedsgrupper.
+
+12 tester, separat beregning på 9 560 syntetiske rader og 79 trekk.
+Avstemt 18 måneder og 135 grupper. 10 000 parede fireukerstrekk.
+Kilde `a26797653`, terminal `676c66e14f93`, resultat `d4a200083f6c`,
+SOURCE 465, FINAL 5. 11,8 sekunder. Ingen nye vekter, DEV eller TEST.
 
 ### Førstevalget er følsomt for små endringer i grunnraten
 
