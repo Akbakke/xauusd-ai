@@ -36,15 +36,15 @@ tre senere TRAIN-halvårene ved måling fra nå. Modellen er ennå ikke
 trent for dette korrigerte målet. Forkast fast avståelse fra MREAD
 som rettelse av retningsskjevhet. Ikke øk epoketallet.
 
-**Neste kontroll.** Kvalifiser nytt mål fra siste kjente sluttkurs.
-Samme observerbare M5-start, fast målepunkt én M5-ATR14 fra utstedelse
-og egne sannsynligheter for hver side gjennom +60. Lag separat, kontrollert
-fasit for alle tolv stolper, mangler, åpningstider, rekkefølge og tid
-til treff. Bevar observerte treff før et hull. Ikke gjett et negativt
-utfall etter sensurering. Sammenlign to uavhengige beregninger før fit.
-Behold gamle kontroller. Ingen ommerking av gamle prognoser. Deretter
-sammenlign kalibrering, rangering og sannsynlighetsfeil med kausale
-referanser på identiske senere rader. Én endring om gangen.
+**Låst kontroll.** [ROLLING_HOUR 001](gx1/audit/native_m5_post_hit_rolling_hour_v1.py)
+skal kvalifisere [timefasiten](gx1/contracts/native_m5_rolling_hour_v1.py)
+fra siste kjente M5-sluttkurs ved én M5-ATR14. Ta med alle tolv
+stolper, treff på begge sider, tid, rekkefølge, planlagte stengninger
+og hull. Uavhengig kontroll av klokke, treff, grenser for motbevegelse
+og tidligere komplette timer. Stopp ved avvik. Ingen trening eller
+ommerking av gamle prognoser. Neste skritt ved bestått kontroll er
+egne sannsynligheter for hver side mot kausale referanser på samme
+senere TRAIN-rader. Bevar alle tidligere kontroller.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
