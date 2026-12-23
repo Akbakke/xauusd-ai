@@ -39,15 +39,20 @@ siste kvarter undervurderte modellen allerede returen i alle seks
 år–retning-gruppene. Justeringen økte begge tap i samtlige.
 Første retning var uendret. Behold H1READ 003 som referanse.
 
-**Neste kontroll.** Forhåndsbind én samlet sammenligning for alle
-tre år. Undersøk om sannsynligheten for bevegelse trenger et eget
-konstantledd etter et kjent stort utslag. Bruk samme grense som
-før for begge armer. Sammenlign sluttkurs nå med sluttkurs 15 minutter
-før, målt mot én H1-ATR14 kjent da. Hold hull utenfor slutninger om
-vending. Bruk bare tidligere TRAIN til tilpasning. Krev bedring på
-samme senere rader, også for vendingene. Bevar betinget første side.
-Retningsskjevheten krever en egen kontroll. Ingen oppskalering,
-ny sekvenstrening, DEV, TEST eller handel.
+**Neste kontroll.** [H1CAL 002](gx1/audit/native_m5_post_hit_hour_calibration_v1.py)
+skal gjenskape H1READ 003 og gjenbruke alle 23 innganger fra 001.
+Bruk separate konstantledd ved utslag siste 15 minutter under og fra
+én H1-ATR14 kjent ved forrige start. Samme grense for begge armer.
+Ved manglende historikk behold opprinnelig anslag og utelat raden
+fra tilpasning. Bare modne TRAIN-vinduer før juli i hvert år.
+Bevar betingede sannsynligheter for første side og retur.
+
+På samme senere TRAIN kreves lavere kalibreringsfeil, Brier og
+loggtap for begge sider hvert år med parede grenser under null.
+Krev også lavere Brier og loggtap for hver av seks vendinger
+med øvre grense under null. Se h1cal_002_gate for rangering,
+grupper og stopp. Ingen oppskalering, ny sekvenstrening, DEV,
+TEST eller handel. Forrige jobb tok 37 s. Modellgrense 870 s.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

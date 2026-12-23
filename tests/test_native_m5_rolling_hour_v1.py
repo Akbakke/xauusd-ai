@@ -191,9 +191,12 @@ def test_rread_fresh_15_uses_earlier_atr_excludes_gap_and_boundary():
     x[:, 3] = np.array([100, 100, 100, 102, 97, 102, 99, 98, 102, 102, 103, 100])
     t[6:] += B
     atr = np.full(len(x), 2.0)
-    atr[3] = 6.0
+    atr[[3, 7]] = 6.0
     z = v.previous_move(t, np.arange(12), x, atr)
-    assert z.tolist() == [0, 0, 0, 1, -1, 1, 0, 0, 0, 1, 1, -1]
+    back, group = v.previous_move(t, np.arange(12), x, atr, with_group=True)
+    assert z.tolist() == [0, 0, 0, 1, -1, 1, 0, 0, 0, 1, 0, -1]
+    np.testing.assert_array_equal(back, z)
+    assert group.tolist() == [-1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 0, 1]
     x[9:, 3] = 0
     assert (v.previous_move(t, np.arange(12), x, atr)[:9] == z[:9]).all()
 
@@ -288,7 +291,7 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
     from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
     from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
 
-    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_001"
+    assert v.r.run.ROLES["h1cal"] == "M5_FIRST_PASSAGE_H1CAL_20261223_002"
     state = np.tile([-1, 0, 0, 1, 2, 3, 4, 5], 101)
     x = np.random.default_rng(142).normal(size=(len(state), 129))
     x[:, 0] += state > 0
@@ -296,10 +299,21 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
     ck, _ = v.fit(x[fit], state[fit], smooth_same=True)
     digest = v.r.w.digest(ck)
     old = v.predict(x, ck)
-    delta, report = cal.fit(x[fit], ck, state[fit])
-    assert (report["n"], report["positive"], report["rate"]) == (600, 400, 2 / 3)
-    assert delta[0] != delta[1] and (delta != 0).all()
-    new = cal.predict(x, ck, old, delta)
+    common, stats = cal.fit(x[fit], ck, state[fit])
+    assert (stats["n"], stats["positive"], stats["rate"]) == (600, 400, 2 / 3)
+    shared = cal.predict(x, ck, old, common)
+    np.testing.assert_array_equal(
+        cal.predict_split(x, ck, old, np.stack([common] * 2), state % 2), shared
+    )
+    group = np.tile([0, 0, 1, 0, 1, 1, 1, 1], 101)
+    group[6::16] = -1
+    delta, report = cal.fit_split(x[fit], ck, state[fit], group[fit])
+    assert delta.shape == (2, 2) and report["missing"] == 50
+    assert (delta[:, 0] != delta[:, 1]).all()
+    zero = cal.predict_split(x, ck, old, np.zeros_like(delta), group)
+    np.testing.assert_allclose(zero, old, rtol=0, atol=1e-14)
+    new = cal.predict_split(x, ck, old, delta, group)
+    np.testing.assert_array_equal(new[group < 0], old[group < 0])
     assert v.r.w.digest(ck) == digest
     np.testing.assert_array_equal(new[:, :, 5], old[:, :, 5])
     # The joint distribution given a unique first also fixes each reversal rate.
@@ -308,15 +322,27 @@ def test_h1cal_matches_earlier_frequency_for_both_arms_and_preserves_first_and_t
         old[:, :, 1:5] / a[:, :, None], new[:, :, 1:5] / b[:, :, None]
     )
     log_change = np.log(b / new[:, :, 0]) - np.log(a / old[:, :, 0])
-    np.testing.assert_allclose(log_change, np.broadcast_to(delta, b.shape), atol=1e-12)
+    known = group >= 0
+    np.testing.assert_allclose(log_change[known], delta[group[known]], atol=1e-12)
     mask = (state >= 0) & (state < 5) & (np.arange(len(state)) < 800)
     p = b / (b + new[:, :, 0])
-    np.testing.assert_allclose(p[mask].mean(0), 2 / 3, rtol=0, atol=1e-12)
+    for i, key, n, hits in ((0, "quiet", 200, 100), (1, "large", 350, 250)):
+        r = report[key]
+        assert (r["n"], r["positive"], r["rate"]) == (n, hits, hits / n)
+        np.testing.assert_allclose(
+            p[mask & (group == i)].mean(0), hits / n, rtol=0, atol=1e-12
+        )
     x[~mask] += 1
     state[800:] = 0
-    np.testing.assert_array_equal(cal.fit(x[fit], ck, state[fit])[0], delta)
+    np.testing.assert_array_equal(
+        cal.fit_split(x[fit], ck, state[fit], group[fit])[0], delta
+    )
     with pytest.raises(ValueError, match="H1CAL_FIT_CHECKPOINT"):
-        cal.fit(x, ck, state)
+        cal.fit_split(x, ck, state, group)
+    with pytest.raises(ValueError, match="H1CAL_GROUP"):
+        cal.fit_split(x[fit], ck, state[fit], group[fit] + 1)
+    with pytest.raises(ValueError, match="H1CAL_FIT_SUPPORT"):
+        cal.fit_split(x[fit], ck, state[fit], (state[fit] > 0).astype(int))
 
 
 def test_h1cal_paired_ece_matches_repeated_weeks():

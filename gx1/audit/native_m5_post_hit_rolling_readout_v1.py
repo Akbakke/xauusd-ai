@@ -418,7 +418,7 @@ def decision(pages):
     )
 
 
-def previous_move(issue, rows, prices, atr):
+def previous_move(issue, rows, prices, atr, *, with_group=False):
     # At t the outbound leg is already known. The opposite is forecast from t.
     out = np.zeros(len(issue), np.int8)
     before = issue - 3 * task.BAR
@@ -427,6 +427,10 @@ def previous_move(issue, rows, prices, atr):
     old = rows[at[i]]
     delta = prices[rows[i], 3] - prices[old, 3]
     out[i] = np.where(delta >= atr[old], 1, np.where(delta <= -atr[old], -1, 0))
+    if with_group:
+        group = np.full(len(issue), -1, np.int8)
+        group[i] = np.abs(out[i])
+        return out, group
     return out
 
 
@@ -465,7 +469,7 @@ def measure(p, guard):
     need(
         role in (r.ROLL, r.H1READ, r.H1CAL)
         and p["trajectory"]["recipe"] == recipe(role)
-        and p["updates_per_arm"] == (1 if calibrate else r.STEPS) and r.STEPS == 12
+        and p["updates_per_arm"] == (2 if calibrate else r.STEPS) and r.STEPS == 12
         and p["output_names"] == [r.CAL_CK if calibrate else r.ROLL_CK]
         and not any(
             p[k]
@@ -488,7 +492,7 @@ def measure(p, guard):
         bound = scale.h1_scale(t, prices)
         atr = bound[0]
         original = read(p["rread_result"])["axis"]
-    data, coeff, trace, axis, expected = {}, {}, {}, {}, {}
+    data, coeff, trace, axis, expected, groups = {}, {}, {}, {}, {}, {}
 
     def train(key, x, state, prefix, tag):
         ck, trace[key] = fit(x[prefix], state[prefix], smooth_same=h1)
@@ -539,7 +543,8 @@ def measure(p, guard):
                 and digest == previous["h1_target_sha256"][key],
                 "H1READ_TARGET:" + key,
             )
-            counts = h1_expected(z, rows, issue, prices, atr, prefix)["full_states"]
+            prefix_check = h1_expected(z, rows, issue, prices, atr, prefix)
+            counts = prefix_check["full_states"]
             known = state[prefix]
             need(
                 counts == np.bincount(known[known >= 0], minlength=6).tolist()
@@ -548,7 +553,27 @@ def measure(p, guard):
             )
             axis[key].update(target_sha256=digest, context=context, fit_states=counts)
             expected[key] = h1_expected(z, rows, issue, prices, atr, later)
-        back = previous_move(issue[later], rows[later], prices, atr)
+        if calibrate:
+            # Use only past closes in the same split. Keep the purge out of both fits.
+            group = groups[key] = np.full(len(issue), -1, np.int8)
+            _, group[prefix] = previous_move(
+                issue[prefix], rows[prefix], prices, atr, with_group=True
+            )
+            back, group[later] = previous_move(
+                issue[later], rows[later], prices, atr, with_group=True
+            )
+            # Independently count pairs forward. Never use this outcome mask as input.
+            for sl, check in ((prefix, prefix_check), (later, expected[key])):
+                paired = check["refresh"]["15"]
+                complete = group[sl][state[sl] >= 0]
+                need(
+                    (complete >= 0).sum() == paired["pairs"]
+                    and (complete == 1).sum()
+                    == paired["up_down"]["outbound"] + paired["down_up"]["outbound"],
+                    "H1CAL_HISTORY:" + key,
+                )
+        else:
+            back = previous_move(issue[later], rows[later], prices, atr)
         data[key] = (d, x, state, prefix, later, back, tag, r.w.digest(d))
     if h1:
         counts = {k: v["fit_states"] for k, v in axis.items()}
@@ -558,7 +583,7 @@ def measure(p, guard):
         if calibrate:
             from gx1.audit import native_m5_post_hit_hour_calibration_v1 as cal
 
-            return cal.measure(p, guard, data, axis, expected)
+            return cal.measure(p, guard, data, axis, expected, groups)
         for key, (_, x, state, prefix, _, _, tag, _) in data.items():
             train(key, x, state, prefix, tag)
     item = a.save(p, r.ROLL_CK, coeff)

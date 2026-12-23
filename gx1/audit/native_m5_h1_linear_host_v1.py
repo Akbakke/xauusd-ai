@@ -1256,7 +1256,8 @@ RREAD = "M5_FIRST_PASSAGE_RREAD_20261223_001"
 H1READ_INITIAL = "M5_FIRST_PASSAGE_H1READ_20261223_001"
 H1READ_SECOND = "M5_FIRST_PASSAGE_H1READ_20261223_002"
 H1READ = "M5_FIRST_PASSAGE_H1READ_20261223_003"
-H1CAL = "M5_FIRST_PASSAGE_H1CAL_20261223_001"
+H1CAL_001 = "M5_FIRST_PASSAGE_H1CAL_20261223_001"
+H1CAL = "M5_FIRST_PASSAGE_H1CAL_20261223_002"
 
 
 def state_readout_initial():
@@ -1490,26 +1491,39 @@ def h1_readout_boot():
                              "aeef9d93f3a8d015667a6fb6b7700f4011934018fc637eb62d7eab0158e61501")
 
 
-def h1_calibration_boot():
-    parent = h1_readout_boot()
+def _h1_calibration_stage(parent, name, role, steps, updates, term_sha, result_sha):
     terminal = host.file_ref(EVIDENCE / parent.name / "TERMINAL.json")
     t = host.read(terminal)
     previous = host.file_ref(parent.post_path)
     p = host.read(t["plan"], EVIDENCE / (parent.name + "_PLAN.json"))
     r = host.read(t["result"], EVIDENCE / parent.name / "RESULT.json")
     proof = host.read(previous)
-    need(terminal["sha256"] == "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166"
-         and t["result"]["sha256"] == "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124"
+    need(terminal["sha256"] == term_sha
+         and t["result"]["sha256"] == result_sha
          and t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
          and t["source_unchanged"] and not t["relaunch_allowed"] and not t["test_data_used"]
          and p["name"] == parent.name and p["previous_terminal"] == parent.previous_terminal
          and t["plan"] == r["plan"] and t["claim"] == r["claim"] and r["source_unchanged"]
          and not r["dev_scored"] and not r["test_data_used"] and not r["sequence_updates"]
-         and p["role"] == r["role"] == "h1read" and p["updates_per_arm"] == r["updates_per_arm"] == 12
-         and r["optimizer_updates"] == 288 and r["decision"]["status"] == "FAIL" and not r["scaling_authorized"]
+         and r["native_forwards"] == 0 and not r["full_epoch"] and r["matched_inputs_unchanged"]
+         and p["role"] == r["role"] == role and p["updates_per_arm"] == r["updates_per_arm"] == steps
+         and r["optimizer_updates"] == updates and r["decision"]["status"] == "FAIL" and not r["scaling_authorized"]
          and previous == p["reboot"] and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
          and proof["after"] == host.read(parent.previous_boot)["after"], "H1CAL_PREDECESSOR")
-    return BootContext(H1CAL, terminal, previous, H1CAL.lower(), parent.shared_boot)
+    return BootContext(name, terminal, previous, name.lower(), parent.shared_boot)
+
+
+def h1_calibration_boot():
+    first = _h1_calibration_stage(
+        h1_readout_boot(), H1CAL_001, "h1read", 12, 288,
+        "7dfb7a9804900e8f71a6a830ed0bd1c1fc47b60028f7c66662111b4e7f146166",
+        "6896420b235f50235ce3ed125c5635fcef2223ba43a7d64357f40d8032ac7124",
+    )
+    return _h1_calibration_stage(
+        first, H1CAL, "h1cal", 1, 6,
+        "8054a6ecbe7ba727d3162c1658f1d2ea1eabfa98d2693761a409f6c2790a840a",
+        "39bfa6bd9ea6a8e35abdc22195336b1937c3549b16d79fb7ddc9d3cd05b4d0fa",
+    )
 
 
 def passage_boot(name):

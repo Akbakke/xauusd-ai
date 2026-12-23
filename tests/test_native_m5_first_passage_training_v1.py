@@ -110,6 +110,10 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
         ret = run(call)
         bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
+    if role == "h1cal":
+        prior = tmp_path / (r.boot.H1CAL_001 + "_PLAN.json")
+        prior.write_bytes(fn.read_bytes())
+        assert run([*args[:4], str(prior), *args[5:]]).returncode == 75
     assert run(args + ["--other"]).returncode == 75
     assert run(args[:-1] + ["a" * 64]).returncode == 75
     (tmp_path / r.ROLES[role]).mkdir()
