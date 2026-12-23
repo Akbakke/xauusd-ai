@@ -29,12 +29,17 @@ kan forklares av bedre månedssnitt. Behold de kronologiske referansene.
 ANNUAL_LIMIT utelukker en tilstrekkelig rettelse ved enkel nedvekting
 med begge treffratene bevart. HOUR_CHANGE er forkastet.
 
-**Neste kontroll.** Før ny trening, skill bidraget fra vektene i
-utgangslaget fra bidraget fra de skjulte signalene til endret avstand
-mellom skårene for faktiske oppganger og nedganger innen samme måned.
-Bruk lagrede verdier fra ANNUAL_STEP og CLOCK_HEAD, begge rekkefølger
-og begge år. Forhåndsbind krav og usikkerhet før beregning. Ingen ny
-modellkjøring, justering av terskel eller oppskalering i den kontrollen.
+**Låst kontroll.** ANNUAL_SIGNAL 001 bruker kun lagrede verdier fra
+F23R og F24R. Mål endringen i gjennomsnittlig forskjell mellom
++60-skårene for oppganger og nedganger innen samme måned. Vekt med
+antall OPP–NED-par innen måneden, også i hvert av 10 000 parede trekk
+av fire UTC-uker innen år. Fordel endringen på utgangslaget og de
+skjulte signalene med begge rekkefølger. For å tilskrive en av delene
+stabil forbedring kreves positiv nedre 2,5-persentil i begge år i
+begge rekkefølger og positivt punktestimat i alle fire regimer per år.
+Ensidig Bonferroni for to påstander. Minst 100 utfall per retning per
+måned totalt og over åtte uker i året og hvert regime. Manglende par i
+et trekk eller tynn dekning er uavklart. Ingen nye prognoser eller valg.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av

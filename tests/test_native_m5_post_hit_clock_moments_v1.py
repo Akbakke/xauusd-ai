@@ -376,3 +376,54 @@ def test_penultimate_restore_uses_the_matched_state_and_cursor(monkeypatch):
     out["annual_sha256"]["2022"] = "after"
     with pytest.raises(ValueError, match="PAIRED_STATE"):
         pair.restore(plan, {}, None, "recent", penultimate=True)
+
+
+def test_signal_counts_only_within_month_pairs_and_preserves_paired_weights():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    # Unequal months, large month offsets, missing and equal outcomes.
+    side = np.tile([1, 1, 1, 2, 1, 2, 2, 0, -1], 104)
+    month = np.tile([0, 0, 0, 0, 1, 1, 1, 0, 1], 104)
+    slots = np.repeat(np.arange(104) % 13, 9)
+    w = np.array([np.ones(13), np.arange(13), np.arange(13)[::-1]])
+    delta = (side == 1) * (1 + month + slots / 10)
+    old = 1000 * month + (side == 1)
+    x = np.column_stack((old, old + delta, delta, delta * 0.75, delta * 0.25, delta * 0.6, delta * 0.4))
+    x[side <= 0] = np.nan
+    a = ann.separation(side, x, month, slots, w, np.ones(len(side), bool))
+    assert a["pairs"] == 5 * 104**2 and a["weeks"] == [13, 13]
+    for k, z in enumerate((1.6, 2.6)):
+        assert a["months"][k][2] == pytest.approx(z)
+    assert a["months"][2] is None
+    assert a["intervals"]["history"]["point"] == pytest.approx(1)
+    draws = 1.4 + np.average(np.arange(13)[None, :].repeat(3, 0) / 10, axis=1, weights=w)
+    for k, z in ann.blocks.summary(2, draws, test=False).items():
+        if z is not None:
+            assert a["intervals"]["total_change"][k] == pytest.approx(z)
+    assert ann.separation(side, x, month, slots, w, side == 1)["intervals"] is None
+    w[0] = 0
+    assert ann.separation(side, x, month, slots, w, side > 0)["intervals"] is None
+    with pytest.raises(ValueError, match="SIGNAL_IDENTITIES"):
+        x[:, 3] += delta
+        ann.separation(side, x, month, slots, w[1:], side > 0)
+
+
+def test_signal_decision_needs_each_order_year_and_regime():
+    from gx1.audit import native_m5_post_hit_annual_head_v1 as ann
+
+    def full():
+        return dict(
+            counts=[[100, 100]] * 12,
+            intervals={k: dict(point=0.3, lo=0.1) for k in ann.signal_protocol()["columns"]},
+        )
+
+    pages = {y: dict(groups={k: full() for k in ann.PRIMARY}) for y in ("2023", "2024")}
+    assert all(v["status"] == "CONSISTENT" for v in ann.signal_decision(pages).values())
+    pages["2024"]["groups"]["all"]["intervals"]["readout_final"]["lo"] = 0
+    pages["2023"]["groups"]["regime_trend_down"]["intervals"]["hidden_early"]["point"] = -0.01
+    assert all(v["status"] == "FAIL" for v in ann.signal_decision(pages).values())
+    pages["2023"]["groups"]["regime_trend_down"]["intervals"] = None
+    assert ann.signal_decision(pages)["hidden"]["status"] == "UNRESOLVED"
+    pages["2023"]["groups"]["regime_trend_down"] = full()
+    pages["2024"]["groups"]["all"]["counts"][1] = [99, 100]
+    assert ann.signal_decision(pages)["hidden"]["status"] == "UNRESOLVED"

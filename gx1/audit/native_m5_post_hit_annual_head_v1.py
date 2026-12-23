@@ -1006,14 +1006,205 @@ class AnnualStep:
         return True
 
 
+SIGNAL_NAME = "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_SIGNAL_20261223_001"
+SIGNAL_ROOT = h.EVIDENCE / SIGNAL_NAME
+SIGNAL_QUALIFICATION = h.EVIDENCE / (SIGNAL_NAME + "_SOURCE_QUALIFICATION.json")
+SIGNAL_PARENT = dict(
+    path=str(AnnualStep.ROOT / "TERMINAL.json"),
+    sha256="99fb56a006369a51c6704ac796ec7c5f090499d48aa124f4793af5408bd4043d",
+)
+
+
+def signal_protocol():
+    return dict(
+        scope="ANNUAL_SIGNAL 001. Reuse frozen F23R and F24R TRAIN forecasts and hidden arrays only. Attribute within-month changes in UP versus DOWN mean +60 logit separation to the readout and hidden signals in both orders. No mixed predictions, fit, selection, DEV, TEST or scaling.",
+        statistic="Sum UP minus DOWN differences over all opposing pairs within each UTC month, divided by total pairs. Recompute pair counts inside each four-week resample. No cross-month pairs. A constant cancels.",
+        columns=[
+            "history",
+            "recent",
+            "total_change",
+            "readout_final",
+            "hidden_early",
+            "readout_early",
+            "hidden_final",
+        ],
+        gate="Two component claims. For either require a strictly positive one-sided lower 2.5 percentile in both years under both orders and positive point estimates in each of four regimes. Bonferroni across components, conjunction within each. No inference on ranking or retraining.",
+        support="Known unequal +5/+60 outcomes. Require at least 100 per side over eight UTC weeks per year and regime and 100 per side each full month. No pairs in a draw or insufficient support means unresolved. Regime intervals descriptive.",
+        primary=list(PRIMARY),
+        seed=blocks.SEED,
+        draws=blocks.DRAWS,
+        block_weeks=blocks.BLOCK,
+    )
+
+
+def signal_plan():
+    # Inherit the CPU-only contract. The immediate predecessor supplies the two saved states.
+    p, prev, _, goal, _ = followup(
+        SIGNAL_NAME, HOUR_NAME, AnnualStep.PARENT, SIGNAL_QUALIFICATION, signal_protocol(), "hour_change"
+    )
+    lane = scored.check.closed(read(ref(h.POLICY)), AnnualStep.NAME, SIGNAL_PARENT)
+    old, result = read(lane["plan"]), read(lane["result"])
+    diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=AnnualStep.NAME)
+    inputs = {k: v for k, v in old["inputs"].items() if k != "archive"}
+    need(
+        AnnualStep.check_result(result, old)
+        and result["decision"] == dict(status="READOUT_DOMINATES_BOTH_ORDERS", stops=[], missing=[])
+        and result["plan"] == lane["plan"]
+        and lane["result"]
+        == goal["evidence"]["post_hit_annual_step"]["result"]
+        == goal["direction_program"]["decade"]["annual_step_evidence"]
+        and old["parent_plan"] == p["parent_plan"]
+        and old["parent_terminal"] == AnnualStep.PARENT
+        and old["parent_result"] == p["parent_result"]
+        and old["starts"] == prev["starts"]
+        and old["annual_result"] == goal["evidence"]["post_hit_annual_head"]["result"]
+        and old["folds"] == {str(y): prev["folds"][str(y)] for y in AnnualStep.YEARS}
+        and all(prev["inputs"][k] == v for k, v in inputs.items()),
+        "SIGNAL_SOURCE",
+    )
+    inputs.update({k: result["outputs"][k]["arrays"] for k in AnnualStep.FILES})
+    need(len(inputs) == len({b["path"] for b in inputs.values()}) == 13, "SIGNAL_INPUTS")
+    p.pop("reference")
+    return dict(
+        p,
+        parent_terminal=SIGNAL_PARENT,
+        parent_plan=lane["plan"],
+        parent_result=lane["result"],
+        parent_final=lane["final_archive"],
+        inputs=inputs,
+        folds=old["folds"],
+        years=old["years"],
+        annual_result=old["annual_result"],
+        evidence=old["evidence"] + [p["evidence"][0]],
+    )
+
+
+def separation(side, values, month, slots, wt, take):
+    """Within-month contrast using week counts, without expanding every UP x DOWN pair."""
+    valid = take & (side > 0)
+    need(
+        values.shape == (len(side), 7)
+        and np.isfinite(values[valid]).all()
+        and np.isin(side[valid], (1, 2)).all()
+        and ((month >= 0) & (month < 12)).all(),
+        "SIGNAL_ROWS",
+    )
+    sums = np.zeros((wt.shape[1], 12, 2, 8))
+    np.add.at(
+        sums,
+        (slots[valid], month[valid], side[valid] - 1),
+        np.column_stack((np.ones(valid.sum()), values[valid])),
+    )
+    # Column zero counts outcomes. Empty months in any draw carry zero weight.
+    obs = sums.sum(0)
+    by_month = obs[:, :, 0].astype(int)
+    sizes = by_month.sum(0)
+    out = dict(
+        counts=by_month.tolist(),
+        weeks=[len(np.unique(slots[valid & (side == k)])) for k in (1, 2)],
+        intervals=None,
+    )
+    sample = (wt @ sums.reshape(len(sums), -1)).reshape(-1, 12, 2, 8)
+    up, dn = np.concatenate([obs[None], sample]).transpose(2, 0, 1, 3)
+    weights = up[:, :, :1] * dn[:, :, :1]
+    diff = up[:, :, 1:] * dn[:, :, :1] - dn[:, :, 1:] * up[:, :, :1]
+    denom = weights.sum(1)
+    out["pairs"] = int(denom[0, 0])
+    out["months"] = [(d / w).tolist() if w[0] else None for d, w in zip(diff[0], weights[0], strict=True)]
+    if min(sizes) < 100 or min(out["weeks"]) < 8 or not (denom > 0).all():
+        return out
+    gaps = diff.sum(1) / denom
+    need(
+        np.max(abs(gaps[:, 1] - gaps[:, 0] - gaps[:, 2])) < 1e-11
+        and np.max(abs(gaps[:, 3] + gaps[:, 4] - gaps[:, 5] - gaps[:, 6])) < 1e-11
+        and np.max(abs(gaps[:, 2] - gaps[:, 3] - gaps[:, 4])) < 4e-5,
+        "SIGNAL_IDENTITIES",
+    )
+    out["intervals"] = {
+        k: blocks.summary(z[0], z[1:], test=False)
+        for k, z in zip(signal_protocol()["columns"], gaps.T, strict=True)
+    }
+    return out
+
+
+def signal_decision(pages):
+    result = {}
+    for kind, terms in (
+        ("readout", ("readout_early", "readout_final")),
+        ("hidden", ("hidden_early", "hidden_final")),
+    ):
+        stops, missing = [], []
+        for y in map(str, AnnualStep.YEARS):
+            for k in PRIMARY:
+                panel = pages[y]["groups"][k]
+                if k == "all" and np.min(panel["counts"]) < 100:
+                    missing.append(y + "_months")
+                if panel["intervals"] is None:
+                    missing.append(y + "_" + k)
+                    continue
+                for term in terms:
+                    item = panel["intervals"][term]
+                    if item["point"] <= 0 or (k == "all" and item["lo"] <= 0):
+                        stops.append(y + "_" + k + "_" + term)
+        result[kind] = dict(
+            status="FAIL" if stops else "UNRESOLVED" if missing else "CONSISTENT",
+            stops=stops,
+            missing=missing,
+        )
+    return result
+
+
+def signal_page(p, guard, y, d, saved, heads, prior, slots, wt, fold, previous):
+    back = mom.a.load_named(p["inputs"]["BEFORE_" + y + ".npz"], guard, AnnualStep.KEYS)
+    need(all(np.array_equal(d[k], back[k]) for k in ("rows", "issue")), "SIGNAL_AXIS")
+    v, err = AnnualStep.changes(
+        back["hidden"], saved["hidden"], heads[-2:], prior, back["history"], d["recent"]
+    )
+    need(abs(err - previous["replay"]) < 1e-12, "SIGNAL_REPLAY")
+    combined = dict(
+        d,
+        history_prior=d["recent_prior"],
+        **{k: back[k] for k in ("history", "history_first", "history_turn")},
+    )
+    values = np.column_stack((back["history"], d["recent"], v))
+    idx = np.full(len(v), -1, int)
+    months = cache.w._issue_months(d["issue"], int(y))
+    for k, sl in months.items():
+        idx[sl] = int(k[-2:]) - 1
+        need(scored.panel(combined, sl) == previous["months"][k], "SIGNAL_MONTH")
+    groups = {}
+    for k, take in blocks.masks(d, fold["cuts"], fold["limits"]):
+        if k not in PRIMARY:
+            continue
+        r = previous["groups"][k]["report"]
+        panel = groups[k] = separation(d["side"], values, idx, slots, wt, take)
+        need(
+            scored.panel(combined, take) == r
+            and np.array_equal(np.sum(panel["counts"], axis=0), [r["up"], r["down"]]),
+            "SIGNAL_GROUP",
+        )
+    original = read(p["annual_result"])["pages"][y]["months"]
+    for k, sl in months.items():
+        i = int(k[-2:]) - 1
+        m = groups["all"]["months"][i]
+        a = original[k]
+        need(groups["all"]["counts"][i] == [a["up"], a["down"]], "SIGNAL_COUNTS")
+        if m is not None:
+            need(abs(m[1] - a["gap"]) < 1e-11 and abs(m[3] - a["separation"][-1]) < 1e-11, "SIGNAL_MATCH")
+    return dict(groups=groups, replay=err)
+
+
 def measure(p, guard):
+    signal = p["name"] == SIGNAL_NAME
     hour = p["name"] == HOUR_NAME
     rows, masks, coverage = {}, {}, {}
     limits = p["name"] == LIMIT_NAME
-    previous = read(p["parent_result"])["pages"] if limits else None
+    previous = read(p["parent_result"])["pages"] if limits or signal else None
     rng = np.random.default_rng(blocks.SEED)
     pages = {}
     for year, file in zip(cache.YEARS, cache.FILES, strict=True):
+        if signal and year not in AnnualStep.YEARS:
+            continue
         y = str(year)
         entry = p["folds"][y]
         fold, source = read(entry["plan"]), read(entry["result"])
@@ -1047,6 +1238,9 @@ def measure(p, guard):
         weeks = (d["issue"] + 3 * cache.DAY) // blocks.WEEK
         slots = weeks - weeks[0]
         wt = blocks.draws(int(slots[-1]) + 1, rng)
+        if signal:
+            pages[y] = signal_page(p, guard, y, d, saved, heads, prior, slots, wt, fold, previous[y])
+            continue
         if limits:
             original = previous[y]["groups"]["all"]
             check = panel(d, terms, prior, np.ones(len(terms), bool), slots)
@@ -1076,7 +1270,14 @@ def measure(p, guard):
     results = (
         hour_assess(p, rows, masks, coverage)
         if hour
-        else dict(pages=pages, decision=limit_decision(pages) if limits else verdict(pages))
+        else dict(
+            pages=pages,
+            decision=signal_decision(pages)
+            if signal
+            else limit_decision(pages)
+            if limits
+            else verdict(pages),
+        )
     )
     need(
         not guard["denied_attempts"]
@@ -1102,16 +1303,29 @@ def measure(p, guard):
 if __name__ == "__main__":
     limit = sys.argv[1:] == ["limit", "run"]
     hour = sys.argv[1:] == ["hour", "run"]
-    if limit or hour:
+    signal = sys.argv[1:] == ["signal", "run"]
+    if limit or hour or signal:
         sys.argv.pop(1)
     need(sys.argv[1:] == ["run"] and sys.dont_write_bytecode, "ANNUAL_ENTRY")
-    q = read(ref(HOUR_QUALIFICATION if hour else LIMIT_QUALIFICATION if limit else QUALIFICATION))
+    q = read(
+        ref(
+            SIGNAL_QUALIFICATION
+            if signal
+            else HOUR_QUALIFICATION
+            if hour
+            else LIMIT_QUALIFICATION
+            if limit
+            else QUALIFICATION
+        )
+    )
     observation = read(q["host_observation"])
     ob = observation["observation"]
     h.fresh(ob["completed_utc"])
     boot.require_idle_queue(ob, q["queued_maintenance"])
     need(observation["boot"] == h.current_live_boot(), "ANNUAL_BOOT")
-    if hour:
+    if signal:
+        diag.execute(SIGNAL_NAME, SIGNAL_PARENT, signal_plan, measure, FIREWALL)
+    elif hour:
         diag.execute(HOUR_NAME, HOUR_PARENT, hour_plan, measure, FIREWALL)
     elif limit:
         diag.execute(LIMIT_NAME, LIMIT_PARENT, limit_plan, measure, FIREWALL)

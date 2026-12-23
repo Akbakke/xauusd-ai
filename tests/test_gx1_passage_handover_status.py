@@ -149,6 +149,7 @@ def _passage(repo, role, stage):
         ("post_hit_annual_limit", "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_LIMIT_20261223_001"),
         ("post_hit_hour_change", "M5_FIRST_PASSAGE_POST_HIT_HOUR_CHANGE_20261223_001"),
         ("post_hit_annual_step", "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_STEP_20261223_001"),
+        ("post_hit_annual_signal", "M5_FIRST_PASSAGE_POST_HIT_ANNUAL_SIGNAL_20261223_001"),
         ("post_hit_clock_grad", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_GRAD_20261222_002"),
         ("post_hit_prior_clock", "M5_FIRST_PASSAGE_POST_HIT_PRIOR_CLOCK_20261222_001"),
         ("post_hit_matched_clock", "M5_FIRST_PASSAGE_POST_HIT_MATCHED_CLOCK_20261222_001"),
