@@ -37,11 +37,18 @@ Forkast fast korreksjon for vending etter 15 minutter. Bare 2023
 viste en stabil forskjell utover prognosene. I 2024 ga 5 992 målte
 oppganger 3 913 nedtreff innen den nye timen, derav 2 910 NED først.
 
-**Neste kontroll.** Kvalifiser fasit for direkte læring av første
-side fra ny M5-sluttkurs i den virkelige sekvensen. Samme tidligere
-TRAIN-rader som F22R, F23R og F24R. Kontroller 2021–23 mot prisbanen,
-fryste radakser og ROLLING_HOUR. Behold alle tidligere kontroller,
-tap og indikatorer. Følg planen nedenfor. Ingen skalering.
+**Låst kontroll.** [FRESH_PREFIX 001](gx1/audit/native_m5_post_hit_fresh_prefix_v1.py)
+samler alle tre kronologiske TRAIN-delinger. Avstem 2021 mot
+prisbanen og 2022–23 mot ROLLING_HOUR. Kontroller radene, maskene,
+tapet og derivert for alle batcher. Stopp ved ethvert avvik.
+Lagre første side én gang. Ingen sekvenskjøring eller vektoppdatering.
+
+**Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
+implementering, tester og uavhengig kontroll. Integrator eier policy,
+én maskinjobb om gangen og samlet verifisering. Samle uavhengige
+kontroller på samme datagrunnlag i én plan. Gjenbruk godkjente
+resultater og regn ut felles mål én gang. Behold egne prosesser der
+en ny oppstart skal bevises. Vent på resultat ved stabil drift.
 
 **Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
@@ -76,8 +83,10 @@ tilfeldige trekk. I kontrollen brytes gradienten fra den nye utgangen
 til den delte representasjonen. I forsøket får den gå gjennom.
 Hold de opprinnelige tre tapene, alle 288 horisonter, hovedklokke,
 åtte familier, alle fem tidsrammer, D1, rekkefølge og budsjett faste.
-Kontroller klipping og optimizer særskilt. Identisk INITIAL i begge
-armer, separat WARM og COLD. Ingen trening før dette er kvalifisert.
+Klipp de nye parameterne separat i begge armer. Felles klipping
+ville påvirket den gamle kontrollen selv med avbrutt gradient.
+Krev identisk INITIAL i begge armer, separat WARM og COLD.
+Ingen trening før dette er kvalifisert.
 
 **Måling.** Felles rader med komplett time som i RREAD. Registrer
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,

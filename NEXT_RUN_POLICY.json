@@ -21663,7 +21663,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Stop the fixed 15-minute reversal correction. Qualify fresh first-direction supervision for the real sequence at all three mature chronological TRAIN prefixes. Reconcile 2021-23 row hashes and masks at one issue ATR over the next 12 M5 bars against the native path and held ROLLING_HOUR controls. Preserve every original loss and input. Contrast equal zero-start first-direction heads on identical hidden states with only gradient flow into the shared sequence changed. Require new INITIAL, full gradient contact and matched WARM/COLD before any fit. No scaling, DEV, TEST or trade.",
+      "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -21790,7 +21790,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Stop the fixed 15-minute reversal correction. Qualify fresh first-direction supervision for the real sequence at all three mature chronological TRAIN prefixes. Reconcile 2021-23 row hashes and masks at one issue ATR over the next 12 M5 bars against the native path and held ROLLING_HOUR controls. Preserve every original loss and input. Contrast equal zero-start first-direction heads on identical hidden states with only gradient flow into the shared sequence changed. Require new INITIAL, full gradient contact and matched WARM/COLD before any fit. No scaling, DEV, TEST or trade.",
+        "current_milestone": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -81920,7 +81920,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Stop the fixed 15-minute reversal correction. Qualify fresh first-direction supervision for the real sequence at all three mature chronological TRAIN prefixes. Reconcile 2021-23 row hashes and masks at one issue ATR over the next 12 M5 bars against the native path and held ROLLING_HOUR controls. Preserve every original loss and input. Contrast equal zero-start first-direction heads on identical hidden states with only gradient flow into the shared sequence changed. Require new INITIAL, full gradient contact and matched WARM/COLD before any fit. No scaling, DEV, TEST or trade.",
+    "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -101934,7 +101934,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Stop the fixed 15-minute reversal correction. Qualify fresh first-direction supervision for the real sequence at all three mature chronological TRAIN prefixes. Reconcile 2021-23 row hashes and masks at one issue ATR over the next 12 M5 bars against the native path and held ROLLING_HOUR controls. Preserve every original loss and input. Contrast equal zero-start first-direction heads on identical hidden states with only gradient flow into the shared sequence changed. Require new INITIAL, full gradient contact and matched WARM/COLD before any fit. No scaling, DEV, TEST or trade.",
+  "next_action": "FRESH_PREFIX 001. Qualify the fresh conditional first side on mature chronological TRAIN before 2022, 2023 and 2024 together. One source pass. Match the native 2021 path and frozen 2022-23 target digests. Check every old row, batch tail, masked loss and logit derivative. Save one int8 side per issue. No sequence forwards, updates, DEV, TEST or scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
