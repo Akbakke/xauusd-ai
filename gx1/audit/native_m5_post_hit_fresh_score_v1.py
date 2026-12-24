@@ -1,5 +1,7 @@
 """Frozen paired fresh-hour forecasts on the three later TRAIN calendars."""
 
+import sys
+
 import numpy as np
 import torch
 from gx1.audit import native_m5_post_hit_spread_score_v1 as old
@@ -60,31 +62,39 @@ def protocol():
     )
 
 
-def matched(policy, goal, folds, live, inputs, evidence):
+def _campaign(job):
+    if job is None:
+        return sys.modules[__name__], fit.run.FRESH_FIT, "fresh"
+    return job, fit.run.H1_FRESH_FIT, "h1"
+
+
+def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
+    owner, roles, tag = _campaign(job)
     base = read(folds["2022"]["plan"])
     inputs["archive"] = base["inputs"]["archive"]
     ev = goal["evidence"]
-    for role, keys in train.EPOCHS.items():
+    for role in roles:
+        keys = train.FIT_EPOCHS[role]
         record = ev["post_hit_" + role]
         plan, result, _ = plans.receipt(policy, goal, role, evidence)
         tr = plan["trajectory"]
         need(
-            record["terminal"]["sha256"] == TERMINALS[role]
+            record["terminal"]["sha256"] == owner.TERMINALS[role]
             and plan["full_epoch"]
             and result["full_epoch"]
             and not result["selection"]
             and not result["scaling_authorized"]
             and tr["post_hit_recipe"] == train.recipe(True)
             and tr["evaluation"]
-            == goal["direction_program"]["decade"]["fresh_first_gate"]
-            and tr["initial_result"] == ev["post_hit_fresh_initial"]["result"]
+            == goal["direction_program"]["decade"][tag + "_first_gate"]
+            and tr["initial_result"] == ev["post_hit_" + tag + "_initial"]["result"]
             and result["cursor"] == plan["updates_per_arm"] == train.BUDGET[role]
             and result["optimizer_updates"] == 2 * result["cursor"]
             and set(result["folds"]) == set(keys)
             and plan["inputs"]["archive"] == inputs["archive"]
             and (
-                role != "fresh24r"
-                or plan["previous_terminal"] == ev["post_hit_fresh23r"]["terminal"]
+                role != roles[1]
+                or plan["previous_terminal"] == ev["post_hit_" + roles[0]]["terminal"]
             ),
             "FRESH_SCORE_EPOCH",
         )
@@ -150,22 +160,53 @@ def matched(policy, goal, folds, live, inputs, evidence):
     return base
 
 
-def plan():
+def _scale_reference(scale, policy, goal, source, hashes, evidence):
+    entry = goal["evidence"]["post_hit_fresh_scale"]
+    lane = scored.check.closed(policy, scale.NAME, entry["terminal"])
+    pl, out = read(lane["plan"]), read(lane["result"])
+    fields = ("folds", "inputs", "source_spec", "source_metadata", "label_result")
+    need(
+        lane["result"]
+        == entry["result"]
+        == goal["direction_program"]["decade"]["fresh_scale_evidence"]
+        and lane["plan"] == out["plan"] == entry["plan"]
+        and lane["claim"] == out["claim"]
+        and out["source_unchanged"]
+        and scale.check_result(out, pl)
+        and out["decision"]["geometry"] == "GEOMETRY_ONLY"
+        and pl["frozen_targets"] == hashes
+        and pl["axes"] == {k: v["axis"] for k, v in source["folds"].items()}
+        and all(pl[k] == source[k] for k in fields),
+        "H1_SCORE_SCALE",
+    )
+    diag.context.archive_verified(
+        lane["final_archive"], lane["plan"], "FINAL", name=scale.NAME
+    )
+    evidence.extend(lane[k] for k in ("terminal", "plan", "result", "final_archive"))
+    return out["h1_target_sha256"], dict(m5_targets=hashes, scale_result=lane["result"])
+
+
+def plan(*, job=None):
+    owner, roles, tag = _campaign(job)
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q, live, policy = read(ref(QUALIFICATION)), read(ref(RUNTIME)), read(ref(h.POLICY))
+    q, live, policy = (
+        read(ref(owner.QUALIFICATION)),
+        read(ref(owner.RUNTIME)),
+        read(ref(h.POLICY)),
+    )
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     program, ev = goal["direction_program"], goal["evidence"]
     host = read(q["host_observation"])
     cuda.core.future_cuda_require_runtime(live)
     boot.require_idle_queue(host["observation"], q["queued_maintenance"])
-    parent = ev["post_hit_fresh24r"]
+    parent = ev["post_hit_" + roles[-1]]
     need(
-        q["name"] == NAME
+        q["name"] == owner.NAME
         and q["source_commit"] == live["source_commit"] == head
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
-        and q["protocol"] == protocol()
+        and q["protocol"] == owner.protocol()
         and q["cases_passed"] > 0
         and q["sources"]
         and not q["real_models_or_data_loaded"]
@@ -177,20 +218,20 @@ def plan():
             for k in ("physical_windows_boot_id", "wsl_boot_id")
         )
         and q["first_comparison"] == program["first_comparison"]
-        and q["evaluation"] == program["decade"]["fresh_first_gate"]
+        and q["evaluation"] == program["decade"][tag + "_first_gate"]
         and program["decade"]["one_epoch_gate"] == fit.ten.evaluation()
-        and work["latest_terminal"] == parent["terminal"] == PARENT
+        and work["latest_terminal"] == parent["terminal"] == owner.PARENT
         and not program["launch_authority"]
         and not program["regime_robustness"]["scale_authority"]
         and not program["decade"]["scaling_authorized"],
         "FRESH_SCORE_SCOPE",
     )
     folds, inputs, evidence = pool.folds(policy)
-    for tag, job in (("rolling_hour", hour), ("spread_score", old)):
-        entry = ev["post_hit_" + tag]
-        lane = scored.check.closed(policy, job.NAME, entry["terminal"])
+    for key, module in (("rolling_hour", hour), ("spread_score", old)):
+        entry = ev["post_hit_" + key]
+        lane = scored.check.closed(policy, module.NAME, entry["terminal"])
         need(
-            lane["result"] == entry["result"] == program["decade"][tag + "_evidence"]
+            lane["result"] == entry["result"] == program["decade"][key + "_evidence"]
             and lane["plan"] == entry["plan"],
             "FRESH_SCORE_REFERENCE",
         )
@@ -216,7 +257,13 @@ def plan():
     inputs.update(
         {f"year={y}": source["inputs"][f"year={y}"] for y in range(2009, 2025)}
     )
-    base = matched(policy, goal, folds, live, inputs, evidence)
+    hashes = {k: v["target_sha256"] for k, v in truth["pages"].items()}
+    extra = {}
+    if job is not None:
+        hashes, extra = _scale_reference(
+            job.scale, policy, goal, source, hashes, evidence
+        )
+    base = matched(policy, goal, folds, live, inputs, evidence, job=job)
     need(
         len(inputs) == len({v["path"] for v in inputs.values()}) == 29
         and source["label_result"] == base["label_result"],
@@ -224,7 +271,7 @@ def plan():
     )
     evidence.extend(
         (
-            ref(RUNTIME),
+            ref(owner.RUNTIME),
             q["host_observation"],
             base["snapshot"],
             base["label_result"],
@@ -232,11 +279,11 @@ def plan():
         )
     )
     return dict(
-        name=NAME,
+        name=owner.NAME,
         source_commit=head,
-        qualification=ref(QUALIFICATION),
-        protocol=protocol(),
-        parent_terminal=PARENT,
+        qualification=ref(owner.QUALIFICATION),
+        protocol=owner.protocol(),
+        parent_terminal=owner.PARENT,
         parent_plan=parent["plan"],
         parent_result=parent["result"],
         parent_final=parent["final_archive"],
@@ -246,16 +293,17 @@ def plan():
         inputs=inputs,
         source_spec=source["source_spec"],
         source_metadata=source["source_metadata"],
-        frozen_targets={k: v["target_sha256"] for k, v in truth["pages"].items()},
+        frozen_targets=hashes,
+        **extra,
         short_control=ev["post_hit_spread_score"]["result"],
-        output_root=str(ROOT),
-        output_names=list(FILES),
+        output_root=str(owner.ROOT),
+        output_names=list(owner.FILES),
         years=list(YEARS),
         axes={k: v["axis"] for k, v in folds.items()},
         label_result=base["label_result"],
         snapshot=base["snapshot"],
         execution=base["execution"],
-        runtime=ref(RUNTIME),
+        runtime=ref(owner.RUNTIME),
         metadata=dict(runtime=live),
         cublas_workspace_config=":4096:8",
         expected_boot=host["boot"],
@@ -372,17 +420,24 @@ def decision(fresh, preservation):
     )
 
 
-def check_result(out, p):
+def check_result(out, p, *, job=None):
+    owner, _, _ = _campaign(job)
     pages, fresh = out["pages"], out["fresh"]
+    if job is not None:
+        need(
+            out["m5_target_sha256"] == p["m5_targets"]
+            and isinstance(out["rolling_pairs"], dict),
+            "H1_SCORE_RESULT",
+        )
     need(
-        p["protocol"] == protocol()
+        p["protocol"] == owner.protocol()
         and p["years"] == list(YEARS)
         and p["maximum_native_forwards"] == out["native_forwards"] == CALLS == 1664
         and out["panel_keys"] == ARMS
         and out["control_exact"]
         and out["model_weights_unchanged"]
         and out["target_sha256"] == p["frozen_targets"]
-        and set(out["outputs"]) == set(FILES)
+        and set(out["outputs"]) == set(owner.FILES)
         and len(out["months"]) == 36
         and set(pages) == set(fresh["pages"]) == set(pool.WINDOWS)
         and all(
@@ -410,7 +465,7 @@ def check_result(out, p):
         "FRESH_SCORE_RESULT",
     )
     reference = read(p["short_control"])["outputs"]
-    for key, file, prior in zip(pool.WINDOWS[:-1], FILES, old.FILES, strict=True):
+    for key, file, prior in zip(pool.WINDOWS[:-1], owner.FILES, old.FILES, strict=True):
         control = read(p["folds"][key]["result"])
         headers = out["outputs"][file]["array_headers"]
         need(
@@ -498,10 +553,11 @@ def predict(p, guard, provider):
 
 
 @torch.no_grad()
-def measure(p, guard):
+def measure(p, guard, *, job=None):
+    owner, _, _ = _campaign(job)
     need(
-        p["protocol"] == protocol()
-        and p["output_names"] == list(FILES)
+        p["protocol"] == owner.protocol()
+        and p["output_names"] == list(owner.FILES)
         and p["expected_boot"] == h.current_live_boot(),
         "FRESH_SCORE_BOOT",
     )
@@ -509,7 +565,11 @@ def measure(p, guard):
     provider = scored.check.load_provider(p, "archive", guard)
     axes, tails, forecasts, calls = predict(p, guard, provider)
     # No outcome or earlier paired forecast has been opened at this point.
-    t, prices, atr = hour.moves.size_source(p, guard)
+    t, prices, m5 = hour.moves.size_source(p, guard)
+    atr = m5
+    if job is not None:
+        scale = job.scale.checked_h1(t, prices)
+        atr, m5_hashes = scale[0], {}
     labels = read(p["label_result"])["years"]
     arrays, masks, outputs, logits, targets, moves, priors, hashes = (
         {},
@@ -521,7 +581,7 @@ def measure(p, guard):
         {},
         {},
     )
-    for key, file in zip(pool.WINDOWS[:-1], FILES, strict=True):
+    for key, file in zip(pool.WINDOWS[:-1], owner.FILES, strict=True):
         entry = p["folds"][key]
         control, shared, prior = forecasts.pop(key)
         frozen = a.load_named(p["inputs"][entry["file"]], guard, pair.KEYS)
@@ -550,6 +610,12 @@ def measure(p, guard):
             "FRESH_SCORE_LABELS:" + key,
         )
         _, stop, _ = a.base.year_bounds(int(key))
+        if job is not None:
+            job.scale.verify_context(t, prices, rows, m5, scale, frozen["context"])
+            m5_hashes[key] = w.digest(
+                hour.task.targets(t, prices, rows, m5[rows], cutoff=int(stop))
+            )
+            need(m5_hashes[key] == p["m5_targets"][key], "H1_SCORE_M5:" + key)
         targets[key] = hour.task.targets(t, prices, rows, atr[rows], cutoff=int(stop))
         hashes[key] = w.digest(targets[key])
         need(hashes[key] == p["frozen_targets"][key], "FRESH_SCORE_TARGET:" + key)
@@ -617,5 +683,8 @@ def measure(p, guard):
         independent_confirmation=False,
         economic_edge_proven=False,
     )
-    check_result(out, p)
+    if job is not None:
+        out["m5_target_sha256"] = m5_hashes
+        out["rolling_pairs"] = job.rolling_pairs(arrays, logits, targets)
+    owner.check_result(out, p)
     return out

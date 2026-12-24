@@ -6,14 +6,58 @@ import torch
 
 from gx1.audit import native_m5_post_hit_fresh_metrics_v1 as metrics
 from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
+from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
+from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
 from gx1.models.native_m5_fresh_first_v1 import FreshFirst
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
+@pytest.mark.parametrize("job", [score, h1], ids=["m5", "h1"])
 @pytest.mark.parametrize("dry", [True, False])
-def test_protected_route(monkeypatch, tmp_path, dry):
-    monkeypatch.setattr(full, "j", score)
+def test_protected_route(monkeypatch, tmp_path, dry, job):
+    monkeypatch.setattr(full, "j", job)
     full.test_protected_route(monkeypatch, tmp_path, dry)
+
+
+def test_h1_score_binds_own_target_and_terminals(monkeypatch):
+    assert h1.NAME == "M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001"
+    assert h1.ROOT == score.h.EVIDENCE / h1.NAME != score.ROOT
+    assert h1.FILES == score.FILES and h1.PLAN != score.PLAN
+    assert tuple(h1.TERMINALS) == ("h1fresh23r", "h1fresh24r")
+    assert h1.PARENT == dict(
+        path=str(score.h.EVIDENCE / score.fit.run.ROLES["h1fresh24r"] / "TERMINAL.json"),
+        sha256=h1.TERMINALS["h1fresh24r"],
+    )
+    assert (
+        h1.protocol()["target"] == h1_prefix.protocol()["side"] != score.protocol()["target"]
+    )
+    monkeypatch.setattr(score, "plan", lambda *, job: job)
+    assert h1.plan() is h1
+
+
+@pytest.mark.parametrize("wrong", ["terminal", "evaluation", "initial_result"])
+def test_h1_score_rejects_m5_binding(monkeypatch, wrong):
+    terminal = dict(sha256=h1.TERMINALS["h1fresh23r"])
+    gates = dict(fresh_first_gate="m5", h1_first_gate="h1")
+    ev = dict(
+        post_hit_h1fresh23r=dict(terminal=terminal),
+        post_hit_h1_initial=dict(result="h1_start"),
+    )
+    goal = dict(direction_program=dict(decade=gates), evidence=ev)
+    tr = dict(
+        post_hit_recipe=score.train.recipe(True), evaluation="h1", initial_result="h1_start"
+    )
+    if wrong == "terminal":
+        terminal["sha256"] = score.TERMINALS["fresh23r"]
+    else:
+        tr[wrong] = "m5" if wrong == "evaluation" else "m5_start"
+    plan = dict(full_epoch=True, trajectory=tr)
+    result = dict(full_epoch=True, selection=False, scaling_authorized=False)
+    folds = {"2022": dict(plan=dict(inputs=dict(archive="same")))}
+    monkeypatch.setattr(score, "read", lambda ref: ref)
+    monkeypatch.setattr(score.plans, "receipt", lambda *args: (plan, result, None))
+    with pytest.raises(ValueError, match="FRESH_SCORE_EPOCH"):
+        score.matched({}, goal, folds, {}, {}, [], job=h1)
 
 
 @torch.no_grad()
@@ -131,3 +175,28 @@ def test_old_heads_may_tie_but_must_not_deteriorate():
     direction["history"] = side
     holm["worsening"] = [["2024", "trend", "brier"]]
     assert score.preserve(pages, months, holm)["stops"]
+
+
+def test_h1_recheck_uses_the_preissued_close_after_the_first_touch():
+    issue = np.arange(8, dtype=np.int64) * score.hour.task.BAR
+    first = np.array([[2, 4], [1, 0], [0, 1], [1, 0], [0, 0], [1, 1], [1, 0], [0, 1]])
+    z = dict(
+        state=np.array([3, 1, 2, 1, 0, 5, 1, 2], np.int8),
+        seen=np.ones((8, 12), bool),
+        first=first,
+    )
+    z["seen"][6, -1] = False
+    logits = np.array([[1, 1], [1, -1], [1, 0], [1, 1], [1, 1], [1, 1], [1, 1], [1, -1]])
+    r = h1.rechecks(issue, logits, z)
+    # Issues 0 and 1 share one UP event. Recheck at 2, never at the later low.
+    a, b = r["up_down"], r["down_up"]
+    assert (a["origins"], a["opposite_first"], a["distinct_rechecks"]) == (3, 2, 1)
+    assert a["control"] == dict(first=2, second=0, both=0)
+    assert a["shared"] == dict(first=1, second=2, both=1)
+    assert (b["origins"], b["in_year"], b["opposite_first"]) == (2, 1, 1)
+    assert b["shared"]["both"] == 1 and b["control"]["both"] == 0
+    z["seen"][2, 0] = False
+    assert h1.rechecks(issue, logits, z)["up_down"]["opposite_first"] == 0
+    issue[2:] += score.hour.task.BAR
+    with pytest.raises(ValueError, match="H1_PAIR_TIME"):
+        h1.rechecks(issue, logits, z)

@@ -37,10 +37,17 @@ er fullført og forbrukt. Én epoke fra hver opprinnelig start før
 2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
 er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Neste kontroll.** H1FRESHREAD 001. Kvalifiser én samlet måling på
-de tre senere TRAIN-årene. Bruk kun de seks endelige modellene.
-Prognoser før fasit. Stopp skalering ved avvik eller manglende
-dekning. Ingen videre trening eller endring av beslutningsgrense.
+**Neste kontroll.** H1FRESHREAD 001 har kjøreruten
+[H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py). Mål
+begge varianter i 2022–2024 fra de seks fryste sluttmodellene.
+1 664 modellkall før fasit. Gjenskap begge målestokker fra prisene.
+Behold `h1_first_gate` uendret. Tidligere måling tok 1 006,5 s.
+
+I tillegg telles første treff og motsatt første treff fra ny
+M5-sluttkurs ved første treff. Bruk prognosene som allerede finnes
+ved de to tidspunktene. Begge timer skal være komplette. Oppgi
+overlappende utstedelser og antall ulike nye tidspunkter. Dette
+beskriver vendinger uten å velge pivot eller endre beslutningskrav.
 
 **Vurdering låst før trening.** Se `h1_first_gate`. Bruk kun
 sluttvektene på påfølgende TRAIN-år. Krev lavere Brier og logaritmisk
