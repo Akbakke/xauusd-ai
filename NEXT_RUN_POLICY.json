@@ -23819,6 +23819,11 @@
               "question": "Can the larger rolling-hour target be delivered to the same three chronological sequence fits with only the first-side distance changed?",
               "stop": "Stop on any mismatch, missing class, invalid clock, invalid support, changing an input or any forbidden access. Require every side gradient within 1e-14, summed loss at original tolerance, 212420 unique rows and 424746 row visits across 1661 batches. Target only. No model forward, optimization, selection, DEV, TEST, scaling or trading."
             },
+            "h1_probe_gate": {
+              "control": "Reconstruct the six exact H1_SCORE endpoints on CPU, first, middle and last issue of 2022, 2023 and 2024. Match saved logits to absolute error 1e-5 and the same calls. Enable derivatives through the frozen head in both arms for attribution only. Verify immutable state, RNG, original initialization, axes and archive. Only scores and model inputs, no label array or raw outcome tape.",
+              "question": "Does the trained conditional first-side logit actually depend on each active numeric channel and observed categorical code, and which fields show no variation in these probes?",
+              "stop": "Flag every missing path, mismatch, nonfinite value and guard violation. Report constant fields separately. A path does not establish information, utility, unbiased choices or out-of-sample edge. No updates, selection, scaling, DEV, TEST or trading."
+            },
             "h1_score_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
               "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"

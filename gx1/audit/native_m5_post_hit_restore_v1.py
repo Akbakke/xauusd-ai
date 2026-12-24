@@ -269,7 +269,7 @@ def exact_columns(gradient, expected):
     return len(found)
 
 
-def contact(model, provider, features, hidden):
+def _contact_inputs(model, provider, features):
     profile = provider.profile
     f = profile["physical_field_names"]
     local = f["signal"].index("smc_swing_state")
@@ -299,6 +299,11 @@ def contact(model, provider, features, hidden):
             features[lane][..., higher],
         )
     variables = [features[k] for k in active] + [m.weight for m, _ in tables.values()]
+    return active, tables, variables
+
+
+def contact(model, provider, features, hidden):
+    active, tables, variables = _contact_inputs(model, provider, features)
     gradients = torch.autograd.grad(
         hidden[:, 0].square().sum(), variables, allow_unused=True
     )
@@ -313,6 +318,89 @@ def contact(model, provider, features, hidden):
         )
     }
     return numeric, embedded
+
+
+def logit_contact(model, provider, features, logit):
+    """Raw-window variation and logit sensitivity. Shared codes have net gradients."""
+    need(
+        not model.training
+        and logit.shape == (3,)
+        and logit.dtype == torch.float32
+        and logit.requires_grad
+        and torch.isfinite(logit).all(),
+        "RESTORE_LOGIT",
+    )
+    f = provider.profile["physical_field_names"]
+    fields = dict(
+        seq_x=f["signal"],
+        snap_x=f["signal"],
+        ctx_cont=f["ctx_cont"],
+        ctx_cat=f["ctx_cat"],
+    )
+    fields.update({"seq_" + tf.lower(): f["mtf"] for tf in base.TIMEFRAMES})
+    need(features.keys() == fields.keys(), "RESTORE_FIELDS")
+    for key, x in features.items():
+        names = fields[key]
+        need(
+            x.ndim == (3 if key.startswith("seq_") else 2)
+            and x.shape[0] == 3
+            and x.numel() > 0
+            and x.shape[-1] == len(names) == len(set(names))
+            and x.dtype == (torch.long if key == "ctx_cat" else torch.float32)
+            and torch.isfinite(x).all(),
+            "RESTORE_FIELDS",
+        )
+    active, tables, variables = _contact_inputs(model, provider, features)
+    snap = provider.profile["generic_snap_signal_indices"]
+    need(
+        torch.equal(features["seq_x"][:, -1], features["snap_x"])
+        and len(snap) == len(set(snap))
+        and set(snap) <= set(range(len(f["signal"])))
+        and all(v.requires_grad and v.device == logit.device for v in variables),
+        "RESTORE_FIELDS",
+    )
+    grads = torch.autograd.grad(logit.sum(), variables, allow_unused=True)
+    need(
+        all(g is None or torch.isfinite(g).all() for g in grads),
+        "RESTORE_INPUT_GRADIENT",
+    )
+
+    def indices(mask):
+        return set(mask.nonzero().flatten().tolist())
+
+    numeric, embedded = {}, {}
+    for (key, ids), g in zip(active.items(), grads[: len(active)], strict=True):
+        names = fields[key]
+        x = features[key].detach().flatten(0, -2)
+        varying = indices((x != x[:1]).any(0)) & ids
+        found = set() if g is None else indices(g.flatten(0, -2).any(0))
+        need(found <= ids, "RESTORE_FIELDS")
+        numeric[key] = dict(
+            expected=len(ids),
+            contact=len(found),
+            missing=[names[i] for i in sorted(ids - found)],
+            varying=len(varying),
+            constant=[names[i] for i in sorted(ids - varying)],
+        )
+    for (key, (table, codes)), g in zip(
+        tables.items(), grads[len(active) :], strict=True
+    ):
+        need(
+            torch.equal(codes, codes.long())
+            and (codes >= 0).all()
+            and (codes < table.num_embeddings).all(),
+            "RESTORE_CODE_ROWS",
+        )
+        observed = set(codes.long().unique().tolist())
+        found = set() if g is None else indices(g.any(1))
+        need(found <= observed, "RESTORE_CODE_ROWS")
+        embedded[key] = dict(
+            expected=len(observed),
+            contact=len(found),
+            missing=sorted(observed - found),
+            varying=len(observed) > 1,
+        )
+    return dict(numeric=numeric, embedded=embedded)
 
 
 def replay(p, key, record, provider, probes, guard):

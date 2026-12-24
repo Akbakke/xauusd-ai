@@ -37,7 +37,8 @@ forkastet. I 2024 var OPP først i 49,71 % av de entydige timene.
 Forsøket valgte OPP i bare 11,80 %. Behold alle originalbevis.
 Ingen flere epoker eller ny terskel på denne kandidaten.
 
-**Neste kontroll.** H1_PROBE 001. Bruk kun de seks fryste
+**Neste kontroll.** [H1_PROBE 001](gx1/audit/native_m5_post_hit_h1_probe_v1.py).
+Bruk kun de seks fryste
 sluttmodellene og allerede utstedte prognoser. Mål følsomhet fra
 hvert aktivt felt til trent retningsutgang på første, midtre og
 siste utstedelse i hvert senere TRAIN-år. Kilde, kategorier og

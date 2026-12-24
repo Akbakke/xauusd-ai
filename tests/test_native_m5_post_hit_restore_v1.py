@@ -1,5 +1,7 @@
 """Physical tails and exact category paths of the independent restore."""
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 from gx1.audit import native_m5_post_hit_restore_v1 as r
@@ -54,3 +56,44 @@ def test_same_number_wrong_field_fails(shape):
     assert r.exact_columns(g, {0, 2, 3}) == 3
     with pytest.raises(ValueError, match="RESTORE_FIELDS"):
         r.exact_columns(g, {0, 1, 3})
+
+
+def test_logit_contact_distinguishes_missing_from_constant():
+    fields = dict(
+        signal=[f"s{k}" for k in range(13)] + ["smc_swing_state"],
+        mtf=[f"m{k}" for k in range(86)] + ["mtf_smc_swing_state"],
+        ctx_cont=["fixed", "varied"],
+        ctx_cat=["session_id"],
+    )
+    profile = dict(physical_field_names=fields, generic_snap_signal_indices=range(14))
+    provider = SimpleNamespace(profile=profile)
+
+    def embedding():
+        return torch.nn.Embedding.from_pretrained(torch.ones(2, 1), freeze=False)
+
+    model = torch.nn.Module()
+    net = model.backbone = torch.nn.Module()
+    net.signal_nominal_embeddings = {"13": embedding()}
+    net.ctx_cat_embeddings = [embedding()]
+    net.mtf_nominal_embeddings = {}
+    x = dict(
+        seq_x=torch.zeros(3, 1, 14, requires_grad=True),
+        snap_x=torch.zeros(3, 14, requires_grad=True),
+        ctx_cont=torch.tensor([[0.0, 1.0], [0.0, 0.0], [0.0, -1.0]], requires_grad=True),
+        ctx_cat=torch.tensor([[0], [1], [1]]),
+    )
+    for tf in r.base.TIMEFRAMES:
+        net.mtf_nominal_embeddings[tf.lower() + "_86"] = embedding()
+        x["seq_" + tf.lower()] = torch.zeros(3, 1, 87, requires_grad=True)
+    codes = net.ctx_cat_embeddings[0](x["ctx_cat"][:, 0])[:, 0]
+    logit = x["ctx_cont"][:, 0] + codes * torch.tensor([1, 0, 0])
+    result = r.logit_contact(model.eval(), provider, x, logit)
+    assert result["numeric"]["ctx_cont"] == dict(
+        expected=2, contact=1, missing=["varied"], varying=1, constant=["fixed"]
+    )
+    assert result["numeric"]["seq_d1"]["contact"] == 0
+    assert result["embedded"]["session"] == dict(
+        expected=2, contact=1, missing=[1], varying=True
+    )
+    with pytest.raises(ValueError, match="RESTORE_FIELDS"):
+        r.contact(model, provider, x, x["seq_x"][:, :, :1] + 1)
