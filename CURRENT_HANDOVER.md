@@ -32,18 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_TOUCH_INITIAL 001](gx1/audit/native_m5_post_hit_h1_touch_initial_v1.py)
-besto på alle tre fryste sekvensmodeller. Opprinnelige prognoser,
-vekter, skjulte tilstander og tilfeldig strøm stemte. Begge nye
-timesannsynligheter fikk riktig fasit og gradient. Ingen oppdateringer.
-H1_NEUTRAL viste at vi kan forveksle aktivitet med retning.
-Verken H1READ eller H1_SCORE kvalifiserte til oppskalering.
+**Nyeste kontroll.** [H1TOUCHW og H1TOUCHC](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+besto alle tre delinger. Begge vektradene ble oppdatert hver gang.
+En ny prosess gjenskapte steg 3 og 4 og samtlige sluttilstander
+eksakt. Senere retningsverdi for de to utgangene er fortsatt ukjent.
 
-**Neste kontroll.** H1TOUCHW 001 og deretter H1TOUCHC 001 med
-[matchede oppdateringer](gx1/audit/native_m5_post_hit_fresh_training_v1.py).
-Krev at begge utgangene lærer, at opprinnelig kontroll gjenskapes
-og at steg 3 og 4 etter omstart stemmer nøyaktig. Ingen epoke
-før begge er godkjent. Kravene ligger i `h1_touch_mechanics_gate`.
+**Neste kontroll.** H1TOUCH23R 001 og deretter H1TOUCH24R 001.
+Fra H1_TOUCH_INITIAL, én matchet epoke per deling. Bruk uendrede
+F22R, F23R og F24R som kontroller. Kravene i `h1_touch_fit_gate`
+er felles for alle tre før første oppdatering. Stopp ved avvik.
+Ingen oppskalering, valg av mellomvekter, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -95,6 +93,38 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Treningskontroll for begge bevegelsene
+
+H1TOUCHW 001 og H1TOUCHC 001, kilde `0f119e9af`, 280 tester.
+Tre opprinnelige starter, to modeller per start. Begge utganger
+fikk aktive gradienter og AdamW-momenter. De gamle kontrollene
+stemte for alle steg og kontrollpunkter. Fra steg 2 påvirket det
+nye tapet den felles representasjonen bare i forsøket. Ved steg 3
+hadde summen av de nye tapene kontakt med 16 av 16 grupper for
+hvert år. Minste målte norm var 6,87 × 10⁻¹⁰. Det sier ingenting
+om hvor mye én indikator bidrar til riktig retning.
+
+| Kontroll | Radbesøk per arm | Oppdateringer totalt | Sekunder | SOURCE | FINAL |
+|---|---:|---:|---:|---:|---:|
+| WARM 1–4 | 2 721 | 24 | 269,5 | 485 | 13 |
+| COLD 3–4 | 1 185 | 12 | 166,3 | 488 | 10 |
+
+Før oppstart ble Windows-vedlikehold og en aktiv WMI-tjeneste
+registrert. Vi ventet og tok nye målinger. Ingen relansering.
+Se `post_hit_h1touchw` og `post_hit_h1touchc`.
+
+Mål begge treff på de 203 187 komplette timene fra H1_SCORE.
+Sammenlign med kontroll, tidligere grunnrate og samme anslåtte
+aktivitet med identisk OPP- og NED-sannsynlighet. Krev også at
+retningsbidraget slår kontrollens. Paret usikkerhet i fireukers
+blokker, begge sider, skjevhet og pålitelighet. Differansen
+mellom sannsynlighetene kan rangere retning ved første treff.
+Den er ingen sannsynlighet for hvilken side som treffes først.
+Bevar opprinnelig FLAT og rekkefølge. Vurder ny time etter
+målbare utslag i begge retninger. Alle krav og stopp ligger i
+`h1_touch_fit_gate`. Tidligere kjøringer med samme budsjett tok
+10 445 og 10 586 sekunder.
 
 ### Fryst modell med OPP- og NED-sannsynligheter
 
