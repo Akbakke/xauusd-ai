@@ -9,12 +9,13 @@ from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
 from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
 from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
+from gx1.audit import native_m5_post_hit_h1_t75_equal_score_v1 as equal
 from gx1.audit import native_m5_post_hit_h1_t75_replay_v1 as replay
 from gx1.models.native_m5_fresh_first_v1 import FreshFirst, FreshTouch
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [score, h1, t75, replay], ids=["m5", "h1", "h1_t75", "t75_replay"])
+@pytest.mark.parametrize("job", [score, h1, t75, replay, equal], ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal"])
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -95,6 +96,10 @@ def test_frozen_forecast_uses_current_m5_and_preserves_old_outputs(monkeypatch):
         forecast, calls = score.forecast(model, provider, rows, clock, shared=shared)
         assert calls == 1 and not model._forward_hooks
         np.testing.assert_array_equal(forecast["fresh"], np.column_stack([x[:, 1], -x[:, 0]]))
+        padded, calls = score.forecast(model, provider, rows, clock, shared=shared, fixed=True)
+        assert calls == 2 and not model._forward_hooks
+        for k in forecast:
+            np.testing.assert_array_equal(padded[k], forecast[k])
     with pytest.raises(ValueError):
         score.forecast(model.train(), provider, rows, clock, shared=True)
     assert not model._forward_hooks
@@ -124,6 +129,31 @@ def test_h1_t75_score_rejects_wrong_distance_and_previous_head(monkeypatch):
         monkeypatch.setattr(score.plans, "receipt", lambda *args: (plan, result, None))
         with pytest.raises(ValueError, match="FRESH_SCORE_EPOCH"):
             score.matched({}, goal, folds, {}, {}, [], job=t75)
+
+
+def test_t75_equal_keeps_preissued_rows_and_gates(monkeypatch):
+    assert score._campaign(equal) == (equal, ("h1t75eq23r", "h1t75eq24r"), "h1_t75_equal")
+    assert score._gate("h1_t75_equal") == "h1_t75_equal_fit_gate"
+    assert equal.REFERENCE["path"] == str(t75.ROOT / "TERMINAL.json")
+    assert equal.protocol()["equal_start"] and equal.CALLS == 1670
+    assert equal.protocol()["target"] == t75.protocol()["target"]
+    old = dict(rows=np.arange(3), issue=np.arange(3) * 5, shared_fresh=np.ones((3, 2)))
+    monkeypatch.setattr(score.a, "load_named", lambda ref, guard, keys: old)
+    p = dict(inputs=dict(previous_2022="prior"))
+    assert equal.reference_logits(p, {}, "2022", old["rows"], old["issue"]) is old["shared_fresh"]
+    for row, time in ((old["rows"][::-1], old["issue"]), (old["rows"], old["issue"] + 5)):
+        with pytest.raises(ValueError, match="T75_EQUAL_ISSUE"):
+            equal.reference_logits(p, {}, "2022", row, time)
+    ok = dict(stops=[], missing=[])
+    failure = dict(stops=["2024_accuracy"], missing=[])
+    monkeypatch.setattr(equal.metrics, "decision", lambda *args: ok)
+    monkeypatch.setattr(equal.metrics, "start_verdict", lambda pages: failure)
+    fresh = dict(pages={}, months={}, bounds={}, decision=ok)
+    starts = dict(pages={}, **failure)
+    verdict = score.decision(fresh, ok, equal.metrics, starts)
+    assert verdict["stops"] == ["start_2024_accuracy"] and verdict["status"] == "FAIL"
+    with pytest.raises(ValueError, match="FRESH_SCORE_STARTS"):
+        score.decision(fresh, ok, equal.metrics, dict(pages={}, **ok))
 
 
 def test_only_complete_unique_firsts_and_strict_up_calls():

@@ -137,6 +137,7 @@ def _passage(repo, role, stage):
         ("post_hit_fresh_score", "M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001"),
         ("post_hit_h1_score", "M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001"),
         ("post_hit_h1_t75_score", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_002"),
+        ("post_hit_h1_t75_equal_score", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_20261224_001"),
         ("post_hit_spread_score", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001"),
         ("post_hit_spread_variance", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001"),
         ("post_hit_spread_axis", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_AXIS_20261223_001"),

@@ -106,6 +106,10 @@ rolling_pairs = paths.rolling_pairs
 
 def check_result(out, p):
     score.check_result(out, p, job=sys.modules[__name__])
+    return check_touch(out, p)
+
+
+def check_touch(out, p):
     frozen = read(p["scale_result"])["paths"]
     need(
         set(out["reduced"]) == set(out["rolling_pairs"]) == set(metrics.YEARS),

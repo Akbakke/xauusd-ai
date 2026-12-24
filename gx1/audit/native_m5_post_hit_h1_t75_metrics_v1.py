@@ -269,3 +269,86 @@ def evaluate(arrays, masks, forecasts, targets, moves, priors):
                 "T75_PAIRED",
             )
     return dict(pages=pages, months=months, bounds=bounds, decision=decision(pages, months, bounds))
+
+
+def start_verdict(pages):
+    """Additional matched tests. The full T75 gates still apply to the new pair."""
+    need(set(pages) == set(pool.WINDOWS), "T75_START_WINDOWS")
+    checks, missing = {}, []
+    for year in pool.WINDOWS:
+        page = pages[year]
+        old, control, shared = (page[k] for k in ("previous", *ARMS))
+        if page["accuracy_delta"] is None:
+            missing.append(year + "_uncertainty")
+        if not page["up"] or not page["down"]:
+            missing.append(year + "_direction")
+            continue
+        if year not in ("pooled", "2024"):
+            continue
+        # Identical denominators. Exact counts keep mirrored call gaps tied.
+        checks[year + "_bias"] = abs(shared["up_calls"] - page["up"]) < abs(old["up_calls"] - page["up"])
+        checks[year + "_accuracy"] = shared["accuracy"] > old["accuracy"]
+        checks[year + "_balanced"] = shared["balanced"] > old["balanced"]
+        checks[year + "_control_accuracy"] = shared["accuracy"] > control["accuracy"]
+    stops = sorted(k for k, ok in checks.items() if not ok)
+    return dict(
+        status="UNRESOLVED" if missing else "FAIL" if stops else "TRAIN_ONLY",
+        checks=checks,
+        stops=stops,
+        missing=sorted(missing),
+    )
+
+
+def compare_starts(arrays, logits, targets, previous):
+    """Pair final calls with the original issued shared logits, including ties as misses."""
+    need(all(set(x) == set(YEARS) for x in (arrays, logits, targets, previous)), "T75_START_YEARS")
+    issues = [arrays[y]["issue"] for y in YEARS]
+    weeks, slots, weights = pool.stratified(issues)
+    rows, data, pages = {}, {}, {}
+    start = 0
+    for year, issue in zip(YEARS, issues, strict=True):
+        n = rows[year] = len(issue)
+        old, new, z = previous[year], logits[year], targets[year]
+        need(
+            old.dtype == new.dtype == np.float64
+            and old.shape == (n, 2)
+            and new.shape == (n, 2, 2)
+            and np.isfinite(old).all()
+            and np.isfinite(new).all()
+            and z["seen"].shape == (n, 12)
+            and z["first"].shape == (n, 2)
+            and z["state"].shape == (n,),
+            "T75_START_AXIS:" + year,
+        )
+        side = fresh.prefix.sides(z)
+        use = side >= 0
+        p = blocks.prob(np.concatenate((old[use, None, :], new[use]), axis=1))
+        sl = slice(start, start + n)
+        data[year] = side[use] == 1, p[:, :, 0] - p[:, :, 1], weeks[sl][use], slots[sl][use]
+        start += n
+    rows["pooled"] = start
+    data["pooled"] = tuple(np.concatenate(col) for col in zip(*data.values(), strict=True))
+    width = weights.shape[1]
+    for year, (up, gaps, week, ids) in data.items():
+        arms = {k: ranking(g, up, week) for k, g in zip(("previous", *ARMS), gaps.T, strict=True)}
+        hit = np.sign(gaps) == np.where(up[:, None], 1, -1)
+        change = hit[:, 2].astype(np.int8) - hit[:, 0]
+        won, lost = int((change > 0).sum()), int((change < 0).sum())
+        need(won - lost == arms["shared"]["correct"] - arms["previous"]["correct"], "T75_START_PAIRS")
+        # All issues define the calendar. Only unique firsts contribute to either score.
+        count = weights @ np.bincount(ids, minlength=width)
+        interval = None
+        if len(up) and (count > 0).all():
+            totals = np.bincount(ids, weights=change, minlength=width)
+            interval = blocks.summary(mean(change), (weights @ totals) / count, test=False)
+        pages[year] = dict(
+            rows=rows[year],
+            n=len(up),
+            up=int(up.sum()),
+            down=int((~up).sum()),
+            won=won,
+            lost=lost,
+            accuracy_delta=interval,
+            **arms,
+        )
+    return dict(pages=pages, **start_verdict(pages))

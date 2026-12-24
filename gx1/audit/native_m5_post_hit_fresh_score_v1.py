@@ -42,6 +42,7 @@ KEYS = (
 )
 ARMS = dict(history="shared", recent="detached")
 verify_control = old.verify_control
+TOUCH = ("h1_t75", "h1_t75_equal")
 
 
 def protocol():
@@ -65,13 +66,15 @@ def protocol():
 def _campaign(job):
     if job is None:
         return sys.modules[__name__], fit.run.FRESH_FIT, "fresh"
+    if tuple(job.TERMINALS) == fit.run.H1_T75_EQUAL_FIT:
+        return job, fit.run.H1_T75_EQUAL_FIT, "h1_t75_equal"
     if tuple(job.TERMINALS) == fit.run.H1_T75_FIT:
         return job, fit.run.H1_T75_FIT, "h1_t75"
     return job, fit.run.H1_FRESH_FIT, "h1"
 
 
 def _gate(tag):
-    return tag + ("_fit_gate" if tag == "h1_t75" else "_first_gate")
+    return tag + ("_fit_gate" if tag in TOUCH else "_first_gate")
 
 
 def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
@@ -87,10 +90,11 @@ def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
         need(
             record["terminal"]["sha256"] == owner.TERMINALS[role]
             and plan["full_epoch"]
+            and plan.get("equal_start", False) is (tag == "h1_t75_equal")
             and result["full_epoch"]
             and not result["selection"]
             and not result["scaling_authorized"]
-            and tr["post_hit_recipe"] == train.recipe(True, touch=tag == "h1_t75")
+            and tr["post_hit_recipe"] == train.recipe(True, touch=tag in TOUCH)
             and tr["evaluation"]
             == goal["direction_program"]["decade"][_gate(tag)]
             and tr["initial_result"] == ev["post_hit_" + tag + "_initial"]["result"]
@@ -160,7 +164,7 @@ def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
                 train=record["plan"],
                 result_fit=record["result"],
                 checkpoint=file,
-                prior=plan["pages"][key]["prior" if tag == "h1_t75" else "prior_up"],
+                prior=plan["pages"][key]["prior" if tag in TOUCH else "prior_up"],
             )
             evidence.append(arm["result"])
     return base
@@ -227,7 +231,7 @@ def plan(*, job=None):
         and q["evaluation"] == program["decade"][_gate(tag)]
         and program["decade"]["one_epoch_gate"] == fit.ten.evaluation()
         and work["latest_terminal"] == owner.PARENT
-        and parent["terminal"] == (owner.FIT if tag == "h1_t75" else owner.PARENT)
+        and parent["terminal"] == (owner.FIT if tag in TOUCH else owner.PARENT)
         and not program["launch_authority"]
         and not program["regime_robustness"]["scale_authority"]
         and not program["decade"]["scaling_authorized"],
@@ -315,7 +319,7 @@ def plan(*, job=None):
         cublas_workspace_config=":4096:8",
         expected_boot=host["boot"],
         maximum_invocations=1,
-        maximum_native_forwards=CALLS,
+        maximum_native_forwards=owner.CALLS,
         optimizer_updates=0,
         training_authorized=False,
         TEST_authorized=False,
@@ -394,7 +398,7 @@ def fixed_touches(model, provider, rows, *, shared):
     return logits[:len(rows)].double().cpu().numpy()
 
 
-def forecast(model, provider, rows, clock, *, shared):
+def forecast(model, provider, rows, clock, *, shared, fixed=False):
     """Capture the new logit from the very same forward as all original outputs."""
     chunks = []
 
@@ -413,6 +417,11 @@ def forecast(model, provider, rows, clock, *, shared):
         and np.isfinite(data["fresh"]).all(),
         "FRESH_SCORE_LOGITS",
     )
+    if fixed:
+        tail = len(rows) % a.B
+        need(tail and data["fresh"].ndim == 2, "FRESH_SCORE_FIXED_TAIL")
+        data["fresh"][-tail:] = fixed_touches(model, provider, rows[-tail:], shared=shared)
+        n += 1
     return data, n
 
 
@@ -446,11 +455,16 @@ def preserve(pages, months, holm):
     )
 
 
-def decision(fresh, preservation, evaluator=metrics):
+def decision(fresh, preservation, evaluator=metrics, starts=None):
     primary = evaluator.decision(fresh["pages"], fresh["months"], fresh["bounds"])
     need(fresh["decision"] == primary, "FRESH_SCORE_DECISION")
     stops = primary["stops"] + ["original_" + k for k in preservation["stops"]]
     missing = primary["missing"] + preservation["missing"]
+    if starts is not None:
+        verdict = evaluator.start_verdict(starts["pages"])
+        need(starts == dict(pages=starts["pages"], **verdict), "FRESH_SCORE_STARTS")
+        stops.extend("start_" + k for k in verdict["stops"])
+        missing.extend("start_" + k for k in verdict["missing"])
     return dict(
         status="UNRESOLVED" if missing else "FAIL" if stops else "TRAIN_ONLY",
         stops=stops,
@@ -460,7 +474,7 @@ def decision(fresh, preservation, evaluator=metrics):
 
 def check_result(out, p, *, job=None):
     owner, _, tag = _campaign(job)
-    evaluator = job.metrics if tag == "h1_t75" else metrics
+    evaluator = job.metrics if tag in TOUCH else metrics
     pages, fresh = out["pages"], out["fresh"]
     if job is not None:
         need(
@@ -471,7 +485,7 @@ def check_result(out, p, *, job=None):
     need(
         p["protocol"] == owner.protocol()
         and p["years"] == list(YEARS)
-        and p["maximum_native_forwards"] == out["native_forwards"] == CALLS == 1664
+        and p["maximum_native_forwards"] == out["native_forwards"] == owner.CALLS
         and out["panel_keys"] == ARMS
         and out["control_exact"]
         and out["model_weights_unchanged"]
@@ -485,7 +499,9 @@ def check_result(out, p, *, job=None):
         )
         and out["holm"]["family"] == 1000
         and out["preservation"] == preserve(pages, out["months"], out["holm"])
-        and out["decision"] == decision(fresh, out["preservation"], evaluator)
+        and out["decision"] == decision(
+            fresh, out["preservation"], evaluator, out["starts"] if tag == "h1_t75_equal" else None
+        )
         and 0 < out["cuda_peak_reserved_bytes"] <= cuda.core.LARGER_VRAM_MAX
         and not any(
             out[k]
@@ -570,7 +586,8 @@ def predict(p, guard, provider):
             model = models.pop(arm).eval()
             before = a.state_arrays(model)
             result, n = forecast(
-                model.to(device), provider, rows, clock, shared=arm == "sequence"
+                model.to(device), provider, rows, clock, shared=arm == "sequence",
+                fixed=p["protocol"].get("equal_start", False),
             )
             a.bookend(model, before)
             values.append(result)
@@ -579,7 +596,7 @@ def predict(p, guard, provider):
             print("FRESH_SCORE", key, arm, n, flush=True)
         forecasts[key] = (*values, prior)
     need(
-        calls == CALLS
+        calls == p["maximum_native_forwards"]
         and not pairs
         and torch.equal(rng[0], torch.get_rng_state())
         and torch.equal(rng[1], torch.cuda.get_rng_state())
@@ -594,7 +611,7 @@ def predict(p, guard, provider):
 @torch.no_grad()
 def measure(p, guard, *, job=None):
     owner, _, tag = _campaign(job)
-    evaluator = job.metrics if tag == "h1_t75" else metrics
+    evaluator = job.metrics if tag in TOUCH else metrics
     need(
         p["protocol"] == owner.protocol()
         and p["output_names"] == list(owner.FILES)
@@ -610,7 +627,7 @@ def measure(p, guard, *, job=None):
     if job is not None:
         scale = job.scale.checked_h1(t, prices)
         atr, m5_hashes = scale[0], {}
-    if tag == "h1_t75":
+    if tag in TOUCH:
         reduced = {}
     labels = read(p["label_result"])["years"]
     arrays, masks, outputs, logits, targets, moves, priors, hashes = (
@@ -623,12 +640,15 @@ def measure(p, guard, *, job=None):
         {},
         {},
     )
+    previous = {}
     for key, file in zip(pool.WINDOWS[:-1], owner.FILES, strict=True):
         entry = p["folds"][key]
         control, shared, prior = forecasts.pop(key)
         frozen = a.load_named(p["inputs"][entry["file"]], guard, pair.KEYS)
         verify_control(frozen, control, prior)
         rows, issue, clock = axes[key]
+        if tag == "h1_t75_equal":
+            previous[key] = job.reference_logits(p, guard, key, rows, issue)
         cut = read(entry["plan"])
         masks[key] = dict(blocks.masks(frozen, cut["cuts"], cut["limits"]))
         ids, y, actual = pair.init.partition(p, guard, int(key), labels[key], provider)
@@ -661,7 +681,7 @@ def measure(p, guard, *, job=None):
         targets[key] = hour.task.targets(t, prices, rows, atr[rows], cutoff=int(stop))
         hashes[key] = w.digest(targets[key])
         need(hashes[key] == p["frozen_targets"][key], "FRESH_SCORE_TARGET:" + key)
-        if tag == "h1_t75":
+        if tag in TOUCH:
             targets[key], reduced[key] = job.paths.retarget(
                 t, prices, rows, atr, int(stop), targets[key]
             )
@@ -706,11 +726,12 @@ def measure(p, guard, *, job=None):
     original = old.compare(arrays, masks)
     preservation = preserve(original["pages"], original["months"], original["holm"])
     fresh = evaluator.evaluate(arrays, masks, logits, targets, moves, priors)
+    starts = evaluator.compare_starts(arrays, logits, targets, previous) if previous else None
     out = dict(
         original,
         fresh=fresh,
         preservation=preservation,
-        decision=decision(fresh, preservation, evaluator),
+        decision=decision(fresh, preservation, evaluator, starts),
         panel_keys=ARMS,
         outputs=outputs,
         tails=tails,
@@ -732,7 +753,9 @@ def measure(p, guard, *, job=None):
     if job is not None:
         out["m5_target_sha256"] = m5_hashes
         out["rolling_pairs"] = job.rolling_pairs(arrays, logits, targets)
-    if tag == "h1_t75":
+    if tag in TOUCH:
         out["reduced"] = reduced
+    if starts is not None:
+        out["starts"] = starts
     owner.check_result(out, p)
     return out

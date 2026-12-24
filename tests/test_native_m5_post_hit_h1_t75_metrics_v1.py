@@ -49,7 +49,7 @@ def test_complete_touch_losses_and_first_side_ties():
         m.panel(state, logits.astype("f4"), [0.5, 0.5], past, np.arange(7))
 
 
-def test_matched_years_groups_and_all_six_gates(monkeypatch):
+def matched_inputs(monkeypatch):
     arrays, masks, forecasts, targets, moves, priors = {}, {}, {}, {}, {}, {}
     for k, year in enumerate(m.YEARS):
         start = np.array([f"{year}-{month:02d}-10" for month in range(1, 13)], dtype="datetime64[ns]")
@@ -71,6 +71,11 @@ def test_matched_years_groups_and_all_six_gates(monkeypatch):
         priors[year] = [0.4 + 0.1 * k, 0.6 - 0.1 * k]
     stratified = m.pool.stratified
     monkeypatch.setattr(m.pool, "stratified", lambda issues: stratified(issues, draws=64))
+    return arrays, masks, forecasts, targets, moves, priors
+
+
+def test_matched_years_groups_and_all_six_gates(monkeypatch):
+    arrays, masks, forecasts, targets, moves, priors = matched_inputs(monkeypatch)
     out = m.evaluate(arrays, masks, forecasts, targets, moves, priors)
     pages, months, bounds = (out[k] for k in ("pages", "months", "bounds"))
     assert out["decision"]["status"] == "TRAIN_ONLY"
@@ -87,7 +92,39 @@ def test_matched_years_groups_and_all_six_gates(monkeypatch):
     assert m.decision(pages, months, bounds)["status"] == "TRAIN_ONLY"
     pages["2023"]["all"]["delta"]["up"] = 0
     assert m.decision(pages, months, bounds)["stops"] == ["earlier_up"]
-    thin = m.panel(state, forecasts["2024"], priors["2024"], signal, np.arange(n) % 13)
+    state = targets["2024"]["state"]
+    signal = np.where(state == 1, 1.0, -1.0)
+    thin = m.panel(state, forecasts["2024"], priors["2024"], signal, np.arange(len(state)) % 13)
     assert thin["supported"] and not thin["after"]["up"]["supported"]
     pages["2024"]["all"] = thin
     assert m.decision(pages, months, bounds)["status"] == "UNRESOLVED"
+
+
+def test_compare_starts_requires_both_windows_and_more_than_lower_bias(monkeypatch):
+    arrays, _, logits, targets, _, _ = matched_inputs(monkeypatch)
+    previous = {y: x[:, 0].copy() for y, x in logits.items()}
+    for x in logits.values():
+        x[:, 0] *= -1  # Separate the new detached arm from the frozen reference.
+    good = m.compare_starts(arrays, logits, targets, previous)
+    assert good["status"] == "TRAIN_ONLY"
+    pages = good["pages"]
+    for year in ("pooled", "2024"):
+        page = pages[year]
+        assert page["accuracy_delta"]["point"] == 0.25
+        for rival, keys in (("previous", ["accuracy", "balanced", "bias"]), ("control", ["control_accuracy"])):
+            tied = dict(page, **{rival: page["shared"]})
+            verdict = m.start_verdict({**pages, year: tied})
+            assert verdict["stops"] == [year + "_" + key for key in keys]
+
+    # Every eight rows, one UP and one DOWN tie. One win and one loss cancel.
+    logits["2024"][5::8, 1] = logits["2024"][6::8, 1] = 0
+    bad = m.compare_starts(arrays, logits, targets, previous)
+    assert bad["status"] == "FAIL" and bad["stops"] == ["2024_accuracy", "2024_balanced"]
+    page = bad["pages"]["2024"]
+    old, new = page["previous"], page["shared"]
+    assert new["ties"] == page["n"] // 4
+    assert new["up_bias"] == -0.125 and old["up_bias"] == 0.25
+    assert new["recall_up"] == new["recall_down"] == 0.75
+    assert page["won"] == page["lost"] == page["n"] // 8
+    with pytest.raises(ValueError, match="T75_START_AXIS"):
+        m.compare_starts(arrays, logits, targets, {**previous, "2024": previous["2024"][:-1]})
