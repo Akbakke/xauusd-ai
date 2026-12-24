@@ -32,22 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_PROBE 001](gx1/audit/native_m5_post_hit_h1_probe_v1.py)
-gjenskapte 18 valg fra seks fryste sluttmodeller. Alle aktive
-kanaler hadde målbar følsomhet i stikkprøvene. [H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py)
-er forkastet. I 2024 var OPP først i 49,71 % av entydige vinduer,
-mens forsøket valgte OPP i 11,80 %. Ingen flere epoker på denne
-kandidaten. Behold originalbevisene.
+**Nyeste kontroll.** [H1_NEUTRAL 001](gx1/audit/native_m5_post_hit_h1_neutral_v1.py)
+gjenskapte H1READ 003. Fjerning av retningen beholdt mye av evnen
+til å rangere store utslag. I 2024 traff sekvensen begge retninger
+i 31 av 1 857 observerte vendinger fra to utstedelser. H1_SCORE
+og H1READ er forkastet for oppskalering. Alle originalbevis beholdes.
 
-**Neste kontroll.** [H1_NEUTRAL 001](gx1/audit/native_m5_post_hit_h1_neutral_v1.py).
-Sjekk om anslagene varsler
-retning utover det å varsle store bevegelser. Gjenbruk H1READ 003
-på de samme komplette vinduene juli–desember 2022–2024. Sammenlign
-hver prognose med gjennomsnittet av den selv og samme prognose med
-OPP og NED byttet om. Bevar sannsynligheten for ro, begge treff,
-samtidige treff og samlet aktivitet. Forhåndsbind krav, usikkerhet,
-dekning og stopp før måling av begge sider, første og nye anslag
-etter bevegelse. Ingen tilpasning eller terskelsøk.
+**Neste kontroll.** H1_TOUCH 001. Lær egne anslag for OPP og NED
+fra hver M5-sluttkurs i alle komplette timer. Først kvalifiser fasit
+og tap i alle tre TRAIN-delinger uten oppdateringer. Bevar H1-ATR14
+fra siste lukkede time, første treff, vendinger, lokal FLAT og
+opprinnelige sekvensoppgaver. Krev INITIAL, WARM og COLD før
+en matchet sammenligning. Ingen oppskalering.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -99,6 +95,42 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Tilfører retningen noe utover å varsle store utslag?
+
+[H1_NEUTRAL 001](gx1/audit/native_m5_post_hit_h1_neutral_v1.py)
+brukte H1READ 003 med uendrede koeffisienter fra tidligere TRAIN.
+Alle tidligere summer, måneds- og markedsrapporter stemte innen
+10⁻¹² på de samme senere vinduene. Radprognoser ble gjenskapt.
+Sammenlign mot gjennomsnittet av hver prognose og en kopi med
+OPP og NED byttet om. Sannsynlighet for ro, nøyaktig ett treff,
+begge og samtidig første treff er uendret. Nøytral første er
+alltid 50/50 og teller som uavgjort.
+
+| Juli–desember | AUC OPP nøytral → modell | AUC NED nøytral → modell | Endring i gjennomsnittlig Brier for de to treffene | 95 % intervall |
+|---|---:|---:|---:|---:|
+| 2022 | 0,730 → 0,731 | 0,746 → 0,743 | +0,000124 | [−0,000196, +0,000461] |
+| 2023 | 0,763 → 0,761 | 0,762 → 0,761 | +0,000170 | [−0,000028, +0,000405] |
+| 2024 | 0,733 → 0,727 | 0,734 → 0,736 | +0,000008 | [−0,000272, +0,000348] |
+
+Høyere Brier betyr større feil. Retningsdelen er halve differansen
+mellom anslagene, kvadrert, minus halve differansen ganget med
+observert fortegn for kun OPP eller kun NED. Alle årsintervaller
+inneholdt null, også for forskjellen i retningsbidrag mot M5-spenn.
+19 av 36 måned–side-par fikk lavere Brier. I 55 av 132 tilstrekkelig
+dekkede marked–side-par falt rangeringen og begge tap steg.
+På første side økte begge tap i alle år. For ny time etter stort
+kvartersutslag i 2024 var Brier-endringen −0,000352 for NED etter
+OPP og +0,002177 for OPP etter NED. Begge intervaller omfattet null.
+
+Ved ny utstedelse på første treffstolpe og motsatt første treff i
+den nye timen traff sekvensen begge i 269 av 1 950, 148 av 2 212
+og 31 av 1 857 forløp. M5-spenn traff begge i 29, 16 og 290.
+Utvalget krever kjent framtidig vending. Overlappende beskrivelser,
+ingen handel. 29 tester, 10 920 syntetiske vinduer, 23 låste
+innganger og 10 000 parede fireukerstrekk per år. 116 stoppgrunner.
+29,9 s, kilde `11ccc6516`, SOURCE 509, FINAL 5. Siste klokker som
+H1_SCORE. Se `post_hit_h1_neutral`.
 
 ### Påvirker indikatorene den trente retningsprognosen?
 
