@@ -40,15 +40,33 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1_T75_SCORE 002 fullførte. 42 017 av 82 796
-entydige første treff, 74 færre riktige enn kontrollen. Ingen OPP-valg
-i 2022 ved entydig første treff. Retning består ikke kravene.
-Forsøket er stengt for oppskalering.
+**Nyeste kontroll.** H1_T75_PROBE 002 fullførte med avvik ved
+CPU-gjengivelse i fem modeller. I 2022 kunne ingen av utstedelsene
+oppveie det negative faste bidraget. H1_T75_SCORE 002 hadde
+74 færre riktige første retninger enn kontrollen og null OPP-valg
+i 2022. Ingen oppskalering.
 
-**Neste kontroll.** H1_T75_PROBE 002. Skill tidligere grunnrate,
-lært konstant og bidrag fra sekvensen i de seks fryste modellene.
-Følg begge utganger og differansen til modellens faktiske inndata.
-Ingen ny fasit, justering, trening, DEV eller TEST.
+**Neste kontroll.** H1_T75_REPLAY 001. Bruk de samme ti filene
+og de opprinnelige CUDA-partiene. Krev eksakt gjengivelse på
+3 640 utstedelser fordelt på seks modeller. Mål samme ni tidspunkt
+på GPU med uendret toleranse. Ingen utfallsdata eller oppdateringer.
+
+### Fast og varierende bidrag ved 0,75
+
+H1_T75_PROBE 002, kilde `2385c79a6`, SOURCE 470, FINAL 5.
+13 tester. Seks modellkall og 18 gradientmålinger på CPU på
+60,1 s. Alle 212 508 utstedelser per arm, uten utfallsdata.
+Differansen mellom OPP- og NED-logit gir retningsvalget.
+For forsøksmodellen i 2022 var grunnratebidraget −0,075224,
+lært konstant −0,000345 og høyeste bidrag fra felles tilstand
++0,072413. Maksimal differanse ble −0,003156. I 2023 og 2024
+varierte valget. Se `post_hit_h1_t75_probe`.
+
+Alle 18 retningsvalg på ni tidspunkter stemte, men fem av seks
+modeller avvek mer enn 0,00001 i minst én logit. Maksimalt avvik
+0,00002527. Alle 1 795 aktive numeriske kanaler og observerte
+koder hadde gradient til begge anslag og differansen i prøvene.
+CPU-kontrollen er UNRESOLVED. Ingen konklusjon om nytte.
 
 
 Før kontroll av inndata ble H1_T75_PROBE 001 stoppet ved binding

@@ -9,11 +9,12 @@ from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
 from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
 from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
+from gx1.audit import native_m5_post_hit_h1_t75_replay_v1 as replay
 from gx1.models.native_m5_fresh_first_v1 import FreshFirst, FreshTouch
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [score, h1, t75], ids=["m5", "h1", "h1_t75"])
+@pytest.mark.parametrize("job", [score, h1, t75, replay], ids=["m5", "h1", "h1_t75", "t75_replay"])
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -234,3 +235,16 @@ def test_h1_recheck_uses_the_preissued_close_after_the_first_touch():
     issue[2:] += score.hour.task.BAR
     with pytest.raises(ValueError, match="H1_PAIR_TIME"):
         h1.rechecks(issue, logits, z)
+
+
+def test_t75_replay_keeps_original_batches_and_distinguishes_replay_errors(monkeypatch):
+    ids, windows = replay.windows(3 * replay.a.B + 5)
+    assert len(windows) == 3 and windows[-1].stop - windows[-1].start == 5
+    assert all(sl.start <= i < sl.stop for i, sl in zip(ids, windows, strict=True))
+    with pytest.raises(ValueError, match="T75_REPLAY_BATCHES"):
+        replay.windows(replay.a.B)
+    monkeypatch.setattr(replay.parent, "verdict", lambda pages: {"stops": []})
+    pages = {"2022": {"shared": dict(exact=False, same_paths=True)}}
+    assert replay.decision(pages)["stops"] == ["2022_shared_native"]
+    pages["2022"]["shared"].update(exact=True, same_paths=False)
+    assert replay.decision(pages)["stops"] == ["2022_shared_contact"]

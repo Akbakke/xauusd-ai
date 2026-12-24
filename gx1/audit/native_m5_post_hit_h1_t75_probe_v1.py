@@ -87,21 +87,23 @@ def probe(model, raw, provider, saved, ids):
     model.eval()
     before, rng = base.a.state_arrays(model), torch.get_rng_state()
     features = {
-        k: torch.from_numpy(v).requires_grad_(v.dtype == np.float32)
+        k: torch.from_numpy(v)
+        .to(next(model.parameters()).device)
+        .requires_grad_(v.dtype == np.float32)
         for k, v in raw.items()
     }
     _, hidden = model(**features)
     head = model.readout.fresh
     logits = head(hidden[:, 0], shared=True)
-    values = logits.detach().double().numpy()
+    values = logits.detach().cpu().double().numpy()
     expected = saved[ids]
     need(
         values.shape == expected.shape == (3, 2) and np.isfinite(values).all(),
         "T75_PROBE_LOGITS",
     )
     observed = split(head, saved)
-    weights = head.weight.detach().double()
-    residual = hidden[:, 0].detach().double() @ (weights[0] - weights[1])
+    weights = head.weight.detach().cpu().double()
+    residual = hidden[:, 0].detach().cpu().double() @ (weights[0] - weights[1])
     check = residual.numpy() + observed["fixed"]
     up, down = logits.unbind(1)
     paths = {
