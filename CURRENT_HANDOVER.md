@@ -40,17 +40,20 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1_T75_PROBE 002 fullførte med avvik ved
-CPU-gjengivelse i fem modeller. I 2022 kunne ingen av utstedelsene
-oppveie det negative faste bidraget. H1_T75_SCORE 002 hadde
-74 færre riktige første retninger enn kontrollen og null OPP-valg
-i 2022. Ingen oppskalering.
+**Nyeste kontroll.** H1_T75_REPLAY 001, kilde `a0827a985`,
+SOURCE 476, FINAL 10, sju tester, 77,1 s. På CUDA var begge
+logitene identiske på alle 3 640 kontroller ved opprinnelig
+gruppestørrelse. Med tre rader og gradienter stemte alle 18
+retningsvalg og de observerte inngangsveiene. Fem av seks modeller
+avvek mer enn 0,00001 i logit, maksimalt 0,00002551. UNRESOLVED.
+Forsøksmodellen ga null OPP-valg i 2022 og 74 færre riktige
+første retninger enn kontrollen samlet. Ingen oppskalering.
 
-**Neste kontroll.** H1_T75_REPLAY 001. Bruk de samme ti filene
-og de opprinnelige CUDA-partiene. Krev eksakt gjengivelse på
-3 640 utstedelser fordelt på seks modeller. Mål samme ni tidspunkt
-på GPU med uendret toleranse. Ingen utfallsdata eller oppdateringer.
-
+**Neste kontroll.** H1_T75_REPLAY 002. Isoler antall rader fra
+innholdet på naboradene. Prøv én og tre rader uten gradient,
+deretter uendret størrelse og plass med kun tidligere nabodata.
+Ta også med minste absolutte forskjell i forhåndsberegnede
+logiter per modell uten å lese fasit. Ingen endring i toleranse.
 ### Fast og varierende bidrag ved 0,75
 
 H1_T75_PROBE 002, kilde `2385c79a6`, SOURCE 470, FINAL 5.

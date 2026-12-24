@@ -1,4 +1,4 @@
-"""Replay the preissued touch logits at their original CUDA geometry and probe size."""
+"""Check a single M5 forecast and isolate its neighbours at the original CUDA size."""
 
 import numpy as np
 import torch
@@ -8,26 +8,27 @@ from gx1.audit import native_m5_post_hit_h1_t75_probe_v1 as parent
 base, score = parent.base, parent.base.score
 h, diag, ref, read, need = parent.h, parent.diag, parent.ref, parent.read, parent.need
 boot, cuda, a = parent.boot, score.cuda, score.a
-NAME = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001"
+NAME = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002"
 ROOT = h.EVIDENCE / NAME
 PLAN, QUALIFICATION, RUNTIME = (
     score.fit.run.side(NAME, k) for k in ("PLAN", "SOURCE_QUALIFICATION", "RUNTIME")
 )
+PREVIOUS = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001"
 PARENT = dict(
-    path=str(parent.ROOT / "TERMINAL.json"),
-    sha256="bdedcfa07a18dc408365af21700ee1c55c37ad70d3a783a8289990dc1807c5fc",
+    path=str(h.EVIDENCE / PREVIOUS / "TERMINAL.json"),
+    sha256="75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70",
 )
 
 
 def protocol():
     return dict(
-        scope="Frozen CUDA replay against H1_T75_SCORE 002 and the CPU probe. No outcomes or updates.",
+        scope="Frozen CUDA inference by row and geometry. No gradients, outcomes or updates.",
         fields=parent.protocol()["fields"],
         max_logit_error=parent.protocol()["max_logit_error"],
         gate={
-            "question": "Does the failed three-row CPU replay recur on the original CUDA device, and do original-size CUDA batches reproduce the preissued forecasts exactly?",
-            "control": "Use the same six final models, ten input files and nine fixed times as H1_T75_PROBE 002. No labels. Require exact score logits throughout each original batch containing the first, middle and last issue. Separately run the same three-row gradient probes on CUDA with the unchanged tolerance, both logit paths and signed difference. Compare the observed features and gap split with CPU. Maximum 24 forwards and 18 input derivative calls. The original CPU finding stands.",
-            "stop": "Stop on nonfinite values, changed state, missing paths, changed signs, gradient probe errors above 1e-5 or any deviation on the original CUDA inference slices. Report native versus three-row replay separately. No altered probabilities, outcome access, training, selection, DEV, TEST, trading or scale.",
+            "question": "Is there a change in either frozen logit when all neighbouring issues are replaced by real earlier inputs at fixed original size and position? Does a single M5 issue keep its side?",
+            "control": "Only the ten previously bound inputs. No outcomes. Same CUDA device and weights as 001. Use the original first, middle and last issues, plus the first minimum absolute preissued UP minus DOWN logit per year and arm as an unlabeled stress check, never as a rule. Check exact input equality. At each of four positions per model use only the queried input alone, then keep its original slot and batch size with every other row from the last ready issues before this year. Also compare the same three-row probes with gradients off. Maximum 54 forwards, no derivatives.",
+            "stop": "Require exact reproduction of both logits after replacing neighbours. Record single and three-row differences separately against the unchanged 1e-5 limit, including maximum probability errors, changed directions and ties. Any failed check remains unresolved. No changes to outputs or model, selection, trading, DEV, TEST, or scale.",
         },
     )
 
@@ -42,9 +43,9 @@ def plan():
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
-    lane = base.check.closed(policy, parent.NAME, PARENT)
-    previous, cpu = read(lane["plan"]), read(lane["result"])
-    original = read(previous["parent_plan"])
+    lane = base.check.closed(policy, PREVIOUS, PARENT)
+    previous, prior = read(lane["plan"]), read(lane["result"])
+    original = read(read(previous["parent_plan"])["parent_plan"])
     need(
         work["latest_terminal"] == PARENT
         and q["name"] == NAME
@@ -62,17 +63,25 @@ def plan():
             for k in ("physical_windows_boot_id", "wsl_boot_id")
         )
         and q["first_comparison"] == program["first_comparison"]
-        and program["decade"]["h1_t75_replay_gate"] == protocol()["gate"]
+        and program["decade"]["h1_t75_isolation_gate"] == protocol()["gate"]
         and not program["launch_authority"]
         and not program["decade"]["scaling_authorized"]
         and not program["regime_robustness"]["scale_authority"]
-        and lane["result"] == program["decade"]["h1_t75_probe_evidence"]
-        and cpu["plan"] == lane["plan"]
-        and cpu["source_unchanged"]
-        and cpu["decision"] == parent.verdict(cpu["pages"])
-        and cpu["decision"]["status"] == "UNRESOLVED"
-        and previous["protocol"] == parent.protocol()
-        and previous["parent_terminal"] == parent.PARENT
+        and lane["result"] == program["decade"]["h1_t75_replay_evidence"]
+        and prior["plan"] == lane["plan"]
+        and prior["source_unchanged"]
+        and all(
+            v["exact"]
+            and v["native_error"] == 0
+            and v["same_calls"]
+            and v["same_paths"]
+            for pair in prior["pages"].values()
+            for v in pair.values()
+        )
+        and prior["decision"]["status"] == "UNRESOLVED"
+        and previous["protocol"]["gate"] == program["decade"]["h1_t75_replay_gate"]
+        and previous["parent_terminal"]["sha256"]
+        == "bdedcfa07a18dc408365af21700ee1c55c37ad70d3a783a8289990dc1807c5fc"
         and original["folds"] == previous["folds"]
         and len(previous["inputs"]) == 10
         and original["execution"]["guard_limits"] == cuda.GUARD_LIMITS
@@ -84,7 +93,7 @@ def plan():
         "T75_REPLAY_SCOPE",
     )
     diag.context.archive_verified(
-        lane["final_archive"], lane["plan"], "FINAL", name=parent.NAME
+        lane["final_archive"], lane["plan"], "FINAL", name=PREVIOUS
     )
     return dict(
         previous,
@@ -110,36 +119,61 @@ def plan():
         runtime=ref(RUNTIME),
         metadata=dict(runtime=live),
         cublas_workspace_config=":4096:8",
-        maximum_native_forwards=24,
+        maximum_native_forwards=54,
     )
 
 
-def windows(n):
-    ids = np.array([0, n // 2, n - 1])
-    parts = [s for s in a.batches(n) if ((ids >= s.start) & (ids < s.stop)).any()]
-    need(len(parts) == 3, "T75_REPLAY_BATCHES")
-    return ids, parts
+def slot(n, i):
+    start = (i // a.B) * a.B
+    return min(a.B, n - start), i - start
+
+
+def compare(actual, expected):
+    need(
+        actual.shape == expected.shape == (len(expected), 2)
+        and np.isfinite(actual).all()
+        and np.isfinite(expected).all(),
+        "T75_REPLAY_LOGITS",
+    )
+    gap = actual[:, 0] - actual[:, 1]
+    ref_gap = expected[:, 0] - expected[:, 1]
+    prob = score.blocks.prob
+    return dict(
+        rows=len(gap),
+        logit_error=float(np.max(np.abs(actual - expected))),
+        probability_error=float(np.max(np.abs(prob(actual) - prob(expected)))),
+        changed=int(np.sum(np.sign(gap) != np.sign(ref_gap))),
+        ties=int(np.sum(gap == 0)),
+        original_ties=int(np.sum(ref_gap == 0)),
+    )
 
 
 def decision(pages):
-    checked = parent.verdict(pages)
-    stops = list(checked["stops"])
+    stops = []
     for year, items in pages.items():
-        for arm, item in items.items():
-            if not item["exact"]:
-                stops.append(year + "_" + arm + "_native")
-            if not item["same_paths"]:
-                stops.append(year + "_" + arm + "_contact")
-    return dict(status="UNRESOLVED" if stops else "CONTACT_ONLY", stops=stops)
+        for arm, tests in items.items():
+            for name, item in tests.items():
+                limit = (
+                    0.0
+                    if name.startswith("neighbours")
+                    else protocol()["max_logit_error"]
+                )
+                if (
+                    item["logit_error"] > limit
+                    or item["changed"]
+                    or item["ties"]
+                    or item["original_ties"]
+                ):
+                    stops.append(f"{year}_{arm}_{name}")
+    return dict(status="UNRESOLVED" if stops else "SAMPLE_ONLY", stops=stops)
 
 
 def check_result(out, p):
-    cpu = read(p["parent_result"])
     need(
         p["protocol"] == protocol()
         and p["output_names"] == []
-        and out["native_forwards"] == p["maximum_native_forwards"] == 24
-        and out["gradient_calls"] == 18
+        and out["native_forwards"] == p["maximum_native_forwards"] == 54
+        and out["gradient_calls"] == 0
         and out["model_weights_unchanged"]
         and out["rng_unchanged"]
         and out["decision"] == decision(out["pages"])
@@ -159,23 +193,63 @@ def check_result(out, p):
         ),
         "T75_REPLAY_RESULT",
     )
-    for year, items in out["pages"].items():
-        _, parts = windows(p["folds"][year]["axis"]["rows"])
-        for arm, v in items.items():
-            ref_cpu = cpu["pages"][year][arm]
-            need(
-                v["split"] == ref_cpu["split"]
-                and v["same_paths"] == (v["paths"] == ref_cpu["paths"])
-                and v["native_rows"] == sum(s.stop - s.start for s in parts)
-                and v["exact"] == (v["native_error"] == 0.0),
-                "T75_REPLAY_MATCH",
+    sizes = dict(triple=3, single=3, single_stress=1, neighbours=3, neighbours_stress=1)
+    need(
+        set(out["pages"]) == set(score.metrics.YEARS)
+        and all(
+            set(items) == set(score.metrics.ARMS)
+            and all(
+                {k: v["rows"] for k, v in tests.items()} == sizes
+                for tests in items.values()
             )
+            for items in out["pages"].values()
+        ),
+        "T75_REPLAY_MATCH",
+    )
     return True
+
+
+@torch.no_grad()
+def isolate(model, provider, rows, history, expected, shared):
+    calls = 0
+
+    def predict(raw):
+        nonlocal calls
+        calls += 1
+        device = next(model.parameters()).device
+        _, hidden = model(**{k: torch.from_numpy(v).to(device) for k, v in raw.items()})
+        return model.readout.fresh(hidden[:, 0], shared=shared).double().cpu().numpy()
+
+    n = len(rows)
+    stress = int(np.argmin(np.abs(expected[:, 0] - expected[:, 1])))
+    ids = [0, n // 2, n - 1, stress]
+    triple = provider.gather(rows[ids[:3]], max_rows=a.B)
+    result = dict(triple=compare(predict(triple), expected[ids[:3]]))
+    single, neighbours = [], []
+    for j, i in enumerate(ids):
+        size, index = slot(n, i)
+        batch = history[-size:].copy()
+        batch[index] = rows[i]
+        alone = provider.gather(rows[i : i + 1], max_rows=a.B)
+        mixed = provider.gather(batch, max_rows=a.B)
+        need(
+            all(
+                np.array_equal(v[0], mixed[k][index])
+                and (j == 3 or np.array_equal(v[0], triple[k][j]))
+                for k, v in alone.items()
+            ),
+            "T75_REPLAY_INPUT",
+        )
+        single.append(predict(alone)[0])
+        neighbours.append(predict(mixed)[index])
+    for name, values in (("single", single), ("neighbours", neighbours)):
+        result[name] = compare(np.stack(values[:3]), expected[ids[:3]])
+        result[name + "_stress"] = compare(np.stack(values[3:]), expected[ids[3:]])
+    return result, calls
 
 
 def measure(p, guard):
     a.reset()
-    cpu = read(p["parent_result"])["pages"]
     provider = base.check.load_provider(p, "archive", guard)
     pairs = {y: score.restore(p, guard, provider, y)[0] for y in score.metrics.YEARS}
     device = cuda.core.future_cuda_seed_and_runtime(
@@ -194,35 +268,21 @@ def measure(p, guard):
             and np.array_equal(issue, saved["issue"]),
             "T75_REPLAY_TIME",
         )
-        ids, parts = windows(len(rows))
-        raw = provider.gather(rows[ids], max_rows=a.B)
+        history = np.flatnonzero(provider.input_ready[: rows[0]])[-a.B :]
+        need(
+            len(history) == a.B and (provider.issue_ns[history] < issue[0]).all(),
+            "T75_REPLAY_HISTORY",
+        )
         pages[y] = {}
         for arm, key in zip(score.metrics.ARMS, score.train.KEYS, strict=True):
             model = pairs[y].pop(key).to(device).eval()
             before = a.state_arrays(model)
             expected = saved[arm + "_fresh"]
-            errors = []
-            with torch.no_grad():
-                for sl in parts:
-                    result, n = score.forecast(
-                        model,
-                        provider,
-                        rows[sl],
-                        a.clock(issue[sl]),
-                        shared=key == "sequence",
-                    )
-                    calls += n
-                    errors.append(float(np.max(np.abs(result["fresh"] - expected[sl]))))
-            item = parent.probe(model, raw, provider, expected, ids)
-            calls += 1
-            a.bookend(model, before)
-            item.update(
-                exact=max(errors) == 0.0,
-                native_error=max(errors),
-                native_rows=sum(s.stop - s.start for s in parts),
-                same_paths=item["paths"] == cpu[y][arm]["paths"],
+            pages[y][arm], n = isolate(
+                model, provider, rows, history, expected, key == "sequence"
             )
-            pages[y][arm] = item
+            calls += n
+            a.bookend(model, before)
             del model, before
     need(
         torch.equal(rng[0], torch.get_rng_state())
@@ -234,7 +294,7 @@ def measure(p, guard):
         pages=pages,
         decision=decision(pages),
         native_forwards=calls,
-        gradient_calls=18,
+        gradient_calls=0,
         model_weights_unchanged=True,
         rng_unchanged=True,
         optimizer_updates=0,

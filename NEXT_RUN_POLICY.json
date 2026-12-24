@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_20261224_002/TERMINAL.json",
-        "sha256": "bdedcfa07a18dc408365af21700ee1c55c37ad70d3a783a8289990dc1807c5fc"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
+        "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
       },
       "latest_terminal_evidence_gaps": [
-        "CPU input sensitivities do not yet confirm an accurate score replay on all endpoints. No feature utility or direction improvement proven.",
-        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
+        "Three-row CUDA probes still exceed 1e-5 in five models. Sensitivity to neighbouring inputs and single-issue replay is unresolved.",
+        "No independent confirmation or evidence of net value."
       ],
-      "latest_terminal_evidence_scope": "H1_T75_PROBE 002. For the same six endpoints, separate the prior, bias and feature contributions. All 18 sampled directions unchanged. Five of six CPU comparisons above 1e-5. No outcome arrays, updates, selection or authorization.",
+      "latest_terminal_evidence_scope": "H1_T75_REPLAY 001. All 3640 original CUDA logit pairs exact, all sampled signs and paths match. No outcome data or model change.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_h1_t75_probe",
+      "latest_terminal_role": "paired_passage_post_hit_h1_t75_replay",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -15184,6 +15184,51 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_h1_t75_replay_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/CLAIM.json",
+          "sha256": "0bf0a26c40f27d86be8597948590a00a83f09862617c45f07dd6f57804974130"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_CUDA_PREFLIGHT.json",
+          "sha256": "ad8306c165e4e0577329f6aa7808ff20994ca351dedceb4cd31db1b86a1a5cc3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_FINAL.receipt.json",
+          "sha256": "fddcb4456437cb7d07c79196029b0d9ff94aff450569293d32a593ab5793a7d5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PLAN.json",
+          "sha256": "5b9fb58ff24d9bc3b2b3d8eb6191d0b9fc28408980da301d9f78cd95c307a495"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PREFLIGHT.json",
+          "sha256": "954ce090c7d31e3510f71ea8e1f6cb24031569178dfd81ea613f84586c040dfc"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "951aba6989287b4c92d2e4ada131f0db21f10feb56f65a4c8abc37383a14cf45"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/RESULT.json",
+          "sha256": "3b1be7da836ead2943215927c4c749f0da6e5642319fa518ca85c8b6ccb437ae"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE.receipt.json",
+          "sha256": "4fe437f60a90428483d36dc644b281417b0ea07045c8ad66df0b1931706e3ff6"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
+          "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_h1_t75_score_20261224_001": {
         "TEST_authorized": false,
         "claim": {
@@ -24431,7 +24476,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_REPLAY 001. Reconcile the CPU replay discrepancy using only the exact preissued scores, ten inputs and original CUDA size and device. Keep the three-row check and 1e-5 tolerance. No change to weights, outcomes, thresholds, training or scale.",
+      "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24558,7 +24603,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_REPLAY 001. Reconcile the CPU replay discrepancy using only the exact preissued scores, ten inputs and original CUDA size and device. Keep the three-row check and 1e-5 tolerance. No change to weights, outcomes, thresholds, training or scale.",
+        "current_milestone": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -24904,6 +24949,11 @@
               "question": "Do the two direct marginal touch heads receive the exact full hourly targets on every M5 representation without changing any original result or the random stream?",
               "stop": "Fail on mismatch, nonfinite, missing class, unverified clocks or support, masked contribution, absence of a supported endpoint gradient on either logit, initial hidden gradient not zero, gradient error above 1e-6 or guard violation. No updates, fitting, selection, scaling, DEV, TEST or trading."
             },
+            "h1_t75_isolation_gate": {
+              "control": "Only the ten previously bound inputs. No outcomes. Same CUDA device and weights as 001. Use the original first, middle and last issues, plus the first minimum absolute preissued UP minus DOWN logit per year and arm as an unlabeled stress check, never as a rule. Check exact input equality. At each of four positions per model use only the queried input alone, then keep its original slot and batch size with every other row from the last ready issues before this year. Also compare the same three-row probes with gradients off. Maximum 54 forwards, no derivatives.",
+              "question": "Is there a change in either frozen logit when all neighbouring issues are replaced by real earlier inputs at fixed original size and position? Does a single M5 issue keep its side?",
+              "stop": "Require exact reproduction of both logits after replacing neighbours. Record single and three-row differences separately against the unchanged 1e-5 limit, including maximum probability errors, changed directions and ties. Any failed check remains unresolved. No changes to outputs or model, selection, trading, DEV, TEST, or scale."
+            },
             "h1_t75_mechanics_gate": {
               "change": "Use H1_T75_INITIAL on the reduced symmetric 0.75 H1 ATR distance with both-event Brier divided by 2 x nominal 256 and unchanged three native losses. Only detach vs shared differs within each pair. All three earlier TRAIN prefixes, both arms in one capped job per phase.",
               "checks": "Match F22W, F23W, F24W supports and original AdamW control. Require supervised cases on all four updates, both marginal weight rows active, separate clipping, identical first update, additional shared gradients on updates 2 through 4, contact on all 16 specialist groups at step 3, original detached digests including RNG and optimizer at 2 and 4. Reload the paired checkpoint at 2 in a new process and require exact reproduction of updates 3 and 4 and final states on all six models.",
@@ -24919,6 +24969,10 @@
               "control": "Use the six final endpoints and preissued H1_T75_SCORE 002 logits only. No labels. On each full issue axis split the signed UP minus DOWN logit gap into frozen prior, learned bias and residual feature contribution. Verify on first, middle and last M5 inputs of each later TRAIN year against the head weights, reproduce both logits within 1e-5 and the same strict ranking. Trace both logits and their difference separately through all active numeric columns, timeframes and observed categorical rows. Use the same forward in both arms and allow derivatives through the detached head for attribution only.",
               "question": "At the fixed 0.75 distance, does the observed one-sided ranking come from a fixed gap between the two intercepts, from the shared state contribution, or from missing input paths?",
               "stop": "Flag any absent path, call mismatch, replay error, nonfinite value or changed state. A fixed contribution dominates the sign only if it offsets every residual on the axis. Report unchanged fields separately. Input sensitivity does not establish utility. No changes to forecasts, no thresholds or fitting, selection, scaling, DEV, TEST or trading."
+            },
+            "h1_t75_replay_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/RESULT.json",
+              "sha256": "3b1be7da836ead2943215927c4c749f0da6e5642319fa518ca85c8b6ccb437ae"
             },
             "h1_t75_replay_gate": {
               "control": "Use the same six final models, ten input files and nine fixed times as H1_T75_PROBE 002. No labels. Require exact score logits throughout each original batch containing the first, middle and last issue. Separately run the same three-row gradient probes on CUDA with the unchanged tolerance, both logit paths and signed difference. Compare the observed features and gap split with CPU. Maximum 24 forwards and 18 input derivative calls. The original CPU finding stands.",
@@ -70474,6 +70528,79 @@
             },
             "reason": "ORDER_HOST_REF_CANONICAL_PATH before plan publication. Old H1_SCORE root refused. No model inputs or updates."
           },
+          "post_hit_h1_t75_replay": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/CLAIM.json",
+              "sha256": "0bf0a26c40f27d86be8597948590a00a83f09862617c45f07dd6f57804974130"
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_CUDA_PREFLIGHT.json",
+              "sha256": "ad8306c165e4e0577329f6aa7808ff20994ca351dedceb4cd31db1b86a1a5cc3"
+            },
+            "decision": {
+              "status": "UNRESOLVED",
+              "stops": [
+                "up_2022_shared_replay",
+                "up_2023_control_replay",
+                "up_2023_shared_replay",
+                "up_2024_control_replay",
+                "up_2024_shared_replay",
+                "down_2022_shared_replay",
+                "down_2023_control_replay",
+                "down_2023_shared_replay",
+                "down_2024_control_replay",
+                "down_2024_shared_replay",
+                "difference_2022_shared_replay",
+                "difference_2023_control_replay",
+                "difference_2023_shared_replay",
+                "difference_2024_control_replay",
+                "difference_2024_shared_replay"
+              ]
+            },
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_FINAL.receipt.json",
+              "sha256": "fddcb4456437cb7d07c79196029b0d9ff94aff450569293d32a593ab5793a7d5"
+            },
+            "final_members": 10,
+            "gradient_calls": 18,
+            "independent_confirmation": false,
+            "maximum_three_row_error": 2.5510787963867188e-05,
+            "native_forwards": 24,
+            "optimizer_updates": 0,
+            "pairs_exact": 3640,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PLAN.json",
+              "sha256": "5b9fb58ff24d9bc3b2b3d8eb6191d0b9fc28408980da301d9f78cd95c307a495"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PREFLIGHT.json",
+              "sha256": "954ce090c7d31e3510f71ea8e1f6cb24031569178dfd81ea613f84586c040dfc"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "951aba6989287b4c92d2e4ada131f0db21f10feb56f65a4c8abc37383a14cf45"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/RESULT.json",
+              "sha256": "3b1be7da836ead2943215927c4c749f0da6e5642319fa518ca85c8b6ccb437ae"
+            },
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE.receipt.json",
+              "sha256": "4fe437f60a90428483d36dc644b281417b0ea07045c8ad66df0b1931706e3ff6"
+            },
+            "source_commit": "a0827a985960cfc16eb98d332a9435ebd78867e5",
+            "source_members": 476,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
+              "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
+            },
+            "test_data_used": false,
+            "three_row_endpoints_outside_tolerance": 5,
+            "unchanged_probe_sides": 18,
+            "wall_seconds": 77.1394159320007
+          },
           "post_hit_h1_t75_score": {
             "bounds": {
               "direction_vs_control": {
@@ -90493,7 +90620,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -91895,16 +92022,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_20261224_002/TERMINAL.json",
-      "sha256": "bdedcfa07a18dc408365af21700ee1c55c37ad70d3a783a8289990dc1807c5fc"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
+      "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
     },
     "latest_terminal_evidence_gaps": [
-      "CPU input sensitivities do not yet confirm an accurate score replay on all endpoints. No feature utility or direction improvement proven.",
-      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
+      "Three-row CUDA probes still exceed 1e-5 in five models. Sensitivity to neighbouring inputs and single-issue replay is unresolved.",
+      "No independent confirmation or evidence of net value."
     ],
-    "latest_terminal_evidence_scope": "H1_T75_PROBE 002. For the same six endpoints, separate the prior, bias and feature contributions. All 18 sampled directions unchanged. Five of six CPU comparisons above 1e-5. No outcome arrays, updates, selection or authorization.",
+    "latest_terminal_evidence_scope": "H1_T75_REPLAY 001. All 3640 original CUDA logit pairs exact, all sampled signs and paths match. No outcome data or model change.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_h1_t75_probe",
+    "latest_terminal_role": "paired_passage_post_hit_h1_t75_replay",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -91917,7 +92044,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_REPLAY 001. Reconcile the CPU replay discrepancy using only the exact preissued scores, ten inputs and original CUDA size and device. Keep the three-row check and 1e-5 tolerance. No change to weights, outcomes, thresholds, training or scale.",
+    "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -92240,7 +92367,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -101775,6 +101902,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_20261224_002/TERMINAL.json",
       "sha256": "bdedcfa07a18dc408365af21700ee1c55c37ad70d3a783a8289990dc1807c5fc"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_t75_replay_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/CLAIM.json",
+      "sha256": "0bf0a26c40f27d86be8597948590a00a83f09862617c45f07dd6f57804974130"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_CUDA_PREFLIGHT.json",
+      "sha256": "ad8306c165e4e0577329f6aa7808ff20994ca351dedceb4cd31db1b86a1a5cc3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_FINAL.receipt.json",
+      "sha256": "fddcb4456437cb7d07c79196029b0d9ff94aff450569293d32a593ab5793a7d5"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PLAN.json",
+      "sha256": "5b9fb58ff24d9bc3b2b3d8eb6191d0b9fc28408980da301d9f78cd95c307a495"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_PREFLIGHT.json",
+      "sha256": "954ce090c7d31e3510f71ea8e1f6cb24031569178dfd81ea613f84586c040dfc"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "951aba6989287b4c92d2e4ada131f0db21f10feb56f65a4c8abc37383a14cf45"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/RESULT.json",
+      "sha256": "3b1be7da836ead2943215927c4c749f0da6e5642319fa518ca85c8b6ccb437ae"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001_SOURCE.receipt.json",
+      "sha256": "4fe437f60a90428483d36dc644b281417b0ea07045c8ad66df0b1931706e3ff6"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
+      "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
     },
     "training_authorized": false
   },
@@ -114699,14 +114871,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_REPLAY 001. Reconcile the CPU replay discrepancy using only the exact preissued scores, ten inputs and original CUDA size and device. Keep the three-row check and 1e-5 tolerance. No change to weights, outcomes, thresholds, training or scale.",
+  "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

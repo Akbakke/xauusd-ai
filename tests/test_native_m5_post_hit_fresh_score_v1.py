@@ -237,14 +237,58 @@ def test_h1_recheck_uses_the_preissued_close_after_the_first_touch():
         h1.rechecks(issue, logits, z)
 
 
-def test_t75_replay_keeps_original_batches_and_distinguishes_replay_errors(monkeypatch):
-    ids, windows = replay.windows(3 * replay.a.B + 5)
-    assert len(windows) == 3 and windows[-1].stop - windows[-1].start == 5
-    assert all(sl.start <= i < sl.stop for i, sl in zip(ids, windows, strict=True))
-    with pytest.raises(ValueError, match="T75_REPLAY_BATCHES"):
-        replay.windows(replay.a.B)
-    monkeypatch.setattr(replay.parent, "verdict", lambda pages: {"stops": []})
-    pages = {"2022": {"shared": dict(exact=False, same_paths=True)}}
-    assert replay.decision(pages)["stops"] == ["2022_shared_native"]
-    pages["2022"]["shared"].update(exact=True, same_paths=False)
-    assert replay.decision(pages)["stops"] == ["2022_shared_contact"]
+def test_t75_replay_separates_tail_size_neighbours_ties_and_swaps():
+    n = 3 * replay.a.B + 5
+    assert replay.slot(n, n - 1) == (5, 4)
+    assert replay.slot(n, replay.a.B) == (replay.a.B, 0)
+    a = np.array([[1e-6, 0.0]])
+    sample = replay.compare(a + 1e-7, a)
+    assert 0 < sample["probability_error"] < 1e-7
+    item = dict(single=sample, neighbours=sample)
+    pages = {"2022": {"shared": item}}
+    assert replay.decision(pages)["stops"] == ["2022_shared_neighbours"]
+    item["neighbours"] = replay.compare(a, a)
+    assert not replay.decision(pages)["stops"]
+    for other in (-a, a * 0, a + 2e-5):
+        item["single"] = replay.compare(other, a)
+        assert replay.decision(pages)["stops"] == ["2022_shared_single"]
+    with pytest.raises(ValueError, match="T75_REPLAY_LOGITS"):
+        replay.compare(a * np.nan, a)
+
+
+def test_t75_replay_uses_only_earlier_neighbours_and_the_closest_pair():
+    torch = replay.torch
+    b = replay.a.B
+    rows = np.arange(b, 3 * b + 5)
+    history = np.arange(b)
+    calls = []
+
+    class Provider:
+        def gather(self, indices, *, max_rows):
+            assert len(indices) <= max_rows == b
+            calls.append(indices.copy())
+            return dict(x=indices[:, None, None])
+
+    class Identity(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.stub = torch.nn.Parameter(torch.zeros(1))
+
+        def forward(self, x):
+            assert not torch.is_grad_enabled()
+            return None, x
+
+        @property
+        def readout(self):
+            return self
+
+        def fresh(self, x, shared):
+            return torch.cat([x - b - 7.25, torch.zeros_like(x)], dim=1)
+
+    expected = np.column_stack([rows - b - 7.25, np.zeros(len(rows))])
+    tests, n = replay.isolate(Identity().eval(), Provider(), rows, history, expected, True)
+    assert n == len(calls) == 9 and all(x["logit_error"] == 0 for x in tests.values())
+    for i, batch in zip((0, len(rows) // 2, len(rows) - 1, 7), calls[2::2], strict=True):
+        size, index = replay.slot(len(rows), i)
+        assert len(batch) == size and batch[index] == rows[i]
+        assert np.all(np.delete(batch, index) < rows[0])
