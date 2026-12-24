@@ -25151,7 +25151,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Predefine a paired comparison of the frozen score with the sign of the preceding hour on the same 0.75 H1 ATR firsts. Reuse the exact clocks, quantify accuracy, both recalls and turns at M5 reassessment by year, pooled and in 2024 with paired four-week blocks. Keep the historical reference separate from training. No threshold search, refit, scaling, DEV, TEST or trading.",
+      "next_action": "H1_T75_TURNS 001. Pair frozen shared calls with trailing-hour direction at identical firsts and at reissued M5 forecasts at the first hit. Check both legs, continuation and reversal by year, all 36 months and matched four-week uncertainty. No training, new predictions, reorientation, scaling, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25278,7 +25278,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Predefine a paired comparison of the frozen score with the sign of the preceding hour on the same 0.75 H1 ATR firsts. Reuse the exact clocks, quantify accuracy, both recalls and turns at M5 reassessment by year, pooled and in 2024 with paired four-week blocks. Keep the historical reference separate from training. No threshold search, refit, scaling, DEV, TEST or trading.",
+        "current_milestone": "H1_T75_TURNS 001. Pair frozen shared calls with trailing-hour direction at identical firsts and at reissued M5 forecasts at the first hit. Check both legs, continuation and reversal by year, all 36 months and matched four-week uncertainty. No training, new predictions, reorientation, scaling, DEV, TEST or trading.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -25745,6 +25745,13 @@
               "input": "For each frozen 2022, 2023 and 2024 later TRAIN issue use exactly 13 consecutive M5 closes t-60 through t. Define positive and negative semivariances as sums of squared log returns on each side, V as their sum and S as their difference divided by V. Holes and zero V have no S. Count all exclusions. No frequency, sign, lookback or cutoff tuning.",
               "question": "Does the balance of squared positive versus negative past returns contain directional information beyond the past net move, realized variance, closed D1 directional context and the frozen shared probability gap?",
               "stop": "Require both conditional correlations to have a common nonzero sign in each year and pooled. Two-sided 95 percent block intervals must exclude zero on that side for both outcomes pooled and in 2024. Require every endpoint. No subgroup selection or reorientation. Insufficient support or singularity is unresolved. A passing association allows only design of a separate matched test. Reused development data, no training, threshold search, scale, DEV, TEST or trading."
+            },
+            "h1_t75_turns_gate": {
+              "checks": "Compare correct calls, both recalls and matched wins and losses. Use shared minus net, 10000 common four-week UTC moving-block resamples within year with seed 20261221. Assign each pair to its origin week. Report 95 percent intervals per year and pooled. Retain 36 months, 50 contexts and prior ranking, bias and calibration readouts. Reconcile exact counts against months and the original rolling pairs. No subgroup search.",
+              "input": "Keep all 2022, 2023 and 2024 later TRAIN clocks, 0.75 H1 ATR14, 12 future M5 bars per issue, the full-day purge and 13 consecutive closed M5 prices through each issue. Reproduce the 81,905 matched firsts and raw recheck counts before interpretation. Zero score is a miss. Incomplete, neither and same-bar firsts have no direction.",
+              "links": "At the close of the M5 bar of the first touch use the forecast already issued there and its new hour. Match exact time in the same year. Require valid history and an unambiguous first at both ends to score a pair. Count excluded origins and distinct second clocks. Report continuation and opposite first separately, both orders and both correct. No selection by prediction. These are overlapping outcome-conditioned pairs.",
+              "question": "Does the frozen equal-start shared touch gap beat the sign of the trailing hour on matched unique firsts and on capturing both legs at a rolling reassessment? First point estimates already seen. One descriptive comparison, no model selection.",
+              "stop": "A descriptive advantage requires positive lower 95 percent bounds on both first accuracy and both-correct turns pooled and in 2024, no loss on either recall, either turn order or continuations there, and correct calls on each side every year. Require every endpoint on at least 100 outcomes over eight weeks in each year and no empty resample, otherwise unresolved. Count zero correct as failure even when precision is undefined. No tuning, training, scale, DEV, TEST or trading."
             },
             "h1_touch_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
@@ -94262,7 +94269,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Predefine a paired comparison of the frozen score with the sign of the preceding hour on the same 0.75 H1 ATR firsts. Reuse the exact clocks, quantify accuracy, both recalls and turns at M5 reassessment by year, pooled and in 2024 with paired four-week blocks. Keep the historical reference separate from training. No threshold search, refit, scaling, DEV, TEST or trading.",
+    "next_action": "H1_T75_TURNS 001. Pair frozen shared calls with trailing-hour direction at identical firsts and at reissued M5 forecasts at the first hit. Check both legs, continuation and reversal by year, all 36 months and matched four-week uncertainty. No training, new predictions, reorientation, scaling, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -117764,7 +117771,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Predefine a paired comparison of the frozen score with the sign of the preceding hour on the same 0.75 H1 ATR firsts. Reuse the exact clocks, quantify accuracy, both recalls and turns at M5 reassessment by year, pooled and in 2024 with paired four-week blocks. Keep the historical reference separate from training. No threshold search, refit, scaling, DEV, TEST or trading.",
+  "next_action": "H1_T75_TURNS 001. Pair frozen shared calls with trailing-hour direction at identical firsts and at reissued M5 forecasts at the first hit. Check both legs, continuation and reversal by year, all 36 months and matched four-week uncertainty. No training, new predictions, reorientation, scaling, DEV, TEST or trading.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

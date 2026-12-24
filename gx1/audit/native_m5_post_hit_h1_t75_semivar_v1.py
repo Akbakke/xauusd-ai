@@ -184,6 +184,7 @@ def fold(p, guard, key, file, t, prices, m5, scale, reference):
         issue=issue, years=np.full(len(rows), int(key)), valid=history["valid"], ready=history["ready"],
         imbalance=history["imbalance"], net=history["net"], shared=gap, controls=controls,
         first=2 * side - 1, touch=net_touch, known=known, full=full,
+        lead=np.where(known, np.where(side == 1, z["first"][:, 0], z["first"][:, 1]), 0),
     ), masks
 
 

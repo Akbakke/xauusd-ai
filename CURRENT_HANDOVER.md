@@ -114,12 +114,14 @@ og med OPP-treff minus NED-treff på 193 864 komplette timer
 år. Behold funnet i `post_hit_h1_t75_semivar`. Ingen innføring
 eller tilpasning av dette målet.
 
-**Neste steg.** Forhåndsbind paret sammenligning av den fryste
-modellen med retningen siste time på samme førstetreff. Mål
-treff, hvor mye av hver retning som fanges og vendinger ved ny
-M5-vurdering. Beregn usikkerhet med felles fireukersblokker
-innen år, vis 2024 separat. Ingen trening, terskelsøk eller
-oppskalering. Krev egen engangsplan og fersk vertskontroll.
+**Neste steg.** H1_T75_TURNS 001. Kontroll av de samme 81 905
+førstetreffene og av to prognoser fra ulike M5-sluttkurser. Ved
+første grense bruker vi den allerede utstedte prognosen derfra
+med sin egen time. Krev dekning ved begge tidspunkter. Mål også
+fortsettelse. Årsvis og samlet usikkerhet med felles fireukersblokker
+etter første tidspunkt. Se `h1_t75_turns_gate`. Sju tester og 22
+filbindinger bekreftet. Egen engangsplan og fersk vertskontroll før
+måling. Ingen trening eller oppskalering.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
