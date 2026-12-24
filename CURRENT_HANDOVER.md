@@ -40,15 +40,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1T75W og H1T75C besto. Begge utgangene
-endret seg ved hvert steg. Kald gjenopptakelse stemte i alle tre
-delinger. Verifisert fysisk oppstart nr. 114 på gx1-3090.
+**Nyeste kontroll.** H1T7523R 001 er fullført og lukket. Begge
+delingene før 2022 og 2023 startet fra H1_T75_INITIAL. Kontrollarmen
+stemte mot F22R og F23R i alle 830 steg og ved tre årsgrenser.
+212 326 radbesøk per arm, 1 660 oppdateringer samlet. Begge mål
+ble oppdatert i hvert steg. Kilde og sluttarkiv verifisert.
+Ingen måling av nye prognoser på senere år ennå.
 
-**Neste kontroll.** H1T7523R 001 og deretter H1T7524R 001.
-Én matchet TRAIN-epoke per deling og arm fra H1_T75_INITIAL.
-Kontroller mot F22R, F23R og F24R i alle steg og ved hvert årsskifte.
-Fast 0,75 fra M5-sluttkurs. Ingen justering underveis. Deretter
-senere TRAIN-år etter kravene i `h1_t75_fit_gate`. Ingen DEV eller TEST.
+**Neste kontroll.** H1T7524R 001 fra samme fryste oppstart.
+Én matchet TRAIN-epoke på 2021–2023. Kontroller mot F24R i alle
+831 steg per arm og ved hvert årsskifte. Fast 0,75 H1-ATR fra
+M5-sluttkurs. Deretter måling på senere TRAIN-år etter kravene
+i `h1_t75_fit_gate`. Ingen DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
