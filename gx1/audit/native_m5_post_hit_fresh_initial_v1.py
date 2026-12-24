@@ -67,8 +67,8 @@ def bound_plan(job, prev, tag):
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["protocol"] == job.protocol()
         and (
-            tag != "h1_touch"
-            or q["protocol"]["gate"] == program["decade"]["h1_touch_initial_gate"]
+            tag not in ("h1_touch", "h1_t75")
+            or q["protocol"]["gate"] == program["decade"][tag + "_initial_gate"]
         )
         and q["cases_passed"] > 0
         and not q["real_models_or_data_loaded"]
@@ -166,8 +166,8 @@ def bound_plan(job, prev, tag):
         inputs=dict(base["inputs"], fresh=fresh),
         pages=result["pages"],
         maximum_native_forwards=1664,
-        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch") else {}),
-        **({"touch": True} if tag == "h1_touch" else {}),
+        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch", "h1_t75") else {}),
+        **({"touch": True} if tag in ("h1_touch", "h1_t75") else {}),
     )
 
 
@@ -558,7 +558,7 @@ def measure(p, guard):
             arms[key]["years"][y] = row
             calls += row["batches"]
             stage = (
-                "H1_TOUCH_INITIAL"
+                p["name"].split("POST_HIT_")[1].rsplit("_", 2)[0]
                 if touch
                 else "H1_INITIAL"
                 if p.get("allow_masked")

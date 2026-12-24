@@ -202,3 +202,36 @@ def test_fresh_touch_rejects_missing_class_partial_mask_and_bad_observations():
         touch_brier(
             torch.tensor([[math.inf, 0]]), torch.tensor([[1, 1]]), nominal_batch_rows=1
         )
+
+
+def test_t75_exact_endpoints_same_bar_and_incomplete_clock():
+    import numpy as np
+    from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1
+    from tests.test_native_m5_rolling_hour_v1 import B, path
+
+    t, prices = path(65)
+    rows = np.arange(0, 65, 13)
+    atr = np.full(len(t), 2.0)
+    prices[1, 1], prices[12, 2] = 101.5, 98.5
+    prices[26, 1] = 102.0  # +65 for the quiet row, issue bar for the next.
+    atr[26] = 4.0
+    prices[29, 1:3] = [103.0, 97.0]
+    prices[51, 2] = 98.0
+    prices[53, 1] = 102.0
+    t[54:] += B
+    cutoff = int(t[-1] + B)
+    z = h1.old.task.targets(t, prices, rows, atr[rows], cutoff=cutoff)
+    args = t, prices, rows, atr, cutoff
+    labels, audit = h1.t75(*args, z)
+    assert labels.tolist() == [[1, 1], [0, 0], [1, 1], [0, 1], [-1, -1]]
+    assert audit["full_states"] == [1, 0, 1, 1, 0, 1]
+    assert audit["added_up"] == audit["added_down"] == audit["added_either"] == 2
+    assert audit["unique_first"] == 2 and audit["incomplete"] == 1
+    assert z["first"][0].tolist() == [0, 0]
+    z["first"][3, 1] = 11
+    with pytest.raises(ValueError, match="TOUCH75_INCLUSION"):
+        h1.t75(*args, z)
+    z["first"][3, 1] = 12
+    z["seen"][0, 0] = False
+    with pytest.raises(ValueError, match="TOUCH75_COVERAGE"):
+        h1.t75(*args, z)

@@ -151,11 +151,48 @@ def plan():
     )
 
 
-def measure(p, guard, *, touch=None):
+def t75(t, prices, rows, atr, cutoff, z):
+    """Compare 0.75 with 1.00 closed H1 ATR at the very same M5 issues."""
+    from gx1.audit import native_m5_post_hit_h1_touch_v1 as touch
+
+    distance = 0.75 * atr
+    new = old.task.targets(t, prices, rows, distance[rows], cutoff=cutoff)
+    need(
+        all(np.array_equal(z[k], new[k]) for k in ("opened", "seen")),
+        "TOUCH75_COVERAGE",
+    )
+    for k in ("first", "observed"):
+        hit = z[k] > 0
+        need(
+            np.all((new[k][hit] > 0) & (new[k][hit] <= z[k][hit])),
+            "TOUCH75_INCLUSION",
+        )
+    check = v.h1_expected(
+        new, rows, t[rows], prices, distance, slice(None), count_events=True
+    )
+    unique = len(check["multiplicity"])
+    need(unique == int((old.sides(new) >= 0).sum()), "TOUCH75_SUPPORT")
+    labels = touch.targets(new, rows, prices, distance)
+    full = z["seen"].all(1)
+    before, after = z["first"][full] > 0, labels[full] > 0
+    up, down = (after & ~before).sum(0)
+    return labels, dict(
+        target_sha256=v.r.w.digest(new),
+        full_states=check["full_states"],
+        added_up=int(up),
+        added_down=int(down),
+        added_either=int((after.any(1) & ~before.any(1)).sum()),
+        unique_first=unique,
+        incomplete=int((~full).sum()),
+    )
+
+
+def measure(p, guard, *, touch=None, relabel=None):
+    need(relabel is None or touch is not None, "H1_PREFIX_RELABEL")
     old.torch.set_num_threads(1)
     t, prices, m5 = old.moves.size_source(p, guard)
     atr, closed, _ = scale.checked_h1(t, prices)
-    annual, parts = {}, []
+    annual, parts, comparison = {}, [], {}
     for key, axis in sorted(p["axes"].items()):
         rows = np.arange(
             axis["first_source_row"], axis["last_source_row"] + 1, dtype=np.int64
@@ -178,7 +215,6 @@ def measure(p, guard, *, touch=None):
         full = z["seen"].all(1)
         i = rows[full]
         bars = i[:, None] + np.arange(1, 13)
-        parts.append(side if touch is None else touch.targets(z, rows, prices, atr))
         span = np.maximum(prices[i, 3], prices[bars, 1].max(1)) - np.minimum(
             prices[i, 3], prices[bars, 2].min(1)
         )
@@ -191,9 +227,18 @@ def measure(p, guard, *, touch=None):
             same_close=int((age == 0).sum()),
             max_age_ns=int(age.max()),
         )
+        if relabel is None:
+            parts.append(side if touch is None else touch.targets(z, rows, prices, atr))
+        else:
+            labels, audit = relabel(t, prices, rows, atr, cutoff, z)
+            comparison[key] = dict(audit, quiet=annual[key]["local_flat"])
+            parts.append(labels)
     if touch is not None:
         need(annual == read(p["reference_result"])["annual"], "TOUCH_YEAR_REPLAY")
-    return old.finish(p, guard, t, annual, parts, touch=touch)
+    out = old.finish(p, guard, t, annual, parts, touch=touch)
+    if relabel is not None:
+        out["comparison"] = comparison
+    return out
 
 
 if __name__ == "__main__":

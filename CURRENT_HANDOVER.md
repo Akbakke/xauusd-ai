@@ -32,16 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1TOUCHW og H1TOUCHC](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-besto alle tre delinger. Begge vektradene ble oppdatert hver gang.
-En ny prosess gjenskapte steg 3 og 4 og samtlige sluttilstander
-eksakt. Senere retningsverdi for de to utgangene er fortsatt ukjent.
+**Nyeste kontroll.** H1TOUCH23R 001 ved 1,00 H1-ATR ble stoppet
+av maskinvakten ved manglende telemetri. Stoppkvitteringen er arkivert.
+Brukeren vil starte på nytt med lavere grenser. 1,00-serien er lukket
+uten samlet resultat. Ikke start H1TOUCH24R eller bruk delvektene.
 
-**Neste kontroll.** H1TOUCH23R 001 og deretter H1TOUCH24R 001.
-Fra H1_TOUCH_INITIAL, én matchet epoke per deling. Bruk uendrede
-F22R, F23R og F24R som kontroller. Kravene i `h1_touch_fit_gate`
-er felles for alle tre før første oppdatering. Stopp ved avvik.
-Ingen oppskalering, valg av mellomvekter, DEV eller TEST.
+**Neste kontroll.** [H1_T75 001](gx1/audit/native_m5_post_hit_h1_t75_v1.py)
+ved ±0,75 H1-ATR fra hver M5-sluttkurs. Bare avstanden endres.
+Kontroller 1,00 og 0,75 samtidig på de tre tidligere TRAIN-delene.
+Egen INITIAL, WARM og COLD før trening fra opprinnelige starter.
+Krev senere at begge prognosene tilfører retning utover aktivitet.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -93,6 +93,30 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Justerte grenser for den neste timen
+
+Brukeren ba 24.12 om mindre selektive grenser og ny trening. Vi
+valgte 0,75 før opptelling. Ved hver kvalifiserte M5-sluttkurs
+måler vi OPP og NED hver for seg. Behold også entydig første
+treff og nye vurderinger av motsatt bevegelse. Ønsket er egne
+sannsynligheter for OPP, NED, lokalt rolig marked og vending
+underveis. Dagens to utganger alene gir bare de to første.
+
+2024, 67 847 komplette timer. Ved 1,00 H1-ATR var det 17 067 med
+minst ett treff, 40 803 med merkbart spenn uten treff og 9 977
+med samlet spenn under 0,50 H1-ATR. De siste to gruppene utgjorde
+til sammen 50 780. Lokal ro måles fortsatt med full H1-ATR.
+Skillet er viktig også ved en retur til startkursen.
+
+H1TOUCH23R 001 ble stoppet 05.46.16 UTC etter tidsavbrudd på 2 s
+mot telemetribroen. To verifiserte målinger i etterkant tok 566 ms
+hver. Ingen svekkelse av vakt. Kilde `1459b47d6`, SOURCE 487.
+`GUARD_STOP.json` med status FAILED_CONSUMED og 14 arkivmedlemmer.
+To årsfiler ble kontrollert mot tilstandshash for steg 276 og 277
+i hver sin deling. Siste loggførte steg i den andre var 350.
+Eksakt sluttsteg er ukjent. Ingen RESULT eller prosessens egen
+TERMINAL. Se `post_hit_h1touch23r_guard_stop`.
 
 ### Treningskontroll for begge bevegelsene
 

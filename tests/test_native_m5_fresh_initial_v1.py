@@ -9,10 +9,11 @@ import torch
 from gx1.audit import native_m5_post_hit_fresh_initial_v1 as j
 from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as both
+from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as small
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [j, h1, both], ids=["m5", "h1", "touch"])
+@pytest.mark.parametrize("job", [j, h1, both, small], ids=["m5", "h1", "touch", "t75"])
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -25,6 +26,14 @@ def test_initial_binds_its_own_prefix(monkeypatch):
     assert h1.plan() == (h1, h1.prev, "h1_prefix")
     assert h1.PLAN != j.PLAN and h1.PARENT != j.PARENT
     assert both.plan() == (both, both.prev, "h1_touch")
+    assert small.plan() == (small, small.prev, "h1_t75")
+    assert (
+        small.protocol()["target"]
+        == small.prev.protocol()["side"]
+        != both.protocol()["target"]
+    )
+    assert small.PLAN != both.PLAN and small.PARENT != both.PARENT
+    assert small.protocol()["loss"] == both.protocol()["loss"]
     assert (
         both.protocol()["target"]
         == both.prev.protocol()["side"]

@@ -160,7 +160,9 @@ def _passage(repo, role, stage):
         ("post_hit_h1_probe", "M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001"),
         ("post_hit_h1_neutral", "M5_FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_20261224_001"),
         ("post_hit_h1_touch", "M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001"),
+        ("post_hit_h1_t75", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_20261224_001"),
         ("post_hit_h1_touch_initial", "M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_INITIAL_20261224_001"),
+        ("post_hit_h1_t75_initial", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001"),
         ("post_hit_active_state", "M5_FIRST_PASSAGE_POST_HIT_ACTIVE_STATE_20261223_001"),
         ("post_hit_hidden_groups", "M5_FIRST_PASSAGE_POST_HIT_HIDDEN_GROUPS_20261222_001"),
         ("post_hit_clock_lag", "M5_FIRST_PASSAGE_POST_HIT_CLOCK_LAG_20261222_001"),
@@ -246,14 +248,18 @@ def _passage(repo, role, stage):
         ("freshc", "M5_FIRST_PASSAGE_FRESHC_20261223_001"),
         ("h1freshw", "M5_FIRST_PASSAGE_H1FRESHW_20261223_001"),
         ("h1touchw", "M5_FIRST_PASSAGE_H1TOUCHW_20261224_001"),
+        ("h1t75w", "M5_FIRST_PASSAGE_H1T75W_20261224_001"),
         ("h1freshc", "M5_FIRST_PASSAGE_H1FRESHC_20261223_001"),
         ("h1touchc", "M5_FIRST_PASSAGE_H1TOUCHC_20261224_001"),
+        ("h1t75c", "M5_FIRST_PASSAGE_H1T75C_20261224_001"),
         ("fresh23r", "M5_FIRST_PASSAGE_FRESH23R_20261223_001"),
         ("fresh24r", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"),
         ("h1fresh23r", "M5_FIRST_PASSAGE_H1FRESH23R_20261223_001"),
         ("h1touch23r", "M5_FIRST_PASSAGE_H1TOUCH23R_20261224_001"),
+        ("h1t7523r", "M5_FIRST_PASSAGE_H1T7523R_20261224_001"),
         ("h1fresh24r", "M5_FIRST_PASSAGE_H1FRESH24R_20261223_001"),
         ("h1touch24r", "M5_FIRST_PASSAGE_H1TOUCH24R_20261224_001"),
+        ("h1t7524r", "M5_FIRST_PASSAGE_H1T7524R_20261224_001"),
         ("diread", "M5_FIRST_PASSAGE_DIREAD_20261223_001"),
         ("oread", "M5_FIRST_PASSAGE_OREAD_20261223_001"),
         ("hread", "M5_FIRST_PASSAGE_HREAD_20261222_001"),
@@ -281,14 +287,19 @@ def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stag
 
 
 @pytest.mark.parametrize("fault", [None, "digest", "stage", "state", "result", "training", "relaunch"])
-def test_h23_guard_stop_is_observation_only(fixture, fault):
-    stage = "M5_FIRST_PASSAGE_H23R_20261222_001"
-    reader, _, policy, target = _passage(fixture, "h23r", stage)
+@pytest.mark.parametrize("role,stage,digest", [
+    ("h23r", "M5_FIRST_PASSAGE_H23R_20261222_001",
+     "488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274"),
+    ("h1touch23r_guard_stop", "M5_FIRST_PASSAGE_H1TOUCH23R_20261224_001",
+     "1aeb9ca2f99dfc1267cb583bbe34e18aa4632d1ee57ebf9f22eb1ed75ab74049"),
+])
+def test_guard_stop_is_observation_only(fixture, fault, role, stage, digest):
+    reader, _, policy, target = _passage(fixture, role, stage)
     binding = policy["current_work"]["latest_terminal"]
     stop = target.with_name("GUARD_STOP.json")
     if fault == "stage":
-        stop = stop.parent.with_name("M5_FIRST_PASSAGE_H23R_20261222_002") / stop.name
-    binding.update(path=str(stop), sha256="488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274")
+        stop = stop.parent.with_name(stage[:-3] + "002") / stop.name
+    binding.update(path=str(stop), sha256=digest)
     if fault == "digest":
         binding["sha256"] = "a" * 64
     lane = policy[stage.lower()]
