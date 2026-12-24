@@ -1438,15 +1438,35 @@ H1_T75_EQUAL_CLOCK = dict(
     path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001_HOST_20261224T135802197715Z.json"),
     sha256="684252fb8608ff1ab185a6180937d15706699cc16118989edbfe8205d19e9fb0",
 )
+H1_T75_FIRST = ["M5_FIRST_PASSAGE_H1T75FW_20261224_001", "M5_FIRST_PASSAGE_H1T75FC_20261224_001"]
+H1_T75_FIRST_FIT = ["M5_FIRST_PASSAGE_H1T75F23R_20261224_001", "M5_FIRST_PASSAGE_H1T75F24R_20261224_001"]
+H1_T75_FIRST_INITIAL_SHA256 = "a154fc046d8a8d6212ce44d3a333bb220b80980bc845b7b2d55e7a7056f72fd2"
+H1_T75_FIRST_COLD_SHA256 = None
+H1_T75_FIRST_CLOCK = dict(
+    path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_H1_T75_FIRST_INITIAL_20261224_001_HOST_20261224T215211817243Z.json"),
+    sha256="a1b78f7314d825859ee0a887c8db391ceae76fa73ba8b40eb955f3a1fa886fad",
+)
 FRESH_FIT = ["M5_FIRST_PASSAGE_FRESH23R_20261223_001", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"]
+FRESH_STAGES = (
+    FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT
+    + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT + H1_T75_FIRST + H1_T75_FIRST_FIT
+)
+_T75_CLOCKS = {
+    **dict.fromkeys(H1_T75_EQUAL + H1_T75_EQUAL_FIT, H1_T75_EQUAL_CLOCK),
+    **dict.fromkeys(H1_T75_FIRST + H1_T75_FIRST_FIT, H1_T75_FIRST_CLOCK),
+}
 
 
 def fresh_boot(name):
+    first = name in H1_T75_FIRST + H1_T75_FIRST_FIT
     equal = name in H1_T75_EQUAL + H1_T75_EQUAL_FIT
     t75 = name in H1_T75 + H1_T75_FIT
     touch = name in H1_TOUCH + H1_TOUCH_FIT
     h1 = name in H1_FRESH + H1_FRESH_FIT
-    if equal:
+    if first:
+        stages = H1_T75_FIRST + H1_T75_FIRST_FIT
+        initial = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_FIRST_INITIAL_20261224_001"
+    elif equal:
         stages = H1_T75_EQUAL + H1_T75_EQUAL_FIT
         initial = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001"
     elif t75:
@@ -1464,7 +1484,9 @@ def fresh_boot(name):
     t = host.read(terminal)
     p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
     r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
-    if equal:
+    if first:
+        origin = fresh_boot(prior if index else H1_T75_EQUAL_FIT[-1])
+    elif equal:
         origin = fresh_boot(prior if index else H1_T75_FIT[-1])
     elif t75:
         origin = fresh_boot(prior if index else H1_TOUCH_FIT[0])
@@ -1478,6 +1500,8 @@ def fresh_boot(name):
     if not index:
         previous = host.file_ref(origin.post_path)
         boot_hash, initial_hash = (
+            ("02811f6abc01cd6954dd806763b169fb28e4f3f8a43a64f0b88e094447ebf431", H1_T75_FIRST_INITIAL_SHA256)
+            if first else
             ("f1c8203a9a1907b0931098e4f36d9170a65898c89c5cc90691af259e7e1ae1ed", H1_T75_EQUAL_INITIAL_SHA256)
             if equal else
             ("d8ba05da26e4c18342dd021eccf5c47dc8bd3bdc01a93f576603b0addff5de86", H1_T75_INITIAL_SHA256)
@@ -1506,47 +1530,53 @@ def fresh_boot(name):
              and set(r["outputs"]) == set(p["output_names"]) and len(r["outputs"]) == files, "FRESH_STAGE")
         if index == 2:
             expected = (
+                H1_T75_FIRST_COLD_SHA256 if first else
                 H1_T75_EQUAL_COLD_SHA256 if equal else
                 H1_T75_COLD_SHA256 if t75 else
                 H1_TOUCH_COLD_SHA256 if touch else
                 "dc007b2c1036672ccd6299027f9125ea0eb526e7b11d8dd31f6bd47020333332"
                 if h1 else "2d23a0227a2947aaae926420a4879257d471a74a1e098822eff6c14e8b88150b"
             )
-            need(terminal["sha256"] == expected, "FRESH_COLD")
+            need(expected is not None and terminal["sha256"] == expected, "FRESH_COLD")
     proof = host.read(previous)
     status = "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" if t75 and index == 1 else "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
     need(proof["status"] == status
          and all(proof["after"][k] == p["metadata"]["runtime"][k] for k in ("physical_windows_boot_id", "wsl_boot_id")),
          "FRESH_BOOT")
     prior_plan = p
-    if equal and not index:
-        # The frozen initial is the training parent. The last T75 fit proves the shared boot.
-        last = host.read(dict(path=str(EVIDENCE / origin.name / "TERMINAL.json"),
-                              sha256="6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc"))
+    if (equal or first) and not index:
+        # The frozen initial is the training parent. The preceding fit proves the shared boot.
+        last_hash = ("3ac2c655d9bc6fcd31263a094aaa2ff303598ce7897f6492457a19630bcaebe3" if first else
+                     "6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc")
+        last = host.read(dict(path=str(EVIDENCE / origin.name / "TERMINAL.json"), sha256=last_hash))
         prior_plan = host.read(last["plan"], EVIDENCE / (origin.name + "_PLAN.json"))
         need(last["status"] == "COMPLETE" and last["exit_code"] == last["remaining_invocations"] == 0
              and not last["relaunch_allowed"] and last["source_unchanged"] and not last["test_data_used"]
              and prior_plan["name"] == origin.name and prior_plan["reboot"] == previous
              and proof["after"]["physical_windows_boot_id"] == 114
              and origin.shared_boot["observation"]["sha256"]
-             == "e489ba899c34bb6cdee432d0ad85e29cbe1e09f42d4f53408992a1b80a6b0176", "T75_EQUAL_ORIGIN")
-    shared = _t75_origin(origin, prior_plan, previous, proof) if t75 or equal else origin.shared_boot
+             == "e489ba899c34bb6cdee432d0ad85e29cbe1e09f42d4f53408992a1b80a6b0176",
+             "T75_FIRST_ORIGIN" if first else "T75_EQUAL_ORIGIN")
+        if first:
+            need(host.read(p["qualification"])["host_observation"] == H1_T75_FIRST_CLOCK
+                 and proof["after"] == host.read(H1_T75_FIRST_CLOCK)["boot"], "T75_FIRST_CLOCK")
+    shared = _t75_origin(origin, prior_plan, previous, proof) if t75 or equal or first else origin.shared_boot
     return BootContext(name, terminal, previous, name.lower(), shared)
 
 
 def _t75_shared_identity(name, original):
     """Require exact agreement across the two logged clock steps on boot 114."""
-    if name not in H1_T75_EQUAL + H1_T75_EQUAL_FIT:
+    if name not in _T75_CLOCKS:
         return original
     # Kernel-General 12, record 25433, followed by records 25650 and 25653.
     # Windows reports LastBootUpTime at microsecond precision after both changes.
-    after = host.read(H1_T75_EQUAL_CLOCK)["boot"]
+    after = host.read(_T75_CLOCKS[name])["boot"]
     ticks = (230482266 - 240490908) + (230504325 - 230482266)
     start = host.utc(original["windows_boot_utc"])
     need(original["physical_windows_boot_id"] == 114 and original["event_record_id"] == 25433
          and original["windows_boot_utc"] == "2026-12-24T06:17:20.500000+00:00"
          and after == dict(original, windows_boot_utc=(start + timedelta(microseconds=ticks // 10)).isoformat()),
-         "T75_EQUAL_CLOCK_IDENTITY")
+         "T75_FIRST_CLOCK_IDENTITY" if name in H1_T75_FIRST + H1_T75_FIRST_FIT else "T75_EQUAL_CLOCK_IDENTITY")
     return after
 
 
@@ -1656,7 +1686,7 @@ def passage_boot(name):
         return h1_calibration_boot()
     if name == H1READ:
         return h1_readout_boot()
-    if name in FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT:
+    if name in FRESH_STAGES:
         return fresh_boot(name)
     if name == RREAD:
         return rolling_readout_boot()
@@ -1791,7 +1821,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1813,7 +1843,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())
@@ -2084,8 +2114,8 @@ def shared_origin(context):
          and host.utc(dispatch["observed_utc"]) < host.utc(after["event_utc"])
          <= host.utc(anchor["observed_utc"]), "SHARED_DISPATCH_IDENTITY")
     extra = [link["observation"], scope_ref, scope["source_qualification"]]
-    if context.name in H1_T75_EQUAL + H1_T75_EQUAL_FIT:
-        extra.append(H1_T75_EQUAL_CLOCK)
+    if context.name in _T75_CLOCKS:
+        extra.append(_T75_CLOCKS[context.name])
     return proof, _t75_shared_identity(context.name, after), extra
 
 

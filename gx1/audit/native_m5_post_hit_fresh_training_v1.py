@@ -24,6 +24,7 @@ GROUPS = {
     "h1_touch": (fold.run.H1_TOUCH, fold.run.H1_TOUCH_FIT),
     "h1_t75": (fold.run.H1_T75, fold.run.H1_T75_FIT),
     "h1_t75_equal": (fold.run.H1_T75_EQUAL, fold.run.H1_T75_EQUAL_FIT),
+    "h1_t75_first": (fold.run.H1_T75_FIRST, fold.run.H1_T75_FIRST_FIT),
 }
 # The original scorer iterates EPOCHS for M5 only.
 FIT_EPOCHS = {}

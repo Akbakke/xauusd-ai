@@ -168,12 +168,26 @@ analytisk tap, største gradientavvik 4,34 × 10⁻¹⁹. TARGET_ONLY.
 Se `post_hit_h1_t75_first`. Disse treningsradene er forskjellige
 fra de senere måleradene ovenfor.
 
-**Neste steg.** H1_T75_FIRST_INITIAL 001. 19 fokuserte tester,
-samme H1_INITIAL-plan for start, kontroll, tidsakser og budsjett.
-Kun avstanden for det betingede målet endres. 1 661 fryste grupper
-og tre kontaktprøver. Krev samme støtte, også i gruppen med kun
-én side. Se `h1_t75_first_initial_gate`. Ingen vektoppdatering.
-Fersk vertskontroll og egen plan før kjøring.
+**Fryst modellkontroll.** H1_T75_FIRST_INITIAL 001, kilde
+`e0d09fd17`. SOURCE 496, FINAL 10. 19 tester, 1 664 modellkall
+på 876,5 s. Alle 424 746 besøk og 1 661 grupper avstemt mot
+H1_INITIAL og de tre gamle kronologiske kontrollene. Opprinnelige
+utganger, skjulte verdier, tap, vekter og tilfeldig tilstand var
+uendret. Alle fem tidsrammer og åtte familier hadde kontakt.
+
+Tolv gradientprøver, største avvik 4,30 × 10⁻⁸. Minst åtte
+entydige treff i hver gruppe. I delingen før 2024 var siste gruppe
+i 2023 på 28 rader, 20 maskerte og 8 NED. Ingen tomme grupper.
+Den nye vekten starter på null, slik at gradient til delt tilstand
+først kan oppstå etter én oppdatering. INITIAL_ONLY. Se
+`post_hit_h1_t75_first_initial`.
+
+**Neste steg.** H1T75FW 001, deretter H1T75FC 001 i ny prosess.
+Tre delinger og to armer per deling. Fire oppdateringer fra urørt
+INITIAL, gjenoppta etter to og krev eksakt likhet for de to siste.
+Alle gamle kontrollkrav består. Se `h1_t75_first_mechanics_gate`.
+28 fokuserte tester. Egne engangsplaner med ferske
+vertskontroller. Ingen hel epoke.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på

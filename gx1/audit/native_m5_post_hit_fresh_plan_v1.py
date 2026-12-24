@@ -82,11 +82,15 @@ def controls(policy, goal, base, role):
     return visits, results, refs
 
 
-def require_mechanics(policy, goal, base, start, refs, fit_recipe, *, h1=False, touch=False, t75=False, equal=False):
+def require_mechanics(
+    policy, goal, base, start, refs, fit_recipe, *,
+    h1=False, touch=False, t75=False, equal=False, first=False,
+):
     """Use the verified replay as evidence only. No rehearsal states enter fit."""
-    flags = (h1, touch, t75, equal)
+    flags = (h1, touch, t75, equal, first)
     need(all(type(v) is bool for v in flags) and sum(flags) <= 1, "FRESH_ROLE")
-    tag = "h1_t75_equal" if equal else "h1_t75" if t75 else "h1_touch" if touch else "h1" if h1 else "fresh"
+    tags = ("h1", "h1_touch", "h1_t75", "h1_t75_equal", "h1_t75_first")
+    tag = tags[flags.index(True)] if any(flags) else "fresh"
     roles, _ = training.GROUPS[tag]
     item = goal["evidence"]["post_hit_" + tag + "_initial"]
     wp, warm, wr = receipt(policy, goal, roles[0], refs)
@@ -125,6 +129,8 @@ def make(role):
     tag, (warm, cold_role), fits = training.group(role)
     equal = tag == "h1_t75_equal"
     touch = equal or tag in ("h1_touch", "h1_t75")
+    first = tag == "h1_t75_first"
+    scoped = touch or first
     full = role in fits
     need(full or role in (warm, cold_role), "FRESH_ROLE")
     cold = role == cold_role
@@ -154,7 +160,9 @@ def make(role):
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     parent = ten.previous(ctx, policy)
-    if equal:
+    if first:
+        from gx1.audit import native_m5_post_hit_h1_t75_first_initial_v1 as owner
+    elif equal:
         from gx1.audit import native_m5_post_hit_h1_t75_equal_initial_v1 as owner
     elif tag == "h1_t75":
         from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as owner
@@ -164,8 +172,12 @@ def make(role):
         from gx1.audit import native_m5_post_hit_h1_initial_v1 as owner
     else:
         owner = initial
-    if touch:
-        need(q["mechanics"] == program["decade"][tag + "_mechanics_gate"], "TOUCH_MECHANICS_GATE")
+    if scoped:
+        gate = program["decade"][tag + "_mechanics_gate"]
+        need(
+            q["mechanics"] == gate and (not first or isinstance(gate, dict) and bool(gate)),
+            "FIRST75_MECHANICS_GATE" if first else "TOUCH_MECHANICS_GATE",
+        )
     item = goal["evidence"]["post_hit_" + tag + "_initial"]
     bound = boot.passage_boot(run.ROLES[warm]).previous_terminal if cold or full else ctx.previous_terminal
     lane = initial.prefix.s.check.closed(policy, owner.NAME, bound)
@@ -183,7 +195,7 @@ def make(role):
             base["target_result"] == program["decade"]["h1_t75_evidence"]
             and base["parent_result"] == program["decade"]["h1_t75_replay_003_evidence"]
             if equal else
-            base["parent_result"] == program["decade"][tag + ("_evidence" if touch else "_prefix_evidence")]
+            base["parent_result"] == program["decade"][tag + ("_evidence" if scoped else "_prefix_evidence")]
         )
         and base.get("touch", False) is touch
         and base["cublas_workspace_config"] == ":4096:8"
@@ -207,9 +219,10 @@ def make(role):
     if full:
         cold_result = require_mechanics(
             policy, goal, base, start, refs, q["recipe"],
-            h1=tag == "h1", touch=tag == "h1_touch", t75=tag == "h1_t75", equal=equal,
+            h1=tag == "h1", touch=tag == "h1_touch", t75=tag == "h1_t75",
+            equal=equal, first=first,
         )
-        gate = program["decade"][tag + ("_fit_gate" if touch else "_first_gate")]
+        gate = program["decade"][tag + ("_fit_gate" if scoped else "_first_gate")]
         need(isinstance(gate, dict) and gate and gate == q["evaluation"], "FRESH_FIT_GATE")
         trajectory["evaluation"] = gate
         if role == fits[0]:
@@ -249,7 +262,7 @@ def make(role):
         years=years, initial_sha256=trajectory["initial_sha256"],
         schedules={k: base["schedules"][k] for k in visits},
         controls={k: base["controls"][k] for k in visits},
-        schema=("gx1_" + tag if touch else "gx1_fresh_first") + ("_epoch_v1" if full else "_mechanics_v1"),
+        schema=("gx1_" + tag if scoped else "gx1_fresh_first") + ("_epoch_v1" if full else "_mechanics_v1"),
         name=name, role=role, source_commit=head, qualification=qref,
         previous_terminal=ctx.previous_terminal, previous_result=parent["result"],
         parent_final=parent["final_archive"], reboot=reboot, runtime=runtime,

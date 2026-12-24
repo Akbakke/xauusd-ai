@@ -39,6 +39,10 @@ w = post.w
         "h1t75eqc",
         "h1t75eq23r",
         "h1t75eq24r",
+        "h1t75fw",
+        "h1t75fc",
+        "h1t75f23r",
+        "h1t75f24r",
     ],
 )
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
@@ -94,6 +98,16 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             for k in ("W", "C", "23R", "24R")
         ]
     )
+    assert run.H1_T75_FIRST == ("h1t75fw", "h1t75fc")
+    assert run.H1_T75_FIRST_FIT == ("h1t75f23r", "h1t75f24r")
+    assert (
+        [run.ROLES[k] for k in run.H1_T75_FIRST + run.H1_T75_FIRST_FIT]
+        == list(run.boot.H1_T75_FIRST) + list(run.boot.H1_T75_FIRST_FIT)
+        == [
+            f"M5_FIRST_PASSAGE_H1T75F{k}_20261224_001"
+            for k in ("W", "C", "23R", "24R")
+        ]
+    )
     path = str(run.side(run.ROLES[role], "PLAN"))
     ref = dict(path=path, sha256="1" * 64)
     prefix = run.PREFIX
@@ -121,6 +135,8 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             run.H1_T75_FIT,
             run.H1_T75_EQUAL,
             run.H1_T75_EQUAL_FIT,
+            run.H1_T75_FIRST,
+            run.H1_T75_FIRST_FIT,
         )
         if role in g
     )
@@ -142,6 +158,7 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         ("h1touchc", "h1touchw", "h1freshw"),
         ("h1t75c", "h1t75w", "h1touchw"),
         ("h1t75eqc", "h1t75eqw", "h1t75w"),
+        ("h1t75fc", "h1t75fw", "h1freshw"),
     ],
 )
 def test_cold_requires_all_three_warm_checkpoints(
@@ -149,6 +166,7 @@ def test_cold_requires_all_three_warm_checkpoints(
 ):
     from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
     from gx1.audit import native_m5_post_hit_h1_t75_equal_initial_v1 as equal
+    from gx1.audit import native_m5_post_hit_h1_t75_first_initial_v1 as first
     from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as t75
     from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as touch
 
@@ -159,6 +177,7 @@ def test_cold_requires_all_three_warm_checkpoints(
         h1touchw=str(touch.PLAN),
         h1t75w=str(t75.PLAN),
         h1t75eqw=str(equal.PLAN),
+        h1t75fw=str(first.PLAN),
     )
     root = tmp_path / run.ROLES[warm]
     root.mkdir()
@@ -240,6 +259,8 @@ def test_single_epoch_keeps_the_rehearsed_method(touch):
         ("h1t7524r", (2024,), 831),
         ("h1t75eq23r", (2022, 2023), 830),
         ("h1t75eq24r", (2024,), 831),
+        ("h1t75f23r", (2022, 2023), 830),
+        ("h1t75f24r", (2024,), 831),
     ],
 )
 def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
@@ -311,6 +332,7 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
         ("touch", "h1_touch", run.H1_TOUCH, "h1"),
         ("t75", "h1_t75", run.H1_T75, "h1_touch"),
         ("equal", "h1_t75_equal", run.H1_T75_EQUAL, "h1_t75"),
+        ("first", "h1_t75_first", run.H1_T75_FIRST, "h1"),
     ],
 )
 def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(
@@ -358,7 +380,7 @@ def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(
     assert plan.require_mechanics(*args, fit, **options) == "cold"
     with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
         plan.require_mechanics(*args, fresh.recipe(True, touch=not touch), **options)
-    if variant in ("t75", "equal"):
+    if variant in ("t75", "equal", "first"):
         with pytest.raises(ValueError, match="FRESH_ROLE"):
             plan.require_mechanics(*args, fit, touch=True, **options)
     for key, suffix in (("initial_plan", "_plan"), ("initial_result", "_start")):
@@ -402,6 +424,27 @@ def initial():
     model.shared = torch.nn.Sequential(model.shared, torch.nn.Dropout(0.25))
     post.task.attach(model, refs())
     return model.eval()
+
+
+def test_t75_first_uses_only_ordered_support_and_earlier_conditional_odds():
+    for role in run.H1_T75_FIRST + run.H1_T75_FIRST_FIT:
+        assert fresh.group(role) == (
+            "h1_t75_first", run.H1_T75_FIRST, run.H1_T75_FIRST_FIT
+        )
+    side = torch.tensor([-1, 0, 1, 0, -1, 0])
+    masked, down, up = fresh.initial._support(side.numpy())
+    assert (masked, down, up) == (2, 3, 1)
+    counts = fresh.initial.start_counts(dict(masked=masked, down=down, up=up))
+    models, _ = fresh.branch(initial(), torch.tensor(counts))
+    for model in models.values():
+        head = model.readout.fresh
+        assert isinstance(head, fresh.fresh.FreshFirst)
+        logits = head(torch.zeros(len(side), model.width), shared=True)
+        assert logits.shape == side.shape
+        assert torch.allclose(logits.sigmoid(), torch.full_like(logits, 0.25))
+        loss = fresh.initial._loss(logits, side)
+        (grad,) = torch.autograd.grad(loss, logits)
+        assert torch.allclose(grad, torch.tensor([0, 0.25, -0.75, 0.25, 0, 0.25]) / 256)
 
 
 def test_large_fresh_gradient_cannot_rescale_the_original_adam_step():

@@ -108,7 +108,7 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
 
     for call in (args, args + ["--preflight"]):
         ret = run(call)
-        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r") else "900 870"
+        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
     if role == "h1cal":
         for name in (r.boot.H1CAL_001, r.boot.H1CAL_002, r.boot.H1CAL_003):
@@ -126,7 +126,7 @@ def test_binding(role):
     name = r.ROLES[role]
     key = name.lower()
     b = {"path": str(r.side(name, "PLAN")), "sha256": "a" * 64}
-    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r","h1t75eq23r","h1t75eq24r"))
+    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r","h1t75eq23r","h1t75eq24r","h1t75f23r","h1t75f24r"))
     lane = dict(
         plan=b,
         state="ACTIVE",
@@ -134,7 +134,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r"),
         TEST_authorized=False,
     )
     x = dict(
@@ -148,7 +148,7 @@ def test_binding(role):
     p = dict.fromkeys(r.h.FLAGS, False)
     p.update(
         training_enabled=True,
-        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r","h1t75eq23r","h1t75eq24r"),
+        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r","h1t75eq23r","h1t75eq24r","h1t75f23r","h1t75f24r"),
         tf32_allowed=False,
         current_work=dict(x, direction_low_adverse_work=n),
     )
@@ -157,7 +157,7 @@ def test_binding(role):
     for k in ["training_enabled", "full_epoch_training_allowed", "tf32_allowed"]:
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate({**p, k: not p[k]}, plan, b, True)
-    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r"):
+    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r"):
         lane["research_fit_authorized"] = False
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate(p, plan, b, True)
@@ -1152,21 +1152,37 @@ def test_actual_prefix_tail_loss_and_adamw_resume(monkeypatch):
     )
 
 
-def test_h1t75eq_clock_uses_exact_adjusted_observation_only_for_this_boot(monkeypatch):
+@pytest.mark.parametrize("variant", ["h1t75eq", "h1t75f"])
+def test_t75_clock_uses_exact_adjusted_observation_only_for_this_boot(monkeypatch, variant):
     b = r.boot
+    if variant == "h1t75f":
+        stages = b.H1_T75_FIRST + b.H1_T75_FIRST_FIT
+        clock, error = b.H1_T75_FIRST_CLOCK, "T75_FIRST_CLOCK_IDENTITY"
+        assert clock != b.H1_T75_EQUAL_CLOCK
+    else:
+        stages = b.H1_T75_EQUAL + b.H1_T75_EQUAL_FIT
+        clock, error = b.H1_T75_EQUAL_CLOCK, "T75_EQUAL_CLOCK_IDENTITY"
     before = dict(physical_windows_boot_id=114, event_record_id=25433,
                   windows_boot_utc="2026-12-24T06:17:20.500000+00:00",
                   wsl_boot_id="wsl", event_utc="timestamp")
     after = dict(before, windows_boot_utc="2026-12-24T06:17:19.501341+00:00")
-    monkeypatch.setattr(b.host, "read", lambda link: {"boot": after})
+
+    def read(link):
+        assert link == clock
+        return {"boot": after}
+
+    monkeypatch.setattr(b.host, "read", read)
+    monkeypatch.setattr(b, "fresh_boot", lambda name: name)
     assert b._t75_shared_identity(b.H1_T75[0], before) == before
-    for name in b.H1_T75_EQUAL + b.H1_T75_EQUAL_FIT:
+    for suffix, name in zip(("w", "c", "23r", "24r"), stages, strict=True):
+        role = variant + suffix
+        assert b.passage_boot(name) == r.ROLES[role] == f"M5_FIRST_PASSAGE_{role.upper()}_20261224_001"
         assert b._t75_shared_identity(name, before) == after
     for field, value in (("physical_windows_boot_id", 115), ("event_record_id", 25434),
                          ("wsl_boot_id", "other"), ("event_utc", "changed"),
                          ("windows_boot_utc", "2026-12-24T06:17:20.500001+00:00")):
-        with pytest.raises(ValueError, match="T75_EQUAL_CLOCK_IDENTITY"):
-            b._t75_shared_identity(b.H1_T75_EQUAL[0], dict(before, **{field: value}))
+        with pytest.raises(ValueError, match=error):
+            b._t75_shared_identity(stages[0], dict(before, **{field: value}))
     after["windows_boot_utc"] = "2026-12-24T06:17:19.501342+00:00"
-    with pytest.raises(ValueError, match="T75_EQUAL_CLOCK_IDENTITY"):
-        b._t75_shared_identity(b.H1_T75_EQUAL[0], before)
+    with pytest.raises(ValueError, match=error):
+        b._t75_shared_identity(stages[0], before)
