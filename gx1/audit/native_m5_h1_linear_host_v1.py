@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -1432,8 +1432,12 @@ H1_T75_INITIAL_SHA256 = "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b7
 H1_T75_COLD_SHA256 = "804b802244b2d778acd24db9a5060f185dcf921cebde660739f501073fedd0e4"
 H1_T75_EQUAL = ["M5_FIRST_PASSAGE_H1T75EQW_20261224_001", "M5_FIRST_PASSAGE_H1T75EQC_20261224_001"]
 H1_T75_EQUAL_FIT = ["M5_FIRST_PASSAGE_H1T75EQ23R_20261224_001", "M5_FIRST_PASSAGE_H1T75EQ24R_20261224_001"]
-H1_T75_EQUAL_INITIAL_SHA256 = None
+H1_T75_EQUAL_INITIAL_SHA256 = "108cb791f94a5dab6005cf63c579139a19d882197d5d2e7cad6deacc6dd405d7"
 H1_T75_EQUAL_COLD_SHA256 = None
+H1_T75_EQUAL_CLOCK = dict(
+    path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001_HOST_20261224T135802197715Z.json"),
+    sha256="684252fb8608ff1ab185a6180937d15706699cc16118989edbfe8205d19e9fb0",
+)
 FRESH_FIT = ["M5_FIRST_PASSAGE_FRESH23R_20261223_001", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"]
 
 
@@ -1530,6 +1534,22 @@ def fresh_boot(name):
     return BootContext(name, terminal, previous, name.lower(), shared)
 
 
+def _t75_shared_identity(name, original):
+    """Require exact agreement across the two logged clock steps on boot 114."""
+    if name not in H1_T75_EQUAL + H1_T75_EQUAL_FIT:
+        return original
+    # Kernel-General 12, record 25433, followed by records 25650 and 25653.
+    # Windows reports LastBootUpTime at microsecond precision after both changes.
+    after = host.read(H1_T75_EQUAL_CLOCK)["boot"]
+    ticks = (230482266 - 240490908) + (230504325 - 230482266)
+    start = host.utc(original["windows_boot_utc"])
+    need(original["physical_windows_boot_id"] == 114 and original["event_record_id"] == 25433
+         and original["windows_boot_utc"] == "2026-12-24T06:17:20.500000+00:00"
+         and after == dict(original, windows_boot_utc=(start + timedelta(microseconds=ticks // 10)).isoformat()),
+         "T75_EQUAL_CLOCK_IDENTITY")
+    return after
+
+
 def _t75_origin(origin, plan, previous, proof):
     """Reboot once after the guarded stop. Only the new WARM can anchor later stages."""
     need(proof["name"] == origin.name, "T75_BOOT_STAGE")
@@ -1551,7 +1571,8 @@ def _t75_origin(origin, plan, previous, proof):
              and scope["previous_boot"] == origin.previous_boot
              and host.advances(host.read(origin.previous_boot)["after"], proof["after"]), "T75_NEW_BOOT")
         shared = dict(observation=host.file_ref(origin.post_path), dispatch=host.file_ref(origin.dispatch_path))
-    need(proof["dispatch"] == shared["dispatch"] and proof["after"] == host.read(shared["observation"])["after"],
+    expected = _t75_shared_identity(origin.name, host.read(shared["observation"])["after"])
+    need(proof["dispatch"] == shared["dispatch"] and proof["after"] == expected,
          "T75_WARM_BOOT")
     return shared
 
@@ -2062,7 +2083,10 @@ def shared_origin(context):
          and host.advances(proof[1]["boot"], after)
          and host.utc(dispatch["observed_utc"]) < host.utc(after["event_utc"])
          <= host.utc(anchor["observed_utc"]), "SHARED_DISPATCH_IDENTITY")
-    return proof, after, [link["observation"], scope_ref, scope["source_qualification"]]
+    extra = [link["observation"], scope_ref, scope["source_qualification"]]
+    if context.name in H1_T75_EQUAL + H1_T75_EQUAL_FIT:
+        extra.append(H1_T75_EQUAL_CLOCK)
+    return proof, _t75_shared_identity(context.name, after), extra
 
 
 def require_idle_queue(observation, maintenance):

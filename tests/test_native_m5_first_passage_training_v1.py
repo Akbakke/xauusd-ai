@@ -1150,3 +1150,23 @@ def test_actual_prefix_tail_loss_and_adamw_resume(monkeypatch):
     assert w.digest(w.snapshot(*resumed, 3, spec)) == w.digest(
         w.snapshot(*pair, 3, spec)
     )
+
+
+def test_h1t75eq_clock_uses_exact_adjusted_observation_only_for_this_boot(monkeypatch):
+    b = r.boot
+    before = dict(physical_windows_boot_id=114, event_record_id=25433,
+                  windows_boot_utc="2026-12-24T06:17:20.500000+00:00",
+                  wsl_boot_id="wsl", event_utc="timestamp")
+    after = dict(before, windows_boot_utc="2026-12-24T06:17:19.501341+00:00")
+    monkeypatch.setattr(b.host, "read", lambda link: {"boot": after})
+    assert b._t75_shared_identity(b.H1_T75[0], before) == before
+    for name in b.H1_T75_EQUAL + b.H1_T75_EQUAL_FIT:
+        assert b._t75_shared_identity(name, before) == after
+    for field, value in (("physical_windows_boot_id", 115), ("event_record_id", 25434),
+                         ("wsl_boot_id", "other"), ("event_utc", "changed"),
+                         ("windows_boot_utc", "2026-12-24T06:17:20.500001+00:00")):
+        with pytest.raises(ValueError, match="T75_EQUAL_CLOCK_IDENTITY"):
+            b._t75_shared_identity(b.H1_T75_EQUAL[0], dict(before, **{field: value}))
+    after["windows_boot_utc"] = "2026-12-24T06:17:19.501342+00:00"
+    with pytest.raises(ValueError, match="T75_EQUAL_CLOCK_IDENTITY"):
+        b._t75_shared_identity(b.H1_T75_EQUAL[0], before)

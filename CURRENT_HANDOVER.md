@@ -46,14 +46,29 @@ entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
 kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
 Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste steg.** H1_T75_EQUAL_INITIAL 001. Gi OPP og NED samme
-faste startverdi fra de to målte TRAIN-ratene i hver deling.
-Behold faktiske utfall, de to lærbare konstantleddene, samtlige
-indikatorer, tidsrammer, tap og besøk. Kontroller alle 1 661
-grupper og tre separate inngangsprøver uten vektoppdatering.
-122 fokuserte tester besto. Nye WARM og COLD før eventuell
-trening. Se `h1_t75_equal_start_hypothesis`. Ingen ny fit er
-kvalifisert. Ingen justering av terskel eller gamle resultater.
+**Neste steg.** H1T75EQW 001 fra ny INITIAL. Fire oppdateringer
+per arm på hver av tre delinger. Deretter egen COLD fra steg to
+ved full overensstemmelse. Ingen full epoke er kvalifisert.
+
+**Lik start.** H1_T75_EQUAL_INITIAL 001, kilde `5757f2cd7`,
+SOURCE 491, FINAL 10, 878,4 s. 122 tester. Én endring ved 0,75
+H1-ATR. De to faste logitene gir samme sannsynlighet ved start.
+Før 2022 var den 21,3515 %, før 2023 21,5310 % og før 2024
+21,4638 %. Som ventet steg feilen mot de faktiske treningsratene
+litt før læring. Alle 424 746 besøk, 1 661 grupper, mål, masker,
+opprinnelige sammenligninger, fem tidsrammer og åtte familier
+stemte. Største gradientavvik ved tolv endepunkter var 1,7511 × 10⁻⁸.
+Ingen oppdateringer. Se `post_hit_h1_t75_equal_initial`.
+
+**Klokkekontroll.** Før WARM avvek LastBootUpTime fra opprinnelig
+måling. Kernel-General 12, post 25433, oppstart 114 kl. 06.17.20,5
+UTC. Kernel-General 1, post 25650 og 25653, endret Windows-klokken
+kl. 10.46 UTC med −1,0008642 og +0,0022059 s. Etter avkorting til
+mikrosekunder er 06.17.19,501341 eksakt lik den verifiserte
+INITIAL-observasjonen. Samme hendelses-ID og tid, fysisk ID og
+WSL-ID. EQ bruker bare denne kontrollerte overgangen og krever
+eksakt fersk identitet. Døgnregelen og øvrige vakter er uendret.
+22 tester besto før WARM. Ingen ny fysisk omstart.
 
 **Fast beregningsstørrelse.** H1_T75_REPLAY 003, kilde `113d227a4`,
 SOURCE 486, FINAL 10, 60 modellkall på 80,1 s. Uavgjort i kontrollen
