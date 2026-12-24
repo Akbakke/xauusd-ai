@@ -40,17 +40,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_T75 001](gx1/audit/native_m5_post_hit_h1_t75_v1.py)
-besto på alle tre treningsdeler. Samme 202 977 komplette vinduer
-på største del. 82 415 med treff ved 0,75 mot 50 211 ved 1,00.
-Begge retninger forekommer oftere. Ingen tapt dekning eller endret
-definisjon av ro. Foreløpig bare fasit og tapsfunksjon.
+**Nyeste kontroll.** H1_T75_INITIAL besto på alle tre startene.
+Ved 0,75 var minst én grense nådd i 82 415 av 202 977 komplette
+timer på største TRAIN-del. Fasit, grunnrater og begge gradienter
+er kontrollert. Ingen senere prognoser ved ny grense ennå.
 
-**Neste kontroll.** [H1_T75_INITIAL](gx1/audit/native_m5_post_hit_h1_t75_initial_v1.py)
-med nye grunnrater på alle tre fryste starter. Fysisk omstart av
-gx1-3090 ved sikker grense før WARM. Kvalifiser WARM og COLD med den
-nye fasiten. Gjennomfør deretter matchet trening fra original start.
-Ingen delvekter fra 1,00, ingen utvelgelse, DEV eller TEST.
+**Neste kontroll.** H1T75W 001 ved ny fysisk oppstart av gx1-3090.
+Krev to ferske bekreftelser av tomgang, én felles reservasjon
+og full kontroll etterpå. Fire matchede oppdateringer per arm og
+deling. Gjenopprett så i ny prosess med H1T75C 001. Ingen full
+epoke før kontrollene stemmer. Se `h1_t75_mechanics_gate`.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -102,6 +101,16 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Fryst oppstart ved 0,75
+
+[H1_T75_INITIAL 001](gx1/audit/native_m5_post_hit_h1_t75_initial_v1.py)
+besto. Samme skjulte tilstander, gamle prognoser, vekter, tilfeldige
+trekk og alle åtte familier på fem tidsrammer. Den nye fasiten
+og nye grunnrater ble kontrollert i 1 661 partier, minst 16 gyldige
+timer i hvert. Alle tolv gradientprøver stemte innen 1,89 × 10⁻⁸
+mot grense 10⁻⁶. Ingen vektoppdateringer. 92 tester, 874,8 sekunder,
+kilde `1ccc3f7d4`, SOURCE 479, FINAL 10. Se `post_hit_h1_t75_initial`.
 
 ### Større dekning med 0,75 H1-ATR
 

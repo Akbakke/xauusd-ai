@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_20261224_001/TERMINAL.json",
-        "sha256": "c52af8c667d4839332f1a8b99c8e85bcdf70cf75ed2b2c8cc5516382197b8d4e"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
+        "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
       },
       "latest_terminal_evidence_gaps": [
-        "Target and loss mechanics only. No inference on skill, shared learning, bias, joint probability, order or profit.",
+        "At zero residuals the new logits have zero hidden gradient. Enabled shared updates, restart, later directional improvement and calibration remain unproven.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "H1_T75 001. Verified 1.00 and 0.75 distances at the same 202977 complete TRAIN issues. Both sides reached more often, same quiet, masks, schedules and raw leads checked. Fewer nonhits. No trained predictions.",
+      "latest_terminal_evidence_scope": "H1_T75_INITIAL. Three matched frozen TRAIN prefixes. 1661 chronological batches plus three contact probes, both marginal gradients at twelve endpoints, original outputs and hidden fingerprints, family contact, no updates. All masks, controls and RNG reconciled.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_h1_t75",
+      "latest_terminal_role": "paired_passage_post_hit_h1_t75_initial",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -14734,6 +14734,51 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_h1_t75_initial_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/CLAIM.json",
+          "sha256": "b189d9f3656c6619f44581cad6dd84618c7a3ed5e860ec6b6f940289727356f4"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_CUDA_PREFLIGHT.json",
+          "sha256": "498daefc7e9d18b7d458c31ccfaa9c2bb432fd91a0337b636c07d5714b5c542b"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_FINAL.receipt.json",
+          "sha256": "83c8c11bb040ea323703f456648efc5bafe9c21137e306955502abf3d2cba1ca"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PLAN.json",
+          "sha256": "9e4e2b18fba130c35d08eb56a80790ac3af46aeb2de35056839716a0d61e3f8e"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PREFLIGHT.json",
+          "sha256": "94434d7e19d78b539bc3de6732d5870e068ac756b56ba90e5f6804f3063049dc"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2021327d1832a56ef3f24000353bf6609367d5597739477a7d2b46d6bc48a1f9"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/RESULT.json",
+          "sha256": "3ad01956771e1e8c9a51b0756df29e0b1e036c06b9285645cf7218f4f0a2531e"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE.receipt.json",
+          "sha256": "5b34df021b3bbf82f3fba0dd54fc9d09876035e432a6b8cad54b102e23949593"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
+          "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_h1_touch_20261224_001": {
         "TEST_authorized": false,
         "claim": {
@@ -23890,7 +23935,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_INITIAL 001. Check the new 0.75 hourly labels, masks, prior logits and both gradients over all three frozen chronological sequence starts. Require all original hidden and prediction hashes, contact on every family and timeframe and unchanged original losses, RNG and weights. One capped forward, 1661 batches and three contact probes, no updates. WARM and COLD before a fresh paired fit. No DEV, TEST, scaling or trading.",
+      "next_action": "H1T75W 001. New ordinary physical boot before paired updates at the user's daily safe boundary. Require full idle proof twice, one reservation and nonforced dispatch, fresh system and resource checks after restart. On three original chronological TRAIN starts, four paired updates per arm at 0.75 H1 ATR. Match F22W, F23W, F24W, both active marginal gradients, isolated clipping, shared contact and three checkpoints at step 2. No full epoch, DEV, TEST, selection or trade.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24017,7 +24062,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_INITIAL 001. Check the new 0.75 hourly labels, masks, prior logits and both gradients over all three frozen chronological sequence starts. Require all original hidden and prediction hashes, contact on every family and timeframe and unchanged original losses, RNG and weights. One capped forward, 1661 batches and three contact probes, no updates. WARM and COLD before a fresh paired fit. No DEV, TEST, scaling or trading.",
+        "current_milestone": "H1T75W 001. New ordinary physical boot before paired updates at the user's daily safe boundary. Require full idle proof twice, one reservation and nonforced dispatch, fresh system and resource checks after restart. On three original chronological TRAIN starts, four paired updates per arm at 0.75 H1 ATR. Match F22W, F23W, F24W, both active marginal gradients, isolated clipping, shared contact and three checkpoints at step 2. No full epoch, DEV, TEST, selection or trade.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -24339,11 +24384,22 @@
               "loss": "Per earlier TRAIN prefix and side use log odds at the marginal training frequency with zero residual. Sum squared probability errors divided by twice the nominal 256. Require zero gradients and zero valid mass for missing rows, all analytic derivatives within 1e-14, loss within 1e-12 relative against both count formula and squared sum and difference decomposition. Fail on nonfinite, missing class, drift, identity or guard failure.",
               "question": "Does a fixed reduction in both hourly distances admit more moves on the same earlier TRAIN issues without treating incomplete, quiet or ambiguous outcomes as directional wins?"
             },
+            "h1_t75_initial_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/RESULT.json",
+              "sha256": "3ad01956771e1e8c9a51b0756df29e0b1e036c06b9285645cf7218f4f0a2531e"
+            },
             "h1_t75_initial_gate": {
               "change": "Use the two H1_T75 marginal logits at 0.75 of the last closed H1 ATR14. Fresh per-prefix training prior odds and zero residual weights. Same original three objectives, 288 horizons, features, five clocks and sequences. No states from the interrupted run.",
               "control": "Use the three chronological controls and exact H1_T75 masks, chronological axes and tail schedules. Require unchanged model and RNG, equal original hidden, prediction, loss and gradient checks, contact on all families and timeframes. Replay 1661 batches plus three CPU probes in one frozen run. Compare Brier, support and both gradients with independent expectations. H1_TOUCH_INITIAL on the same frozen schedules provides the runtime reference.",
               "question": "Do the two direct marginal touch heads receive the exact full hourly targets on every M5 representation without changing any original result or the random stream?",
               "stop": "Fail on mismatch, nonfinite, missing class, unverified clocks or support, masked contribution, absence of a supported endpoint gradient on either logit, initial hidden gradient not zero, gradient error above 1e-6 or guard violation. No updates, fitting, selection, scaling, DEV, TEST or trading."
+            },
+            "h1_t75_mechanics_gate": {
+              "change": "Use H1_T75_INITIAL on the reduced symmetric 0.75 H1 ATR distance with both-event Brier divided by 2 x nominal 256 and unchanged three native losses. Only detach vs shared differs within each pair. All three earlier TRAIN prefixes, both arms in one capped job per phase.",
+              "checks": "Match F22W, F23W, F24W supports and original AdamW control. Require supervised cases on all four updates, both marginal weight rows active, separate clipping, identical first update, additional shared gradients on updates 2 through 4, contact on all 16 specialist groups at step 3, original detached digests including RNG and optimizer at 2 and 4. Reload the paired checkpoint at 2 in a new process and require exact reproduction of updates 3 and 4 and final states on all six models.",
+              "estimate": "H1TOUCHW and H1TOUCHC used the same visits and took 269.45 and 166.31 seconds. Require fresh nonforced physical Windows and WSL boot before WARM with the existing 24-hour, queue, idle and atomic reservation checks. COLD uses this boot after a separate full verification.",
+              "question": "Can the two direct hourly marginal logits update independently and through the shared sequence on the exact old visits, with both historical control and cold resumption intact?",
+              "stop": "Stop on any discrepancy, nonfinite, drift, forbidden access or safety failure. Each rehearsal requires independent source and host checks, one new plan, no full epoch, DEV, TEST, scaling, selection or trading. A pass establishes mechanics only."
             },
             "h1_touch_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
@@ -69581,6 +69637,89 @@
             "test_data_used": false,
             "wall_seconds": 28.18261310501839
           },
+          "post_hit_h1_t75_initial": {
+            "batches": 1661,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/CLAIM.json",
+              "sha256": "b189d9f3656c6619f44581cad6dd84618c7a3ed5e860ec6b6f940289727356f4"
+            },
+            "controls": {
+              "2022_recent": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_PREFIX_INITIAL_20261221_001/RESULT.json",
+                "sha256": "5e002a3588415631c55c0804e27a1265d178cd37a0e58ae0147c2e5384afc2bc"
+              },
+              "2023_recent": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_F23_INITIAL_20261222_001/RESULT.json",
+                "sha256": "a94719ae82f9eef8ff9a6e82629251f9560fc858e41b4d15643a9da4153a0bf3"
+              },
+              "2024_recent": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_F24_INITIAL_20261222_001/RESULT.json",
+                "sha256": "aad6a869fa23435e5f89c4fd07c6d1838295ac11a8dc853684a103a080adf039"
+              }
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_CUDA_PREFLIGHT.json",
+              "sha256": "498daefc7e9d18b7d458c31ccfaa9c2bb432fd91a0337b636c07d5714b5c542b"
+            },
+            "decision": {
+              "status": "INITIAL_ONLY",
+              "stops": []
+            },
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_FINAL.receipt.json",
+              "sha256": "83c8c11bb040ea323703f456648efc5bafe9c21137e306955502abf3d2cba1ca"
+            },
+            "final_members": 10,
+            "fresh_sha256": {
+              "2022_recent": "e505ae548114f8cacf226378cb0a0b6eb92cece147e8bd36c4beec5bffa14788",
+              "2023_recent": "3e1432d35643add0e33415001e651f381524238ec81b13b1b53d86ce5f0dfe62",
+              "2024_recent": "48a56edce992b1fac223dfbf6487950671161cb155ae5cb4aa4f066e756bf05f"
+            },
+            "independent_confirmation": false,
+            "initial_sha256": {
+              "2022_recent": "a01ffce0b20405a6c8dbc5f0edd4f56117786dee718677865bfb2b7e061741a6",
+              "2023_recent": "62a87b4ff2f77d628f7a6475ffe0b6c56ba780926d2212f964eef916780141ba",
+              "2024_recent": "f8f28604b68fa8ef4a90420e38f98cf7167a98f86fd72c37912e808d16b5de4d"
+            },
+            "matched_rows": 424746,
+            "maximum_gradient_error": 1.8849110397511915e-08,
+            "minimum_batch_support": 16,
+            "model_weights_unchanged": true,
+            "native_forwards": 1664,
+            "optimizer_updates": 0,
+            "paired_gradient_probes": 12,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PLAN.json",
+              "sha256": "9e4e2b18fba130c35d08eb56a80790ac3af46aeb2de35056839716a0d61e3f8e"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PREFLIGHT.json",
+              "sha256": "94434d7e19d78b539bc3de6732d5870e068ac756b56ba90e5f6804f3063049dc"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "2021327d1832a56ef3f24000353bf6609367d5597739477a7d2b46d6bc48a1f9"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/RESULT.json",
+              "sha256": "3ad01956771e1e8c9a51b0756df29e0b1e036c06b9285645cf7218f4f0a2531e"
+            },
+            "rng_unchanged": true,
+            "scaling_authorized": false,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE.receipt.json",
+              "sha256": "5b34df021b3bbf82f3fba0dd54fc9d09876035e432a6b8cad54b102e23949593"
+            },
+            "source_commit": "1ccc3f7d4dbdc5cdea5ce5453bda42805bef1a6c",
+            "source_members": 479,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
+              "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
+            },
+            "test_data_used": false,
+            "wall_seconds": 874.8484985579853
+          },
           "post_hit_h1_touch": {
             "annual": {
               "2021": {
@@ -88648,7 +88787,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -90050,16 +90189,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_20261224_001/TERMINAL.json",
-      "sha256": "c52af8c667d4839332f1a8b99c8e85bcdf70cf75ed2b2c8cc5516382197b8d4e"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
+      "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
     },
     "latest_terminal_evidence_gaps": [
-      "Target and loss mechanics only. No inference on skill, shared learning, bias, joint probability, order or profit.",
+      "At zero residuals the new logits have zero hidden gradient. Enabled shared updates, restart, later directional improvement and calibration remain unproven.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "H1_T75 001. Verified 1.00 and 0.75 distances at the same 202977 complete TRAIN issues. Both sides reached more often, same quiet, masks, schedules and raw leads checked. Fewer nonhits. No trained predictions.",
+    "latest_terminal_evidence_scope": "H1_T75_INITIAL. Three matched frozen TRAIN prefixes. 1661 chronological batches plus three contact probes, both marginal gradients at twelve endpoints, original outputs and hidden fingerprints, family contact, no updates. All masks, controls and RNG reconciled.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_h1_t75",
+    "latest_terminal_role": "paired_passage_post_hit_h1_t75_initial",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -90072,7 +90211,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_INITIAL 001. Check the new 0.75 hourly labels, masks, prior logits and both gradients over all three frozen chronological sequence starts. Require all original hidden and prediction hashes, contact on every family and timeframe and unchanged original losses, RNG and weights. One capped forward, 1661 batches and three contact probes, no updates. WARM and COLD before a fresh paired fit. No DEV, TEST, scaling or trading.",
+    "next_action": "H1T75W 001. New ordinary physical boot before paired updates at the user's daily safe boundary. Require full idle proof twice, one reservation and nonforced dispatch, fresh system and resource checks after restart. On three original chronological TRAIN starts, four paired updates per arm at 0.75 H1 ATR. Match F22W, F23W, F24W, both active marginal gradients, isolated clipping, shared contact and three checkpoints at step 2. No full epoch, DEV, TEST, selection or trade.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -90395,7 +90534,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -99480,6 +99619,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_20261224_001/TERMINAL.json",
       "sha256": "c52af8c667d4839332f1a8b99c8e85bcdf70cf75ed2b2c8cc5516382197b8d4e"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_t75_initial_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/CLAIM.json",
+      "sha256": "b189d9f3656c6619f44581cad6dd84618c7a3ed5e860ec6b6f940289727356f4"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_CUDA_PREFLIGHT.json",
+      "sha256": "498daefc7e9d18b7d458c31ccfaa9c2bb432fd91a0337b636c07d5714b5c542b"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_FINAL.receipt.json",
+      "sha256": "83c8c11bb040ea323703f456648efc5bafe9c21137e306955502abf3d2cba1ca"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PLAN.json",
+      "sha256": "9e4e2b18fba130c35d08eb56a80790ac3af46aeb2de35056839716a0d61e3f8e"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PREFLIGHT.json",
+      "sha256": "94434d7e19d78b539bc3de6732d5870e068ac756b56ba90e5f6804f3063049dc"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2021327d1832a56ef3f24000353bf6609367d5597739477a7d2b46d6bc48a1f9"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/RESULT.json",
+      "sha256": "3ad01956771e1e8c9a51b0756df29e0b1e036c06b9285645cf7218f4f0a2531e"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_SOURCE.receipt.json",
+      "sha256": "5b34df021b3bbf82f3fba0dd54fc9d09876035e432a6b8cad54b102e23949593"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
+      "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
     },
     "training_authorized": false
   },
@@ -112313,14 +112497,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_INITIAL 001. Check the new 0.75 hourly labels, masks, prior logits and both gradients over all three frozen chronological sequence starts. Require all original hidden and prediction hashes, contact on every family and timeframe and unchanged original losses, RNG and weights. One capped forward, 1661 batches and three contact probes, no updates. WARM and COLD before a fresh paired fit. No DEV, TEST, scaling or trading.",
+  "next_action": "H1T75W 001. New ordinary physical boot before paired updates at the user's daily safe boundary. Require full idle proof twice, one reservation and nonforced dispatch, fresh system and resource checks after restart. On three original chronological TRAIN starts, four paired updates per arm at 0.75 H1 ATR. Match F22W, F23W, F24W, both active marginal gradients, isolated clipping, shared contact and three checkpoints at step 2. No full epoch, DEV, TEST, selection or trade.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
