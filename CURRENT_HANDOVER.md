@@ -32,32 +32,16 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1FRESH23R og H1FRESH24R 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-er fullført og forbrukt. Én epoke fra hver opprinnelig start før
-2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
-er vurdert. OPP-skjevhet gjenstår å måle.
+**Nyeste kontroll.** [H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py)
+forkastet. I 2024 var OPP først i 49,71 % av de entydige timene.
+Forsøket valgte OPP i bare 11,80 %. Behold alle originalbevis.
+Ingen flere epoker eller ny terskel på denne kandidaten.
 
-**Neste kontroll.** H1FRESHREAD 001 har kjøreruten
-[H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py). Mål
-begge varianter i 2022–2024 fra de seks fryste sluttmodellene.
-1 664 modellkall før fasit. Gjenskap begge målestokker fra prisene.
-Behold `h1_first_gate` uendret. Tidligere måling tok 1 006,5 s.
-
-I tillegg telles første treff og motsatt første treff fra ny
-M5-sluttkurs ved første treff. Bruk prognosene som allerede finnes
-ved de to tidspunktene. Begge timer skal være komplette. Oppgi
-overlappende utstedelser og antall ulike nye tidspunkter. Dette
-beskriver vendinger uten å velge pivot eller endre beslutningskrav.
-
-**Vurdering låst før trening.** Se `h1_first_gate`. Bruk kun
-sluttvektene på påfølgende TRAIN-år. Krev lavere Brier og logaritmisk
-tap mot kontroll og tidligere grunnrate, bedre skille mellom
-retningene, mindre skjevhet og bevarte øvrige mål. Sjekk for
-forverring separat etter foregående oppgang og nedgang.
-Første retning er betinget av et entydig treff i en full time.
-Bruk sist lukkede H1-ATR14 ved hver M5 og ved starten av
-foregående bevegelse. Ingen ny terskel for FLAT. Ingen
-oppskalering hvis krav eller datadekning svikter.
+**Neste kontroll.** H1_PROBE 001. Bruk kun de seks fryste
+sluttmodellene og allerede utstedte prognoser. Mål følsomhet fra
+hvert aktivt felt til trent retningsutgang på første, midtre og
+siste utstedelse i hvert senere TRAIN-år. Kilde, kategorier og
+variasjon må skilles fra nytte. Ingen ny fasit eller tilpasning.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -109,6 +93,38 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Større bevegelser ga kraftig NED-skjevhet
+
+H1_SCORE fullførte 1 664 modellkall i 1 025 s. De seks sluttmodellene
+ga prognoser før fasit på 212 508 senere TRAIN-tidspunkter.
+50 480 entydige første treff. De øvrige var 152 471 uten treff,
+236 med samtidig treff i samme stolpe og 9 321 ufullstendige.
+Alle tre H1- og M5-fasiter stemte. 26 tester og uavhengig opptelling
+på 4 096 syntetiske vinduer. Se `post_hit_h1_score` og `h1_first_gate`.
+
+| År | OPP først | OPP-valg | Fanget OPP | Fanget NED | Balansert treff | Rette mot kontroll |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 49,21 % | 1,72 % | 1,92 % | 98,47 % | 50,19 % | +4 |
+| 2023 | 49,05 % | 49,32 % | 50,96 % | 52,26 % | 51,61 % | −60 |
+| 2024 | 49,71 % | 11,80 % | 13,11 % | 89,49 % | 51,30 % | −27 |
+| Samlet | 49,32 % | 20,90 % | 21,89 % | 80,06 % | 50,97 % | −83 |
+
+Gjennomsnittlig anslag på OPP først var 48,61 %. Med fast
+beslutningsgrense over 50 % valgte modellen OPP i 10 551 tilfeller.
+Brier 0,249780 mot kontroll 0,249782 og tidligere grunnrate
+0,250207. Ukegrupperte intervaller støttet bedre Brier og logaritmisk
+tap mot grunnraten. Forskjellen mot kontroll var usikker.
+22 stoppkriterier slo ut. Opprinnelig +5 til +60 fikk 177 færre
+riktige. 12 forverringer etter Holm-korreksjon.
+
+Ved nytt varsel fra M5-stolpen der første treff skjedde, traff
+forsøket begge retninger i 830 av 11 769 forløp mot kontrollens 753.
+I 2024 var tallene 53 av 3 661 mot 104. Overlappende vinduer med
+entydig motsatt første treff i egen ny time. Kun beskrivende.
+Ingen pivotvalg, uavhengig bekreftelse eller handelsresultat.
+Siste prognose 30.12.2024 kl. 23.55 UTC, timeutfall 31.12 kl. 00.55
+og siste 24-timersutfall kl. 23.55 UTC.
 
 ### Lærte begge armer fra identiske utgangspunkt ved én H1-ATR14?
 

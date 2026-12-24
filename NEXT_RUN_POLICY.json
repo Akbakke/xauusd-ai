@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_H1FRESH24R_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_H1FRESH24R_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,15 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1FRESH24R_20261223_001/TERMINAL.json",
-        "sha256": "a44dbb9bfc0ab7b3d0e78e88bccfc704b2bd1d46158b0110d3d67fd919decbeb"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
+        "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
       },
       "latest_terminal_evidence_gaps": [
-        "TRAIN only. No scored later market with the fresh head. No independent confirmation or trading evidence."
+        "FAIL on h1_first_gate despite full support. Slightly better probabilities than pooled pre-cut prevalence. No convincing improvement over the detached arm. Extreme DOWN calls in 2022 and 2024, original first-hit and directional harm. Conditional first side does not estimate hit occurrence. No scaling.",
+        "Reused historical TRAIN, no independent confirmation or evidence of net value."
       ],
-      "latest_terminal_evidence_scope": "H1FRESH24R 001. Finish the same paired TRAIN comparison before 2024 from untouched H1_INITIAL. Match F24R at all 831 batches per arm and all three year boundaries. Keep the same h1_first_gate. No selection, DEV, TEST, scaling or trade.",
+      "latest_terminal_evidence_scope": "All six final checkpoints. Later TRAIN 2022 to 2024. Larger first side conditional on unique hour, prebound thresholds, paired blocks and descriptive rolling reversals. All 1664 original forwards matched in count.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_h1fresh24r",
+      "latest_terminal_role": "paired_passage_post_hit_h1_score",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -14288,6 +14289,51 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
           "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_h1_score_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/CLAIM.json",
+          "sha256": "1152b7c679370cfddb04149c1d91b6e1bb9aca527959e4806da2fa91fdabffa6"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_CUDA_PREFLIGHT.json",
+          "sha256": "70c72f547f5f345f144dc22f58ab73a6fab292e093689b1338e4c2ff107127a3"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_FINAL.receipt.json",
+          "sha256": "3a47482cd7b58a004e14e137fb75cc4b0e23f8f16998671b813f51eb3ec159c5"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PLAN.json",
+          "sha256": "ea8ca2cca8f5535a518bcc296c575e0da88a6d5555b17c7cf3ae7130e6ac3a74"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PREFLIGHT.json",
+          "sha256": "d6a3714a09cbed8cb27351500d3d7a4b283feedf06ebaa81d599faadebbfd917"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "3c5397ab177831b829b6cb4a5ba48caac8f6be54b651678edf9b6900954411ee"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
+          "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE.receipt.json",
+          "sha256": "68789f9e815c1503778d5d7700621f561e98a9d5a5292c9b43247c643a04bdc4"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
+          "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
         },
         "training_authorized": false
       },
@@ -23361,7 +23407,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1FRESHREAD 001. Qualify a single matched readout on later TRAIN in 2022, 2023 and 2024 from the six frozen final states only. Forecast at every eligible M5 using the same inputs. Score the precommitted h1_first_gate including original head preservation. Stop scaling on any failure or missing support. No fit, retuning, DEV, TEST or trade.",
+      "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23488,7 +23534,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1FRESHREAD 001. Qualify a single matched readout on later TRAIN in 2022, 2023 and 2024 from the six frozen final states only. Forecast at every eligible M5 using the same inputs. Score the precommitted h1_first_gate including original head preservation. Stop scaling on any failure or missing support. No fit, retuning, DEV, TEST or trade.",
+        "current_milestone": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23772,6 +23818,10 @@
               "control": "Reuse FRESH_PREFIX axes and schedules from 2021 to each strict pre-2022, pre-2023 and pre-2024 cutoff, the same 16 inputs and 24-hour maturity boundary. Match the M5 targets every year, H1 digests in 2022 and 2023, independent raw crossed leads and H1 clock, closes and Wilder ATR in every year. Check all masking, batch tails, losses and analytical derivatives with each prefix's own prior.",
               "question": "Can the larger rolling-hour target be delivered to the same three chronological sequence fits with only the first-side distance changed?",
               "stop": "Stop on any mismatch, missing class, invalid clock, invalid support, changing an input or any forbidden access. Require every side gradient within 1e-14, summed loss at original tolerance, 212420 unique rows and 424746 row visits across 1661 batches. Target only. No model forward, optimization, selection, DEV, TEST, scaling or trading."
+            },
+            "h1_score_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
+              "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
             },
             "h1cal_002_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1CAL_20261223_002/RESULT.json",
@@ -67074,6 +67124,517 @@
             "test_data_used": false,
             "wall_seconds": 26.052228963992093
           },
+          "post_hit_h1_score": {
+            "bounds": {
+              "brier": {
+                "hi": 6.659658046849027e-05,
+                "lo": -6.117569587022925e-05,
+                "p_worse": 0.5874412558744125,
+                "point": -2.5195222437977603e-06,
+                "upper95": 5.630876520433452e-05
+              },
+              "brier_vs_prior": {
+                "hi": -3.389436352670674e-05,
+                "lo": -0.0007621009174793123,
+                "p_worse": 0.9933006699330067,
+                "point": -0.0004273886676061285,
+                "upper95": -9.373460808126176e-05
+              },
+              "log_loss": {
+                "hi": 0.0001334190386951071,
+                "lo": -0.00012281744506362308,
+                "p_worse": 0.587941205879412,
+                "point": -5.141404689272687e-06,
+                "upper95": 0.00011282346336627248
+              },
+              "log_loss_vs_prior": {
+                "hi": -6.712917573656671e-05,
+                "lo": -0.0015258209760915429,
+                "p_worse": 0.9933006699330067,
+                "point": -0.0008553472218738136,
+                "upper95": -0.00018763911220533823
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/CLAIM.json",
+              "sha256": "1152b7c679370cfddb04149c1d91b6e1bb9aca527959e4806da2fa91fdabffa6"
+            },
+            "conditional_n": 50480,
+            "control_exact": true,
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_CUDA_PREFLIGHT.json",
+              "sha256": "70c72f547f5f345f144dc22f58ab73a6fab292e093689b1338e4c2ff107127a3"
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_auc",
+                "2024_balanced",
+                "2024_bias",
+                "2024_ece",
+                "2024_losses",
+                "2024_monthly",
+                "2024_recall_up",
+                "brier_upper95",
+                "log_loss_upper95",
+                "pooled_after_down",
+                "pooled_auc",
+                "pooled_balanced",
+                "pooled_ece",
+                "pooled_monthly",
+                "pooled_recall_down",
+                "original_pooled_first",
+                "original_pooled_pooled_bias",
+                "original_pooled_monthly_bias",
+                "original_pooled_brier",
+                "original_pooled_log_loss",
+                "original_2024_first",
+                "original_holm"
+              ]
+            },
+            "delta_correct": -83,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_FINAL.receipt.json",
+              "sha256": "3a47482cd7b58a004e14e137fb75cc4b0e23f8f16998671b813f51eb3ec159c5"
+            },
+            "final_members": 13,
+            "fresh": {
+              "2022": {
+                "control": {
+                  "auc": 0.4951869584960468,
+                  "balanced": 0.5015862039629234,
+                  "brier": 0.2504530824806078,
+                  "calls_up": 162,
+                  "correct": 8535,
+                  "ece": 0.01658640016019034,
+                  "log_loss": 0.6940570460337427,
+                  "mean_p_up": 0.47547614459989573,
+                  "recall_down": 0.9918928445541064,
+                  "recall_up": 0.011279563371740449,
+                  "up_bias": -0.48239436619718307
+                },
+                "down": 8511,
+                "n": 16756,
+                "prior": {
+                  "brier": 0.2504652517481794,
+                  "log_loss": 0.6940800956592419,
+                  "mean_p_up": 0.46907874733961674
+                },
+                "rows": 70881,
+                "shared": {
+                  "auc": 0.499171564013866,
+                  "balanced": 0.5019443891645521,
+                  "brier": 0.25037299481068725,
+                  "calls_up": 288,
+                  "correct": 8539,
+                  "ece": 0.015393860831446546,
+                  "log_loss": 0.6938962877637156,
+                  "mean_p_up": 0.4766686839286393,
+                  "recall_down": 0.9847256491599107,
+                  "recall_up": 0.019163129169193452,
+                  "up_bias": -0.47487467175936976
+                },
+                "up": 8245
+              },
+              "2023": {
+                "control": {
+                  "auc": 0.522622365493128,
+                  "balanced": 0.5186827270890415,
+                  "brier": 0.24971465552312874,
+                  "calls_up": 7390,
+                  "correct": 8705,
+                  "ece": 0.013202803572392497,
+                  "log_loss": 0.6925763548782143,
+                  "mean_p_up": 0.49869594803731354,
+                  "recall_down": 0.5770537911637174,
+                  "recall_up": 0.4603116630143657,
+                  "up_bias": -0.04920284230011346
+                },
+                "down": 8533,
+                "n": 16747,
+                "prior": {
+                  "brier": 0.24999903203095536,
+                  "log_loss": 0.6931454175504674,
+                  "mean_p_up": 0.4810027654202235
+                },
+                "rows": 70684,
+                "shared": {
+                  "auc": 0.52821917178501,
+                  "balanced": 0.5160886004067167,
+                  "brier": 0.2496306317575685,
+                  "calls_up": 8260,
+                  "correct": 8645,
+                  "ece": 0.009314369145965985,
+                  "log_loss": 0.6924082361259106,
+                  "mean_p_up": 0.49950976046318735,
+                  "recall_down": 0.5225594749794914,
+                  "recall_up": 0.509617725833942,
+                  "up_bias": 0.0027467606138412703
+                },
+                "up": 8214
+              },
+              "2024": {
+                "control": {
+                  "auc": 0.545578446187792,
+                  "balanced": 0.5148723670852883,
+                  "brier": 0.24918736900105706,
+                  "calls_up": 2826,
+                  "correct": 8774,
+                  "ece": 0.01229686814354155,
+                  "log_loss": 0.6915197511112289,
+                  "mean_p_up": 0.48478742236714933,
+                  "recall_down": 0.8483251346919654,
+                  "recall_up": 0.18141959947861122,
+                  "up_bias": -0.33062378512104607
+                },
+                "down": 8538,
+                "n": 16977,
+                "prior": {
+                  "brier": 0.25015815493696375,
+                  "log_loss": 0.6934636798120825,
+                  "mean_p_up": 0.4841747475757271
+                },
+                "rows": 70943,
+                "shared": {
+                  "auc": 0.5425485171288775,
+                  "balanced": 0.5129992246452717,
+                  "brier": 0.24934180791936775,
+                  "calls_up": 2003,
+                  "correct": 8747,
+                  "ece": 0.014827784658788947,
+                  "log_loss": 0.691828970184604,
+                  "mean_p_up": 0.482256505851902,
+                  "recall_down": 0.8949402670414617,
+                  "recall_up": 0.13105818224908164,
+                  "up_bias": -0.3791011368321847
+                },
+                "up": 8439
+              },
+              "pooled": {
+                "control": {
+                  "auc": 0.5180979943003667,
+                  "balanced": 0.5113456067827332,
+                  "brier": 0.2497824316486103,
+                  "calls_up": 10378,
+                  "correct": 26014,
+                  "ece": 0.006914116675439111,
+                  "log_loss": 0.6927124978823728,
+                  "mean_p_up": 0.4863109229442123,
+                  "recall_down": 0.8056055038699085,
+                  "recall_up": 0.21708570969555788,
+                  "up_bias": -0.2876386687797148
+                },
+                "down": 25582,
+                "n": 50480,
+                "prior": {
+                  "brier": 0.25020730079397263,
+                  "log_loss": 0.6935627036995574,
+                  "mean_p_up": 0.4781115588848696
+                },
+                "rows": 212508,
+                "shared": {
+                  "auc": 0.517772260647537,
+                  "balanced": 0.5097475347765377,
+                  "brier": 0.24977991212636647,
+                  "calls_up": 10551,
+                  "correct": 25931,
+                  "ece": 0.007099462634052691,
+                  "log_loss": 0.6927073564776836,
+                  "mean_p_up": 0.48612557698559866,
+                  "recall_down": 0.8006019857712454,
+                  "recall_up": 0.21889308378182987,
+                  "up_bias": -0.2842115689381933
+                },
+                "up": 24898
+              }
+            },
+            "holm_family": 1000,
+            "holm_worse": 12,
+            "independent_confirmation": false,
+            "monthly_decomposition": {
+              "2022": {
+                "auc_above_half": 5,
+                "beats_control": 8,
+                "beats_prior": 6,
+                "control": {
+                  "dispersion_less_twice_covariance": 0.00024097700601950778,
+                  "prior_weighted_month_squared_bias": 0.0015812922097930282,
+                  "probability_sd": 0.012525969812207934,
+                  "separation": -0.00016819656024952279,
+                  "squared_mean_bias": 0.00027510867027395736,
+                  "weighted_month_squared_bias": 0.0014339254348838145,
+                  "within_month_dispersion_less_twice_covariance": 0.0001351975073376614,
+                  "within_month_negative": 5
+                },
+                "lower_bias": 12,
+                "monthly_call_gap": {
+                  "control": 0.48351507492960843,
+                  "shared": 0.475884194472547
+                },
+                "months": 12,
+                "positive_bias": 0,
+                "shared": {
+                  "dispersion_less_twice_covariance": 0.00019902705507494895,
+                  "prior_weighted_month_squared_bias": 0.0015812922097930282,
+                  "probability_sd": 0.013858998427990257,
+                  "separation": -1.3913941787013773e-05,
+                  "squared_mean_bias": 0.00023697095129794626,
+                  "weighted_month_squared_bias": 0.0013902704664131027,
+                  "within_month_dispersion_less_twice_covariance": 9.8764805887752e-05,
+                  "within_month_negative": 5
+                }
+              },
+              "2023": {
+                "auc_above_half": 10,
+                "beats_control": 8,
+                "beats_prior": 6,
+                "control": {
+                  "dispersion_less_twice_covariance": -0.0002622052017910313,
+                  "prior_weighted_month_squared_bias": 0.001550008448189144,
+                  "probability_sd": 0.007780205586231484,
+                  "separation": 0.0006457078859339327,
+                  "squared_mean_bias": 6.756908891785023e-05,
+                  "weighted_month_squared_bias": 0.001521001468539433,
+                  "within_month_dispersion_less_twice_covariance": -0.00025536952817687515,
+                  "within_month_negative": 9
+                },
+                "lower_bias": 6,
+                "monthly_call_gap": {
+                  "control": 0.06803348351792957,
+                  "shared": 0.050295822210919584
+                },
+                "months": 12,
+                "positive_bias": 6,
+                "shared": {
+                  "dispersion_less_twice_covariance": -0.0003602704025025569,
+                  "prior_weighted_month_squared_bias": 0.001550008448189144,
+                  "probability_sd": 0.008184399125024097,
+                  "separation": 0.0008548197402811208,
+                  "squared_mean_bias": 8.161052406913314e-05,
+                  "weighted_month_squared_bias": 0.0015448826908951352,
+                  "within_month_dispersion_less_twice_covariance": -0.000363274516092859,
+                  "within_month_negative": 10
+                }
+              },
+              "2024": {
+                "auc_above_half": 11,
+                "beats_control": 4,
+                "beats_prior": 8,
+                "control": {
+                  "dispersion_less_twice_covariance": -0.0009553426032565494,
+                  "prior_weighted_month_squared_bias": 0.0009364213496339258,
+                  "probability_sd": 0.01635613261419098,
+                  "separation": 0.0024458145257160724,
+                  "squared_mean_bias": 0.00015121296613964785,
+                  "weighted_month_squared_bias": 0.0008994826715153056,
+                  "within_month_dispersion_less_twice_covariance": -0.0009338472577880173,
+                  "within_month_negative": 10
+                },
+                "lower_bias": 0,
+                "monthly_call_gap": {
+                  "control": 0.33100217081533406,
+                  "shared": 0.37889332303078344
+                },
+                "months": 12,
+                "positive_bias": 0,
+                "shared": {
+                  "dispersion_less_twice_covariance": -0.0008695539166936335,
+                  "prior_weighted_month_squared_bias": 0.0009364213496339258,
+                  "probability_sd": 0.01619897989831757,
+                  "separation": 0.0022639987211686696,
+                  "squared_mean_bias": 0.00021986319788741614,
+                  "weighted_month_squared_bias": 0.0009670452998615787,
+                  "within_month_dispersion_less_twice_covariance": -0.0008469709678235975,
+                  "within_month_negative": 10
+                }
+              },
+              "pooled": {
+                "auc_above_half": 26,
+                "beats_control": 20,
+                "beats_prior": 20,
+                "control": {
+                  "dispersion_less_twice_covariance": -0.00021947327263597698,
+                  "prior_weighted_month_squared_bias": 0.0013540362322078392,
+                  "probability_sd": 0.01589866878516361,
+                  "separation": 0.0009446553226029608,
+                  "squared_mean_bias": 4.780500940158453e-05,
+                  "weighted_month_squared_bias": 0.0012830741579805548,
+                  "within_month_dispersion_less_twice_covariance": -0.00035390707113501274,
+                  "within_month_negative": 24
+                },
+                "lower_bias": 18,
+                "monthly_call_gap": {
+                  "control": 0.2941835764209573,
+                  "shared": 0.30169111323808334
+                },
+                "months": 36,
+                "positive_bias": 6,
+                "shared": {
+                  "dispersion_less_twice_covariance": -0.0002245901551705408,
+                  "prior_weighted_month_squared_bias": 0.0013540362322078392,
+                  "probability_sd": 0.01638223354318662,
+                  "separation": 0.0009861165134076866,
+                  "squared_mean_bias": 5.04023696923105e-05,
+                  "weighted_month_squared_bias": 0.0012992284155187955,
+                  "within_month_dispersion_less_twice_covariance": -0.00037258085091705927,
+                  "within_month_negative": 25
+                }
+              }
+            },
+            "monthly_decomposition_method": "For each arm, decompose Brier minus pre-cut prior by calendar month. Excess squared bias of monthly means plus variance of predictions minus twice prediction-outcome covariance. Aggregate by number of resolved first sides. Descriptive only. No correction with future observations.",
+            "months": 36,
+            "native_forwards": 1664,
+            "optimizer_updates": 0,
+            "original_delta_correct": -177,
+            "panel_keys": {
+              "history": "shared",
+              "recent": "detached"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PLAN.json",
+              "sha256": "ea8ca2cca8f5535a518bcc296c575e0da88a6d5555b17c7cf3ae7130e6ac3a74"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PREFLIGHT.json",
+              "sha256": "d6a3714a09cbed8cb27351500d3d7a4b283feedf06ebaa81d599faadebbfd917"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "3c5397ab177831b829b6cb4a5ba48caac8f6be54b651678edf9b6900954411ee"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
+              "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
+            },
+            "rolling_pairs": {
+              "2022": {
+                "down_up": {
+                  "complete": 8496,
+                  "control": {
+                    "both": 145,
+                    "first": 2007,
+                    "second": 162
+                  },
+                  "distinct_rechecks": 683,
+                  "in_year": 8511,
+                  "opposite_first": 2038,
+                  "origins": 8511,
+                  "shared": {
+                    "both": 220,
+                    "first": 1978,
+                    "second": 259
+                  }
+                },
+                "up_down": {
+                  "complete": 8184,
+                  "control": {
+                    "both": 22,
+                    "first": 25,
+                    "second": 2016
+                  },
+                  "distinct_rechecks": 688,
+                  "in_year": 8245,
+                  "opposite_first": 2019,
+                  "origins": 8245,
+                  "shared": {
+                    "both": 47,
+                    "first": 51,
+                    "second": 2014
+                  }
+                }
+              },
+              "2023": {
+                "down_up": {
+                  "complete": 8520,
+                  "control": {
+                    "both": 328,
+                    "first": 978,
+                    "second": 1267
+                  },
+                  "distinct_rechecks": 715,
+                  "in_year": 8533,
+                  "opposite_first": 2070,
+                  "origins": 8533,
+                  "shared": {
+                    "both": 361,
+                    "first": 890,
+                    "second": 1394
+                  }
+                },
+                "up_down": {
+                  "complete": 8198,
+                  "control": {
+                    "both": 154,
+                    "first": 1093,
+                    "second": 740
+                  },
+                  "distinct_rechecks": 702,
+                  "in_year": 8214,
+                  "opposite_first": 1981,
+                  "origins": 8214,
+                  "shared": {
+                    "both": 149,
+                    "first": 1186,
+                    "second": 598
+                  }
+                }
+              },
+              "2024": {
+                "down_up": {
+                  "complete": 8521,
+                  "control": {
+                    "both": 31,
+                    "first": 1749,
+                    "second": 82
+                  },
+                  "distinct_rechecks": 675,
+                  "in_year": 8538,
+                  "opposite_first": 1931,
+                  "origins": 8538,
+                  "shared": {
+                    "both": 11,
+                    "first": 1827,
+                    "second": 49
+                  }
+                },
+                "up_down": {
+                  "complete": 8393,
+                  "control": {
+                    "both": 73,
+                    "first": 300,
+                    "second": 1359
+                  },
+                  "distinct_rechecks": 674,
+                  "in_year": 8439,
+                  "opposite_first": 1730,
+                  "origins": 8439,
+                  "shared": {
+                    "both": 42,
+                    "first": 214,
+                    "second": 1435
+                  }
+                }
+              }
+            },
+            "rows": 212508,
+            "scaling_authorized": false,
+            "scope": "All six final checkpoints. Later TRAIN 2022 to 2024. Larger first side conditional on unique hour, prebound thresholds, paired blocks and descriptive rolling reversals. All 1664 original forwards matched in count.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE.receipt.json",
+              "sha256": "68789f9e815c1503778d5d7700621f561e98a9d5a5292c9b43247c643a04bdc4"
+            },
+            "source_commit": "2cf2f681697bb0b79237570161b48e56a3fc5443",
+            "source_members": 491,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
+              "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
+            },
+            "test_data_used": false,
+            "unique_first_up": 24898,
+            "wall_seconds": 1025.21712316302
+          },
           "post_hit_h1cal": {
             "both_reversal_losses_worse": 6,
             "checkpoint_sha256": "a5d0db1091cb5b1f2764cfd599b43f39f83a8a121fef36a14299e79bb04792ee",
@@ -85702,7 +86263,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_H1FRESH24R_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -87104,15 +87665,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1FRESH24R_20261223_001/TERMINAL.json",
-      "sha256": "a44dbb9bfc0ab7b3d0e78e88bccfc704b2bd1d46158b0110d3d67fd919decbeb"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
+      "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
     },
     "latest_terminal_evidence_gaps": [
-      "TRAIN only. No scored later market with the fresh head. No independent confirmation or trading evidence."
+      "FAIL on h1_first_gate despite full support. Slightly better probabilities than pooled pre-cut prevalence. No convincing improvement over the detached arm. Extreme DOWN calls in 2022 and 2024, original first-hit and directional harm. Conditional first side does not estimate hit occurrence. No scaling.",
+      "Reused historical TRAIN, no independent confirmation or evidence of net value."
     ],
-    "latest_terminal_evidence_scope": "H1FRESH24R 001. Finish the same paired TRAIN comparison before 2024 from untouched H1_INITIAL. Match F24R at all 831 batches per arm and all three year boundaries. Keep the same h1_first_gate. No selection, DEV, TEST, scaling or trade.",
+    "latest_terminal_evidence_scope": "All six final checkpoints. Later TRAIN 2022 to 2024. Larger first side conditional on unique hour, prebound thresholds, paired blocks and descriptive rolling reversals. All 1664 original forwards matched in count.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_h1fresh24r",
+    "latest_terminal_role": "paired_passage_post_hit_h1_score",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -87125,7 +87687,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1FRESHREAD 001. Qualify a single matched readout on later TRAIN in 2022, 2023 and 2024 from the six frozen final states only. Forecast at every eligible M5 using the same inputs. Score the precommitted h1_first_gate including original head preservation. Stop scaling on any failure or missing support. No fit, retuning, DEV, TEST or trade.",
+    "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -87448,7 +88010,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_H1FRESH24R_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -96091,6 +96653,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
       "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_score_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/CLAIM.json",
+      "sha256": "1152b7c679370cfddb04149c1d91b6e1bb9aca527959e4806da2fa91fdabffa6"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_CUDA_PREFLIGHT.json",
+      "sha256": "70c72f547f5f345f144dc22f58ab73a6fab292e093689b1338e4c2ff107127a3"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_FINAL.receipt.json",
+      "sha256": "3a47482cd7b58a004e14e137fb75cc4b0e23f8f16998671b813f51eb3ec159c5"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PLAN.json",
+      "sha256": "ea8ca2cca8f5535a518bcc296c575e0da88a6d5555b17c7cf3ae7130e6ac3a74"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_PREFLIGHT.json",
+      "sha256": "d6a3714a09cbed8cb27351500d3d7a4b283feedf06ebaa81d599faadebbfd917"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "3c5397ab177831b829b6cb4a5ba48caac8f6be54b651678edf9b6900954411ee"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
+      "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001_SOURCE.receipt.json",
+      "sha256": "68789f9e815c1503778d5d7700621f561e98a9d5a5292c9b43247c643a04bdc4"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
+      "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
     },
     "training_authorized": false
   },
@@ -108838,14 +109445,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1FRESHREAD 001. Qualify a single matched readout on later TRAIN in 2022, 2023 and 2024 from the six frozen final states only. Forecast at every eligible M5 using the same inputs. Score the precommitted h1_first_gate including original head preservation. Stop scaling on any failure or missing support. No fit, retuning, DEV, TEST or trade.",
+  "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_H1FRESH24R_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
