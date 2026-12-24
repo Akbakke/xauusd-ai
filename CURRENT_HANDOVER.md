@@ -182,12 +182,21 @@ Den nye vekten starter på null, slik at gradient til delt tilstand
 først kan oppstå etter én oppdatering. INITIAL_ONLY. Se
 `post_hit_h1_t75_first_initial`.
 
-**Neste steg.** H1T75FW 001, deretter H1T75FC 001 i ny prosess.
-Tre delinger og to armer per deling. Fire oppdateringer fra urørt
-INITIAL, gjenoppta etter to og krev eksakt likhet for de to siste.
-Alle gamle kontrollkrav består. Se `h1_t75_first_mechanics_gate`.
-28 fokuserte tester. Egne engangsplaner med ferske
-vertskontroller. Ingen hel epoke.
+**Kontrollert oppdatering og gjenopptak bestått.** H1T75FW 001 og
+H1T75FC 001, kilde `ecdc7869d`. WARM 504/13, COLD 507/10 verifiserte
+medlemmer i SOURCE/FINAL. WARM 275,0 s, 24 oppdateringer fra tre
+startpunkter med to armer. På steg tre fikk alle 16 grupper direkte
+gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
+alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
+tilfeldighetstilstand. Ingen vekter herfra brukes videre.
+
+**Neste steg.** Én matchet epoke fra H1_T75_FIRST_INITIAL med
+H1T75F23R 001 (830 batcher per arm) og H1T75F24R 001 (831).
+39 fokuserte tester. Separate engangsplaner med ferske kontroller.
+Se `h1_t75_first_fit_gate` for låste krav til første retning, begge
+sider, kalibrering, bevaring av opprinnelige mål, nye vurderinger
+og vendinger. Bare sluttvektene skal måles på senere TRAIN-år.
+Ingen terskelsøk, videre epoke, DEV eller TEST.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
