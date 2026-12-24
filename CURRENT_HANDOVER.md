@@ -4,7 +4,7 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 23. desember 2026 UTC
+## Status 24. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
@@ -32,18 +32,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1FRESHW og H1FRESHC](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
-besto. De tre parene gjenskapte alle oppdateringer fra steg 2
-i en ny prosess. Ingen hel epoke eller senere prognoser med
-den større avstanden ennå.
+**Nyeste kontroll.** [H1FRESH23R og H1FRESH24R 001](gx1/audit/native_m5_post_hit_fresh_training_v1.py)
+er fullført og forbrukt. Én epoke fra hver opprinnelig start før
+2022, 2023 og 2024. Ingen senere prognoser med den nye utgangen
+er vurdert. OPP-skjevhet gjenstår å måle.
 
-**Låst kontroll.** [H1FRESH23R 001](gx1/audit/native_m5_post_hit_fresh_plan_v1.py)
-samler én kronologisk epoke før 2022 og 2023. To armer, 830
-oppdateringer per arm. H1FRESH24R 001 krever egen plan og
-godkjent første jobb før de siste 831. Begge starter fra H1_INITIAL
-uten WARM-vekter. Samme oppskrift og klokke som kontrollene
-F22R, F23R og F24R. Stopp ved avvik. Forrige sammenligning
-brukte 10 511 og 10 421 s. 153 målrettede tester besto.
+**Neste kontroll.** H1FRESHREAD 001. Kvalifiser én samlet måling på
+de tre senere TRAIN-årene. Bruk kun de seks endelige modellene.
+Prognoser før fasit. Stopp skalering ved avvik eller manglende
+dekning. Ingen videre trening eller endring av beslutningsgrense.
 
 **Vurdering låst før trening.** Se `h1_first_gate`. Bruk kun
 sluttvektene på påfølgende TRAIN-år. Krev lavere Brier og logaritmisk
@@ -68,9 +65,9 @@ ved fullføring eller feil, uten løpende modellrunder.
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
 tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
 Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
-kl. 23.55 UTC. Omtrent 176 og 175 dager før denne overleveringen.
+kl. 23.55 UTC. Omtrent 177 og 176 dager før denne overleveringen.
 Siste TRAIN-prognose var 30.12.2024 kl. 23.55 UTC og siste modning
-31.12 kl. 23.55 UTC, omtrent 722 og 721 dager tidligere.
+31.12 kl. 23.55 UTC, omtrent 723 og 722 dager tidligere.
 Ingen urørt nyere periode utenfor TEST er kvalifisert. Ved kald start
 trengs minst 471 lukkede D1-stolper. Se `paired_path_goal.evidence.fresh_d1_history`.
 
@@ -105,6 +102,32 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Lærte begge armer fra identiske utgangspunkt ved én H1-ATR14?
+
+H1FRESH23R og H1FRESH24R fullførte én epoke per par fra
+H1_INITIAL uten oppstart fra WARM. Kilde 09f11ebb9, 153 tester.
+F22R, F23R og F24R stemte med kontrollen ved alle 1 661 steg
+og seks årsslutter med opprinnelige vekter, AdamW og RNG.
+Alle 16 kontrollerte grupper per deling mottok gradient fra det
+nye målet ved steg 3. 424 746 radbesøk per variant med overlapp,
+3 322 oppdateringer samlet. Kjøretid 10 444,6 og 10 586,1 sekunder.
+Se `post_hit_h1fresh23r` og `post_hit_h1fresh24r`.
+
+**Hva ser modellen?** Tre oppstartseksempler per deling ga
+kontakt fra 255 numeriske felt per tidsramme til det felles M5-laget.
+Svingtilstand og økt har egne kategorioppslag. Dette måler en
+intern representasjon. D1-feltet `session_change_flag` var
+konstant null i TEN_AUDIT på samme inngangsarkiv. Kontakt beviser
+ingen variasjon, retningsevne eller ekstra nytte av hvert felt.
+Mål følsomheten til den trente førsteutgangen direkte.
+
+**Retning og bevegelse.** I senere TRAIN 2024 var 8 439 av
+16 977 entydige treff OPP først. 8 762 av 67 847 komplette
+timer traff oppgrensen på noe tidspunkt. 49,71 % og 12,91 %
+besvarer ulike spørsmål. En ny vurdering kan fange returen,
+men treff på begge bevegelsene i samme forløp må måles særskilt.
+Se `post_hit_fresh_scale`. Ingen slutning om handelsverdi.
 
 ### Gjenskapes de første oppdateringene ved større avstand?
 
