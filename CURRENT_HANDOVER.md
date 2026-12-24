@@ -40,20 +40,48 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1_T75_REPLAY 001, kilde `a0827a985`,
-SOURCE 476, FINAL 10, sju tester, 77,1 s. På CUDA var begge
-logitene identiske på alle 3 640 kontroller ved opprinnelig
-gruppestørrelse. Med tre rader og gradienter stemte alle 18
-retningsvalg og de observerte inngangsveiene. Fem av seks modeller
-avvek mer enn 0,00001 i logit, maksimalt 0,00002551. UNRESOLVED.
-Forsøksmodellen ga null OPP-valg i 2022 og 74 færre riktige
-første retninger enn kontrollen samlet. Ingen oppskalering.
+**Resultat ved 0,75 H1-ATR.** På senere TRAIN-år økte andelen
+komplette timer med bevegelse fra 24,96 % til 40,91 %. For første
+entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
+kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
+Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste kontroll.** H1_T75_REPLAY 002. Isoler antall rader fra
-innholdet på naboradene. Prøv én og tre rader uten gradient,
-deretter uendret størrelse og plass med kun tidligere nabodata.
-Ta også med minste absolutte forskjell i forhåndsberegnede
-logiter per modell uten å lese fasit. Ingen endring i toleranse.
+**Neste steg.** Avklar reproduserbar beregning ved én ny M5-rad
+før eventuell ny trening. Bevar gamle prognoser og uavgjorte.
+Ingen etterjustering av terskel. Deretter er hypotesen å gi
+OPP og NED samme startverdi fra gjennomsnittet av de to
+treffratene på hver tidligere TRAIN-del. La den observerte
+fordelingen og de lærbare leddene stå. Ny INITIAL, WARM og COLD
+før eventuell ny sammenligning. Krev lavere skjevhet og høyere
+vanlig og balansert treffprosent både samlet og i 2024, i tillegg
+til gjeldende krav. Se `h1_t75_equal_start_hypothesis`.
+Ingen ny treningsplan er kvalifisert.
+
+### Ny vurdering av én M5-rad
+
+H1_T75_REPLAY 002, kilde `a3207f706`, SOURCE 481, FINAL 10.
+Fem tester og 54 modellkall på 72,7 s. Samme ti inngangsfiler
+og seks modeller. Ingen gradienter, utfallsdata eller endring i
+vektene. Første, midterste og siste utstedelse per modell samt
+minste absolutte forskjell per modell valgt uten fasit.
+
+- Da alle andre rader ble byttet ut med eldre observasjoner ved
+  samme størrelse og plass, var begge logitene identiske i alle
+  24 sammenligningene.
+- Ved én og tre rader stemte alle 18 faste valg med lagrede valg.
+  Største logitavvik var 2,3842 × 10⁻⁷, innenfor 0,00001.
+- I ett av de seks grensetilfellene ble retningen uavgjort da
+  raden ble gitt alene, i kontrollen for 2024. Maksimalt avvik
+  i sannsynlighet der var 1,5204 × 10⁻⁸. Ingen skift mellom OPP
+  og NED. Dette er utvalgte prøver, ingen målt feilrate for
+  alle M5-rader. UNRESOLVED. Se `post_hit_h1_t75_replay_002`.
+
+H1_T75_REPLAY 001, kilde `a0827a985`, SOURCE 476, FINAL 10,
+sju tester, 77,1 s. På CUDA var begge logitene identiske på alle
+3 640 kontroller ved opprinnelig gruppestørrelse. Med tre rader
+og gradienter stemte alle 18 retningsvalg og inngangsveiene.
+Fem av seks modeller avvek mer enn 0,00001 i logit, maksimalt
+0,00002551. UNRESOLVED. Se `post_hit_h1_t75_replay`.
 ### Fast og varierende bidrag ved 0,75
 
 H1_T75_PROBE 002, kilde `2385c79a6`, SOURCE 470, FINAL 5.

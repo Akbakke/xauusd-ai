@@ -5505,14 +5505,14 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
-        "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/TERMINAL.json",
+        "sha256": "a59e9e7a88490d2148eed0aae0ea6381f13056d6988aef5807a5662d97a89f52"
       },
       "latest_terminal_evidence_gaps": [
-        "Three-row CUDA probes still exceed 1e-5 in five models. Sensitivity to neighbouring inputs and single-issue replay is unresolved.",
+        "A single-issue 2024 control near-tie became an exact tie. New inference convention unresolved. No evidence of stable directional benefit.",
         "No independent confirmation or evidence of net value."
       ],
-      "latest_terminal_evidence_scope": "H1_T75_REPLAY 001. All 3640 original CUDA logit pairs exact, all sampled signs and paths match. No outcome data or model change.",
+      "latest_terminal_evidence_scope": "H1_T75_REPLAY 002. Inference without gradients, all 24 pairs exact after replacing neighbours. No side changes at 18 fixed comparisons across six models. All single and triple logit errors within 1e-5. No selection, outcome access or updates.",
       "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_post_hit_h1_t75_replay",
       "latest_year_support_terminal": {
@@ -15229,6 +15229,51 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_h1_t75_replay_20261224_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/CLAIM.json",
+          "sha256": "f6f2675e97fdfe0980888150fcf4a365707a76231f0f9bea4c59fe4321872bcf"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_CUDA_PREFLIGHT.json",
+          "sha256": "70e004e24fd870484c12428bcac47f0652607f518a917da23deb022738ceddb2"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_FINAL.receipt.json",
+          "sha256": "0a1a5fb9caee34b1a77ba3e3026652b2111a43d9722366926f2d1fbeb481d9c3"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PLAN.json",
+          "sha256": "eb624c32d7a40c89d3f3209b9c020569ecf30b95d1bbc7d6a29688cf1a0445fa"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PREFLIGHT.json",
+          "sha256": "9f711470dab5c97e92e134100df2c6a976fb3723b268f3ff8750382e93306b5e"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE_QUALIFICATION.json",
+          "sha256": "f8ae43c2a9eba4885730c3ec5ea60a732f9665520dc3e6de87d841e861830437"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/RESULT.json",
+          "sha256": "403b962af36fcf4dd7386dd69a54cf8021a78773ad22f22726aa9c57ef232eba"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE.receipt.json",
+          "sha256": "a1ea450c217521fb35e79d2dd1a557ab957d655b87b752a73def705f1433056f"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/TERMINAL.json",
+          "sha256": "a59e9e7a88490d2148eed0aae0ea6381f13056d6988aef5807a5662d97a89f52"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_h1_t75_score_20261224_001": {
         "TEST_authorized": false,
         "claim": {
@@ -24476,7 +24521,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
+      "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24603,7 +24648,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
+        "current_milestone": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -24914,6 +24959,11 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
               "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
             },
+            "h1_t75_equal_start_hypothesis": {
+              "comparison": "Compare with the frozen H1_T75_SCORE 002 shared arm on identical original axes. Hold 0.75, both marginal losses, timing, row order, training budget, optimizer and all other initial values fixed. Preserve the matched detached comparison, identical earlier data and the original h1_t75_fit_gate safeguards. Keep activity, first direction, neither, quiet and reversals separate.",
+              "hypothesis": "For the next design only, start both touch logits at the logit of the arithmetic mean of their two original earlier TRAIN probabilities per prefix. Remove just the fixed initial directional gap. Keep actual outcomes, trainable biases and all feature paths. Do not balance the calls or retune the decision rule.",
+              "stop": "Before any new fit resolve the single-issue tie with a reproducible inference convention. No threshold search or rescoring to rescue old results. A new scope, fresh INITIAL and matched WARM/COLD are required. Reject if either side is unsupported, absolute bias fails to shrink or accuracy and balanced accuracy do not both improve pooled and in 2024. Require the existing calibration, preservation, uncertainty and support checks. No launch or scaling authority."
+            },
             "h1_t75_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_20261224_001/RESULT.json",
               "sha256": "1cbb9fdc4ac75b3c7d1cac08eb2bed31837a776677d9be11b1c12559d4ea8ccf"
@@ -24969,6 +25019,10 @@
               "control": "Use the six final endpoints and preissued H1_T75_SCORE 002 logits only. No labels. On each full issue axis split the signed UP minus DOWN logit gap into frozen prior, learned bias and residual feature contribution. Verify on first, middle and last M5 inputs of each later TRAIN year against the head weights, reproduce both logits within 1e-5 and the same strict ranking. Trace both logits and their difference separately through all active numeric columns, timeframes and observed categorical rows. Use the same forward in both arms and allow derivatives through the detached head for attribution only.",
               "question": "At the fixed 0.75 distance, does the observed one-sided ranking come from a fixed gap between the two intercepts, from the shared state contribution, or from missing input paths?",
               "stop": "Flag any absent path, call mismatch, replay error, nonfinite value or changed state. A fixed contribution dominates the sign only if it offsets every residual on the axis. Report unchanged fields separately. Input sensitivity does not establish utility. No changes to forecasts, no thresholds or fitting, selection, scaling, DEV, TEST or trading."
+            },
+            "h1_t75_replay_002_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/RESULT.json",
+              "sha256": "403b962af36fcf4dd7386dd69a54cf8021a78773ad22f22726aa9c57ef232eba"
             },
             "h1_t75_replay_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/RESULT.json",
@@ -70601,6 +70655,109 @@
             "unchanged_probe_sides": 18,
             "wall_seconds": 77.1394159320007
           },
+          "post_hit_h1_t75_replay_002": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/CLAIM.json",
+              "sha256": "f6f2675e97fdfe0980888150fcf4a365707a76231f0f9bea4c59fe4321872bcf"
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_CUDA_PREFLIGHT.json",
+              "sha256": "70e004e24fd870484c12428bcac47f0652607f518a917da23deb022738ceddb2"
+            },
+            "decision": {
+              "status": "UNRESOLVED",
+              "stops": [
+                "2024_control_single_stress"
+              ]
+            },
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_FINAL.receipt.json",
+              "sha256": "0a1a5fb9caee34b1a77ba3e3026652b2111a43d9722366926f2d1fbeb481d9c3"
+            },
+            "final_members": 10,
+            "gradient_calls": 0,
+            "independent_confirmation": false,
+            "native_forwards": 54,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PLAN.json",
+              "sha256": "eb624c32d7a40c89d3f3209b9c020569ecf30b95d1bbc7d6a29688cf1a0445fa"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PREFLIGHT.json",
+              "sha256": "9f711470dab5c97e92e134100df2c6a976fb3723b268f3ff8750382e93306b5e"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE_QUALIFICATION.json",
+              "sha256": "f8ae43c2a9eba4885730c3ec5ea60a732f9665520dc3e6de87d841e861830437"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/RESULT.json",
+              "sha256": "403b962af36fcf4dd7386dd69a54cf8021a78773ad22f22726aa9c57ef232eba"
+            },
+            "scaling_authorized": false,
+            "scope": "Fixed 18 plus six closest preissued pairs. No outcomes. Replacing neighbours at fixed size left both logits identical in all 24 cases. One 2024 control pair became a tie when run alone.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE.receipt.json",
+              "sha256": "a1ea450c217521fb35e79d2dd1a557ab957d655b87b752a73def705f1433056f"
+            },
+            "source_commit": "a3207f706721d1a407522a3b4d8ddb46c66fdcaa",
+            "source_members": 481,
+            "summary": {
+              "neighbours": {
+                "changed": 0,
+                "maximum_logit_error": 0.0,
+                "maximum_probability_error": 0.0,
+                "original_ties": 0,
+                "outside_limit_count": 0,
+                "rows": 18,
+                "ties": 0
+              },
+              "neighbours_stress": {
+                "changed": 0,
+                "maximum_logit_error": 0.0,
+                "maximum_probability_error": 0.0,
+                "original_ties": 0,
+                "outside_limit_count": 0,
+                "rows": 6,
+                "ties": 0
+              },
+              "single": {
+                "changed": 0,
+                "maximum_logit_error": 2.384185791015625e-07,
+                "maximum_probability_error": 2.3359615408669043e-08,
+                "original_ties": 0,
+                "outside_limit_count": 0,
+                "rows": 18,
+                "ties": 0
+              },
+              "single_stress": {
+                "changed": 1,
+                "maximum_logit_error": 1.1920928955078125e-07,
+                "maximum_probability_error": 2.9512879584636664e-08,
+                "original_ties": 0,
+                "outside_limit_count": 0,
+                "rows": 6,
+                "ties": 1
+              },
+              "triple": {
+                "changed": 0,
+                "maximum_logit_error": 2.384185791015625e-07,
+                "maximum_probability_error": 2.8308739519200543e-08,
+                "original_ties": 0,
+                "outside_limit_count": 0,
+                "rows": 18,
+                "ties": 0
+              }
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/TERMINAL.json",
+              "sha256": "a59e9e7a88490d2148eed0aae0ea6381f13056d6988aef5807a5662d97a89f52"
+            },
+            "test_data_used": false,
+            "wall_seconds": 72.66708731700055
+          },
           "post_hit_h1_t75_score": {
             "bounds": {
               "direction_vs_control": {
@@ -92022,14 +92179,14 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
-      "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/TERMINAL.json",
+      "sha256": "a59e9e7a88490d2148eed0aae0ea6381f13056d6988aef5807a5662d97a89f52"
     },
     "latest_terminal_evidence_gaps": [
-      "Three-row CUDA probes still exceed 1e-5 in five models. Sensitivity to neighbouring inputs and single-issue replay is unresolved.",
+      "A single-issue 2024 control near-tie became an exact tie. New inference convention unresolved. No evidence of stable directional benefit.",
       "No independent confirmation or evidence of net value."
     ],
-    "latest_terminal_evidence_scope": "H1_T75_REPLAY 001. All 3640 original CUDA logit pairs exact, all sampled signs and paths match. No outcome data or model change.",
+    "latest_terminal_evidence_scope": "H1_T75_REPLAY 002. Inference without gradients, all 24 pairs exact after replacing neighbours. No side changes at 18 fixed comparisons across six models. All single and triple logit errors within 1e-5. No selection, outcome access or updates.",
     "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_post_hit_h1_t75_replay",
     "latest_untouched_oanda_source_qualification": {
@@ -92044,7 +92201,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
+    "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -101947,6 +102104,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_001/TERMINAL.json",
       "sha256": "75bf0c8fbc468e5dff1dfedc57befea5baaa1c61932ec01f4a0c5bee3f092b70"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_t75_replay_20261224_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/CLAIM.json",
+      "sha256": "f6f2675e97fdfe0980888150fcf4a365707a76231f0f9bea4c59fe4321872bcf"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_CUDA_PREFLIGHT.json",
+      "sha256": "70e004e24fd870484c12428bcac47f0652607f518a917da23deb022738ceddb2"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_FINAL.receipt.json",
+      "sha256": "0a1a5fb9caee34b1a77ba3e3026652b2111a43d9722366926f2d1fbeb481d9c3"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PLAN.json",
+      "sha256": "eb624c32d7a40c89d3f3209b9c020569ecf30b95d1bbc7d6a29688cf1a0445fa"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PREFLIGHT.json",
+      "sha256": "9f711470dab5c97e92e134100df2c6a976fb3723b268f3ff8750382e93306b5e"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE_QUALIFICATION.json",
+      "sha256": "f8ae43c2a9eba4885730c3ec5ea60a732f9665520dc3e6de87d841e861830437"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/RESULT.json",
+      "sha256": "403b962af36fcf4dd7386dd69a54cf8021a78773ad22f22726aa9c57ef232eba"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_SOURCE.receipt.json",
+      "sha256": "a1ea450c217521fb35e79d2dd1a557ab957d655b87b752a73def705f1433056f"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002/TERMINAL.json",
+      "sha256": "a59e9e7a88490d2148eed0aae0ea6381f13056d6988aef5807a5662d97a89f52"
     },
     "training_authorized": false
   },
@@ -114871,7 +115073,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_REPLAY 002. Isolate row size from other market observations on frozen inputs. Single issue, exact original size with only earlier neighbours, and three-row no-grad. Include a preissued near-tie stress check with no outcome access. No training or threshold changes.",
+  "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
