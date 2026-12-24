@@ -40,14 +40,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1T7523R og H1T7524R er fullført og lukket.
-Kontrollene stemte med F22R, F23R og F24R. H1_T75_SCORE 001 ble
-stoppet av maskinvakten uten prognosefiler. Planen er forbrukt.
+**Nyeste kontroll.** H1_T75_SCORE 002 fullførte. 42 017 av 82 796
+entydige første treff, 74 færre riktige enn kontrollen. Ingen OPP-valg
+i 2022 ved entydig første treff. Retning består ikke kravene.
+Forsøket er stengt for oppskalering.
 
-**Neste kontroll.** H1_T75_SCORE 002 med ny vertskontroll og
-egen engangsplan. Krev samme seks sluttmodeller, 212 508 tidspunkt,
-innganger, mål og `h1_t75_fit_gate` som 001. Ingen trening eller
-endret vakt. TEST forseglet.
+**Neste kontroll.** H1_T75_PROBE 001. Skill tidligere grunnrate,
+lært konstant og bidrag fra sekvensen i de seks fryste modellene.
+Følg begge utganger og differansen til modellens faktiske inndata.
+Ingen ny fasit, justering, trening, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -100,6 +101,49 @@ delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
 
+### Første treff og aktivitet ved 0,75 på senere TRAIN-år
+
+H1_T75_SCORE 002, kilde `a2b77cd0c`, SOURCE 504, FINAL 13.
+1 664 modellkall på 1 030,9 s, samme seks sluttmodeller og alle
+krav og innganger fra 001. Prognosene ble produsert før fasit.
+På 203 187 komplette timer av 212 508 utstedelser var det 83 123
+med minst ett treff mot 50 716 før. Begge sider ble nådd i 4 701
+vinduer, derav 327 med ukjent første side. Av 120 064 uten treff
+hadde 30 244 lokalt rolig marked. Vi holdt 9 321 ufullstendige utenfor.
+Siste prognose 30.12.2024 kl. 23.55 UTC, én time moden 31.12
+kl. 00.55 og alle opprinnelige mål modne kl. 23.55, omtrent 723
+og 722 dager før målingen. Årene er gjenbrukt i utviklingen.
+
+| År | Første treff | OPP først | Valgt OPP | Fanget OPP / NED | Riktig | Kontroll | AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2022 | 27 928 | 49,37 % | 0,00 % | 0,00 / 100,00 % | 50,63 % | 50,66 % | 0,4982 |
+| 2023 | 26 928 | 49,47 % | 62,66 % | 63,10 / 37,78 % | 50,30 % | 50,33 % | 0,5115 |
+| 2024 | 27 940 | 50,52 % | 29,46 % | 30,95 / 72,07 % | 51,30 % | 51,51 % | 0,5255 |
+| Samlet | 82 796 | 49,79 % | 30,32 % | 30,99 / 70,35 % | 50,75 % | 50,84 % | 0,5114 |
+
+Bare entydig første treff. Fortegn på forskjellen i sannsynlighet.
+Årlig andel OPP-valg svingte 62,66 prosentpoeng mot 1,15 i fasit.
+Balansert treff 50,67 % mot 50,75 %. Svakeste dekkede gruppe i 2024
+var mtf_DUUUU med 48,20 % balansert på 1 791. I 2023 mtf_UUDDU
+med 43,22 % på 742. Gruppene er beskrivende. Ingen dekket gruppe
+i 2022 grunnet null valg av OPP. I 2024 traff begge vurderinger
+ved 193 av 7 971 observerte vendinger mot 135 i kontrollen. Samlet
+807 av 24 308 mot 1 518. Disse parene krever kjent fremtidig
+vending, uten bevis for handel.
+
+Gjennomsnittlig Brier for begge bevegelser gikk fra 0,156643 til
+0,153726. Lavere i 31 av 36 måneder, flere riktige førstevalg i 15.
+99,46 % av reduksjonen skyldtes feil i den felles aktivitetsdelen.
+Retningsbidraget hadde øvre ensidig 95 %-grense +0,0000215 mot
+symmetriske anslag og +0,0000011 mot kontroll. Begge måtte være
+under null. Bedre Brier ved ny time i begge retninger etter stort
+kvartersutslag. Begge marginalenes kalibreringsfeil ble større.
+På opprinnelig måling fra +5 til +60 fikk forsøket 153 flere
+riktige av 203 026 samlet, 139 færre i 2024. Ingen Holm-utslag.
+18 mislykkede krav og manglende støtte i 2022 gir UNRESOLVED.
+Ingen redning ved filter, terskel eller flere epoker.
+Se `post_hit_h1_t75_score`. TEST er forseglet.
+
 ### Maskinvakt under den fryste målingen
 
 H1_T75_SCORE 001, kilde `d2db71788`, SOURCE 501. Stopp kl. 12.57.12
@@ -150,17 +194,9 @@ oppdateringer på tre modellpar. Begge sider oppdaterte vektene,
 og de opprinnelige kontrollene stemte. Alle 16 grupper ble målt
 ved steg 3, minste norm 1,50 × 10⁻⁹. Dette er samlet kontakt fra
 det nye tapet. COLD reproduserte alle 12 oppdateringer i steg 3–4
-nøyaktig fra lagrede par og samme fysiske oppstart. Ingen senere
-prognoser er målt ennå. Kilde `c7e4f67db`. WARM 271,4 s, SOURCE
+nøyaktig fra lagrede par og samme fysiske oppstart. Kilde `c7e4f67db`. WARM 271,4 s, SOURCE
 483 og FINAL 13. COLD 171,0 s, SOURCE 488 og FINAL 10. Se
 `post_hit_h1t75w` og `post_hit_h1t75c`.
-
-Ved senere måling sjekkes alle 212 508 M5-utstedelser fra H1_SCORE.
-Behold 203 187 komplette timer. Tell første treff på nytt ved 0,75.
-Krev lavere sannsynlighetsfeil for begge sider og gevinst utover
-lik OPP- og NED-sannsynlighet ved samme forventede aktivitet.
-Vurder skjevhet, lokal ro og tidsrekkefølge separat. Kvartersgruppene
-for tidligere bevegelse beholder én hel H1-ATR.
 
 ### Fryst oppstart ved 0,75
 

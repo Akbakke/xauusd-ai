@@ -87,7 +87,9 @@ def test_logit_contact_distinguishes_missing_from_constant():
         x["seq_" + tf.lower()] = torch.zeros(3, 1, 87, requires_grad=True)
     codes = net.ctx_cat_embeddings[0](x["ctx_cat"][:, 0])[:, 0]
     logit = x["ctx_cont"][:, 0] + codes * torch.tensor([1, 0, 0])
-    result = r.logit_contact(model.eval(), provider, x, logit)
+    result = r.logit_contact(model.eval(), provider, x, logit, retain_graph=True)
+    zero = r.logit_contact(model, provider, x, logit - logit)
+    assert zero["numeric"]["ctx_cont"]["contact"] == 0
     assert result["numeric"]["ctx_cont"] == dict(
         expected=2, contact=1, missing=["varied"], varying=1, constant=["fixed"]
     )
@@ -97,3 +99,18 @@ def test_logit_contact_distinguishes_missing_from_constant():
     )
     with pytest.raises(ValueError, match="RESTORE_FIELDS"):
         r.contact(model, provider, x, x["seq_x"][:, :, :1] + 1)
+
+
+def test_t75_logit_split_keeps_the_fixed_contribution_and_counts_ties():
+    import numpy as np
+    from gx1.audit import native_m5_post_hit_h1_t75_probe_v1 as j
+
+    head = SimpleNamespace(base_log_odds=torch.tensor([-1.5, -1.0]), bias=torch.tensor([0.0, 0.25]))
+    saved = np.array([[-1.5, -0.5], [-1.0, -0.5]])
+    x = j.split(head, saved)
+    assert x["fixed"] == -0.75 and x["fixed_dominates"] and x["up"] == 0
+    assert x["residual_mean"] == 0 and x["residual_sd"] == 0.25
+    x = j.split(head, np.array([[0.0, -1.0], [-1.0, -1.0]]))
+    assert x["ties"] == x["up"] == 1 and not x["fixed_dominates"]
+    with pytest.raises(ValueError, match="T75_PROBE_SAVED"):
+        j.split(head, np.array([[0.0, np.nan]]))

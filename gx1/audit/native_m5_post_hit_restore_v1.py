@@ -320,7 +320,7 @@ def contact(model, provider, features, hidden):
     return numeric, embedded
 
 
-def logit_contact(model, provider, features, logit):
+def logit_contact(model, provider, features, logit, *, retain_graph=False):
     """Raw-window variation and logit sensitivity. Shared codes have net gradients."""
     need(
         not model.training
@@ -359,7 +359,7 @@ def logit_contact(model, provider, features, logit):
         and all(v.requires_grad and v.device == logit.device for v in variables),
         "RESTORE_FIELDS",
     )
-    grads = torch.autograd.grad(logit.sum(), variables, allow_unused=True)
+    grads = torch.autograd.grad(logit.sum(), variables, allow_unused=True, retain_graph=retain_graph)
     need(
         all(g is None or torch.isfinite(g).all() for g in grads),
         "RESTORE_INPUT_GRADIENT",

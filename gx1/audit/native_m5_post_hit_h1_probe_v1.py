@@ -39,45 +39,48 @@ def protocol():
     )
 
 
-def plan():
+def plan(*, job=None):
+    owner = sys.modules[__name__] if job is None else job
+    tag = "h1" if job is None else "h1_t75"
+    source = owner.parent
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
-    q, policy = read(ref(QUALIFICATION)), read(ref(h.POLICY))
+    q, policy = read(ref(owner.QUALIFICATION)), read(ref(h.POLICY))
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
-    lane = check.closed(policy, parent.NAME, PARENT)
+    lane = check.closed(policy, source.NAME, owner.PARENT)
     prior, result = read(lane["plan"]), read(lane["result"])
     need(
-        work["latest_terminal"] == PARENT
-        and q["name"] == NAME
+        work["latest_terminal"] == owner.PARENT
+        and q["name"] == owner.NAME
         and q["source_commit"] == head
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
-        and q["protocol"] == protocol()
+        and q["protocol"] == owner.protocol()
         and q["cases_passed"] > 0
         and q["sources"]
         and not q["real_models_or_data_loaded"]
         and all(ref(h.typed(x)) == x for x in q["sources"])
         and q["first_comparison"] == program["first_comparison"]
-        and program["decade"]["h1_probe_gate"] == protocol()["gate"]
+        and program["decade"][tag + "_probe_gate"] == owner.protocol()["gate"]
         and not program["launch_authority"]
         and not program["decade"]["scaling_authorized"]
         and not program["regime_robustness"]["scale_authority"]
         and lane["result"]
-        == program["decade"]["h1_score_evidence"]
-        == goal["evidence"]["post_hit_h1_score"]["result"]
+        == program["decade"][tag + "_score_evidence"]
+        == goal["evidence"]["post_hit_" + tag + "_score"]["result"]
         and result["plan"] == lane["plan"]
         and result["source_unchanged"]
-        and result["decision"]["status"] == "FAIL"
-        and parent.check_result(result, prior),
+        and result["decision"]["status"] == ("FAIL" if job is None else "UNRESOLVED")
+        and source.check_result(result, prior),
         "H1_PROBE_SCOPE",
     )
     diag.context.archive_verified(
-        lane["final_archive"], lane["plan"], "FINAL", name=parent.NAME
+        lane["final_archive"], lane["plan"], "FINAL", name=source.NAME
     )
     inputs = {"archive": prior["inputs"]["archive"]}
     evidence = [q["host_observation"], prior["snapshot"], prior["scale_result"]]
-    for y, file in zip(score.metrics.YEARS, parent.FILES, strict=True):
+    for y, file in zip(score.metrics.YEARS, source.FILES, strict=True):
         fold = prior["folds"][y]
         for key in (y + "_recent", fold["checkpoint"]):
             inputs[key] = prior["inputs"][key]
@@ -88,13 +91,13 @@ def plan():
         len({v["path"] for v in inputs.values()}) == len(inputs) == 10, "H1_PROBE_FILES"
     )
     return dict(
-        name=NAME,
-        output_root=str(ROOT),
+        name=owner.NAME,
+        output_root=str(owner.ROOT),
         source_commit=head,
-        protocol=protocol(),
-        qualification=ref(QUALIFICATION),
+        protocol=owner.protocol(),
+        qualification=ref(owner.QUALIFICATION),
         expected_boot=read(q["host_observation"])["boot"],
-        parent_terminal=PARENT,
+        parent_terminal=owner.PARENT,
         parent_plan=lane["plan"],
         parent_result=lane["result"],
         parent_final=lane["final_archive"],
@@ -176,11 +179,12 @@ def verdict(pages):
     return dict(status="UNRESOLVED" if stops else "CONTACT_ONLY", stops=stops)
 
 
-def measure(p, guard):
+def measure(p, guard, *, job=None):
+    owner = sys.modules[__name__] if job is None else job
     a.reset()
     provider = check.load_provider(p, "archive", guard)
     pages = {}
-    for y, file in zip(score.metrics.YEARS, parent.FILES, strict=True):
+    for y, file in zip(score.metrics.YEARS, owner.parent.FILES, strict=True):
         rows, issue = check.axis_rows(p["folds"][y]["axis"], int(y), provider, False)
         saved = forecasts(p["inputs"][file], guard)
         need(
@@ -192,7 +196,10 @@ def measure(p, guard):
         raw = provider.gather(rows[ids], max_rows=a.B)
         models, _ = score.restore(p, guard, provider, y)
         pages[y] = {
-            arm: probe(models[key], raw, provider, saved[arm + "_fresh"][ids])
+            arm: (
+                probe(models[key], raw, provider, saved[arm + "_fresh"][ids])
+                if job is None else job.probe(models[key], raw, provider, saved[arm + "_fresh"], ids)
+            )
             for arm, key in zip(score.metrics.ARMS, score.train.KEYS, strict=True)
         }
         del models
@@ -206,9 +213,9 @@ def measure(p, guard):
     )
     return dict(
         pages=pages,
-        decision=verdict(pages),
+        decision=owner.verdict(pages),
         model_forwards=6,
-        gradient_calls=6,
+        gradient_calls=6 if job is None else 18,
         model_weights_unchanged=True,
         optimizer_updates=0,
         training_authorized=False,
