@@ -114,14 +114,44 @@ og med OPP-treff minus NED-treff på 193 864 komplette timer
 år. Behold funnet i `post_hit_h1_t75_semivar`. Ingen innføring
 eller tilpasning av dette målet.
 
-**Neste steg.** H1_T75_TURNS 001. Kontroll av de samme 81 905
-førstetreffene og av to prognoser fra ulike M5-sluttkurser. Ved
-første grense bruker vi den allerede utstedte prognosen derfra
-med sin egen time. Krev dekning ved begge tidspunkter. Mål også
-fortsettelse. Årsvis og samlet usikkerhet med felles fireukersblokker
-etter første tidspunkt. Se `h1_t75_turns_gate`. Sju tester og 22
-filbindinger bekreftet. Egen engangsplan og fersk vertskontroll før
-måling. Ingen trening eller oppskalering.
+**To M5-vurderinger.** H1_T75_TURNS 001, kilde `a7ae9caad`,
+SOURCE 488, FINAL 5. Sju tester og 27,5 s uten modellkall. Ved
+første treff brukte vi den fryste prognosen ved M5-slutt derfra
+med sin egen neste time. Begge tidspunkter krever hel historikk.
+Rå par stemte med H1_T75_EQUAL_SCORE. Av 81 905 entydige første
+treff manglet 31 346 en entydig neste retning. 24 078 par med
+vending fordelte seg på 9 042 ulike nye tidspunkter. Resterende
+26 481 fortsatte samme vei. Parene overlapper og er valgt med
+fasit. Ingen påstand om uavhengige handler.
+
+| TRAIN | Begge ved vending, GX1 / siste time | Begge ved fortsettelse, GX1 / siste time | Forskjell førstetreff i prosentpoeng [95 %] |
+| --- | ---: | ---: | ---: |
+| 2022 | 0 / 41 av 8 283 | 4 492 / 4 387 av 8 842 | −0,48 [−2,38, +1,69] |
+| 2023 | 594 / 80 av 7 876 | 3 725 / 4 507 av 8 606 | −0,48 [−2,86, +1,66] |
+| 2024 | 204 / 65 av 7 919 | 4 534 / 4 834 av 9 033 | −0,08 [−2,29, +1,40] |
+| Samlet | 798 / 186 av 24 078 | 12 751 / 13 728 av 26 481 | −0,34 [−1,65, +0,76] |
+
+FAIL. 10 000 felles trekk av fireukersblokker innen år, tilordnet
+første vurdering. For begge riktige ved vending i 2024 var
+forskjellen +1,76 [+1,10, +2,54] prosentpoeng. Ved fortsettelse
+−3,32 [−6,98, −0,63]. Begge retninger ble fanget i 131 av 3 720
+OPP→NED og 73 av 4 199 NED→OPP. Ingen OPP fanget i 2022. Alle
+36 måneder og 50 grupper ble avstemt. Svakeste gruppe med støtte
+for begge førstevalg i 2024 var `mtf_UUDDU`, 718 mot 764 av 1 497.
+Beskrivende. Se `post_hit_h1_t75_turns`.
+
+**Retning som eget mål.** I 4 374 av de 82 796 entydige timene
+traff begge grenser i ulike stolper. De to marginale målene gir
+[1, 1] ved begge rekkefølger. Behold disse prognosene separat.
+Direkte første retning ved 1,00 ga tidligere 83 færre riktige
+enn kontrollen. En annen avstand må måles med samme kontroll.
+
+**Neste steg.** H1_T75_FIRST 001. Gjenbruk H1_PREFIX med kun
+avstanden endret fra 1,00 til 0,75 H1-ATR. Kontroller rekkefølge
+mot H1_T75, alle tre modne delinger, tap og gradienter. Eget
+betinget mål med uendret nevner 256. Se `h1_t75_first_gate`.
+Seks tester og 16 filbindinger bekreftet. Egen engangsplan og
+fersk vertskontroll. Ingen modelloppdatering.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på

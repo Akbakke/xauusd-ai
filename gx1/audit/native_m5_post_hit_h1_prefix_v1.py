@@ -187,8 +187,35 @@ def t75(t, prices, rows, atr, cutoff, z, *, return_targets=False):
     )
 
 
+def first75(t, prices, rows, atr, cutoff, z):
+    """Resolve ordered double hits before collapsing the two marginal targets."""
+    new, audit = t75(t, prices, rows, atr, cutoff, z, return_targets=True)
+    side = old.sides(new)
+    neither, u, d, ud, du, same = audit["full_states"]
+    need(
+        np.bincount(side + 1, minlength=3).tolist() == [audit["incomplete"] + neither + same, d + du, u + ud],
+        "FIRST75_ORDER",
+    )
+    return side, audit
+
+
+def batch_support(parts, folds):
+    side = np.concatenate(parts)
+    result = {}
+    for key, fold in folds.items():
+        sizes = np.array([v[-1] for v in old.prefix.visits(fold["schedule"])])
+        ends = sizes.cumsum()
+        counts = np.array([np.diff(np.r_[0, (side == sign).cumsum()[ends - 1]]) for sign in (0, 1)])
+        result[key] = dict(
+            empty=np.flatnonzero(counts.sum(0) == 0).tolist(),
+            one_sided=int(((counts > 0).sum(0) == 1).sum()),
+            down=int(counts[0].sum()), up=int(counts[1].sum()),
+        )
+    return result
+
+
 def measure(p, guard, *, touch=None, relabel=None):
-    need(relabel is None or touch is not None, "H1_PREFIX_RELABEL")
+    need(relabel is None or touch is not None or relabel is first75, "H1_PREFIX_RELABEL")
     old.torch.set_num_threads(1)
     t, prices, m5 = old.moves.size_source(p, guard)
     atr, closed, _ = scale.checked_h1(t, prices)
@@ -233,11 +260,13 @@ def measure(p, guard, *, touch=None, relabel=None):
             labels, audit = relabel(t, prices, rows, atr, cutoff, z)
             comparison[key] = dict(audit, quiet=annual[key]["local_flat"])
             parts.append(labels)
-    if touch is not None:
+    if touch is not None or relabel is first75:
         need(annual == read(p["reference_result"])["annual"], "TOUCH_YEAR_REPLAY")
     out = old.finish(p, guard, t, annual, parts, touch=touch)
     if relabel is not None:
         out["comparison"] = comparison
+    if relabel is first75:
+        out["batch_support"] = batch_support(parts, p["folds"])
     return out
 
 
