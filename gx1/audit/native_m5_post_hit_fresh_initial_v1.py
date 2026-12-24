@@ -67,7 +67,7 @@ def bound_plan(job, prev, tag):
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["protocol"] == job.protocol()
         and (
-            tag not in ("h1_touch", "h1_t75", "h1_t75_equal")
+            tag not in ("h1_touch", "h1_t75", "h1_t75_equal", "h1_t75_first")
             or q["protocol"]["gate"] == program["decade"][tag + "_initial_gate"]
         )
         and q["cases_passed"] > 0
@@ -168,7 +168,7 @@ def bound_plan(job, prev, tag):
         inputs=dict(base["inputs"], fresh=fresh),
         pages=result["pages"],
         maximum_native_forwards=1664,
-        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch", "h1_t75", "h1_t75_equal") else {}),
+        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch", "h1_t75", "h1_t75_equal", "h1_t75_first") else {}),
         **({"touch": True} if tag in ("h1_touch", "h1_t75", "h1_t75_equal") else {}),
     )
 

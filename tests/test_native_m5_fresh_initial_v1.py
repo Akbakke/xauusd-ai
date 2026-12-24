@@ -11,11 +11,12 @@ from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as both
 from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as small
 from gx1.audit import native_m5_post_hit_h1_t75_equal_initial_v1 as equal
+from gx1.audit import native_m5_post_hit_h1_t75_first_initial_v1 as first75
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
 @pytest.mark.parametrize(
-    "job", [j, h1, both, small, equal], ids=["m5", "h1", "touch", "t75", "equal"]
+    "job", [j, h1, both, small, equal, first75], ids=["m5", "h1", "touch", "t75", "equal", "first75"]
 )
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
@@ -29,6 +30,10 @@ def test_initial_binds_its_own_prefix(monkeypatch):
     assert h1.plan() == (h1, h1.prev, "h1_prefix")
     assert h1.PLAN != j.PLAN and h1.PARENT != j.PARENT
     assert both.plan() == (both, both.prev, "h1_touch")
+    assert first75.plan() == (first75, first75.prev, "h1_t75_first")
+    assert first75.prev.FILE == h1.prev.FILE != small.prev.FILE
+    assert first75.protocol()["loss"] == h1.protocol()["loss"]
+    assert first75.protocol()["target"] == first75.prev.protocol()["side"] != h1.protocol()["target"]
     assert small.plan() == (small, small.prev, "h1_t75")
     assert equal.NAME == "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001"
     assert equal.prev is small.prev
@@ -193,3 +198,22 @@ def test_equal_start_rejects_missing_classes_and_mismatched_hours():
     ):
         with pytest.raises(ValueError, match="FRESH_EQUAL_SUPPORT"):
             j.start_counts(dict(counts=counts), equal=True)
+
+
+def test_first75_reconciles_each_batch_with_the_prior_target(monkeypatch):
+    monkeypatch.setattr(j, "check_result", lambda out, plan: True)
+    key = next(iter(j.CONTROLS))
+    cut = str(j.CONTROLS[key][0].CUT)
+    monkeypatch.setattr(first75, "read", lambda _: dict(batch_support={cut: dict(empty=[], one_sided=1)}))
+    fresh = dict(support=[[128, 64, 64], [27, 1, 0]], gradients=[dict(weight_norm=1.0)])
+    out = dict(arms={key: dict(years={"2021": dict(fresh=fresh)})})
+    plan = dict(parent_result={})
+    assert first75.check_result(out, plan)
+    for row in ([28, 0, 0], [26, 1, 1]):
+        fresh["support"][-1] = row
+        with pytest.raises(ValueError, match="FIRST75_INITIAL_SUPPORT"):
+            first75.check_result(out, plan)
+    fresh["support"][-1] = [27, 1, 0]
+    fresh["gradients"][0]["weight_norm"] = 0
+    with pytest.raises(ValueError, match="FIRST75_INITIAL_SUPPORT"):
+        first75.check_result(out, plan)

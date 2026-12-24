@@ -146,12 +146,34 @@ traff begge grenser i ulike stolper. De to marginale målene gir
 Direkte første retning ved 1,00 ga tidligere 83 færre riktige
 enn kontrollen. En annen avstand må måles med samme kontroll.
 
-**Neste steg.** H1_T75_FIRST 001. Gjenbruk H1_PREFIX med kun
-avstanden endret fra 1,00 til 0,75 H1-ATR. Kontroller rekkefølge
-mot H1_T75, alle tre modne delinger, tap og gradienter. Eget
-betinget mål med uendret nevner 256. Se `h1_t75_first_gate`.
-Seks tester og 16 filbindinger bekreftet. Egen engangsplan og
-fersk vertskontroll. Ingen modelloppdatering.
+**Fasit for første retning ved 0,75.** H1_T75_FIRST 001, kilde
+`82703d55b`. SOURCE 523, FINAL 6. Seks tester og 27,6 s.
+Gjenbrukt H1_PREFIX med ny avstand. Rekkefølgen fra rå topper
+og bunner, H1_T75-fasiten, den opprinnelige dekningen, tidsaksene,
+halene og innlest resultat stemte. Samtidig første treff, ingen
+treff og ufullstendige timer bidrar kun med null i dette tapet.
+Ingen modellkall eller vektoppdateringer.
+
+| Før år | Besøk | OPP først | NED først | Maskert | Grupper | Uten treff / kun én side |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 70 590 | 13 094 | 14 089 | 43 407 | 276 | 0 / 0 |
+| 2023 | 141 736 | 26 957 | 28 261 | 86 518 | 554 | 0 / 0 |
+| 2024 | 212 420 | 40 279 | 41 867 | 130 274 | 831 | 0 / 1 |
+
+4 449 ordnede dobbelttreff beholdt riktig første side i største
+TRAIN-deling. 82 146 entydige mot 50 015 ved 1,00. Før 2022
+ble 265 rader utelatt for modning. Tidligere grunnrate beregnet
+på nytt per deling. Alle 424 746 besøk med nevner 256 stemte mot
+analytisk tap, største gradientavvik 4,34 × 10⁻¹⁹. TARGET_ONLY.
+Se `post_hit_h1_t75_first`. Disse treningsradene er forskjellige
+fra de senere måleradene ovenfor.
+
+**Neste steg.** H1_T75_FIRST_INITIAL 001. 19 fokuserte tester,
+samme H1_INITIAL-plan for start, kontroll, tidsakser og budsjett.
+Kun avstanden for det betingede målet endres. 1 661 fryste grupper
+og tre kontaktprøver. Krev samme støtte, også i gruppen med kun
+én side. Se `h1_t75_first_initial_gate`. Ingen vektoppdatering.
+Fersk vertskontroll og egen plan før kjøring.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
