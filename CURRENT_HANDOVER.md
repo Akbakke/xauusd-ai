@@ -40,16 +40,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1_T75_INITIAL besto på alle tre startene.
-Ved 0,75 var minst én grense nådd i 82 415 av 202 977 komplette
-timer på største TRAIN-del. Fasit, grunnrater og begge gradienter
-er kontrollert. Ingen senere prognoser ved ny grense ennå.
+**Nyeste kontroll.** H1T75W og H1T75C besto. Begge utgangene
+endret seg ved hvert steg. Kald gjenopptakelse stemte i alle tre
+delinger. Verifisert fysisk oppstart nr. 114 på gx1-3090.
 
-**Neste kontroll.** H1T75W 001 ved ny fysisk oppstart av gx1-3090.
-Krev to ferske bekreftelser av tomgang, én felles reservasjon
-og full kontroll etterpå. Fire matchede oppdateringer per arm og
-deling. Gjenopprett så i ny prosess med H1T75C 001. Ingen full
-epoke før kontrollene stemmer. Se `h1_t75_mechanics_gate`.
+**Neste kontroll.** H1T7523R 001 og deretter H1T7524R 001.
+Én matchet TRAIN-epoke per deling og arm fra H1_T75_INITIAL.
+Kontroller mot F22R, F23R og F24R i alle steg og ved hvert årsskifte.
+Fast 0,75 fra M5-sluttkurs. Ingen justering underveis. Deretter
+senere TRAIN-år etter kravene i `h1_t75_fit_gate`. Ingen DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -101,6 +100,31 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Omstart og matchede oppdateringer ved 0,75
+
+Fysisk oppstart 114 den 24.12 kl. 06.17.20 UTC etter oppstart 113.
+To fulle målinger før ordinær omstart, felles reservasjon og én
+utsendelse. Ny Windows- og WSL-oppstart, GPU, kildekontroll og
+artefakter bekreftet. Ventet på Windows-vedlikehold før endelig
+godkjenning. Døgnkrav fra GX1_RULES gjelder fortsatt.
+
+H1T75W 001 og H1T75C 001, 56 tester. WARM gjennomførte 24
+oppdateringer på tre modellpar. Begge sider oppdaterte vektene,
+og de opprinnelige kontrollene stemte. Alle 16 grupper ble målt
+ved steg 3, minste norm 1,50 × 10⁻⁹. Dette er samlet kontakt fra
+det nye tapet. COLD reproduserte alle 12 oppdateringer i steg 3–4
+nøyaktig fra lagrede par og samme fysiske oppstart. Ingen senere
+prognoser er målt ennå. Kilde `c7e4f67db`. WARM 271,4 s, SOURCE
+483 og FINAL 13. COLD 171,0 s, SOURCE 488 og FINAL 10. Se
+`post_hit_h1t75w` og `post_hit_h1t75c`.
+
+Ved senere måling sjekkes alle 212 508 M5-utstedelser fra H1_SCORE.
+Behold 203 187 komplette timer. Tell første treff på nytt ved 0,75.
+Krev lavere sannsynlighetsfeil for begge sider og gevinst utover
+lik OPP- og NED-sannsynlighet ved samme forventede aktivitet.
+Vurder skjevhet, lokal ro og tidsrekkefølge separat. Kvartersgruppene
+for tidligere bevegelse beholder én hel H1-ATR.
 
 ### Fryst oppstart ved 0,75
 
