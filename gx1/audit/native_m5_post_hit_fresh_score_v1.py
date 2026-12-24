@@ -226,7 +226,8 @@ def plan(*, job=None):
         and q["first_comparison"] == program["first_comparison"]
         and q["evaluation"] == program["decade"][_gate(tag)]
         and program["decade"]["one_epoch_gate"] == fit.ten.evaluation()
-        and work["latest_terminal"] == parent["terminal"] == owner.PARENT
+        and work["latest_terminal"] == owner.PARENT
+        and parent["terminal"] == (owner.FIT if tag == "h1_t75" else owner.PARENT)
         and not program["launch_authority"]
         and not program["regime_robustness"]["scale_authority"]
         and not program["decade"]["scaling_authorized"],
@@ -289,7 +290,7 @@ def plan(*, job=None):
         source_commit=head,
         qualification=ref(owner.QUALIFICATION),
         protocol=owner.protocol(),
-        parent_terminal=owner.PARENT,
+        parent_terminal=parent["terminal"],
         parent_plan=parent["plan"],
         parent_result=parent["result"],
         parent_final=parent["final_archive"],

@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_H1T7524R_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_FAILED_CONSUMED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_H1T7524R_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_FAILED_CONSUMED",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1T7524R_20261224_001/TERMINAL.json",
-        "sha256": "6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+        "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
       },
       "latest_terminal_evidence_gaps": [
-        "TRAIN only. No scored later market with the fresh head. No independent confirmation or trading evidence."
+        "All frozen endpoints retained. Later results still unknown. No authority to reuse the plan."
       ],
-      "latest_terminal_evidence_scope": "H1T7524R 001. Finish the same paired TRAIN comparison before 2024 from untouched H1_T75_INITIAL. Match F24R at all 831 batches per arm and all three year boundaries. Keep h1_t75_fit_gate fixed. No selection, DEV, TEST, scaling or trade.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_h1t7524r",
+      "latest_terminal_evidence_scope": "External guard stop during frozen scoring. One telemetry request timed out. No forecast files, worker terminal or result. No updates.",
+      "latest_terminal_exit_code": 75,
+      "latest_terminal_role": "paired_passage_post_hit_h1_t75_score_guard_stop",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -15142,6 +15142,52 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_h1_t75_score_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/CLAIM.json",
+          "sha256": "a16fbb2681efbbdcdff5971b421943cd68aa14fb9821a643d240a6b0a423facd"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_CUDA_PREFLIGHT.json",
+          "sha256": "d9044a3593a9baae76f3d8bbaa77b90667df0eda062f7d6653f0dd74e77417d0"
+        },
+        "execution_authorized": false,
+        "guard_stop": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+          "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
+        },
+        "guard_stop_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_GUARD_STOP_FINAL.receipt.json",
+          "sha256": "2f02af8519fb5ed5cc5d61991a4cbeaa53ebf182cb30a3448782b5ef19311f79"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_PLAN.json",
+          "sha256": "02f275281e65c5d326e710e3fd3a3396d60335eb7a59aca961937b35d37b8874"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_PREFLIGHT.json",
+          "sha256": "2da2bf37b7f6b8cb3bab7ed0fb0f1d814c89396db99d325145109bb388569952"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "151aeb0ce3f56019a8a879b0365722016db2012d8b2d03f6f2b9501057337b2b"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_SOURCE.receipt.json",
+          "sha256": "95f0b3060852da71c6aede1fdc44d3c59d0dc0ad4a5d1da091998a5e0cb965a8"
+        },
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+          "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_h1_touch_20261224_001": {
         "TEST_authorized": false,
         "claim": {
@@ -24298,7 +24344,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_SCORE 001. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
+      "next_action": "H1_T75_SCORE 002 after the archived guard stop for 001. Fresh host checks and source admission. Same frozen fits, issues, path definition and evaluation. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24425,7 +24471,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_SCORE 001. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
+        "current_milestone": "H1_T75_SCORE 002 after the archived guard stop for 001. Fresh host checks and source admission. Same frozen fits, issues, path definition and evaluation. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -70113,6 +70159,34 @@
             "test_data_used": false,
             "wall_seconds": 874.8484985579853
           },
+          "post_hit_h1_t75_score_guard_stop": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/CLAIM.json",
+              "sha256": "a16fbb2681efbbdcdff5971b421943cd68aa14fb9821a643d240a6b0a423facd"
+            },
+            "guard_stop_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_GUARD_STOP_FINAL.receipt.json",
+              "sha256": "2f02af8519fb5ed5cc5d61991a4cbeaa53ebf182cb30a3448782b5ef19311f79"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_PLAN.json",
+              "sha256": "02f275281e65c5d326e710e3fd3a3396d60335eb7a59aca961937b35d37b8874"
+            },
+            "reason": "telemetry_unavailable",
+            "relaunch_allowed": false,
+            "result": null,
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_SOURCE.receipt.json",
+              "sha256": "95f0b3060852da71c6aede1fdc44d3c59d0dc0ad4a5d1da091998a5e0cb965a8"
+            },
+            "source_commit": "d2db7178820331febe9f41a5f8f1fac3398aa637",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+              "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
+            },
+            "test_data_used": false,
+            "worker_terminal_present": false
+          },
           "post_hit_h1_touch": {
             "annual": {
               "2021": {
@@ -89434,8 +89508,8 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_H1T7524R_COMPLETE",
-      "terminal_exit_code": 0,
+      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_FAILED_CONSUMED",
+      "terminal_exit_code": 75,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -90836,15 +90910,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1T7524R_20261224_001/TERMINAL.json",
-      "sha256": "6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+      "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
     },
     "latest_terminal_evidence_gaps": [
-      "TRAIN only. No scored later market with the fresh head. No independent confirmation or trading evidence."
+      "All frozen endpoints retained. Later results still unknown. No authority to reuse the plan."
     ],
-    "latest_terminal_evidence_scope": "H1T7524R 001. Finish the same paired TRAIN comparison before 2024 from untouched H1_T75_INITIAL. Match F24R at all 831 batches per arm and all three year boundaries. Keep h1_t75_fit_gate fixed. No selection, DEV, TEST, scaling or trade.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_h1t7524r",
+    "latest_terminal_evidence_scope": "External guard stop during frozen scoring. One telemetry request timed out. No forecast files, worker terminal or result. No updates.",
+    "latest_terminal_exit_code": 75,
+    "latest_terminal_role": "paired_passage_post_hit_h1_t75_score_guard_stop",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -90857,7 +90931,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_SCORE 001. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
+    "next_action": "H1_T75_SCORE 002 after the archived guard stop for 001. Fresh host checks and source admission. Same frozen fits, issues, path definition and evaluation. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -91180,8 +91254,8 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_H1T7524R_COMPLETE",
-    "terminal_exit_code": 0
+    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_FAILED_CONSUMED",
+    "terminal_exit_code": 75
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -100674,6 +100748,52 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001/TERMINAL.json",
       "sha256": "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_t75_score_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/CLAIM.json",
+      "sha256": "a16fbb2681efbbdcdff5971b421943cd68aa14fb9821a643d240a6b0a423facd"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_CUDA_PREFLIGHT.json",
+      "sha256": "d9044a3593a9baae76f3d8bbaa77b90667df0eda062f7d6653f0dd74e77417d0"
+    },
+    "execution_authorized": false,
+    "guard_stop": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+      "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
+    },
+    "guard_stop_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_GUARD_STOP_FINAL.receipt.json",
+      "sha256": "2f02af8519fb5ed5cc5d61991a4cbeaa53ebf182cb30a3448782b5ef19311f79"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_PLAN.json",
+      "sha256": "02f275281e65c5d326e710e3fd3a3396d60335eb7a59aca961937b35d37b8874"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_PREFLIGHT.json",
+      "sha256": "2da2bf37b7f6b8cb3bab7ed0fb0f1d814c89396db99d325145109bb388569952"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "151aeb0ce3f56019a8a879b0365722016db2012d8b2d03f6f2b9501057337b2b"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001_SOURCE.receipt.json",
+      "sha256": "95f0b3060852da71c6aede1fdc44d3c59d0dc0ad4a5d1da091998a5e0cb965a8"
+    },
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001/GUARD_STOP.json",
+      "sha256": "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"
     },
     "training_authorized": false
   },
@@ -113507,14 +113627,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_SCORE 001. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
+  "next_action": "H1_T75_SCORE 002 after the archived guard stop for 001. Fresh host checks and source admission. Same frozen fits, issues, path definition and evaluation. Qualify one frozen paired readout on the H1_SCORE later TRAIN axes, full h1_t75_fit_gate including both marginal scores, symmetric comparison, orientation, reissues and original outputs. No updates, additional epoch, scaling, DEV, TEST or trading. Require component checks for both directions across clocks and families before any claim of feature use.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_H1T7524R_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_FAILED_CONSUMED",
   "tf32_allowed": false,
   "training_enabled": false
 }

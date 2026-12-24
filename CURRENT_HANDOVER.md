@@ -41,14 +41,13 @@ tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
 **Nyeste kontroll.** H1T7523R og H1T7524R er fullført og lukket.
-Kontrollene stemte med F22R, F23R og F24R. Ingen nye prognoser
-på senere markeder er vurdert ennå.
+Kontrollene stemte med F22R, F23R og F24R. H1_T75_SCORE 001 ble
+stoppet av maskinvakten uten prognosefiler. Planen er forbrukt.
 
-**Neste kontroll.** H1_T75_SCORE 001 bruker kun de seks fryste
-sluttmodellene på 212 508 senere TRAIN-tidspunkter fra H1_SCORE.
-Krev treff begge veier og retningsinformasjon utover forventet
-aktivitet. Alle krav er bundet i `h1_t75_fit_gate`. Ingen justering
-underveis, flere epoker, DEV eller TEST.
+**Neste kontroll.** H1_T75_SCORE 002 med ny vertskontroll og
+egen engangsplan. Krev samme seks sluttmodeller, 212 508 tidspunkt,
+innganger, mål og `h1_t75_fit_gate` som 001. Ingen trening eller
+endret vakt. TEST forseglet.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -100,6 +99,16 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Maskinvakt under den fryste målingen
+
+H1_T75_SCORE 001, kilde `d2db71788`, SOURCE 501. Stopp kl. 12.57.12
+UTC ved to sekunders tidsavbrudd mot Windows etter 104 avlesninger.
+Ingen prognosefiler, RESULT eller TERMINAL fra prosessen. Ukjent
+antall fullførte modellkall. GUARD_STOP og 12 arkivmedlemmer
+verifisert. De to nye signerte avlesningene tok 566 ms hver. Se
+`post_hit_h1_t75_score_guard_stop`. Ny rute for 002 og sperren
+mot gjenbruk besto 41 fokuserte tester.
 
 ### Én epoke med to treffmål ved 0,75
 

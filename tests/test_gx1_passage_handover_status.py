@@ -136,7 +136,7 @@ def _passage(repo, role, stage):
         ("post_hit_h1_initial", "M5_FIRST_PASSAGE_POST_HIT_H1_INITIAL_20261223_001"),
         ("post_hit_fresh_score", "M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001"),
         ("post_hit_h1_score", "M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001"),
-        ("post_hit_h1_t75_score", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001"),
+        ("post_hit_h1_t75_score", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_002"),
         ("post_hit_spread_score", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_SCORE_20261223_001"),
         ("post_hit_spread_variance", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_VARIANCE_20261223_001"),
         ("post_hit_spread_axis", "M5_FIRST_PASSAGE_POST_HIT_SPREAD_AXIS_20261223_001"),
@@ -291,6 +291,8 @@ def test_passage_precedes_historical_price_fact(fixture, monkeypatch, role, stag
 @pytest.mark.parametrize("role,stage,digest", [
     ("h23r", "M5_FIRST_PASSAGE_H23R_20261222_001",
      "488c5279e2e5d223ff326c361f0cdca953086f615aac3a50c970619d72214274"),
+    ("post_hit_h1_t75_score_guard_stop", "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001",
+     "852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84"),
     ("h1touch23r_guard_stop", "M5_FIRST_PASSAGE_H1TOUCH23R_20261224_001",
      "1aeb9ca2f99dfc1267cb583bbe34e18aa4632d1ee57ebf9f22eb1ed75ab74049"),
 ])

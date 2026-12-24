@@ -103,7 +103,9 @@ def test_h1_t75_score_rejects_wrong_distance_and_previous_head(monkeypatch):
     _, roles, tag = score._campaign(t75)
     assert roles == ("h1t7523r", "h1t7524r") and tag == "h1_t75"
     assert t75.REFERENCE["path"] == str(h1.ROOT / "TERMINAL.json")
-    assert t75.PARENT["sha256"] == t75.TERMINALS[roles[-1]]
+    assert t75.FIT["sha256"] == t75.TERMINALS[roles[-1]]
+    assert t75.PARENT["path"] == str(t75.h.EVIDENCE / t75.STOP / "GUARD_STOP.json")
+    assert t75.NAME != t75.STOP
     assert t75.protocol()["target"] != h1.protocol()["target"]
     assert t75.protocol()["recipe"] == score.train.recipe(True, touch=True)
     gate = dict(h1_t75_fit_gate="fixed")

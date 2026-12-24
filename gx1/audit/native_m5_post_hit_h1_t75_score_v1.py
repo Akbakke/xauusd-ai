@@ -10,7 +10,8 @@ score, scale = baseline.score, baseline.scale
 h, read, ref, need = score.h, score.read, score.ref, score.need
 diag, cuda, boot = score.diag, score.cuda, score.boot
 FILES, CALLS, YEARS = score.FILES, score.CALLS, score.YEARS
-NAME = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001"
+NAME = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_002"
+STOP = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_SCORE_20261224_001"
 ROOT = h.EVIDENCE / NAME
 PLAN, QUALIFICATION, RUNTIME = (
     score.fit.run.side(NAME, k) for k in ("PLAN", "SOURCE_QUALIFICATION", "RUNTIME")
@@ -20,6 +21,10 @@ TERMINALS = {
     "h1t7524r": "6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc",
 }
 PARENT = dict(
+    path=str(h.EVIDENCE / STOP / "GUARD_STOP.json"),
+    sha256="852a7d94e48ef1937e4d634080795ad83d3e02400e4297f8c02ec30526359d84",
+)
+FIT = dict(
     path=str(h.EVIDENCE / score.fit.run.ROLES["h1t7524r"] / "TERMINAL.json"),
     sha256=TERMINALS["h1t7524r"],
 )
@@ -66,7 +71,29 @@ def plan():
             and all(fold[k] == original["folds"][year][k] for k in ("axis", "file", "plan", "result")),
             "T75_SCORE_PRIOR:" + year,
         )
-    p["evidence"].extend((REFERENCE, previous["plan"]))
+    policy = read(ref(h.POLICY))
+    lane = policy[STOP.lower()]
+    stop = read(PARENT)
+    original_run = read(stop["plan"])
+    need(
+        lane == policy["current_work"]["direction_low_adverse_work"][STOP.lower()]
+        and lane["guard_stop"] == PARENT and lane["state"] == stop["status"] == "FAILED_CONSUMED"
+        and lane["plan"] == stop["plan"] and lane["result"] is None
+        and not stop["relaunch_allowed"] and stop["remaining_invocations"] == 0
+        and stop["reason"] == "telemetry_unavailable"
+        and not stop["worker_terminal_present"] and not stop["worker_result_present"]
+        and not stop["test_data_used"] and original_run["name"] == STOP
+        and p["parent_terminal"] == FIT
+        and all(p[k] == original_run[k] for k in (
+            "folds", "inputs", "axes", "protocol", "evaluation", "execution", "output_names",
+            "source_spec", "source_metadata", "m5_targets", "frozen_targets", "parent_result",
+            "snapshot", "scale_result", "label_result", "short_control",
+        )),
+        "T75_SCORE_GUARD_STOP",
+    )
+    diag.context.archive_verified(lane["guard_stop_archive"], stop["plan"], "GUARD_STOP_FINAL", name=STOP)
+    p["previous_stop"] = PARENT
+    p["evidence"].extend((REFERENCE, previous["plan"], PARENT, stop["plan"], lane["guard_stop_archive"]))
     return p
 
 
