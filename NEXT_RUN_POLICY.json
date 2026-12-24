@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_PROBE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_PROBE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
-        "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/TERMINAL.json",
+        "sha256": "b8e8703c03e5327c955ebb58556c148e224617b7fcde89ea5e07a50fcfea0cb2"
       },
       "latest_terminal_evidence_gaps": [
-        "FAIL on h1_first_gate despite full support. Slightly better probabilities than pooled pre-cut prevalence. No convincing improvement over the detached arm. Extreme DOWN calls in 2022 and 2024, original first-hit and directional harm. Conditional first side does not estimate hit occurrence. No scaling.",
-        "Reused historical TRAIN, no independent confirmation or evidence of net value."
+        "No missing sensitivity in these probes. Constants and redundant inputs remain. Trained directional utility by field, unbiased selection and reliable marginal hit probabilities remain unproven. H1_SCORE failed.",
+        "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "All six final checkpoints. Later TRAIN 2022 to 2024. Larger first side conditional on unique hour, prebound thresholds, paired blocks and descriptive rolling reversals. All 1664 original forwards matched in count.",
+      "latest_terminal_evidence_scope": "H1_PROBE 001. Six frozen endpoints, 18 reproduced predictions on nine timestamps, 1795 active numeric inputs per model and all observed categorical codes with gradients. No weight updates or new outcomes.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_h1_score",
+      "latest_terminal_role": "paired_passage_post_hit_h1_probe",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -14289,6 +14289,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
           "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_h1_probe_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/CLAIM.json",
+          "sha256": "8435b954624712dbf75be6ba2425444af54eeb799b8b992d311ab6dab1928572"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_FINAL.receipt.json",
+          "sha256": "37d3db331c97c17d2584215a703ac1ce7c42f8630a28a740a9042d3a61831df6"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PLAN.json",
+          "sha256": "c9a52d1299c8eb2254e1cb4bedac87bd25c20297fd015c60452555234a5e8845"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PREFLIGHT.json",
+          "sha256": "1a08669c1f0475bdc83ead1fa3bbad6eb17288801f6f903b285d3bc6d2e0111d"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "784c13cf35db6909546ebb034358d6ffb3de10827d13844a5cc484694b1eb714"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/RESULT.json",
+          "sha256": "24d51f08fda7e954c376fe206283d182fe4c8f2240c4ced619786e31170d27c3"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE.receipt.json",
+          "sha256": "dcee394bde050d4aac74dca0c914a6debbca856cf3232cd1e9cca112ab872b5d"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/TERMINAL.json",
+          "sha256": "b8e8703c03e5327c955ebb58556c148e224617b7fcde89ea5e07a50fcfea0cb2"
         },
         "training_authorized": false
       },
@@ -23407,7 +23448,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
+      "next_action": "H1_NEUTRAL 001. Separate larger-move activity from direction before another fit. Hold the H1READ 003 six-state forecasts and splits fixed on the same complete July-December TRAIN windows of 2022, 2023 and 2024. Compare each forecast with its own average with UP and DOWN swapped. This preserves quiet, both touches, timing ambiguity and total activity. Test whether the original orientation alone improves both touch probabilities, first side and rechecks, including 2024. Reuse existing coefficients, outputs and checks. Bind uncertainty, support, matched controls and stops before measurement. No refit, threshold search, checkpoint choice, scaling, DEV, TEST or trading. H1_SCORE remains rejected.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23534,7 +23575,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
+        "current_milestone": "H1_NEUTRAL 001. Separate larger-move activity from direction before another fit. Hold the H1READ 003 six-state forecasts and splits fixed on the same complete July-December TRAIN windows of 2022, 2023 and 2024. Compare each forecast with its own average with UP and DOWN swapped. This preserves quiet, both touches, timing ambiguity and total activity. Test whether the original orientation alone improves both touch probabilities, first side and rechecks, including 2024. Reuse existing coefficients, outputs and checks. Bind uncertainty, support, matched controls and stops before measurement. No refit, threshold search, checkpoint choice, scaling, DEV, TEST or trading. H1_SCORE remains rejected.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23818,6 +23859,10 @@
               "control": "Reuse FRESH_PREFIX axes and schedules from 2021 to each strict pre-2022, pre-2023 and pre-2024 cutoff, the same 16 inputs and 24-hour maturity boundary. Match the M5 targets every year, H1 digests in 2022 and 2023, independent raw crossed leads and H1 clock, closes and Wilder ATR in every year. Check all masking, batch tails, losses and analytical derivatives with each prefix's own prior.",
               "question": "Can the larger rolling-hour target be delivered to the same three chronological sequence fits with only the first-side distance changed?",
               "stop": "Stop on any mismatch, missing class, invalid clock, invalid support, changing an input or any forbidden access. Require every side gradient within 1e-14, summed loss at original tolerance, 212420 unique rows and 424746 row visits across 1661 batches. Target only. No model forward, optimization, selection, DEV, TEST, scaling or trading."
+            },
+            "h1_probe_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/RESULT.json",
+              "sha256": "24d51f08fda7e954c376fe206283d182fe4c8f2240c4ced619786e31170d27c3"
             },
             "h1_probe_gate": {
               "control": "Reconstruct the six exact H1_SCORE endpoints on CPU, first, middle and last issue of 2022, 2023 and 2024. Match saved logits to absolute error 1e-5 and the same calls. Enable derivatives through the frozen head in both arms for attribution only. Verify immutable state, RNG, original initialization, axes and archive. Only scores and model inputs, no label array or raw outcome tape.",
@@ -67129,6 +67174,147 @@
             "test_data_used": false,
             "wall_seconds": 26.052228963992093
           },
+          "post_hit_h1_probe": {
+            "aggregate_check": "Descriptive only. Recover outcome-conditional means from mean_p_up, separation and frequency. Verify yearly and pooled against the 36 weighted monthly results for both arms.",
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/CLAIM.json",
+              "sha256": "8435b954624712dbf75be6ba2425444af54eeb799b8b992d311ab6dab1928572"
+            },
+            "clocks": 5,
+            "decision": {
+              "status": "CONTACT_ONLY",
+              "stops": []
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_FINAL.receipt.json",
+              "sha256": "37d3db331c97c17d2584215a703ac1ce7c42f8630a28a740a9042d3a61831df6"
+            },
+            "final_members": 5,
+            "gradient_calls": 6,
+            "h1_score_mean_probability_of_up_first_by_outcome": {
+              "2022": {
+                "control": {
+                  "actual_down": 0.475558907827352,
+                  "actual_up": 0.4753907112671025
+                },
+                "shared": {
+                  "actual_down": 0.4766755304582427,
+                  "actual_up": 0.47666161651645567
+                }
+              },
+              "2023": {
+                "control": {
+                  "actual_down": 0.4983792438768632,
+                  "actual_up": 0.49902495176279715
+                },
+                "shared": {
+                  "actual_down": 0.4990904919764931,
+                  "actual_up": 0.4999453117167742
+                }
+              },
+              "2024": {
+                "control": {
+                  "actual_down": 0.48357164638891303,
+                  "actual_up": 0.4860174609146291
+                },
+                "shared": {
+                  "actual_down": 0.48113110765387274,
+                  "actual_up": 0.4833951063750414
+                }
+              },
+              "pooled": {
+                "control": {
+                  "actual_down": 0.4858449952852945,
+                  "actual_up": 0.4867896506078975
+                },
+                "shared": {
+                  "actual_down": 0.48563919962920354,
+                  "actual_up": 0.48662531614261123
+                }
+              }
+            },
+            "independent_confirmation": false,
+            "max_logit_error": 5.5283308029174805e-06,
+            "model_forwards": 6,
+            "model_weights_unchanged": true,
+            "numeric_contact_per_model": 1795,
+            "numeric_widths": {
+              "ctx_cont": 75,
+              "seq_d1": 255,
+              "seq_h1": 255,
+              "seq_h4": 255,
+              "seq_m15": 255,
+              "seq_m5": 255,
+              "seq_x": 260,
+              "snap_x": 185
+            },
+            "optimizer_updates": 0,
+            "parent_h1_score": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
+              "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PLAN.json",
+              "sha256": "c9a52d1299c8eb2254e1cb4bedac87bd25c20297fd015c60452555234a5e8845"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PREFLIGHT.json",
+              "sha256": "1a08669c1f0475bdc83ead1fa3bbad6eb17288801f6f903b285d3bc6d2e0111d"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "784c13cf35db6909546ebb034358d6ffb3de10827d13844a5cc484694b1eb714"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/RESULT.json",
+              "sha256": "24d51f08fda7e954c376fe206283d182fe4c8f2240c4ced619786e31170d27c3"
+            },
+            "scaling_authorized": false,
+            "scope": "First, middle and last issues per year, both trained endpoints. Channels include repeated fields and masks. Local numeric and net categorical sensitivity only. A derivative does not establish signal or useful influence.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE.receipt.json",
+              "sha256": "dcee394bde050d4aac74dca0c914a6debbca856cf3232cd1e9cca112ab872b5d"
+            },
+            "source_commit": "ea6d6eb4f601761b85e7da791902238d9480f267",
+            "source_constant_d1": "session_change_flag",
+            "source_members": 462,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/TERMINAL.json",
+              "sha256": "b8e8703c03e5327c955ebb58556c148e224617b7fcde89ea5e07a50fcfea0cb2"
+            },
+            "test_data_used": false,
+            "trained_predictions_reproduced": 18,
+            "unique_issues": 9,
+            "wall_seconds": 55.707217830989975,
+            "years": {
+              "2022": {
+                "max_logit_error": {
+                  "control": 1.043081283569336e-06,
+                  "shared": 1.4156103134155273e-06
+                },
+                "observed_codes": 26,
+                "varying_numeric": 1690
+              },
+              "2023": {
+                "max_logit_error": {
+                  "control": 1.30385160446167e-06,
+                  "shared": 1.5422701835632324e-06
+                },
+                "observed_codes": 25,
+                "varying_numeric": 1682
+              },
+              "2024": {
+                "max_logit_error": {
+                  "control": 5.5283308029174805e-06,
+                  "shared": 4.734843969345093e-06
+                },
+                "observed_codes": 27,
+                "varying_numeric": 1677
+              }
+            }
+          },
           "post_hit_h1_score": {
             "bounds": {
               "brier": {
@@ -86268,7 +86454,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_PROBE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -87670,16 +87856,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
-      "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/TERMINAL.json",
+      "sha256": "b8e8703c03e5327c955ebb58556c148e224617b7fcde89ea5e07a50fcfea0cb2"
     },
     "latest_terminal_evidence_gaps": [
-      "FAIL on h1_first_gate despite full support. Slightly better probabilities than pooled pre-cut prevalence. No convincing improvement over the detached arm. Extreme DOWN calls in 2022 and 2024, original first-hit and directional harm. Conditional first side does not estimate hit occurrence. No scaling.",
-      "Reused historical TRAIN, no independent confirmation or evidence of net value."
+      "No missing sensitivity in these probes. Constants and redundant inputs remain. Trained directional utility by field, unbiased selection and reliable marginal hit probabilities remain unproven. H1_SCORE failed.",
+      "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "All six final checkpoints. Later TRAIN 2022 to 2024. Larger first side conditional on unique hour, prebound thresholds, paired blocks and descriptive rolling reversals. All 1664 original forwards matched in count.",
+    "latest_terminal_evidence_scope": "H1_PROBE 001. Six frozen endpoints, 18 reproduced predictions on nine timestamps, 1795 active numeric inputs per model and all observed categorical codes with gradients. No weight updates or new outcomes.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_h1_score",
+    "latest_terminal_role": "paired_passage_post_hit_h1_probe",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -87692,7 +87878,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
+    "next_action": "H1_NEUTRAL 001. Separate larger-move activity from direction before another fit. Hold the H1READ 003 six-state forecasts and splits fixed on the same complete July-December TRAIN windows of 2022, 2023 and 2024. Compare each forecast with its own average with UP and DOWN swapped. This preserves quiet, both touches, timing ambiguity and total activity. Test whether the original orientation alone improves both touch probabilities, first side and rechecks, including 2024. Reuse existing coefficients, outputs and checks. Bind uncertainty, support, matched controls and stops before measurement. No refit, threshold search, checkpoint choice, scaling, DEV, TEST or trading. H1_SCORE remains rejected.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -88015,7 +88201,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_PROBE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -96658,6 +96844,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/TERMINAL.json",
       "sha256": "148c805c29e82b8d6895509466d33e9f667f8ca2607c5b27be4ce597b7a9cb56"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_probe_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/CLAIM.json",
+      "sha256": "8435b954624712dbf75be6ba2425444af54eeb799b8b992d311ab6dab1928572"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_FINAL.receipt.json",
+      "sha256": "37d3db331c97c17d2584215a703ac1ce7c42f8630a28a740a9042d3a61831df6"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PLAN.json",
+      "sha256": "c9a52d1299c8eb2254e1cb4bedac87bd25c20297fd015c60452555234a5e8845"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_PREFLIGHT.json",
+      "sha256": "1a08669c1f0475bdc83ead1fa3bbad6eb17288801f6f903b285d3bc6d2e0111d"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "784c13cf35db6909546ebb034358d6ffb3de10827d13844a5cc484694b1eb714"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/RESULT.json",
+      "sha256": "24d51f08fda7e954c376fe206283d182fe4c8f2240c4ced619786e31170d27c3"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001_SOURCE.receipt.json",
+      "sha256": "dcee394bde050d4aac74dca0c914a6debbca856cf3232cd1e9cca112ab872b5d"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001/TERMINAL.json",
+      "sha256": "b8e8703c03e5327c955ebb58556c148e224617b7fcde89ea5e07a50fcfea0cb2"
     },
     "training_authorized": false
   },
@@ -109450,14 +109677,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_PROBE 001. Audit the six retained TRAIN models on fixed first, middle and last later-year issues from H1_SCORE without labels, threshold adjustment or parameter updates. Trace the trained first-direction logit to raw numeric fields and observed categories on all five clocks. Separate input sensitivity from actual variation and forecasting utility. Compare paired heads and reproducible outputs. H1_SCORE failed. Stop all scale-up. No new fit, DEV, TEST, trading or choice of checkpoints.",
+  "next_action": "H1_NEUTRAL 001. Separate larger-move activity from direction before another fit. Hold the H1READ 003 six-state forecasts and splits fixed on the same complete July-December TRAIN windows of 2022, 2023 and 2024. Compare each forecast with its own average with UP and DOWN swapped. This preserves quiet, both touches, timing ambiguity and total activity. Test whether the original orientation alone improves both touch probabilities, first side and rechecks, including 2024. Reuse existing coefficients, outputs and checks. Bind uncertainty, support, matched controls and stops before measurement. No refit, threshold search, checkpoint choice, scaling, DEV, TEST or trading. H1_SCORE remains rejected.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_H1_SCORE_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_PROBE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

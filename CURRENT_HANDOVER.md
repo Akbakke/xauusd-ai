@@ -32,17 +32,21 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py)
-forkastet. I 2024 var OPP først i 49,71 % av de entydige timene.
-Forsøket valgte OPP i bare 11,80 %. Behold alle originalbevis.
-Ingen flere epoker eller ny terskel på denne kandidaten.
+**Nyeste kontroll.** [H1_PROBE 001](gx1/audit/native_m5_post_hit_h1_probe_v1.py)
+gjenskapte 18 valg fra seks fryste sluttmodeller. Alle aktive
+kanaler hadde målbar følsomhet i stikkprøvene. [H1_SCORE 001](gx1/audit/native_m5_post_hit_h1_score_v1.py)
+er forkastet. I 2024 var OPP først i 49,71 % av entydige vinduer,
+mens forsøket valgte OPP i 11,80 %. Ingen flere epoker på denne
+kandidaten. Behold originalbevisene.
 
-**Neste kontroll.** [H1_PROBE 001](gx1/audit/native_m5_post_hit_h1_probe_v1.py).
-Bruk kun de seks fryste
-sluttmodellene og allerede utstedte prognoser. Mål følsomhet fra
-hvert aktivt felt til trent retningsutgang på første, midtre og
-siste utstedelse i hvert senere TRAIN-år. Kilde, kategorier og
-variasjon må skilles fra nytte. Ingen ny fasit eller tilpasning.
+**Neste kontroll.** H1_NEUTRAL 001. Sjekk om anslagene varsler
+retning utover det å varsle store bevegelser. Gjenbruk H1READ 003
+på de samme komplette vinduene juli–desember 2022–2024. Sammenlign
+hver prognose med gjennomsnittet av den selv og samme prognose med
+OPP og NED byttet om. Bevar sannsynligheten for ro, begge treff,
+samtidige treff og samlet aktivitet. Forhåndsbind krav, usikkerhet,
+dekning og stopp før måling av begge sider, første og nye anslag
+etter bevegelse. Ingen tilpasning eller terskelsøk.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -95,6 +99,38 @@ delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
 
+### Påvirker indikatorene den trente retningsprognosen?
+
+H1_PROBE 001 brukte første, midtre og siste prognosetid i hvert
+senere TRAIN-år. Ni ulike tidspunkt. Begge armer gjenga alle
+retningsvalg. Største absolutte avvik i logodds var 0,00000553
+mot grensen 0,00001. Uendrede vekter og tilfeldig tilstand.
+Bare inndata, fryste modelltilstander og lagrede prognoser.
+Ingen fasitmatriser ble pakket ut. 21 tester, seks modellkall
+på CPU og seks gradientmålinger på 55,7 s. Kilde `ea6d6eb4f`.
+Se `post_hit_h1_probe` og [feltkontrollen](gx1/audit/native_m5_post_hit_restore_v1.py).
+
+Alle 1 795 aktive numeriske kanaler i hver modell hadde minst én
+gradient ulik null til det trente anslaget for OPP først. 255 per
+tidsramme M5, M15, H1, H4 og D1, 260 i lokal sekvens, 185 i siste
+øyeblikksbilde og 75 i kontekst. Flere er gjentatte felt eller masker.
+Alle observerte koder i sju kategorioppslag hadde nettogradient.
+I kontrollarmen ble gradienten gjennom hodet åpnet kun for målingen.
+
+| År | Varierende numeriske kanaler | Observerte koder | Største avvik i logodds |
+|---|---:|---:|---:|
+| 2022 | 1 690 | 26 | 0,00000142 |
+| 2023 | 1 682 | 25 | 0,00000154 |
+| 2024 | 1 677 | 27 | 0,00000553 |
+
+Variasjon er målt i de tre inndatavinduene per år. På D1 sto
+`close_range_observed` og `session_change_flag` stille i alle tre
+stikkprøvene. TEN_AUDIT på samme arkiv for 2015–2024 fant ett
+maskert spenn og null øktbytter på D1. [Kilde](gx1/features/htf_features.py)
+definerer fast dagsslutt kl. 22 UTC. Øktindikatoren blir alltid
+null på D1. En lokal gradient viser følsomhet. Den sier lite om
+hvor ofte et felt varierer eller om feltet gir bedre prognoser.
+
 ### Større bevegelser ga kraftig NED-skjevhet
 
 H1_SCORE fullførte 1 664 modellkall i 1 025 s. De seks sluttmodellene
@@ -118,6 +154,16 @@ Brier 0,249780 mot kontroll 0,249782 og tidligere grunnrate
 tap mot grunnraten. Forskjellen mot kontroll var usikker.
 22 stoppkriterier slo ut. Opprinnelig +5 til +60 fikk 177 færre
 riktige. 12 forverringer etter Holm-korreksjon.
+
+I de 50 480 entydige tilfellene anslo forsøket i snitt 48,66 %
+for OPP når OPP kom først og 48,56 % når NED kom først.
+Tilsvarende i 2024 var 48,34 % og 48,11 %. Kontrollregnet for
+begge armer med utfallsvektede månedstall mot års- og samlet snitt.
+AUC var 0,499 / 0,528 / 0,543 per år og 0,518 samlet.
+Av 67 847 komplette vinduer i 2024 traff 8 762 oppgrensen og
+8 913 nedgrensen, inkludert 608 med begge. 50 780 nådde ingen.
+Fravær av treff ved én H1-ATR14 er et eget mål. Eksisterende
+FLAT har fortsatt sin opprinnelige definisjon.
 
 Ved nytt varsel fra M5-stolpen der første treff skjedde, traff
 forsøket begge retninger i 830 av 11 769 forløp mot kontrollens 753.
@@ -144,7 +190,7 @@ Svingtilstand og økt har egne kategorioppslag. Dette måler en
 intern representasjon. D1-feltet `session_change_flag` var
 konstant null i TEN_AUDIT på samme inngangsarkiv. Kontakt beviser
 ingen variasjon, retningsevne eller ekstra nytte av hvert felt.
-Mål følsomheten til den trente førsteutgangen direkte.
+H1_PROBE målte senere den trente utgangen direkte.
 
 **Retning og bevegelse.** I senere TRAIN 2024 var 8 439 av
 16 977 entydige treff OPP først. 8 762 av 67 847 komplette
