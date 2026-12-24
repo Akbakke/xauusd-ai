@@ -46,11 +46,16 @@ entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
 kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
 Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste steg.** H1T75EQ23R 001. Én sammenlignbar epoke på
-TRAIN-delene før 2022 og 2023, 830 grupper per arm. H1T75EQ24R
-krever egen vertskontroll og admisjon. Ingen kontrollvekter fra
-WARM eller COLD inn i treningen. 37 tester og sammenligning av
-alle seks innganger, mål, rader og besøk mot forrige forsøk besto.
+**Neste steg.** H1T75EQ24R 001. Samme låste prøve på TRAIN
+før 2024, 831 grupper per arm og egne kontroller. Ingen
+kontrollvekter fra WARM eller COLD inn i treningen. 37 tester og
+sammenligning av alle seks innganger, mål, rader og besøk mot
+forrige forsøk besto. Kvalifiser ny vertskontroll før start.
+
+**H1T75EQ23R 001.** Kilde `27b9b5ce8`. SOURCE 497, FINAL 13.
+Én epoke før 2022 og 2023. Alle 830 steg og 212 326 besøk per arm,
+1 660 oppdateringer totalt på 10 574,0 s. Alle tre årsgrenser og
+kontrolltilstander bekreftet. Begge treffutganger ble oppdatert.
 
 **Forhåndsbundet prøve.** `h1_t75_equal_fit_gate` beholder alle
 kravene ved 0,75. Krev også lavere absolutt skjevhet og høyere
