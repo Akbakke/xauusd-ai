@@ -366,6 +366,28 @@ def restore(p, guard, provider, key):
     return models, float(head[1] - head[2])
 
 
+@torch.no_grad()
+def fixed_touches(model, provider, rows, *, shared):
+    """Pad only the feature tensors for reproducible single-issue CUDA inference."""
+    need(not model.training and 0 < len(rows) <= a.B == 256, "TOUCH_FIXED_SIZE")
+    raw = provider.gather(rows, max_rows=a.B)
+    device = next(model.parameters()).device
+    missing = a.B - len(rows)
+    features = {}
+    for k, v in raw.items():
+        x = torch.from_numpy(v).to(device)
+        if missing:
+            x = torch.cat((x, x[:1].expand(missing, *x.shape[1:])))
+        features[k] = x
+    _, hidden = model(**features)
+    logits = model.readout.fresh(hidden[:, 0], shared=shared)
+    need(
+        logits.shape == (a.B, 2) and torch.isfinite(logits).all(),
+        "TOUCH_FIXED_OUTPUT",
+    )
+    return logits[:len(rows)].double().cpu().numpy()
+
+
 def forecast(model, provider, rows, clock, *, shared):
     """Capture the new logit from the very same forward as all original outputs."""
     chunks = []

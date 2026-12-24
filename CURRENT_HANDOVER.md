@@ -46,8 +46,12 @@ entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
 kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
 Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste steg.** Avklar reproduserbar beregning ved én ny M5-rad
-før eventuell ny trening. Bevar gamle prognoser og uavgjorte.
+**Neste steg.** H1_T75_REPLAY 003. Bruk fast antall på 256
+for begge logiter, også ved én ny M5-rad. Fyll kun med kopier av
+første inndatarad og behold bare gyldige svar. Kontroller alle
+seks korte sluttgrupper, de 24 utvalgte tilfellene og det gamle
+avviket i 2024 på fryste modeller uten fasit. Fem tester besto.
+Bevar gamle prognoser og uavgjorte.
 Ingen etterjustering av terskel. Deretter er hypotesen å gi
 OPP og NED samme startverdi fra gjennomsnittet av de to
 treffratene på hver tidligere TRAIN-del. La den observerte

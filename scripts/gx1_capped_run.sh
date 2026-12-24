@@ -2595,8 +2595,8 @@ configure_frozen_sequence_cuda_cache() {
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001"
       export CUBLAS_WORKSPACE_CONFIG=:4096:8
-    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002_PLAN.json" ]]; then
-      output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_002"
+    elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_003_PLAN.json" ]]; then
+      output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_H1_T75_REPLAY_20261224_003"
       export CUBLAS_WORKSPACE_CONFIG=:4096:8
     elif [[ "${5:-}" == "${output%/*}/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001_PLAN.json" ]]; then
       output="${output%/*}/M5_FIRST_PASSAGE_POST_HIT_FRESH_SCORE_20261223_001"

@@ -24521,7 +24521,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
+      "next_action": "H1_T75_REPLAY 003. Verify a fixed CUDA batch of 256 on the six frozen models, including the 2024 single-issue tie and all partial tails, with no outcome access or updates.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24648,7 +24648,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
+        "current_milestone": "H1_T75_REPLAY 003. Verify a fixed CUDA batch of 256 on the six frozen models, including the 2024 single-issue tie and all partial tails, with no outcome access or updates.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -24981,6 +24981,11 @@
               "stop": "All primary, balance, preservation and support criteria are conjunctive. Any failure closes this candidate for scaling. No rescue by filter, threshold, seed or another epoch. No multi-epoch, DEV or TEST under these plans. Reused DEV, independent confirmation and net value after all costs remain separate later gates. No trade or promotion.",
               "support": "For each side require at least 100 actual and 100 forecast directions on unique firsts across at least eight UTC weeks apiece per year and arm. For each prior-move sign require both presence and absence of the opposite event on at least 100 rows and eight weeks per year. Unsupported required panels are unresolved and stop escalation. No feature, subgroup or time-window selection.",
               "uncertainty": "Use paired resampling of whole UTC weeks in contiguous four-week blocks within each year, 10000 draws, seed 20261221. Keep overlapping M5 issues together. Report yearly and monthly counts and original frozen trend, volatility, session and timeframe groups. Preserve the prior Holm-corrected harm test. No claims of independent discovery from reused data."
+            },
+            "h1_t75_fixed_gate": {
+              "control": "Keep the six frozen models, ten inputs and prior four probes per model. Fill unused slots with the first available feature row after gather, discard padding and take no gradients. Compare each single forecast exactly with a 256-row batch containing only earlier neighbours. Verify every final partial batch and the original one-row minimum-gap failure per model. Maximum 60 calls, no outcome arrays.",
+              "question": "Does fixed 256-row evaluation restore the preissued ranking of the 2024 near-tie and keep a single M5 issue identical to the same row among other inputs?",
+              "stop": "Require the original isolated mismatch only for the 2024 control at its closest pair. Require exact logits on all 24 fixed versus mixed comparisons and preissued full-size probes, unchanged first-side signs including ties and absolute error at most 1e-5 for all affected tail rows. No changes to old forecasts, threshold, weights, training, scale, DEV, TEST or trading. This is solely a prospective inference check."
             },
             "h1_t75_gate": {
               "change": "Only the two inclusive hourly touch distances change to 0.75 times the latest fully closed H1 Wilder ATR14 from the issue M5 close. Use the same twelve future M5 bars. UP and DOWN each count even if both occur. A same-bar first has unknown order. Neither is 00 and incomplete is masked on both. Keep local quiet below 0.50 of the full H1 ATR and all original path losses and clocks unchanged.",
@@ -92201,7 +92206,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
+    "next_action": "H1_T75_REPLAY 003. Verify a fixed CUDA batch of 256 on the six frozen models, including the 2024 single-issue tie and all partial tails, with no outcome access or updates.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -115073,7 +115078,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_REPLAY 002 found one new exact tie on the 2024 control when evaluated alone. Resolve reproducible M5 inference before any new fit. Next research hypothesis is equal initial marginal touch probabilities from earlier TRAIN only. No further epochs or threshold changes on the failed candidate.",
+  "next_action": "H1_T75_REPLAY 003. Verify a fixed CUDA batch of 256 on the six frozen models, including the 2024 single-issue tie and all partial tails, with no outcome access or updates.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
