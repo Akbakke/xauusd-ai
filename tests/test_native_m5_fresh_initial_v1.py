@@ -10,10 +10,13 @@ from gx1.audit import native_m5_post_hit_fresh_initial_v1 as j
 from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as both
 from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as small
+from gx1.audit import native_m5_post_hit_h1_t75_equal_initial_v1 as equal
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [j, h1, both, small], ids=["m5", "h1", "touch", "t75"])
+@pytest.mark.parametrize(
+    "job", [j, h1, both, small, equal], ids=["m5", "h1", "touch", "t75", "equal"]
+)
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -27,6 +30,15 @@ def test_initial_binds_its_own_prefix(monkeypatch):
     assert h1.PLAN != j.PLAN and h1.PARENT != j.PARENT
     assert both.plan() == (both, both.prev, "h1_touch")
     assert small.plan() == (small, small.prev, "h1_t75")
+    assert equal.NAME == "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001"
+    assert equal.prev is small.prev
+    assert equal.TARGET == small.PARENT != equal.PARENT
+    cfg = dict(protocol=equal.protocol(), touch=True, equal_start=True)
+    assert j._equal_start(cfg)
+    for bad in (dict(touch=False), dict(equal_start=False), dict(protocol=small.protocol())):
+        with pytest.raises(ValueError, match="FRESH_EQUAL_ROLE"):
+            j._equal_start(dict(cfg, **bad))
+    assert equal.protocol()["target"] == small.protocol()["target"]
     assert (
         small.protocol()["target"]
         == small.prev.protocol()["side"]
@@ -144,20 +156,40 @@ def test_frozen_chronology_with_distinct_tail_support(monkeypatch):
         j.check_year(row, item, control, counts[::-1])
 
 
-def test_h1_touch_initial_counts_both_marginals_and_masks_the_tail(monkeypatch):
+@pytest.mark.parametrize("pooled", [False, True], ids=["original", "equal"])
+def test_h1_touch_initial_counts_both_marginals_and_masks_the_tail(monkeypatch, pooled):
     model, provider, data, item, control = chronology(monkeypatch, 264)
     touch = np.full((264, 2), -1, np.int8)
     touch[:8] = [[0, 0]] * 2 + [[1, 0]] + [[0, 1]] * 4 + [[1, 1]]
-    counts = [[6, 2], [3, 5]]
+    page = dict(counts=[[6, 2], [3, 5]], prior=[0.25, 0.625], support=[256, 2, 1, 4, 1])
+    counts = j.start_counts(page, equal=pooled)
+    assert counts == ([[9, 7], [9, 7]] if pooled else [[6, 2], [3, 5]])
+    assert page["counts"] == [[6, 2], [3, 5]] and page["prior"] == [0.25, 0.625]
     pair = j.heads(model.width, torch.tensor(counts))
+    prob = [7 / 16, 7 / 16] if pooled else page["prior"]
+    for head in pair:
+        torch.testing.assert_close(head.base_log_odds.sigmoid(), torch.tensor(prob))
     row = j.evaluate(model, provider, data, pair, touch, allow_masked=True)
     assert j.check_year(row, item, control, counts, allow_masked=True)
     f = row["fresh"]
     assert f["support"] == [[248, 2, 1, 4, 1], [8, 0, 0, 0, 0]]
     assert f["touch_sha256"] == j.init.decade.digest(touch)
-    assert f["brier_sum"] == pytest.approx(8 * (0.25 * 0.75 + 0.625 * 0.375) / 512)
+    assert np.sum(f["support"], axis=0).tolist() == page["support"]
+    assert f["brier_sum"] == pytest.approx(np.square(touch[:8] - prob).sum() / 512)
     active, tail = f["gradients"]
     assert active["weight_norm"] > 0
     assert tail == dict(weight_norm=0, bias_norm=0, max_error=0)
     with pytest.raises(ValueError, match="FRESH_LOSS"):
-        j.check_year(row, item, control, counts[::-1], allow_masked=True)
+        wrong = page["counts"] if pooled else counts[::-1]
+        j.check_year(row, item, control, wrong, allow_masked=True)
+
+
+def test_equal_start_rejects_missing_classes_and_mismatched_hours():
+    for counts in (
+        [[8, 0], [3, 5]],
+        [[6, 2], [3, 4]],
+        [[6, 2]],
+        [[6.5, 1.5], [3, 5]],
+    ):
+        with pytest.raises(ValueError, match="FRESH_EQUAL_SUPPORT"):
+            j.start_counts(dict(counts=counts), equal=True)

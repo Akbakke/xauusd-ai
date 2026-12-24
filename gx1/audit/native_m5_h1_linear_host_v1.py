@@ -1430,14 +1430,22 @@ H1_T75 = ["M5_FIRST_PASSAGE_H1T75W_20261224_001", "M5_FIRST_PASSAGE_H1T75C_20261
 H1_T75_FIT = ["M5_FIRST_PASSAGE_H1T7523R_20261224_001", "M5_FIRST_PASSAGE_H1T7524R_20261224_001"]
 H1_T75_INITIAL_SHA256 = "81d1c699c329b1d4d5692b99475fcac950ebf26eef32feaaf9333b75b12f1b22"
 H1_T75_COLD_SHA256 = "804b802244b2d778acd24db9a5060f185dcf921cebde660739f501073fedd0e4"
+H1_T75_EQUAL = ["M5_FIRST_PASSAGE_H1T75EQW_20261224_001", "M5_FIRST_PASSAGE_H1T75EQC_20261224_001"]
+H1_T75_EQUAL_FIT = ["M5_FIRST_PASSAGE_H1T75EQ23R_20261224_001", "M5_FIRST_PASSAGE_H1T75EQ24R_20261224_001"]
+H1_T75_EQUAL_INITIAL_SHA256 = None
+H1_T75_EQUAL_COLD_SHA256 = None
 FRESH_FIT = ["M5_FIRST_PASSAGE_FRESH23R_20261223_001", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"]
 
 
 def fresh_boot(name):
+    equal = name in H1_T75_EQUAL + H1_T75_EQUAL_FIT
     t75 = name in H1_T75 + H1_T75_FIT
     touch = name in H1_TOUCH + H1_TOUCH_FIT
     h1 = name in H1_FRESH + H1_FRESH_FIT
-    if t75:
+    if equal:
+        stages = H1_T75_EQUAL + H1_T75_EQUAL_FIT
+        initial = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001"
+    elif t75:
         stages = H1_T75 + H1_T75_FIT
         initial = "M5_FIRST_PASSAGE_POST_HIT_H1_T75_INITIAL_20261224_001"
     elif touch:
@@ -1452,7 +1460,9 @@ def fresh_boot(name):
     t = host.read(terminal)
     p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
     r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
-    if t75:
+    if equal:
+        origin = fresh_boot(prior if index else H1_T75_FIT[-1])
+    elif t75:
         origin = fresh_boot(prior if index else H1_TOUCH_FIT[0])
     else:
         origin = fresh_boot(H1_FRESH_FIT[-1]) if touch else h1_calibration_boot() if h1 else rolling_readout_boot()
@@ -1464,6 +1474,8 @@ def fresh_boot(name):
     if not index:
         previous = host.file_ref(origin.post_path)
         boot_hash, initial_hash = (
+            ("f1c8203a9a1907b0931098e4f36d9170a65898c89c5cc90691af259e7e1ae1ed", H1_T75_EQUAL_INITIAL_SHA256)
+            if equal else
             ("d8ba05da26e4c18342dd021eccf5c47dc8bd3bdc01a93f576603b0addff5de86", H1_T75_INITIAL_SHA256)
             if t75 else
             ("ae5d3f05b3acb83e9d6e48d859ce09ef15c0527828f05cdb43e829f719187beb",
@@ -1490,6 +1502,7 @@ def fresh_boot(name):
              and set(r["outputs"]) == set(p["output_names"]) and len(r["outputs"]) == files, "FRESH_STAGE")
         if index == 2:
             expected = (
+                H1_T75_EQUAL_COLD_SHA256 if equal else
                 H1_T75_COLD_SHA256 if t75 else
                 H1_TOUCH_COLD_SHA256 if touch else
                 "dc007b2c1036672ccd6299027f9125ea0eb526e7b11d8dd31f6bd47020333332"
@@ -1501,7 +1514,19 @@ def fresh_boot(name):
     need(proof["status"] == status
          and all(proof["after"][k] == p["metadata"]["runtime"][k] for k in ("physical_windows_boot_id", "wsl_boot_id")),
          "FRESH_BOOT")
-    shared = _t75_origin(origin, p, previous, proof) if t75 else origin.shared_boot
+    prior_plan = p
+    if equal and not index:
+        # The frozen initial is the training parent. The last T75 fit proves the shared boot.
+        last = host.read(dict(path=str(EVIDENCE / origin.name / "TERMINAL.json"),
+                              sha256="6bfd5022b2be26bcbbf228b0a94c64f1142c804b511b8c297c49f69885105bdc"))
+        prior_plan = host.read(last["plan"], EVIDENCE / (origin.name + "_PLAN.json"))
+        need(last["status"] == "COMPLETE" and last["exit_code"] == last["remaining_invocations"] == 0
+             and not last["relaunch_allowed"] and last["source_unchanged"] and not last["test_data_used"]
+             and prior_plan["name"] == origin.name and prior_plan["reboot"] == previous
+             and proof["after"]["physical_windows_boot_id"] == 114
+             and origin.shared_boot["observation"]["sha256"]
+             == "e489ba899c34bb6cdee432d0ad85e29cbe1e09f42d4f53408992a1b80a6b0176", "T75_EQUAL_ORIGIN")
+    shared = _t75_origin(origin, prior_plan, previous, proof) if t75 or equal else origin.shared_boot
     return BootContext(name, terminal, previous, name.lower(), shared)
 
 
@@ -1610,7 +1635,7 @@ def passage_boot(name):
         return h1_calibration_boot()
     if name == H1READ:
         return h1_readout_boot()
-    if name in FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT:
+    if name in FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT:
         return fresh_boot(name)
     if name == RREAD:
         return rolling_readout_boot()
@@ -1745,7 +1770,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1767,7 +1792,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + H1_T75 + H1_T75_FIT + H1_T75_EQUAL + H1_T75_EQUAL_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

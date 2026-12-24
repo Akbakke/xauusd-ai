@@ -328,11 +328,17 @@ def restore(p, guard, provider, key):
     a.reset()
     entry = p["folds"][key]
     plan, result = read(entry["train"]), read(entry["result_fit"])
+    tag, _, fits = train.group(plan["role"])
+    equal = tag == "h1_t75_equal"
+    need(
+        plan["role"] in fits and plan.get("equal_start", False) is equal,
+        "FRESH_SCORE_ROLE",
+    )
     name = key + "_recent"
     start = read(plan["starts"])["starts"][name]
     model, before = pair.init.cold.restore(plan, name, start, guard, provider)
     page = plan["pages"][key]
-    counts = page["counts"] if "counts" in page else [page["down"], page["up"]]
+    counts = train.initial.start_counts(page, equal=equal)
     models, opts = train.branch(model, torch.tensor(counts))
     tr, cursor = plan["trajectory"], result["folds"][name]["cursor"]
     need(

@@ -46,20 +46,26 @@ entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
 kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
 Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste steg.** H1_T75_REPLAY 003. Bruk fast antall på 256
-for begge logiter, også ved én ny M5-rad. Fyll kun med kopier av
-første inndatarad og behold bare gyldige svar. Kontroller alle
-seks korte sluttgrupper, de 24 utvalgte tilfellene og det gamle
-avviket i 2024 på fryste modeller uten fasit. Fem tester besto.
-Bevar gamle prognoser og uavgjorte.
-Ingen etterjustering av terskel. Deretter er hypotesen å gi
-OPP og NED samme startverdi fra gjennomsnittet av de to
-treffratene på hver tidligere TRAIN-del. La den observerte
-fordelingen og de lærbare leddene stå. Ny INITIAL, WARM og COLD
-før eventuell ny sammenligning. Krev lavere skjevhet og høyere
-vanlig og balansert treffprosent både samlet og i 2024, i tillegg
-til gjeldende krav. Se `h1_t75_equal_start_hypothesis`.
-Ingen ny treningsplan er kvalifisert.
+**Neste steg.** H1_T75_EQUAL_INITIAL 001. Gi OPP og NED samme
+faste startverdi fra de to målte TRAIN-ratene i hver deling.
+Behold faktiske utfall, de to lærbare konstantleddene, samtlige
+indikatorer, tidsrammer, tap og besøk. Kontroller alle 1 661
+grupper og tre separate inngangsprøver uten vektoppdatering.
+122 fokuserte tester besto. Nye WARM og COLD før eventuell
+trening. Se `h1_t75_equal_start_hypothesis`. Ingen ny fit er
+kvalifisert. Ingen justering av terskel eller gamle resultater.
+
+**Fast beregningsstørrelse.** H1_T75_REPLAY 003, kilde `113d227a4`,
+SOURCE 486, FINAL 10, 60 modellkall på 80,1 s. Uavgjort i kontrollen
+for 2024 ble gjenskapt med opprinnelig beregning av én rad. Med
+256 rader var alle 24 kontrollpar identiske ved endret naboinnhold.
+Alle seks grensetilfeller stemte eksakt. Ingen av de 568 prognosene
+i korte sluttgrupper skiftet fortegn. Maksimalt logitavvik der var
+4,77 × 10⁻⁷. Bruk fast størrelse for senere beregning av de to
+treffsannsynlighetene. Fyll ledige plasser med første inndatarad
+etter uttrekk og fjern utfyllingen før måling. Uavgjort telles
+fortsatt som bom. Ingen endring av tidligere målinger eller av
+gradientdiagnosen. Se `post_hit_h1_t75_replay_003`.
 
 ### Ny vurdering av én M5-rad
 

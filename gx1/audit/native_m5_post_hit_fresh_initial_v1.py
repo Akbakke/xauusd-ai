@@ -67,7 +67,7 @@ def bound_plan(job, prev, tag):
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["protocol"] == job.protocol()
         and (
-            tag not in ("h1_touch", "h1_t75")
+            tag not in ("h1_touch", "h1_t75", "h1_t75_equal")
             or q["protocol"]["gate"] == program["decade"][tag + "_initial_gate"]
         )
         and q["cases_passed"] > 0
@@ -88,10 +88,12 @@ def bound_plan(job, prev, tag):
         "FRESH_SCOPE",
     )
     closed = prefix.s.check.closed
-    parent = closed(policy, prev.NAME, job.PARENT)
+    equal = tag == "h1_t75_equal"
+    target_tag = "h1_t75" if equal else tag
+    parent = closed(policy, prev.NAME, job.TARGET if equal else job.PARENT)
     source = closed(policy, old.NAME, ev["post_hit_spread_initial"]["terminal"])
     for lane, module, key in (
-        (parent, prev, tag),
+        (parent, prev, target_tag),
         (source, old, "spread_initial"),
     ):
         need(
@@ -108,7 +110,7 @@ def bound_plan(job, prev, tag):
     base, prior = read(source["plan"], old.PLAN), read(source["result"])
     need(
         work["latest_terminal"] == job.PARENT
-        and parent["result"] == program["decade"][tag + "_evidence"]
+        and parent["result"] == program["decade"][target_tag + "_evidence"]
         and pl["protocol"] == prev.protocol()
         and result["plan"] == parent["plan"]
         and result["decision"] == prev.verdict(result["pages"])
@@ -166,14 +168,40 @@ def bound_plan(job, prev, tag):
         inputs=dict(base["inputs"], fresh=fresh),
         pages=result["pages"],
         maximum_native_forwards=1664,
-        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch", "h1_t75") else {}),
-        **({"touch": True} if tag in ("h1_touch", "h1_t75") else {}),
+        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch", "h1_t75", "h1_t75_equal") else {}),
+        **({"touch": True} if tag in ("h1_touch", "h1_t75", "h1_t75_equal") else {}),
     )
 
 
 def heads(width, counts):
     cls = FreshTouch if counts.shape == (2, 2) else FreshFirst
     return tuple(cls(width, counts).eval() for _ in range(2))
+
+
+def start_counts(page, *, equal=False):
+    """Only the initial odds use pooled counts. Both sides share the same denominator."""
+    if not equal:
+        return page["counts"] if "counts" in page else [page["down"], page["up"]]
+    c = np.asarray(page.get("counts"))
+    need(
+        c.shape == (2, 2)
+        and np.issubdtype(c.dtype, np.integer)
+        and (c > 0).all()
+        and c[0].sum() == c[1].sum(),
+        "FRESH_EQUAL_SUPPORT",
+    )
+    return np.repeat(c.sum(0, keepdims=True), 2, axis=0).tolist()
+
+
+def _equal_start(p):
+    equal = p.get("equal_start", False)
+    need(
+        type(equal) is bool
+        and equal is p.get("protocol", {}).get("equal_start", False)
+        and (not equal or p.get("touch") is True),
+        "FRESH_EQUAL_ROLE",
+    )
+    return equal
 
 
 def _loss(logits, target):
@@ -385,10 +413,11 @@ def check_year(row, item, control, counts, *, allow_masked=False):
 def check_result(out, p):
     starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
     calls = len(CONTROLS)
+    equal = _equal_start(p)
     touch = p.get("touch", False)
     digest_key, loss_key = _keys(touch)
     if touch:
-        from gx1.audit.native_m5_post_hit_h1_touch_v1 import verdict
+        from gx1.audit.native_m5_post_hit_h1_touch_v1 import expected, verdict
 
         verdict(p["pages"])
     need(
@@ -415,7 +444,20 @@ def check_result(out, p):
     for key, arm in out["arms"].items():
         control = old.control_rows(read(p["controls"][key]), key)
         page = p["pages"][str(CONTROLS[key][0].CUT)]
-        counts = page["counts"] if touch else [page["down"], page["up"]]
+        counts = start_counts(page, equal=equal)
+        total = page[loss_key]
+        if equal:
+            # Independently verify the measured FP32 logits against the true rates.
+            rate = sum(page["prior"]) / 2
+            z = float(np.float32(math.log(rate / (1 - rate))))
+            bias = 1 / (1 + math.exp(-z)) - np.asarray(page["prior"])
+            need(
+                arm["start_logits"] == [z, z]
+                and len(arm["start_bias"]) == 2
+                and np.allclose(arm["start_bias"], bias, rtol=0, atol=1e-14),
+                "FRESH_EQUAL_BIAS",
+            )
+            total = expected(page["support"], counts)
         need(
             set(arm["years"]) == set(control)
             and arm["contact"]["family_contact"]
@@ -442,7 +484,7 @@ def check_result(out, p):
             len(support) == page["batches"]
             and np.sum(support, 0).tolist()
             == (page["support"] if touch else [page["masked"], *counts])
-            and math.isclose(math.fsum(losses), page[loss_key], rel_tol=1e-12),
+            and math.isclose(math.fsum(losses), total, rel_tol=1e-12),
             "FRESH_TOTALS",
         )
     need(
@@ -480,6 +522,7 @@ def start_digest(model, pair, original):
 
 
 def measure(p, guard):
+    equal = _equal_start(p)
     provider = prefix.s.check.load_provider(p, "archive", guard)
     starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
     touch = p.get("touch", False)
@@ -529,10 +572,14 @@ def measure(p, guard):
     for key, model in models.items():
         page = p["pages"][str(CONTROLS[key][0].CUT)]
         model.to(device)
-        counts = torch.tensor(
-            page["counts"] if touch else [page["down"], page["up"]], dtype=torch.int64
-        )
+        counts = torch.tensor(start_counts(page, equal=equal), dtype=torch.int64)
         pairs[key] = tuple(m.to(device) for m in heads(model.width, counts))
+        if equal:
+            logits = pairs[key][0].base_log_odds.cpu().double()
+            arms[key].update(
+                start_logits=logits.tolist(),
+                start_bias=(logits.sigmoid().numpy() - page["prior"]).tolist(),
+            )
         arms[key]["fresh_sha256"] = start_digest(
             model, pairs[key], p["initial_sha256"][key]
         )

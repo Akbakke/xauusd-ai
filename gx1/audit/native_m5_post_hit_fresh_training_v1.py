@@ -23,6 +23,7 @@ GROUPS = {
     "h1": (fold.run.H1_FRESH, fold.run.H1_FRESH_FIT),
     "h1_touch": (fold.run.H1_TOUCH, fold.run.H1_TOUCH_FIT),
     "h1_t75": (fold.run.H1_T75, fold.run.H1_T75_FIT),
+    "h1_t75_equal": (fold.run.H1_T75_EQUAL, fold.run.H1_T75_EQUAL_FIT),
 }
 # The original scorer iterates EPOCHS for M5 only.
 FIT_EPOCHS = {}
@@ -312,7 +313,7 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
     tr, full = p["trajectory"], p["full_epoch"]
     cold = previous is not None
     page = p["pages"][key[:4]]
-    counts = page["counts"] if "counts" in page else [page["down"], page["up"]]
+    counts = initial.start_counts(page, equal=p.get("equal_start", False))
     models, opts = branch(model, torch.tensor(counts, dtype=torch.long))
     visits = fold.visits(p["schedules"][key], full, cut=int(key[:4]))
     original = read(tr["controls"][key])
@@ -429,12 +430,13 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
     tag, (warm, cold_role), fits = group(role)
-    touch = tag in ("h1_touch", "h1_t75")
+    touch = tag in ("h1_touch", "h1_t75", "h1_t75_equal")
     cold, full = role == cold_role, role in fits
     keys = FIT_EPOCHS.get(role, tuple(FILES))
     budget = BUDGET[role] if full else 2 if cold else 4
     need(
         (full or role in (warm, cold_role))
+        and p.get("equal_start", False) is (tag == "h1_t75_equal")
         and p["full_epoch"] is full
         and tr["post_hit_recipe"] == recipe(full, touch=touch)
         and tr["initial_sha256"] == p["initial_sha256"]

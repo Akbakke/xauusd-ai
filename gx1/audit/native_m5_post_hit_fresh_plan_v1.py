@@ -82,23 +82,24 @@ def controls(policy, goal, base, role):
     return visits, results, refs
 
 
-def require_mechanics(policy, goal, base, start, refs, fit_recipe, *, h1=False, touch=False, t75=False):
+def require_mechanics(policy, goal, base, start, refs, fit_recipe, *, h1=False, touch=False, t75=False, equal=False):
     """Use the verified replay as evidence only. No rehearsal states enter fit."""
-    flags = (h1, touch, t75)
+    flags = (h1, touch, t75, equal)
     need(all(type(v) is bool for v in flags) and sum(flags) <= 1, "FRESH_ROLE")
-    tag = "h1_t75" if t75 else "h1_touch" if touch else "h1" if h1 else "fresh"
+    tag = "h1_t75_equal" if equal else "h1_t75" if t75 else "h1_touch" if touch else "h1" if h1 else "fresh"
     roles, _ = training.GROUPS[tag]
     item = goal["evidence"]["post_hit_" + tag + "_initial"]
     wp, warm, wr = receipt(policy, goal, roles[0], refs)
     cp, cold, cr = receipt(policy, goal, roles[1], refs)
     tr = warm["trajectory"]
-    recipe = training.recipe(touch=touch or t75)
+    recipe = training.recipe(touch=touch or t75 or equal)
     changes = {"role", "full_epoch", "order", "checks", "checkpoint_unit", "checkpoint_after"}
     need(
         wp["previous_result"] == tr["initial_result"] == item["result"]
         and tr["initial_plan"] == item["plan"]
         and cp["previous_result"] == wr
         and tr == cold["trajectory"] and tr["post_hit_recipe"] == recipe
+        and wp.get("equal_start", False) is cp.get("equal_start", False) is equal
         and fit_recipe.keys() == recipe.keys()
         and all(fit_recipe[k] == recipe[k] for k in recipe.keys() - changes)
         and tr["initial_sha256"] == base["initial_sha256"]
@@ -122,7 +123,8 @@ def require_mechanics(policy, goal, base, start, refs, fit_recipe, *, h1=False, 
 
 def make(role):
     tag, (warm, cold_role), fits = training.group(role)
-    touch = tag in ("h1_touch", "h1_t75")
+    equal = tag == "h1_t75_equal"
+    touch = equal or tag in ("h1_touch", "h1_t75")
     full = role in fits
     need(full or role in (warm, cold_role), "FRESH_ROLE")
     cold = role == cold_role
@@ -152,7 +154,9 @@ def make(role):
     goal = policy["current_work"]["direction_low_adverse_work"]["paired_path_goal"]
     program = goal["direction_program"]
     parent = ten.previous(ctx, policy)
-    if tag == "h1_t75":
+    if equal:
+        from gx1.audit import native_m5_post_hit_h1_t75_equal_initial_v1 as owner
+    elif tag == "h1_t75":
         from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as owner
     elif tag == "h1_touch":
         from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as owner
@@ -174,7 +178,13 @@ def make(role):
         and item["result"] == lane["result"] == program["decade"][tag + "_initial_evidence"]
         and start["source_unchanged"] and owner.check_result(start, base)
         and base["protocol"] == owner.protocol()
-        and base["parent_result"] == program["decade"][tag + ("_evidence" if touch else "_prefix_evidence")]
+        and base.get("equal_start", False) is equal
+        and (
+            base["target_result"] == program["decade"]["h1_t75_evidence"]
+            and base["parent_result"] == program["decade"]["h1_t75_replay_003_evidence"]
+            if equal else
+            base["parent_result"] == program["decade"][tag + ("_evidence" if touch else "_prefix_evidence")]
+        )
         and base.get("touch", False) is touch
         and base["cublas_workspace_config"] == ":4096:8"
         and set(base["inputs"]) == {"archive", "fresh", *initial.CONTROLS, *map(str, owner.prev.YEARS)}
@@ -197,7 +207,7 @@ def make(role):
     if full:
         cold_result = require_mechanics(
             policy, goal, base, start, refs, q["recipe"],
-            h1=tag == "h1", touch=tag == "h1_touch", t75=tag == "h1_t75",
+            h1=tag == "h1", touch=tag == "h1_touch", t75=tag == "h1_t75", equal=equal,
         )
         gate = program["decade"][tag + ("_fit_gate" if touch else "_first_gate")]
         need(isinstance(gate, dict) and gate and gate == q["evaluation"], "FRESH_FIT_GATE")
@@ -222,6 +232,8 @@ def make(role):
         updates = 2 if cold else 4
         if cold:
             inputs.update(cold_inputs(read(parent["result"]), trajectory, role))
+    if equal:
+        refs.extend([base["target_plan"], base["target_result"]])
     refs.extend([
         bound, item["plan"], item["result"], ctx.previous_terminal, parent["plan"],
         parent["result"], parent["final_archive"], base["parent_result"],
@@ -233,6 +245,7 @@ def make(role):
             "axes", "factory", "snapshot", "starts", "chronology",
             "label_result", "cublas_workspace_config", "pages",
         )},
+        **({"equal_start": True} if equal else {}),
         years=years, initial_sha256=trajectory["initial_sha256"],
         schedules={k: base["schedules"][k] for k in visits},
         controls={k: base["controls"][k] for k in visits},
