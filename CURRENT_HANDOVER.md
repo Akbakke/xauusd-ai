@@ -79,21 +79,33 @@ var positive. Kalibrering, månedlig skjevhet og opprinnelige mål
 sviktet også. Seks forverringer etter Holm. Se
 `post_hit_h1_t75_equal_score`. Ingen flere epoker for forsøket.
 
-**Neste steg.** H1_T75_EQUAL_PROBE 001, `h1_t75_equal_probe_gate`.
-20 tester besto. Alle seks sluttmodeller og ti filbindinger
-kontrollert. Forhåndsbind én fryst diagnose av NED-valgene i 2022.
-Skill de to grunnratene, lærte konstanter og projeksjoner fra
-felles tilstand gjennom begge anslag og differansen. Alle 212 508
-tidspunkter per arm. Bare tidsaksene og lagrede prognoser fra
-målefilene. Ingen bruk av fasit, endring av modell eller nye valg.
+**Neste steg.** H1_T75_EQUAL_PATHS 001. Kvalifiser én fryst
+kontroll av de fem avvikene. 16 tester besto. Gjenbruk ti
+filbindinger og de samme seks sluttmodellene. Isoler regnemåte
+for oppmerksomhet ved 32 og 256 rader. Mål også utslag ved
+å bytte ett encoderresultat av gangen mot et reelt resultat
+minst sju dager tidligere. Bruk ordinær vurdering med 256 rader,
+egne urørte kontrollrader og ingen fasit. Se
+`h1_t75_equal_paths_gate`. Ingen vektoppdatering eller utvalg.
 
-Krev eksakt gjengivelse med 256 rader på første, midterste og siste
-M5 for hvert år med og uten tidligere naboer. Ved gradientmåling
-brukes treningsstørrelsen 32, tre virkelige rader. Krev samme tegn,
-maksimalt logitavvik 0,00001, ingen bidrag fra utfyllingen, kontakt
-med 1 795 numeriske kanaler, observerte koder, åtte lokale familier
-og åtte på hver av M5, M15, H1, H4 og D1. Krever fersk vertskontroll
-og egen plan. Ingen vektoppdatering eller oppskalering.
+**Fryst diagnose av NED.** H1_T75_EQUAL_PROBE 001, kilde
+`059d93cfa`. SOURCE 475, FINAL 10, 20 tester og 69,4 s.
+Begge armer, alle 212 508 tidspunkter, uten fasit. For modellen
+med delt representasjon var OPP minus NED negativ i samtlige
+70 881 vurderinger i 2022. Grunnrateforskjell 0, lært konstant
+−0,001285. Projeksjonen fra felles tilstand alene var fra
+−0,117405 til −0,003576. Selv uten konstanten pekte alle NED.
+Kontrollens projeksjon var positiv på 1 961 vurderinger.
+Korrelasjonen mellom de to rå logitene var 0,99989 i 2022,
+0,99500 i 2023 og 0,99376 i 2024 for delt representasjon.
+
+De 18 gjentatte vurderingene ved størrelse 256 stemte eksakt
+med lagrede verdier og ved andre naboer. Alle tre gradientmål
+hadde kontakt i hver av 48 encoderutganger per modell,
+1 795 aktive numeriske kanaler og observerte koder på prøvene.
+Uendrede retningsvalg, men fem gradientberegninger med størrelse
+32 avvek mer enn 0,00001 i logit. Maksimalt avvik 0,00002146.
+UNRESOLVED. Se `post_hit_h1_t75_equal_probe`.
 
 **Mulig senere analyse.** Mål summen av kvadrerte positive og
 negative loggavkastninger hver for seg over de siste tolv lukkede

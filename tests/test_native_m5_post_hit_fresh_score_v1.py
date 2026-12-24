@@ -9,6 +9,7 @@ from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
 from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
 from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
+from gx1.audit import native_m5_post_hit_h1_t75_equal_paths_v1 as equal_paths
 from gx1.audit import native_m5_post_hit_h1_t75_equal_probe_v1 as equal_probe
 from gx1.audit import native_m5_post_hit_h1_t75_equal_score_v1 as equal
 from gx1.audit import native_m5_post_hit_h1_t75_replay_v1 as replay
@@ -18,8 +19,8 @@ from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 @pytest.mark.parametrize(
     "job",
-    [score, h1, t75, replay, equal, equal_probe],
-    ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal", "t75_equal_probe"],
+    [score, h1, t75, replay, equal, equal_probe, equal_paths],
+    ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal", "t75_equal_probe", "t75_equal_paths"],
 )
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
@@ -183,6 +184,69 @@ def test_t75_equal_probe_separates_offsets_and_direction():
         equal_probe.decompose(head, saved * np.nan)
     with pytest.raises(ValueError):
         equal_probe.decompose(FreshTouch(2, torch.tensor([[3, 1], [2, 2]])).eval(), saved)
+
+
+def test_t75_equal_paths_exchanges_only_the_selected_triple():
+    output = torch.arange(256 * 2 * 3, dtype=torch.float32).reshape(256, 2, 3)
+    original = output.clone()
+    for slot in range(48):
+        expected = original.clone()
+        expected[3 + 3 * slot : 6 + 3 * slot] = original[147:150]
+        result = equal_paths.exchange(output, slot)
+        assert torch.equal(result, expected) and torch.equal(output, original)
+    for batch, slot in ((output, -1), (output, 48), (output[:-1], 0)):
+        with pytest.raises(ValueError):
+            equal_paths.exchange(batch, slot)
+
+
+def test_t75_equal_paths_restores_attention_after_exception():
+    mha = torch.backends.mha
+    initial = mha.get_fastpath_enabled()
+    try:
+        mha.set_fastpath_enabled(True)
+        assert mha.get_fastpath_enabled()
+        with pytest.raises(RuntimeError, match="interrupted"):
+            with equal_paths.slow_attention():
+                assert not mha.get_fastpath_enabled()
+                raise RuntimeError("interrupted")
+        assert mha.get_fastpath_enabled()
+    finally:
+        mha.set_fastpath_enabled(initial)
+
+
+def test_t75_equal_paths_parallel_swaps_and_causal_donors():
+    from types import SimpleNamespace
+
+    j = equal_paths
+    p = SimpleNamespace(issue_ns=np.arange(15) * (j.WEEK // 2), input_ready=np.ones(15, dtype=bool))
+    p.input_ready[5] = False
+    assert j.donors(p, np.array([3, 7, 13])).tolist() == [1, 4, 11]
+    with pytest.raises(ValueError):
+        j.donors(p, np.array([1, 7, 13]))
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            names = j.probe.MODEL_NATIVE_TRAINING_SPECIALISTS
+            self.backbone = SimpleNamespace(
+                specialist_encoder={k: torch.nn.Identity() for k in names},
+                mtf_family_encoder={k: torch.nn.Identity() for k in names},
+            )
+            self.readout = SimpleNamespace(fresh=lambda x, shared: torch.cat([x, -x], dim=1))
+
+        def forward(self, value):
+            parts = [m(value) for m in self.backbone.specialist_encoder.values()]
+            for _ in range(5):
+                parts.extend(m(value) for m in self.backbone.mtf_family_encoder.values())
+            return None, sum(parts)
+
+    x = torch.zeros(256, 1, 1)
+    x[147:150] = 2
+    trial, effects = j.intervene(Model().eval(), {"value": x}, True)
+    assert len(effects) == 48
+    assert all(row == dict(changed=3, up=2.0, down=2.0, difference=4.0) for row in effects.values())
+    assert not trial[:3].any() and not trial[150:].any()
+    assert (trial[3:147, 0] == 2).all() and (trial[147:150, 0] == 96).all()
 
 
 def test_only_complete_unique_firsts_and_strict_up_calls():

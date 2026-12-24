@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_20261224_001/TERMINAL.json",
-        "sha256": "a5e3c2465d84ad723222bd616d803a075a4779bbb144afee6de87c906d05c81d"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/TERMINAL.json",
+        "sha256": "d9baf8c7035d0ec823fb4ef1f5a198628ee8f718092444f0700c62c6805fe183"
       },
       "latest_terminal_evidence_gaps": [
-        "Stopped for scaling. Despite 135 more correct firsts than the former shared arm, the new shared arm missed every 2022 UP first and trailed the matched detached control by 14 overall and 7 in 2024. Directional uncertainty, monthly bias, calibration and preservation failed. Overlapping reissues and repeated development years.",
+        "Five derivative forwards missed the 1e-5 tolerance despite unchanged signs. The shared 2022 state contribution stays strictly negative on 70881 of 70881 issues even before the learned intercept. Contact is not predictive value.",
         "No independent confirmation or evidence of net value."
       ],
-      "latest_terminal_evidence_scope": "H1_T75_EQUAL_SCORE 001. Six frozen endpoints on 212508 later TRAIN issues, matched to H1_T75_SCORE 002. Compare two 0.75 H1-ATR touch scores and the sign of their difference at unique firsts. Count ties as errors. Unchanged original outputs in the detached control. 52 focused tests.",
+      "latest_terminal_evidence_scope": "H1_T75_EQUAL_PROBE 001. No outcomes. Decompose 212508 preissued logit pairs in each arm. Fixed size 256 replays, 18 separate 32-row gradient checks on three real issues per fold. Direct paths only.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_h1_t75_equal_score",
+      "latest_terminal_role": "paired_passage_post_hit_h1_t75_equal_probe",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -15507,6 +15507,51 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_h1_t75_equal_probe_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/CLAIM.json",
+          "sha256": "945a8642548736d7bf4db45cc3070f132df9b6ec6f269ad63225cce317289bc9"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_CUDA_PREFLIGHT.json",
+          "sha256": "6c362b4cc71e249e35412c35ae8dad1841be52cbb5c9bf3faecbfaf3bb00ce98"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_FINAL.receipt.json",
+          "sha256": "3e0cdaf56b8a4a2b4b5009cf6fd26ef6298f7a04de3ac95ed1114afe1c0c63a8"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PLAN.json",
+          "sha256": "0697698bc1bed7aeda5b2e04a1a696d8b568a1dc9b0875c61012f3a1622e11d7"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PREFLIGHT.json",
+          "sha256": "6ae18fb73306202fb238d2e4534e94b2a2b802a5f47bfa56a419f6f3d88cf5ff"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "74cc9dbb5e08d222afd5d0fb1eed9cef2341118989ef317a0756fda088399cdd"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/RESULT.json",
+          "sha256": "c1b8da5f520362a46751592f669dfd7337e51f1bcee7ff6f8711cb9aed5ebc5b"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE.receipt.json",
+          "sha256": "196249252b486b6cca97cb86c4492546c6c974959206e9a3231b3c79bb965ef7"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/TERMINAL.json",
+          "sha256": "d9baf8c7035d0ec823fb4ef1f5a198628ee8f718092444f0700c62c6805fe183"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_h1_t75_equal_score_20261224_001": {
         "TEST_authorized": false,
         "claim": {
@@ -25020,7 +25065,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Diagnose the 2022 all-DOWN decisions before changing any training or inputs. Qualify one frozen component check of H1_T75_EQUAL_SCORE 001 on the existing three later TRAIN axes and both arms. Separate the learned constant from the feature contribution to the two logits and their difference, verify fixed-size replay and paths by timeframe, family and D1. No threshold tuning, updates, scaling, DEV, TEST or trading.",
+      "next_action": "H1_T75_EQUAL_PATHS 001. Isolate the five numerical discrepancies in the frozen probe and confirm direction sensitivity directly at the original 256-row inference size on all 48 encoder paths. Reuse the same six endpoints, existing score axes and probes. No outcomes, retraining, threshold tuning, scaling, DEV, TEST or trading.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25147,7 +25192,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Diagnose the 2022 all-DOWN decisions before changing any training or inputs. Qualify one frozen component check of H1_T75_EQUAL_SCORE 001 on the existing three later TRAIN axes and both arms. Separate the learned constant from the feature contribution to the two logits and their difference, verify fixed-size replay and paths by timeframe, family and D1. No threshold tuning, updates, scaling, DEV, TEST or trading.",
+        "current_milestone": "H1_T75_EQUAL_PATHS 001. Isolate the five numerical discrepancies in the frozen probe and confirm direction sensitivity directly at the original 256-row inference size on all 48 encoder paths. Reuse the same six endpoints, existing score axes and probes. No outcomes, retraining, threshold tuning, scaling, DEV, TEST or trading.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -25490,6 +25535,15 @@
               "estimate": "Same budgets as H1T75W and H1T75C, which took 271.4 and 171.0 s. Reuse verified physical boot 114 and WSL, with fresh host and source checks before each plan.",
               "question": "Can the two direct hourly marginal logits update independently and through the shared sequence on the exact old visits, with both historical control and cold resumption intact?",
               "stop": "Stop on any discrepancy, nonfinite, drift, forbidden access or safety failure. Each rehearsal requires independent source and host checks, one new plan, no full epoch, DEV, TEST, scaling, selection or trading. A pass establishes mechanics only."
+            },
+            "h1_t75_equal_paths_gate": {
+              "control": "Same ten bindings, six endpoints and first, middle and last issues as H1_T75_EQUAL_PROBE 001. Reproduce its 32-row gradient-enabled forward, with no backward. Compare gradient-free 32 and 256 with and without the PyTorch MHA fast path. Change only this flag for the paired kernel comparison and restore immediately. For independent confirmation in the original inference path, align three causal donor rows to the last ready close at least seven days earlier each. In 48 separate sets of three cloned slots replace exactly one encoder output using the corresponding donor. Check all eight local and eight per M5, M15, H1, H4 and D1 at once. Aggregate changes in both logits and their difference. No labels or modification of issued predictions.",
+              "question": "Does the MHA fast path explain the five failed gradient replays with the same scores and parameters? Verify whether direction also responds on the ordinary fixed 256-row inference path without relying on those derivatives.",
+              "stop": "Require exact ordinary replay at 256, exact reproduction of the earlier gradient errors, exact agreement between gradient-enabled and unfused 32, unchanged ranking and at most 1e-5 absolute logit error for size alone in both modes. Attribute the failures to MHA only if switching the flag at 32 reproduces them. Require exact untouched and donor controls and finite changes. For every arm and encoder require at least one changed donor activation and one nonzero response in each logit and their difference. Report any missing responses as unresolved. No relaxation of previous stops, outcome access, updates, scaling, DEV, TEST or trading. These are sensitivity checks, not independent evidence of predictive value."
+            },
+            "h1_t75_equal_probe_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/RESULT.json",
+              "sha256": "c1b8da5f520362a46751592f669dfd7337e51f1bcee7ff6f8711cb9aed5ebc5b"
             },
             "h1_t75_equal_probe_gate": {
               "control": "Use the two frozen H1_T75_EQUAL_SCORE 001 arms for 2022, 2023 and 2024. Do not load outcomes. For every issued UP and DOWN logit and their difference record fixed prior, learned bias and remaining state projection. Count positive, zero and negative values before and after removing those explicit constants. Measure common and directional variation without changing the calls. On first, middle and last M5 of each axis compare issued values at fixed size 256 with padded and earlier-neighbour inputs. Independently reconstruct each logit from weights and hidden state. Use the qualified 32-row training microbatch with padding excluded for derivatives of the three probes. Check each logit and their gap through all active channels, observed codes, eight local encoders and each of eight families on M5, M15, H1, H4 and D1. Enable derivatives in the detached control for sensitivity only.",
@@ -70965,6 +71019,152 @@
             "test_data_used": false,
             "wall_seconds": 878.4164156779989
           },
+          "post_hit_h1_t75_equal_probe": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/CLAIM.json",
+              "sha256": "945a8642548736d7bf4db45cc3070f132df9b6ec6f269ad63225cce317289bc9"
+            },
+            "comparison": {
+              "2022": {
+                "control": {
+                  "bias": -0.001314988789090421,
+                  "gradient_error": 8.821487426757812e-06,
+                  "logit_correlation": 0.9996769267959161,
+                  "projection_max": 0.03427516525698593,
+                  "projection_mean": -0.08828293934491219,
+                  "projection_min": -0.16499889785336563,
+                  "rows": 70881,
+                  "ties": 0,
+                  "up": 1786,
+                  "up_without_bias": 1961
+                },
+                "shared": {
+                  "bias": -0.0012851170031353831,
+                  "gradient_error": 1.1920928955078125e-05,
+                  "logit_correlation": 0.9998913125575664,
+                  "projection_max": -0.00357605901081115,
+                  "projection_mean": -0.07098684364660106,
+                  "projection_min": -0.11740465846378356,
+                  "rows": 70881,
+                  "ties": 0,
+                  "up": 0,
+                  "up_without_bias": 0
+                }
+              },
+              "2023": {
+                "control": {
+                  "bias": -0.0004876908496953547,
+                  "gradient_error": 1.2159347534179688e-05,
+                  "logit_correlation": 0.9932350905680061,
+                  "projection_max": 0.15544701187172905,
+                  "projection_mean": 0.001675459046398795,
+                  "projection_min": -0.14782404334982857,
+                  "rows": 70684,
+                  "ties": 0,
+                  "up": 36155,
+                  "up_without_bias": 36319
+                },
+                "shared": {
+                  "bias": -0.00043343118159100413,
+                  "gradient_error": 1.6450881958007812e-05,
+                  "logit_correlation": 0.9949956123728304,
+                  "projection_max": 0.20140133908716962,
+                  "projection_mean": 0.027958498225134257,
+                  "projection_min": -0.14291049429448321,
+                  "rows": 70684,
+                  "ties": 0,
+                  "up": 43999,
+                  "up_without_bias": 44189
+                }
+              },
+              "2024": {
+                "control": {
+                  "bias": -0.0013078569900244474,
+                  "gradient_error": 1.8596649169921875e-05,
+                  "logit_correlation": 0.99411775796485,
+                  "projection_max": 0.08117474312894046,
+                  "projection_mean": -0.05223470401999856,
+                  "projection_min": -0.2793149233330041,
+                  "rows": 70943,
+                  "ties": 0,
+                  "up": 21831,
+                  "up_without_bias": 22327
+                },
+                "shared": {
+                  "bias": -0.0013511123033822514,
+                  "gradient_error": 2.1457672119140625e-05,
+                  "logit_correlation": 0.9937604480109361,
+                  "projection_max": 0.13001155274832854,
+                  "projection_mean": -0.04596114631626845,
+                  "projection_min": -0.2977849302915274,
+                  "rows": 70943,
+                  "ties": 0,
+                  "up": 23292,
+                  "up_without_bias": 23689
+                }
+              }
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_CUDA_PREFLIGHT.json",
+              "sha256": "6c362b4cc71e249e35412c35ae8dad1841be52cbb5c9bf3faecbfaf3bb00ce98"
+            },
+            "decision": {
+              "status": "UNRESOLVED",
+              "stops": [
+                "2022_shared_gradient",
+                "2023_control_gradient",
+                "2023_shared_gradient",
+                "2024_control_gradient",
+                "2024_shared_gradient"
+              ]
+            },
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_FINAL.receipt.json",
+              "sha256": "3e0cdaf56b8a4a2b4b5009cf6fd26ef6298f7a04de3ac95ed1114afe1c0c63a8"
+            },
+            "final_members": 10,
+            "gradient_calls": 18,
+            "gradient_max_error": 2.1457672119140625e-05,
+            "independent_confirmation": false,
+            "issues_per_arm": 212508,
+            "minimum_encoder_norm": 1.4998757508752791e-06,
+            "native_forwards": 18,
+            "numeric_per_component": 1795,
+            "optimizer_updates": 0,
+            "paths_per_component": 48,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PLAN.json",
+              "sha256": "0697698bc1bed7aeda5b2e04a1a696d8b568a1dc9b0875c61012f3a1622e11d7"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PREFLIGHT.json",
+              "sha256": "6ae18fb73306202fb238d2e4534e94b2a2b802a5f47bfa56a419f6f3d88cf5ff"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "74cc9dbb5e08d222afd5d0fb1eed9cef2341118989ef317a0756fda088399cdd"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/RESULT.json",
+              "sha256": "c1b8da5f520362a46751592f669dfd7337e51f1bcee7ff6f8711cb9aed5ebc5b"
+            },
+            "scaling_authorized": false,
+            "scope": "H1_T75_EQUAL_PROBE 001. No outcomes. Decompose 212508 preissued logit pairs in each arm. Fixed size 256 replays, 18 separate 32-row gradient checks on three real issues per fold. Direct paths only.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE.receipt.json",
+              "sha256": "196249252b486b6cca97cb86c4492546c6c974959206e9a3231b3c79bb965ef7"
+            },
+            "source_commit": "059d93cfac021395b3a87ce426531582ac5f40c4",
+            "source_members": 475,
+            "stop": "Five derivative forwards missed the 1e-5 tolerance despite unchanged signs. The shared 2022 state contribution stays strictly negative on 70881 of 70881 issues even before the learned intercept. Contact is not predictive value.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/TERMINAL.json",
+              "sha256": "d9baf8c7035d0ec823fb4ef1f5a198628ee8f718092444f0700c62c6805fe183"
+            },
+            "test_data_used": false,
+            "wall_seconds": 69.38555595499929
+          },
           "post_hit_h1_t75_equal_score": {
             "bounds": {
               "direction_vs_control": {
@@ -92150,7 +92350,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -93552,16 +93752,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_20261224_001/TERMINAL.json",
-      "sha256": "a5e3c2465d84ad723222bd616d803a075a4779bbb144afee6de87c906d05c81d"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/TERMINAL.json",
+      "sha256": "d9baf8c7035d0ec823fb4ef1f5a198628ee8f718092444f0700c62c6805fe183"
     },
     "latest_terminal_evidence_gaps": [
-      "Stopped for scaling. Despite 135 more correct firsts than the former shared arm, the new shared arm missed every 2022 UP first and trailed the matched detached control by 14 overall and 7 in 2024. Directional uncertainty, monthly bias, calibration and preservation failed. Overlapping reissues and repeated development years.",
+      "Five derivative forwards missed the 1e-5 tolerance despite unchanged signs. The shared 2022 state contribution stays strictly negative on 70881 of 70881 issues even before the learned intercept. Contact is not predictive value.",
       "No independent confirmation or evidence of net value."
     ],
-    "latest_terminal_evidence_scope": "H1_T75_EQUAL_SCORE 001. Six frozen endpoints on 212508 later TRAIN issues, matched to H1_T75_SCORE 002. Compare two 0.75 H1-ATR touch scores and the sign of their difference at unique firsts. Count ties as errors. Unchanged original outputs in the detached control. 52 focused tests.",
+    "latest_terminal_evidence_scope": "H1_T75_EQUAL_PROBE 001. No outcomes. Decompose 212508 preissued logit pairs in each arm. Fixed size 256 replays, 18 separate 32-row gradient checks on three real issues per fold. Direct paths only.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_h1_t75_equal_score",
+    "latest_terminal_role": "paired_passage_post_hit_h1_t75_equal_probe",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -93574,7 +93774,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Diagnose the 2022 all-DOWN decisions before changing any training or inputs. Qualify one frozen component check of H1_T75_EQUAL_SCORE 001 on the existing three later TRAIN axes and both arms. Separate the learned constant from the feature contribution to the two logits and their difference, verify fixed-size replay and paths by timeframe, family and D1. No threshold tuning, updates, scaling, DEV, TEST or trading.",
+    "next_action": "H1_T75_EQUAL_PATHS 001. Isolate the five numerical discrepancies in the frozen probe and confirm direction sensitivity directly at the original 256-row inference size on all 48 encoder paths. Reuse the same six endpoints, existing score axes and probes. No outcomes, retraining, threshold tuning, scaling, DEV, TEST or trading.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -93897,7 +94097,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -103755,6 +103955,51 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_INITIAL_20261224_001/TERMINAL.json",
       "sha256": "108cb791f94a5dab6005cf63c579139a19d882197d5d2e7cad6deacc6dd405d7"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_t75_equal_probe_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/CLAIM.json",
+      "sha256": "945a8642548736d7bf4db45cc3070f132df9b6ec6f269ad63225cce317289bc9"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_CUDA_PREFLIGHT.json",
+      "sha256": "6c362b4cc71e249e35412c35ae8dad1841be52cbb5c9bf3faecbfaf3bb00ce98"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_FINAL.receipt.json",
+      "sha256": "3e0cdaf56b8a4a2b4b5009cf6fd26ef6298f7a04de3ac95ed1114afe1c0c63a8"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PLAN.json",
+      "sha256": "0697698bc1bed7aeda5b2e04a1a696d8b568a1dc9b0875c61012f3a1622e11d7"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_PREFLIGHT.json",
+      "sha256": "6ae18fb73306202fb238d2e4534e94b2a2b802a5f47bfa56a419f6f3d88cf5ff"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "74cc9dbb5e08d222afd5d0fb1eed9cef2341118989ef317a0756fda088399cdd"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/RESULT.json",
+      "sha256": "c1b8da5f520362a46751592f669dfd7337e51f1bcee7ff6f8711cb9aed5ebc5b"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001_SOURCE.receipt.json",
+      "sha256": "196249252b486b6cca97cb86c4492546c6c974959206e9a3231b3c79bb965ef7"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_20261224_001/TERMINAL.json",
+      "sha256": "d9baf8c7035d0ec823fb4ef1f5a198628ee8f718092444f0700c62c6805fe183"
     },
     "training_authorized": false
   },
@@ -116945,14 +117190,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Diagnose the 2022 all-DOWN decisions before changing any training or inputs. Qualify one frozen component check of H1_T75_EQUAL_SCORE 001 on the existing three later TRAIN axes and both arms. Separate the learned constant from the feature contribution to the two logits and their difference, verify fixed-size replay and paths by timeframe, family and D1. No threshold tuning, updates, scaling, DEV, TEST or trading.",
+  "next_action": "H1_T75_EQUAL_PATHS 001. Isolate the five numerical discrepancies in the frozen probe and confirm direction sensitivity directly at the original 256-row inference size on all 48 encoder paths. Reuse the same six endpoints, existing score axes and probes. No outcomes, retraining, threshold tuning, scaling, DEV, TEST or trading.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_SCORE_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_T75_EQUAL_PROBE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

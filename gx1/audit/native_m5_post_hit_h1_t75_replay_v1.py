@@ -296,7 +296,9 @@ def measure(p, guard, *, job=None):
         pages=pages,
         decision=decision(pages) if job is None else job.decision(pages),
         native_forwards=calls,
-        gradient_calls=0 if job is None else sum(len(item["paths"]) for arms in pages.values() for item in arms.values()),
+        gradient_calls=sum(
+            len(item.get("paths", {})) for arms in pages.values() for item in arms.values()
+        ),
         model_weights_unchanged=True,
         rng_unchanged=True,
         optimizer_updates=0,
