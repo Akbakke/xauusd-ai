@@ -1,11 +1,16 @@
-"""Fresh first side, synthetic rows only."""
+"""Fresh first side and both hourly touches, synthetic rows only."""
 
 import math
 
 import pytest
 import torch
 
-from gx1.models.native_m5_fresh_first_v1 import FreshFirst, first_nll
+from gx1.models.native_m5_fresh_first_v1 import (
+    FreshFirst,
+    FreshTouch,
+    first_nll,
+    touch_brier,
+)
 
 
 def test_fresh_first_prior_and_paired_gradient_path():
@@ -82,6 +87,32 @@ def test_fresh_prefix_full_tie_missing_neither_and_order():
     )
     z["seen"][6:, 4] = False
     assert q.sides(z).tolist() == [-1, 1, 0, 1, 0, -1, -1, -1]
+    from gx1.audit import native_m5_post_hit_h1_touch_v1 as touch
+
+    rows = np.arange(8) * 13
+    prices = np.full((104, 4), 100.0)
+    z["observed"] = np.maximum(z["first"], 0)
+    for i, (u, d) in enumerate(z["observed"]):
+        if u:
+            prices[rows[i] + u, 1] = 102
+        if d:
+            prices[rows[i] + d, 2] = 98
+    atr = np.full(len(prices), 2.0)
+    labels = touch.targets(z, rows, prices, atr)
+    assert labels.tolist() == [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [1, 1],
+        [1, 1],
+        [-1, -1],
+        [-1, -1],
+    ]
+    assert touch.support(labels) == [2, 1, 1, 1, 3]
+    prices[rows[2] + 12, 2] = 98.01
+    with pytest.raises(ValueError, match="TOUCH_CROSSINGS"):
+        touch.targets(z, rows, prices, atr)
     z["first"][3] = [12, 1]
     with pytest.raises(ValueError, match="PREFIX_FIRST"):
         q.sides(z)
@@ -105,3 +136,69 @@ def test_fresh_prefix_visits_check_every_tail_and_prior():
         q.check_batches(side[:-1], plan)
     with pytest.raises(ValueError, match="PREFIX_ORDER"):
         q.check_batches(side, [dict(plan[0], tail=1), plan[1]])
+
+
+def test_fresh_touch_independent_priors_and_detached_control():
+    x = torch.tensor([[1.0, -2.0], [2.0, 1.0]], requires_grad=True)
+    y = torch.tensor([[1, 1], [0, 0]])
+    rng = torch.get_rng_state()
+    head = FreshTouch(2, torch.tensor([[3, 1], [2, 2]]))
+    assert not head.weight.count_nonzero() and not head.bias.count_nonzero()
+    start = head(x, shared=True)
+    torch.testing.assert_close(start.sigmoid(), torch.tensor([[0.25, 0.5]] * 2))
+    assert not torch.autograd.grad(start.sum(), x)[0].count_nonzero()
+    with torch.no_grad():
+        head.weight.copy_(torch.eye(2))
+
+    def probe(shared):
+        logits = head(x, shared=shared)
+        loss = touch_brier(logits, y, nominal_batch_rows=8)
+        return logits, *torch.autograd.grad(
+            loss, (head.weight, head.bias, x), allow_unused=True
+        )
+
+    control, trial = probe(False), probe(True)
+    assert all(torch.equal(a, b) for a, b in zip(control[:3], trial[:3], strict=True))
+    torch.testing.assert_close(trial[0], start + x)
+    assert control[3] is None and trial[3].count_nonzero() == 4
+    torch.testing.assert_close(trial[1], trial[3].T @ x)
+    torch.testing.assert_close(trial[2], trial[3].sum(0))
+    assert torch.equal(rng, torch.get_rng_state())
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.float64])
+def test_touch_brier_both_neither_mirror_and_masked_tail(dtype):
+    x = torch.tensor(
+        [[1, 0], [-1, 2], [0, 3], [2, -2], [math.nan, math.inf]],
+        dtype=dtype,
+        requires_grad=True,
+    )
+    y = torch.tensor([[1, 1], [0, 0], [1, 0], [0, 1], [-1, -1]])
+    loss = touch_brier(x, y, nominal_batch_rows=256)
+    p = x[:4].double().sigmoid()
+    residual = p - y[:4]
+    torch.testing.assert_close(loss, residual.square().sum() / 512, atol=1e-15, rtol=0)
+    grad = torch.autograd.grad(loss, x)[0]
+    torch.testing.assert_close(grad[:4], (residual * p * (1 - p) / 256).to(dtype))
+    assert not grad[-1].count_nonzero()
+    mirror = touch_brier(x.flip(1), y.flip(1), nominal_batch_rows=256)
+    torch.testing.assert_close(mirror, loss)
+    empty = touch_brier(x[-1:], y[-1:], nominal_batch_rows=256)
+    assert empty.item() == 0 and not torch.autograd.grad(empty, x)[0].count_nonzero()
+
+
+def test_fresh_touch_rejects_missing_class_partial_mask_and_bad_observations():
+    for counts in (
+        torch.tensor([[1, 1], [2, 0]]),
+        torch.ones(2, 2),
+        torch.ones(2, dtype=torch.long),
+    ):
+        with pytest.raises(ValueError):
+            FreshTouch(2, counts)
+    for y in ([-1, 0], [1, -1], [2, 0], [0.0, 1.0]):
+        with pytest.raises(ValueError):
+            touch_brier(torch.zeros(1, 2), torch.tensor([y]), nominal_batch_rows=1)
+    with pytest.raises(ValueError):
+        touch_brier(
+            torch.tensor([[math.inf, 0]]), torch.tensor([[1, 1]]), nominal_batch_rows=1
+        )

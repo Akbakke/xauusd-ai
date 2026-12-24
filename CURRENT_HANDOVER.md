@@ -38,7 +38,8 @@ til å rangere store utslag. I 2024 traff sekvensen begge retninger
 i 31 av 1 857 observerte vendinger fra to utstedelser. H1_SCORE
 og H1READ er forkastet for oppskalering. Alle originalbevis beholdes.
 
-**Neste kontroll.** H1_TOUCH 001. Lær egne anslag for OPP og NED
+**Neste kontroll.** [H1_TOUCH 001](gx1/audit/native_m5_post_hit_h1_touch_v1.py).
+Lær egne anslag for OPP og NED
 fra hver M5-sluttkurs i alle komplette timer. Først kvalifiser fasit
 og tap i alle tre TRAIN-delinger uten oppdateringer. Bevar H1-ATR14
 fra siste lukkede time, første treff, vendinger, lokal FLAT og

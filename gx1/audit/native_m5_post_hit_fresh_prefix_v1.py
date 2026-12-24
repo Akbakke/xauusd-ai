@@ -299,7 +299,10 @@ def measure(p, guard):
     return finish(p, guard, t, annual, parts)
 
 
-def finish(p, guard, t, annual, parts):
+def finish(p, guard, t, annual, parts, *, touch=None):
+    filename, field = (touch.FILE, "touch") if touch else (FILE, "side")
+    check = touch.check_batches if touch else check_batches
+    decide = touch.verdict if touch else verdict
     side = np.concatenate(parts)
     pages = {}
     for key, entry in p["folds"].items():
@@ -310,10 +313,10 @@ def finish(p, guard, t, annual, parts):
             == p["axes"][str(int(key) - 1)]["last_source_row"] + 1,
             "PREFIX_PURGE",
         )
-        pages[key] = check_batches(side[: len(rows)], entry["schedule"])
-    decision = verdict(pages)
-    item = a.save(p, FILE, {"side": side})
-    loaded = a.load_named(item["arrays"], guard, ("side",))["side"]
+        pages[key] = check(side[: len(rows)], entry["schedule"])
+    decision = decide(pages)
+    item = a.save(p, filename, {field: side})
+    loaded = a.load_named(item["arrays"], guard, (field,))[field]
     need(
         loaded.dtype == np.int8
         and np.array_equal(loaded, side)
@@ -321,11 +324,11 @@ def finish(p, guard, t, annual, parts):
         and not guard["denied_attempts"]
         and h.current_live_boot() == p["expected_boot"]
         and set(guard["physical_payload_opens"])
-        == {x["path"] for x in p["inputs"].values()} | {str(Path(p["output_root"]) / FILE)},
+        == {x["path"] for x in p["inputs"].values()} | {str(Path(p["output_root"]) / filename)},
         "PREFIX_COMPLETE",
     )
     return dict(
-        outputs={FILE: item},
+        outputs={filename: item},
         annual=annual,
         pages=pages,
         decision=decision,

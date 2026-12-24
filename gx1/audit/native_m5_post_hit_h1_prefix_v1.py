@@ -151,7 +151,7 @@ def plan():
     )
 
 
-def measure(p, guard):
+def measure(p, guard, *, touch=None):
     old.torch.set_num_threads(1)
     t, prices, m5 = old.moves.size_source(p, guard)
     atr, closed, _ = scale.checked_h1(t, prices)
@@ -175,10 +175,10 @@ def measure(p, guard):
         )
         side = old.sides(z)
         need(len(check["multiplicity"]) == int((side >= 0).sum()), "H1_PREFIX_SUPPORT")
-        parts.append(side)
         full = z["seen"].all(1)
         i = rows[full]
         bars = i[:, None] + np.arange(1, 13)
+        parts.append(side if touch is None else touch.targets(z, rows, prices, atr))
         span = np.maximum(prices[i, 3], prices[bars, 1].max(1)) - np.minimum(
             prices[i, 3], prices[bars, 2].min(1)
         )
@@ -191,7 +191,9 @@ def measure(p, guard):
             same_close=int((age == 0).sum()),
             max_age_ns=int(age.max()),
         )
-    return old.finish(p, guard, t, annual, parts)
+    if touch is not None:
+        need(annual == read(p["reference_result"])["annual"], "TOUCH_YEAR_REPLAY")
+    return old.finish(p, guard, t, annual, parts, touch=touch)
 
 
 if __name__ == "__main__":
