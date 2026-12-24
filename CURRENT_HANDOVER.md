@@ -45,10 +45,16 @@ entydige første treff, 74 færre riktige enn kontrollen. Ingen OPP-valg
 i 2022 ved entydig første treff. Retning består ikke kravene.
 Forsøket er stengt for oppskalering.
 
-**Neste kontroll.** H1_T75_PROBE 001. Skill tidligere grunnrate,
+**Neste kontroll.** H1_T75_PROBE 002. Skill tidligere grunnrate,
 lært konstant og bidrag fra sekvensen i de seks fryste modellene.
 Følg begge utganger og differansen til modellens faktiske inndata.
 Ingen ny fasit, justering, trening, DEV eller TEST.
+
+
+Før kontroll av inndata ble H1_T75_PROBE 001 stoppet ved binding
+av prognosefilene. Referansen til den opprinnelige H1_SCORE-mappen
+ble rettet til den verifiserte H1_T75_SCORE 002. Ingen plan eller
+claim for 001. Kun vertskontroll og kildekvalifikasjon forelå.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,

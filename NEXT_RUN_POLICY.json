@@ -24390,7 +24390,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_T75_PROBE 001. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
+      "next_action": "H1_T75_PROBE 002 after 001 failed a path check before plan or claim. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -24517,7 +24517,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_T75_PROBE 001. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
+        "current_milestone": "H1_T75_PROBE 002 after 001 failed a path check before plan or claim. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -70214,6 +70214,15 @@
             "test_data_used": false,
             "wall_seconds": 874.8484985579853
           },
+          "post_hit_h1_t75_probe_001_path_rejection": {
+            "claim": null,
+            "plan": null,
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_T75_PROBE_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "908388a00d99cabbc4fb7c1db5ec7fa1a35cbfd771ce83a8bc33cb61835122bb"
+            },
+            "reason": "ORDER_HOST_REF_CANONICAL_PATH before plan publication. Old H1_SCORE root refused. No model inputs or updates."
+          },
           "post_hit_h1_t75_score": {
             "bounds": {
               "direction_vs_control": {
@@ -91657,7 +91666,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_T75_PROBE 001. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
+    "next_action": "H1_T75_PROBE 002 after 001 failed a path check before plan or claim. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -114398,7 +114407,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_T75_PROBE 001. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
+  "next_action": "H1_T75_PROBE 002 after 001 failed a path check before plan or claim. Diagnose the direction gap of the six frozen endpoints on the same issues. Separate the earlier prior, learned bias and varying feature contribution. Trace both directions and their difference to the inputs with no label reads, model change, threshold search, DEV, TEST or scaling. The marginal candidate is closed for scaling.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

@@ -85,7 +85,7 @@ def plan(*, job=None):
         for key in (y + "_recent", fold["checkpoint"]):
             inputs[key] = prior["inputs"][key]
         inputs[file] = result["outputs"][file]["arrays"]
-        h.typed(inputs[file], parent.ROOT / file)
+        h.typed(inputs[file], source.ROOT / file)
         evidence.extend((fold["train"], fold["result_fit"], fold["plan"]))
     need(
         len({v["path"] for v in inputs.values()}) == len(inputs) == 10, "H1_PROBE_FILES"
