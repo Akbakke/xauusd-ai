@@ -79,14 +79,32 @@ var positive. Kalibrering, månedlig skjevhet og opprinnelige mål
 sviktet også. Seks forverringer etter Holm. Se
 `post_hit_h1_t75_equal_score`. Ingen flere epoker for forsøket.
 
-**Neste steg.** H1_T75_EQUAL_PATHS 001. Kvalifiser én fryst
-kontroll av de fem avvikene. 16 tester besto. Gjenbruk ti
-filbindinger og de samme seks sluttmodellene. Isoler regnemåte
-for oppmerksomhet ved 32 og 256 rader. Mål også utslag ved
-å bytte ett encoderresultat av gangen mot et reelt resultat
-minst sju dager tidligere. Bruk ordinær vurdering med 256 rader,
-egne urørte kontrollrader og ingen fasit. Se
-`h1_t75_equal_paths_gate`. Ingen vektoppdatering eller utvalg.
+**Neste steg.** H1_T75_SEMIVAR 001. Én deskriptiv kontroll på
+de samme TRAIN-årene. Beregn differanse mellom summer av kvadrerte
+positive og negative logavkastninger delt på samlet kvadratsum.
+Krev tolv sammenhengende lukkede M5-intervaller, ingen utfylling.
+Mål partiell korrelasjon med første retning og med OPP-treff
+minus NED-treff. Kontroller for timeavkastning, samlet variasjon,
+siste lukkede D1 DI-differanse og lagret modellskår. Kun statistikk
+i etterkant, ingen modelltilpasning eller endring av prognose.
+Se `h1_t75_semivar_gate` for låste krav. Seks fokuserte tester,
+22 filbindinger. Krev egen engangsplan og fersk vertskontroll.
+
+**Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
+`83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
+68,5 s. Alle fem logitavvikene ble gjenskapt ved å bytte PyTorchs
+beregningsmåte for oppmerksomhet. Ved samme regnemåte og størrelse
+32 var resultatene identiske med og uten gradientsporing. Størrelse
+alene ga maksimalt avvik 2,38 × 10⁻⁷. Ingen retningsskifter i disse
+prøvene. Behold ordinær beregning ved 256 og mål gradientkontroller
+mot tilsvarende regnemåte. Den tidligere grensen er uendret.
+
+Ved ordinær beregning ble ett encoderresultat om gangen byttet med
+et resultat fra minst sju dager tidligere. Alle 864 bytter endret
+den aktuelle interne verdien. Hver av de 48 veiene i hver av de
+seks modellene endret begge logiter og differansen på minst én av
+tre prøver per mål. Urørte kopier og kontrollrader stemte eksakt.
+`SENSITIVITY_ONLY`. Ingen konklusjon om retningsevne eller nytte.
 
 **Fryst diagnose av NED.** H1_T75_EQUAL_PROBE 001, kilde
 `059d93cfa`. SOURCE 475, FINAL 10, 20 tester og 69,4 s.
