@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_H1_TOUCH_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_H1_TOUCH_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_INTERLEAVE_COMPLETE_MECHANICS_ONLY",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,16 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_20261224_001/TERMINAL.json",
-        "sha256": "b8a7583c1e311873522c8d3791bf9d783d6ef90c0fb8a51be45aed068f14178a"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/TERMINAL.json",
+        "sha256": "56f417928c70305375bd6d3a38443224e75de8f44589b325bfd0bb3e9500e148"
       },
       "latest_terminal_evidence_gaps": [
-        "No reliable directional improvement or support for scaling. 31 of 1857 paired reversals called both ways in H2 2024. Overlap and selection on future opposite events make these descriptive only.",
+        "Target and loss mechanics only. No inference on skill, shared learning, bias, joint probability, order or profit.",
         "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
       ],
-      "latest_terminal_evidence_scope": "H1_NEUTRAL 001. 102217 later complete TRAIN windows, 25210 unique firsts and both original H1READ 003 arms matched. Symmetric movement alone preserves most marginal ranking. Original sequence raises average two-touch Brier slightly in all years. All three paired intervals contain zero.",
+      "latest_terminal_evidence_scope": "H1_TOUCH 001. All 1661 TRAIN batches. Both movements labeled on 202977 complete issues including 1899 with both sides, 152766 with neither and 9443 incomplete excluded from loss.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_h1_neutral",
+      "latest_terminal_role": "paired_passage_post_hit_h1_touch",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -14416,6 +14416,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
           "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_h1_touch_20261224_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/CLAIM.json",
+          "sha256": "df2bc2ffa944b854bf3d9175707e55daae4af02771a2a0f5aa35e8f31672c752"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_FINAL.receipt.json",
+          "sha256": "6bba90cf6128ba46562ddd22542a6db9ff02cf58384ecc9293fc85eefb279e52"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PLAN.json",
+          "sha256": "1fe4298b86ce5586c2da77b5d13c586880c22004bb33baff77f5b9cd2c89bced"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PREFLIGHT.json",
+          "sha256": "b31512b92004c7a563eaa4ee3f7fd2e62bbf756be19362882e80f6f40fe969a5"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE_QUALIFICATION.json",
+          "sha256": "d26ccb9138d7cc229c8fcd183b159cc9437b534a2d63efd76235202a0cd2ac5e"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
+          "sha256": "abcdbfd5a593c83053df4af90ffc09c448a5a44d7364b9afd786d8928c851df0"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE.receipt.json",
+          "sha256": "ee3b038cfa4a853fdb1a3d9a73b87974d146ab40eb2749dd287ac5c88cac033d"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/TERMINAL.json",
+          "sha256": "56f417928c70305375bd6d3a38443224e75de8f44589b325bfd0bb3e9500e148"
         },
         "training_authorized": false
       },
@@ -23489,7 +23530,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "H1_TOUCH 001. Qualify the two marginal H1 movements directly on all complete rolling hours. Replace the failed auxiliary binary first-side objective with two probabilities, UP touch and DOWN touch. Mean Brier of the two events per nominal 256. Both and neither remain distinct, ties count both with unknown order, incomplete hours masked on both. Keep the original chronology, last closed H1 clock, three underlying losses, M5 issue, twelve future bars, all features and matched controls. Start with the three existing TRAIN prefixes in one capped pass. Match H1_PREFIX hashes, counts, raw extrema and first leads. Check priors, analytic gradients, tails and both parts of Brier. Require INITIAL, WARM, COLD and a fresh preregistered comparison of detached and shared gradients before any training. Keep first, turns, local FLAT and preservation gates. Require direction to beat its own symmetric reference and detached on later TRAIN and specifically 2024. No scale, DEV, TEST or trading.",
+      "next_action": "H1_TOUCH_INITIAL 001. On the three original chronological TRAIN schedules replay all 1661 batches and three contact probes with the two frozen H1_TOUCH heads on each M5 hidden representation. Require identical original hidden and prediction digests, full input contact and RNG, exact prior and both marginal Brier losses, both-end gradient and mask checks against analytic derivatives of both logits. No updates, DEV, TEST, scaling or selection. Matched WARM and fresh-process COLD before any controlled training.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -23616,7 +23657,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "H1_TOUCH 001. Qualify the two marginal H1 movements directly on all complete rolling hours. Replace the failed auxiliary binary first-side objective with two probabilities, UP touch and DOWN touch. Mean Brier of the two events per nominal 256. Both and neither remain distinct, ties count both with unknown order, incomplete hours masked on both. Keep the original chronology, last closed H1 clock, three underlying losses, M5 issue, twelve future bars, all features and matched controls. Start with the three existing TRAIN prefixes in one capped pass. Match H1_PREFIX hashes, counts, raw extrema and first leads. Check priors, analytic gradients, tails and both parts of Brier. Require INITIAL, WARM, COLD and a fresh preregistered comparison of detached and shared gradients before any training. Keep first, turns, local FLAT and preservation gates. Require direction to beat its own symmetric reference and detached on later TRAIN and specifically 2024. No scale, DEV, TEST or trading.",
+        "current_milestone": "H1_TOUCH_INITIAL 001. On the three original chronological TRAIN schedules replay all 1661 batches and three contact probes with the two frozen H1_TOUCH heads on each M5 hidden representation. Require identical original hidden and prediction digests, full input contact and RNG, exact prior and both marginal Brier losses, both-end gradient and mask checks against analytic derivatives of both logits. No updates, DEV, TEST, scaling or selection. Matched WARM and fresh-process COLD before any controlled training.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -23927,12 +23968,22 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/RESULT.json",
               "sha256": "b7fc81bf37e383372c97b774b2e2143ab64c55c20edebb30b22f6771c2330aa6"
             },
+            "h1_touch_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
+              "sha256": "abcdbfd5a593c83053df4af90ffc09c448a5a44d7364b9afd786d8928c851df0"
+            },
             "h1_touch_gate": {
               "change": "Replace only the conditional first-side auxiliary objective with UP-touch and DOWN-touch probabilities. At each M5 close take H1 Wilder ATR14 last closed by issue. Next 12 full M5 bars starting at +5. High and low crossings both inclusive. Neither 00, UP only 10, DOWN only 01, both or simultaneous first 11. Incomplete -1/-1. Keep first order, time, measured reversal and local FLAT separate. Two probabilities alone cannot imply joint probability or order.",
               "control": "Identical H1_PREFIX axes, target hashes, raw crossing leads and counts, earlier-only cutoffs and year tails. Use original targets for event order. Independently compare both marginal targets to raw extrema. Require all 212420 rows, 424746 visits, 1661 batches. No new sequence forward, optimization, calibration, DEV, TEST or scaling.",
               "later": "Frozen INITIAL and matched WARM/COLD required before any paired fit. Detached versus shared only. Keep original three losses, all five timeframes, eight specialist families and D1. Require both marginal probabilities and directional gain over own symmetric baseline and detached, including 2024. Never infer first-order probabilities, FLAT, profit or eligibility to scale from these two marginals alone.",
               "loss": "Per earlier TRAIN prefix and side use log odds at the marginal training frequency with zero residual. Sum squared probability errors divided by twice the nominal 256. Require zero gradients and zero valid mass for missing rows, all analytic derivatives within 1e-14, loss within 1e-12 relative against both count formula and squared sum and difference decomposition. Fail on nonfinite, missing class, drift, identity or guard failure.",
               "question": "Can the same three chronological TRAIN prefixes supervise both marginal touch probabilities directly at every complete hourly window while retaining both touch order and neither in the verified path labels?"
+            },
+            "h1_touch_initial_gate": {
+              "change": "Use the two H1_TOUCH logits on the same frozen M5 output instead of the conditional first-side auxiliary. Identical per-prefix empirical marginal log odds and zero residual weights, independent UP and DOWN events at the same latest closed H1 ATR14. Unchanged 288 leads, all inputs, original three objectives, specialists and five clocks.",
+              "control": "Use the three chronological controls and exact H1_TOUCH masks, chronological axes and tail schedules. Require unchanged model and RNG, equal original hidden, prediction, loss and gradient checks, contact on all families and timeframes. Replay 1661 batches plus three CPU probes in one frozen run. Compare Brier, support and both gradients with independent expectations. H1_INITIAL on the same frozen schedules provides the runtime reference.",
+              "question": "Do the two direct marginal touch heads receive the exact full hourly targets on every M5 representation without changing any original result or the random stream?",
+              "stop": "Fail on mismatch, nonfinite, missing class, unverified clocks or support, masked contribution, absence of a supported endpoint gradient on either logit, initial hidden gradient not zero, gradient error above 1e-6 or guard violation. No updates, fitting, selection, scaling, DEV, TEST or trading."
             },
             "h1cal_002_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_H1CAL_20261223_002/RESULT.json",
@@ -68856,6 +68907,213 @@
             "unique_first_up": 24898,
             "wall_seconds": 1025.21712316302
           },
+          "post_hit_h1_touch": {
+            "annual": {
+              "2021": {
+                "full_states": [
+                  51075,
+                  7535,
+                  8449,
+                  222,
+                  306,
+                  50
+                ],
+                "incomplete": 3218,
+                "local_flat": 10756,
+                "max_age_ns": 266100000000000,
+                "same_close": 5901,
+                "target_sha256": "4c98e63bc202bf5d5ea572a028d64cab0a0d9ebca033e9f1b8f30f6f2634d060"
+              },
+              "2022": {
+                "full_states": [
+                  50959,
+                  8026,
+                  8212,
+                  219,
+                  299,
+                  25
+                ],
+                "incomplete": 3141,
+                "local_flat": 9222,
+                "max_age_ns": 266100000000000,
+                "same_close": 5903,
+                "target_sha256": "0c7f0414737d8e0114531ae780842621f1a89827b62d67ffe400b904eb660a17"
+              },
+              "2023": {
+                "full_states": [
+                  50732,
+                  7886,
+                  8204,
+                  328,
+                  329,
+                  121
+                ],
+                "incomplete": 3084,
+                "local_flat": 11045,
+                "max_age_ns": 266100000000000,
+                "same_close": 5886,
+                "target_sha256": "4dc928cfbaaf4c28a3f5e919ab9e81140fd0572d76f5c05c626291972ef8d8ee"
+              }
+            },
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/CLAIM.json",
+              "sha256": "df2bc2ffa944b854bf3d9175707e55daae4af02771a2a0f5aa35e8f31672c752"
+            },
+            "control": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_PREFIX_20261223_001/RESULT.json",
+              "sha256": "ebc272f85849c8cf14f97c7a86778c2e8a9acabc78a26fb2769ee62b02abf8b8"
+            },
+            "decision": {
+              "batches": 1661,
+              "status": "TARGET_ONLY",
+              "unique_rows": 212420,
+              "visits": 424746
+            },
+            "dev_fit": false,
+            "dev_scored": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_FINAL.receipt.json",
+              "sha256": "6bba90cf6128ba46562ddd22542a6db9ff02cf58384ecc9293fc85eefb279e52"
+            },
+            "final_members": 6,
+            "independent_confirmation": false,
+            "model_forwards": 0,
+            "optimizer_updates": 0,
+            "pages": {
+              "2022": {
+                "activity": 13.574943374910957,
+                "batches": 276,
+                "brier_sum": 29.10727671813784,
+                "counts": [
+                  [
+                    59314,
+                    8070
+                  ],
+                  [
+                    58382,
+                    9002
+                  ]
+                ],
+                "direction": 15.532333343226883,
+                "max_gradient_error": 5.421010862427522e-20,
+                "prior": [
+                  0.11976136768372314,
+                  0.13359254422414815
+                ],
+                "rows": 70590,
+                "support": [
+                  3206,
+                  50889,
+                  7493,
+                  8425,
+                  577
+                ],
+                "tails": [
+                  190
+                ],
+                "touch_sha256": "d576126fbc8430a16d1d7728d28d1cbfe9e873329613a66d90fcfcff36b123ed"
+              },
+              "2023": {
+                "activity": 27.277563780798264,
+                "batches": 554,
+                "brier_sum": 58.735632137475356,
+                "counts": [
+                  [
+                    118695,
+                    16682
+                  ],
+                  [
+                    117595,
+                    17782
+                  ]
+                ],
+                "direction": 31.4580683566771,
+                "max_gradient_error": 1.0842021724855044e-19,
+                "prior": [
+                  0.12322624965836146,
+                  0.13135170671532093
+                ],
+                "rows": 141736,
+                "support": [
+                  6359,
+                  102034,
+                  15561,
+                  16661,
+                  1121
+                ],
+                "tails": [
+                  199,
+                  225
+                ],
+                "touch_sha256": "c824b5afc391a39fc991dbd7557175a7de6ae85da66bb15e26d0ab503c044938"
+              },
+              "2024": {
+                "activity": 41.533079024963406,
+                "batches": 831,
+                "brier_sum": 88.70309253403711,
+                "counts": [
+                  [
+                    177631,
+                    25346
+                  ],
+                  [
+                    176213,
+                    26764
+                  ]
+                ],
+                "direction": 47.17001350907369,
+                "max_gradient_error": 6.776263578034403e-21,
+                "prior": [
+                  0.12487129083590752,
+                  0.1318573040295206
+                ],
+                "rows": 212420,
+                "support": [
+                  9443,
+                  152766,
+                  23447,
+                  24865,
+                  1899
+                ],
+                "tails": [
+                  199,
+                  225,
+                  28
+                ],
+                "touch_sha256": "1a928a9865d7c7993f2124c3028362d5d5ae370f548236f2beb8664c4be36811"
+              }
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PLAN.json",
+              "sha256": "1fe4298b86ce5586c2da77b5d13c586880c22004bb33baff77f5b9cd2c89bced"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PREFLIGHT.json",
+              "sha256": "b31512b92004c7a563eaa4ee3f7fd2e62bbf756be19362882e80f6f40fe969a5"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE_QUALIFICATION.json",
+              "sha256": "d26ccb9138d7cc229c8fcd183b159cc9437b534a2d63efd76235202a0cd2ac5e"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
+              "sha256": "abcdbfd5a593c83053df4af90ffc09c448a5a44d7364b9afd786d8928c851df0"
+            },
+            "scaling_authorized": false,
+            "scope": "Two H1 touch probabilities, only complete future M5 hours, all three mature TRAIN prefixes. Independent raw extrema, first order, H1 time and target digests. Two-column Brier verified by counts, activity and direction, 1661 gradient checks.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE.receipt.json",
+              "sha256": "ee3b038cfa4a853fdb1a3d9a73b87974d146ab40eb2749dd287ac5c88cac033d"
+            },
+            "source_commit": "52a4f3517b5a04e0b55ac1974ae1dd004977bd31",
+            "source_members": 499,
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/TERMINAL.json",
+              "sha256": "56f417928c70305375bd6d3a38443224e75de8f44589b325bfd0bb3e9500e148"
+            },
+            "test_data_used": false,
+            "wall_seconds": 25.998282027983805
+          },
           "post_hit_h1cal": {
             "both_reversal_losses_worse": 6,
             "checkpoint_sha256": "a5d0db1091cb5b1f2764cfd599b43f39f83a8a121fef36a14299e79bb04792ee",
@@ -87484,7 +87742,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_H1_TOUCH_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -88886,16 +89144,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_20261224_001/TERMINAL.json",
-      "sha256": "b8a7583c1e311873522c8d3791bf9d783d6ef90c0fb8a51be45aed068f14178a"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/TERMINAL.json",
+      "sha256": "56f417928c70305375bd6d3a38443224e75de8f44589b325bfd0bb3e9500e148"
     },
     "latest_terminal_evidence_gaps": [
-      "No reliable directional improvement or support for scaling. 31 of 1857 paired reversals called both ways in H2 2024. Overlap and selection on future opposite events make these descriptive only.",
+      "Target and loss mechanics only. No inference on skill, shared learning, bias, joint probability, order or profit.",
       "Reused TRAIN and DEV are not independent confirmation. No demonstrated net edge."
     ],
-    "latest_terminal_evidence_scope": "H1_NEUTRAL 001. 102217 later complete TRAIN windows, 25210 unique firsts and both original H1READ 003 arms matched. Symmetric movement alone preserves most marginal ranking. Original sequence raises average two-touch Brier slightly in all years. All three paired intervals contain zero.",
+    "latest_terminal_evidence_scope": "H1_TOUCH 001. All 1661 TRAIN batches. Both movements labeled on 202977 complete issues including 1899 with both sides, 152766 with neither and 9443 incomplete excluded from loss.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_h1_neutral",
+    "latest_terminal_role": "paired_passage_post_hit_h1_touch",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -88908,7 +89166,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "H1_TOUCH 001. Qualify the two marginal H1 movements directly on all complete rolling hours. Replace the failed auxiliary binary first-side objective with two probabilities, UP touch and DOWN touch. Mean Brier of the two events per nominal 256. Both and neither remain distinct, ties count both with unknown order, incomplete hours masked on both. Keep the original chronology, last closed H1 clock, three underlying losses, M5 issue, twelve future bars, all features and matched controls. Start with the three existing TRAIN prefixes in one capped pass. Match H1_PREFIX hashes, counts, raw extrema and first leads. Check priors, analytic gradients, tails and both parts of Brier. Require INITIAL, WARM, COLD and a fresh preregistered comparison of detached and shared gradients before any training. Keep first, turns, local FLAT and preservation gates. Require direction to beat its own symmetric reference and detached on later TRAIN and specifically 2024. No scale, DEV, TEST or trading.",
+    "next_action": "H1_TOUCH_INITIAL 001. On the three original chronological TRAIN schedules replay all 1661 batches and three contact probes with the two frozen H1_TOUCH heads on each M5 hidden representation. Require identical original hidden and prediction digests, full input contact and RNG, exact prior and both marginal Brier losses, both-end gradient and mask checks against analytic derivatives of both logits. No updates, DEV, TEST, scaling or selection. Matched WARM and fresh-process COLD before any controlled training.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -89231,7 +89489,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_H1_TOUCH_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -98001,6 +98259,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_SCORE_20261224_001/TERMINAL.json",
       "sha256": "d52afa74ed66859c544a467f8a098f30360f6e1e87398bd951697888507dc04a"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_h1_touch_20261224_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/CLAIM.json",
+      "sha256": "df2bc2ffa944b854bf3d9175707e55daae4af02771a2a0f5aa35e8f31672c752"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_FINAL.receipt.json",
+      "sha256": "6bba90cf6128ba46562ddd22542a6db9ff02cf58384ecc9293fc85eefb279e52"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PLAN.json",
+      "sha256": "1fe4298b86ce5586c2da77b5d13c586880c22004bb33baff77f5b9cd2c89bced"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_PREFLIGHT.json",
+      "sha256": "b31512b92004c7a563eaa4ee3f7fd2e62bbf756be19362882e80f6f40fe969a5"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE_QUALIFICATION.json",
+      "sha256": "d26ccb9138d7cc229c8fcd183b159cc9437b534a2d63efd76235202a0cd2ac5e"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/RESULT.json",
+      "sha256": "abcdbfd5a593c83053df4af90ffc09c448a5a44d7364b9afd786d8928c851df0"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001_SOURCE.receipt.json",
+      "sha256": "ee3b038cfa4a853fdb1a3d9a73b87974d146ab40eb2749dd287ac5c88cac033d"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001/TERMINAL.json",
+      "sha256": "56f417928c70305375bd6d3a38443224e75de8f44589b325bfd0bb3e9500e148"
     },
     "training_authorized": false
   },
@@ -110748,14 +111047,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "H1_TOUCH 001. Qualify the two marginal H1 movements directly on all complete rolling hours. Replace the failed auxiliary binary first-side objective with two probabilities, UP touch and DOWN touch. Mean Brier of the two events per nominal 256. Both and neither remain distinct, ties count both with unknown order, incomplete hours masked on both. Keep the original chronology, last closed H1 clock, three underlying losses, M5 issue, twelve future bars, all features and matched controls. Start with the three existing TRAIN prefixes in one capped pass. Match H1_PREFIX hashes, counts, raw extrema and first leads. Check priors, analytic gradients, tails and both parts of Brier. Require INITIAL, WARM, COLD and a fresh preregistered comparison of detached and shared gradients before any training. Keep first, turns, local FLAT and preservation gates. Require direction to beat its own symmetric reference and detached on later TRAIN and specifically 2024. No scale, DEV, TEST or trading.",
+  "next_action": "H1_TOUCH_INITIAL 001. On the three original chronological TRAIN schedules replay all 1661 batches and three contact probes with the two frozen H1_TOUCH heads on each M5 hidden representation. Require identical original hidden and prediction digests, full input contact and RNG, exact prior and both marginal Brier losses, both-end gradient and mask checks against analytic derivatives of both logits. No updates, DEV, TEST, scaling or selection. Matched WARM and fresh-process COLD before any controlled training.",
   "observed_utc": "2026-12-22T22:24:09.383582+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_H1_TOUCH_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

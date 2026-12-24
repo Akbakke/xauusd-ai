@@ -8,7 +8,12 @@ import torch
 
 from gx1.audit import native_m5_post_hit_fresh_prefix_v1 as prev
 from gx1.audit import native_m5_post_hit_spread_initial_v1 as old
-from gx1.models.native_m5_fresh_first_v1 import FreshFirst, first_nll
+from gx1.models.native_m5_fresh_first_v1 import (
+    FreshFirst,
+    FreshTouch,
+    first_nll,
+    touch_brier,
+)
 
 init, prefix, ten, cuda = old.init, old.prefix, old.ten, old.cuda
 h, need, read, ref, diag, boot = old.h, old.need, old.read, old.ref, old.diag, prev.boot
@@ -61,6 +66,10 @@ def bound_plan(job, prev, tag):
         and q["source_commit"] == live["source_commit"] == head
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["protocol"] == job.protocol()
+        and (
+            tag != "h1_touch"
+            or q["protocol"]["gate"] == program["decade"]["h1_touch_initial_gate"]
+        )
         and q["cases_passed"] > 0
         and not q["real_models_or_data_loaded"]
         and q["sources"]
@@ -157,12 +166,31 @@ def bound_plan(job, prev, tag):
         inputs=dict(base["inputs"], fresh=fresh),
         pages=result["pages"],
         maximum_native_forwards=1664,
-        **({"allow_masked": True} if tag == "h1_prefix" else {}),
+        **({"allow_masked": True} if tag in ("h1_prefix", "h1_touch") else {}),
+        **({"touch": True} if tag == "h1_touch" else {}),
     )
 
 
 def heads(width, counts):
-    return tuple(FreshFirst(width, counts).eval() for _ in range(2))
+    cls = FreshTouch if counts.shape == (2, 2) else FreshFirst
+    return tuple(cls(width, counts).eval() for _ in range(2))
+
+
+def _loss(logits, target):
+    fn = touch_brier if target.ndim == 2 else first_nll
+    return fn(logits, target, nominal_batch_rows=a.B)
+
+
+def _support(side):
+    if side.ndim == 2:
+        from gx1.audit.native_m5_post_hit_h1_touch_v1 import support
+
+        return support(side)
+    return np.bincount(side + 1, minlength=3).tolist()
+
+
+def _keys(touch):
+    return ("touch_sha256", "brier_sum") if touch else ("side_sha256", "nll_sum")
 
 
 @torch.inference_mode(False)
@@ -177,7 +205,7 @@ def probe(pair, hidden, side, *, masked=False):
     gradients = []
     for shared, head in zip((False, True), pair, strict=True):
         logits = head(x, shared=shared)
-        loss = first_nll(logits, y, nominal_batch_rows=a.B)
+        loss = _loss(logits, y)
         g, weight, bias, grad_x = torch.autograd.grad(
             loss, (logits, head.weight, head.bias, x), allow_unused=True
         )
@@ -202,8 +230,14 @@ def probe(pair, hidden, side, *, masked=False):
         all(torch.equal(u, v) for u, v in zip(*gradients, strict=True)),
         "FRESH_PAIR_GRADIENT",
     )
-    d = ((pair[0].base_log_odds.double().sigmoid() - y) / a.B).masked_fill(y < 0, 0)
-    want = (d, d[None] @ x.detach().double(), d.sum().reshape(1))
+    p = pair[0].base_log_odds.double().sigmoid()
+    d = ((p - y) / a.B).masked_fill(y < 0, 0)
+    if y.ndim == 2:
+        d = d * p * (1 - p)
+        if not masked:
+            need(gradients[0][0].ne(0).any(0).all(), "TOUCH_GRADIENT")
+    matrix = d.reshape(len(y), -1)
+    want = (d, matrix.T @ x.detach().double(), matrix.sum(0))
     error = max(
         float((u.double() - v).abs().max())
         for u, v in zip(gradients[0], want, strict=True)
@@ -241,13 +275,16 @@ def evaluate(model, provider, data, pair, side, *, allow_masked=False):
             for m in pair
         )
         and side.dtype == np.int8
-        and side.shape == rows.shape
+        and side.shape in (rows.shape, (len(rows), 2))
         and np.isin(side, [-1, 0, 1]).all()
         and np.all(np.diff(rows) == 1)
         and np.all(np.diff(issue) > 0),
         "FRESH_AXIS",
     )
-    informative = np.logical_or.reduceat(side >= 0, np.arange(0, len(side), a.B))
+    touch = side.ndim == 2
+    digest_key, loss_key = _keys(touch)
+    valid = side[:, 0] >= 0 if touch else side >= 0
+    informative = np.logical_or.reduceat(valid, np.arange(0, len(side), a.B))
     probes = _probe_batches(informative, allow_masked)
     tails = prefix.s.check.check_tails(provider, rows, issue)
     labels = torch.from_numpy(side).to(
@@ -268,8 +305,8 @@ def evaluate(model, provider, data, pair, side, *, allow_masked=False):
             and torch.equal(left, pair[0].base_log_odds.expand_as(left)),
             "FRESH_PRIOR",
         )
-        losses.append(float(first_nll(left, target, nominal_batch_rows=a.B)))
-        support.append(np.bincount(side[cursor:stop] + 1, minlength=3).tolist())
+        losses.append(float(_loss(left, target)))
+        support.append(_support(side[cursor:stop]))
         index = cursor // a.B
         if not informative[index]:
             need(losses[-1] == 0, "FRESH_MASKED")
@@ -280,12 +317,12 @@ def evaluate(model, provider, data, pair, side, *, allow_masked=False):
     with model.register_forward_hook(capture):
         row = init.evaluate(model, provider, rows, y, clock)
     need(cursor == len(rows) and row["batches"] == len(losses), "FRESH_CAPTURE")
-    fresh = dict(
-        support=support,
-        nll_sum=math.fsum(losses),
-        gradients=gradients,
-        side_sha256=digest(side),
-    )
+    fresh = {
+        "support": support,
+        loss_key: math.fsum(losses),
+        "gradients": gradients,
+        digest_key: digest(side),
+    }
     if allow_masked:
         fresh["probe_batches"] = probes
     return dict(
@@ -301,14 +338,16 @@ def check_year(row, item, control, counts, *, allow_masked=False):
     init.check_year(row, item, control["loss_sums"])
     fresh = row["fresh"]
     support = np.asarray(fresh["support"])
+    touch = np.shape(counts) == (2, 2)
+    digest_key, loss_key = _keys(touch)
     n, size = item["rows"], item["batches"]
     need(
         all(row[k] == v for k, v in control.items())
         and row["rows_sha256"]
         == digest(np.arange(item["first"], item["first"] + n, dtype=np.int64))
         and set(row["tails"]) == set(TF)
-        and len(row["issue_sha256"]) == len(fresh["side_sha256"]) == 64
-        and support.shape == (size, 3)
+        and len(row["issue_sha256"]) == len(fresh[digest_key]) == 64
+        and support.shape == (size, 5 if touch else 3)
         and np.issubdtype(support.dtype, np.integer)
         and (support >= 0).all()
         and support.sum(1).tolist() == [min(a.B, n - i * a.B) for i in range(size)],
@@ -331,16 +370,27 @@ def check_year(row, item, control, counts, *, allow_masked=False):
         ),
         "FRESH_CONTROL",
     )
-    _, down, up = support.sum(0)
-    z = float(np.float32(math.log(counts[1] / counts[0])))
-    expected = (down * np.logaddexp(0, z) + up * np.logaddexp(0, -z)) / a.B
-    need(math.isclose(fresh["nll_sum"], expected, rel_tol=1e-12), "FRESH_LOSS")
+    if touch:
+        from gx1.audit.native_m5_post_hit_h1_touch_v1 import expected as touch_expected
+
+        expected = touch_expected(support.sum(0), counts)
+    else:
+        _, down, up = support.sum(0)
+        z = float(np.float32(math.log(counts[1] / counts[0])))
+        expected = (down * np.logaddexp(0, z) + up * np.logaddexp(0, -z)) / a.B
+    need(math.isclose(fresh[loss_key], expected, rel_tol=1e-12), "FRESH_LOSS")
     return True
 
 
 def check_result(out, p):
     starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
     calls = len(CONTROLS)
+    touch = p.get("touch", False)
+    digest_key, loss_key = _keys(touch)
+    if touch:
+        from gx1.audit.native_m5_post_hit_h1_touch_v1 import verdict
+
+        verdict(p["pages"])
     need(
         set(out["arms"]) == set(CONTROLS)
         and out["initial_sha256"] == p["initial_sha256"]
@@ -365,7 +415,7 @@ def check_result(out, p):
     for key, arm in out["arms"].items():
         control = old.control_rows(read(p["controls"][key]), key)
         page = p["pages"][str(CONTROLS[key][0].CUT)]
-        counts = [page["down"], page["up"]]
+        counts = page["counts"] if touch else [page["down"], page["up"]]
         need(
             set(arm["years"]) == set(control)
             and arm["contact"]["family_contact"]
@@ -375,7 +425,7 @@ def check_result(out, p):
             )
             and len(arm["fresh_sha256"]) == 64
             and arm["fresh_sha256"] != p["initial_sha256"][key]
-            and arm["side_sha256"] == page["side_sha256"],
+            and arm[digest_key] == page[digest_key],
             "FRESH_ARM",
         )
         support, losses = [], []
@@ -387,11 +437,12 @@ def check_result(out, p):
             )
             calls += row["batches"]
             support.extend(row["fresh"]["support"])
-            losses.append(row["fresh"]["nll_sum"])
+            losses.append(row["fresh"][loss_key])
         need(
             len(support) == page["batches"]
-            and np.sum(support, 0).tolist() == [page["masked"], *counts]
-            and math.isclose(math.fsum(losses), page["nll_sum"], rel_tol=1e-12),
+            and np.sum(support, 0).tolist()
+            == (page["support"] if touch else [page["masked"], *counts])
+            and math.isclose(math.fsum(losses), page[loss_key], rel_tol=1e-12),
             "FRESH_TOTALS",
         )
     need(
@@ -431,9 +482,13 @@ def start_digest(model, pair, original):
 def measure(p, guard):
     provider = prefix.s.check.load_provider(p, "archive", guard)
     starts, restored = read(p["starts"])["starts"], read(p["restore"])["starts"]
-    side = a.load_named(p["inputs"]["fresh"], guard, ("side",))["side"]
+    touch = p.get("touch", False)
+    field = "touch" if touch else "side"
+    digest_key, _ = _keys(touch)
+    side = a.load_named(p["inputs"]["fresh"], guard, (field,))[field]
+    n = p["pages"]["2024"]["rows"]
     need(
-        side.dtype == np.int8 and side.shape == (p["pages"]["2024"]["rows"],),
+        side.dtype == np.int8 and side.shape == ((n, 2) if touch else (n,)),
         "FRESH_SIDE",
     )
     models, pairs, arms = {}, {}, {}
@@ -442,9 +497,11 @@ def measure(p, guard):
         page = p["pages"][str(job.CUT)]
         labels = side[: page["rows"]]
         need(
-            digest(labels) == page["side_sha256"]
-            and np.bincount(labels + 1, minlength=3).tolist()
-            == [page["masked"], page["down"], page["up"]]
+            digest(labels) == page[digest_key]
+            and _support(labels)
+            == (
+                page["support"] if touch else [page["masked"], page["down"], page["up"]]
+            )
             and p["schedules"][key][-1]["stop"] == first + len(labels),
             "FRESH_PREFIX",
         )
@@ -461,7 +518,7 @@ def measure(p, guard):
         arms[key] = dict(
             years={},
             contact=old.contact(model, provider, starts[key], restored[key]),
-            side_sha256=digest(labels),
+            **{digest_key: digest(labels)},
         )
         del before
     device = cuda.core.future_cuda_seed_and_runtime(
@@ -472,7 +529,9 @@ def measure(p, guard):
     for key, model in models.items():
         page = p["pages"][str(CONTROLS[key][0].CUT)]
         model.to(device)
-        counts = torch.tensor([page["down"], page["up"]], dtype=torch.int64)
+        counts = torch.tensor(
+            page["counts"] if touch else [page["down"], page["up"]], dtype=torch.int64
+        )
         pairs[key] = tuple(m.to(device) for m in heads(model.width, counts))
         arms[key]["fresh_sha256"] = start_digest(
             model, pairs[key], p["initial_sha256"][key]
@@ -498,7 +557,13 @@ def measure(p, guard):
             )
             arms[key]["years"][y] = row
             calls += row["batches"]
-            stage = "H1_INITIAL" if p.get("allow_masked") else "FRESH_INITIAL"
+            stage = (
+                "H1_TOUCH_INITIAL"
+                if touch
+                else "H1_INITIAL"
+                if p.get("allow_masked")
+                else "FRESH_INITIAL"
+            )
             print(stage, key, y, row["rows"], row["batches"], flush=True)
             del data
         del annual

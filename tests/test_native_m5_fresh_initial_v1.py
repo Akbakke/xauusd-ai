@@ -8,10 +8,11 @@ import torch
 
 from gx1.audit import native_m5_post_hit_fresh_initial_v1 as j
 from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
+from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as both
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [j, h1], ids=["m5", "h1"])
+@pytest.mark.parametrize("job", [j, h1, both], ids=["m5", "h1", "touch"])
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -23,6 +24,12 @@ def test_initial_binds_its_own_prefix(monkeypatch):
     assert j.plan() == (j, j.prev, "fresh_prefix")
     assert h1.plan() == (h1, h1.prev, "h1_prefix")
     assert h1.PLAN != j.PLAN and h1.PARENT != j.PARENT
+    assert both.plan() == (both, both.prev, "h1_touch")
+    assert (
+        both.protocol()["target"]
+        == both.prev.protocol()["side"]
+        != h1.protocol()["target"]
+    )
     assert h1.protocol()["target"] == h1.prev.protocol()["side"]
     assert (
         j.protocol()["target"] == j.prev.protocol()["side"] != h1.protocol()["target"]
@@ -126,3 +133,22 @@ def test_frozen_chronology_with_distinct_tail_support(monkeypatch):
             j.check_year(dict(row, **defect), item, control, counts)
     with pytest.raises(ValueError, match="FRESH_LOSS"):
         j.check_year(row, item, control, counts[::-1])
+
+
+def test_h1_touch_initial_counts_both_marginals_and_masks_the_tail(monkeypatch):
+    model, provider, data, item, control = chronology(monkeypatch, 264)
+    touch = np.full((264, 2), -1, np.int8)
+    touch[:8] = [[0, 0]] * 2 + [[1, 0]] + [[0, 1]] * 4 + [[1, 1]]
+    counts = [[6, 2], [3, 5]]
+    pair = j.heads(model.width, torch.tensor(counts))
+    row = j.evaluate(model, provider, data, pair, touch, allow_masked=True)
+    assert j.check_year(row, item, control, counts, allow_masked=True)
+    f = row["fresh"]
+    assert f["support"] == [[248, 2, 1, 4, 1], [8, 0, 0, 0, 0]]
+    assert f["touch_sha256"] == j.init.decade.digest(touch)
+    assert f["brier_sum"] == pytest.approx(8 * (0.25 * 0.75 + 0.625 * 0.375) / 512)
+    active, tail = f["gradients"]
+    assert active["weight_norm"] > 0
+    assert tail == dict(weight_norm=0, bias_norm=0, max_error=0)
+    with pytest.raises(ValueError, match="FRESH_LOSS"):
+        j.check_year(row, item, control, counts[::-1], allow_masked=True)

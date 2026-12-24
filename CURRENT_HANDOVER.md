@@ -32,19 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_NEUTRAL 001](gx1/audit/native_m5_post_hit_h1_neutral_v1.py)
-gjenskapte H1READ 003. Fjerning av retningen beholdt mye av evnen
-til å rangere store utslag. I 2024 traff sekvensen begge retninger
-i 31 av 1 857 observerte vendinger fra to utstedelser. H1_SCORE
-og H1READ er forkastet for oppskalering. Alle originalbevis beholdes.
+**Nyeste kontroll.** [H1_TOUCH 001](gx1/audit/native_m5_post_hit_h1_touch_v1.py)
+kvalifiserte begge bevegelsene den neste timen på samme M5-rader.
+På den største treningsdelen inngår nå 202 977 komplette vinduer
+mot 50 015 med entydig første treff i H1_PREFIX. H1_NEUTRAL viste
+ingen pålitelig forbedring fra retning utover aktivitet i H1READ.
+H1_SCORE og H1READ er forkastet for oppskalering.
 
-**Neste kontroll.** [H1_TOUCH 001](gx1/audit/native_m5_post_hit_h1_touch_v1.py).
-Lær egne anslag for OPP og NED
-fra hver M5-sluttkurs i alle komplette timer. Først kvalifiser fasit
-og tap i alle tre TRAIN-delinger uten oppdateringer. Bevar H1-ATR14
-fra siste lukkede time, første treff, vendinger, lokal FLAT og
-opprinnelige sekvensoppgaver. Krev INITIAL, WARM og COLD før
-en matchet sammenligning. Ingen oppskalering.
+**Neste kontroll.** [H1_TOUCH_INITIAL 001](gx1/audit/native_m5_post_hit_h1_touch_initial_v1.py)
+på alle tre fryste sekvensmodellene. Sjekk alle 1 661 partier,
+fem tidsrammer, begge nye grunnrater, skjult representasjon,
+opprinnelige utganger og gradienter. Ingen oppdateringer. Egne
+WARM og COLD må kvalifiseres før kontrollert trening.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -96,6 +95,31 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Lære begge bevegelsene på alle komplette timer
+
+[To marginale sannsynligheter](gx1/models/native_m5_fresh_first_v1.py)
+erstatter bare den ekstra betingede førsteutgangen i dette forsøket.
+OPP og NED teller hver for seg fra hver kvalifiserte M5-sluttkurs
+til +60 ved siste lukkede H1-ATR14. Begge treff gir (1,1), også
+ved samtidig første treff, og ingen gir (0,0). Ufullstendig gir
+(−1,−1) og null bidrag. Første side og rekkefølge beholdes i
+prisbanefasiten. De to anslagene alene angir verken rekkefølge
+eller sannsynligheten for begge, ingen eller lokal FLAT.
+
+| Moden TRAIN før | Alle rader | Komplette | Bare OPP | Bare NED | Begge | Ingen |
+|---|---:|---:|---:|---:|---:|---:|
+| 2022 | 70 590 | 67 384 | 7 493 | 8 425 | 577 | 50 889 |
+| 2023 | 141 736 | 135 377 | 15 561 | 16 661 | 1 121 | 102 034 |
+| 2024 | 212 420 | 202 977 | 23 447 | 24 865 | 1 899 | 152 766 |
+
+H1_TOUCH 001, 20 tester. Kontrollerte alle 424 746 radbesøk og
+1 661 partier mot H1_PREFIX. Årshasher, dekningsmasker, H1-klokke,
+rå høy og lav, begge treff og avkortingen på 265 rader før 2022
+stemte. Summerte kvadratfeil delt på 2 × 256. Summen av aktivitets-
+og retningsdelen stemte for alle tre delinger. Største gradientavvik
+1,09 × 10⁻¹⁹ eller mindre. Kun fasit og tapsfunksjon. Kilde
+`52a4f3517`, SOURCE 499, FINAL 6, 26,0 s. Se `post_hit_h1_touch`.
 
 ### Tilfører retningen noe utover å varsle store utslag?
 
