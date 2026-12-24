@@ -79,16 +79,47 @@ var positive. Kalibrering, månedlig skjevhet og opprinnelige mål
 sviktet også. Seks forverringer etter Holm. Se
 `post_hit_h1_t75_equal_score`. Ingen flere epoker for forsøket.
 
-**Neste steg.** H1_T75_SEMIVAR 001. Én deskriptiv kontroll på
-de samme TRAIN-årene. Beregn differanse mellom summer av kvadrerte
-positive og negative logavkastninger delt på samlet kvadratsum.
-Krev tolv sammenhengende lukkede M5-intervaller, ingen utfylling.
-Mål partiell korrelasjon med første retning og med OPP-treff
-minus NED-treff. Kontroller for timeavkastning, samlet variasjon,
-siste lukkede D1 DI-differanse og lagret modellskår. Kun statistikk
-i etterkant, ingen modelltilpasning eller endring av prognose.
-Se `h1_t75_semivar_gate` for låste krav. Seks fokuserte tester,
-22 filbindinger. Krev egen engangsplan og fersk vertskontroll.
+**Retning sammenlignet med siste time.** H1_T75_SEMIVAR 001, kilde
+`f58f91562`, SOURCE 481, FINAL 5. Seks tester, 22 kontrollerte
+innganger, 27,9 s. Ingen nye modellkall eller vektoppdateringer.
+Vi delte forskjellen mellom kvadratsummene av positive og negative
+loggavkastninger på samlet kvadratsum. Vi krevde tolv sammenhengende
+lukkede M5-intervaller fram til vurderingen. 9 332 av
+212 508 tidspunkter manglet slik historikk, hvorav 891 entydige
+førstetreff. Ingen rad hadde null variasjon i en komplett historikk.
+
+Samme 0,75 H1-ATR og samme entydige førstetreff i hver kolonne.
+Timens retning følger fortegnet på siste times nettoavkastning.
+54 like sluttkurser teller som bom. Alle 36 månedssummer stemte.
+
+| Senere TRAIN | Antall | Modell | Timens retning | Semivarians | Faktisk OPP | Modell valgte OPP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 27 616 | 50,66 % | 51,14 % | 50,80 % | 49,34 % | 0,00 % |
+| 2023 | 26 612 | 50,31 % | 50,79 % | 50,95 % | 49,41 % | 65,10 % |
+| 2024 | 27 677 | 51,70 % | 51,78 % | 51,45 % | 50,54 % | 31,78 % |
+| Samlet | 81 905 | 50,90 % | 51,24 % | 51,07 % | 49,77 % | 31,89 % |
+
+I 2024 fanget modellen 33,65 % av OPP og 70,13 % av NED, mot
+52,50 % og 51,04 % for timens retning. Sistnevnte ga 22 flere
+riktige i 2024 og 282 flere samlet. Forskjellens usikkerhet er
+uavklart. Overlappende vinduer i gjenbrukte utviklingsår.
+
+**FAIL.** Etter kontroll for timens nettoavkastning, samlet
+kvadratsum, siste lukkede D1 DI-differanse og fryst modellskår
+skiftet bidraget fra semivarians fortegn mellom år. Partiell
+korrelasjon med første retning var +0,0061 [−0,0113, +0,0219]
+og med OPP-treff minus NED-treff på 193 864 komplette timer
+−0,0020 [−0,0138, +0,0086]. Også i 2024 omfattet begge
+95 %-intervallene null. 10 000 felles trekk av fireukersblokker innen
+år. Behold funnet i `post_hit_h1_t75_semivar`. Ingen innføring
+eller tilpasning av dette målet.
+
+**Neste steg.** Forhåndsbind paret sammenligning av den fryste
+modellen med retningen siste time på samme førstetreff. Mål
+treff, hvor mye av hver retning som fanges og vendinger ved ny
+M5-vurdering. Beregn usikkerhet med felles fireukersblokker
+innen år, vis 2024 separat. Ingen trening, terskelsøk eller
+oppskalering. Krev egen engangsplan og fersk vertskontroll.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
@@ -124,12 +155,6 @@ hadde kontakt i hver av 48 encoderutganger per modell,
 Uendrede retningsvalg, men fem gradientberegninger med størrelse
 32 avvek mer enn 0,00001 i logit. Maksimalt avvik 0,00002146.
 UNRESOLVED. Se `post_hit_h1_t75_equal_probe`.
-
-**Mulig senere analyse.** Mål summen av kvadrerte positive og
-negative loggavkastninger hver for seg over de siste tolv lukkede
-M5-intervallene. Undersøk om forskjellen tilfører retning utover
-nettoavkastning, samlet variasjon og D1. Krever egen forhåndsbundet
-sammenligning. Ingen ny indikator, GC eller HAR i dette forsøket.
 
 **H1T75EQ24R 001.** Kilde `c6eed6f43`. SOURCE 496, FINAL 13.
 Én epoke før 2024. Alle 831 steg og 212 420 besøk per arm,
