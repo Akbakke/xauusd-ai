@@ -40,36 +40,73 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Resultat ved 0,75 H1-ATR.** På senere TRAIN-år økte andelen
-komplette timer med bevegelse fra 24,96 % til 40,91 %. For første
-entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
-kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
-Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
+**Lik start ved 0,75 H1-ATR. Stopp for oppskalering.**
+H1_T75_EQUAL_SCORE 001, kilde `bf6298bea`, SOURCE 507, FINAL 13.
+52 tester. Seks fryste modeller, 1 670 modellkall på 1 030,0 s.
+Ingen vektoppdatering. 212 508 M5-tidspunkter, 9 321 ufullstendige
+timer. Av 203 187 komplette timer hadde 83 123 minst ett treff
+(40,91 % mot 24,96 % ved 1,00). Begge grenser ble nådd i 4 701
+timer. 327 hadde uavklart første side. I 120 064 timer ble ingen
+grense nådd. Lokal FLAT måles separat.
 
-**Neste steg.** H1_T75_EQUAL_SCORE 001. Sammenlign seks fryste
-sluttmodeller på de samme 212 508 tidspunktene. Les de tre gamle
-prognosefilene etter de nye modellberegningene. Behold alle gamle
-utganger og bruk fast størrelse 256 for de nye treffberegningene.
-52 tester, alle seks sluttmodeller, 32 filbindinger og opprinnelige
-rater er kontrollert. Krev ny vertskontroll og egen engangsplan.
-Ingen vektoppdatering, utvalg, oppskalering eller TEST.
+Treffprosenten nedenfor gjelder kun 82 796 entydige første treff.
+Vi rangerer med differansen mellom to sannsynligheter for berøring.
+Den er ingen sannsynlighet for første retning. Senere TRAIN-år
+brukt i utviklingen. Alle summer stemte mot de 36 månedene.
+
+| År | Faktisk OPP | Valgt OPP | Andel OPP fanget | Andel NED fanget | Treff | Ny kontroll |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 49,37 % | 0,00 % | 0,00 % | 100,00 % | 50,63 % | 50,77 % |
+| 2023 | 49,47 % | 65,25 % | 65,87 % | 35,36 % | 50,45 % | 50,33 % |
+| 2024 | 50,52 % | 31,96 % | 33,76 % | 69,89 % | 51,64 % | 51,66 % |
+| Samlet | 49,79 % | 32,01 % | 32,84 % | 68,83 % | 50,91 % | 50,93 % |
+
+42 152 riktige mot 42 017 i H1_T75_SCORE 002. På identiske rader
+ble 1 094 feil rettet og 959 nye feil innført. Paret differanse
++0,163 prosentpoeng, 95 % intervall +0,038 til +0,273 med blokker
+på fire uker innen år. OPP-avviket gikk fra −19,48 til −17,79
+prosentpoeng. Ny frakoblet kontroll traff 42 166, sju flere i 2024
+og 14 flere samlet. Ved ny vurdering da første treff var observert,
+traff forsøket begge retninger på 829 av 24 308 forløp med motsatt
+første treff, mot 1 756 i ny kontroll. Overlappende, valgt med fasit
+og kun beskrivende. Ingen målt handelsverdi.
+
+UNRESOLVED. Ingen OPP-valg på de 27 928 entydige tilfellene i
+2022, hvorav 13 789 OPP. Lik start var utilstrekkelig. 99,47 %
+av samlet forbedring i gjennomsnittlig Brier mot ny kontroll kom
+fra aktivitetsleddet. Begge øvre 95 %-grenser for retningsbidrag
+var positive. Kalibrering, månedlig skjevhet og opprinnelige mål
+sviktet også. Seks forverringer etter Holm. Se
+`post_hit_h1_t75_equal_score`. Ingen flere epoker for forsøket.
+
+**Neste steg.** Kvalifiser én fryst diagnose av den vedvarende
+NED-skjevheten i 2022. Skill lært konstant fra bidraget fra
+inndata for de to anslagene og differansen i begge armer og alle
+tre år. Gjenbruk prognosene. Kontroller fast størrelse 256, alle
+fem tidsrammer, åtte familier og D1 før konklusjon om modellbruk.
+
+**Mulig senere analyse.** Mål summen av kvadrerte positive og
+negative loggavkastninger hver for seg over de siste tolv lukkede
+M5-intervallene. Undersøk om forskjellen tilfører retning utover
+nettoavkastning, samlet variasjon og D1. Krever egen forhåndsbundet
+sammenligning. Ingen ny indikator, GC eller HAR i dette forsøket.
 
 **H1T75EQ24R 001.** Kilde `c6eed6f43`. SOURCE 496, FINAL 13.
 Én epoke før 2024. Alle 831 steg og 212 420 besøk per arm,
 1 662 oppdateringer på 10 475,6 s. Kronologisk kontroll stemte
-ved hvert steg og alle tre årsgrenser. Begge treffutganger lærte
-på TRAIN. Senere retning gjenstår å måle.
+ved hvert steg og alle tre årsgrenser. Begge treffutganger ble
+oppdatert.
 
 **H1T75EQ23R 001.** Kilde `27b9b5ce8`. SOURCE 497, FINAL 13.
 Én epoke før 2022 og 2023. Alle 830 steg og 212 326 besøk per arm,
 1 660 oppdateringer totalt på 10 574,0 s. Alle tre årsgrenser og
 kontrolltilstander bekreftet. Begge treffutganger ble oppdatert.
 
-**Forhåndsbundet prøve.** `h1_t75_equal_fit_gate` beholder alle
-kravene ved 0,75. Krev også lavere absolutt skjevhet og høyere
+**Krav brukt i prøven.** `h1_t75_equal_fit_gate` beholdt alle
+krav ved 0,75. Prøven krevde også lavere absolutt skjevhet og høyere
 vanlig og balansert treffprosent enn H1_T75_SCORE 002 med delt
-representasjon, samlet og i 2024. Også vanlig treffprosent må
-slå den nye frakoblede kontrollen. Lagre gamle prognoser uendret.
+representasjon, samlet og i 2024. Vanlig treffprosent skulle
+slå ny frakoblet kontroll. Gamle prognoser ble bevart.
 Ingen terskelsøk, uttak av grupper eller flere epoker ved svikt.
 
 **WARM og COLD.** Kilde `5c08d9f0c`. H1T75EQW 001 fullførte alle
@@ -77,7 +114,7 @@ Ingen terskelsøk, uttak av grupper eller flere epoker ved svikt.
 ble oppdatert, alle 16 grupper per deling hadde kontakt ved steg
 tre, minste norm 1,49 × 10⁻⁹. H1T75EQC 001 fra steg to gjenskapte
 alle 12 oppdateringer og sluttverdier nøyaktig på 168,1 s.
-SOURCE 498, FINAL 10. Ingen ny måling av treffprosent ennå.
+SOURCE 498, FINAL 10. Kun mekanisk kontroll.
 
 **Lik start.** H1_T75_EQUAL_INITIAL 001, kilde `5757f2cd7`,
 SOURCE 491, FINAL 10, 878,4 s. 122 tester. Én endring ved 0,75
