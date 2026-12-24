@@ -645,3 +645,44 @@ def test_fresh_return_excludes_unknown_and_simultaneous_firsts_and_uses_frozen_p
     assert u.verdict(pages)["stops"] == ["2023_residual"]
     pages["2024"] = u.contrasts(state, q, back, np.zeros_like(w), wt)
     assert u.verdict(pages)["status"] == "UNRESOLVED"
+
+
+def test_h1_neutral_preserves_activity_and_both_touches_without_mutating():
+    from gx1.audit import native_m5_post_hit_h1_neutral_v1 as neutral
+
+    q = np.array([[5, 12, 4, 6, 2, 3], [12, 2, 4, 5, 7, 2]]) / 32
+    original = q.copy()
+    mirrored = q[:, [0, 2, 1, 4, 3, 5]]
+    n = neutral.symmetric(q)
+    np.testing.assert_array_equal(q, original)
+    np.testing.assert_array_equal(n, (original + mirrored) / 2)
+    np.testing.assert_array_equal(neutral.symmetric(mirrored), n)
+    np.testing.assert_array_equal(n[:, 3:].sum(1), original[:, 3:].sum(1))
+    np.testing.assert_array_equal(n[:, [1, 3]].sum(1) / n[:, 1:5].sum(1), 0.5)
+    np.testing.assert_array_equal(n[:, [1, 3, 4, 5]].sum(1), n[:, 2:].sum(1))
+
+
+def test_h1_neutral_rejects_invalid_probabilities():
+    from gx1.audit import native_m5_post_hit_h1_neutral_v1 as neutral
+
+    q = np.ones((2, 6)) / 6
+    zero = q.copy()
+    zero[1, :2] = [0, 1 / 3]
+    for bad in (q.ravel(), q[:, :5] * 1.2, q * 0.9, zero, q * np.nan, q * np.inf):
+        with pytest.raises(ValueError):
+            neutral.symmetric(bad)
+
+
+def test_h1_neutral_activity_can_rank_both_touches_without_first_side_skill():
+    from gx1.audit import native_m5_post_hit_h1_neutral_v1 as neutral
+    from gx1.audit import native_m5_post_hit_rolling_readout_v1 as v
+
+    state = np.tile(np.arange(6), 50)
+    slots = np.arange(len(state)) // 30
+    q = np.tile([5, 12, 4, 6, 2, 3], (len(state), 1))
+    q[::6] = [27, 1, 1, 1, 1, 1]
+    prior = np.ones(6) / 6
+    pair = np.stack([np.tile(prior, (len(state), 1)), neutral.symmetric(q / 32)], 1)
+    for event, auc in (("up", 0.75), ("down", 0.75), ("first", 0.5)):
+        row = v.panel(state, pair, slots, prior, *v.EVENTS[event])
+        assert row["supported"] and row["control_auc"] == 0.5 and row["auc"] == auc

@@ -207,12 +207,17 @@ def verdict(pages):
     )
 
 
-def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict):
-    t, prices, atr = x.moves.size_source(p, guard)
+def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict, h1=False):
+    t, prices, m5 = x.moves.size_source(p, guard)
+    atr = m5
+    if h1:
+        from gx1.audit import native_m5_post_hit_fresh_scale_v1 as scale
+
+        need(probe is not None and center is detail is None, "SWAP_H1_SCOPE")
+        bound = scale.h1_scale(t, prices)
+        atr = bound[0]
     old = read(p.get("frozen_result", p["parent_result"]))
-    targets = read(read(p.get("frozen_plan", p["parent_plan"]))["previous_result"])[
-        "pages"
-    ]
+    source = read(read(p.get("frozen_plan", p["parent_plan"]))["previous_result"])
     checkpoint = old["outputs"][r.ROLL_CK]
     saved = a.load_named(
         checkpoint["arrays"], guard, tuple(checkpoint["array_headers"])
@@ -234,18 +239,33 @@ def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict):
         )
         _, cut, _ = a.base.year_bounds(year)
         z = x.task.targets(t, prices, rows, atr[rows], cutoff=int(cut))
-        need(r.w.digest(z) == targets[key]["target_sha256"], "SWAP_TARGET")
-        _, sl = r.prior.split(issue, year)
+        prefix, sl = r.prior.split(issue, year)
+        if h1:
+            axis = old["axis"][key]
+            need(
+                r.w.digest(z) == axis["target_sha256"] == source["h1_target_sha256"][key]
+                and scale.verify_context(t, prices, rows, m5, bound, d["context"])
+                == axis["context"] == source["context"][key]
+                and prefix.stop == axis["fit"] and len(rows) - sl.start == axis["later"]
+                and issue[sl.start] == axis["first_assessed"] > axis["last_fit_mature"]
+                and issue[-1] == axis["last_issue"],
+                "SWAP_H1_TARGET",
+            )
+            expected = x.h1_expected(z, rows, issue, prices, atr, sl, count_events=True)
+            del expected["multiplicity"]
+            fit_counts = axis["fit_states"]
+        else:
+            target = source["pages"][key]
+            need(r.w.digest(z) == target["target_sha256"], "SWAP_TARGET")
+            expected, fit_counts = target["later"], target["fit"]["full_states"]
         state = np.where(z["seen"].all(1), z["state"], -1)[sl]
         sub = {k: v[sl] for k, v in d.items()}
         back = x.previous_move(issue[sl], rows[sl], prices, atr)
         tag = "hour_" + key + "_"
         ck = {k.removeprefix(tag): v for k, v in saved.items() if k.startswith(tag)}
-        features = np.column_stack(
-            ((prices[rows, 1] - prices[rows, 2]) / atr[rows], cache["hidden"])
-        )
+        features = x.input_matrix(rows, prices, m5, cache["hidden"])
         pair = x.predict(features, ck)
-        counts = np.asarray(targets[key]["fit"]["full_states"])
+        counts = np.asarray(fit_counts)
         need(np.array_equal(ck["frequency"], counts / counts.sum()), "SWAP_FREQUENCY")
         if probe is None:
             changed = (substitute if center is None else center)(features, ck, pair)[sl]
@@ -255,7 +275,7 @@ def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict):
 
         def score(q):
             report = x.assess(
-                sub, state, q, ck["frequency"], back, fold, year, targets[key]["later"]
+                sub, state, q, ck["frequency"], back, fold, year, expected, first_monthly=h1
             )
             for k, ev in EXTRA.items():
                 report["primary"][k] = x.panel(state, q, week, ck["frequency"], *ev, wt)
@@ -268,7 +288,12 @@ def measure(p, guard, *, center=None, detail=None, probe=None, decide=verdict):
             "SWAP_REPLAY",
         )
         if probe is not None:
-            pages[key] = probe(sub, state, pair, back, week, wt, fold, year, replay)
+            args = (sub, state, pair, back, week, wt, fold, year, replay)
+            if h1:
+                later = {k: z[k][sl] for k in ("state", "first", "seen")}
+                pages[key] = probe(*args, ck["frequency"], expected, later)
+            else:
+                pages[key] = probe(*args)
             continue
         comparison = np.stack((pair[:, 1], changed[:, 1]), axis=1)
         versus = score(comparison)

@@ -39,7 +39,8 @@ er forkastet. I 2024 var OPP først i 49,71 % av entydige vinduer,
 mens forsøket valgte OPP i 11,80 %. Ingen flere epoker på denne
 kandidaten. Behold originalbevisene.
 
-**Neste kontroll.** H1_NEUTRAL 001. Sjekk om anslagene varsler
+**Neste kontroll.** [H1_NEUTRAL 001](gx1/audit/native_m5_post_hit_h1_neutral_v1.py).
+Sjekk om anslagene varsler
 retning utover det å varsle store bevegelser. Gjenbruk H1READ 003
 på de samme komplette vinduene juli–desember 2022–2024. Sammenlign
 hver prognose med gjennomsnittet av den selv og samme prognose med
