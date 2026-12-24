@@ -1423,20 +1423,28 @@ def rolling_readout_boot():
 FRESH = ["M5_FIRST_PASSAGE_FRESHW_20261223_001", "M5_FIRST_PASSAGE_FRESHC_20261223_001"]
 H1_FRESH = ["M5_FIRST_PASSAGE_H1FRESHW_20261223_001", "M5_FIRST_PASSAGE_H1FRESHC_20261223_001"]
 H1_FRESH_FIT = ["M5_FIRST_PASSAGE_H1FRESH23R_20261223_001", "M5_FIRST_PASSAGE_H1FRESH24R_20261223_001"]
+H1_TOUCH = ["M5_FIRST_PASSAGE_H1TOUCHW_20261224_001", "M5_FIRST_PASSAGE_H1TOUCHC_20261224_001"]
+H1_TOUCH_FIT = ["M5_FIRST_PASSAGE_H1TOUCH23R_20261224_001", "M5_FIRST_PASSAGE_H1TOUCH24R_20261224_001"]
+H1_TOUCH_COLD_SHA256 = None  # Bind the verified COLD terminal before admitting the first epoch.
 FRESH_FIT = ["M5_FIRST_PASSAGE_FRESH23R_20261223_001", "M5_FIRST_PASSAGE_FRESH24R_20261223_001"]
 
 
 def fresh_boot(name):
+    touch = name in H1_TOUCH + H1_TOUCH_FIT
     h1 = name in H1_FRESH + H1_FRESH_FIT
-    stages = H1_FRESH + H1_FRESH_FIT if h1 else FRESH + FRESH_FIT
+    if touch:
+        stages = H1_TOUCH + H1_TOUCH_FIT
+        initial = "M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_INITIAL_20261224_001"
+    else:
+        stages = H1_FRESH + H1_FRESH_FIT if h1 else FRESH + FRESH_FIT
+        initial = "M5_FIRST_PASSAGE_POST_HIT_H1_INITIAL_20261223_001" if h1 else "M5_FIRST_PASSAGE_POST_HIT_FRESH_INITIAL_20261223_001"
     index = stages.index(name)
-    initial = "M5_FIRST_PASSAGE_POST_HIT_H1_INITIAL_20261223_001" if h1 else "M5_FIRST_PASSAGE_POST_HIT_FRESH_INITIAL_20261223_001"
     prior = stages[index - 1] if index else initial
     terminal = host.file_ref(EVIDENCE / prior / "TERMINAL.json")
     t = host.read(terminal)
     p = host.read(t["plan"], EVIDENCE / (prior + "_PLAN.json"))
     r = host.read(t["result"], EVIDENCE / prior / "RESULT.json")
-    origin = h1_calibration_boot() if h1 else rolling_readout_boot()
+    origin = fresh_boot(H1_FRESH_FIT[-1]) if touch else h1_calibration_boot() if h1 else rolling_readout_boot()
     need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
          and not t["relaunch_allowed"] and t["source_unchanged"] and not t["test_data_used"]
          and p["name"] == prior and t["plan"] == r["plan"] and t["claim"] == r["claim"]
@@ -1445,6 +1453,9 @@ def fresh_boot(name):
     if not index:
         previous = host.file_ref(origin.post_path)
         boot_hash, initial_hash = (
+            ("ae5d3f05b3acb83e9d6e48d859ce09ef15c0527828f05cdb43e829f719187beb",
+             "0af0727bd6952916724bb26fc6a99fd9a7b8c4844203f261e52a6ca52b086122")
+            if touch else
             ("bb913c6621494d7018b9235bb8160a29cfbabfff1f73aa3bc7db4d213a79b45f",
              "20a225f5d7d6021ae0827caa34fc841f852fe24c5218d65731a12b39dae0fd61")
             if h1 else
@@ -1466,6 +1477,7 @@ def fresh_boot(name):
              and set(r["outputs"]) == set(p["output_names"]) and len(r["outputs"]) == files, "FRESH_STAGE")
         if index == 2:
             expected = (
+                H1_TOUCH_COLD_SHA256 if touch else
                 "dc007b2c1036672ccd6299027f9125ea0eb526e7b11d8dd31f6bd47020333332"
                 if h1 else "2d23a0227a2947aaae926420a4879257d471a74a1e098822eff6c14e8b88150b"
             )
@@ -1556,7 +1568,7 @@ def passage_boot(name):
         return h1_calibration_boot()
     if name == H1READ:
         return h1_readout_boot()
-    if name in FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT:
+    if name in FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT:
         return fresh_boot(name)
     if name == RREAD:
         return rolling_readout_boot()
@@ -1691,7 +1703,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1713,7 +1725,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH + FRESH_FIT + H1_FRESH + H1_FRESH_FIT + H1_TOUCH + H1_TOUCH_FIT + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

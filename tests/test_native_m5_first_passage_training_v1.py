@@ -108,7 +108,7 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
 
     for call in (args, args + ["--preflight"]):
         ret = run(call)
-        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r") else "900 870"
+        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
     if role == "h1cal":
         for name in (r.boot.H1CAL_001, r.boot.H1CAL_002, r.boot.H1CAL_003):
@@ -126,7 +126,7 @@ def test_binding(role):
     name = r.ROLES[role]
     key = name.lower()
     b = {"path": str(r.side(name, "PLAN")), "sha256": "a" * 64}
-    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r"))
+    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r"))
     lane = dict(
         plan=b,
         state="ACTIVE",
@@ -134,7 +134,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r"),
         TEST_authorized=False,
     )
     x = dict(
@@ -148,7 +148,7 @@ def test_binding(role):
     p = dict.fromkeys(r.h.FLAGS, False)
     p.update(
         training_enabled=True,
-        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r"),
+        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r"),
         tf32_allowed=False,
         current_work=dict(x, direction_low_adverse_work=n),
     )
@@ -157,7 +157,7 @@ def test_binding(role):
     for k in ["training_enabled", "full_epoch_training_allowed", "tf32_allowed"]:
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate({**p, k: not p[k]}, plan, b, True)
-    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r"):
+    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r"):
         lane["research_fit_authorized"] = False
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate(p, plan, b, True)

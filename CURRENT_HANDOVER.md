@@ -32,18 +32,18 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** [H1_TOUCH 001](gx1/audit/native_m5_post_hit_h1_touch_v1.py)
-kvalifiserte begge bevegelsene den neste timen på samme M5-rader.
-På den største treningsdelen inngår nå 202 977 komplette vinduer
-mot 50 015 med entydig første treff i H1_PREFIX. H1_NEUTRAL viste
-ingen pålitelig forbedring fra retning utover aktivitet i H1READ.
-H1_SCORE og H1READ er forkastet for oppskalering.
+**Nyeste kontroll.** [H1_TOUCH_INITIAL 001](gx1/audit/native_m5_post_hit_h1_touch_initial_v1.py)
+besto på alle tre fryste sekvensmodeller. Opprinnelige prognoser,
+vekter, skjulte tilstander og tilfeldig strøm stemte. Begge nye
+timesannsynligheter fikk riktig fasit og gradient. Ingen oppdateringer.
+H1_NEUTRAL viste at vi kan forveksle aktivitet med retning.
+Verken H1READ eller H1_SCORE kvalifiserte til oppskalering.
 
-**Neste kontroll.** [H1_TOUCH_INITIAL 001](gx1/audit/native_m5_post_hit_h1_touch_initial_v1.py)
-på alle tre fryste sekvensmodellene. Sjekk alle 1 661 partier,
-fem tidsrammer, begge nye grunnrater, skjult representasjon,
-opprinnelige utganger og gradienter. Ingen oppdateringer. Egne
-WARM og COLD må kvalifiseres før kontrollert trening.
+**Neste kontroll.** H1TOUCHW 001 og deretter H1TOUCHC 001 med
+[matchede oppdateringer](gx1/audit/native_m5_post_hit_fresh_training_v1.py).
+Krev at begge utgangene lærer, at opprinnelig kontroll gjenskapes
+og at steg 3 og 4 etter omstart stemmer nøyaktig. Ingen epoke
+før begge er godkjent. Kravene ligger i `h1_touch_mechanics_gate`.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -95,6 +95,19 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Fryst modell med OPP- og NED-sannsynligheter
+
+H1_TOUCH_INITIAL 001, 13 tester. Samme 424 746 radbesøk på de
+tre overlappende delingene, 1 661 kronologiske partier og tre
+kontaktprøver. Minst 16 komplette timer per parti. Vi kontrollerte
+støtte, begge grunnrater, kvadratfeil, maskering og tolv prøver
+av begge gradienter. Største avvik 9,04 × 10⁻⁹ mot grense 10⁻⁶.
+Stemte mot de fryste referansene på alle fem tidsrammer med
+åtte familier og D1. Ved null startvekter har ekstratapet ennå
+ingen gradient til felles representasjon. Kontakt sier ikke hvilken
+nytte indikatorene gir på senere rader. Se `post_hit_h1_touch_initial`.
+Kilde `ac09599bc`, SOURCE 478, FINAL 10, 869,7 s.
 
 ### Lære begge bevegelsene på alle komplette timer
 

@@ -19,8 +19,11 @@ FILES = {key: f"FRESH_{key[:4]}.npz" for key in initial.CONTROLS}
 EPOCHS = {"fresh23r": ("2022_recent", "2023_recent"), "fresh24r": ("2024_recent",)}
 BUDGET = {"fresh23r": 830, "fresh24r": 831}
 # The original scorer iterates EPOCHS for M5 only.
-FIT_EPOCHS = EPOCHS | {"h1" + k: v for k, v in EPOCHS.items()}
-BUDGET.update({"h1" + k: v for k, v in BUDGET.items()})
+FIT_EPOCHS = EPOCHS.copy()
+for roles in (fold.run.H1_FRESH_FIT, fold.run.H1_TOUCH_FIT):
+    for alias, original in zip(roles, EPOCHS, strict=True):
+        FIT_EPOCHS[alias] = EPOCHS[original]
+        BUDGET[alias] = BUDGET[original]
 
 
 def checkpoint(key, year=None):
@@ -30,7 +33,14 @@ def checkpoint(key, year=None):
     return f"FRESH_{key[:4]}_{year}.npz"
 
 
-def recipe(full=False):
+def recipe(full=False, *, touch=False):
+    if touch:
+        return dict(
+            recipe(full),
+            role="touch_epoch" if full else "touch_mechanics",
+            fresh="FreshTouch",
+            change="Both add touch_brier on fused M5, summing UP and DOWN squared errors per nominal 2 × 256. Only sequence backpropagates it through hidden.",
+        )
     if full:
         return dict(
             recipe(),
@@ -58,7 +68,8 @@ def branch(model, counts):
     dev = model.readout.weight.device
     rng = post.rng_state(dev)
     need(not hasattr(model.readout, "fresh"), "FRESH_ALREADY_ATTACHED")
-    model.readout.fresh = fresh.FreshFirst(model.width, counts).to(dev)
+    cls = fresh.FreshTouch if counts.shape == (2, 2) else fresh.FreshFirst
+    model.readout.fresh = cls(model.width, counts).to(dev)
     models, opts = signed.branch(model, w.optimizer(model))
     need(
         post.same_rng(rng, post.rng_state(dev))
@@ -102,8 +113,15 @@ def apply(model, opt, cursor, report):
     head = model.readout
     weights = (head.opposite.weight, head.close_weight, head.fresh.weight)
     before = [v.detach().clone() for v in weights]
+
+    def active(v, values):
+        # Each marginal must contribute and update independently.
+        if v is head.fresh.weight:
+            return values.any(dim=1).all()
+        return values.count_nonzero()
+
     need(
-        all(v.grad is not None and v.grad.count_nonzero() for v in weights),
+        all(v.grad is not None and active(v, v.grad) for v in weights),
         "FRESH_HEAD_GRADIENT",
     )
     metrics = w.apply_step(model, opt, cursor, separate_fresh=True)
@@ -111,9 +129,9 @@ def apply(model, opt, cursor, report):
         state = opt.state[v]
         need(
             state["step"].item() == cursor
-            and not torch.equal(v, prior)
-            and state["exp_avg"].count_nonzero()
-            and state["exp_avg_sq"].count_nonzero(),
+            and active(v, v != prior)
+            and active(v, state["exp_avg"])
+            and active(v, state["exp_avg_sq"]),
             "FRESH_HEAD_UPDATE",
         )
     for k in ("norm_before_clip", "active", "changed"):
@@ -130,7 +148,7 @@ def update(models, opts, data, cursor, index, size):
     for model in models.values():
         model.train()
     labels = data[2][-1][index * a.B : index * a.B + size]
-    counts = torch.bincount(labels.long() + 1, minlength=3).tolist()
+    counts = initial._support(labels.numpy())
     need(len(labels) == size and counts[0] < size, "FRESH_SUPPORT")
     for j, (_, features, y, clock) in enumerate(
         w.batches(*data, index, dev, expected_rows=size, sequence_only=True)
@@ -146,17 +164,18 @@ def update(models, opts, data, cursor, index, size):
             costs = post.path.terms(out, *y[:5], clock, nominal_batch_rows=a.B)
             terms = torch.stack(costs)
             logit = model.readout.fresh(hidden[:, 0], shared=shared)
-            extra = fresh.first_nll(logit, y[5], nominal_batch_rows=a.B)
+            extra = initial._loss(logit, y[5])
             (grad,) = torch.autograd.grad(
                 extra, hidden, retain_graph=True, allow_unused=True
             )
             need((grad is not None) == shared, "FRESH_ROUTE")
             report = reports[key]
             if shared:
+                masked = (y[5][:, 0] if y[5].ndim == 2 else y[5]) < 0
                 need(
                     torch.isfinite(grad).all()
                     and not grad[:, 1:].count_nonzero()
-                    and not grad[y[5] < 0].count_nonzero(),
+                    and not grad[masked].count_nonzero(),
                     "FRESH_MASK",
                 )
                 report["hidden_norm"] += float(grad.square().sum())
@@ -279,9 +298,8 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
     tr, full = p["trajectory"], p["full_epoch"]
     cold = previous is not None
     page = p["pages"][key[:4]]
-    models, opts = branch(
-        model, torch.tensor([page["down"], page["up"]], dtype=torch.long)
-    )
+    counts = page["counts"] if "counts" in page else [page["down"], page["up"]]
+    models, opts = branch(model, torch.tensor(counts, dtype=torch.long))
     visits = fold.visits(p["schedules"][key], full, cut=int(key[:4]))
     original = read(tr["controls"][key])
     need(
@@ -396,15 +414,20 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    h1 = role in fold.run.H1_FRESH + fold.run.H1_FRESH_FIT
-    warm, cold_role = fold.run.H1_FRESH if h1 else fold.run.FRESH
+    touch = role in fold.run.H1_TOUCH + fold.run.H1_TOUCH_FIT
+    if touch:
+        warm, cold_role = fold.run.H1_TOUCH
+    elif role in fold.run.H1_FRESH + fold.run.H1_FRESH_FIT:
+        warm, cold_role = fold.run.H1_FRESH
+    else:
+        warm, cold_role = fold.run.FRESH
     cold, full = role == cold_role, role in FIT_EPOCHS
     keys = FIT_EPOCHS.get(role, tuple(FILES))
     budget = BUDGET[role] if full else 2 if cold else 4
     need(
         (full or role in (warm, cold_role))
         and p["full_epoch"] is full
-        and tr["post_hit_recipe"] == recipe(full)
+        and tr["post_hit_recipe"] == recipe(full, touch=touch)
         and tr["initial_sha256"] == p["initial_sha256"]
         and p["updates_per_arm"] == budget
         and set(tr["visits"]) == set(tr["controls"]) == set(keys),
@@ -423,19 +446,22 @@ def measure(p, guard):
         )
     provider = initial.prefix.s.check.load_provider(p, "archive", guard)
     starts = read(p["starts"])["starts"]
-    side = a.load_named(p["inputs"]["fresh"], guard, ("side",))["side"]
+    field = "touch" if touch else "side"
+    digest_key, _ = initial._keys(touch)
+    side = a.load_named(p["inputs"]["fresh"], guard, (field,))[field]
     first = p["axes"]["2021"]["first_source_row"]
+    n = p["pages"]["2024"]["rows"]
     need(
-        side.dtype == np.int8 and side.shape == (p["pages"]["2024"]["rows"],),
+        side.dtype == np.int8 and side.shape == ((n, 2) if touch else (n,)),
         "FRESH_LABELS",
     )
     models = {}
     for key in keys:
         page = p["pages"][key[:4]]
+        labels = side[: page["rows"]]
         need(
-            initial.digest(side[: page["rows"]])
-            == page["side_sha256"]
-            == baseline[key]["side_sha256"],
+            initial.digest(labels) == page[digest_key] == baseline[key][digest_key]
+            and (not touch or initial._support(labels) == page["support"]),
             "FRESH_SIDE_HASH",
         )
         a.reset()
@@ -475,7 +501,7 @@ def measure(p, guard):
         labels = side[item["first"] - first : item["stop"] - first]
         need(
             initial.digest(labels)
-            == baseline[key]["years"][str(year)]["fresh"]["side_sha256"],
+            == baseline[key]["years"][str(year)]["fresh"][digest_key],
             "FRESH_ANNUAL_LABELS",
         )
         cache[key, year] = (

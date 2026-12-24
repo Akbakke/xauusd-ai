@@ -27,6 +27,10 @@ w = post.w
         "h1freshc",
         "h1fresh23r",
         "h1fresh24r",
+        "h1touchw",
+        "h1touchc",
+        "h1touch23r",
+        "h1touch24r",
     ],
 )
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
@@ -52,6 +56,16 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         ]
     )
     assert tuple(run.ROLES[k] for k in run.FRESH_FIT) == tuple(run.boot.FRESH_FIT)
+    assert run.H1_TOUCH == ("h1touchw", "h1touchc")
+    assert run.H1_TOUCH_FIT == ("h1touch23r", "h1touch24r")
+    assert (
+        [run.ROLES[k] for k in run.H1_TOUCH + run.H1_TOUCH_FIT]
+        == list(run.boot.H1_TOUCH) + list(run.boot.H1_TOUCH_FIT)
+        == [
+            f"M5_FIRST_PASSAGE_H1TOUCH{k}_20261224_001"
+            for k in ("W", "C", "23R", "24R")
+        ]
+    )
     path = str(run.side(run.ROLES[role], "PLAN"))
     ref = dict(path=path, sha256="1" * 64)
     prefix = run.PREFIX
@@ -68,7 +82,14 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
     args = ["--plan-json", path, "--plan-sha256", ref["sha256"]]
     roles = next(
         g
-        for g in (run.FRESH, run.H1_FRESH, run.FRESH_FIT, run.H1_FRESH_FIT)
+        for g in (
+            run.FRESH,
+            run.H1_FRESH,
+            run.FRESH_FIT,
+            run.H1_FRESH_FIT,
+            run.H1_TOUCH,
+            run.H1_TOUCH_FIT,
+        )
         if role in g
     )
     other = roles[1 - roles.index(role)]
@@ -81,15 +102,24 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             run.route(ref, other, dry, argv, {**env, prefix + "_ROLE": other})
 
 
-@pytest.mark.parametrize("cold", ["freshc", "h1freshc"])
-def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path, cold):
+@pytest.mark.parametrize(
+    "cold, warm, other",
+    [
+        ("freshc", "freshw", "h1freshw"),
+        ("h1freshc", "h1freshw", "freshw"),
+        ("h1touchc", "h1touchw", "h1freshw"),
+    ],
+)
+def test_cold_requires_all_three_warm_checkpoints(
+    monkeypatch, tmp_path, cold, warm, other
+):
     from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
+    from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as touch
 
     monkeypatch.setattr(plan.h, "EVIDENCE", tmp_path)
-    warm, other = (
-        ("h1freshw", "freshw") if cold == "h1freshc" else ("freshw", "h1freshw")
+    plans = dict(
+        freshw=str(plan.initial.PLAN), h1freshw=str(h1.PLAN), h1touchw=str(touch.PLAN)
     )
-    plans = dict(freshw=str(plan.initial.PLAN), h1freshw=str(h1.PLAN))
     root = tmp_path / run.ROLES[warm]
     root.mkdir()
     files = {}
@@ -97,7 +127,9 @@ def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path, cold):
         (root / name).touch()
         files[name] = plan.h.file_ref(root / name)
     assert len(files) == 3
-    trajectory = dict(post_hit_recipe=fresh.recipe(), initial_plan=plans[warm])
+    trajectory = dict(
+        post_hit_recipe=fresh.recipe(touch=warm == "h1touchw"), initial_plan=plans[warm]
+    )
     outputs = {k: dict(arrays=v) for k, v in files.items()}
     prior = dict(
         role=warm,
@@ -132,8 +164,9 @@ def test_cold_requires_all_three_warm_checkpoints(monkeypatch, tmp_path, cold):
         plan.cold_inputs(prior, trajectory, role=cold)
 
 
-def test_single_epoch_keeps_the_rehearsed_method():
-    warm, fit = fresh.recipe(), fresh.recipe(True)
+@pytest.mark.parametrize("touch", [False, True], ids=["first", "touch"])
+def test_single_epoch_keeps_the_rehearsed_method(touch):
+    warm, fit = fresh.recipe(touch=touch), fresh.recipe(True, touch=touch)
     assert warm.keys() == fit.keys()
     assert {k for k in fit if warm[k] != fit[k]} == {
         "role",
@@ -143,7 +176,12 @@ def test_single_epoch_keeps_the_rehearsed_method():
         "checkpoint_after",
         "checkpoint_unit",
     }
-    assert fit["full_epoch"] and fit["role"] == "fresh_epoch"
+    assert warm["role"] == ("touch_mechanics" if touch else "fresh_mechanics")
+    assert fit["full_epoch"] and fit["role"] == (
+        "touch_epoch" if touch else "fresh_epoch"
+    )
+    if touch:
+        assert fit["fresh"] == "FreshTouch" and "touch_brier" in fit["change"]
     assert fit["checkpoint_unit"] == "year"
     assert not any(fit[k] for k in ("DEV", "TEST"))
 
@@ -155,6 +193,8 @@ def test_single_epoch_keeps_the_rehearsed_method():
         ("fresh24r", (2024,), 831),
         ("h1fresh23r", (2022, 2023), 830),
         ("h1fresh24r", (2024,), 831),
+        ("h1touch23r", (2022, 2023), 830),
+        ("h1touch24r", (2024,), 831),
     ],
 )
 def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
@@ -189,7 +229,7 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
     with pytest.raises(ValueError, match="FRESH_CHECKPOINT_YEAR"):
         fresh.checkpoint(keys[-1], cuts[-1])
     tr = dict(
-        post_hit_recipe=fresh.recipe(True),
+        post_hit_recipe=fresh.recipe(True, touch=role in run.H1_TOUCH_FIT),
         initial_sha256={},
         visits=keys,
         controls=keys,
@@ -213,9 +253,12 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
         plan.fit_files(role, base)
 
 
-def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch):
-    initial = dict(plan="h1_plan", result="h1_start")
-    goal = dict(evidence=dict(post_hit_h1_initial=initial))
+@pytest.mark.parametrize("touch", [False, True], ids=["first", "touch"])
+def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch, touch):
+    tag = "h1_touch" if touch else "h1"
+    roles = run.H1_TOUCH if touch else run.H1_FRESH
+    initial = dict(plan=tag + "_plan", result=tag + "_start")
+    goal = dict(evidence={"post_hit_" + tag + "_initial": initial})
     base = dict(initial_sha256={}, inputs={"fresh": "h1_labels"})
     start = dict(arms={k: dict(fresh_sha256=k) for k in fresh.FILES})
     tr = dict(
@@ -223,12 +266,12 @@ def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch):
         initial_plan=initial["plan"],
         initial_sha256={},
         fresh_sha256={k: k for k in fresh.FILES},
-        post_hit_recipe=fresh.recipe(),
+        post_hit_recipe=fresh.recipe(touch=touch),
     )
 
     def receipt(policy, goal, role, refs):
-        assert role in ("h1freshw", "h1freshc")
-        cold = role == "h1freshc"
+        assert role in roles
+        cold = role == roles[1]
         parent = "warm" if cold else initial["result"]
         state = dict(checkpoint_sha256="two", final_sha256="four", cursor=4)
         fold = dict(state, steps=[3, 4] if cold else [1, 2, 3, 4])
@@ -247,11 +290,15 @@ def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch):
         )
 
     monkeypatch.setattr(plan, "receipt", receipt)
-    args = {}, goal, base, start, [], fresh.recipe(True)
-    assert plan.require_mechanics(*args, h1=True) == "cold"
-    tr["initial_plan"] = "m5_plan"
+    args = {}, goal, base, start, []
+    options = dict(h1=not touch, touch=touch)
+    fit = fresh.recipe(True, touch=touch)
+    assert plan.require_mechanics(*args, fit, **options) == "cold"
     with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
-        plan.require_mechanics(*args, h1=True)
+        plan.require_mechanics(*args, fresh.recipe(True, touch=not touch), **options)
+    tr["initial_plan"] = "h1_plan" if touch else "m5_plan"
+    with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
+        plan.require_mechanics(*args, fit, **options)
 
 
 def test_epoch_reference_requires_the_correct_year_and_final_checkpoint():
@@ -323,7 +370,8 @@ def test_large_fresh_gradient_cannot_rescale_the_original_adam_step():
     )
 
 
-def test_exact_dropout_control_and_cold_replay(monkeypatch):
+@pytest.mark.parametrize("touch", [False, True], ids=["first", "touch"])
+def test_exact_dropout_control_and_cold_replay(monkeypatch, touch):
     torch.manual_seed(1284)
     batches = w.batches
 
@@ -333,17 +381,27 @@ def test_exact_dropout_control_and_cold_replay(monkeypatch):
     monkeypatch.setattr(w, "batches", cpu)
     model = initial()
     old = {"sequence": model}, {"sequence": w.optimizer(model)}
-    counts = torch.tensor([3, 1])
+    counts = torch.tensor([[3, 1], [2, 2]] if touch else [3, 1])
     start = torch.get_rng_state()
     warm = fresh.branch(copy.deepcopy(model), counts)
     assert torch.equal(start, torch.get_rng_state())
-    tr = dict(post_hit_recipe=fresh.recipe())
+    with pytest.raises(ValueError, match="FRESH_PAIR"):
+        w.manifest(*warm, 0, dict(post_hit_recipe=fresh.recipe(touch=not touch)))
+    tr = dict(post_hit_recipe=fresh.recipe(touch=touch))
     prior = dict(post_hit_recipe=post.recipe())
     history = []
     for cursor, n in enumerate((33, 33, 33, 28), 1):
         provider, pack, y, clock = synthetic(n, cursor)
         del pack["values"]
-        side = torch.arange(n) % 3 - 1
+        if touch:
+            labels = torch.tensor(
+                [[-1, -1], [0, 0], [1, 0], [0, 1], [1, 1]], dtype=torch.int8
+            )
+            codes = torch.tensor([0, 1, 2, 2, 3, 4, 4])[torch.arange(n) % 7]
+            side = labels[codes]
+        else:
+            codes = torch.arange(n) % 3
+            side = codes - 1
         data = provider, pack, (*y, side), clock
         start = torch.get_rng_state()
         control = post.update(*old, (provider, pack, y, clock), cursor, 0, n)
@@ -360,8 +418,13 @@ def test_exact_dropout_control_and_cold_replay(monkeypatch):
         fresh.check_step(step, dict(control, **meta))
         with pytest.raises(ValueError, match="FRESH_HISTORICAL_STEP"):
             fresh.check_step(step, dict(control, **meta, cursor=cursor + 1))
-        assert row["fresh_support"] == torch.bincount(side + 1).tolist()
+        assert row["fresh_support"] == torch.bincount(codes).tolist()
         heads = row["fresh"]
+        if touch and cursor == 1:
+            error = side[codes > 0] - torch.tensor([0.25, 0.5])
+            assert heads["sequence"]["loss"] == pytest.approx(
+                error.square().sum().item() / 512
+            )
         assert heads["control_sequence"]["hidden_norm"] == 0
         assert (heads["sequence"]["hidden_norm"] > 0) == (cursor > 1)
         if cursor == 3:
@@ -376,7 +439,7 @@ def test_exact_dropout_control_and_cold_replay(monkeypatch):
             history.append((data, cursor, n, row))
     final = w.digest(state)
 
-    epoch = dict(post_hit_recipe=fresh.recipe(True))
+    epoch = dict(post_hit_recipe=fresh.recipe(True, touch=touch))
     prior_epoch = dict(post_hit_recipe=plan.fold.recipe(True, cut=2022))
     control_sha = w.digest(w.snapshot(*old, 4, prior_epoch))
     ref = dict(
