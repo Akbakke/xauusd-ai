@@ -88,6 +88,14 @@ ett godt vindu. Lås kandidaten og referansene før én urørt bekreftelse
 utenfor forseglet TEST. Historikk kan aldri garantere alle framtidige
 regimer.
 
+## Operatørpresisering 24.12.2026 om døgnrutinen
+
+Start gx1-3090 på nytt ved første sikre jobbgrense etter 24 timer
+siden siste fysiske oppstart. Behold sikkerhetskravene og den felles
+reservasjonen nedenfor. Avbryt aldri en aktiv jobb for døgnrutinen.
+Push ferdig, testet kode og oppdatert overlevering til work/gx1-current.
+Kontroller at GitHub har samme commit. Ingen rådata, nøkler eller vekter.
+
 ## Operatørvedtak 21.12.2026 om døgnsgrense og kontrollert kø
 
 Maksimalt én planlagt fysisk GX1-omstart per rullerende 24 timer på

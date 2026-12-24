@@ -13,7 +13,10 @@ PLAN, QUALIFICATION, RUNTIME = (
     baseline.initial.ten.run.side(NAME, k)
     for k in ("PLAN", "SOURCE_QUALIFICATION", "RUNTIME")
 )
-PARENT = dict(path=str(prev.ROOT / "TERMINAL.json"), sha256=None)
+PARENT = dict(
+    path=str(prev.ROOT / "TERMINAL.json"),
+    sha256="c52af8c667d4839332f1a8b99c8e85bcdf70cf75ed2b2c8cc5516382197b8d4e",
+)
 
 
 def protocol():

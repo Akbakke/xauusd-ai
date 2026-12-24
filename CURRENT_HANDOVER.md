@@ -12,6 +12,14 @@ Se [GX1-reglene](GX1_RULES.md) og `paired_path_goal.automatic_offline`.
 Lukket treningsport mellom jobbene bevarer fullmakten. Hver kjøring
 skal ha en egen kvalifisert plan. TEST forblir forseglet.
 
+**Døgnrutine fra 24.12.** Start treningsverten gx1-3090 på nytt ved
+første trygge jobbgrense etter 24 timer siden fysisk Windows-oppstart.
+Bruk reglene om full tomgang, felles reservasjon og ikke-tvungen
+omstart. Verifiser Windows og WSL, kilde og bevis før neste jobb.
+Ingen tvang eller gjentatt forsøk på brukt reservasjon. Push ferdig
+kode, overlevering og aggregater til work/gx1-current, kontroller mot
+GitHub. Ingen rådata, vekter eller hemmeligheter.
+
 ### Sammendrag til neste agent
 
 **Status ved overlevering.** Ingen aktiv eller klargjort jobb.
@@ -32,16 +40,17 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1TOUCH23R 001 ved 1,00 H1-ATR ble stoppet
-av maskinvakten ved manglende telemetri. Stoppkvitteringen er arkivert.
-Brukeren vil starte på nytt med lavere grenser. 1,00-serien er lukket
-uten samlet resultat. Ikke start H1TOUCH24R eller bruk delvektene.
+**Nyeste kontroll.** [H1_T75 001](gx1/audit/native_m5_post_hit_h1_t75_v1.py)
+besto på alle tre treningsdeler. Samme 202 977 komplette vinduer
+på største del. 82 415 med treff ved 0,75 mot 50 211 ved 1,00.
+Begge retninger forekommer oftere. Ingen tapt dekning eller endret
+definisjon av ro. Foreløpig bare fasit og tapsfunksjon.
 
-**Neste kontroll.** [H1_T75 001](gx1/audit/native_m5_post_hit_h1_t75_v1.py)
-ved ±0,75 H1-ATR fra hver M5-sluttkurs. Bare avstanden endres.
-Kontroller 1,00 og 0,75 samtidig på de tre tidligere TRAIN-delene.
-Egen INITIAL, WARM og COLD før trening fra opprinnelige starter.
-Krev senere at begge prognosene tilfører retning utover aktivitet.
+**Neste kontroll.** [H1_T75_INITIAL](gx1/audit/native_m5_post_hit_h1_t75_initial_v1.py)
+med nye grunnrater på alle tre fryste starter. Fysisk omstart av
+gx1-3090 ved sikker grense før WARM. Kvalifiser WARM og COLD med den
+nye fasiten. Gjennomfør deretter matchet trening fra original start.
+Ingen delvekter fra 1,00, ingen utvelgelse, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -93,6 +102,23 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Større dekning med 0,75 H1-ATR
+
+På 202 977 komplette timer fra 2021–2023 brukt i største TRAIN-del,
+uendret M5-sluttkurs, H1-klokke og bane de neste tolv M5. Tallene
+er overlappende vinduer, ikke uavhengige hendelser.
+
+| Avstand | Kun OPP | Kun NED | Begge | Ingen | Samme første M5 | Entydig første |
+|---|---:|---:|---:|---:|---:|---:|
+| 1,00 | 23 447 | 24 865 | 1 899 | 152 766 | 196 | 50 015 |
+| 0,75 | 38 198 | 39 499 | 4 718 | 120 562 | 269 | 82 146 |
+
+I begge tilfeller 31 023 lokalt rolige og 9 443 utelatte ufullstendige.
+Alle gamle treff finnes ved ny grense senest samme stolpe. Nytt
+første treff kan ha annen side. 48 tester og én lesing av kilden
+for 424 746 besøk og 1 661 partier. Kilde `2bd1c6e22`, SOURCE 506,
+FINAL 6, 28,2 s. Se `post_hit_h1_t75`.
 
 ### Justerte grenser for den neste timen
 

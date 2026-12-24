@@ -74,12 +74,16 @@ H1_FRESH = ("h1freshw", "h1freshc")
 ROLES.update(zip(H1_FRESH, boot.H1_FRESH, strict=True))
 H1_TOUCH = ("h1touchw", "h1touchc")
 ROLES.update(zip(H1_TOUCH, boot.H1_TOUCH, strict=True))
+H1_T75 = ("h1t75w", "h1t75c")
+ROLES.update(zip(H1_T75, boot.H1_T75, strict=True))
 FRESH_FIT = ("fresh23r", "fresh24r")
 ROLES.update(zip(FRESH_FIT, boot.FRESH_FIT, strict=True))
 H1_FRESH_FIT = ("h1fresh23r", "h1fresh24r")
 ROLES.update(zip(H1_FRESH_FIT, boot.H1_FRESH_FIT, strict=True))
 H1_TOUCH_FIT = ("h1touch23r", "h1touch24r")
 ROLES.update(zip(H1_TOUCH_FIT, boot.H1_TOUCH_FIT, strict=True))
+H1_T75_FIT = ("h1t7523r", "h1t7524r")
+ROLES.update(zip(H1_T75_FIT, boot.H1_T75_FIT, strict=True))
 LIMITS = cuda.timing.GUARD_LIMITS
 PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 
@@ -89,7 +93,7 @@ def limits(role):
     need(role in ROLES, "REGISTERED_TRAINER")
     if role in ("tresume", "f22r", "s22r"):
         return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
-    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT):
+    if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
     return LIMITS
 
@@ -259,7 +263,7 @@ def qualified(ctx):
 
 
 def make(role):
-    if role in FRESH + H1_FRESH + H1_TOUCH + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT:
+    if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT:
         from gx1.audit import native_m5_post_hit_fresh_plan_v1 as fresh_plan
         return fresh_plan.make(role)
     if role in ("sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal"):
@@ -408,9 +412,9 @@ def gate(policy, p, binding, active):
         is policy["training_enabled"]
         is active
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT))
+        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT))
+        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -547,7 +551,7 @@ def run(binding, role, dry):
     signal.alarm(limits(role)["MODEL_MAX_WALL_SECONDS"])
     try:
         guard["enabled"] = True
-        if role in FRESH + H1_FRESH + H1_TOUCH + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT:
+        if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT:
             from gx1.audit import native_m5_post_hit_fresh_training_v1 as fresh
             out = fresh.measure(p, guard)
         elif role in ("rread", "h1read", "h1cal"):
@@ -599,7 +603,7 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (2 if role in FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT else 6 if role in FRESH + H1_FRESH + H1_TOUCH else 24 if role in ("rread", "h1read") else 6 if role in ("mread", "h1cal") else 3 if role == "difit" else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and out["optimizer_updates"] == (2 if role in FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT else 6 if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 else 24 if role in ("rread", "h1read") else 6 if role in ("mread", "h1cal") else 3 if role == "difit" else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -697,7 +701,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in FRESH + H1_FRESH + H1_TOUCH + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal"):
+        if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal"):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)

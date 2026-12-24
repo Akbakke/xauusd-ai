@@ -18,12 +18,26 @@ FILES = {key: f"FRESH_{key[:4]}.npz" for key in initial.CONTROLS}
 
 EPOCHS = {"fresh23r": ("2022_recent", "2023_recent"), "fresh24r": ("2024_recent",)}
 BUDGET = {"fresh23r": 830, "fresh24r": 831}
+GROUPS = {
+    "fresh": (fold.run.FRESH, fold.run.FRESH_FIT),
+    "h1": (fold.run.H1_FRESH, fold.run.H1_FRESH_FIT),
+    "h1_touch": (fold.run.H1_TOUCH, fold.run.H1_TOUCH_FIT),
+    "h1_t75": (fold.run.H1_T75, fold.run.H1_T75_FIT),
+}
 # The original scorer iterates EPOCHS for M5 only.
-FIT_EPOCHS = EPOCHS.copy()
-for roles in (fold.run.H1_FRESH_FIT, fold.run.H1_TOUCH_FIT):
+FIT_EPOCHS = {}
+for _, roles in GROUPS.values():
     for alias, original in zip(roles, EPOCHS, strict=True):
         FIT_EPOCHS[alias] = EPOCHS[original]
         BUDGET[alias] = BUDGET[original]
+
+
+def group(role):
+    matches = [
+        (tag, pair, fits) for tag, (pair, fits) in GROUPS.items() if role in pair + fits
+    ]
+    need(len(matches) == 1, "FRESH_ROLE")
+    return matches[0]
 
 
 def checkpoint(key, year=None):
@@ -414,14 +428,9 @@ def run_fold(p, guard, key, model, baseline, previous, outputs, partition):
 
 def measure(p, guard):
     role, tr = p["role"], p["trajectory"]
-    touch = role in fold.run.H1_TOUCH + fold.run.H1_TOUCH_FIT
-    if touch:
-        warm, cold_role = fold.run.H1_TOUCH
-    elif role in fold.run.H1_FRESH + fold.run.H1_FRESH_FIT:
-        warm, cold_role = fold.run.H1_FRESH
-    else:
-        warm, cold_role = fold.run.FRESH
-    cold, full = role == cold_role, role in FIT_EPOCHS
+    tag, (warm, cold_role), fits = group(role)
+    touch = tag in ("h1_touch", "h1_t75")
+    cold, full = role == cold_role, role in fits
     keys = FIT_EPOCHS.get(role, tuple(FILES))
     budget = BUDGET[role] if full else 2 if cold else 4
     need(

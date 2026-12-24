@@ -31,6 +31,10 @@ w = post.w
         "h1touchc",
         "h1touch23r",
         "h1touch24r",
+        "h1t75w",
+        "h1t75c",
+        "h1t7523r",
+        "h1t7524r",
     ],
 )
 def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
@@ -66,6 +70,16 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             for k in ("W", "C", "23R", "24R")
         ]
     )
+    assert run.H1_T75 == ("h1t75w", "h1t75c")
+    assert run.H1_T75_FIT == ("h1t7523r", "h1t7524r")
+    assert (
+        [run.ROLES[k] for k in run.H1_T75 + run.H1_T75_FIT]
+        == list(run.boot.H1_T75) + list(run.boot.H1_T75_FIT)
+        == [
+            f"M5_FIRST_PASSAGE_H1T75{k}_20261224_001"
+            for k in ("W", "C", "23R", "24R")
+        ]
+    )
     path = str(run.side(run.ROLES[role], "PLAN"))
     ref = dict(path=path, sha256="1" * 64)
     prefix = run.PREFIX
@@ -89,6 +103,8 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
             run.H1_FRESH_FIT,
             run.H1_TOUCH,
             run.H1_TOUCH_FIT,
+            run.H1_T75,
+            run.H1_T75_FIT,
         )
         if role in g
     )
@@ -108,17 +124,22 @@ def test_fresh_route_cannot_swap_roles_or_skip_preflight(role):
         ("freshc", "freshw", "h1freshw"),
         ("h1freshc", "h1freshw", "freshw"),
         ("h1touchc", "h1touchw", "h1freshw"),
+        ("h1t75c", "h1t75w", "h1touchw"),
     ],
 )
 def test_cold_requires_all_three_warm_checkpoints(
     monkeypatch, tmp_path, cold, warm, other
 ):
     from gx1.audit import native_m5_post_hit_h1_initial_v1 as h1
+    from gx1.audit import native_m5_post_hit_h1_t75_initial_v1 as t75
     from gx1.audit import native_m5_post_hit_h1_touch_initial_v1 as touch
 
     monkeypatch.setattr(plan.h, "EVIDENCE", tmp_path)
     plans = dict(
-        freshw=str(plan.initial.PLAN), h1freshw=str(h1.PLAN), h1touchw=str(touch.PLAN)
+        freshw=str(plan.initial.PLAN),
+        h1freshw=str(h1.PLAN),
+        h1touchw=str(touch.PLAN),
+        h1t75w=str(t75.PLAN),
     )
     root = tmp_path / run.ROLES[warm]
     root.mkdir()
@@ -128,7 +149,8 @@ def test_cold_requires_all_three_warm_checkpoints(
         files[name] = plan.h.file_ref(root / name)
     assert len(files) == 3
     trajectory = dict(
-        post_hit_recipe=fresh.recipe(touch=warm == "h1touchw"), initial_plan=plans[warm]
+        post_hit_recipe=fresh.recipe(touch=warm in ("h1touchw", "h1t75w")),
+        initial_plan=plans[warm],
     )
     outputs = {k: dict(arrays=v) for k, v in files.items()}
     prior = dict(
@@ -195,6 +217,8 @@ def test_single_epoch_keeps_the_rehearsed_method(touch):
         ("h1fresh24r", (2024,), 831),
         ("h1touch23r", (2022, 2023), 830),
         ("h1touch24r", (2024,), 831),
+        ("h1t7523r", (2022, 2023), 830),
+        ("h1t7524r", (2024,), 831),
     ],
 )
 def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
@@ -229,7 +253,9 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
     with pytest.raises(ValueError, match="FRESH_CHECKPOINT_YEAR"):
         fresh.checkpoint(keys[-1], cuts[-1])
     tr = dict(
-        post_hit_recipe=fresh.recipe(True, touch=role in run.H1_TOUCH_FIT),
+        post_hit_recipe=fresh.recipe(
+            True, touch=role in run.H1_TOUCH_FIT + run.H1_T75_FIT
+        ),
         initial_sha256={},
         visits=keys,
         controls=keys,
@@ -253,10 +279,18 @@ def test_single_epoch_has_exact_fold_inputs_and_boundaries(role, cuts, budget):
         plan.fit_files(role, base)
 
 
-@pytest.mark.parametrize("touch", [False, True], ids=["first", "touch"])
-def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch, touch):
-    tag = "h1_touch" if touch else "h1"
-    roles = run.H1_TOUCH if touch else run.H1_FRESH
+@pytest.mark.parametrize(
+    "variant, tag, roles, other",
+    [
+        ("h1", "h1", run.H1_FRESH, "m5"),
+        ("touch", "h1_touch", run.H1_TOUCH, "h1"),
+        ("t75", "h1_t75", run.H1_T75, "h1_touch"),
+    ],
+)
+def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(
+    monkeypatch, variant, tag, roles, other
+):
+    touch = variant in ("touch", "t75")
     initial = dict(plan=tag + "_plan", result=tag + "_start")
     goal = dict(evidence={"post_hit_" + tag + "_initial": initial})
     base = dict(initial_sha256={}, inputs={"fresh": "h1_labels"})
@@ -291,14 +325,19 @@ def test_h1_fit_requires_its_own_initial_and_exact_rehearsal(monkeypatch, touch)
 
     monkeypatch.setattr(plan, "receipt", receipt)
     args = {}, goal, base, start, []
-    options = dict(h1=not touch, touch=touch)
+    options = {variant: True}
     fit = fresh.recipe(True, touch=touch)
     assert plan.require_mechanics(*args, fit, **options) == "cold"
     with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
         plan.require_mechanics(*args, fresh.recipe(True, touch=not touch), **options)
-    tr["initial_plan"] = "h1_plan" if touch else "m5_plan"
-    with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
-        plan.require_mechanics(*args, fit, **options)
+    if variant == "t75":
+        with pytest.raises(ValueError, match="FRESH_ROLE"):
+            plan.require_mechanics(*args, fit, touch=True, t75=True)
+    for key, suffix in (("initial_plan", "_plan"), ("initial_result", "_start")):
+        tr[key] = other + suffix
+        with pytest.raises(ValueError, match="FRESH_REHEARSAL"):
+            plan.require_mechanics(*args, fit, **options)
+        tr[key] = tag + suffix
 
 
 def test_epoch_reference_requires_the_correct_year_and_final_checkpoint():

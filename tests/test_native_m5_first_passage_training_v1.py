@@ -108,7 +108,7 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
 
     for call in (args, args + ["--preflight"]):
         ret = run(call)
-        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r") else "900 870"
+        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
     if role == "h1cal":
         for name in (r.boot.H1CAL_001, r.boot.H1CAL_002, r.boot.H1CAL_003):
@@ -126,7 +126,7 @@ def test_binding(role):
     name = r.ROLES[role]
     key = name.lower()
     b = {"path": str(r.side(name, "PLAN")), "sha256": "a" * 64}
-    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r"))
+    plan = dict(name=name, role=role, previous_terminal={"path": "x"}, full_epoch=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r"))
     lane = dict(
         plan=b,
         state="ACTIVE",
@@ -134,7 +134,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r"),
         TEST_authorized=False,
     )
     x = dict(
@@ -148,7 +148,7 @@ def test_binding(role):
     p = dict.fromkeys(r.h.FLAGS, False)
     p.update(
         training_enabled=True,
-        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r"),
+        full_epoch_training_allowed=role in ("pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r"),
         tf32_allowed=False,
         current_work=dict(x, direction_low_adverse_work=n),
     )
@@ -157,7 +157,7 @@ def test_binding(role):
     for k in ["training_enabled", "full_epoch_training_allowed", "tf32_allowed"]:
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate({**p, k: not p[k]}, plan, b, True)
-    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r"):
+    if role in ("rread", "h1read", "h1cal", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r"):
         lane["research_fit_authorized"] = False
         with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
             r.gate(p, plan, b, True)
@@ -165,6 +165,40 @@ def test_binding(role):
     lane["remaining_invocations"] = 0
     with pytest.raises(ValueError, match="EXACT_PAIRED_ADMISSION"):
         r.gate(p, plan, b, True)
+
+
+def test_t75_reboots_after_stop_and_only_shares_warm(monkeypatch):
+    b = r.boot
+    old = b.BootContext(b.H1_TOUCH_FIT[0], {}, {}, "", {"old": True})
+    warm = b.BootContext(b.H1_T75[0], {"initial": True}, {"old": True}, "")
+    stop = dict(status="FAILED_CONSUMED", exit_code=75, reason="telemetry_unavailable",
+                boot_proof=warm.previous_boot, remaining_invocations=0, relaunch_allowed=False,
+                worker_terminal_present=False, worker_result_present=False, test_data_used=False,
+                TEST_authorized=False)
+    monkeypatch.setattr(b.host, "read", lambda ref: stop)
+    assert b._t75_origin(old, {}, warm.previous_boot, dict(name=old.name)) is None
+    stop["worker_result_present"] = True
+    with pytest.raises(ValueError, match="T75_GUARD_STOP"):
+        b._t75_origin(old, {}, warm.previous_boot, dict(name=old.name))
+
+    scope = dict(previous_terminal=warm.previous_terminal, previous_boot=warm.previous_boot,
+                 physical_reboot_authorized=True)
+    proof = dict(name=warm.name, dispatch=warm.dispatch_path, scope=warm.scope_path, after="new")
+    plan = dict(previous_terminal=warm.previous_terminal)
+    monkeypatch.setattr(b.host, "file_ref", lambda path: path)
+    monkeypatch.setattr(b.host, "read", lambda ref, *args: scope if args else
+                        proof if ref == warm.post_path else dict(after="old"))
+    monkeypatch.setattr(b.host, "advances", lambda old, new: (old, new) == ("old", "new"))
+    shared = b._t75_origin(warm, plan, warm.post_path, proof)
+    assert shared == dict(observation=warm.post_path, dispatch=warm.dispatch_path)
+    with pytest.raises(ValueError, match="T75_NEW_BOOT"):
+        b._t75_origin(warm, plan, warm.post_path, dict(proof, after="old"))
+    cold = b.BootContext(b.H1_T75[1], {"warm": True}, {}, "", shared)
+    prior = dict(previous_terminal=cold.previous_terminal)
+    same = dict(proof, name=cold.name)
+    assert b._t75_origin(cold, prior, cold.post_path, same) == shared
+    with pytest.raises(ValueError, match="T75_WARM_BOOT"):
+        b._t75_origin(cold, prior, cold.post_path, dict(same, dispatch=old.dispatch_path))
 
 
 def test_schedule():
