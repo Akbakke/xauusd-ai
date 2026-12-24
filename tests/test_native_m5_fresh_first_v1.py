@@ -207,19 +207,21 @@ def test_fresh_touch_rejects_missing_class_partial_mask_and_bad_observations():
 def test_t75_exact_endpoints_same_bar_and_incomplete_clock():
     import numpy as np
     from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1
+    from gx1.audit import native_m5_post_hit_h1_t75_v1 as t75
     from tests.test_native_m5_rolling_hour_v1 import B, path
 
     t, prices = path(65)
     rows = np.arange(0, 65, 13)
     atr = np.full(len(t), 2.0)
     prices[1, 1], prices[12, 2] = 101.5, 98.5
+    prices[14, 1] = 100.875  # Quiet at half the full ATR, not half the scaled ATR.
     prices[26, 1] = 102.0  # +65 for the quiet row, issue bar for the next.
     atr[26] = 4.0
     prices[29, 1:3] = [103.0, 97.0]
     prices[51, 2] = 98.0
     prices[53, 1] = 102.0
     t[54:] += B
-    cutoff = int(t[-1] + B)
+    cutoff = int(t[rows[-1]] + 289 * B)
     z = h1.old.task.targets(t, prices, rows, atr[rows], cutoff=cutoff)
     args = t, prices, rows, atr, cutoff
     labels, audit = h1.t75(*args, z)
@@ -227,7 +229,15 @@ def test_t75_exact_endpoints_same_bar_and_incomplete_clock():
     assert audit["full_states"] == [1, 0, 1, 1, 0, 1]
     assert audit["added_up"] == audit["added_down"] == audit["added_either"] == 2
     assert audit["unique_first"] == 2 and audit["incomplete"] == 1
-    assert z["first"][0].tolist() == [0, 0]
+    new, report = t75.retarget(*args, z)
+    assert report["target_sha256"] == audit["target_sha256"]
+    assert new["first"][0].tolist() == [1, 12] and z["first"][0].tolist() == [0, 0]
+    assert (report["full"], report["incomplete"], report["quiet"]) == (4, 1, 1)
+    assert (report["up"], report["down"], report["both"], report["neither"]) == (2, 3, 2, 1)
+    assert (report["up_down"], report["down_up"], report["ambiguous"]) == (1, 0, 1)
+    assert (report["delta_unique"], report["delta_ambiguous"], report["delta_both"]) == (1, 1, 2)
+    with pytest.raises(ValueError, match="T75_MATURITY"):
+        t75.retarget(t, prices, rows, atr, cutoff - B, z)
     z["first"][3, 1] = 11
     with pytest.raises(ValueError, match="TOUCH75_INCLUSION"):
         h1.t75(*args, z)
@@ -235,3 +245,34 @@ def test_t75_exact_endpoints_same_bar_and_incomplete_clock():
     z["seen"][0, 0] = False
     with pytest.raises(ValueError, match="TOUCH75_COVERAGE"):
         h1.t75(*args, z)
+
+
+def test_t75_reissues_require_two_strict_signs_and_never_cross_years():
+    import numpy as np
+    from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
+    from gx1.audit import native_m5_post_hit_h1_t75_v1 as t75
+
+    years = ("2022", "2023", "2024")
+    issue = np.arange(5) * h1.score.hour.task.BAR
+    z = dict(
+        first=np.array([[1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]),
+        state=np.array([1, 2, 1, 5, 2]),
+        seen=np.ones((5, 12), bool),
+    )
+    logits = np.zeros((5, 2, 2))
+    logits[0, 0] = [2, 1]
+    logits[:3, 1] = [[-1, -2], [1, 2], [2, 1]]
+    pairs = t75.rolling_pairs(
+        dict.fromkeys(years, dict(issue=issue)),
+        dict.fromkeys(years, logits),
+        dict.fromkeys(years, z),
+    )["2024"]
+    assert h1.check_pairs(pairs, dict(up=2, down=2))
+    up, down = pairs["up_down"], pairs["down_up"]
+    assert (up["opposite_touch"], up["opposite_first"], down["in_year"]) == (2, 1, 1)
+    assert up["control"] == dict(first=1, second=0, both=0)
+    assert down["control"] == dict(first=0, second=0, both=0)
+    assert up["shared"]["both"] == down["shared"]["both"] == 1
+    up["opposite_touch"] = 0
+    with pytest.raises(ValueError, match="H1_PAIR_COUNTS"):
+        h1.check_pairs(pairs, dict(up=2, down=2))

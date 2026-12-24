@@ -65,7 +65,13 @@ def protocol():
 def _campaign(job):
     if job is None:
         return sys.modules[__name__], fit.run.FRESH_FIT, "fresh"
+    if tuple(job.TERMINALS) == fit.run.H1_T75_FIT:
+        return job, fit.run.H1_T75_FIT, "h1_t75"
     return job, fit.run.H1_FRESH_FIT, "h1"
+
+
+def _gate(tag):
+    return tag + ("_fit_gate" if tag == "h1_t75" else "_first_gate")
 
 
 def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
@@ -84,9 +90,9 @@ def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
             and result["full_epoch"]
             and not result["selection"]
             and not result["scaling_authorized"]
-            and tr["post_hit_recipe"] == train.recipe(True)
+            and tr["post_hit_recipe"] == train.recipe(True, touch=tag == "h1_t75")
             and tr["evaluation"]
-            == goal["direction_program"]["decade"][tag + "_first_gate"]
+            == goal["direction_program"]["decade"][_gate(tag)]
             and tr["initial_result"] == ev["post_hit_" + tag + "_initial"]["result"]
             and result["cursor"] == plan["updates_per_arm"] == train.BUDGET[role]
             and result["optimizer_updates"] == 2 * result["cursor"]
@@ -154,7 +160,7 @@ def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
                 train=record["plan"],
                 result_fit=record["result"],
                 checkpoint=file,
-                prior=plan["pages"][key]["prior_up"],
+                prior=plan["pages"][key]["prior" if tag == "h1_t75" else "prior_up"],
             )
             evidence.append(arm["result"])
     return base
@@ -218,7 +224,7 @@ def plan(*, job=None):
             for k in ("physical_windows_boot_id", "wsl_boot_id")
         )
         and q["first_comparison"] == program["first_comparison"]
-        and q["evaluation"] == program["decade"][tag + "_first_gate"]
+        and q["evaluation"] == program["decade"][_gate(tag)]
         and program["decade"]["one_epoch_gate"] == fit.ten.evaluation()
         and work["latest_terminal"] == parent["terminal"] == owner.PARENT
         and not program["launch_authority"]
@@ -325,7 +331,8 @@ def restore(p, guard, provider, key):
     start = read(plan["starts"])["starts"][name]
     model, before = pair.init.cold.restore(plan, name, start, guard, provider)
     page = plan["pages"][key]
-    models, opts = train.branch(model, torch.tensor([page["down"], page["up"]]))
+    counts = page["counts"] if "counts" in page else [page["down"], page["up"]]
+    models, opts = train.branch(model, torch.tensor(counts))
     tr, cursor = plan["trajectory"], result["folds"][name]["cursor"]
     need(
         w.digest(before) == tr["initial_sha256"][name]
@@ -371,7 +378,9 @@ def forecast(model, provider, rows, clock, *, shared):
     data["fresh"] = np.concatenate(chunks)
     need(
         len(chunks) == n
-        and data["fresh"].shape == rows.shape
+        and data["fresh"].shape == (
+            (len(rows), 2) if isinstance(model.readout.fresh, train.fresh.FreshTouch) else rows.shape
+        )
         and np.isfinite(data["fresh"]).all(),
         "FRESH_SCORE_LOGITS",
     )
@@ -408,8 +417,8 @@ def preserve(pages, months, holm):
     )
 
 
-def decision(fresh, preservation):
-    primary = metrics.decision(fresh["pages"], fresh["months"], fresh["bounds"])
+def decision(fresh, preservation, evaluator=metrics):
+    primary = evaluator.decision(fresh["pages"], fresh["months"], fresh["bounds"])
     need(fresh["decision"] == primary, "FRESH_SCORE_DECISION")
     stops = primary["stops"] + ["original_" + k for k in preservation["stops"]]
     missing = primary["missing"] + preservation["missing"]
@@ -421,7 +430,8 @@ def decision(fresh, preservation):
 
 
 def check_result(out, p, *, job=None):
-    owner, _, _ = _campaign(job)
+    owner, _, tag = _campaign(job)
+    evaluator = job.metrics if tag == "h1_t75" else metrics
     pages, fresh = out["pages"], out["fresh"]
     if job is not None:
         need(
@@ -446,7 +456,7 @@ def check_result(out, p, *, job=None):
         )
         and out["holm"]["family"] == 1000
         and out["preservation"] == preserve(pages, out["months"], out["holm"])
-        and out["decision"] == decision(fresh, out["preservation"])
+        and out["decision"] == decision(fresh, out["preservation"], evaluator)
         and 0 < out["cuda_peak_reserved_bytes"] <= cuda.core.LARGER_VRAM_MAX
         and not any(
             out[k]
@@ -554,7 +564,8 @@ def predict(p, guard, provider):
 
 @torch.no_grad()
 def measure(p, guard, *, job=None):
-    owner, _, _ = _campaign(job)
+    owner, _, tag = _campaign(job)
+    evaluator = job.metrics if tag == "h1_t75" else metrics
     need(
         p["protocol"] == owner.protocol()
         and p["output_names"] == list(owner.FILES)
@@ -570,6 +581,8 @@ def measure(p, guard, *, job=None):
     if job is not None:
         scale = job.scale.checked_h1(t, prices)
         atr, m5_hashes = scale[0], {}
+    if tag == "h1_t75":
+        reduced = {}
     labels = read(p["label_result"])["years"]
     arrays, masks, outputs, logits, targets, moves, priors, hashes = (
         {},
@@ -619,6 +632,10 @@ def measure(p, guard, *, job=None):
         targets[key] = hour.task.targets(t, prices, rows, atr[rows], cutoff=int(stop))
         hashes[key] = w.digest(targets[key])
         need(hashes[key] == p["frozen_targets"][key], "FRESH_SCORE_TARGET:" + key)
+        if tag == "h1_t75":
+            targets[key], reduced[key] = job.paths.retarget(
+                t, prices, rows, atr, int(stop), targets[key]
+            )
         moves[key] = rolling.previous_move(issue, rows, prices, atr)
         priors[key] = entry["prior"]
         data = dict(
@@ -636,7 +653,7 @@ def measure(p, guard, *, job=None):
         item = outputs[file] = a.save(p, file, data)
         back = a.load_named(item["arrays"], guard, KEYS)
         need(w.digest(back) == w.digest(data), "FRESH_SCORE_READBACK")
-        logits[key] = np.column_stack((back["control_fresh"], back["shared_fresh"]))
+        logits[key] = np.stack((back["control_fresh"], back["shared_fresh"]), axis=1)
         # The original comparison takes the candidate in its history slot.
         arrays[key] = dict(
             frozen,
@@ -659,12 +676,12 @@ def measure(p, guard, *, job=None):
     )
     original = old.compare(arrays, masks)
     preservation = preserve(original["pages"], original["months"], original["holm"])
-    fresh = metrics.evaluate(arrays, masks, logits, targets, moves, priors)
+    fresh = evaluator.evaluate(arrays, masks, logits, targets, moves, priors)
     out = dict(
         original,
         fresh=fresh,
         preservation=preservation,
-        decision=decision(fresh, preservation),
+        decision=decision(fresh, preservation, evaluator),
         panel_keys=ARMS,
         outputs=outputs,
         tails=tails,
@@ -686,5 +703,7 @@ def measure(p, guard, *, job=None):
     if job is not None:
         out["m5_target_sha256"] = m5_hashes
         out["rolling_pairs"] = job.rolling_pairs(arrays, logits, targets)
+    if tag == "h1_t75":
+        out["reduced"] = reduced
     owner.check_result(out, p)
     return out

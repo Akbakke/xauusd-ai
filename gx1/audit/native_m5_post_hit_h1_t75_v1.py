@@ -9,6 +9,8 @@ from gx1.contracts.native_m5_direction_io_firewall_v1 import (
 if __name__ == "__main__":
     FIREWALL = install_native_m5_direction_io_firewall()
 
+import numpy as np
+
 from gx1.audit import native_m5_post_hit_h1_touch_v1 as touch
 
 h, ref, read, need, diag, boot = (
@@ -149,6 +151,59 @@ def plan():
             *pl["evidence"],
         ],
     )
+
+
+def retarget(t, prices, rows, atr, cutoff, old):
+    """Retain the original 24-hour purge and quiet scale on later TRAIN issues."""
+    need(t[rows[-1]] + touch.old.moves.decade.DAY < cutoff, "T75_MATURITY")
+    z, audit = touch.base.t75(t, prices, rows, atr, cutoff, old, return_targets=True)
+    full = z["seen"].all(1)
+    i = rows[full]
+    bars = i[:, None] + np.arange(1, 13)
+    high = np.maximum(prices[i, 3], prices[bars, 1].max(1))
+    low = np.minimum(prices[i, 3], prices[bars, 2].min(1))
+    quiet = (high - low) < 0.5 * atr[i]
+    prior = old["state"][full]
+    need(
+        np.all(prior[quiet] == 0) and np.all(z["state"][full][quiet] == 0),
+        "T75_QUIET",
+    )
+    neither, u, d, ud, du, same = audit["full_states"]
+    both = ud + du + same
+    unique = audit["unique_first"]
+    return z, dict(
+        target_sha256=audit["target_sha256"],
+        full=len(i),
+        incomplete=audit["incomplete"],
+        unique=unique,
+        ambiguous=same,
+        up=u + both,
+        down=d + both,
+        both=both,
+        neither=neither,
+        quiet=int(quiet.sum()),
+        up_only=u,
+        down_only=d,
+        up_down=ud,
+        down_up=du,
+        first_up=u + ud,
+        first_down=d + du,
+        added_up=audit["added_up"],
+        added_down=audit["added_down"],
+        added_either=audit["added_either"],
+        delta_unique=unique - int(((prior >= 1) & (prior <= 4)).sum()),
+        delta_ambiguous=same - int((prior == 5).sum()),
+        delta_both=both - int((prior >= 3).sum()),
+    )
+
+
+def rolling_pairs(arrays, logits, targets):
+    from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
+
+    return {
+        k: h1.rechecks(arrays[k]["issue"], logits[k], targets[k], marginal=True)
+        for k in h1.score.metrics.YEARS
+    }
 
 
 def measure(p, guard):

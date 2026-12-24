@@ -45,16 +45,21 @@ def measure(p, guard):
     return score.measure(p, guard, job=sys.modules[__name__])
 
 
-def rechecks(issue, logits, z):
+def rechecks(issue, logits, z, *, marginal=False):
     """Count both correct calls at two different origins. This is not an entry rule."""
     side = score.metrics.prefix.sides(z)
-    calls = logits > 0
+    shape = (len(issue), 2, 2) if marginal else (len(issue), 2)
     need(
-        logits.shape == (len(issue), 2)
+        logits.shape == shape
         and np.isfinite(logits).all()
         and np.all(np.diff(issue) > 0),
         "H1_PAIR_AXIS",
     )
+    if marginal:
+        p = score.blocks.prob(logits)
+        calls = np.where(p[:, :, 0] == p[:, :, 1], -1, p[:, :, 0] > p[:, :, 1])
+    else:
+        calls = logits > 0
     result = {}
     for name, up in (("up_down", 1), ("down_up", 0)):
         source = np.flatnonzero(side == up)
@@ -77,8 +82,10 @@ def rechecks(issue, logits, z):
             opposite_first=len(x),
             distinct_rechecks=len(np.unique(y)),
         )
+        if marginal:
+            report["opposite_touch"] = int((keep & (z["first"][j, up] > 0)).sum())
         for col, arm in enumerate(score.metrics.ARMS):
-            a, b = calls[x, col] == up, calls[y, col] != up
+            a, b = calls[x, col] == up, calls[y, col] == 1 - up
             report[arm] = dict(
                 first=int(a.sum()), second=int(b.sum()), both=int((a & b).sum())
             )
@@ -91,6 +98,29 @@ def rolling_pairs(arrays, logits, targets):
         k: rechecks(arrays[k]["issue"], logits[k], targets[k])
         for k in score.metrics.YEARS
     }
+
+
+def check_pairs(pairs, data):
+    for name, key in (("up_down", "up"), ("down_up", "down")):
+        record = pairs[name]
+        n = record["opposite_first"]
+        need(
+            record["origins"] == data[key]
+            and 0
+            <= record["distinct_rechecks"]
+            <= n
+            <= record.get("opposite_touch", n)
+            <= record["complete"]
+            <= record["in_year"]
+            <= record["origins"]
+            and all(
+                0 <= a["both"] <= min(a["first"], a["second"])
+                and a["first"] + a["second"] - a["both"] <= n
+                for a in (record[k] for k in score.metrics.ARMS)
+            ),
+            "H1_PAIR_COUNTS",
+        )
+    return True
 
 
 def check_result(out, p):
@@ -121,23 +151,5 @@ def check_result(out, p):
         )
         if year == "pooled":
             continue
-        pairs = out["rolling_pairs"][year]
-        for name, key in (("up_down", "up"), ("down_up", "down")):
-            record = pairs[name]
-            n = record["opposite_first"]
-            need(
-                record["origins"] == data[key]
-                and 0
-                <= record["distinct_rechecks"]
-                <= n
-                <= record["complete"]
-                <= record["in_year"]
-                <= record["origins"]
-                and all(
-                    0 <= a["both"] <= min(a["first"], a["second"])
-                    and a["first"] + a["second"] - a["both"] <= n
-                    for a in (record[k] for k in score.metrics.ARMS)
-                ),
-                "H1_PAIR_COUNTS",
-            )
+        check_pairs(out["rolling_pairs"][year], data)
     return True

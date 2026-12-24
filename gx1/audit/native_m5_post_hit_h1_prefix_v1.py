@@ -151,7 +151,7 @@ def plan():
     )
 
 
-def t75(t, prices, rows, atr, cutoff, z):
+def t75(t, prices, rows, atr, cutoff, z, *, return_targets=False):
     """Compare 0.75 with 1.00 closed H1 ATR at the very same M5 issues."""
     from gx1.audit import native_m5_post_hit_h1_touch_v1 as touch
 
@@ -176,7 +176,7 @@ def t75(t, prices, rows, atr, cutoff, z):
     full = z["seen"].all(1)
     before, after = z["first"][full] > 0, labels[full] > 0
     up, down = (after & ~before).sum(0)
-    return labels, dict(
+    return (new if return_targets else labels), dict(
         target_sha256=v.r.w.digest(new),
         full_states=check["full_states"],
         added_up=int(up),

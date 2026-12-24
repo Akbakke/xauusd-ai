@@ -40,18 +40,15 @@ kunne handlet der. Bevar første side, tid, motbevegelse, alle fem
 tidsrammer og 288 horisonter. Ingen fast holdetid. Behold D1-trender
 over flere dager. Flerdagersprognoser krever egen validering.
 
-**Nyeste kontroll.** H1T7523R 001 er fullført og lukket. Begge
-delingene før 2022 og 2023 startet fra H1_T75_INITIAL. Kontrollarmen
-stemte mot F22R og F23R i alle 830 steg og ved tre årsgrenser.
-212 326 radbesøk per arm, 1 660 oppdateringer samlet. Begge mål
-ble oppdatert i hvert steg. Kilde og sluttarkiv verifisert.
-Ingen måling av nye prognoser på senere år ennå.
+**Nyeste kontroll.** H1T7523R og H1T7524R er fullført og lukket.
+Kontrollene stemte med F22R, F23R og F24R. Ingen nye prognoser
+på senere markeder er vurdert ennå.
 
-**Neste kontroll.** H1T7524R 001 fra samme fryste oppstart.
-Én matchet TRAIN-epoke på 2021–2023. Kontroller mot F24R i alle
-831 steg per arm og ved hvert årsskifte. Fast 0,75 H1-ATR fra
-M5-sluttkurs. Deretter måling på senere TRAIN-år etter kravene
-i `h1_t75_fit_gate`. Ingen DEV eller TEST.
+**Neste kontroll.** H1_T75_SCORE 001 bruker kun de seks fryste
+sluttmodellene på 212 508 senere TRAIN-tidspunkter fra H1_SCORE.
+Krev treff begge veier og retningsinformasjon utover forventet
+aktivitet. Alle krav er bundet i `h1_t75_fit_gate`. Ingen justering
+underveis, flere epoker, DEV eller TEST.
 
 **Arbeidsform.** Bruk parallelle agenter med avgrenset ansvar for
 implementering, tester og uavhengig kontroll. Integrator eier policy,
@@ -103,6 +100,33 @@ Identisk INITIAL og separat WARM og COLD er bekreftet.
 delvis kjente treff separat. Ingen tvungen retning for uobserverte,
 samtidige eller uteblitte treff. Kravene til skjevhet, kalibrering,
 begge sider og bevaring av øvrige utfall ble låst før trening. Uavhengig bekreftelse mangler.
+
+### Én epoke med to treffmål ved 0,75
+
+Begge armer startet fra H1_T75_INITIAL før hvert senere år.
+Kontrollens opprinnelige tap, besøk, oppdateringer og støtte
+stemte ved alle 1 661 steg. Vekter, AdamW og tilfeldighet stemte
+ved seks årsgrenser. Begge nye utganger ble oppdatert i hvert
+steg. Bare forsøket førte de nye gradientene videre til sekvensen
+fra steg to. Ved steg tre målte vi samlet kontakt til 16 grupper
+per deling. Nytte for hver side er uavklart.
+
+| Før år | Kilde | Besøk per arm | Steg per arm | Sekunder | SOURCE | FINAL |
+|---|---|---:|---:|---:|---:|---:|
+| 2022 og 2023 | `4faaeed5f` | 212 326 | 830 | 10 978,7 | 488 | 13 |
+| 2024 | `e793ff161` | 212 420 | 831 | 10 591,9 | 487 | 13 |
+
+33 fokuserte tester før trening. Begge arkivpar er lest tilbake.
+Vedlikehold i Windows utsatte andre vertskontroll før første jobb.
+Se `post_hit_h1t7523r` og `post_hit_h1t7524r`.
+
+[Målingen](gx1/audit/native_m5_post_hit_h1_t75_score_v1.py)
+beholder prognosene for hver side separat. Differansen rangerer
+første retning. Likhet teller som feil ved entydig utfall.
+[Kontrollene](gx1/audit/native_m5_post_hit_h1_t75_metrics_v1.py)
+dekker blant annet retningsbidrag mot lik sannsynlighet for begge
+sider og seks parede forskjeller med hele uker i blokker.
+29 fokuserte tester og alle tre tidsakser kontrollert før måling.
 
 ### Omstart og matchede oppdateringer ved 0,75
 

@@ -8,11 +8,12 @@ from gx1.audit import native_m5_post_hit_fresh_metrics_v1 as metrics
 from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
 from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
 from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
-from gx1.models.native_m5_fresh_first_v1 import FreshFirst
+from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
+from gx1.models.native_m5_fresh_first_v1 import FreshFirst, FreshTouch
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [score, h1], ids=["m5", "h1"])
+@pytest.mark.parametrize("job", [score, h1, t75], ids=["m5", "h1", "h1_t75"])
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -86,9 +87,40 @@ def test_frozen_forecast_uses_current_m5_and_preserves_old_outputs(monkeypatch):
     trial, _ = score.forecast(model, provider, rows, clock, shared=True)
     np.testing.assert_array_equal(trial["fresh"][:-1], control["fresh"][:-1])
     assert trial["fresh"][-1] == x[-1, 0] != control["fresh"][-1]
+    model.readout.fresh = FreshTouch(9, torch.tensor([[1, 1], [1, 1]])).eval()
+    model.readout.fresh.weight[0, 1] = 1
+    model.readout.fresh.weight[1, 0] = -1
+    for shared in (False, True):
+        forecast, calls = score.forecast(model, provider, rows, clock, shared=shared)
+        assert calls == 1 and not model._forward_hooks
+        np.testing.assert_array_equal(forecast["fresh"], np.column_stack([x[:, 1], -x[:, 0]]))
     with pytest.raises(ValueError):
         score.forecast(model.train(), provider, rows, clock, shared=True)
     assert not model._forward_hooks
+
+
+def test_h1_t75_score_rejects_wrong_distance_and_previous_head(monkeypatch):
+    _, roles, tag = score._campaign(t75)
+    assert roles == ("h1t7523r", "h1t7524r") and tag == "h1_t75"
+    assert t75.REFERENCE["path"] == str(h1.ROOT / "TERMINAL.json")
+    assert t75.PARENT["sha256"] == t75.TERMINALS[roles[-1]]
+    assert t75.protocol()["target"] != h1.protocol()["target"]
+    assert t75.protocol()["recipe"] == score.train.recipe(True, touch=True)
+    gate = dict(h1_t75_fit_gate="fixed")
+    ev = dict(
+        post_hit_h1t7523r=dict(terminal=dict(sha256=t75.TERMINALS[roles[0]])),
+        post_hit_h1_t75_initial=dict(result="smaller"),
+    )
+    goal = dict(direction_program=dict(decade=gate), evidence=ev)
+    folds = {"2022": dict(plan=dict(inputs=dict(archive="same")))}
+    result = dict(full_epoch=True, selection=False, scaling_authorized=False)
+    tr = dict(post_hit_recipe=t75.protocol()["recipe"], evaluation="fixed", initial_result="smaller")
+    monkeypatch.setattr(score, "read", lambda ref: ref)
+    for override in (dict(initial_result="original"), dict(post_hit_recipe=score.train.recipe(True))):
+        plan = dict(full_epoch=True, trajectory=dict(tr, **override))
+        monkeypatch.setattr(score.plans, "receipt", lambda *args: (plan, result, None))
+        with pytest.raises(ValueError, match="FRESH_SCORE_EPOCH"):
+            score.matched({}, goal, folds, {}, {}, [], job=t75)
 
 
 def test_only_complete_unique_firsts_and_strict_up_calls():
