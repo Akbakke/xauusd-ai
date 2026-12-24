@@ -88,6 +88,13 @@ def test_logit_contact_distinguishes_missing_from_constant():
     codes = net.ctx_cat_embeddings[0](x["ctx_cat"][:, 0])[:, 0]
     logit = x["ctx_cont"][:, 0] + codes * torch.tensor([1, 0, 0])
     result = r.logit_contact(model.eval(), provider, x, logit, retain_graph=True)
+    padded = torch.cat([logit, logit[:1].expand(29)])
+    tracked = {"used": padded, "unused": x["seq_d1"]}
+    check = r.logit_contact(model, provider, x, padded[:3], retain_graph=True, encoders=tracked)
+    assert check.pop("families") == {"used": pytest.approx(3**0.5), "unused": 0.0}
+    assert check == result
+    with pytest.raises(ValueError, match="RESTORE_PADDING"):
+        r.logit_contact(model, provider, x, padded[1:4], retain_graph=True, encoders=tracked)
     zero = r.logit_contact(model, provider, x, logit - logit)
     assert zero["numeric"]["ctx_cont"]["contact"] == 0
     assert result["numeric"]["ctx_cont"] == dict(
@@ -114,3 +121,38 @@ def test_t75_logit_split_keeps_the_fixed_contribution_and_counts_ties():
     assert x["ties"] == x["up"] == 1 and not x["fixed_dominates"]
     with pytest.raises(ValueError, match="T75_PROBE_SAVED"):
         j.split(head, np.array([[0.0, np.nan]]))
+
+
+def test_t75_equal_probe_separates_shared_encoders_by_clock():
+    from gx1.audit import native_m5_post_hit_h1_t75_equal_probe_v1 as j
+
+    class Dummy(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.backbone = SimpleNamespace(
+                specialist_encoder={k: torch.nn.Identity() for k in j.MODEL_NATIVE_TRAINING_SPECIALISTS},
+                mtf_family_encoder={k: torch.nn.Identity() for k in j.MODEL_NATIVE_TRAINING_SPECIALISTS},
+            )
+
+        def forward(self, value):
+            net = self.backbone
+            parts = [e(value + 1) for e in net.specialist_encoder.values()]
+            for i in range(5):
+                parts.extend(e(value + 2 + i) for e in net.mtf_family_encoder.values())
+            return None, sum(parts)
+
+    model = Dummy()
+    x = {"value": torch.zeros(3, 1, 1, requires_grad=True)}
+    result, outputs = j.traced_forward(model, x)
+    assert len(outputs) == 48 and result.shape == (32, 1)
+    for i, t in enumerate(("local", "M5", "M15", "H1", "H4", "D1"), 1):
+        for k in j.MODEL_NATIVE_TRAINING_SPECIALISTS:
+            assert (outputs[t + "." + k] == i).all()
+    for encoders in vars(model.backbone).values():
+        assert not any(m._forward_hooks for m in encoders.values())
+    item = {k: dict(logit_error=0.0, changed=0) for k in ("fixed", "mixed", "gradient", "reconstruction")}
+    item["paths"] = {"up": dict(numeric={}, embedded={}, families={"D1.trend": 0.0})}
+    assert j.decision({"2022": {"shared": item}})["stops"] == ["2022_shared_up_D1.trend"]
+    item["paths"]["up"]["families"]["D1.trend"] = 1.0
+    item["fixed"]["logit_error"] = 1e-9
+    assert j.decision({"2022": {"shared": item}})["stops"] == ["2022_shared_fixed"]

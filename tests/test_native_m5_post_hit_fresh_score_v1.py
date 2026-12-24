@@ -9,13 +9,18 @@ from gx1.audit import native_m5_post_hit_fresh_score_v1 as score
 from gx1.audit import native_m5_post_hit_h1_prefix_v1 as h1_prefix
 from gx1.audit import native_m5_post_hit_h1_score_v1 as h1
 from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
+from gx1.audit import native_m5_post_hit_h1_t75_equal_probe_v1 as equal_probe
 from gx1.audit import native_m5_post_hit_h1_t75_equal_score_v1 as equal
 from gx1.audit import native_m5_post_hit_h1_t75_replay_v1 as replay
 from gx1.models.native_m5_fresh_first_v1 import FreshFirst, FreshTouch
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 
-@pytest.mark.parametrize("job", [score, h1, t75, replay, equal], ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal"])
+@pytest.mark.parametrize(
+    "job",
+    [score, h1, t75, replay, equal, equal_probe],
+    ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal", "t75_equal_probe"],
+)
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
     monkeypatch.setattr(full, "j", job)
@@ -154,6 +159,30 @@ def test_t75_equal_keeps_preissued_rows_and_gates(monkeypatch):
     assert verdict["stops"] == ["start_2024_accuracy"] and verdict["status"] == "FAIL"
     with pytest.raises(ValueError, match="FRESH_SCORE_STARTS"):
         score.decision(fresh, ok, equal.metrics, dict(pages={}, **ok))
+
+
+@torch.no_grad()
+def test_t75_equal_probe_separates_offsets_and_direction():
+    assert equal_probe.parent is equal
+    head = FreshTouch(2, torch.tensor([[3, 1], [3, 1]])).eval()
+    head.bias.copy_(torch.tensor([0.25, -0.25]))
+    saved = np.array([[-1.0, 1.0], [-0.75, -0.75], [0.5, -0.5]])
+    report = equal_probe.decompose(head, saved)
+    for key, bias, values in (("up", 0.25, saved[:, 0]), ("down", -0.25, saved[:, 1])):
+        side = report[key]
+        assert side["prior"] == pytest.approx(-np.log(3))
+        assert side["bias"] == bias and side["fixed"] == pytest.approx(side["prior"] + bias)
+        assert side["residual_mean"] == pytest.approx(values.mean() - side["fixed"])
+    gap = report["difference"]
+    assert gap["prior"] == 0 and gap["bias"] == gap["fixed"] == 0.5
+    assert gap["mean"] == pytest.approx(-1 / 3)
+    assert gap["residual_mean"] == pytest.approx(-5 / 6)
+    assert (gap["rows"], gap["positive"], gap["ties"]) == (3, 1, 1)
+    assert (gap["residual_positive"], gap["residual_negative"]) == (1, 2)
+    with pytest.raises(ValueError):
+        equal_probe.decompose(head, saved * np.nan)
+    with pytest.raises(ValueError):
+        equal_probe.decompose(FreshTouch(2, torch.tensor([[3, 1], [2, 2]])).eval(), saved)
 
 
 def test_only_complete_unique_firsts_and_strict_up_calls():

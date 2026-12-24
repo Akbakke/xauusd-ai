@@ -320,7 +320,7 @@ def contact(model, provider, features, hidden):
     return numeric, embedded
 
 
-def logit_contact(model, provider, features, logit, *, retain_graph=False):
+def logit_contact(model, provider, features, logit, *, retain_graph=False, encoders=None):
     """Raw-window variation and logit sensitivity. Shared codes have net gradients."""
     need(
         not model.training
@@ -359,7 +359,10 @@ def logit_contact(model, provider, features, logit, *, retain_graph=False):
         and all(v.requires_grad and v.device == logit.device for v in variables),
         "RESTORE_FIELDS",
     )
-    grads = torch.autograd.grad(logit.sum(), variables, allow_unused=True, retain_graph=retain_graph)
+    outputs = list(encoders.values()) if encoders else []
+    grads = torch.autograd.grad(
+        logit.sum(), variables + outputs, allow_unused=True, retain_graph=retain_graph
+    )
     need(
         all(g is None or torch.isfinite(g).all() for g in grads),
         "RESTORE_INPUT_GRADIENT",
@@ -368,6 +371,7 @@ def logit_contact(model, provider, features, logit, *, retain_graph=False):
     def indices(mask):
         return set(mask.nonzero().flatten().tolist())
 
+    grads, extra = grads[:len(variables)], grads[len(variables):]
     numeric, embedded = {}, {}
     for (key, ids), g in zip(active.items(), grads[: len(active)], strict=True):
         names = fields[key]
@@ -400,7 +404,15 @@ def logit_contact(model, provider, features, logit, *, retain_graph=False):
             missing=sorted(observed - found),
             varying=len(observed) > 1,
         )
-    return dict(numeric=numeric, embedded=embedded)
+    report = dict(numeric=numeric, embedded=embedded)
+    if encoders:
+        # Only the three actual issues can affect the probe. The rest are padding.
+        need(all(g is None or not g[3:].any() for g in extra), "RESTORE_PADDING")
+        report["families"] = {
+            name: 0.0 if g is None else float(g[:3].double().norm())
+            for name, g in zip(encoders, extra, strict=True)
+        }
+    return report
 
 
 def replay(p, key, record, provider, probes, guard):

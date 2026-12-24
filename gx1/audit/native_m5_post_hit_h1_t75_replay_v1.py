@@ -248,7 +248,9 @@ def isolate(model, provider, rows, history, expected, shared):
     ), calls
 
 
-def measure(p, guard):
+def measure(p, guard, *, job=None):
+    source = parent.parent if job is None else job.parent
+    inspect = isolate if job is None else job.isolate
     a.reset()
     provider = base.check.load_provider(p, "archive", guard)
     pairs = {y: score.restore(p, guard, provider, y)[0] for y in score.metrics.YEARS}
@@ -258,7 +260,7 @@ def measure(p, guard):
     torch.set_num_threads(1)
     rng = torch.get_rng_state(), torch.cuda.get_rng_state()
     pages, calls = {}, 0
-    for y, file in zip(score.metrics.YEARS, parent.parent.FILES, strict=True):
+    for y, file in zip(score.metrics.YEARS, source.FILES, strict=True):
         rows, issue = base.check.axis_rows(
             p["folds"][y]["axis"], int(y), provider, False
         )
@@ -278,7 +280,7 @@ def measure(p, guard):
             model = pairs[y].pop(key).to(device).eval()
             before = a.state_arrays(model)
             expected = saved[arm + "_fresh"]
-            pages[y][arm], n = isolate(
+            pages[y][arm], n = inspect(
                 model, provider, rows, history, expected, key == "sequence"
             )
             calls += n
@@ -292,9 +294,9 @@ def measure(p, guard):
     )
     out = dict(
         pages=pages,
-        decision=decision(pages),
+        decision=decision(pages) if job is None else job.decision(pages),
         native_forwards=calls,
-        gradient_calls=0,
+        gradient_calls=0 if job is None else sum(len(item["paths"]) for arms in pages.values() for item in arms.values()),
         model_weights_unchanged=True,
         rng_unchanged=True,
         optimizer_updates=0,
@@ -307,5 +309,5 @@ def measure(p, guard):
         independent_confirmation=False,
         economic_edge_proven=False,
     )
-    check_result(out, p)
+    (check_result if job is None else job.check_result)(out, p)
     return out

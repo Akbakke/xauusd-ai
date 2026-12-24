@@ -79,11 +79,21 @@ var positive. Kalibrering, månedlig skjevhet og opprinnelige mål
 sviktet også. Seks forverringer etter Holm. Se
 `post_hit_h1_t75_equal_score`. Ingen flere epoker for forsøket.
 
-**Neste steg.** Kvalifiser én fryst diagnose av den vedvarende
-NED-skjevheten i 2022. Skill lært konstant fra bidraget fra
-inndata for de to anslagene og differansen i begge armer og alle
-tre år. Gjenbruk prognosene. Kontroller fast størrelse 256, alle
-fem tidsrammer, åtte familier og D1 før konklusjon om modellbruk.
+**Neste steg.** H1_T75_EQUAL_PROBE 001, `h1_t75_equal_probe_gate`.
+20 tester besto. Alle seks sluttmodeller og ti filbindinger
+kontrollert. Forhåndsbind én fryst diagnose av NED-valgene i 2022.
+Skill de to grunnratene, lærte konstanter og projeksjoner fra
+felles tilstand gjennom begge anslag og differansen. Alle 212 508
+tidspunkter per arm. Bare tidsaksene og lagrede prognoser fra
+målefilene. Ingen bruk av fasit, endring av modell eller nye valg.
+
+Krev eksakt gjengivelse med 256 rader på første, midterste og siste
+M5 for hvert år med og uten tidligere naboer. Ved gradientmåling
+brukes treningsstørrelsen 32, tre virkelige rader. Krev samme tegn,
+maksimalt logitavvik 0,00001, ingen bidrag fra utfyllingen, kontakt
+med 1 795 numeriske kanaler, observerte koder, åtte lokale familier
+og åtte på hver av M5, M15, H1, H4 og D1. Krever fersk vertskontroll
+og egen plan. Ingen vektoppdatering eller oppskalering.
 
 **Mulig senere analyse.** Mål summen av kvadrerte positive og
 negative loggavkastninger hver for seg over de siste tolv lukkede

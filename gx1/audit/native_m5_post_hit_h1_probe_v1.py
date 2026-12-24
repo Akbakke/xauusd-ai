@@ -41,8 +41,8 @@ def protocol():
 
 def plan(*, job=None):
     owner = sys.modules[__name__] if job is None else job
-    tag = "h1" if job is None else "h1_t75"
     source = owner.parent
+    tag = score._campaign(source)[2]
     head = h.git("rev-parse", "HEAD")
     h.head_clear(head)
     q, policy = read(ref(owner.QUALIFICATION)), read(ref(h.POLICY))
