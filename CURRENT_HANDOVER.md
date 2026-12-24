@@ -46,9 +46,25 @@ entydige retning traff forsøket 42 017 av 82 796 mot 42 091 for
 kontrollen. Nesten hele Brier-gevinsten gjaldt aktivitetsnivået.
 Ingen OPP-valg i 2022. Stopp for denne varianten. Ingen oppskalering.
 
-**Neste steg.** H1T75EQW 001 fra ny INITIAL. Fire oppdateringer
-per arm på hver av tre delinger. Deretter egen COLD fra steg to
-ved full overensstemmelse. Ingen full epoke er kvalifisert.
+**Neste steg.** H1T75EQ23R 001. Én sammenlignbar epoke på
+TRAIN-delene før 2022 og 2023, 830 grupper per arm. H1T75EQ24R
+krever egen vertskontroll og admisjon. Ingen kontrollvekter fra
+WARM eller COLD inn i treningen. 37 tester og sammenligning av
+alle seks innganger, mål, rader og besøk mot forrige forsøk besto.
+
+**Forhåndsbundet prøve.** `h1_t75_equal_fit_gate` beholder alle
+kravene ved 0,75. Krev også lavere absolutt skjevhet og høyere
+vanlig og balansert treffprosent enn H1_T75_SCORE 002 med delt
+representasjon, samlet og i 2024. Også vanlig treffprosent må
+slå den nye frakoblede kontrollen. Lagre gamle prognoser uendret.
+Ingen terskelsøk, uttak av grupper eller flere epoker ved svikt.
+
+**WARM og COLD.** Kilde `5c08d9f0c`. H1T75EQW 001 fullførte alle
+24 oppdateringer på 271,7 s. SOURCE 495, FINAL 13. Begge sider
+ble oppdatert, alle 16 grupper per deling hadde kontakt ved steg
+tre, minste norm 1,49 × 10⁻⁹. H1T75EQC 001 fra steg to gjenskapte
+alle 12 oppdateringer og sluttverdier nøyaktig på 168,1 s.
+SOURCE 498, FINAL 10. Ingen ny måling av treffprosent ennå.
 
 **Lik start.** H1_T75_EQUAL_INITIAL 001, kilde `5757f2cd7`,
 SOURCE 491, FINAL 10, 878,4 s. 122 tester. Én endring ved 0,75
