@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_FXPROBE_ABORTED",
+    "current_activity": "FIRST_PASSAGE_FXSCORE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_FXPROBE_ABORTED",
-      "current_stage": "FIRST_PASSAGE_FXPROBE_ABORTED",
+      "current_activity": "FIRST_PASSAGE_FXSCORE_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_FXSCORE_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,17 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_001/TERMINAL.json",
-        "sha256": "b435934176ef27aef05ae07b56e2ecbfa9a9333a7766bef61f9c5dde72db1029"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+        "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
       },
       "latest_terminal_evidence_gaps": [
-        "No independent confirmation or trading evidence."
+        "Reused TRAIN only. No DEV, TEST, independent confirmation or economic value demonstrated.",
+        "One seed and one epoch. Matched filter banks, no extra tuning.",
+        "Raw field recomputation covers witnesses across all families. Donor tests exploratory, no individual causal feature attribution."
       ],
-      "latest_terminal_evidence_scope": "Fair TRAIN fxprobe chronological 2022-24. No DEV or TEST.",
-      "latest_terminal_exit_code": 1,
-      "latest_terminal_role": "paired_passage_fxprobe",
+      "latest_terminal_evidence_scope": "Reused TRAIN 2022-24. 16 new arms, 16 paired hypotheses rejected. Original TS2Vec improved activity vs its untrained state. No new arm improved pooled first-side logloss over T1. Reuse unchanged T0/T1 and frozen controls.",
+      "latest_terminal_exit_code": 0,
+      "latest_terminal_role": "paired_passage_fxscore",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -10087,6 +10089,59 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_fxprobe_20261225_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/CLAIM.json",
+          "sha256": "cf2a0ddbebdae12d1739b19a79224e58f781bf50ff3ec96559cd93f63c494a15"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_FINAL.receipt.json",
+          "sha256": "8c785fc0320ba369c5bc31eba3848527b35bb5db1b27b57de30d00f1c3cf5ad6"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_HOST_SCOPE.json",
+          "sha256": "866e0222d50ec80157dd0c44a48c1705462c8ccbc71bd73d40b452e9971f8bd4"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PLAN.json",
+          "sha256": "744ea6ab19539c525b710577ba955d95e03457474cead224aa88f42348c13517"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "f8a7aa44e68dc24f240101ec67892076be6985d5ac595475f32e7684248fc6c3"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PREFLIGHT.json",
+          "sha256": "29559759986092faa62a92e1e03df779562ba9430c19f0c5140fc67be96664e4"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE_QUALIFICATION.json",
+          "sha256": "5179e35625795a2d1605e2b42c75edac07baf693257e8b352249d585194fd6e8"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/RESULT.json",
+          "sha256": "7883eec1498ada3ab23d236f1c00ed0264338922ab16aac68f7cf8f769ceb371"
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "9799b97693d4b3862f0be3e9cc2c42427297eff02d25888a4c9218d030b8cbcd"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE.receipt.json",
+          "sha256": "268234f2caeae896f534ef69f7121890309f57363befdaa42670d001b1500d93"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/TERMINAL.json",
+          "sha256": "c740effc95661eea406e88850b0668bba3b360ef61ea41cb0c3cb21c16615842"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_fxr_20261225_001": {
         "TEST_authorized": false,
         "claim": {
@@ -10243,6 +10298,59 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXRPLUS_20261225_001/TERMINAL.json",
           "sha256": "718ae411004149a02747c803e81fc58813a2d8db50363038cae5a4b9709031df"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_fxscore_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/CLAIM.json",
+          "sha256": "b180694fea42f30437906f8c46faafb190b36a84cd3e28f93cc498acb3daa66b"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_FINAL.receipt.json",
+          "sha256": "a92513ce4c7ff0fffd4bcffca7262d37a5f8dea26efdd719398748b8f98d632b"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_HOST_SCOPE.json",
+          "sha256": "848a3627df9277c3f033d3d1623576c3e77729f8d06b931397156451748c2843"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PLAN.json",
+          "sha256": "b77e46c3befe9870063072d08edeb5e81f7c52143a6b25982d6a1ca901cfc0c3"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "6cbb1c6c18b7ff2f39894287d563a2f9971981d36421587e16cd8f88f3b02105"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PREFLIGHT.json",
+          "sha256": "736572e44ae0360dde59ecb34a4d1b78891efd05f4dfd1fe96854fdeb7e79e6c"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "c59c3884cf8d30a8f49714a6d032c8417882d26ae6362eb2bacd3c94057ee58d"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/RESULT.json",
+          "sha256": "75ac73353e1031080853eca1b64149db982b8c0d4841ff5bc56b70223826f040"
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "43ca8f79e51a7f39749cd26bfc680e39478229faa60876764383f9693203dfc6"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE.receipt.json",
+          "sha256": "59d40de49d3ca78524fa01b41c3c179ec7b25436feaf924b737f29ed33e3089d"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+          "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
         },
         "training_authorized": false
       },
@@ -28898,7 +29006,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify FXPROBE 002 on TRAIN for unique donor lookups with exact original multiplicity. Preserve all fits. No relaunch.",
+      "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -28980,7 +29088,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T20:12:56.408234+00:00",
+      "observed_utc": "2026-12-25T20:53:49.158383+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -29025,7 +29133,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify FXPROBE 002 on TRAIN for unique donor lookups with exact original multiplicity. Preserve all fits. No relaunch.",
+        "current_milestone": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -30230,6 +30338,50 @@
           "hybrid_fair_v1": {
             "DEV_authorized": false,
             "TEST_authorized": false,
+            "all_plans_consumed": true,
+            "attempts_used": 25,
+            "candidate": null,
+            "completed": 22,
+            "consumed_stops": 3,
+            "evidence_scope": "Reused TRAIN 2022-24. 16 new arms, 16 paired hypotheses rejected. Original TS2Vec improved activity vs its untrained state. No new arm improved pooled first-side logloss over T1. Reuse unchanged T0/T1 and frozen controls.",
+            "foundation": {
+              "donor_rows": 24576,
+              "donor_unique_outcomes": 9548,
+              "fields_per_timeframe": 40,
+              "max_t1_replay_error": 0,
+              "original_t1_rows": 212508,
+              "result": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXAUDIT_20261225_003/RESULT.json",
+                "sha256": "61da5b57d299a3bf2ea5269fafd0b14bc8816f989582e71611213f611d56ab7a"
+              },
+              "status": "FOUNDATION_ONLY",
+              "timeframes": 5
+            },
+            "issued": 212508,
+            "limits": [
+              "Reused TRAIN only. No DEV, TEST, independent confirmation or economic value demonstrated.",
+              "One seed and one epoch. Matched filter banks, no extra tuning.",
+              "Raw field recomputation covers witnesses across all families. Donor tests exploratory, no individual causal feature attribution."
+            ],
+            "outputs": 61,
+            "paired_verdicts": {
+              "fxhd_vs_hyhydra": "AVVIST",
+              "fxhdplus_vs_fxraw": "AVVIST",
+              "fxlong_vs_fxorig": "AVVIST",
+              "fxmarket_vs_fxorig": "AVVIST",
+              "fxmr_vs_hymr": "AVVIST",
+              "fxmrplus_vs_fxraw": "AVVIST",
+              "fxmtf_vs_fxorig": "AVVIST",
+              "fxorig_vs_fxcompact": "AVVIST",
+              "fxorig_vs_fxpool": "AVVIST",
+              "fxorig_vs_fxzero": "AVVIST",
+              "fxr_vs_fxhd": "AVVIST",
+              "fxr_vs_fxmr": "AVVIST",
+              "fxr_vs_hyr": "AVVIST",
+              "fxrplus_vs_fxraw": "AVVIST",
+              "fxsplus_vs_fxraw": "AVVIST",
+              "fxsplus_vs_fxzplus": "AVVIST"
+            },
             "parent": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_MXSCORE_20261225_001/TERMINAL.json",
               "sha256": "28fd6f4c4528e8b521f9f3efc34eae233bfcb82108663ae3be96cce41c17d542"
@@ -36912,6 +37064,10 @@
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_001_SOURCE_QUALIFICATION.json",
                 "sha256": "d78ff6b6149a7f35536c9871943dc1cf48537d96395e3b8195df71544f7c870b"
               },
+              "M5_FIRST_PASSAGE_FXPROBE_20261225_002": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE_QUALIFICATION.json",
+                "sha256": "5179e35625795a2d1605e2b42c75edac07baf693257e8b352249d585194fd6e8"
+              },
               "M5_FIRST_PASSAGE_FXRAW_20261225_001": {
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXRAW_20261225_001_SOURCE_QUALIFICATION.json",
                 "sha256": "8cf432d8d8694fe314edc69a663af392bbd85296f1611b054f990a696aa7b750"
@@ -36923,6 +37079,10 @@
               "M5_FIRST_PASSAGE_FXR_20261225_001": {
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXR_20261225_001_SOURCE_QUALIFICATION.json",
                 "sha256": "2ae7277dc9bb9659f4831a84c649ffef8cbc9dfd1d589b45d7f9870e6a4944b4"
+              },
+              "M5_FIRST_PASSAGE_FXSCORE_20261225_001": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE_QUALIFICATION.json",
+                "sha256": "c59c3884cf8d30a8f49714a6d032c8417882d26ae6362eb2bacd3c94057ee58d"
               },
               "M5_FIRST_PASSAGE_FXSPLUS_20261225_001": {
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSPLUS_20261225_001_SOURCE_QUALIFICATION.json",
@@ -36941,10 +37101,27 @@
                 "sha256": "cc5d1ec87346ea2c67b8c222a66bffe1fedafe34d9f10bcb2f2864e770f7dc2c"
               }
             },
+            "qualification_without_plan": 1,
             "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "reports": [
+              "docs/NATIVE_M5_HYBRID_FAIR_RESULTS_V1.md",
+              "docs/NATIVE_M5_HYBRID_FAIR_TABLES_V1.md",
+              "docs/NATIVE_M5_HYBRID_FAIR_CHECKS_V1.md"
+            ],
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/RESULT.json",
+              "sha256": "75ac73353e1031080853eca1b64149db982b8c0d4841ff5bc56b70223826f040"
+            },
             "scale_authority": false,
             "selection": false,
-            "status": "REGISTERED_TRAIN_ONLY",
+            "source_commit": "6bcd68eecc08b3e37cdee8f4fa4b76233d678596",
+            "source_commits": [
+              "0f2b744195130461baa98787cb0e1398a96fa361",
+              "4f1e2b836991a169398db2d6e4c2980753b6d1c0",
+              "6bcd68eecc08b3e37cdee8f4fa4b76233d678596"
+            ],
+            "status": "VERIFIED_TRAIN_ONLY_CLOSED",
             "stopped": {
               "M5_FIRST_PASSAGE_FXAUDIT_20261225_001": {
                 "cause": "Input-only clock omitted deterministic day_mature_ns. Bind issuance plus 24h and exact frozen training rows.",
@@ -36995,6 +37172,35 @@
             "study": {
               "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_HYBRID_FAIR_V1.md",
               "sha256": "8cdaee4aa98eec27fad506cfc781b928b17c0110062fe311e16cb55d3aca3808"
+            },
+            "support": {
+              "A": 203187,
+              "J": 83123,
+              "Rdown": 41569,
+              "Rup": 41227,
+              "U": 82796
+            },
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+              "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
+            },
+            "tracks": {
+              "longer_and_mtf": "AVVIST",
+              "masked_reconstruction": "AVVIST",
+              "matched_inputs": "AVVIST",
+              "original_ts2vec": "AVVIST",
+              "wide_banks": "AVVIST"
+            },
+            "verdict": "AVVIST",
+            "verification": {
+              "archives": 50,
+              "final_members": 281,
+              "matched_comparators": 32,
+              "qualifying_models": 0,
+              "scoped_tests": 128,
+              "source_files": 527,
+              "source_members": 12578,
+              "stopped_members": 1746
             }
           },
           "hybrid_matched_v1": {
@@ -85967,6 +86173,65 @@
             "training_authorized": false,
             "wall_seconds": 45.69427152699791
           },
+          "post_hit_fxprobe": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/CLAIM.json",
+              "sha256": "cf2a0ddbebdae12d1739b19a79224e58f781bf50ff3ec96559cd93f63c494a15"
+            },
+            "decision": {
+              "status": "FROZEN_ONLY"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_FINAL.receipt.json",
+              "sha256": "8c785fc0320ba369c5bc31eba3848527b35bb5db1b27b57de30d00f1c3cf5ad6"
+            },
+            "host_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_HOST_SCOPE.json",
+              "sha256": "866e0222d50ec80157dd0c44a48c1705462c8ccbc71bd73d40b452e9971f8bd4"
+            },
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PLAN.json",
+              "sha256": "744ea6ab19539c525b710577ba955d95e03457474cead224aa88f42348c13517"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "f8a7aa44e68dc24f240101ec67892076be6985d5ac595475f32e7684248fc6c3"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PREFLIGHT.json",
+              "sha256": "29559759986092faa62a92e1e03df779562ba9430c19f0c5140fc67be96664e4"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE_QUALIFICATION.json",
+              "sha256": "5179e35625795a2d1605e2b42c75edac07baf693257e8b352249d585194fd6e8"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/RESULT.json",
+              "sha256": "7883eec1498ada3ab23d236f1c00ed0264338922ab16aac68f7cf8f769ceb371"
+            },
+            "second_whole_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+              "sha256": "9799b97693d4b3862f0be3e9cc2c42427297eff02d25888a4c9218d030b8cbcd"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE.receipt.json",
+              "sha256": "268234f2caeae896f534ef69f7121890309f57363befdaa42670d001b1500d93"
+            },
+            "source_commit": "6bcd68eecc08b3e37cdee8f4fa4b76233d678596",
+            "state": "COMPLETE_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/TERMINAL.json",
+              "sha256": "c740effc95661eea406e88850b0668bba3b360ef61ea41cb0c3cb21c16615842"
+            },
+            "training_authorized": false,
+            "wall_seconds": 847.0976660010056
+          },
           "post_hit_fxprobe_001": {
             "TEST_authorized": false,
             "claim": {
@@ -86195,6 +86460,85 @@
             },
             "training_authorized": false,
             "wall_seconds": 249.97878330299864
+          },
+          "post_hit_fxscore": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/CLAIM.json",
+              "sha256": "b180694fea42f30437906f8c46faafb190b36a84cd3e28f93cc498acb3daa66b"
+            },
+            "decision": {
+              "development_authorized": false,
+              "paired": {
+                "fxhd_vs_hyhydra": "AVVIST",
+                "fxhdplus_vs_fxraw": "AVVIST",
+                "fxlong_vs_fxorig": "AVVIST",
+                "fxmarket_vs_fxorig": "AVVIST",
+                "fxmr_vs_hymr": "AVVIST",
+                "fxmrplus_vs_fxraw": "AVVIST",
+                "fxmtf_vs_fxorig": "AVVIST",
+                "fxorig_vs_fxcompact": "AVVIST",
+                "fxorig_vs_fxpool": "AVVIST",
+                "fxorig_vs_fxzero": "AVVIST",
+                "fxr_vs_fxhd": "AVVIST",
+                "fxr_vs_fxmr": "AVVIST",
+                "fxr_vs_hyr": "AVVIST",
+                "fxrplus_vs_fxraw": "AVVIST",
+                "fxsplus_vs_fxraw": "AVVIST",
+                "fxsplus_vs_fxzplus": "AVVIST"
+              },
+              "selection": false,
+              "status": "VERIFIED"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_FINAL.receipt.json",
+              "sha256": "a92513ce4c7ff0fffd4bcffca7262d37a5f8dea26efdd719398748b8f98d632b"
+            },
+            "host_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_HOST_SCOPE.json",
+              "sha256": "848a3627df9277c3f033d3d1623576c3e77729f8d06b931397156451748c2843"
+            },
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PLAN.json",
+              "sha256": "b77e46c3befe9870063072d08edeb5e81f7c52143a6b25982d6a1ca901cfc0c3"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "6cbb1c6c18b7ff2f39894287d563a2f9971981d36421587e16cd8f88f3b02105"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PREFLIGHT.json",
+              "sha256": "736572e44ae0360dde59ecb34a4d1b78891efd05f4dfd1fe96854fdeb7e79e6c"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "c59c3884cf8d30a8f49714a6d032c8417882d26ae6362eb2bacd3c94057ee58d"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/RESULT.json",
+              "sha256": "75ac73353e1031080853eca1b64149db982b8c0d4841ff5bc56b70223826f040"
+            },
+            "second_whole_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+              "sha256": "43ca8f79e51a7f39749cd26bfc680e39478229faa60876764383f9693203dfc6"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE.receipt.json",
+              "sha256": "59d40de49d3ca78524fa01b41c3c179ec7b25436feaf924b737f29ed33e3089d"
+            },
+            "source_commit": "6bcd68eecc08b3e37cdee8f4fa4b76233d678596",
+            "state": "COMPLETE_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+              "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
+            },
+            "training_authorized": false,
+            "wall_seconds": 341.38794561300165
           },
           "post_hit_fxsplus": {
             "TEST_authorized": false,
@@ -115975,9 +116319,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_FXPROBE_ABORTED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -117378,15 +117722,17 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_001/TERMINAL.json",
-      "sha256": "b435934176ef27aef05ae07b56e2ecbfa9a9333a7766bef61f9c5dde72db1029"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+      "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
     },
     "latest_terminal_evidence_gaps": [
-      "No independent confirmation or trading evidence."
+      "Reused TRAIN only. No DEV, TEST, independent confirmation or economic value demonstrated.",
+      "One seed and one epoch. Matched filter banks, no extra tuning.",
+      "Raw field recomputation covers witnesses across all families. Donor tests exploratory, no individual causal feature attribution."
     ],
-    "latest_terminal_evidence_scope": "Fair TRAIN fxprobe chronological 2022-24. No DEV or TEST.",
-    "latest_terminal_exit_code": 1,
-    "latest_terminal_role": "paired_passage_fxprobe",
+    "latest_terminal_evidence_scope": "Reused TRAIN 2022-24. 16 new arms, 16 paired hypotheses rejected. Original TS2Vec improved activity vs its untrained state. No new arm improved pooled first-side logloss over T1. Reuse unchanged T0/T1 and frozen controls.",
+    "latest_terminal_exit_code": 0,
+    "latest_terminal_role": "paired_passage_fxscore",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -117399,7 +117745,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify FXPROBE 002 on TRAIN for unique donor lookups with exact original multiplicity. Preserve all fits. No relaunch.",
+    "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -117451,7 +117797,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T20:12:56.408234+00:00",
+    "observed_utc": "2026-12-25T20:53:49.158383+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -117721,9 +118067,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_FXPROBE_ABORTED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -122164,6 +122510,59 @@
     },
     "training_authorized": false
   },
+  "m5_first_passage_fxprobe_20261225_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/CLAIM.json",
+      "sha256": "cf2a0ddbebdae12d1739b19a79224e58f781bf50ff3ec96559cd93f63c494a15"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_FINAL.receipt.json",
+      "sha256": "8c785fc0320ba369c5bc31eba3848527b35bb5db1b27b57de30d00f1c3cf5ad6"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_HOST_SCOPE.json",
+      "sha256": "866e0222d50ec80157dd0c44a48c1705462c8ccbc71bd73d40b452e9971f8bd4"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PLAN.json",
+      "sha256": "744ea6ab19539c525b710577ba955d95e03457474cead224aa88f42348c13517"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "f8a7aa44e68dc24f240101ec67892076be6985d5ac595475f32e7684248fc6c3"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PREFLIGHT.json",
+      "sha256": "29559759986092faa62a92e1e03df779562ba9430c19f0c5140fc67be96664e4"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE_QUALIFICATION.json",
+      "sha256": "5179e35625795a2d1605e2b42c75edac07baf693257e8b352249d585194fd6e8"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/RESULT.json",
+      "sha256": "7883eec1498ada3ab23d236f1c00ed0264338922ab16aac68f7cf8f769ceb371"
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "9799b97693d4b3862f0be3e9cc2c42427297eff02d25888a4c9218d030b8cbcd"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002_SOURCE.receipt.json",
+      "sha256": "268234f2caeae896f534ef69f7121890309f57363befdaa42670d001b1500d93"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXPROBE_20261225_002/TERMINAL.json",
+      "sha256": "c740effc95661eea406e88850b0668bba3b360ef61ea41cb0c3cb21c16615842"
+    },
+    "training_authorized": false
+  },
   "m5_first_passage_fxr_20261225_001": {
     "TEST_authorized": false,
     "claim": {
@@ -122320,6 +122719,59 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXRPLUS_20261225_001/TERMINAL.json",
       "sha256": "718ae411004149a02747c803e81fc58813a2d8db50363038cae5a4b9709031df"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_fxscore_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/CLAIM.json",
+      "sha256": "b180694fea42f30437906f8c46faafb190b36a84cd3e28f93cc498acb3daa66b"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_FINAL.receipt.json",
+      "sha256": "a92513ce4c7ff0fffd4bcffca7262d37a5f8dea26efdd719398748b8f98d632b"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_HOST_SCOPE.json",
+      "sha256": "848a3627df9277c3f033d3d1623576c3e77729f8d06b931397156451748c2843"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PLAN.json",
+      "sha256": "b77e46c3befe9870063072d08edeb5e81f7c52143a6b25982d6a1ca901cfc0c3"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "6cbb1c6c18b7ff2f39894287d563a2f9971981d36421587e16cd8f88f3b02105"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PREFLIGHT.json",
+      "sha256": "736572e44ae0360dde59ecb34a4d1b78891efd05f4dfd1fe96854fdeb7e79e6c"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "c59c3884cf8d30a8f49714a6d032c8417882d26ae6362eb2bacd3c94057ee58d"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/RESULT.json",
+      "sha256": "75ac73353e1031080853eca1b64149db982b8c0d4841ff5bc56b70223826f040"
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "43ca8f79e51a7f39749cd26bfc680e39478229faa60876764383f9693203dfc6"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001_SOURCE.receipt.json",
+      "sha256": "59d40de49d3ca78524fa01b41c3c179ec7b25436feaf924b737f29ed33e3089d"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+      "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
     },
     "training_authorized": false
   },
@@ -144649,14 +145101,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify FXPROBE 002 on TRAIN for unique donor lookups with exact original multiplicity. Preserve all fits. No relaunch.",
-  "observed_utc": "2026-12-25T20:12:56.408234+00:00",
+  "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
+  "observed_utc": "2026-12-25T20:53:49.158383+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_FXPROBE_ABORTED",
+  "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

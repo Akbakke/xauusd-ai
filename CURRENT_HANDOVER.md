@@ -22,38 +22,34 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**Fem nye spor registrert 25.12.** [Låst plan](docs/NATIVE_M5_HYBRID_FAIR_V1.md).
-Se `direction_program.hybrid_fair_v1` og eksakt siste terminal i policy.
-Først råpriskontroll FXAUDIT. Krev FOUNDATION_ONLY før TS2Vec INITIAL,
-WARM og COLD. Deretter original arkitektur før alle avledede kontroller.
-Ny engangsplan og vertskontroll per rolle. Kun TRAIN. Ingen oppskalering.
-Tidligere studier er avsluttet og beholdes som kontroller.
+**Fem nye spor avsluttet 25.12.2026.** [Resultater](docs/NATIVE_M5_HYBRID_FAIR_RESULTS_V1.md),
+[tabeller](docs/NATIVE_M5_HYBRID_FAIR_TABLES_V1.md),
+[kontrollbevis](docs/NATIVE_M5_HYBRID_FAIR_CHECKS_V1.md) og
+[låst plan](docs/NATIVE_M5_HYBRID_FAIR_V1.md). FXSCORE 001 COMPLETE,
+terminal `61bd10feed4e`. Se `direction_program.hybrid_fair_v1` og
+`evidence.post_hit_fxscore`. Alle 16 par AVVIST for oppskalering.
+Behold Transformeren, T0/T1 og utrente kontroller. Ingen flere forsøk
+innen denne hypotesen. Ingen aktiv eller forberedt plan. Ingen DEV,
+TEST, handel eller relansering. En ny hypotese krever egen kvalifisering.
 
-**Trening ferdig til og med FXMARKET.** 16 fryste varianter.
-FXPROBE 001 stanset før resultat fordi flere utstedelser kan ha samme
-historiske giver rundt et hull. Arkivert uten gjenbruk. 002 leser hver
-giver én gang per batch og gjenskaper eksakt bestilt rekkefølge og antall.
-Først etter FXPROBE følger den låste målingen FXSCORE.
-
-**FXAUDIT 003 besto.** Alle 40 kontrollfelt per tidsramme stemte.
-Alle 212 508 T1-prognoser ble reprodusert fra de fryste tilstandene.
-D1 hadde 2 999 lukkede stolper ved første utstedelse. Tre kontrollrader
-per år viste kontakt med 1 795 numeriske og 26 innebygde innganger.
-Dette måler koblinger, ikke prediktiv verdi eller uavhengige signaler.
-
-**FXINIT 001 stoppet av maskinvarevakten.** Etter 84 målinger kom
-ingen Windows-måling innen to sekunder. Kun CLAIM, ingen modellfil
-eller terminal fra arbeideren. GUARD_STOP og 12 arkivmedlemmer verifisert.
-To ferske signerte målinger tok 567 ms hver. 002 bindes til eget
-stoppbevis og uendrede grenser. Samme konvolusjon utføres med ett
-matriseprodukt per lag på CUDA. Sammenligning mot direkte konvolusjon
-for lengde 2, 17, 96 og 192 inkluderte input og alle parametergradienter.
-
-**FXAUDIT 001 avbrutt.** Leseren leverer bare kausale felt. Kontroll
-av årsdelingen ba om den utelatte klokken for 24 timers modning.
-Begge arkiver er verifisert. 002 stanset ved kildekvalifisering før plan og claim. Kun 003 er bundet
-til eksakt teknisk avbrudd. Den beregner samme frist fra utstedelsen
-og krever samme prefiks som T1. Ingen endring av data, skille eller budsjett.
+- 22 fullførte, 3 avbrutte og forbrukte engangsplaner. Én ytterligere
+  kildekvalifikasjon stoppet før plan. 50 arkiver og 61 gjenleste filer.
+  128 fokuserte tester besto. Kilderevisjoner `0f2b74419`, `4f1e2b836`
+  og `6bcd68eec`. Ingen endringer i fryst Transformer.
+- Alle 26 modeller og referanser har 212 508 prognoser, 203 187 hele
+  timer og 82 796 entydige første sider. U-loggtap T1 0,692839,
+  original TS2Vec 0,693317 og identisk utrent 0,693235. Aktivitet ga
+  90,35 % av forbedringen i seksutfallsloggtap mot utrent.
+- Full kontakt ved siste synlige M5 i de to utsnittene. 15 486 direkte
+  par av 424 746 besøk. Lengre historie, flere klokker, rekonstruksjon
+  og brede banker ga ingen stabil retningsgevinst. T med TS2Vec
+  ga +60 treff mot T1, men −62 i 2024 og −102 mot å fortsette på
+  18 833 oppfølgingsutfall.
+- 40 felt per tidsramme og ekstra RSI og D1-kontekst stemte mot råpris.
+  T1 ble reprodusert fra skjulte verdier på hele prognoseaksen. Eldre
+  volatilitet ga lavere U-tap i diagnostikken på 9 548 entydige av
+  24 576 bytter. Ukorrigert funn. Ingen indikator fjernet. T med flate
+  priser beholdes som diagnostisk aktivitetsreferanse.
 
 **Fire spor avsluttet 25.12 kl. 15.06 UTC.** [Vurdering](docs/NATIVE_M5_HYBRID_MATCHED_RESULTS_V1.md),
 [måletabeller](docs/NATIVE_M5_HYBRID_MATCHED_TABLES_V1.md) og
