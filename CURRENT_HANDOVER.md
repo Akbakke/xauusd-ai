@@ -23,7 +23,6 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 ### Sammendrag til neste agent
 
 **25.12 UTC. H1T75F23R 001 fullført og lukket.** Kilde `2cf851f89`.
-Begge engangsportene er stengt. Ingen aktiv eller klargjort plan.
 TERMINAL og maskinvakt ga returkode 0 etter 10 513,2 s trening.
 Starteren var avsluttet uten FINAL ved overtakelsen. Arkiveieren
 fullførte FINAL separat mens policy og kilde fortsatt var fryst.
@@ -41,7 +40,6 @@ eller oppdateringsmålinger på de 830 kontrollstegene. Alle tre
 tilstand i den opprinnelige kontrollen stemte eksakt. Minst 25
 entydige treff per gruppe. Gradient fra nytt mål til delt tilstand
 fra steg to, direkte kontakt med alle 16 grupper på steg tre.
-Senere treffsikkerhet og økonomisk verdi er fortsatt ukjent.
 
 **H1T75F24R 001 fullført og lukket.** Kilde `c781d6b50`. Ny start
 fra INITIAL før 2024. 831 steg og 212 420 radbesøk per arm. 40 279 OPP
@@ -51,15 +49,69 @@ F24R og alle tre årsgrenser ble kontrollert på nytt fra fil. Trener,
 maskinvakt og arkivering ga returkode 0. SOURCE 505, FINAL 13.
 10 444,9 s trening. Se `post_hit_h1t75f24r` og `h1t75f24r_evidence`.
 
-**Neste steg.** H1_T75_FIRST_SCORE 001 har egen målekode og
-beskyttet rute. Ingen innrømmet måling ennå. Bruk alle seks sluttmodeller.
-Den nye målingen teller lik skår som bom i begge retninger, også
-ved ny vurdering. Den sjekker at to ulike utfyllinger av siste
-gruppe til 256 gir identiske betingede skårer. Bevar opprinnelige
-utganger. Sammenlign med frakoblet arm, grunnrate før delingen,
-de to marginale prognosene med lik start og siste times fortegn.
-Bruk `h1_t75_first_fit_gate` uendret. 1 676 modellkall, forventet
-omtrent 17 minutter fra 1 670 kall på 1 030 s. Ingen oppdateringer.
+**Første retning ved 0,75 H1-ATR. Avslått for oppskalering.**
+H1_T75_FIRST_SCORE 001, kilde `88f37593a`. Begge treningene og den
+fryste målingen er lukket. Se `post_hit_h1_t75_first_score` og
+`h1_t75_first_score_evidence`. Ingen aktiv eller klargjort plan.
+
+Seks sluttmodeller ga 212 508 prognosetidspunkter i senere TRAIN-år
+brukt i utviklingen. Samme 82 796 entydige første treff i neste time
+som ved lik start. 9 321 ufullstendige timer, 120 064 uten treff og
+327 med begge først i samme M5 ligger utenfor denne retningsmålingen.
+Ved 4 374 treff i begge retninger på ulike stolper teller første side.
+Siste prognose 30.12.2024 kl. 23.55 UTC. Timevinduet endte 31.12
+kl. 00.55, siste 24-timersutfall kl. 23.55 UTC. Henholdsvis 724, 724
+og 723 hele dager gamle ved målingen 25.12.2026.
+
+| TRAIN | Faktisk OPP | Valgt OPP | Fanget OPP | Fanget NED | Treff | Frakoblet | Lik start¹ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 49,37 % | 14,33 % | 14,45 % | 85,79 % | 50,57 % | 50,57 % | 50,63 % |
+| 2023 | 49,47 % | 63,54 % | 64,62 % | 37,51 % | 50,92 % | 50,91 % | 50,45 % |
+| 2024 | 50,52 % | 38,31 % | 39,50 % | 62,90 % | 51,08 % | 51,00 % | 51,64 % |
+| Samlet | 49,79 % | 38,43 % | 39,24 % | 62,38 % | 50,86 % | 50,83 % | 50,91 % |
+
+¹ Differansen mellom to berøringsprognoser fra H1_T75_EQUAL_SCORE.
+42 107 riktige mot 42 083 frakoblet og 42 152 ved lik start.
+Forskjell mot lik start −0,054 prosentpoeng med paret 95 % intervall
+[−0,549, +0,485]. I 2024 ga 810 flere riktige OPP og 966 færre
+riktige NED et tap på 156. På 81 905 med kjent foregående time fikk
+vi 41 657 mot 41 968 med dens fortegn, −0,380 prosentpoeng
+[−1,702, +0,779]. I 2024 fikk vi 14 139 mot 14 330 av 27 677
+(51,09 mot 51,78 %). 54 uendrede timekurser ga bom, 14 i 2024.
+Ingen lik skår i de nye armene. 10 000 parede trekk av fireukersblokker.
+
+Færre OPP-valg enn faktiske OPP i alle 12 måneder i 2022, én i
+2023 og elleve i 2024. Årsspredning 49,21 prosentpoeng i valg mot
+1,15 i fasit. AUC 0,487, 0,516 og 0,519. I 2024 var gjennomsnittlig
+OPP-sannsynlighet 49,28 %, mens bare 38,31 % fikk OPP som førstevalg.
+Gjennomsnittlig absolutt månedsavvik 12,43 mot 12,13 prosentpoeng
+frakoblet. Samlet Brier 0,249928 mot 0,249951 og tidligere grunnrate
+0,250106. Loggtap 0,693004 mot 0,693049 og 0,693359. Alle fire øvre
+95 %-grenser for forskjellene var positive. Høyere Brier etter fall
+og 312 færre riktige på det opprinnelige retningsmålet, 215 færre
+i 2024. Ti forverringer etter Holm-korreksjon på 1 000 sammenligninger.
+
+| Begge riktige | Antall par | Ny | Lik start | Siste time |
+| --- | ---: | ---: | ---: | ---: |
+| Vending | 24 078 | 2 598 | 798 | 186 |
+| Fortsettelse | 26 481 | 10 615 | 12 751 | 13 728 |
+| Vending 2024 | 7 919 | 320 | 204 | 65 |
+| Fortsettelse 2024 | 9 033 | 4 289 | 4 534 | 4 834 |
+
+Ny vurdering ved M5-slutt etter treff har egen neste time. 9 042
+og 9 763 ulike nye tidspunkter ved vending og fortsettelse. Parene
+overlapper og deles etter fasit. I 2024 kostet NED fulgt av NED
+448 riktige mot lik start. OPP fulgt av OPP ga 203 flere.
+Ingen handelsregel eller dokumentert økonomisk verdi.
+
+TERMINAL og maskinvakt ga returkode 0. 1 676 modellkall på 1 034,8 s,
+ingen oppdateringer. To utfyllinger av hver kort sluttgruppe ga samme
+betingede skår. Første arkivkall manglet lesetilgang til NPZ. Bandt
+kun de tre prognosefilene til kontrollsummene i RESULT og fullførte
+FINAL under uendret policy og kilde. Ingen relansering. SOURCE 525 og
+FINAL 13 medlemmer. Kontrollerte alle lagrede tabeller, tidsakser,
+36 måneder, 50 grupper og beslutningen på nytt. Ingen DEV eller TEST.
+
 Windows-boot 114 var 24.12 kl. 06.17.19 UTC. Følg døgnrutinen
 ved første trygge jobbgrense fra 25.12 kl. 06.17.20 UTC.
 
@@ -230,24 +282,31 @@ gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
 
-**Gjenstår.** Sammenlign alle seks sluttmodeller på de samme
-senere TRAIN-radene i 2022, 2023 og 2024. Kontroller 82 796 første
-treff, 81 905 med forrige time, 24 078 vendinger og 26 481 fortsettelser.
-Rapporter begge retninger, like skårer, kalibrering, opprinnelige
-mål og usikkerhet etter den låste planen. Vis 2024 separat.
-Ingen oppskalering ved svikt. Ingen terskelsøk, ekstra epoke, DEV
-eller TEST. Treningskontroll alene gir ingen målt treffsikkerhet.
+**Neste arbeid.** Kandidaten er lukket etter `h1_t75_first_fit_gate`.
+Ingen ny epoke, frø, terskel, filter eller oppskalering. Ingen DEV
+eller TEST for denne kandidaten. Prognosene er kontrollert. Også
+frakoblet arm byttet fra 9,52 til 60,79 og 38,59 % OPP-valg.
+Det er dermed ikke vist at gradienten til delt tilstand alene gir
+årsskjevheten.
 
-**Brukerens spørsmål om hva modellen lærer.** RREAD ga bedre
-rangering av treff på begge sider. AUC for første side lå nær 0,5. I den
-forrige 0,75-varianten påvirket alle 48 veier skårene i stikkprøvene,
-men 2022 ga ingen OPP-valg. Ved svak ny måling, undersøk først
-lagrede prognoser. Aktuell hypotese for egen senere kontroll er
-at retning kan leses bedre direkte fra de kausale indikatorene enn
-fra den fryste sekvensens interne verdier. Bruk samme enkle modell,
-modne tidsdelinger, mål og referanser i begge tilfeller. Skill
-læring på TRAIN fra senere generalisering. Ingen slik sammenligning
-er godkjent i aktiv plan. tsfresh, MiniRocket og GC er ikke lagt inn.
+**Hva modellen lærer.** Undersøk om den første retningen kan leses
+bedre direkte fra indikatorene enn fra sekvensens interne verdier.
+RREAD brukte et annet mål. Første kontroll av tilgjengelighet bestått
+på metadata. CLOCK_GRAD 002 har 128 fryste verdier per rad fra den
+opprinnelige kronologiske kontrollen. De er ikke fra den nye delte
+modellen. Alle tre årsakser, kontrollsummer for tid og kilderader og
+referanser til PAIRED stemmer med H1_T75_FIRST_SCORE. Sistnevnte
+brukte FEATURE_INPUTS på de samme 212 508 tidspunktene. H1READ 003
+har en gjenbrukbar tidsdeling innen hvert år med 105 055 tidligere
+rader, 552 utelatt ved skillet og 106 901 senere før målets masker.
+Siste læringsutfall var modent før første senere prognose i hvert år.
+
+Ingen nye binærfiler ble åpnet i denne metadatakontrollen. Kvalifiser
+filene fysisk, tidfest hver indikator og sjekk alle åtte familier og
+D1 før bruk. Bind deretter én sammenligning med samme enkle modell,
+modne rader, normalisering fra tidligere TRAIN, budsjett, referanser
+og stoppkrav. Ikke gjenbruk H1READs fasit ved annen ATR-avstand.
+Ingen slik plan er innrømmet.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
