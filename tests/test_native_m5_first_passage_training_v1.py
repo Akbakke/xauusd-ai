@@ -110,6 +110,10 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
         ret = run(call)
         bounds = "3630 3600" if role in ("tresume", "f22r", "s22r", "hys", "hymr", "mxend", "mxlong", "mxtwo", "mxmr", "mxhd", "mxscore", "fxorig", "fxcompact", "fxlong", "fxmtf", "fxmarket", "fxmr", "fxhd", "fxr", "fxraw", "fxmrplus", "fxhdplus", "fxrplus", "fxprobe", "fxscore") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
+    if role == "fxaudit":
+        prior = tmp_path / (r.boot.FAIR_AUDIT_STOP + "_PLAN.json")
+        prior.write_bytes(fn.read_bytes())
+        assert run([*args[:4], str(prior), *args[5:]]).returncode == 75
     if role == "h1cal":
         for name in (r.boot.H1CAL_001, r.boot.H1CAL_002, r.boot.H1CAL_003):
             prior = tmp_path / (name + "_PLAN.json")

@@ -271,3 +271,13 @@ def test_all_48_individual_encoder_swaps_and_14_raw_groups(monkeypatch):
         site["encoder_changed"] == site["changed"] == 3 for site in sites.values()
     )
     json.dumps([raw, sites], allow_nan=False)
+
+
+def test_input_only_clock_uses_strict_maturity_without_targets(monkeypatch):
+    cut = np.datetime64("2022-01-01", "ns").astype(np.int64)
+    stamp = cut + np.array([-f.DAY-f.BAR, -f.DAY, -f.BAR, 0, f.BAR])
+    book = dict(issue=stamp, year=np.array([2021]*3+[2022]*2))
+    monkeypatch.setattr(f.ex, "COUNTS", {2022: (1, 2)})
+    a, b = f._input_origin(book, 2022)
+    assert a.tolist() == [0] and b.tolist() == [3, 4]
+    assert set(book) == {"year", "issue"}

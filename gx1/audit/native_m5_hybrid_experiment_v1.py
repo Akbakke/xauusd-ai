@@ -592,6 +592,7 @@ def make(role):
     head = q["source_commit"]
     h.head_clear(head)
     parent = q["parent"]
+    stop = q["stopped"] if role == "fxaudit" else None
     need(
         q["name"] == name
         and q["protocol"] == recipe == bound["protocols"][name]
@@ -603,7 +604,7 @@ def make(role):
         and q["study"] == ref(study) == bound["study"]
         and qref == bound["qualification"][name]
         and not bound["scale_authority"]
-        and parent
+        and (stop or parent)
         == work["latest_terminal"]
         == work["direction_low_adverse_work"]["latest_terminal"]
         and goal["automatic_offline"]["train_on_train"]
@@ -629,6 +630,14 @@ def make(role):
         "HYBRID_BOOT",
     )
     spec = owner.bindings(policy, role) if owner else bindings(policy, role)
+    if stop:
+        prior = policy[boot.FAIR_AUDIT_STOP.lower()]
+        need(prior == work["direction_low_adverse_work"][boot.FAIR_AUDIT_STOP.lower()]
+             and prior["state"] == "FAILED_CONSUMED" and prior["terminal"] == stop
+             and prior["plan"] == read(stop)["plan"] and prior["claim"] == read(stop)["claim"]
+             and prior["result"] is None and ctx.previous_terminal == stop, "FAIR_STOP_ARCHIVE")
+        route.diag.context.archive_verified(prior["final_archive"], prior["plan"], "FINAL", name=boot.FAIR_AUDIT_STOP)
+        spec["evidence"].extend(prior[k] for k in ("terminal", "plan", "claim", "final_archive"))
     spec["evidence"].extend(
         [
             q["study"],
@@ -645,7 +654,7 @@ def make(role):
         name=name,
         source_commit=head,
         qualification=qref,
-        previous_terminal=parent,
+        previous_terminal=stop or parent,
         previous_result=previous["result"],
         parent_final=previous["final_archive"],
         expected_boot=proof["after"],

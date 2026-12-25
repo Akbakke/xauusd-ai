@@ -29,6 +29,11 @@ WARM og COLD. Deretter original arkitektur før alle avledede kontroller.
 Ny engangsplan og vertskontroll per rolle. Kun TRAIN. Ingen oppskalering.
 Tidligere studier er avsluttet og beholdes som kontroller.
 
+**FXAUDIT 001 avbrutt.** Leseren leverer bare kausale felt. Kontroll
+av årsdelingen ba om den utelatte klokken for 24 timers modning.
+Begge arkiver er verifisert. 002 beregner samme frist fra utstedelsen
+og krever samme prefiks som T1. Ingen endring av data, skille eller budsjett.
+
 **Fire spor avsluttet 25.12 kl. 15.06 UTC.** [Vurdering](docs/NATIVE_M5_HYBRID_MATCHED_RESULTS_V1.md),
 [måletabeller](docs/NATIVE_M5_HYBRID_MATCHED_TABLES_V1.md) og
 [låst plan](docs/NATIVE_M5_HYBRID_MATCHED_V1.md). Kilde `8e2593825`.

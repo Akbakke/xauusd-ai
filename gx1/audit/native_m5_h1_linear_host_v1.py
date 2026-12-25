@@ -1783,6 +1783,9 @@ FAIR = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
     "fxsplus", "fxzplus", "fxmrplus", "fxhdplus", "fxrplus", "fxmarket", "fxprobe", "fxscore",
 )}
 FAIR_PARENT = MATCHED["mxscore"]
+FAIR_AUDIT_STOP = FAIR["fxaudit"]
+FAIR["fxaudit"] = "M5_FIRST_PASSAGE_FXAUDIT_20261225_002"
+FAIR_AUDIT_SHA = "2fa35d7c66b534bb1153a47418f50eb589ce3f9e7fa7a0fec004fdda5ebee638"
 
 
 def passage_boot(name):
@@ -1798,7 +1801,16 @@ def passage_boot(name):
              and terminal["remaining_invocations"] == terminal["exit_code"] == 0 and terminal["source_unchanged"]
              and not terminal["relaunch_allowed"] and not terminal["test_data_used"], "HYBRID_BOUND_PARENT")
         anchor = recheck_fit_boot()
-        return BootContext(name, q["parent"], anchor.previous_boot, name.lower(), anchor.shared_boot)
+        previous = q["parent"]
+        if name == FAIR["fxaudit"]:
+            previous = q["stopped"]
+            stopped = host.read(previous, EVIDENCE / FAIR_AUDIT_STOP / "TERMINAL.json")
+            need(previous["sha256"] == FAIR_AUDIT_SHA and stopped["status"] == "ABORTED"
+                 and stopped["failure"] == "'day_mature_ns'" and stopped["exit_code"] == 1
+                 and not stopped["remaining_invocations"] and not stopped["test_data_used"]
+                 and not stopped["relaunch_allowed"] and "result" not in stopped
+                 and host.read(stopped["plan"])["previous_terminal"] == q["parent"], "FAIR_STOP_BOUND")
+        return BootContext(name, previous, anchor.previous_boot, name.lower(), anchor.shared_boot)
 
     if name == RFIT:
         return recheck_fit_boot()

@@ -665,6 +665,12 @@ def check_result(out, p):
     return True
 
 
+def _input_origin(book, year):
+    # The input-only reader deliberately omits all target columns, including the
+    # deterministic 24 h clock. Rebuild that clock from issuance alone.
+    return ex.origin(dict(book, day_mature_ns=book["issue"] + DAY), year)
+
+
 @torch.no_grad()
 def _frozen(p, guard, book, provider):
     # All three CPU restores must precede CUDA initialization.
@@ -688,13 +694,14 @@ def _frozen(p, guard, book, provider):
         y = str(year)
         model, before = models.pop(y)
         model.to(device)
-        fit, later = ex.origin(book, int(y))
+        fit, later = _input_origin(book, int(y))
         score = book["rows"][later]
         saved = t.a.load_named(p["inputs"][cache], guard, t.KEYS)
         ex.compare_keys(book, later, saved)
         need(
             t.decade.year_axis(y, score, book["issue"][later]) == p["axes"][y]
-            and book["issue"][fit[-1]] == p["train_axes"][y]["last_issue_ns"],
+            and book["issue"][fit[-1]] == p["train_axes"][y]["last_issue_ns"]
+            and np.array_equal(book["rows"][fit], t.warm.fit_axis(p["train_axes"][y], int(y), "recent", provider.issue_ns)),
             "FOUNDATION_FOLD",
         )
         prior = ex.read_previous(p, guard, "hyt1", int(y), book, fit, later)
