@@ -153,3 +153,13 @@ def test_coverage_uses_actual_weights_across_all_clocks():
     assert not cover["d1_nonzero"] and cover["inactive"] == [names[j]]
     assert len(cover["nonzero"]) == 8
     assert sum(sum(v.values()) for v in cover["nonzero"].values()) == len(names)-1
+
+
+def test_daily_coverage_preserves_column_order_after_json_roundtrip():
+    names = ir.direct.column_names()
+    cols = {k: names.index("signal:ctx_cont." + k)
+            for k in ("XAU_USD_logret_1D", "XAU_USD_logret_5D", "XAU_USD_logret_20D")}
+    restored = json.loads(json.dumps(cols, sort_keys=True))
+    assert list(cols) != list(restored)
+    beta = np.ones(len(names))
+    assert ir.direct.coefficient_coverage(beta, restored)["d1_nonzero"] == list(cols)

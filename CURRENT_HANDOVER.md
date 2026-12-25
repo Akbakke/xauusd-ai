@@ -22,6 +22,87 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**IREAD 001 avslått.** Kilde `a0bf8ef05`, 25.12.2026 UTC.
+Engangsplanen er brukt. Ingen aktiv eller klargjort jobb.
+Se `post_hit_iread`, `iread_gate` og `iread_evidence`.
+Ingen videre tilpasning av denne varianten.
+
+Ved hver M5-slutt vurderte vi første side som traff 0,75 av siste
+lukkede H1-ATR14 innen neste time. Samme logistiske modell,
+tidligere grunnrate, standardisering på tilpasningsradene og tolv
+Newton-steg. Kontroll med 128 fryste sekvensverdier fra CLOCK_GRAD
+002. Forsøk med 1 350 direkte indikatorverdier etter koding av
+kategorier og fjerning av identiske aliaser. Ulik bredde og historikk
+gjør at forskjellen ikke kan tilskrives én bestemt del av nettverket.
+
+Hvert år hadde egen tilpasning. Alle læringsutfall var modne før juli
+med 24 timers margin fra utstedelse. 105 055 tidligere tidspunkter,
+552 utelatt ved skillet, 106 901 senere. 4 684 ufullstendige timer,
+60 402 uten treff og 178 med begge først i samme stolpe ble holdt
+utenfor det betingede retningsmålet. Ingen lik skår i de to armene.
+
+| TRAIN | Entydige | Direkte treff | Fryst treff | Valgt OPP direkte | Faktisk OPP | Fanget OPP / NED direkte |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tilpasning 2022–24 | 40 945 | 71,45 % | 55,27 % | | | |
+| Juli–des. 2022 | 14 067 | 48,22 % | 49,76 % | 35,01 % | 50,14 % | 33,28 / 63,24 % |
+| Juli–des. 2023 | 13 286 | 49,89 % | 50,24 % | 28,43 % | 49,39 % | 28,06 / 71,21 % |
+| Juli–des. 2024 | 14 284 | 49,33 % | 51,48 % | 27,46 % | 50,55 % | 27,05 / 72,12 % |
+| Senere samlet | 41 637 | 49,14 % | 50,50 % | 30,32 % | 50,04 % | 29,47 / 68,83 % |
+
+Direkte 20 459 riktige mot 21 028 fryst. AUC 0,494 mot 0,510.
+I 2024 var AUC 0,496 mot 0,520. Fryst fanget 56,29 % OPP og 46,55 %
+NED i 2024. På 41 194 med kjent foregående time fikk direkte 20 250,
+fryst 20 812 og timens fortegn 21 040. I 2024 var tallene 6 983,
+7 288 og 7 222 av 14 147. To riktige ved vending i 2024 ga 352, 125
+og 44 av 4 054. Ved fortsettelse fikk de 1 985, 2 285 og 2 387 av
+4 560. Parene overlapper og bygger på en ny vurdering ved M5-slutt.
+
+Direkte ga høyere Brier enn både fryst og tidligere grunnrate i
+alle 18 måneder. Samlet 0,277881 mot 0,250776 og 0,250046. Forskjell
+direkte minus fryst +0,027105 med paret 95 % intervall
+[+0,022895, +0,032043]. Loggtap 0,757431 mot 0,694710 og 0,693239.
+10 000 trekk av fireukersblokker innen år. 91 forverringer etter
+Holm-korreksjon i en familie på 400 sammenligninger. 212 kunne
+estimeres. Ingen manglende hovedpaneler.
+
+**Etterkontroll uten ny tilpasning.** La p være direkte OPP-prognose,
+b tidligere grunnrate og y fasit. For b + a(p − b) er Brier-endringen
+mot b lik a² E[(p − b)²] − 2a E[(p − b)(y − b)]. Siste forventning
+var −0,001998, −0,000063 og −0,000400. Enhver fast positiv vekt på
+direkte prognose gir dermed høyere Brier enn grunnraten i hvert av
+de tre senere halvårene. En ren demping mot grunnraten løser ikke dette.
+Ingen vekt ble valgt. Årstallene er avstemt mot månedsrapportene.
+
+Alle 212 508 akser, maskene og årsfasitene stemte med kontrollene.
+Alle 40 kombinasjoner av familie og tidsramme og de fire tekniske
+D1-feltene hadde aktive vekter hvert år. 20, 22 og 21 direkte kolonner
+var konstante på læringsradene med null vekt. Vektene varierte mye
+mellom år. Ved gjenlesing endret JSON sorteringen av 5D og 20D i listen
+over aktive felt. Låst rapporten til kolonneindeks og lagt til en
+regresjonstest etter lukking. Alle vekter og skårer er uendret.
+
+28 fokuserte tester før start. Aktiv Windows Update og deretter
+WMI-tjenesten stengte hver sin vertskontroll til de avsluttet.
+Første sensorforespørsel fikk tidsavbrudd før trenerstart og CLAIM.
+Bruk `scripts/gx1_passage_telemetry_ready.py` før forhåndskontrollen.
+Begge signerte svar tok 0,566 s. Alle grenser uendret. Én CLAIM,
+72 oppdateringer av avlesningene, ingen endring i sekvensmodellen.
+90,0 s. Returkode 0 for trener, vakt og arkivering. SOURCE 514,
+FINAL 11 på samme disk. Alle 24 tabeller i kontrollpunktet lest igjen.
+
+Utviklingsdata på TRAIN. Siste prognose 30.12.2024 kl. 23.55 UTC,
+timevindu fram til 31.12 kl. 00.55, siste modne 24-timersutfall
+kl. 23.55 UTC. Henholdsvis 724, 724 og 723 hele dager gamle ved
+målingen. Ingen DEV, TEST, handel eller bekreftet økonomisk verdi.
+
+**Neste kontroll.** Hold direkte avlesning lukket. Den fryste
+avlesningen ga 66 flere riktige enn foregående times fortegn i 2024,
+men 228 færre samlet. Spørsmålet er om fryste skårer skiller neste
+side når samme foregående fortegn holdes fast. Bruk en separat
+forhåndsbundet måling på de samme senere radene uten oppdateringer.
+Kontroller at lagrede skårer kan gjenskapes eksakt før noen ny
+tolkning. Ingen terskler eller valg av undergrupper.
+
 **25.12 UTC. H1T75F23R 001 fullført og lukket.** Kilde `2cf851f89`.
 TERMINAL og maskinvakt ga returkode 0 etter 10 513,2 s trening.
 Starteren var avsluttet uten FINAL ved overtakelsen. Arkiveieren
@@ -281,25 +362,6 @@ startpunkter med to armer. På steg tre fikk alle 16 grupper direkte
 gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
-
-**Neste arbeid. IREAD 001.** Undersøk om de siste lukkede
-indikatorverdiene kan gi bedre første retning enn de 128 fryste
-sekvensverdiene fra CLOCK_GRAD 002. Den opprinnelige kronologiske
-modellen ble fryst før hvert år. Direkte avlesning har 1 350 kolonner
-etter kontroll av aliaser og koding av kategorier. Ulik bredde og
-historikk begrenser hva forsøket kan si om årsaken til en forskjell.
-
-Bruk `iread_gate` i policy. Samme betingede mål ved 0,75 H1-ATR,
-samme logistiske modell og tolv Newton-steg per arm og år. Bare rader
-med entydig første side og 24 timers modning før juli kan brukes i
-tilpasning. Les koeffisientene tilbake og produser alle prognoser
-før fasiten for andre halvår beregnes. Mål de 18 senere månedene i
-TRAIN 2022–2024 mot fryst tilstand, tidligere grunnrate og foregående
-time. Rapporter oppgang, nedgang, vending og fortsettelse med
-2024 separat. Ingen terskelsøk, DEV, TEST eller oppskalering.
-
-28 fokuserte tester. Kontroller fysisk tilkobling og tidsstempler
-for begge innganger før første oppdatering. Ingen innrømmet kjøring.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på

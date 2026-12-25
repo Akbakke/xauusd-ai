@@ -81,7 +81,7 @@ def coefficient_coverage(beta, daily):
         else:
             inactive.append(names[j])
     return dict(nonzero=used, inactive=inactive,
-                d1_nonzero=[name for name, j in daily.items() if beta[j] != 0])
+                d1_nonzero=[name for name, j in sorted(daily.items(), key=lambda pair: pair[1]) if beta[j] != 0])
 
 
 def _clocks(provider, rows, issue):
