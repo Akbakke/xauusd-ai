@@ -22,6 +22,16 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**DEV_FIRST 001 forhåndsbundet.** Se `dev_first_gate`. Ingen aktiv jobb.
+Kontroller kilden og verten før én måling. Referanser på de samme
+105 315 utstedelsene fra gjenbrukt DEV 2025 og H1 2026. Separat
+Q2 og juni som underperioder. Retning siste time og fortsettelse
+etter observert første treff. Ny time fra nå ved 0,75 lukket H1-ATR14.
+Bevar alle klokker, vis manglende dekning, skifter og begge sider.
+Åpningsstolper i alle 18 deler før TEST, siste 30.06 kl. 23.55 UTC.
+Filtrer bort slutt ved TEST-grensen. Ingen ny modell eller tilpasning.
+29 fokuserte tester på syntetiske data og statuskontroll.
+
 **SCORE_CHANGE 001 avslått.** Kilde `2bf19d567`. Se `score_change_gate`,
 `score_change_evidence` og `post_hit_score_change`. Avslutt dette
 sporet. Ingen ny terskel, omvendt fortegn, undergruppe eller relansering.
@@ -60,14 +70,6 @@ SOURCE 549 og FINAL 5 gjenlest på samme disk. Siste mulige
 utstedelse 30.12.2024 kl. 23.55 UTC, time moden 31.12 kl. 00.55,
 24 timer modne kl. 23.55. 724, 724 og 723 hele dager gamle.
 Ingen DEV, TEST eller økonomisk konklusjon i denne målingen.
-
-**Neste arbeid.** Etabler en relevant referanse for nyere markeder.
-Gjenbrukt DEV 2025 og H1 2026 med Q2 og juni separat. De arkiverte
-+5 til +60-skårene gjelder en annen fasit. Undersøk muligheten for
-å bruke nøyaktig de samme klokkeslettene til å måle første side
-ved 0,75 H1-ATR14 fra nå med siste times retning og observert
-fortsettelse som enkle referanser. Ingen tilpasning, oppskalering
-av avviste modeller eller TEST. Krev egen plan med bevist datagrense.
 
 **CLOSE_HOLM 002 fullført og lukket.** Kilde `77aafebd9`,
 `post_hit_close_holm` og `close_holm_evidence`. Ingen aktiv eller

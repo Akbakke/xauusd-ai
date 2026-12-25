@@ -168,6 +168,7 @@ def _passage(repo, role, stage):
         ("post_hit_hit_close", "M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001"),
         ("post_hit_close_holm", "M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001"),
         ("post_hit_score_change", "M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001"),
+        ("post_hit_dev_first", "M5_FIRST_PASSAGE_POST_HIT_DEV_FIRST_20261225_001"),
         ("post_hit_h1_probe", "M5_FIRST_PASSAGE_POST_HIT_H1_PROBE_20261224_001"),
         ("post_hit_h1_neutral", "M5_FIRST_PASSAGE_POST_HIT_H1_NEUTRAL_20261224_001"),
         ("post_hit_h1_touch", "M5_FIRST_PASSAGE_POST_HIT_H1_TOUCH_20261224_001"),
