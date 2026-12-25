@@ -27,7 +27,7 @@ def recipe():
     return dict(
         role=ROLE,
         replay="One BLAS thread for both inference paths, exactly as IRECHECK. Unchanged eight-thread trainer for coefficient estimation. Reject nonidentical reference before specialist fit.",
-        scope="RFIT 002. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+        scope="RFIT 003. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
         target=check.protocol()["target"],
         clock=check.protocol()["clock"],
         split=ir.recipe()["split"],
@@ -47,7 +47,8 @@ def sources(policy, ctx):
     dec = program["decade"]
     need(
         ctx.name == boot.RFIT
-        and ctx.previous_terminal == work["latest_terminal"] == boot.RFIT_STOP
+        and ctx.previous_terminal == work["latest_terminal"] == goal["evidence"]["post_hit_hybrid_t"]["terminal"]
+        and ctx.previous_terminal["sha256"] == "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
         and dec["rfit_gate"] == recipe()
         and goal["automatic_offline"]["train_on_train"]
         and not (
@@ -99,14 +100,30 @@ def sources(policy, ctx):
         and original["sequence_updates"] == 0,
         "RFIT_ORIGINAL",
     )
-    old = policy["m5_first_passage_rfit_20261225_001"]
-    need(old == work["direction_low_adverse_work"]["m5_first_passage_rfit_20261225_001"]
-         and old["terminal"] == boot.RFIT_STOP and old["state"] == "FAILED_CONSUMED"
-         and old["remaining_invocations"] == 0 and not old["execution_authorized"]
-         and read(old["plan"])["inputs"] == p["inputs"], "RFIT_STOP")
-    check.diag.context.archive_verified(old["final_archive"], old["plan"], "FINAL", name="M5_FIRST_PASSAGE_RFIT_20261225_001")
-    evidence.extend(old[k] for k in ("plan", "terminal", "claim", "final_archive"))
-    return links["hit_lag"], p, p["inputs"], evidence + p["evidence"]
+    for suffix, sha, failure in (
+        ("001", "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82",
+         "EARLY_DEVELOPMENT_DATA_RFIT_CONTROL_FIRST"),
+        ("002", "0a3665ac63ebb2e7b311494911d6fbab77187db203d783b83573d1c9d7f848d9",
+         "FULL_DIRECTION_STUDY_DIRECTION_PATH_NPZ_ARRAY_NAME"),
+    ):
+        name = "M5_FIRST_PASSAGE_RFIT_20261225_" + suffix
+        old = policy[name.lower()]
+        term = read(old["terminal"], h.EVIDENCE / name / "TERMINAL.json")
+        need(old == work["direction_low_adverse_work"][name.lower()] and old["state"] == "FAILED_CONSUMED"
+             and old["terminal"]["sha256"] == sha and term["status"] == "ABORTED" and term["failure"] == failure
+             and old["remaining_invocations"] == term["remaining_invocations"] == 0
+             and not any(old[k] for k in ("execution_authorized", "training_authorized", "relaunch_allowed"))
+             and term["plan"] == old["plan"] and term["claim"] == old["claim"]
+             and read(old["plan"])["inputs"] == p["inputs"], "RFIT_STOP:" + suffix)
+        check.diag.context.archive_verified(old["final_archive"], old["plan"], "FINAL", name=name)
+        evidence.extend(old[k] for k in ("plan", "terminal", "claim", "final_archive"))
+    return links["hit_lag"], p, p["inputs"], list({v["path"]: v for v in evidence + p["evidence"]}.values())
+
+
+def checkpoint_tag(year):
+    """The immutable direction archive requires an identifier, never a leading digit."""
+    need(year in FIT_ROWS, "RFIT_YEAR")
+    return "recheck_" + year + "_"
 
 
 def predict(x, ck):
@@ -395,7 +412,7 @@ def measure(p, guard):
         checkpoint, trace = fit(cache[y]["hidden"][:len(side)], side, hit, controls[y], prior["trace"][y]["control"])
         need(trace["rows"] == FIT_ROWS[y], "RFIT_ROWS")
         traces[y] = trace
-        save.update({y + "_" + k: v for k, v in checkpoint.items()})
+        save.update({checkpoint_tag(y) + k: v for k, v in checkpoint.items()})
         print("RFIT", y, trace["rows"], flush=True)
     result = ir.a.save(p, CK, save)
     saved = ir.a.load_named(result["arrays"], guard, tuple(save))
@@ -403,7 +420,7 @@ def measure(p, guard):
     need(w.digest(save) == digest, "RFIT_READBACK")
     logits, training = {}, {}
     for y, d in cache.items():
-        tag = y + "_"
+        tag = checkpoint_tag(y)
         ck = {k[len(tag) :]: v for k, v in saved.items() if k.startswith(tag)}
         need(all(np.array_equal(ck[k], controls[y][k]) for k in ("mu", "sd", "prior")), "RFIT_FROZEN")
         base = predictions[y][2]

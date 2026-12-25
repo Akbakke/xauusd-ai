@@ -23,19 +23,23 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 ### Sammendrag til neste agent
 
 **Hybrid v1.** [Låst plan](docs/NATIVE_M5_HYBRID_V1.md).
-RFIT 001 stanset før fit på ulik kontrollhash. Lukket og arkivert,
-ingen relansering. 002 bruker IRECHECKs ene BLAS-tråd ved prognose
-i begge armer og krever fortsatt samme kontrollhash. Uendret
-tilpasning. T75-regnskap og fryste årsuttrekk er egne engangsjobber.
-Ikke åpne DEV, TEST eller skalering.
+HYBRID_DATA 001 og HYBRID_T 001 fullført og arkivert. 212 508
+utstedelser, 203 187 hele timer og 82 796 entydige førstetreff.
+Tre fryste årsmodeller leverte tidligere 128-feltsprefikser og
+identiske kontrollprognoser. Null vektoppdateringer. TEST forseglet.
 
-**Pågående oppdrag 25.12, lokal hybrid.** Første uferdige kontroll
-er RFIT 001, 40 945 mot 9 134 tidligere entydige førstetreff.
-Kontrollens tre prognosevektorer må gjenskapes før spesialisten.
-Samme prior, normalisering, faktiske ridge og 12 Newton-steg.
-Se `rfit_gate`. Deretter eget T75-årsregnskap, kvalifisering av
-fryste prefikser og T1, TS2Vec, MultiRocket og HYDRA. Hvert steg
-krever egen kontroll. Ingen ny DEV før låst kvalifisert kandidat.
+**Separat halvårskontroll.** RFIT 001 stanset ved ulik kontrollhash.
+002 gjenskapte kontrollen og stanset ved lagring av nøkler med
+ledende siffer. Begge er lukket, ingen gyldig måling fra disse.
+003 bruker gyldige arkivnavn, med samme krav om identisk kontroll.
+40 945 mot 9 134 tidligere entydige førstetreff. Vedtatt endring
+er hvilke rader som inngår i gjennomsnittstapet. Samme prior,
+normalisering, faktisk ridge og 12 Newton-steg.
+
+**Videre.** RFIT 003, så HYINIT, HYWARM, HYCOLD før T1, S0, S,
+MultiRocket, HYDRA, R og tre separate kombinasjoner. Egen
+kildekvalifisering, ressurskontroll og engangsplan ved hvert steg.
+Se aktiv status i policy. Ingen ny DEV før alle primærkrav er bestått.
 
 **HIT_LAG 001 avslått og lukket.** Kilde `34f539153`.
 Se `post_hit_hit_lag`, `hit_lag_gate` og `hit_lag_evidence`.

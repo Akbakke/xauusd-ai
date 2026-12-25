@@ -56,6 +56,9 @@ ROLES["h1read"] = boot.H1READ
 ROLES["h1cal"] = boot.H1CAL
 ROLES["iread"] = boot.IREAD
 ROLES["rfit"] = boot.RFIT
+ROLES.update(boot.HYBRID)
+NO_FIT = ("hyinit", "hyfixed", "hyreport")
+HYBRID_FITS = tuple(k for k in boot.HYBRID if k not in (*NO_FIT, "hywarm", "hycold"))
 FOLD22 = ("f22w", "f22c", "f22r")
 ROLES.update(zip(FOLD22, boot.FOLD22, strict=True))
 HISTORY22 = ("h22w", "h22c", "h22r")
@@ -101,7 +104,7 @@ PREFIX = "GX1_NATIVE_M5_FIRST_HIT_OPPORTUNITY"
 def limits(role):
     # The single full traversal has its own deadline. All hardware limits stay fixed.
     need(role in ROLES, "REGISTERED_TRAINER")
-    if role in ("tresume", "f22r", "s22r"):
+    if role in ("tresume", "f22r", "s22r", "hys", "hymr"):
         return dict(LIMITS, MAX_WALL_SECONDS=3630, MODEL_MAX_WALL_SECONDS=3600)
     if role in (epoch.ROLE, "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT):
         return dict(LIMITS, MAX_WALL_SECONDS=21630, MODEL_MAX_WALL_SECONDS=21600)
@@ -273,6 +276,9 @@ def qualified(ctx):
 
 
 def make(role):
+    if role in boot.HYBRID:
+        from gx1.audit import native_m5_hybrid_experiment_v1 as hybrid
+        return hybrid.make(role)
     if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT:
         from gx1.audit import native_m5_post_hit_fresh_plan_v1 as fresh_plan
         return fresh_plan.make(role)
@@ -417,14 +423,12 @@ def gate(policy, p, binding, active):
         and lane["state"] == ("ACTIVE" if active else "PREPARED")
         and lane["remaining_invocations"] == 1
         and lane["relaunch_allowed"] is False
-        and lane["execution_authorized"]
-        is lane["training_authorized"]
-        is policy["training_enabled"]
-        is active
+        and lane["execution_authorized"] is active
+        and lane["training_authorized"] is policy["training_enabled"] is (active and p["role"] not in NO_FIT)
         and lane["research_fit_authorized"]
-        is (active and p["role"] in ("scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
-        and p["full_epoch"] is (p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
-        and policy["full_epoch_training_allowed"] is (active and p["role"] in (epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
+        is (active and p["role"] in (*HYBRID_FITS, "scientific", "extension", "mfit", epoch.ROLE, contrast.ROLE, residual.ROLE, pilot.ROLE, signed.ROLE, "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
+        and p["full_epoch"] is (p["role"] in ("hys", epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
+        and policy["full_epoch_training_allowed"] is (active and p["role"] in ("hys", epoch.ROLE, "tepoch", "tresume", "f22r", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s22r", "s23r", "s24r", *FRESH_FIT, *H1_FRESH_FIT, *H1_TOUCH_FIT, *H1_T75_FIT, *H1_T75_EQUAL_FIT, *H1_T75_FIRST_FIT))
         and lane["TEST_authorized"]
         is n["TEST_authorized"]
         is policy["tf32_allowed"]
@@ -564,6 +568,9 @@ def run(binding, role, dry):
         if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT:
             from gx1.audit import native_m5_post_hit_fresh_training_v1 as fresh
             out = fresh.measure(p, guard)
+        elif role in boot.HYBRID:
+            from gx1.audit import native_m5_hybrid_experiment_v1 as hybrid
+            out = hybrid.measure(p, guard)
         elif role == "rfit":
             from gx1.audit import native_m5_post_hit_recheck_fit_v1 as recheck_fit
             out = recheck_fit.measure(p, guard)
@@ -619,7 +626,8 @@ def run(binding, role, dry):
         end = power(scope)
         need(
             out["updates_per_arm"] == p["updates_per_arm"]
-            and out["optimizer_updates"] == (2 if role in FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT else 6 if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST else 24 if role in ("rread", "h1read") else 6 if role in ("mread", "h1cal", "iread") else 3 if role in ("difit", "rfit") else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"]
+            and (hybrid.valid_updates(role, out) if role in boot.HYBRID else
+                 out["optimizer_updates"] == (2 if role in FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT else 6 if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST else 24 if role in ("rread", "h1read") else 6 if role in ("mread", "h1cal", "iread") else 3 if role in ("difit", "rfit") else 15 if role == "diread" else 30 if role == "oread" else 45 if role == "sread" else 3 if role == "hread" else 1 if role in READOUTS or role in TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc") else 4 if role in post.STEPS else 2) * p["updates_per_arm"])
             and ref(h.POLICY) == policy
             and p == make(role)
             and not guard["denied_attempts"]
@@ -717,7 +725,7 @@ def archive(role, final):
     refs = [binding]
     if not final:
         ctx = boot.passage_boot(name)
-        if role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT + TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit"):
+        if role in boot.HYBRID or role in FRESH + H1_FRESH + H1_TOUCH + H1_T75 + H1_T75_EQUAL + H1_T75_FIRST + FRESH_FIT + H1_FRESH_FIT + H1_TOUCH_FIT + H1_T75_FIT + H1_T75_EQUAL_FIT + H1_T75_FIRST_FIT + TEN + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + ("f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit"):
             refs += [p["qualification"], *read(p["qualification"])["sources"], p["runtime"],
                      *p["evidence"], *boot.boot_archive_refs(p["reboot"], context=ctx)]
             return a.diag.bundle("SOURCE", binding, refs, name=name)

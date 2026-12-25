@@ -1723,7 +1723,7 @@ def irecheck_boot():
     return BootContext(IRECHECK, IRECHECK_PARENT, previous, IRECHECK.lower())
 
 
-RFIT = "M5_FIRST_PASSAGE_RFIT_20261225_002"
+RFIT = "M5_FIRST_PASSAGE_RFIT_20261225_003"
 RFIT_STOP = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_RFIT_20261225_001" / "TERMINAL.json"),
                  sha256="48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82")
 RFIT_PARENT = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001" / "TERMINAL.json"),
@@ -1750,10 +1750,39 @@ def recheck_fit_boot():
          and failed["plan"]["sha256"] == "53330153634b9ecc05cf33e86f8403ebef139068275527103df4a7f72f62150e"
          and host.read(failed["plan"])["previous_terminal"] == RFIT_PARENT
          and "result" not in failed, "RFIT_CONTROL_STOP")
-    return BootContext(RFIT, RFIT_STOP, previous, RFIT.lower(), dict(observation=previous, dispatch=dispatch))
+    stopped = host.read(dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_RFIT_20261225_002" / "TERMINAL.json"),
+                             sha256="0a3665ac63ebb2e7b311494911d6fbab77187db203d783b83573d1c9d7f848d9"))
+    need(stopped["status"] == "ABORTED" and stopped["exit_code"] == 1 and stopped["remaining_invocations"] == 0
+         and not stopped["test_data_used"] and not stopped["relaunch_allowed"] and "result" not in stopped
+         and stopped["failure"] == "FULL_DIRECTION_STUDY_DIRECTION_PATH_NPZ_ARRAY_NAME"
+         and host.read(stopped["plan"])["previous_terminal"] == RFIT_STOP, "RFIT_ARCHIVE_STOP")
+    parent = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001" / "TERMINAL.json"),
+                  sha256="9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366")
+    done = host.read(parent)
+    need(done["status"] == "COMPLETE" and done["exit_code"] == done["remaining_invocations"] == 0
+         and done["source_unchanged"] and not done["relaunch_allowed"] and not done["test_data_used"], "RFIT_PARENT")
+    return BootContext(RFIT, parent, previous, RFIT.lower(), dict(observation=previous, dispatch=dispatch))
+
+
+HYBRID = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
+    "hyinit", "hywarm", "hycold", "hyt1", "hys0", "hys", "hymr", "hyhydra", "hyr",
+    "hyfixed", "hyconst", "hyregime", "hyreport",
+)}
 
 
 def passage_boot(name):
+    if name in HYBRID.values():
+        qr = host.file_ref(EVIDENCE / (name + "_SOURCE_QUALIFICATION.json"))
+        q = host.read(qr)
+        prior = [RFIT, *HYBRID.values()]
+        expected = prior[prior.index(name)-1]
+        terminal = host.read(q["parent"], EVIDENCE / expected / "TERMINAL.json")
+        need(q["name"] == name and q["parent_name"] == expected and terminal["status"] == "COMPLETE"
+             and terminal["remaining_invocations"] == terminal["exit_code"] == 0 and terminal["source_unchanged"]
+             and not terminal["relaunch_allowed"] and not terminal["test_data_used"], "HYBRID_BOUND_PARENT")
+        anchor = recheck_fit_boot()
+        return BootContext(name, q["parent"], anchor.previous_boot, name.lower(), anchor.shared_boot)
+
     if name == RFIT:
         return recheck_fit_boot()
     if name == IRECHECK:
@@ -1899,7 +1928,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1921,7 +1950,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

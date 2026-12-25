@@ -54,3 +54,26 @@ def test_exact_irecheck_inference_is_independent_of_outer_blas_width():
         expected = j.ir.predict(x, ctrl)
     with j.threadpool_limits(limits=2, user_api="blas"):
         assert np.array_equal(j.predict(x, ctrl), expected)
+
+
+def test_three_year_checkpoint_through_real_archive_owner(tmp_path):
+    study = j.ir.a.base.data.study
+    with pytest.raises(ValueError, match="DIRECTION_PATH_NPZ_ARRAY_NAME"):
+        study._direction_path_npz_array_headers({"2022_beta": np.zeros(128)})
+    with pytest.raises(ValueError, match="RFIT_YEAR"):
+        j.checkpoint_tag("2025")
+    checkpoints = {
+        y: dict(mu=np.zeros(128), sd=np.ones(128), prior=np.array([float(i)]), beta=np.full(128, i / 128.))
+        for i, y in enumerate(j.ir.YEARS)
+    }
+    values = {j.checkpoint_tag(y) + k: v for y, ck in checkpoints.items() for k, v in ck.items()}
+    headers = study._direction_path_npz_array_headers(values)
+    assert len(headers) == 12
+    result = j.ir.a.save(dict(output_root=str(tmp_path), output_names=[j.CK]), j.CK, values)
+    assert result["array_headers"] == headers
+    saved = j.ir.a.load_named(result["arrays"], {}, tuple(values))
+    assert j.w.digest(saved) == j.w.digest(values)
+    for y, ck in checkpoints.items():
+        tag = j.checkpoint_tag(y)
+        restored = {k.removeprefix(tag): v for k, v in saved.items() if k.startswith(tag)}
+        assert j.w.digest(restored) == j.w.digest(ck)

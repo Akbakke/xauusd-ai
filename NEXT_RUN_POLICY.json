@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_RFIT_ABORTED",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_HYBRID_T_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_RFIT_ABORTED",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_HYBRID_T_COMPLETE",
       "current_stage": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
-        "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/TERMINAL.json",
+        "sha256": "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
       },
       "latest_terminal_evidence_gaps": [
         "No independent confirmation or trading evidence."
       ],
-      "latest_terminal_evidence_scope": "RFIT. Frozen IREAD control vs recheck-only likelihood. Later half-year TRAIN 2022-24.",
-      "latest_terminal_exit_code": 1,
-      "latest_terminal_role": "paired_passage_rfit",
+      "latest_terminal_evidence_scope": "Hybrid v1 post_hit_hybrid_t on native TRAIN 2021-24. No new DEV or TEST.",
+      "latest_terminal_exit_code": 0,
+      "latest_terminal_role": "paired_passage_post_hit_hybrid_t",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -17001,6 +17001,96 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_hybrid_data_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/CLAIM.json",
+          "sha256": "5ae99c0072d921a04781af9a37745edbf70673dce1d761605c4d35a00c787ce4"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_FINAL.receipt.json",
+          "sha256": "d7f72611fe6bd43cf27dbc253acf69932dd0f030a51ef65f29c04cc9aa282b8e"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PLAN.json",
+          "sha256": "f21aad409d7d7565a94d63488f182816086aa2a219e6018c145d4d71e72cf873"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PREFLIGHT.json",
+          "sha256": "ede7da6fe8629af898db1663b46d129a336497717f0e527d7666d5d9cca1d5b4"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "64e6c51360cba3bd598f9e51da416a946305b9d2346feb7406e919f455bbb886"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/RESULT.json",
+          "sha256": "a2c8a447fbb26bea20f555f18ed330261b7b4f56caeeb9b45f495f62768c17f9"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE.receipt.json",
+          "sha256": "69b3aa417a93410e595c80015588cc43aebbbbd6b4db311e27a38d3e6bb2b357"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/TERMINAL.json",
+          "sha256": "4504774cb7f9c99af2bc97407b860b8e35616c3de82bcd93271b3d41545c87f1"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_hybrid_t_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/CLAIM.json",
+          "sha256": "d80aa651f97850fbe6b294e0ec4a948097c07b9ee82733b11c13ca021cc759f0"
+        },
+        "cuda_preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_CUDA_PREFLIGHT.json",
+          "sha256": "c24fdfe406a950fee8e5645d86203a5b6bea243474d5624f2f2f36eea0dbffb7"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_FINAL.receipt.json",
+          "sha256": "7c284b165d90fbb39f32714a066ce2df916cdcd1aa0440ba57a1a741aa64c34d"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PLAN.json",
+          "sha256": "a66e3641d28945e25b21d914612121f521e2c5b2cad7fdeed887cde14d210d9f"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PREFLIGHT.json",
+          "sha256": "3d021aad2e24636db6184164448f4007339818bc9004ace2bacc76fd9bc29f27"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2ef3dbe8775437a568426215ff607e27a58f4db8c6f81b815159ace0d9f64904"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/RESULT.json",
+          "sha256": "813c84666398fd809773637a8e5543b167dbad49daebc59d75b19fcdcad8fc4b"
+        },
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "5550ccaffdf0b70653515f777f8cf8a3a29805e6e040432058dbe99fdca56dfe"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE.receipt.json",
+          "sha256": "d719a298b4f1209ea9330f3f2c97054f694068508c800cc71e27ca94f3d99d08"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/TERMINAL.json",
+          "sha256": "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_initial_20261220_001": {
         "TEST_authorized": false,
         "claim": {
@@ -19994,6 +20084,56 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
           "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_rfit_20261225_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/CLAIM.json",
+          "sha256": "29d2327e8e121aca5384a8b3b478f2cfac4e464ea2ed8d9ede590a5248f3b753"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_FINAL.receipt.json",
+          "sha256": "7f8cd9dc37c53d2063ab2c01a9aa91086e4a0ac68436630275cdd23f142580b1"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_HOST_SCOPE.json",
+          "sha256": "04abe0048683b43f88b06657c3a88a0f7f98214aa3112bd16d51bed0f925f936"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PLAN.json",
+          "sha256": "6b06010e62d651f0a325bbbb114fa53a0a001c45ea1139632da1c0848b491358"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "c975ed66dff691654e6b84553c42847e07c140449e69b25e40be04d8dede66d4"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PREFLIGHT.json",
+          "sha256": "3a110d245492649bc4b38c2157f1575ff2f978e75444797ff79b87724a2f20d1"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE_QUALIFICATION.json",
+          "sha256": "119222a6d4c4ece8abddfb0fe20d1c51ed5866d5f40db17d5ec4c6c8847c3816"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "8611bccc0e3cf77db6e2bef669e3bbd11a64fc47dc874663338fd04cd6899128"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE.receipt.json",
+          "sha256": "e66f6cbf8cd08bdfd2ee5815d4d8199afe8d8c3f4a9754e612708a508b6bd40e"
+        },
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/TERMINAL.json",
+          "sha256": "0a3665ac63ebb2e7b311494911d6fbab77187db203d783b83573d1c9d7f848d9"
         },
         "training_authorized": false
       },
@@ -26125,7 +26265,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
+      "next_action": "RFIT 003. Verify original predictions before matched recheck fit. Then qualify locked HYBRID v1 in order on TRAIN. No DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26207,7 +26347,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T08:47:20.764802+00:00",
+      "observed_utc": "2026-12-25T09:24:15.420289+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -26252,7 +26392,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
+        "current_milestone": "RFIT 003. Verify original predictions before matched recheck fit. Then qualify locked HYBRID v1 in order on TRAIN. No DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -27236,7 +27376,7 @@
               "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
               "replay": "One BLAS thread for both inference paths, exactly as IRECHECK. Unchanged eight-thread trainer for coefficient estimation. Reject nonidentical reference before specialist fit.",
               "role": "rfit",
-              "scope": "RFIT 002. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+              "scope": "RFIT 003. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
               "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
               "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
               "uncertainty": "At issue time, paired 4-week moving blocks within each year, seed 20261221. 10000 common draws for intervals. Single Holm family at 5 percent on higher Brier, log loss and direction error vs frozen control across 50 fixed groups x 4 windows x all and rechecks. 1000000 draws including original 10000. Unsupported or empty cells remain as p=1. Any adjusted worsening stops. Show weakest covered cells. A pass would be exploratory TRAIN evidence only."
@@ -27254,6 +27394,24 @@
               "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
               "role": "rfit",
               "scope": "RFIT 001. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+              "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
+              "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
+              "uncertainty": "At issue time, paired 4-week moving blocks within each year, seed 20261221. 10000 common draws for intervals. Single Holm family at 5 percent on higher Brier, log loss and direction error vs frozen control across 50 fixed groups x 4 windows x all and rechecks. 1000000 draws including original 10000. Unsupported or empty cells remain as p=1. Any adjusted worsening stops. Show weakest covered cells. A pass would be exploratory TRAIN evidence only."
+            },
+            "rfit_gate_002": {
+              "change": "Restrict mean logistic loss to eligible unique rechecks with resolved first direction. Reuse the 128 frozen chronological coordinates, all-issue fit normalization, prior log odds and exact ridge from the original control. Verify independently on all fit firsts. Zero start, 12 Newton steps with identical line search per year. Three fits. No sequence updates. Save and read back before later labels.",
+              "clock": "Within each half start with no pending origins. Each origin stays open for at most 12 consecutive M5 bars until its first crossing of 0.75 closed H1 ATR14 from its own close. Stop at gaps. At j count each close once. All new first hits must agree, any simultaneous or conflicting hits unresolved. Never require later observations to admit j.",
+              "extra": "Conjunction. Also require later pooled and 2024 paired 95 percent lower limits above zero for accuracy and side-specific AUC gains vs IREAD, upper limits below zero for Brier and log loss deltas. No UP, DOWN, change or continuation recall loss vs IREAD. Improve both losses and both conditional AUCs vs IREAD and beat previous-side prior on both losses and AUC 0.5 on both sides simultaneously in one earlier year. On all M5 firsts require no worse Brier, log loss, accuracy or AUC vs control pooled and 2024.",
+              "fit_rows": {
+                "2022": 3041,
+                "2023": 3029,
+                "2024": 3064
+              },
+              "gate": "Conjunction. Each prior side needs >=100 of each outcome over >=8 weeks per outcome in each year. Pooled and 2024 require both side AUC lower bounds above 0.5, both probability losses below the fit reference with upper bounds below zero, paired accuracy lower bounds above zero versus both sign controls. No loss of UP or DOWN recall versus either on matched rows. Both AUC and loss point improvements jointly in at least one earlier year. Missing support unresolved. At most descriptive on reused TRAIN.",
+              "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
+              "replay": "One BLAS thread for both inference paths, exactly as IRECHECK. Unchanged eight-thread trainer for coefficient estimation. Reject nonidentical reference before specialist fit.",
+              "role": "rfit",
+              "scope": "RFIT 002. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
               "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
               "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
               "uncertainty": "At issue time, paired 4-week moving blocks within each year, seed 20261221. 10000 common draws for intervals. Single Holm family at 5 percent on higher Brier, log loss and direction error vs frozen control across 50 fixed groups x 4 windows x all and rechecks. 1000000 draws including original 10000. Unsupported or empty cells remain as p=1. Any adjusted worsening stops. Show weakest covered cells. A pass would be exploratory TRAIN evidence only."
@@ -27436,6 +27594,1724 @@
             "DEV_authorized": false,
             "TEST_authorized": false,
             "protocols": {
+              "M5_FIRST_PASSAGE_HYCOLD_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hywarm"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hycold",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYCONST_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hyt1",
+                  "hys",
+                  "hyr"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyconst",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYFIXED_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hyt1",
+                  "hys",
+                  "hyr"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyfixed",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYHYDRA_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hycold"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyhydra",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYINIT_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyinit",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYMR_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hycold"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hymr",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYREGIME_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hyt1",
+                  "hys",
+                  "hyr"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyregime",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYREPORT_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hyt1",
+                  "hys0",
+                  "hys",
+                  "hymr",
+                  "hyhydra",
+                  "hyr",
+                  "hyfixed",
+                  "hyconst",
+                  "hyregime"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyreport",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYR_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hymr",
+                  "hyhydra"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyr",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYS0_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hycold",
+                  "hyinit"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hys0",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYS_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hycold",
+                  "hyinit"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": true,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hys",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYT1_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hycold"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hyt1",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
+              "M5_FIRST_PASSAGE_HYWARM_20261225_001": {
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "dependencies": [
+                  "hyinit"
+                ],
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "full_epoch": false,
+                "heads": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "methods": {
+                  "hyhydra": "HYDRA",
+                  "hymr": "MultiRocket",
+                  "hyr": "R",
+                  "hys": "S",
+                  "hys0": "S0",
+                  "hyt1": "T1"
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "role": "hywarm",
+                "scaling": false,
+                "seed": 20261225,
+                "states": [
+                  "none",
+                  "up",
+                  "down",
+                  "up_down",
+                  "down_up",
+                  "same"
+                ],
+                "test": false
+              },
               "M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001": {
                 "feature_cutoff_ns": 1735689600000000000,
                 "limit_seconds": 900,
@@ -27484,7 +29360,16 @@
                 ]
               }
             },
-            "qualification": {},
+            "qualification": {
+              "M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE_QUALIFICATION.json",
+                "sha256": "64e6c51360cba3bd598f9e51da416a946305b9d2346feb7406e919f455bbb886"
+              },
+              "M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE_QUALIFICATION.json",
+                "sha256": "2ef3dbe8775437a568426215ff607e27a58f4db8c6f81b815159ace0d9f64904"
+              }
+            },
             "scale_authority": false,
             "study": {
               "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_HYBRID_V1.md",
@@ -81329,6 +83214,182 @@
             },
             "wall_seconds": 11.028063726000255
           },
+          "post_hit_hybrid_data": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/CLAIM.json",
+              "sha256": "5ae99c0072d921a04781af9a37745edbf70673dce1d761605c4d35a00c787ce4"
+            },
+            "decision": {
+              "status": "TARGET_ONLY"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_FINAL.receipt.json",
+              "sha256": "d7f72611fe6bd43cf27dbc253acf69932dd0f030a51ef65f29c04cc9aa282b8e"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PLAN.json",
+              "sha256": "f21aad409d7d7565a94d63488f182816086aa2a219e6018c145d4d71e72cf873"
+            },
+            "pooled": {
+              "both": 4701,
+              "hour": {
+                "correct": 41968,
+                "n": 81905,
+                "ties": 54,
+                "up": 40762,
+                "up_calls": 40689
+              },
+              "incomplete": 9321,
+              "last_complete_mature_ns": 1735606500000000000,
+              "last_issue_ns": 1735602900000000000,
+              "last_mature_ns": 1735606500000000000,
+              "missing": {
+                "both": 0,
+                "complete": 203187,
+                "missing_expected_open": 7521,
+                "weekly_closure": 1800
+              },
+              "quiet": 30244,
+              "rechecks": {
+                "after_down": {
+                  "changes": 4504,
+                  "common": 9415,
+                  "continuation_correct": 4939,
+                  "continuations": 4958,
+                  "hour_continuations_lost": 762,
+                  "hour_correct": 4857,
+                  "hour_false_turns": 761,
+                  "hour_turns_caught": 680,
+                  "issues": 15577,
+                  "resolved": 9462
+                },
+                "after_up": {
+                  "changes": 4553,
+                  "common": 9329,
+                  "continuation_correct": 4798,
+                  "continuations": 4818,
+                  "hour_continuations_lost": 718,
+                  "hour_correct": 4832,
+                  "hour_false_turns": 717,
+                  "hour_turns_caught": 752,
+                  "issues": 16104,
+                  "resolved": 9371
+                },
+                "all": {
+                  "changes": 9057,
+                  "common": 18744,
+                  "continuation_correct": 9737,
+                  "continuations": 9776,
+                  "hour_continuations_lost": 1480,
+                  "hour_correct": 9689,
+                  "hour_false_turns": 1478,
+                  "hour_turns_caught": 1432,
+                  "issues": 31681,
+                  "resolved": 18833
+                }
+              },
+              "rows": 212508,
+              "states": {
+                "down_only": 39353,
+                "down_up": 2216,
+                "neither": 120064,
+                "same_bar": 327,
+                "up_down": 2158,
+                "up_only": 39069
+              },
+              "support": {
+                "A": 203187,
+                "J": 83123,
+                "Rdown": 41569,
+                "Rup": 41227,
+                "U": 82796
+              }
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PREFLIGHT.json",
+              "sha256": "ede7da6fe8629af898db1663b46d129a336497717f0e527d7666d5d9cca1d5b4"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "64e6c51360cba3bd598f9e51da416a946305b9d2346feb7406e919f455bbb886"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/RESULT.json",
+              "sha256": "a2c8a447fbb26bea20f555f18ed330261b7b4f56caeeb9b45f495f62768c17f9"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE.receipt.json",
+              "sha256": "69b3aa417a93410e595c80015588cc43aebbbbd6b4db311e27a38d3e6bb2b357"
+            },
+            "source_commit": "18663ce57af9b1e00741041f3d0b21bd6a99bbb6",
+            "state": "COMPLETE_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/TERMINAL.json",
+              "sha256": "4504774cb7f9c99af2bc97407b860b8e35616c3de82bcd93271b3d41545c87f1"
+            },
+            "training_authorized": false,
+            "wall_seconds": 314.7468087110001
+          },
+          "post_hit_hybrid_t": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/CLAIM.json",
+              "sha256": "d80aa651f97850fbe6b294e0ec4a948097c07b9ee82733b11c13ca021cc759f0"
+            },
+            "cuda_preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_CUDA_PREFLIGHT.json",
+              "sha256": "c24fdfe406a950fee8e5645d86203a5b6bea243474d5624f2f2f36eea0dbffb7"
+            },
+            "decision": {
+              "status": "FROZEN_PREFIX_ONLY",
+              "stops": []
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_FINAL.receipt.json",
+              "sha256": "7c284b165d90fbb39f32714a066ce2df916cdcd1aa0440ba57a1a741aa64c34d"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PLAN.json",
+              "sha256": "a66e3641d28945e25b21d914612121f521e2c5b2cad7fdeed887cde14d210d9f"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PREFLIGHT.json",
+              "sha256": "3d021aad2e24636db6184164448f4007339818bc9004ace2bacc76fd9bc29f27"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "2ef3dbe8775437a568426215ff607e27a58f4db8c6f81b815159ace0d9f64904"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/RESULT.json",
+              "sha256": "813c84666398fd809773637a8e5543b167dbad49daebc59d75b19fcdcad8fc4b"
+            },
+            "second_whole_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+              "sha256": "5550ccaffdf0b70653515f777f8cf8a3a29805e6e040432058dbe99fdca56dfe"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE.receipt.json",
+              "sha256": "d719a298b4f1209ea9330f3f2c97054f694068508c800cc71e27ca94f3d99d08"
+            },
+            "source_commit": "18663ce57af9b1e00741041f3d0b21bd6a99bbb6",
+            "state": "COMPLETE_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/TERMINAL.json",
+              "sha256": "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
+            },
+            "training_authorized": false,
+            "wall_seconds": 831.3340996429997
+          },
           "post_hit_initial": {
             "anchor_5_to_60_close_equal_up_down": [
               232,
@@ -90451,6 +92512,58 @@
             "training_authorized": false,
             "wall_seconds": 20.007060152999657
           },
+          "post_hit_rfit_002": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/CLAIM.json",
+              "sha256": "29d2327e8e121aca5384a8b3b478f2cfac4e464ea2ed8d9ede590a5248f3b753"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_FINAL.receipt.json",
+              "sha256": "7f8cd9dc37c53d2063ab2c01a9aa91086e4a0ac68436630275cdd23f142580b1"
+            },
+            "host_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_HOST_SCOPE.json",
+              "sha256": "04abe0048683b43f88b06657c3a88a0f7f98214aa3112bd16d51bed0f925f936"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PLAN.json",
+              "sha256": "6b06010e62d651f0a325bbbb114fa53a0a001c45ea1139632da1c0848b491358"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "c975ed66dff691654e6b84553c42847e07c140449e69b25e40be04d8dede66d4"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PREFLIGHT.json",
+              "sha256": "3a110d245492649bc4b38c2157f1575ff2f978e75444797ff79b87724a2f20d1"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE_QUALIFICATION.json",
+              "sha256": "119222a6d4c4ece8abddfb0fe20d1c51ed5866d5f40db17d5ec4c6c8847c3816"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": null,
+            "second_whole_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+              "sha256": "8611bccc0e3cf77db6e2bef669e3bbd11a64fc47dc874663338fd04cd6899128"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE.receipt.json",
+              "sha256": "e66f6cbf8cd08bdfd2ee5815d4d8199afe8d8c3f4a9754e612708a508b6bd40e"
+            },
+            "source_commit": "18663ce57af9b1e00741041f3d0b21bd6a99bbb6",
+            "state": "FAILED_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/TERMINAL.json",
+              "sha256": "0a3665ac63ebb2e7b311494911d6fbab77187db203d783b83573d1c9d7f848d9"
+            },
+            "training_authorized": false,
+            "wall_seconds": 20.308499361999566
+          },
           "post_hit_rolling_hour": {
             "decision": {
               "status": "TARGET_ONLY"
@@ -98122,9 +100235,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_RFIT_ABORTED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_POST_HIT_HYBRID_T_COMPLETE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -99525,15 +101638,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
-      "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/TERMINAL.json",
+      "sha256": "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
     },
     "latest_terminal_evidence_gaps": [
       "No independent confirmation or trading evidence."
     ],
-    "latest_terminal_evidence_scope": "RFIT. Frozen IREAD control vs recheck-only likelihood. Later half-year TRAIN 2022-24.",
-    "latest_terminal_exit_code": 1,
-    "latest_terminal_role": "paired_passage_rfit",
+    "latest_terminal_evidence_scope": "Hybrid v1 post_hit_hybrid_t on native TRAIN 2021-24. No new DEV or TEST.",
+    "latest_terminal_exit_code": 0,
+    "latest_terminal_role": "paired_passage_post_hit_hybrid_t",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -99546,7 +101659,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
+    "next_action": "RFIT 003. Verify original predictions before matched recheck fit. Then qualify locked HYBRID v1 in order on TRAIN. No DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -99598,7 +101711,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T08:47:20.764802+00:00",
+    "observed_utc": "2026-12-25T09:24:15.420289+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -99868,9 +101981,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_RFIT_ABORTED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_POST_HIT_HYBRID_T_COMPLETE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -111225,6 +113338,96 @@
     },
     "training_authorized": false
   },
+  "m5_first_passage_post_hit_hybrid_data_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/CLAIM.json",
+      "sha256": "5ae99c0072d921a04781af9a37745edbf70673dce1d761605c4d35a00c787ce4"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_FINAL.receipt.json",
+      "sha256": "d7f72611fe6bd43cf27dbc253acf69932dd0f030a51ef65f29c04cc9aa282b8e"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PLAN.json",
+      "sha256": "f21aad409d7d7565a94d63488f182816086aa2a219e6018c145d4d71e72cf873"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_PREFLIGHT.json",
+      "sha256": "ede7da6fe8629af898db1663b46d129a336497717f0e527d7666d5d9cca1d5b4"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "64e6c51360cba3bd598f9e51da416a946305b9d2346feb7406e919f455bbb886"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/RESULT.json",
+      "sha256": "a2c8a447fbb26bea20f555f18ed330261b7b4f56caeeb9b45f495f62768c17f9"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE.receipt.json",
+      "sha256": "69b3aa417a93410e595c80015588cc43aebbbbd6b4db311e27a38d3e6bb2b357"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001/TERMINAL.json",
+      "sha256": "4504774cb7f9c99af2bc97407b860b8e35616c3de82bcd93271b3d41545c87f1"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_hybrid_t_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/CLAIM.json",
+      "sha256": "d80aa651f97850fbe6b294e0ec4a948097c07b9ee82733b11c13ca021cc759f0"
+    },
+    "cuda_preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_CUDA_PREFLIGHT.json",
+      "sha256": "c24fdfe406a950fee8e5645d86203a5b6bea243474d5624f2f2f36eea0dbffb7"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_FINAL.receipt.json",
+      "sha256": "7c284b165d90fbb39f32714a066ce2df916cdcd1aa0440ba57a1a741aa64c34d"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PLAN.json",
+      "sha256": "a66e3641d28945e25b21d914612121f521e2c5b2cad7fdeed887cde14d210d9f"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PREFLIGHT.json",
+      "sha256": "3d021aad2e24636db6184164448f4007339818bc9004ace2bacc76fd9bc29f27"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2ef3dbe8775437a568426215ff607e27a58f4db8c6f81b815159ace0d9f64904"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/RESULT.json",
+      "sha256": "813c84666398fd809773637a8e5543b167dbad49daebc59d75b19fcdcad8fc4b"
+    },
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "5550ccaffdf0b70653515f777f8cf8a3a29805e6e040432058dbe99fdca56dfe"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001_SOURCE.receipt.json",
+      "sha256": "d719a298b4f1209ea9330f3f2c97054f694068508c800cc71e27ca94f3d99d08"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001/TERMINAL.json",
+      "sha256": "9acb35084345a492f6a58d06ee27c7d29f66dcd3392c860d97f61c45d4f44366"
+    },
+    "training_authorized": false
+  },
   "m5_first_passage_post_hit_initial_20261220_001": {
     "TEST_authorized": false,
     "claim": {
@@ -114218,6 +116421,56 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
       "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_rfit_20261225_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/CLAIM.json",
+      "sha256": "29d2327e8e121aca5384a8b3b478f2cfac4e464ea2ed8d9ede590a5248f3b753"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_FINAL.receipt.json",
+      "sha256": "7f8cd9dc37c53d2063ab2c01a9aa91086e4a0ac68436630275cdd23f142580b1"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_HOST_SCOPE.json",
+      "sha256": "04abe0048683b43f88b06657c3a88a0f7f98214aa3112bd16d51bed0f925f936"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PLAN.json",
+      "sha256": "6b06010e62d651f0a325bbbb114fa53a0a001c45ea1139632da1c0848b491358"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "c975ed66dff691654e6b84553c42847e07c140449e69b25e40be04d8dede66d4"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PREFLIGHT.json",
+      "sha256": "3a110d245492649bc4b38c2157f1575ff2f978e75444797ff79b87724a2f20d1"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE_QUALIFICATION.json",
+      "sha256": "119222a6d4c4ece8abddfb0fe20d1c51ed5866d5f40db17d5ec4c6c8847c3816"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "8611bccc0e3cf77db6e2bef669e3bbd11a64fc47dc874663338fd04cd6899128"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002_SOURCE.receipt.json",
+      "sha256": "e66f6cbf8cd08bdfd2ee5815d4d8199afe8d8c3f4a9754e612708a508b6bd40e"
+    },
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_002/TERMINAL.json",
+      "sha256": "0a3665ac63ebb2e7b311494911d6fbab77187db203d783b83573d1c9d7f848d9"
     },
     "training_authorized": false
   },
