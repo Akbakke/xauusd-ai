@@ -29,6 +29,20 @@ WARM og COLD. Deretter original arkitektur før alle avledede kontroller.
 Ny engangsplan og vertskontroll per rolle. Kun TRAIN. Ingen oppskalering.
 Tidligere studier er avsluttet og beholdes som kontroller.
 
+**FXAUDIT 003 besto.** Alle 40 kontrollfelt per tidsramme stemte.
+Alle 212 508 T1-prognoser ble reprodusert fra de fryste tilstandene.
+D1 hadde 2 999 lukkede stolper ved første utstedelse. Tre kontrollrader
+per år viste kontakt med 1 795 numeriske og 26 innebygde innganger.
+Dette måler koblinger, ikke prediktiv verdi eller uavhengige signaler.
+
+**FXINIT 001 stoppet av maskinvarevakten.** Etter 84 målinger kom
+ingen Windows-måling innen to sekunder. Kun CLAIM, ingen modellfil
+eller terminal fra arbeideren. GUARD_STOP og 12 arkivmedlemmer verifisert.
+To ferske signerte målinger tok 567 ms hver. 002 bindes til eget
+stoppbevis og uendrede grenser. Samme konvolusjon utføres med ett
+matriseprodukt per lag på CUDA. Sammenligning mot direkte konvolusjon
+for lengde 2, 17, 96 og 192 inkluderte input og alle parametergradienter.
+
 **FXAUDIT 001 avbrutt.** Leseren leverer bare kausale felt. Kontroll
 av årsdelingen ba om den utelatte klokken for 24 timers modning.
 Begge arkiver er verifisert. 002 stanset ved kildekvalifisering før plan og claim. Kun 003 er bundet

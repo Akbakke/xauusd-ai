@@ -299,6 +299,7 @@ def _mechanics(p, book, year, fit, later, features, prev, device):
     out = mx._clock(book, fit, later)
     proof = {}
     for arm, shape in SHAPES.items():
+        start = time.monotonic()
         x, ids = _prefix(features[arm == "fxmtf"], fit, shape["length"])
         reference = None if base is None else mx.extract(base, arm + "_")
         state = ts.stage(
@@ -325,6 +326,8 @@ def _mechanics(p, book, year, fit, later, features, prev, device):
             need(np.array_equal(rep["last"], rep["initial"]), "FX_ZERO")
             proof[arm]["initial_repr_sha"] = enc.digest(rep)
             proof[arm]["initial_readout"] = wide.gradients(rep["last"], book["state"][fit[ix]])
+        proof[arm]["elapsed_s"] = time.monotonic() - start
+        print(role, year, arm, proof[arm]["elapsed_s"], flush=True)
     return out, dict(arms=proof, updates=sum(a["updates"] for a in proof.values()))
 
 

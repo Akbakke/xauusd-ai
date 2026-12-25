@@ -592,7 +592,7 @@ def make(role):
     head = q["source_commit"]
     h.head_clear(head)
     parent = q["parent"]
-    stop = q["stopped"] if role == "fxaudit" else None
+    stop = q["stopped"] if role in ("fxaudit", "fxinit") else None
     need(
         q["name"] == name
         and q["protocol"] == recipe == bound["protocols"][name]
@@ -631,13 +631,20 @@ def make(role):
     )
     spec = owner.bindings(policy, role) if owner else bindings(policy, role)
     if stop:
-        prior = policy[boot.FAIR_AUDIT_STOP.lower()]
-        need(prior == work["direction_low_adverse_work"][boot.FAIR_AUDIT_STOP.lower()]
+        stopped_name = boot.FAIR_AUDIT_STOP if role == "fxaudit" else boot.FAIR_INIT_STOP
+        prior = policy[stopped_name.lower()]
+        need(prior == work["direction_low_adverse_work"][stopped_name.lower()]
              and prior["state"] == "FAILED_CONSUMED" and prior["terminal"] == stop
              and prior["plan"] == read(stop)["plan"] and prior["claim"] == read(stop)["claim"]
              and prior["result"] is None and ctx.previous_terminal == stop, "FAIR_STOP_ARCHIVE")
-        route.diag.context.archive_verified(prior["final_archive"], prior["plan"], "FINAL", name=boot.FAIR_AUDIT_STOP)
-        spec["evidence"].extend(prior[k] for k in ("terminal", "plan", "claim", "final_archive"))
+        archive, label = ("final_archive", "FINAL") if role == "fxaudit" else ("guard_stop_archive", "GUARD_STOP_FINAL")
+        if role == "fxinit":
+            old = read(prior["plan"])
+            need(prior["guard_stop"] == stop and old["protocol"] == recipe
+                 and old["execution"]["guard_limits"] == run.limits(role)
+                 and all(old[k] == spec[k] for k in ("inputs", "output_names", "headers")), "FXINIT_UNCHANGED")
+        route.diag.context.archive_verified(prior[archive], prior["plan"], label, name=stopped_name)
+        spec["evidence"].extend(prior[k] for k in ("terminal", "plan", "claim", archive))
     spec["evidence"].extend(
         [
             q["study"],

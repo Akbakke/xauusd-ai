@@ -52,7 +52,27 @@ def _need(value, reason):
         raise ValueError("GX1_ORIGINAL_TS_" + reason)
 
 
+def _linear_conv(layer, x):
+    """Evaluate the same channel-first convolution using one GEMM on closed windows."""
+    v = x.transpose(1, 2)
+    n = v.size(1)
+    d = layer.dilation[0]
+    if layer.kernel_size == (1,):
+        weight = layer.weight[..., 0]
+    elif d >= n:
+        weight = layer.weight[..., 1].contiguous()
+    else:
+        pad = v.new_zeros((v.size(0), d, v.size(2)))
+        before = torch.cat((pad, v[:, :-d]), 1)
+        after = torch.cat((v[:, d:], pad), 1)
+        v = torch.cat((before, v, after), -1)
+        weight = layer.weight.transpose(1, 2).reshape(layer.out_channels, -1)
+    return F.linear(v, weight, layer.bias).transpose(1, 2)
+
+
 def _conv(layer, x):
+    if x.is_cuda:
+        return _linear_conv(layer, x)
     # For length L and d>=L all off-center taps multiply zero padding.
     # Slicing the original trainable weight retains zero gradients at those taps.
     if layer.dilation[0] >= x.size(-1):
@@ -71,7 +91,8 @@ class _Residual(nn.Module):
 
     def forward(self, x):
         z = _conv(self.a, F.gelu(x))
-        return self.skip(x) + _conv(self.b, F.gelu(z))
+        skip = _conv(self.skip, x) if isinstance(self.skip, nn.Conv1d) else x
+        return skip + _conv(self.b, F.gelu(z))
 
 
 class _Network(nn.Module):

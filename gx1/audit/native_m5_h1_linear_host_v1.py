@@ -1783,6 +1783,9 @@ FAIR = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
     "fxsplus", "fxzplus", "fxmrplus", "fxhdplus", "fxrplus", "fxmarket", "fxprobe", "fxscore",
 )}
 FAIR_PARENT = MATCHED["mxscore"]
+FAIR_INIT_STOP = FAIR["fxinit"]
+FAIR["fxinit"] = "M5_FIRST_PASSAGE_FXINIT_20261225_002"
+FAIR_INIT_SHA = "d5288137b37ca9214f5e42b2ae8e2ae013cbb54c2d8e34e50847b2251c522348"
 FAIR_AUDIT_STOP = FAIR["fxaudit"]
 FAIR["fxaudit"] = "M5_FIRST_PASSAGE_FXAUDIT_20261225_003"
 FAIR_AUDIT_SHA = "2fa35d7c66b534bb1153a47418f50eb589ce3f9e7fa7a0fec004fdda5ebee638"
@@ -1810,6 +1813,15 @@ def passage_boot(name):
                  and not stopped["remaining_invocations"] and not stopped["test_data_used"]
                  and not stopped["relaunch_allowed"] and "result" not in stopped
                  and host.read(stopped["plan"])["previous_terminal"] == q["parent"], "FAIR_STOP_BOUND")
+        if name == FAIR["fxinit"]:
+            previous = q["stopped"]
+            stopped = host.read(previous, EVIDENCE / FAIR_INIT_STOP / "GUARD_STOP.json")
+            need(previous["sha256"] == FAIR_INIT_SHA and stopped["name"] == FAIR_INIT_STOP
+                 and stopped["status"] == "FAILED_CONSUMED" and stopped["exit_code"] == 75
+                 and stopped["reason"] == "telemetry_unavailable" and stopped["source_unchanged"]
+                 and not any(stopped[k] for k in ("worker_result_present", "worker_terminal_present",
+                             "optimizer_updates", "remaining_invocations", "test_data_used", "relaunch_allowed"))
+                 and host.read(stopped["plan"])["previous_terminal"] == q["parent"], "FAIR_INIT_STOP_BOUND")
         return BootContext(name, previous, anchor.previous_boot, name.lower(), anchor.shared_boot)
 
     if name == RFIT:
@@ -2028,6 +2040,9 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or (context.name == RFIT and context == recheck_fit_boot())
+              or (context.name == FAIR["fxinit"] and context == passage_boot(context.name)
+                  and context.previous_terminal["sha256"] == FAIR_INIT_SHA
+                  and qualified["stopped"] == context.previous_terminal)
               or (context.name == FAIR["fxaudit"] and context == passage_boot(context.name)
                   and context.previous_terminal["sha256"] == FAIR_AUDIT_SHA
                   and qualified["stopped"] == context.previous_terminal)

@@ -176,3 +176,22 @@ def test_same_view_digest_and_no_rng_leak():
     assert market["decoder_parameters"] == 2247
     assert plain["contrastive_loss"] == market["contrastive_loss"]
     assert torch.equal(seed,torch.get_rng_state())
+
+
+@pytest.mark.parametrize("length", [2, 17, 96, 192])
+def test_linear_form_keeps_original_parameters_and_gradients(monkeypatch, length):
+    torch.manual_seed(417)
+    net = ts._Network(10).eval()
+    x = torch.randn(2, length, 10, requires_grad=True)
+    v = torch.randn(2, length, 320)
+    def run():
+        y = net(x)
+        grads = torch.autograd.grad((v*y).mean(), (x, *net.parameters()))
+        return (y, *grads)
+    # Native CPU convolution with explicit full padding is the independent reference.
+    monkeypatch.setattr(ts, "_conv", lambda layer, z: layer(z))
+    expected = run()
+    monkeypatch.setattr(ts, "_conv", ts._linear_conv)
+    actual = run()
+    for a, b in zip(actual, expected, strict=True):
+        torch.testing.assert_close(a, b, rtol=1e-5, atol=1e-6)
