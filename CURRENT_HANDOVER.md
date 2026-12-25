@@ -95,14 +95,15 @@ timevindu fram til 31.12 kl. 00.55, siste modne 24-timersutfall
 kl. 23.55 UTC. Henholdsvis 724, 724 og 723 hele dager gamle ved
 målingen. Ingen DEV, TEST, handel eller bekreftet økonomisk verdi.
 
-**Neste kontroll.** Hold direkte avlesning lukket. Den fryste
-avlesningen ga 66 flere riktige enn foregående times fortegn i 2024,
-men 228 færre samlet. Spørsmålet er om fryste skårer skiller neste
-side når samme foregående fortegn holdes fast. Bruk en separat
-forhåndsbundet måling på de samme senere radene uten oppdateringer.
-Kontroller at lagrede skårer kan gjenskapes eksakt før noen ny
-tolkning. Ingen terskler eller valg av undergrupper.
-
+**IREAD_SIGN 001 er forhåndsbundet.** På nøyaktig samme senere
+TRAIN-rader skal kontrollens fryste vekter gjenskape års- og
+månedstallene, alle parede treff og de samme fasitene. Test om
+skåren rangerer OPP først innen hver av de to foregående retningene.
+Nullendring rapporteres separat. Begge nedre 95 %-grenser må over
+0,5 samlet og i 2024, og begge punktmål over 0,5 i minst ett tidligere
+år. Opprinnelige krav til treff og retningsskifter beholdes. Se
+`iread_sign_gate`. Ingen ny tilpasning, utvelgelse eller handel.
+Krev egen kilde-, verts- og engangskontroll før start.
 **25.12 UTC. H1T75F23R 001 fullført og lukket.** Kilde `2cf851f89`.
 TERMINAL og maskinvakt ga returkode 0 etter 10 513,2 s trening.
 Starteren var avsluttet uten FINAL ved overtakelsen. Arkiveieren

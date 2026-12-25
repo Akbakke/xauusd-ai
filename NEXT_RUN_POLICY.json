@@ -25743,7 +25743,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Close IREAD for scaling. Check whether frozen-state ranking adds first-side information within each trailing-hour sign. Bind the identical later issues and a new zero-update scope before reading payloads. No training, DEV or TEST in that comparison.",
+      "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25870,7 +25870,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Close IREAD for scaling. Check whether frozen-state ranking adds first-side information within each trailing-hour sign. Bind the identical later issues and a new zero-update scope before reading payloads. No training, DEV or TEST in that comparison.",
+        "current_milestone": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26657,6 +26657,13 @@
               "target": "At each M5 close, 0.75 times the latest closed H1 ATR14. Next 12 observed M5 bars. UP first 1, DOWN first 0. Incomplete, neither and simultaneous firsts -1.",
               "uncertainty": "Paired four-week moving blocks within years, 10000 draws, seed 20261221. Retain all 50 groups. Holm harm check at 5 percent on the two probability losses in each supported group and window, unavailable cells retained with p=1.",
               "width": 1350
+            },
+            "iread_sign_gate": {
+              "gate": "Both sign-specific UP AUC lower two-sided 95% limits above 0.5 pooled and in 2024, both point estimates above 0.5 in at least one earlier year. At least 100 of each outcome across 8 weeks per sign each year. Also require the original TURNS first, side, order and continuation gates against the previous-hour sign. Any missing support unresolved, any failed gate stops. At most descriptive.",
+              "question": "Given only the sign of the trailing hour, does the unchanged frozen-state IREAD control still rank UP-first higher within each nonzero sign?",
+              "replay": "Use only the original 128 hidden coordinates and IREAD control checkpoint. Verify all 18 monthly and three annual calls, ties, hits and rank metrics, H1 hashes, four windows and all matched pair counts including distinct clocks. Exact counts, probability and AUC tolerance 1e-12. Produce all scores before labels.",
+              "sample": "Same later TRAIN issues July through December 2022-24. 0.75 closed H1 ATR14. Replay 41637 unique firsts and 41194 on matched histories. Zero return remains a miss in sign comparisons and is separate for conditional ranking. No new fits, filters, cutoffs or model selection.",
+              "uncertainty": "Resample the same four-week blocks within years 10000 times with seed 20261221. AUC includes half credit for tied scores. Retain months and all 50 prespecified groups descriptively. No claim conditional on magnitude or other variables."
             },
             "label_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LABELS_20261221_001/RESULT.json",
@@ -96905,7 +96912,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Close IREAD for scaling. Check whether frozen-state ranking adds first-side information within each trailing-hour sign. Bind the identical later issues and a new zero-update scope before reading payloads. No training, DEV or TEST in that comparison.",
+    "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -121000,7 +121007,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Close IREAD for scaling. Check whether frozen-state ranking adds first-side information within each trailing-hour sign. Bind the identical later issues and a new zero-update scope before reading payloads. No training, DEV or TEST in that comparison.",
+  "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
   "observed_utc": "2026-12-25T06:06:40.339127+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
