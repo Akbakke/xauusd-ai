@@ -25690,7 +25690,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Close H1_T75_FIRST_SCORE 001 for scaling. No threshold, seed, filter, extra epoch, DEV or TEST for this candidate. Next investigate first-side information in causal indicators versus frozen sequence states with one matched readout design. Verify availability and time alignment of both inputs before a new separately qualified plan. No active job.",
+      "next_action": "Qualify one IREAD 001 diagnostic under iread_gate. Same 2022-24 earlier TRAIN splits and paired later months, direct closed indicators versus original frozen sequence coordinates. Keep first-score rejection. No extra fit, DEV, TEST or scaling.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25772,7 +25772,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T05:19:16.416256+00:00",
+      "observed_utc": "2026-12-25T05:52:04.031496+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -25817,7 +25817,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Close H1_T75_FIRST_SCORE 001 for scaling. No threshold, seed, filter, extra epoch, DEV or TEST for this candidate. Next investigate first-side information in causal indicators versus frozen sequence states with one matched readout design. Verify availability and time alignment of both inputs before a new separately qualified plan. No active job.",
+        "current_milestone": "Qualify one IREAD 001 diagnostic under iread_gate. Same 2022-24 earlier TRAIN splits and paired later months, direct closed indicators versus original frozen sequence coordinates. Keep first-score rejection. No extra fit, DEV, TEST or scaling.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26587,6 +26587,19 @@
             "interleave_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INTERLEAVE_20261222_001/RESULT.json",
               "sha256": "79bf9db0458d6cc7c9d8d5a9125d7a53ab5db54c6f49faff42968fbc2617833e"
+            },
+            "iread_gate": {
+              "control": "control is the 128 CLOCK_GRAD 002 coordinates from the original sequence frozen before each year. shared is the complete direct indicator matrix from the same provider. All five close clocks, eight families and D1. Remove exact shared aliases once. Keep indicator masks. Representation width differs.",
+              "direction": "Strict signs, zero misses. Apply H1_T75_TURNS on matching histories against the preceding hour sign and frozen readout. Require positive lower 95% accuracy and both-correct reversal differences pooled and in 2024, no deterioration in either recall, reversal order or continuation. Require at least 100 cases and 8 weeks per endpoint per year.",
+              "fit": "One paired ridge logistic fit per year. Identical fit rows, empirical log odds offset, fit-only z scores, observed range values only, masked ranges zero after standardization, unit scale for constants. Same curvature ridge and 12 zero-start Newton steps with guarded Armijo fallback. Require gradient below 1e-9. Read back before scoring. No sequence updates.",
+              "primary": "Apply the locked first-direction probability, support, calibration, bias and post-move tests against frozen-state readout and fit prevalence on the 18 later months. Require pooled and 2024 AUC and balanced accuracy above 0.5 and control. Both recalls positive each year and no loss pooled or 2024. Brier and log loss below both controls pooled, 2024 and one earlier year. All four pooled one-sided upper bounds below zero.",
+              "role": "iread",
+              "scope": "IREAD 001. Can the latest closed indicators predict first direction better than the frozen chronological states on the same later TRAIN rows? Reused development years only.",
+              "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
+              "stop": "Conjunction only. Unsupported required endpoints unresolved. At most a diagnostic TRAIN finding. No threshold, filter, seed selection, refit, DEV, TEST, scaling or trading.",
+              "target": "At each M5 close, 0.75 times the latest closed H1 ATR14. Next 12 observed M5 bars. UP first 1, DOWN first 0. Incomplete, neither and simultaneous firsts -1.",
+              "uncertainty": "Paired four-week moving blocks within years, 10000 draws, seed 20261221. Retain all 50 groups. Holm harm check at 5 percent on the two probability losses in each supported group and window, unavailable cells retained with p=1.",
+              "width": 1350
             },
             "label_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LABELS_20261221_001/RESULT.json",
@@ -96021,7 +96034,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Close H1_T75_FIRST_SCORE 001 for scaling. No threshold, seed, filter, extra epoch, DEV or TEST for this candidate. Next investigate first-side information in causal indicators versus frozen sequence states with one matched readout design. Verify availability and time alignment of both inputs before a new separately qualified plan. No active job.",
+    "next_action": "Qualify one IREAD 001 diagnostic under iread_gate. Same 2022-24 earlier TRAIN splits and paired later months, direct closed indicators versus original frozen sequence coordinates. Keep first-score rejection. No extra fit, DEV, TEST or scaling.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -96073,7 +96086,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T05:19:16.416256+00:00",
+    "observed_utc": "2026-12-25T05:52:04.031491+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -120063,8 +120076,8 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Close H1_T75_FIRST_SCORE 001 for scaling. No threshold, seed, filter, extra epoch, DEV or TEST for this candidate. Next investigate first-side information in causal indicators versus frozen sequence states with one matched readout design. Verify availability and time alignment of both inputs before a new separately qualified plan. No active job.",
-  "observed_utc": "2026-12-25T05:19:16.416256+00:00",
+  "next_action": "Qualify one IREAD 001 diagnostic under iread_gate. Same 2022-24 earlier TRAIN splits and paired later months, direct closed indicators versus original frozen sequence coordinates. Keep first-score rejection. No extra fit, DEV, TEST or scaling.",
+  "observed_utc": "2026-12-25T05:52:04.031473+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"

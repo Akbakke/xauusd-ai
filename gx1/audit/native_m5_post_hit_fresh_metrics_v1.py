@@ -120,10 +120,10 @@ def paired_bounds(state, logits, prior, slots, weights):
     return result
 
 
-def decision(pages, months, bounds):
+def decision(pages, months, bounds, *, later_half=False):
     need(
         set(pages) == set(pool.WINDOWS)
-        and set(months) == {f"{year}-{i:02d}" for year in YEARS for i in range(1, 13)}
+        and set(months) == {f"{year}-{i:02d}" for year in YEARS for i in range(7 if later_half else 1, 13)}
         and set(bounds) == {k + s for k in LOSSES for s in ("", "_vs_prior")},
         "FRESH_WINDOWS",
     )
@@ -174,7 +174,7 @@ def decision(pages, months, bounds):
     )
 
 
-def evaluate(arrays, masks, forecasts, targets, moves, priors, *, strict=False):
+def evaluate(arrays, masks, forecasts, targets, moves, priors, *, strict=False, later_half=False):
     need(all(set(x) == set(YEARS) for x in (arrays, masks, forecasts, targets, moves, priors)), "FRESH_YEARS")
     weeks, slots, weights = pool.stratified([arrays[y]["issue"] for y in YEARS])
     pages, months, data = {}, {}, {}
@@ -194,6 +194,9 @@ def evaluate(arrays, masks, forecasts, targets, moves, priors, *, strict=False):
         data[y] = state, forecasts[y], np.full(n, priors[y]), moves[y], weeks[start:start + n]
         start += n
         for month, sl in blocks.w._issue_months(issue, int(y)).items():
+            if later_half and int(month[-2:]) < 7:
+                need(sl.start == sl.stop, "FRESH_HALF_OVERLAP")
+                continue
             months[month] = panel(*(v[sl] for v in data[y]), strict=strict)
     pooled = tuple(np.concatenate(col) for col in zip(*data.values(), strict=True))
     for y in pool.WINDOWS:
@@ -227,4 +230,4 @@ def evaluate(arrays, masks, forecasts, targets, moves, priors, *, strict=False):
             if bounds[name] is not None:
                 point = all_rows["shared"][loss] - all_rows[ref][loss]
                 need(abs(bounds[name]["point"] - point) < 1e-11, "FRESH_LOSS_PARITY")
-    return dict(pages=pages, months=months, bounds=bounds, decision=decision(pages, months, bounds))
+    return dict(pages=pages, months=months, bounds=bounds, decision=decision(pages, months, bounds, later_half=later_half))

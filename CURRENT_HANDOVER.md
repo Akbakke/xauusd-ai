@@ -52,7 +52,7 @@ maskinvakt og arkivering ga returkode 0. SOURCE 505, FINAL 13.
 **Første retning ved 0,75 H1-ATR. Avslått for oppskalering.**
 H1_T75_FIRST_SCORE 001, kilde `88f37593a`. Begge treningene og den
 fryste målingen er lukket. Se `post_hit_h1_t75_first_score` og
-`h1_t75_first_score_evidence`. Ingen aktiv eller klargjort plan.
+`h1_t75_first_score_evidence`. Ingen relansering eller videre tilpasning av denne kandidaten.
 
 Seks sluttmodeller ga 212 508 prognosetidspunkter i senere TRAIN-år
 brukt i utviklingen. Samme 82 796 entydige første treff i neste time
@@ -282,31 +282,24 @@ gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
 
-**Neste arbeid.** Kandidaten er lukket etter `h1_t75_first_fit_gate`.
-Ingen ny epoke, frø, terskel, filter eller oppskalering. Ingen DEV
-eller TEST for denne kandidaten. Prognosene er kontrollert. Også
-frakoblet arm byttet fra 9,52 til 60,79 og 38,59 % OPP-valg.
-Det er dermed ikke vist at gradienten til delt tilstand alene gir
-årsskjevheten.
+**Neste arbeid. IREAD 001.** Undersøk om de siste lukkede
+indikatorverdiene kan gi bedre første retning enn de 128 fryste
+sekvensverdiene fra CLOCK_GRAD 002. Den opprinnelige kronologiske
+modellen ble fryst før hvert år. Direkte avlesning har 1 350 kolonner
+etter kontroll av aliaser og koding av kategorier. Ulik bredde og
+historikk begrenser hva forsøket kan si om årsaken til en forskjell.
 
-**Hva modellen lærer.** Undersøk om den første retningen kan leses
-bedre direkte fra indikatorene enn fra sekvensens interne verdier.
-RREAD brukte et annet mål. Første kontroll av tilgjengelighet bestått
-på metadata. CLOCK_GRAD 002 har 128 fryste verdier per rad fra den
-opprinnelige kronologiske kontrollen. De er ikke fra den nye delte
-modellen. Alle tre årsakser, kontrollsummer for tid og kilderader og
-referanser til PAIRED stemmer med H1_T75_FIRST_SCORE. Sistnevnte
-brukte FEATURE_INPUTS på de samme 212 508 tidspunktene. H1READ 003
-har en gjenbrukbar tidsdeling innen hvert år med 105 055 tidligere
-rader, 552 utelatt ved skillet og 106 901 senere før målets masker.
-Siste læringsutfall var modent før første senere prognose i hvert år.
+Bruk `iread_gate` i policy. Samme betingede mål ved 0,75 H1-ATR,
+samme logistiske modell og tolv Newton-steg per arm og år. Bare rader
+med entydig første side og 24 timers modning før juli kan brukes i
+tilpasning. Les koeffisientene tilbake og produser alle prognoser
+før fasiten for andre halvår beregnes. Mål de 18 senere månedene i
+TRAIN 2022–2024 mot fryst tilstand, tidligere grunnrate og foregående
+time. Rapporter oppgang, nedgang, vending og fortsettelse med
+2024 separat. Ingen terskelsøk, DEV, TEST eller oppskalering.
 
-Ingen nye binærfiler ble åpnet i denne metadatakontrollen. Kvalifiser
-filene fysisk, tidfest hver indikator og sjekk alle åtte familier og
-D1 før bruk. Bind deretter én sammenligning med samme enkle modell,
-modne rader, normalisering fra tidligere TRAIN, budsjett, referanser
-og stoppkrav. Ikke gjenbruk H1READs fasit ved annen ATR-avstand.
-Ingen slik plan er innrømmet.
+28 fokuserte tester. Kontroller fysisk tilkobling og tidsstempler
+for begge innganger før første oppdatering. Ingen innrømmet kjøring.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på

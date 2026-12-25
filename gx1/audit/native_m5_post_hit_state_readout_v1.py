@@ -22,12 +22,17 @@ MOVE, MOVE_CK = "mread", "MOVE_READOUT.npz"
 ROLL, ROLL_CK = "rread", "ROLLING_READOUT.npz"
 H1READ = "h1read"
 H1CAL, CAL_CK = "h1cal", "H1_CALIBRATION.npz"
+INDICATOR, INDICATOR_CK = "iread", "INDICATOR_FIRST.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
+    if role == INDICATOR:
+        from gx1.audit import native_m5_post_hit_indicator_first_v1 as indicators
+
+        return indicators.recipe()
     need(role in (ROLE, ORIENT, DIRECT, PRICE, MOVE, ROLL, H1READ, H1CAL), "SREAD_ROLE")
     if role in (ROLL, H1READ, H1CAL):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
@@ -234,6 +239,10 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_rolling_readout_v1 as rolling
 
         source = rolling.sources
+    if role == INDICATOR:
+        from gx1.audit import native_m5_post_hit_indicator_first_v1 as indicators
+
+        source = indicators.sources
     lane, old, inputs, evidence = source(read(ref(h.POLICY)), ctx)
     return dict(
         schema="gx1_state_readout_v1",
@@ -260,6 +269,7 @@ def make(role=ROLE):
                 ROLL: ROLL_CK,
                 H1READ: ROLL_CK,
                 H1CAL: CAL_CK,
+                INDICATOR: INDICATOR_CK,
             }[role]
         ],
         **(
@@ -268,6 +278,10 @@ def make(role=ROLE):
             else {}
         ),
         folds=old["folds"],
+        **(
+            {k: old[k] for k in ("snapshot", "axes", "hidden_result", "split_result", "frozen_targets")}
+            if role == INDICATOR else {}
+        ),
         **({k: old[k] for k in ("rread_result", "fit_states")} if role in (H1READ, H1CAL) else {}),
         **(
             {k: old[k] for k in ("scale_result", "h1read_result")}
@@ -275,9 +289,9 @@ def make(role=ROLE):
         ),
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
-            if role not in (PRICE, MOVE, ROLL, H1READ, H1CAL)
+            if role not in (PRICE, MOVE, ROLL, H1READ, H1CAL, INDICATOR)
             else {k: old[k] for k in ("source_spec", "source_metadata")}
-            if role in (MOVE, ROLL, H1READ, H1CAL)
+            if role in (MOVE, ROLL, H1READ, H1CAL, INDICATOR)
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),
