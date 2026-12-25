@@ -22,6 +22,48 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**IREAD_SIGN 001 avslått.** Kilde `b227e0cfd`. Ingen aktiv eller
+klargjort jobb. Begge engangsplaner er lukket. Se `post_hit_iread_sign`,
+`iread_sign_gate` og `iread_sign_evidence`. Ikke velg én retning i ettertid.
+
+Kontrollens 128 fryste sekvensverdier og lagrede IREAD-vekter ga
+samme antall treff, sidevalg og likheter i alle 18 måneder. Årsfasit,
+par og ulike oppfølgingstidspunkter stemte. Sannsynlighetsmål og AUC
+stemte innen 1e−12. Ingen trening. 41 637 entydige førstetreff, 443
+uten full historikk. Av 41 194 med foregående time hadde 31 null
+endring. De teller som bom for fortegnet og egen gruppe ved rangering.
+
+| TRAIN juli–desember | AUC etter oppgang | AUC etter nedgang | Fryst mot fortegn, ekstra treff |
+| --- | ---: | ---: | ---: |
+| 2022 | 0,4872 | 0,5272 | −279 |
+| 2023 | 0,4973 | 0,4923 | −15 |
+| 2024 | 0,4946 | 0,5357 | +66 |
+| Samlet | 0,4954 | 0,5191 | −228 |
+
+AUC for OPP først. Samlet 95 % intervall etter oppgang 0,4799–0,5102,
+etter nedgang 0,5015–0,5325. I 2024 henholdsvis 0,4727–0,5175 og
+0,5027–0,5596. Begge skulle være over 0,5 samtidig og begge punktmål
+over 0,5 i minst ett tidligere år. 10 000 trekk av fireukersblokker
+innen år. Alle hovedmål kunne estimeres. Ni krav sviktet.
+
+Fryst 20 812 mot 21 040 treff. Forskjell −0,55 prosentpoeng
+(95 % fra −1,82 til +0,48). I 2024 +0,47 (−1,73 til +2,07).
+Ved skifte traff den fryste begge ganger i 1 040 av 12 178 par
+mot 109 for fortegnet. Ved fortsettelse 5 662 av 13 172 mot 6 838.
+Par kan dele oppfølgingstidspunkt. Skifte og fortsettelse avgjøres
+av senere utfall og kan ikke brukes til å velge innganger.
+Ingen uavhengig bekreftelse eller økonomisk konklusjon.
+Fem fokuserte tester, full vertskontroll, 23 innganger, 27,5 s
+måling, returkode 0. SOURCE 507 og FINAL 5 verifisert på samme disk.
+
+**Neste arbeid.** Avklar før ny trening om skåren kan skille skifte
+fra fortsettelse på selve oppfølgingstidspunktet. Hold forrige
+observerte treffside fast, tell hvert tidspunkt én gang og krev
+kausalt kjent historikk. Bruk aldri neste utfall til å bestemme
+hvilke tidspunkter som vurderes. Kontroller først eksisterende
+dekning og lås sammenligning og stoppkrav i en egen plan.
+Ingen relansering, DEV, TEST eller handel i den målingen.
+
 **IREAD 001 avslått.** Kilde `a0bf8ef05`, 25.12.2026 UTC.
 Engangsplanen er brukt. Ingen aktiv eller klargjort jobb.
 Se `post_hit_iread`, `iread_gate` og `iread_evidence`.
@@ -95,15 +137,6 @@ timevindu fram til 31.12 kl. 00.55, siste modne 24-timersutfall
 kl. 23.55 UTC. Henholdsvis 724, 724 og 723 hele dager gamle ved
 målingen. Ingen DEV, TEST, handel eller bekreftet økonomisk verdi.
 
-**IREAD_SIGN 001 er forhåndsbundet.** På nøyaktig samme senere
-TRAIN-rader skal kontrollens fryste vekter gjenskape års- og
-månedstallene, alle parede treff og de samme fasitene. Test om
-skåren rangerer OPP først innen hver av de to foregående retningene.
-Nullendring rapporteres separat. Begge nedre 95 %-grenser må over
-0,5 samlet og i 2024, og begge punktmål over 0,5 i minst ett tidligere
-år. Opprinnelige krav til treff og retningsskifter beholdes. Se
-`iread_sign_gate`. Ingen ny tilpasning, utvelgelse eller handel.
-Krev egen kilde-, verts- og engangskontroll før start.
 **25.12 UTC. H1T75F23R 001 fullført og lukket.** Kilde `2cf851f89`.
 TERMINAL og maskinvakt ga returkode 0 etter 10 513,2 s trening.
 Starteren var avsluttet uten FINAL ved overtakelsen. Arkiveieren

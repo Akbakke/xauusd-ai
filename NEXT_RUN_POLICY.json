@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_IREAD_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_IREAD_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_IREAD_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_IREAD_20261225_001/TERMINAL.json",
-        "sha256": "9ef9027470505e7ea875adbe32ebcae06e113b0a6510ff9d4c43d72a271ad7db"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
+        "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
       },
       "latest_terminal_evidence_gaps": [
-        "FAIL. Direct scoring lost 569 correct firsts on 41637 later rows and had worse Brier than the frozen readout and fit prevalence in all 18 months. No independent confirmation or economic result."
+        "FAIL. No rank improvement after positive hours. More both-correct reversals but fewer both-correct continuations and 228 fewer correct firsts overall. No out-of-sample or economic claim."
       ],
-      "latest_terminal_evidence_scope": "IREAD 001. Predict a unique first side at 0.75 H1 ATR14 from 1350 direct columns versus 128 frozen sequence coordinates. Same six earlier-only ridge fits and H1READ 003 half-year clocks within reused TRAIN. No selection or sequence update.",
+      "latest_terminal_evidence_scope": "Frozen IREAD control conditional ranking within each prior-hour sign on the original later TRAIN clocks. No fitting or selection.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_iread",
+      "latest_terminal_role": "paired_passage_post_hit_iread_sign",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -16886,6 +16886,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_iread_sign_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/CLAIM.json",
+          "sha256": "4ca01327c1af9efb27b0a5687e595b914c82ea4a747336bcc9489f5448129a92"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_FINAL.receipt.json",
+          "sha256": "4f096f13c9d62be55e72b38fa5f0758f1093c46b17ac0e4c78bb113027ccb382"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PLAN.json",
+          "sha256": "f80b30eb3a34119c32bfcd50d4a8bc754c470260849b05fcd3c2f27d7e4dd427"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PREFLIGHT.json",
+          "sha256": "24ea6cba509c63bd7b6f519ec03ba6512db02600b4dd43672c173612778d0d16"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "f434f1c54a7e748651d39f74ee710eafdbca95b1ba3dd9e5416efcc5636b638f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/RESULT.json",
+          "sha256": "23de632b452f1142c4a748fae806161ef32c72ef5fcb003fac5ebc3a6a1456cb"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE.receipt.json",
+          "sha256": "505d3d6a8e9b1d4bad44f8d6b73654e6c77057a149d25686cf0c938fceb359ba"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
+          "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_labels_20261221_001": {
         "TEST_authorized": false,
         "claim": {
@@ -25743,7 +25784,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
+      "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25825,7 +25866,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T06:06:40.339127+00:00",
+      "observed_utc": "2026-12-25T06:16:12.239083+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -25870,7 +25911,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
+        "current_milestone": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26657,6 +26698,10 @@
               "target": "At each M5 close, 0.75 times the latest closed H1 ATR14. Next 12 observed M5 bars. UP first 1, DOWN first 0. Incomplete, neither and simultaneous firsts -1.",
               "uncertainty": "Paired four-week moving blocks within years, 10000 draws, seed 20261221. Retain all 50 groups. Holm harm check at 5 percent on the two probability losses in each supported group and window, unavailable cells retained with p=1.",
               "width": 1350
+            },
+            "iread_sign_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/RESULT.json",
+              "sha256": "23de632b452f1142c4a748fae806161ef32c72ef5fcb003fac5ebc3a6a1456cb"
             },
             "iread_sign_gate": {
               "gate": "Both sign-specific UP AUC lower two-sided 95% limits above 0.5 pooled and in 2024, both point estimates above 0.5 in at least one earlier year. At least 100 of each outcome across 8 weeks per sign each year. Also require the original TURNS first, side, order and continuation gates against the previous-hour sign. Any missing support unresolved, any failed gate stops. At most descriptive.",
@@ -81272,6 +81317,546 @@
             "test_data_used": false,
             "wall_seconds": 89.99087588700058
           },
+          "post_hit_iread_sign": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/CLAIM.json",
+              "sha256": "4ca01327c1af9efb27b0a5687e595b914c82ea4a747336bcc9489f5448129a92"
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_continuation",
+                "2024_down",
+                "2024_first_interval",
+                "2024_rank_up",
+                "earlier_rank",
+                "pooled_continuation",
+                "pooled_first_interval",
+                "pooled_rank_up",
+                "pooled_up"
+              ]
+            },
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_FINAL.receipt.json",
+              "sha256": "4f096f13c9d62be55e72b38fa5f0758f1093c46b17ac0e4c78bb113027ccb382"
+            },
+            "final_members": 5,
+            "match_order": "shared is frozen, net is preceding-hour sign.",
+            "months": 18,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PLAN.json",
+              "sha256": "f80b30eb3a34119c32bfcd50d4a8bc754c470260849b05fcd3c2f27d7e4dd427"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PREFLIGHT.json",
+              "sha256": "24ea6cba509c63bd7b6f519ec03ba6512db02600b4dd43672c173612778d0d16"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "f434f1c54a7e748651d39f74ee710eafdbca95b1ba3dd9e5416efcc5636b638f"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/RESULT.json",
+              "sha256": "23de632b452f1142c4a748fae806161ef32c72ef5fcb003fac5ebc3a6a1456cb"
+            },
+            "scope": "Frozen IREAD control conditional ranking within each prior-hour sign on the original later TRAIN clocks. No fitting or selection.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE.receipt.json",
+              "sha256": "505d3d6a8e9b1d4bad44f8d6b73654e6c77057a149d25686cf0c938fceb359ba"
+            },
+            "source_commit": "b227e0cfd7a097f3939110b04f59674a5e8d0521",
+            "source_members": 507,
+            "stop": "FAIL. No rank improvement after positive hours. More both-correct reversals but fewer both-correct continuations and 228 fewer correct firsts overall. No out-of-sample or economic claim.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
+              "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
+            },
+            "wall_seconds": 27.532728623002185,
+            "windows": {
+              "2022": {
+                "paired": {
+                  "continuation": {
+                    "delta": {
+                      "hi": -0.11078035296619179,
+                      "lo": -0.20721341139094934,
+                      "p_worse": null,
+                      "point": -0.16127603012848915,
+                      "upper95": -0.1190716988667132
+                    },
+                    "distinct": 1661,
+                    "lost": 1518,
+                    "n": 4514,
+                    "net": 2349,
+                    "shared": 1621,
+                    "weeks": 27,
+                    "won": 790
+                  },
+                  "first": {
+                    "delta": {
+                      "hi": -0.0013709224662565214,
+                      "lo": -0.03816926393364598,
+                      "p_worse": null,
+                      "point": -0.019995699849494734,
+                      "upper95": -0.0048105510092512705
+                    },
+                    "lost": 3480,
+                    "n": 13953,
+                    "net": 7228,
+                    "shared": 6949,
+                    "weeks": 27,
+                    "won": 3201
+                  },
+                  "turns": {
+                    "delta": {
+                      "hi": 0.13686236297649385,
+                      "lo": 0.10027910352873393,
+                      "p_worse": null,
+                      "point": 0.12724587743047008,
+                      "upper95": 0.13408560805505518
+                    },
+                    "distinct": 1532,
+                    "lost": 20,
+                    "n": 4063,
+                    "net": 21,
+                    "shared": 538,
+                    "weeks": 27,
+                    "won": 537
+                  }
+                },
+                "rank": {
+                  "down": {
+                    "accuracy": 0.5163426317272471,
+                    "auc": 0.5272093875121465,
+                    "balanced": 0.5092880827130786,
+                    "brier": 0.2488645176708106,
+                    "correct": 3665,
+                    "interval": {
+                      "hi": 0.5455473676935751,
+                      "lo": 0.5044673445153767,
+                      "p_worse": null,
+                      "point": 0.5272093875121465,
+                      "upper95": 0.5425930429669353
+                    },
+                    "log_loss": 0.6908525630764899,
+                    "mean_p_up": 0.48336255311936327,
+                    "n": 7098,
+                    "recall_down": 0.7095808383233533,
+                    "recall_up": 0.30899532710280375,
+                    "separation": 0.003904889344135354,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3424,
+                    "up_bias": -0.18300929839391378,
+                    "up_calls": 2125
+                  },
+                  "up": {
+                    "accuracy": 0.478572473307006,
+                    "auc": 0.4871999665403416,
+                    "balanced": 0.48507406977607226,
+                    "brier": 0.2524142365582187,
+                    "correct": 3272,
+                    "interval": {
+                      "hi": 0.5108552335296476,
+                      "lo": 0.4609094112994315,
+                      "p_worse": null,
+                      "point": 0.4871999665403416,
+                      "upper95": 0.5061513650551361
+                    },
+                    "log_loss": 0.6980090064533753,
+                    "mean_p_up": 0.4884162236324897,
+                    "n": 6837,
+                    "recall_down": 0.6491014316174231,
+                    "recall_up": 0.32104670793472145,
+                    "separation": -0.0019290745563506628,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3554,
+                    "up_bias": -0.18443761883867188,
+                    "up_calls": 2293
+                  },
+                  "zero": {
+                    "accuracy": 0.6666666666666666,
+                    "auc": 0.625,
+                    "balanced": 0.675,
+                    "brier": 0.24555606416063613,
+                    "correct": 12,
+                    "log_loss": 0.6843183496021111,
+                    "mean_p_up": 0.47883682353255275,
+                    "n": 18,
+                    "recall_down": 0.75,
+                    "recall_up": 0.6,
+                    "separation": 0.017239911989044787,
+                    "ties": 0,
+                    "up": 10,
+                    "up_bias": -0.11111111111111116,
+                    "up_calls": 8
+                  }
+                }
+              },
+              "2023": {
+                "paired": {
+                  "continuation": {
+                    "delta": {
+                      "hi": -0.03583473343940288,
+                      "lo": -0.14061090714616095,
+                      "p_worse": null,
+                      "point": -0.084431429965837,
+                      "upper95": -0.04334100080710251
+                    },
+                    "distinct": 1553,
+                    "lost": 1216,
+                    "n": 4098,
+                    "net": 2102,
+                    "shared": 1756,
+                    "weeks": 26,
+                    "won": 870
+                  },
+                  "first": {
+                    "delta": {
+                      "hi": 0.019301407784354928,
+                      "lo": -0.023618781931524828,
+                      "p_worse": null,
+                      "point": -0.001145562853215213,
+                      "upper95": 0.016013437936094176
+                    },
+                    "lost": 3237,
+                    "n": 13094,
+                    "net": 6590,
+                    "shared": 6575,
+                    "weeks": 26,
+                    "won": 3222
+                  },
+                  "turns": {
+                    "delta": {
+                      "hi": 0.10135031243737588,
+                      "lo": 0.06474404007826641,
+                      "p_worse": null,
+                      "point": 0.0819995075104654,
+                      "upper95": 0.09855248882518719
+                    },
+                    "distinct": 1545,
+                    "lost": 41,
+                    "n": 4061,
+                    "net": 44,
+                    "shared": 377,
+                    "weeks": 26,
+                    "won": 374
+                  }
+                },
+                "rank": {
+                  "down": {
+                    "accuracy": 0.5095273818454613,
+                    "auc": 0.49226583518404515,
+                    "balanced": 0.5068070523245644,
+                    "brier": 0.25152695820095494,
+                    "correct": 3396,
+                    "interval": {
+                      "hi": 0.5210684278838352,
+                      "lo": 0.4614105691676833,
+                      "p_worse": null,
+                      "point": 0.49226583518404515,
+                      "upper95": 0.5169211816884983
+                    },
+                    "log_loss": 0.6962373352569757,
+                    "mean_p_up": 0.4866396515696095,
+                    "n": 6665,
+                    "recall_down": 0.6431303324507208,
+                    "recall_up": 0.37048377219840783,
+                    "separation": -0.001129994117854971,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3266,
+                    "up_bias": -0.12648162040510125,
+                    "up_calls": 2423
+                  },
+                  "up": {
+                    "accuracy": 0.4942385549672999,
+                    "auc": 0.49727030361719327,
+                    "balanced": 0.49344299644979916,
+                    "brier": 0.2512518935619866,
+                    "correct": 3174,
+                    "interval": {
+                      "hi": 0.5271332660489975,
+                      "lo": 0.47001936424915713,
+                      "p_worse": null,
+                      "point": 0.49727030361719327,
+                      "upper95": 0.5222556966596404
+                    },
+                    "log_loss": 0.6956658324454218,
+                    "mean_p_up": 0.4874278303309823,
+                    "n": 6422,
+                    "recall_down": 0.6211699164345403,
+                    "recall_up": 0.365716076465058,
+                    "separation": 0.00017537800244088464,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3191,
+                    "up_bias": -0.12457178449081285,
+                    "up_calls": 2391
+                  },
+                  "zero": {
+                    "accuracy": 0.7142857142857143,
+                    "auc": 0.8,
+                    "balanced": 0.8,
+                    "brier": 0.2435345166905866,
+                    "correct": 5,
+                    "log_loss": 0.68018980976773,
+                    "mean_p_up": 0.48715033267514757,
+                    "n": 7,
+                    "recall_down": 1.0,
+                    "recall_up": 0.6,
+                    "separation": 0.03155355778080948,
+                    "ties": 0,
+                    "up": 5,
+                    "up_bias": -0.28571428571428575,
+                    "up_calls": 3
+                  }
+                }
+              },
+              "2024": {
+                "paired": {
+                  "continuation": {
+                    "delta": {
+                      "hi": 0.006381632285502959,
+                      "lo": -0.05924871078940486,
+                      "p_worse": null,
+                      "point": -0.02236842105263158,
+                      "upper95": 0.0010669402567788247
+                    },
+                    "distinct": 1738,
+                    "lost": 785,
+                    "n": 4560,
+                    "net": 2387,
+                    "shared": 2285,
+                    "weeks": 27,
+                    "won": 683
+                  },
+                  "first": {
+                    "delta": {
+                      "hi": 0.02068799673833773,
+                      "lo": -0.017321051691763716,
+                      "p_worse": null,
+                      "point": 0.004665300063617728,
+                      "upper95": 0.01801174071857089
+                    },
+                    "lost": 2095,
+                    "n": 14147,
+                    "net": 7222,
+                    "shared": 7288,
+                    "weeks": 27,
+                    "won": 2161
+                  },
+                  "turns": {
+                    "delta": {
+                      "hi": 0.031842404387636664,
+                      "lo": 0.007544577445675307,
+                      "p_worse": null,
+                      "point": 0.019980266403552046,
+                      "upper95": 0.029404668761880307
+                    },
+                    "distinct": 1614,
+                    "lost": 43,
+                    "n": 4054,
+                    "net": 44,
+                    "shared": 125,
+                    "weeks": 27,
+                    "won": 124
+                  }
+                },
+                "rank": {
+                  "down": {
+                    "accuracy": 0.5235109717868338,
+                    "auc": 0.5357468103148586,
+                    "balanced": 0.5218428858731143,
+                    "brier": 0.24913551382277974,
+                    "correct": 3674,
+                    "interval": {
+                      "hi": 0.5595680004612292,
+                      "lo": 0.5027194094042693,
+                      "p_worse": null,
+                      "point": 0.5357468103148586,
+                      "upper95": 0.5556012114066193
+                    },
+                    "log_loss": 0.691409683646216,
+                    "mean_p_up": 0.4838810360302357,
+                    "n": 7018,
+                    "recall_down": 0.6719278466741826,
+                    "recall_up": 0.37175792507204614,
+                    "separation": 0.00502947114304797,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3470,
+                    "up_bias": -0.14477058991165576,
+                    "up_calls": 2454
+                  },
+                  "up": {
+                    "accuracy": 0.5069493191071178,
+                    "auc": 0.4945874349511262,
+                    "balanced": 0.4991324317810516,
+                    "brier": 0.2515310209994813,
+                    "correct": 3611,
+                    "interval": {
+                      "hi": 0.5174527084619112,
+                      "lo": 0.4727280204500031,
+                      "p_worse": null,
+                      "point": 0.4945874349511262,
+                      "upper95": 0.5139688215196838
+                    },
+                    "log_loss": 0.6962223140242849,
+                    "mean_p_up": 0.523123006115692,
+                    "n": 7123,
+                    "recall_down": 0.2516671498985213,
+                    "recall_up": 0.746597713663582,
+                    "separation": -0.0004573894756952912,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 3674,
+                    "up_bias": 0.23164397023725958,
+                    "up_calls": 5324
+                  },
+                  "zero": {
+                    "accuracy": 0.5,
+                    "auc": 0.0,
+                    "balanced": 0.375,
+                    "brier": 0.2584830809730489,
+                    "correct": 3,
+                    "log_loss": 0.7101565171772127,
+                    "mean_p_up": 0.4837484101883196,
+                    "n": 6,
+                    "recall_down": 0.75,
+                    "recall_up": 0.0,
+                    "separation": -0.0297505694031861,
+                    "ties": 0,
+                    "up": 2,
+                    "up_bias": -0.16666666666666666,
+                    "up_calls": 1
+                  }
+                }
+              },
+              "pooled": {
+                "paired": {
+                  "continuation": {
+                    "delta": {
+                      "hi": -0.06539032373716315,
+                      "lo": -0.1165466684060153,
+                      "p_worse": null,
+                      "point": -0.08928029152748254,
+                      "upper95": -0.06931843480087331
+                    },
+                    "distinct": 4952,
+                    "lost": 3519,
+                    "n": 13172,
+                    "net": 6838,
+                    "shared": 5662,
+                    "weeks": 80,
+                    "won": 2343
+                  },
+                  "first": {
+                    "delta": {
+                      "hi": 0.0048087570992586285,
+                      "lo": -0.01816344225791772,
+                      "p_worse": null,
+                      "point": -0.005534786619410594,
+                      "upper95": 0.002956991500052201
+                    },
+                    "lost": 8812,
+                    "n": 41194,
+                    "net": 21040,
+                    "shared": 20812,
+                    "weeks": 80,
+                    "won": 8584
+                  },
+                  "turns": {
+                    "delta": {
+                      "hi": 0.08385373775236872,
+                      "lo": 0.06369565080668009,
+                      "p_worse": null,
+                      "point": 0.07644933486615207,
+                      "upper95": 0.08213643791235341
+                    },
+                    "distinct": 4691,
+                    "lost": 104,
+                    "n": 12178,
+                    "net": 109,
+                    "shared": 1040,
+                    "weeks": 80,
+                    "won": 1035
+                  }
+                },
+                "rank": {
+                  "down": {
+                    "accuracy": 0.5165776430393147,
+                    "auc": 0.5191025227098002,
+                    "balanced": 0.5129667991729355,
+                    "brier": 0.249809949417499,
+                    "correct": 10735,
+                    "interval": {
+                      "hi": 0.5325034465902736,
+                      "lo": 0.5014812770589262,
+                      "p_worse": null,
+                      "point": 0.5191025227098002,
+                      "upper95": 0.5299975834972717
+                    },
+                    "log_loss": 0.6927677441910309,
+                    "mean_p_up": 0.4845887007657419,
+                    "n": 20781,
+                    "recall_down": 0.6757367479521702,
+                    "recall_up": 0.3501968503937008,
+                    "separation": 0.0026780174835077664,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 10160,
+                    "up_bias": -0.15196573793368945,
+                    "up_calls": 7002
+                  },
+                  "up": {
+                    "accuracy": 0.4934255715827691,
+                    "auc": 0.4953887595062476,
+                    "balanced": 0.49362325314287686,
+                    "brier": 0.25173934149656185,
+                    "correct": 10057,
+                    "interval": {
+                      "hi": 0.510198910430992,
+                      "lo": 0.47985193158341294,
+                      "p_worse": null,
+                      "point": 0.4953887595062476,
+                      "upper95": 0.5076289549278924
+                    },
+                    "log_loss": 0.6966463102679427,
+                    "mean_p_up": 0.500233952503335,
+                    "n": 20382,
+                    "recall_down": 0.5024590986650608,
+                    "recall_up": 0.48478740762069295,
+                    "separation": -0.0005094055485380111,
+                    "supported": true,
+                    "ties": 0,
+                    "up": 10419,
+                    "up_bias": -0.020164851339417145,
+                    "up_calls": 10008
+                  },
+                  "zero": {
+                    "accuracy": 0.6451612903225806,
+                    "auc": 0.5966386554621849,
+                    "balanced": 0.657563025210084,
+                    "brier": 0.24760158895367257,
+                    "correct": 20,
+                    "log_loss": 0.6883870343314642,
+                    "mean_p_up": 0.4816646972078032,
+                    "n": 31,
+                    "recall_down": 0.7857142857142857,
+                    "recall_up": 0.5294117647058824,
+                    "separation": 0.01111672801856367,
+                    "ties": 0,
+                    "up": 17,
+                    "up_bias": -0.16129032258064513,
+                    "up_calls": 12
+                  }
+                }
+              }
+            }
+          },
           "post_hit_labels": {
             "TRAIN_issues": 708466,
             "canonical_samples": 7680,
@@ -95489,7 +96074,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_IREAD_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -96891,15 +97476,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_IREAD_20261225_001/TERMINAL.json",
-      "sha256": "9ef9027470505e7ea875adbe32ebcae06e113b0a6510ff9d4c43d72a271ad7db"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
+      "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
     },
     "latest_terminal_evidence_gaps": [
-      "FAIL. Direct scoring lost 569 correct firsts on 41637 later rows and had worse Brier than the frozen readout and fit prevalence in all 18 months. No independent confirmation or economic result."
+      "FAIL. No rank improvement after positive hours. More both-correct reversals but fewer both-correct continuations and 228 fewer correct firsts overall. No out-of-sample or economic claim."
     ],
-    "latest_terminal_evidence_scope": "IREAD 001. Predict a unique first side at 0.75 H1 ATR14 from 1350 direct columns versus 128 frozen sequence coordinates. Same six earlier-only ridge fits and H1READ 003 half-year clocks within reused TRAIN. No selection or sequence update.",
+    "latest_terminal_evidence_scope": "Frozen IREAD control conditional ranking within each prior-hour sign on the original later TRAIN clocks. No fitting or selection.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_iread",
+    "latest_terminal_role": "paired_passage_post_hit_iread_sign",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -96912,7 +97497,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
+    "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -96964,7 +97549,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T06:06:40.339127+00:00",
+    "observed_utc": "2026-12-25T06:16:12.239083+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -97235,7 +97820,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_IREAD_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -108473,6 +109058,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_INTERLEAVE_20261222_001/TERMINAL.json",
       "sha256": "d3d1bc1e7fefbb4d01fd430ebf7beb777df33fed485720a2d87ef3d0de889c62"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_iread_sign_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/CLAIM.json",
+      "sha256": "4ca01327c1af9efb27b0a5687e595b914c82ea4a747336bcc9489f5448129a92"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_FINAL.receipt.json",
+      "sha256": "4f096f13c9d62be55e72b38fa5f0758f1093c46b17ac0e4c78bb113027ccb382"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PLAN.json",
+      "sha256": "f80b30eb3a34119c32bfcd50d4a8bc754c470260849b05fcd3c2f27d7e4dd427"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PREFLIGHT.json",
+      "sha256": "24ea6cba509c63bd7b6f519ec03ba6512db02600b4dd43672c173612778d0d16"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "f434f1c54a7e748651d39f74ee710eafdbca95b1ba3dd9e5416efcc5636b638f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/RESULT.json",
+      "sha256": "23de632b452f1142c4a748fae806161ef32c72ef5fcb003fac5ebc3a6a1456cb"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_SOURCE.receipt.json",
+      "sha256": "505d3d6a8e9b1d4bad44f8d6b73654e6c77057a149d25686cf0c938fceb359ba"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
+      "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
     },
     "training_authorized": false
   },
@@ -121007,14 +121633,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify one frozen IREAD_SIGN replay within both preceding-hour signs. Exact chronological TRAIN control only, no fit, no selection, no relaunch or TEST.",
-  "observed_utc": "2026-12-25T06:06:40.339127+00:00",
+  "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
+  "observed_utc": "2026-12-25T06:16:12.239083+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_IREAD_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
