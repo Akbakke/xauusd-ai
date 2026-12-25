@@ -12,6 +12,7 @@ from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as t75
 from gx1.audit import native_m5_post_hit_h1_t75_equal_paths_v1 as equal_paths
 from gx1.audit import native_m5_post_hit_h1_t75_equal_probe_v1 as equal_probe
 from gx1.audit import native_m5_post_hit_h1_t75_equal_score_v1 as equal
+from gx1.audit import native_m5_post_hit_h1_t75_first_score_v1 as first
 from gx1.audit import native_m5_post_hit_h1_t75_replay_v1 as replay
 from gx1.models.native_m5_fresh_first_v1 import FreshFirst, FreshTouch
 from tests import test_native_m5_post_hit_ten_initial_v1 as full
@@ -19,8 +20,8 @@ from tests import test_native_m5_post_hit_ten_initial_v1 as full
 
 @pytest.mark.parametrize(
     "job",
-    [score, h1, t75, replay, equal, equal_probe, equal_paths],
-    ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal", "t75_equal_probe", "t75_equal_paths"],
+    [score, h1, t75, replay, equal, equal_probe, equal_paths, first],
+    ids=["m5", "h1", "h1_t75", "t75_replay", "t75_equal", "t75_equal_probe", "t75_equal_paths", "t75_first"],
 )
 @pytest.mark.parametrize("dry", [True, False])
 def test_protected_route(monkeypatch, tmp_path, dry, job):
@@ -91,6 +92,10 @@ def test_frozen_forecast_uses_current_m5_and_preserves_old_outputs(monkeypatch):
         np.testing.assert_array_equal(control[key], value)
     assert control["fresh"].dtype == np.float64
     np.testing.assert_array_equal(control["fresh"], x[:, 0])
+    padded, calls = score.forecast(model, provider, rows, clock, shared=False, fixed=True)
+    assert calls == 3 and not model._forward_hooks
+    for k in control:
+        np.testing.assert_array_equal(padded[k], control[k])
     x[-1, 0] += 4
     trial, _ = score.forecast(model, provider, rows, clock, shared=True)
     np.testing.assert_array_equal(trial["fresh"][:-1], control["fresh"][:-1])
@@ -419,3 +424,96 @@ def test_t75_replay_uses_only_earlier_neighbours_and_the_closest_pair():
     assert np.all(inputs[-1][5:] == rows[-5])
     with pytest.raises(ValueError, match="TOUCH_FIXED_SIZE"):
         score.fixed_touches(Identity(), Provider(), rows[:1], shared=True)
+
+
+def test_ordered_first_ties_are_misses_at_both_origins():
+    gap = np.array([0., 1., 0., -1.])
+    up = np.array([False, True, True, False])
+    old = metrics.arm(gap, up, np.arange(4))
+    new = metrics.arm(gap, up, np.arange(4), strict=True)
+    assert old["correct"] == 3 and new["correct"] == 2 and new["ties"] == 2
+    assert new["recall_down"] == new["recall_up"] == new["balanced"] == 0.5
+    assert new["support"]["down"]["calls"]["n"] == 1
+    assert new["reliability"]["down"]["call_bias"] == -0.25
+    issue = np.arange(4) * first.turns.BAR
+    targets = dict(seen=np.ones((4, 12), bool), state=np.array([2, 1, 2, 1]),
+                   first=np.array([[0, 1], [1, 0], [0, 1], [1, 0]]))
+    pairs = h1.rechecks(issue, np.column_stack((gap, gap)), targets, strict=True)
+    assert pairs["up_down"]["shared"] == dict(first=1, second=0, both=0)
+    assert pairs["down_up"]["shared"] == dict(first=0, second=1, both=0)
+
+
+def test_ordered_first_fixed_padding_rejects_cross_row_leak(monkeypatch):
+    model, provider, _, clock = full.synthetic()
+    model.readout.fresh = FreshFirst(9, torch.tensor([1, 1])).eval()
+    rows = np.arange(len(clock))
+    monkeypatch.setattr(score, "fixed_touches",
+                        lambda model, provider, rows, shared, pad_index=0: np.full(len(rows), pad_index))
+    with torch.no_grad(), pytest.raises(ValueError, match="FIRST75_PADDING_INVARIANCE"):
+        score.forecast(model, provider, rows, clock, shared=True, fixed=True)
+
+
+def test_ordered_first_binds_actual_campaign_and_frozen_references():
+    assert score._campaign(first) == (first, ("h1t75f23r", "h1t75f24r"), "h1_t75_first")
+    assert score._gate("h1_t75_first") == "h1_t75_first_fit_gate"
+    assert first.protocol()["fixed_first"] and first.CALLS == 1676
+    assert first.protocol()["recipe"] == score.train.recipe(True)
+    assert first.protocol()["target"] != h1.protocol()["target"]
+    assert first.PARENT["sha256"] == first.TERMINALS["h1t75f24r"]
+
+
+def test_ordered_first_requires_both_benchmarks_and_latest_window():
+    def panel():
+        shared = dict(accuracy=.53, balanced=.53, up_bias=.01, recall_up=.53, recall_down=.53, supported=True)
+        old = dict(accuracy=.51, balanced=.51, up_bias=.02, recall_up=.5, recall_down=.52, supported=True)
+        pair = dict(n=100, shared=6, net=5, delta=dict(lo=.001))
+        return dict(shared=shared, reference=old, first=dict(delta=dict(lo=.005)),
+                    pairs=dict(turns=pair.copy(), continuation=pair.copy()))
+    pages = {y: {name: panel() for name in ("equal", "net")} for y in score.pool.WINDOWS}
+    assert first.benchmark_gate(pages)["stops"] == []
+    pages["pooled"]["equal"]["first"]["delta"]["lo"] = 0
+    pages["2024"]["net"]["pairs"]["turns"]["shared"] = 5
+    pages["2024"]["net"]["shared"]["recall_down"] = .51
+    pages["2024"]["equal"]["pairs"]["continuation"]["shared"] = 4
+    result = first.benchmark_gate(pages)
+    assert result["stops"] == ["2024_equal_continuation", "2024_net_recall_down", "2024_net_turns", "pooled_equal_interval"]
+    pages["2024"]["net"]["pairs"]["turns"]["delta"] = None
+    assert first.benchmark_gate(pages)["missing"] == ["2024_net_turns"]
+
+def test_ordered_first_reconciles_prior_hour_and_marginal_on_the_same_clocks(monkeypatch):
+    # Each fold has two disjoint runs of consecutive M5 issues and a gap between them.
+    arrays, masks, logits, targets, old, pairs, pages = {}, {}, {}, {}, {}, {}, {}
+    times, closes = [], []
+    for y in first.score.metrics.YEARS:
+        lo = first.score.a.base.year_bounds(int(y))[0]
+        issue = lo + (np.r_[np.arange(20), np.arange(20) + 60 * 288] + 12) * first.turns.BAR
+        # Gap boundaries have no known side, and linked clocks must be inside this year.
+        state = np.tile([1, 2, 2, 1], 10)
+        state[[19, 39]] = 0
+        z = targets[y] = dict(seen=np.ones((40, 12), bool), state=state,
+                               first=np.column_stack((state == 1, state == 2)).astype(int))
+        old[y] = np.column_stack((np.ones(40), np.zeros(40)))
+        logits[y] = np.column_stack((-np.ones(40), np.where(state == 1, 1., -1.)))
+        pairs[y] = h1.rechecks(issue, np.stack((old[y], old[y]), 1), z, marginal=True)
+        times.append(issue)
+        closes.append(np.arange(40) + 100.)
+        arrays[y] = dict(issue=issue, rows=np.arange(40) + 40 * (len(times) - 1))
+        masks[y] = dict(all=np.ones(40, bool))
+    # Net is positive when twelve consecutive moves are available.
+    prices = np.tile(np.concatenate(closes)[:, None], (1, 4))
+    for key, n in (("2022", 1), ("2023", 1), ("2024", 1), ("pooled", 3)):
+        pages[key] = dict(contexts=dict(all=dict(first=[14 * n, 6 * n, 6 * n])))
+    monkeypatch.setattr(first, "read", lambda r: r)
+    p = dict(h1_t75_equal_score=dict(rolling_pairs=pairs), h1_t75_turns=dict(pages=pages))
+    bench = first.compare(p, arrays, masks, logits, targets, old, np.concatenate(times), prices)
+    report = bench["pages"]["pooled"]
+    assert report["net"]["first"]["n"] == 42 and report["equal"]["first"]["n"] == 114
+    assert report["net"]["first"]["shared"] == 42 and report["equal"]["first"]["shared"] == 114
+    assert report["net"]["pairs"]["turns"]["shared"] == 18
+    assert report["net"]["pairs"]["continuation"]["shared"] == 18
+    assert "2024_net_support" in bench["decision"]["missing"]
+    assert "2022_matched_calls" in bench["decision"]["missing"]
+    first.h.encoded(bench)
+    pages["2022"]["contexts"]["all"]["first"][0] += 1
+    with pytest.raises(ValueError, match="FIRST75_GROUP"):
+        first.compare(p, arrays, masks, logits, targets, old, np.concatenate(times), prices)

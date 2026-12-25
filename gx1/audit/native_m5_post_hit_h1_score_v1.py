@@ -45,7 +45,7 @@ def measure(p, guard):
     return score.measure(p, guard, job=sys.modules[__name__])
 
 
-def rechecks(issue, logits, z, *, marginal=False):
+def rechecks(issue, logits, z, *, marginal=False, strict=False):
     """Count both correct calls at two different origins. This is not an entry rule."""
     side = score.metrics.prefix.sides(z)
     shape = (len(issue), 2, 2) if marginal else (len(issue), 2)
@@ -59,7 +59,7 @@ def rechecks(issue, logits, z, *, marginal=False):
         p = score.blocks.prob(logits)
         calls = np.where(p[:, :, 0] == p[:, :, 1], -1, p[:, :, 0] > p[:, :, 1])
     else:
-        calls = logits > 0
+        calls = np.where(logits == 0, -1, logits > 0) if strict else logits > 0
     result = {}
     for name, up in (("up_down", 1), ("down_up", 0)):
         source = np.flatnonzero(side == up)

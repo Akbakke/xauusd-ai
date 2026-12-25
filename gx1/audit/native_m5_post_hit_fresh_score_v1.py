@@ -66,6 +66,8 @@ def protocol():
 def _campaign(job):
     if job is None:
         return sys.modules[__name__], fit.run.FRESH_FIT, "fresh"
+    if tuple(job.TERMINALS) == fit.run.H1_T75_FIRST_FIT:
+        return job, fit.run.H1_T75_FIRST_FIT, "h1_t75_first"
     if tuple(job.TERMINALS) == fit.run.H1_T75_EQUAL_FIT:
         return job, fit.run.H1_T75_EQUAL_FIT, "h1_t75_equal"
     if tuple(job.TERMINALS) == fit.run.H1_T75_FIT:
@@ -74,7 +76,7 @@ def _campaign(job):
 
 
 def _gate(tag):
-    return tag + ("_fit_gate" if tag in TOUCH else "_first_gate")
+    return tag + ("_fit_gate" if tag in (*TOUCH, "h1_t75_first") else "_first_gate")
 
 
 def matched(policy, goal, folds, live, inputs, evidence, *, job=None):
@@ -377,7 +379,7 @@ def restore(p, guard, provider, key):
 
 
 @torch.no_grad()
-def fixed_touches(model, provider, rows, *, shared):
+def fixed_touches(model, provider, rows, *, shared, pad_index=0):
     """Pad only the feature tensors for reproducible single-issue CUDA inference."""
     need(not model.training and 0 < len(rows) <= a.B == 256, "TOUCH_FIXED_SIZE")
     raw = provider.gather(rows, max_rows=a.B)
@@ -387,12 +389,13 @@ def fixed_touches(model, provider, rows, *, shared):
     for k, v in raw.items():
         x = torch.from_numpy(v).to(device)
         if missing:
-            x = torch.cat((x, x[:1].expand(missing, *x.shape[1:])))
+            x = torch.cat((x, x[pad_index:pad_index + 1].expand(missing, *x.shape[1:])))
         features[k] = x
     _, hidden = model(**features)
     logits = model.readout.fresh(hidden[:, 0], shared=shared)
     need(
-        logits.shape == (a.B, 2) and torch.isfinite(logits).all(),
+        logits.shape == ((a.B,) if isinstance(model.readout.fresh, train.fresh.FreshFirst) else (a.B, 2))
+        and torch.isfinite(logits).all(),
         "TOUCH_FIXED_OUTPUT",
     )
     return logits[:len(rows)].double().cpu().numpy()
@@ -419,9 +422,15 @@ def forecast(model, provider, rows, clock, *, shared, fixed=False):
     )
     if fixed:
         tail = len(rows) % a.B
-        need(tail and data["fresh"].ndim == 2, "FRESH_SCORE_FIXED_TAIL")
+        need(tail, "FRESH_SCORE_FIXED_TAIL")
         data["fresh"][-tail:] = fixed_touches(model, provider, rows[-tail:], shared=shared)
         n += 1
+        if data["fresh"].ndim == 1:
+            # Preserve chronological outputs. Only the conditional logit uses padded inference.
+            need(tail > 1, "FIRST75_PADDING_SUPPORT")
+            other = fixed_touches(model, provider, rows[-tail:], shared=shared, pad_index=tail - 1)
+            need(np.array_equal(other, data["fresh"][-tail:]), "FIRST75_PADDING_INVARIANCE")
+            n += 1
     return data, n
 
 
@@ -460,6 +469,10 @@ def decision(fresh, preservation, evaluator=metrics, starts=None):
     need(fresh["decision"] == primary, "FRESH_SCORE_DECISION")
     stops = primary["stops"] + ["original_" + k for k in preservation["stops"]]
     missing = primary["missing"] + preservation["missing"]
+    if "benchmarks" in fresh:
+        for key in ("stops", "missing"):
+            issues = fresh["benchmarks"]["decision"][key]
+            (stops if key == "stops" else missing).extend("benchmark_" + k for k in issues)
     if starts is not None:
         verdict = evaluator.start_verdict(starts["pages"])
         need(starts == dict(pages=starts["pages"], **verdict), "FRESH_SCORE_STARTS")
@@ -587,7 +600,7 @@ def predict(p, guard, provider):
             before = a.state_arrays(model)
             result, n = forecast(
                 model.to(device), provider, rows, clock, shared=arm == "sequence",
-                fixed=p["protocol"].get("equal_start", False),
+                fixed=p["protocol"].get("equal_start", False) or p["protocol"].get("fixed_first", False),
             )
             a.bookend(model, before)
             values.append(result)
@@ -627,7 +640,7 @@ def measure(p, guard, *, job=None):
     if job is not None:
         scale = job.scale.checked_h1(t, prices)
         atr, m5_hashes = scale[0], {}
-    if tag in TOUCH:
+    if tag in (*TOUCH, "h1_t75_first"):
         reduced = {}
     labels = read(p["label_result"])["years"]
     arrays, masks, outputs, logits, targets, moves, priors, hashes = (
@@ -647,7 +660,7 @@ def measure(p, guard, *, job=None):
         frozen = a.load_named(p["inputs"][entry["file"]], guard, pair.KEYS)
         verify_control(frozen, control, prior)
         rows, issue, clock = axes[key]
-        if tag == "h1_t75_equal":
+        if tag in ("h1_t75_equal", "h1_t75_first"):
             previous[key] = job.reference_logits(p, guard, key, rows, issue)
         cut = read(entry["plan"])
         masks[key] = dict(blocks.masks(frozen, cut["cuts"], cut["limits"]))
@@ -681,7 +694,7 @@ def measure(p, guard, *, job=None):
         targets[key] = hour.task.targets(t, prices, rows, atr[rows], cutoff=int(stop))
         hashes[key] = w.digest(targets[key])
         need(hashes[key] == p["frozen_targets"][key], "FRESH_SCORE_TARGET:" + key)
-        if tag in TOUCH:
+        if tag in (*TOUCH, "h1_t75_first"):
             targets[key], reduced[key] = job.paths.retarget(
                 t, prices, rows, atr, int(stop), targets[key]
             )
@@ -725,8 +738,14 @@ def measure(p, guard, *, job=None):
     )
     original = old.compare(arrays, masks)
     preservation = preserve(original["pages"], original["months"], original["holm"])
-    fresh = evaluator.evaluate(arrays, masks, logits, targets, moves, priors)
-    starts = evaluator.compare_starts(arrays, logits, targets, previous) if previous else None
+    starts = None
+    if tag == "h1_t75_first":
+        fresh = metrics.evaluate(arrays, masks, logits, targets, moves, priors, strict=True)
+        fresh["benchmarks"] = job.compare(p, arrays, masks, logits, targets, previous, t, prices)
+    else:
+        fresh = evaluator.evaluate(arrays, masks, logits, targets, moves, priors)
+        if previous:
+            starts = evaluator.compare_starts(arrays, logits, targets, previous)
     out = dict(
         original,
         fresh=fresh,
@@ -753,7 +772,7 @@ def measure(p, guard, *, job=None):
     if job is not None:
         out["m5_target_sha256"] = m5_hashes
         out["rolling_pairs"] = job.rolling_pairs(arrays, logits, targets)
-    if tag in TOUCH:
+    if tag in (*TOUCH, "h1_t75_first"):
         out["reduced"] = reduced
     if starts is not None:
         out["starts"] = starts

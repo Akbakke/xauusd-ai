@@ -51,8 +51,15 @@ F24R og alle tre årsgrenser ble kontrollert på nytt fra fil. Trener,
 maskinvakt og arkivering ga returkode 0. SOURCE 505, FINAL 13.
 10 444,9 s trening. Se `post_hit_h1t75f24r` og `h1t75f24r_evidence`.
 
-**Neste steg.** Kvalifiser den fryste H1_T75_FIRST_SCORE 001 etter
-de låste kravene nedenfor. Gjenbruk alle seks sluttmodeller.
+**Neste steg.** H1_T75_FIRST_SCORE 001 har egen målekode og
+beskyttet rute. Ingen innrømmet måling ennå. Bruk alle seks sluttmodeller.
+Den nye målingen teller lik skår som bom i begge retninger, også
+ved ny vurdering. Den sjekker at to ulike utfyllinger av siste
+gruppe til 256 gir identiske betingede skårer. Bevar opprinnelige
+utganger. Sammenlign med frakoblet arm, grunnrate før delingen,
+de to marginale prognosene med lik start og siste times fortegn.
+Bruk `h1_t75_first_fit_gate` uendret. 1 676 modellkall, forventet
+omtrent 17 minutter fra 1 670 kall på 1 030 s. Ingen oppdateringer.
 Windows-boot 114 var 24.12 kl. 06.17.19 UTC. Følg døgnrutinen
 ved første trygge jobbgrense fra 25.12 kl. 06.17.20 UTC.
 
@@ -223,7 +230,7 @@ gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
 
-**Gjenstår.** H1_T75_FIRST_SCORE 001 trenger egen kvalifisering. Sammenlign alle seks sluttmodeller på de samme
+**Gjenstår.** Sammenlign alle seks sluttmodeller på de samme
 senere TRAIN-radene i 2022, 2023 og 2024. Kontroller 82 796 første
 treff, 81 905 med forrige time, 24 078 vendinger og 26 481 fortsettelser.
 Rapporter begge retninger, like skårer, kalibrering, opprinnelige

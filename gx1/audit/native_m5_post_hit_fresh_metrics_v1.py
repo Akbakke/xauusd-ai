@@ -13,10 +13,10 @@ LOSSES = ("brier", "log_loss")
 SIGNS = (("up", 1), ("down", -1))
 
 
-def arm(gap, up, week):
-    # The original close score excludes ties. This target explicitly calls DOWN at zero.
+def arm(gap, up, week, *, strict=False):
+    # Earlier campaigns count zero as DOWN. The ordered T75 gate scores zero as a miss.
     call = gap > 0
-    support = blocks.counts(np.where(call, 1, -1), up, week)
+    support = blocks.counts(gap if strict else np.where(call, 1, -1), up, week)
     report = pool.scored.score.binary(gap, up)
     report.update(support=support, supported=support["supported"])
     if not len(up):
@@ -24,7 +24,7 @@ def arm(gap, up, week):
     report["calls_up"] = report.pop("up_calls")
     prob = blocks.prob(gap)
     down = support["down"]
-    if report["ties"]:
+    if report["ties"] and not strict:
         report["correct"] = support["up"]["correct"] + down["correct"]
         report["accuracy"] = report["correct"] / len(up)
         if down["outcomes"]["n"]:
@@ -32,7 +32,7 @@ def arm(gap, up, week):
             if up.any():
                 report["balanced"] = (report["recall_up"] + report["recall_down"]) / 2
     reliability = {}
-    for sign, p, actual, calls in (("up", prob, up, call), ("down", 1 - prob, ~up, ~call)):
+    for sign, p, actual, calls in (("up", prob, up, call), ("down", 1 - prob, ~up, (gap < 0) if strict else ~call)):
         reliability[sign] = dict(
             frequency=float(actual.mean()), mean_probability=float(p.mean()),
             probability_bias=float(p.mean() - actual.mean()),
@@ -43,7 +43,7 @@ def arm(gap, up, week):
     return report
 
 
-def panel(state, logits, prior, past, week):
+def panel(state, logits, prior, past, week, *, strict=False):
     """Count both touches on complete hours. Score only an unambiguous first side."""
     n = len(state)
     prior = np.broadcast_to(prior, (n,))
@@ -60,7 +60,7 @@ def panel(state, logits, prior, past, week):
     take = (state >= 1) & (state <= 4)
     up = np.isin(state[take], (1, 3))
     x, base, weeks = logits[take], prior[take], week[take]
-    arms = {k: arm(g, up, weeks) for k, g in zip(ARMS, x.T, strict=True)}
+    arms = {k: arm(g, up, weeks, strict=strict) for k, g in zip(ARMS, x.T, strict=True)}
     reference = dict(
         mean_p_up=float(base.mean()) if len(up) else None,
         brier=float(np.mean((base - up) ** 2)) if len(up) else None,
@@ -174,7 +174,7 @@ def decision(pages, months, bounds):
     )
 
 
-def evaluate(arrays, masks, forecasts, targets, moves, priors):
+def evaluate(arrays, masks, forecasts, targets, moves, priors, *, strict=False):
     need(all(set(x) == set(YEARS) for x in (arrays, masks, forecasts, targets, moves, priors)), "FRESH_YEARS")
     weeks, slots, weights = pool.stratified([arrays[y]["issue"] for y in YEARS])
     pages, months, data = {}, {}, {}
@@ -194,7 +194,7 @@ def evaluate(arrays, masks, forecasts, targets, moves, priors):
         data[y] = state, forecasts[y], np.full(n, priors[y]), moves[y], weeks[start:start + n]
         start += n
         for month, sl in blocks.w._issue_months(issue, int(y)).items():
-            months[month] = panel(*(v[sl] for v in data[y]))
+            months[month] = panel(*(v[sl] for v in data[y]), strict=strict)
     pooled = tuple(np.concatenate(col) for col in zip(*data.values(), strict=True))
     for y in pool.WINDOWS:
         fields = pooled if y == "pooled" else data[y]
@@ -202,7 +202,7 @@ def evaluate(arrays, masks, forecasts, targets, moves, priors):
         for key in masks[YEARS[0]]:
             take = np.concatenate([masks[j][key] for j in YEARS]) if y == "pooled" else masks[y][key]
             need(take.dtype == bool and take.shape == fields[0].shape, "FRESH_GROUP")
-            pages[y][key] = panel(*(v[take] for v in fields))
+            pages[y][key] = panel(*(v[take] for v in fields), strict=strict)
     # An observed touch can survive censoring. Keep it outside the conditional score.
     for y in YEARS:
         z, report = targets[y], pages[y]["all"]

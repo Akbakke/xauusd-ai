@@ -98,6 +98,7 @@ from gx1.audit import native_m5_post_hit_fresh_score_v1 as post_hit_fresh_score
 from gx1.audit import native_m5_post_hit_h1_score_v1 as post_hit_h1_score
 from gx1.audit import native_m5_post_hit_h1_t75_score_v1 as post_hit_h1_t75_score
 from gx1.audit import native_m5_post_hit_h1_t75_equal_score_v1 as post_hit_h1_t75_equal_score
+from gx1.audit import native_m5_post_hit_h1_t75_first_score_v1 as post_hit_h1_t75_first_score
 from gx1.audit import native_m5_post_hit_spread_score_v1 as post_hit_spread_score
 from gx1.audit.native_m5_post_hit_annual_head_v1 import AnnualStep as post_hit_annual_step
 from gx1.audit import native_m5_post_hit_ten_initial_v1 as post_hit_ten_initial
@@ -199,6 +200,7 @@ def validate_route(ref, preflight, env, args, *, job=f):
         or job is post_hit_h1_score
         or job is post_hit_h1_t75_score
         or job is post_hit_h1_t75_equal_score
+        or job is post_hit_h1_t75_first_score
         or job is post_hit_spread_score
         or job is post_hit_annual_step
         or job is post_hit_f24_initial
@@ -227,7 +229,7 @@ def validate_route(ref, preflight, env, args, *, job=f):
         "GX1_POWER_BENCHMARK_SCOPE_JSON": "",
         "GX1_POWER_BENCHMARK_SCOPE_SHA256": "",
     }
-    if job in (post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_f23_initial, post_hit_spread_initial, post_hit_fresh_initial, post_hit_h1_initial, post_hit_h1_touch_initial, post_hit_h1_t75_initial, post_hit_h1_t75_equal_initial, post_hit_h1_t75_first_initial, post_hit_h1_t75_replay, post_hit_h1_t75_equal_probe, post_hit_h1_t75_equal_paths, post_hit_f24_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_annual_step, post_hit_ten_score):
+    if job in (post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_f23_initial, post_hit_spread_initial, post_hit_fresh_initial, post_hit_h1_initial, post_hit_h1_touch_initial, post_hit_h1_t75_initial, post_hit_h1_t75_equal_initial, post_hit_h1_t75_first_initial, post_hit_h1_t75_replay, post_hit_h1_t75_equal_probe, post_hit_h1_t75_equal_paths, post_hit_f24_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_h1_t75_first_score, post_hit_annual_step, post_hit_ten_score):
         required["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
     required.update({"GX1_TRAINER_" + k: str(v) for k, v in cuda.GUARD_LIMITS.items()})
     need(
@@ -391,7 +393,7 @@ def run(ref, dry, *, job=f):
             == {v["path"] for v in p["inputs"].values()}
             | ({str(job.ROOT / conditional.STATE)} if job is conditional else set())
             | ({str(job.ROOT / offsets.SCORES)} if job is offsets else set())
-            | ({str(job.ROOT / k) for k in job.FILES} if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_annual_step, post_hit_ten_score) else set()),
+            | ({str(job.ROOT / k) for k in job.FILES} if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_h1_t75_first_score, post_hit_annual_step, post_hit_ten_score) else set()),
             "FORWARD_BOOKEND",
         )
         result = h.publish(
@@ -518,6 +520,7 @@ def finalize(ref, *, job=f):
         or job is post_hit_h1_score
         or job is post_hit_h1_t75_score
         or job is post_hit_h1_t75_equal_score
+        or job is post_hit_h1_t75_first_score
         or job is post_hit_spread_score
         or job is post_hit_annual_step
         or job is post_hit_f24_initial
@@ -579,7 +582,7 @@ def finalize(ref, *, job=f):
             and result["plan"] == ref
             and (
                 job.check_result(result, plan)
-                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore, post_hit_years, post_hit_swap, post_hit_walk, post_hit_recenter, post_hit_path_side, post_hit_turn_side, post_hit_tsscore, post_hit_di_magnitude, post_hit_di_blend, post_hit_di_scale, post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_f23_initial, post_hit_spread_initial, post_hit_fresh_initial, post_hit_h1_initial, post_hit_h1_touch_initial, post_hit_h1_t75_initial, post_hit_h1_t75_equal_initial, post_hit_h1_t75_first_initial, post_hit_h1_t75_replay, post_hit_h1_t75_equal_probe, post_hit_h1_t75_equal_paths, post_hit_f24_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_annual_step, post_hit_ten_score)
+                if job in (prefix_forward, timing_adamw, pair_scale, side_anchor, close_windows, close_sign, close_activity, after_ten, recent, pair_rank, post_hit_initial, post_hit_score, post_hit_level, post_hit_context, post_hit_strength, post_hit_bias, post_hit_regime, post_hit_di, post_hit_di_rank, post_hit_drscore, post_hit_years, post_hit_swap, post_hit_walk, post_hit_recenter, post_hit_path_side, post_hit_turn_side, post_hit_tsscore, post_hit_di_magnitude, post_hit_di_blend, post_hit_di_scale, post_hit_lead_grad, post_hit_transfer, post_hit_shift, post_hit_prefix_initial, post_hit_h22_initial, post_hit_f23_initial, post_hit_spread_initial, post_hit_fresh_initial, post_hit_h1_initial, post_hit_h1_touch_initial, post_hit_h1_t75_initial, post_hit_h1_t75_equal_initial, post_hit_h1_t75_first_initial, post_hit_h1_t75_replay, post_hit_h1_t75_equal_probe, post_hit_h1_t75_equal_paths, post_hit_f24_initial, post_hit_ten_initial, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_h1_t75_first_score, post_hit_annual_step, post_hit_ten_score)
                 else result["full_train_forward"]
                 if job is f
                 else (
@@ -660,7 +663,7 @@ def finalize(ref, *, job=f):
         if job in (post_hit_strength, post_hit_regime, post_hit_di):
             h.typed(result["lock"], job.LIMITS_FILE)
             refs.append(result["lock"])
-        if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_annual_step, post_hit_ten_score):
+        if job in (post_hit_level, post_hit_walk, post_hit_f22_score, post_hit_paired22, post_hit_f23_score, post_hit_paired23, post_hit_f24_score, post_hit_paired24, post_hit_fold_parts, post_hit_clock_grad, post_hit_spread_score, post_hit_fresh_score, post_hit_h1_score, post_hit_h1_t75_score, post_hit_h1_t75_equal_score, post_hit_h1_t75_first_score, post_hit_annual_step, post_hit_ten_score):
             for key in job.FILES:
                 item = result["outputs"][key]["arrays"]
                 h.typed(item, job.ROOT / key)
@@ -755,6 +758,7 @@ if __name__ == "__main__":
                 post_hit_h1_score,
                 post_hit_h1_t75_score,
                 post_hit_h1_t75_equal_score,
+                post_hit_h1_t75_first_score,
                 post_hit_spread_score,
                 post_hit_annual_step,
                 post_hit_f24_initial,
