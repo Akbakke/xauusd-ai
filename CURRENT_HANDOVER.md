@@ -22,15 +22,65 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**DEV_FIRST 001 forhåndsbundet.** Se `dev_first_gate`. Ingen aktiv jobb.
-Kontroller kilden og verten før én måling. Referanser på de samme
-105 315 utstedelsene fra gjenbrukt DEV 2025 og H1 2026. Separat
-Q2 og juni som underperioder. Retning siste time og fortsettelse
-etter observert første treff. Ny time fra nå ved 0,75 lukket H1-ATR14.
-Bevar alle klokker, vis manglende dekning, skifter og begge sider.
-Åpningsstolper i alle 18 deler før TEST, siste 30.06 kl. 23.55 UTC.
-Filtrer bort slutt ved TEST-grensen. Ingen ny modell eller tilpasning.
-29 fokuserte tester på syntetiske data og statuskontroll.
+**DEV_FIRST 001 fullført og lukket.** Kilde `975f9c172`.
+Se `post_hit_dev_first`, `dev_first_gate` og `dev_first_evidence`.
+Ingen aktiv eller klargjort jobb. Engangsplanen er brukt.
+Referansemåling på gjenbrukt DEV. Ingen kandidat eller utvelgelse.
+
+Ved hver av de samme 105 315 M5-sluttene i TEN_SCORE starter en
+ny time fra sluttkursen, inkludert de første fem minuttene. Målte
+første treff ved 0,75 av sist lukkede H1-ATR14 i begge retninger.
+Tidligere +5 til +60 ble kun avstemt og brukt til faste grupper.
+Av 41 825 entydige utfall var 14 213 av 28 520 OPP i 2025 (49,84 %)
+og 6 000 av 13 305 i H1 2026 (45,10 %). Hele perioden hadde 4 650
+ufullstendige timer, 58 784 uten treff og 56 samtidige førstetreff.
+Disse er uten retningsfasit. OPP før NED og NED før OPP ble telt
+hver for seg, henholdsvis 487 og 468 i 2025, 170 og 241 i H1.
+
+Før senere utfall ble beregnet, frøs vi siste times loggavkastning
+og alle observerte første treff ved nåværende M5-slutt. Én stemme
+per tidsstempel når alle førstetreff var entydige og enige.
+På hele aksen ble 10 945 og 5 015 slike tidspunkter observert.
+6 073 og 2 656 fikk entydig ny retning. 91 og 80 av disse manglet
+gyldig foregående time. Separate kontroller gikk begge veier fra
+start til treff og tilbake. Senere gap påvirker kun neste fasit.
+
+| Gjenbrukt DEV | Samme rader | Fortsett | Siste time | Forskjell i prosentpoeng og 95 % intervall | Skifter fanget av time | Fortsettelser fanget av time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 5 982 | 3 061 | 3 028 | +0,55 [−0,41, +1,72] | 384 / 2 921 | 2 644 / 3 061 |
+| H1 2026 | 2 576 | 1 334 | 1 313 | +0,82 [−0,61, +1,87] | 173 / 1 242 | 1 140 / 1 334 |
+| derav Q2 | 1 291 | 668 | 649 | +1,47 [−0,39, +2,93] | 78 / 623 | 571 / 668 |
+| derav juni | 441 | 238 | 233 | +1,13 | 26 / 203 | 207 / 238 |
+
+Ingen klar samlet vinner per hovedvindu. Fortsettelse vant i 10
+av 18 måneder. I H1 ga den 41 flere riktige OPP og 20 færre
+riktige NED. Siste time fanget 13,93 % av skiftene og 85,46 %
+av fortsettelsene. Fortsettelse alene kan ikke varsle et skifte.
+I Q2 ga siste time AUC 0,539 etter OPP og 0,477 etter NED.
+Underperiodene inngår i H1 og teller ikke som uavhengige forsøk.
+
+På alle entydige med kjent siste time ga timens retning 13 834
+av 27 728 og 6 429 av 12 688 riktige. AUC 0,503 [0,489, 0,515]
+og 0,514 [0,502, 0,525]. 10 000 parede fireukersblokkutvalg
+i hvert hovedvindu. Kun beskrivelse, ingen gruppetester, fitting,
+modellkjøring, TEST, uavhengig bekreftelse eller økonomisk bevis.
+
+29 fokuserte tester. Vert 115, 20 innganger, 25,6 s måling og kode 0.
+SOURCE 508 og FINAL 5 gjenlest på samme disk. Avstemming av 18
+måneder, 200 gruppetabeller og 48 faser. Rådelene slutter med
+åpning 30.06.2026 kl. 23.55 UTC. Slutt på TEST-grensen ble utelatt.
+Siste utstedelse og entydige retning fra 29.06.2026 kl. 23.55,
+time moden 30.06 kl. 00.55, 24 timer modne kl. 23.55 UTC.
+178, 178 og 177 hele dager gamle ved målingen.
+
+**Neste arbeid.** Test på tidligere TRAIN om tid brukt fram til
+et allerede observert førstetreff skiller skifte fra fortsettelse.
+Bruk alle entydige starter som traff for første gang ved samme
+M5-slutt, gjennomsnittlig antall stolper, én stemme per tidspunkt.
+Kontroller begge tidligere retninger separat mot låst grunnrate
+og fryst IRECHECK. Ingen valg av tidsgrense, retning eller gruppe
+i ettertid. Krev egen plan, årsvis skille, støttekontroll og
+parvis usikkerhet før konklusjon. Ingen ny DEV eller TEST nå.
 
 **SCORE_CHANGE 001 avslått.** Kilde `2bf19d567`. Se `score_change_gate`,
 `score_change_evidence` og `post_hit_score_change`. Avslutt dette
@@ -735,7 +785,7 @@ en ny oppstart skal bevises. Ved stabil drift venter vi på at
 prosessen avsluttes. Maskinvaktene følger jobben. Vekk agenten
 ved fullføring eller feil, uten løpende modellrunder.
 
-**Nyeste marked vi har vurdert.** I gjenbrukt DEV for andre kvartal 2026
+**Eldre +5 til +60-mål.** I gjenbrukt DEV for andre kvartal 2026
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
 tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
 Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
