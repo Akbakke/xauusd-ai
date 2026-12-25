@@ -1702,7 +1702,30 @@ def indicator_readout_boot():
     return BootContext(IREAD, terminal, previous, IREAD.lower(), origin.shared_boot)
 
 
+IRECHECK = "M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001"
+IRECHECK_PARENT = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001" / "TERMINAL.json"),
+                       sha256="0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1")
+
+
+def irecheck_boot():
+    t = host.read(IRECHECK_PARENT)
+    p = host.read(t["plan"], EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001_PLAN.json")
+    parent = host.read(p["parent_terminal"], EVIDENCE / IREAD / "TERMINAL.json")
+    source = host.read(p["parent_plan"], EVIDENCE / (IREAD + "_PLAN.json"))
+    previous = source["reboot"]
+    proof = host.read(previous, EVIDENCE / (IREAD + "_PHYSICAL_REBOOT") / "POSTBOOT_PROOF.json")
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["source_unchanged"] and not t["test_data_used"] and not t["relaunch_allowed"]
+         and p["parent_plan"] == parent["plan"] and proof["name"] == source["name"] == IREAD
+         and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+         and p["expected_boot"] == proof["after"] and not proof["TEST_authorized"]
+         and proof["after"]["physical_windows_boot_id"] == 114, "IRECHECK_PREDECESSOR")
+    return BootContext(IRECHECK, IRECHECK_PARENT, previous, IRECHECK.lower())
+
+
 def passage_boot(name):
+    if name == IRECHECK:
+        return irecheck_boot()
     if name == IREAD:
         return indicator_readout_boot()
     if name == H1CAL:
@@ -1844,7 +1867,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1866,7 +1889,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

@@ -25784,7 +25784,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
+      "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25911,7 +25911,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
+        "current_milestone": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26709,6 +26709,14 @@
               "replay": "Use only the original 128 hidden coordinates and IREAD control checkpoint. Verify all 18 monthly and three annual calls, ties, hits and rank metrics, H1 hashes, four windows and all matched pair counts including distinct clocks. Exact counts, probability and AUC tolerance 1e-12. Produce all scores before labels.",
               "sample": "Same later TRAIN issues July through December 2022-24. 0.75 closed H1 ATR14. Replay 41637 unique firsts and 41194 on matched histories. Zero return remains a miss in sign comparisons and is separate for conditional ranking. No new fits, filters, cutoffs or model selection.",
               "uncertainty": "Resample the same four-week blocks within years 10000 times with seed 20261221. AUC includes half credit for tied scores. Retain months and all 50 prespecified groups descriptively. No claim conditional on magnitude or other variables."
+            },
+            "irecheck_gate": {
+              "clock": "Within each half start with no pending origins. Each origin stays open for at most 12 consecutive M5 bars until its first crossing of 0.75 closed H1 ATR14 from its own close. Stop at gaps. At j count each close once. All new first hits must agree, any simultaneous or conflicting hits unresolved. Never require later observations to admit j.",
+              "controls": "Previous hit persists. Also compare trailing hour sign on common valid histories. Compare probability to the preceding fit-half UP frequency within hit side, using only rechecks with 24h maturity before July. No learned adjustment.",
+              "gate": "Conjunction. Each prior side needs >=100 of each outcome over >=8 weeks per outcome in each year. Pooled and 2024 require both side AUC lower bounds above 0.5, both probability losses below the fit reference with upper bounds below zero, paired accuracy lower bounds above zero versus both sign controls. No loss of UP or DOWN recall versus either on matched rows. Both AUC and loss point improvements jointly in at least one earlier year. Missing support unresolved. At most descriptive on reused TRAIN.",
+              "scope": "IRECHECK 001. Does the unchanged IREAD control discriminate change from continuation given the observed hit side at a distinct M5 close? TRAIN July-December 2022-24 only. No new model, threshold, selection, DEV or TEST.",
+              "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
+              "uncertainty": "Same four-week within-year blocks at j, 10000 draws seed 20261221, two-sided 95% intervals. Holm worsening for Brier and log loss over all 50 groups x 4 windows. Use p=1 for thin cells, report unsupported groups. Any adjusted worsening at 5% stops. No scale or trading authority."
             },
             "label_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_LABELS_20261221_001/RESULT.json",
@@ -97497,7 +97505,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
+    "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -121633,7 +121641,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check coverage before a separate frozen comparison of change versus continuation at distinct causal recheck times conditional on the last observed hit. No rerun, fit, DEV or TEST.",
+  "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
   "observed_utc": "2026-12-25T06:16:12.239083+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
