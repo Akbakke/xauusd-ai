@@ -22,14 +22,52 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**SCORE_CHANGE 001 forhåndsbundet.** På IRECHECK-tidspunktene er
-skåren gjennomsnittet av endringen i fryste logodds for OPP fra
-hver start som traff først akkurat nå, til nåværende M5-slutt.
-Dette er kun en rangering. Ett tidspunkt får én stemme. Kontroller
-fortsatt de samme 16 248 prognosene, 9 644 entydige neste treff,
-begge tidligere sider og tre referanser. Se `score_change_gate`.
-22 fokuserte tester. Ingen aktiv jobb. Egen kilde- og vertskontroll
-kreves før en eventuell engangsadmisjon.
+**SCORE_CHANGE 001 avslått.** Kilde `2bf19d567`. Se `score_change_gate`,
+`score_change_evidence` og `post_hit_score_change`. Avslutt dette
+sporet. Ingen ny terskel, omvendt fortegn, undergruppe eller relansering.
+
+Telt hver entydig treffslutt én gang og beregnet gjennomsnittlig
+endring i fryste logodds for OPP fra hver tidligere prognose som
+da traff for første gang. Endringen var kjent før den neste timen.
+Begge tidsretninger i kontrollen fant samme sett av starter.
+Samme 16 248 prognoser og 9 644 entydige neste treff som IRECHECK.
+Skårendringen er en rangering. Den har ingen sannsynlighetstolkning.
+
+| Senere TRAIN | Endring riktig | Nivå riktig | Fortsettelse riktig | Valgt OPP | Faktisk OPP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 1 604 / 3 199 | 1 623 | 1 661 | 56,08 % | 49,80 % |
+| 2023 | 1 528 / 3 095 | 1 567 | 1 556 | 49,11 % | 49,47 % |
+| 2024 | 1 728 / 3 350 | 1 732 | 1 738 | 50,57 % | 49,91 % |
+| Samlet | 4 860 / 9 644 | 4 922 | 4 955 | 51,93 % | 49,73 % |
+
+Etter OPP var AUC 0,5138 mot 0,5161, etter NED 0,4934 mot 0,5054.
+I 2024 var forskjellen etter OPP +0,0304 [−0,0095, +0,0608], etter
+NED −0,0501 [−0,0864, −0,0124]. Parede intervaller ved 10 000
+trekk av fireukersblokker innen år. 1 677 riktige skifter og
+3 183 riktige fortsettelser. I 2024 ga skårendring 76 færre riktige
+OPP og 72 flere riktige NED mot nivået. Samlet tap mot nivået
+0,64 prosentpoeng, forskjell [−2,01, +0,85]. Mot siste time fikk vi
+4 837 mot 4 904 av 9 611. Kun bedre enn nivået i 6 av 18 måneder.
+Svakest mot nivået i 2024 var MTF DDUUU (−4,41 prosentpoeng på
+340), samlet DDDUU (−5,30 på 717) blant dekkede grupper.
+
+20 stopp, alle hovedmål målbare. 600 sammenligninger, samme første
+10 000 trekninger avstemt for 243, 231 målbare ved én million
+trekk. Ingen sikre trefftap etter Holm på denne familien. De 369
+andre er uavklart. 22 fokuserte tester. Oppstart 115 bekreftet,
+23 innganger, ingen vektoppdateringer. 33,9 s måling, returkode 0.
+SOURCE 549 og FINAL 5 gjenlest på samme disk. Siste mulige
+utstedelse 30.12.2024 kl. 23.55 UTC, time moden 31.12 kl. 00.55,
+24 timer modne kl. 23.55. 724, 724 og 723 hele dager gamle.
+Ingen DEV, TEST eller økonomisk konklusjon i denne målingen.
+
+**Neste arbeid.** Etabler en relevant referanse for nyere markeder.
+Gjenbrukt DEV 2025 og H1 2026 med Q2 og juni separat. De arkiverte
++5 til +60-skårene gjelder en annen fasit. Undersøk muligheten for
+å bruke nøyaktig de samme klokkeslettene til å måle første side
+ved 0,75 H1-ATR14 fra nå med siste times retning og observert
+fortsettelse som enkle referanser. Ingen tilpasning, oppskalering
+av avviste modeller eller TEST. Krev egen plan med bevist datagrense.
 
 **CLOSE_HOLM 002 fullført og lukket.** Kilde `77aafebd9`,
 `post_hit_close_holm` og `close_holm_evidence`. Ingen aktiv eller

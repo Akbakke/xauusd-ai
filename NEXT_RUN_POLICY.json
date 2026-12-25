@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
-        "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/TERMINAL.json",
+        "sha256": "f1188bf034703a2fd55b577762399ef8a938f6e86531f96e1915d9ffdab75074"
       },
       "latest_terminal_evidence_gaps": [
-        "HIT_CLOSE rejected. 34 Holm-adjusted losses, 31 stable to simulation sensitivity. 357 originally unestimable and 12 additional cells with an empty resample. No independent or economic confirmation."
+        "FAIL. 62 fewer correct than score level and 95 fewer than continuation. Worse rank after observed DOWN in 2024. Reject this approach. No probability, independent or economic claim."
       ],
-      "latest_terminal_evidence_scope": "CLOSE_HOLM 002. Secondary precision only. Exact replay of all 243 original estimable p-values, one million four-week draws, frozen HIT_CLOSE family and primary rejection unchanged.",
+      "latest_terminal_evidence_scope": "SCORE_CHANGE 001. Change of frozen UP log odds across the exact causal IRECHECK origins versus score level. Same TRAIN development rows, no fitting.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_close_holm",
+      "latest_terminal_role": "paired_passage_post_hit_score_change",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -18320,6 +18320,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_score_change_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/CLAIM.json",
+          "sha256": "8c7d55831715c0ab03c3f7009f6ae54eb0f34767586eb06f7e3841c4ca746b27"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_FINAL.receipt.json",
+          "sha256": "29541855229efc79e63973faacdef43f0941bc3fc5383e698977cf4c8890b160"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PLAN.json",
+          "sha256": "01b58d7af7d7b9aba29adf69c58c06e839e156143e8c234f8005612d19b7b3e2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PREFLIGHT.json",
+          "sha256": "6378cc1361d88571f1e911a44d79568064172b7120bd7f739a4460f81faf8ca2"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2569a57c0296d46ab1cbfcb9750857961386165cffa04fedbcad766c10eb21d5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/RESULT.json",
+          "sha256": "9523e9e64f77aa82949fc3e724ee002d9b961930ec88f69353bd2a2fd4e1f802"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE.receipt.json",
+          "sha256": "03f0c6db8db21f62d8a4dc7eb401fd48829632bc046b6d6c35a658ce6ddea139"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/TERMINAL.json",
+          "sha256": "f1188bf034703a2fd55b577762399ef8a938f6e86531f96e1915d9ffdab75074"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_shift_20261221_001": {
         "TEST_authorized": false,
         "claim": {
@@ -25952,7 +25993,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
+      "next_action": "Qualify current-hour first-direction reference coverage for reused DEV in 2025 and H1 2026 with Q2 and June separately. Require exact time and source boundaries. No refit, rejected-model promotion or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26034,7 +26075,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T07:16:50.248735+00:00",
+      "observed_utc": "2026-12-25T07:25:16.984588+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -26079,7 +26120,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
+        "current_milestone": "Qualify current-hour first-direction reference coverage for reused DEV in 2025 and H1 2026 with Q2 and June separately. Require exact time and source boundaries. No refit, rejected-model promotion or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -27091,6 +27132,10 @@
               30
             ],
             "scope": "Create a native M5 feature archive only. Earlier 2009-14 raw bars for history. 2015-24 TRAIN. Require full 24-hour maturity strictly before 2025. No decoded 2025 or later raw data. No external macro, GC, M1, new data, normalization, model, labels, or trades.",
+            "score_change_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/RESULT.json",
+              "sha256": "9523e9e64f77aa82949fc3e724ee002d9b961930ec88f69353bd2a2fd4e1f802"
+            },
             "score_change_gate": {
               "change": "For each agreed hit close j average g(j)-g(i) over only origins i first crossing at j. g is the frozen UP log odds. Form before future labels. Count each j once. Positive calls UP, negative DOWN, zero misses. No probability interpretation.",
               "comparison": "Within each observed hit side compare next UP-first AUC of change with level on identical resolved hours. Give ties half rank credit. Report paired accuracy against level, carry and trailing hour sign on common histories, by side and by outcome, including continuations and changes.",
@@ -91152,6 +91197,340 @@
             "training_authorized": false,
             "wall_seconds": 1773.5036041049989
           },
+          "post_hit_score_change": {
+            "change_sha256": "8f3f1d1f6b0bbe6b0edc879c9ff5801845e21099f89d88fe89f717a7560ef90d",
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/CLAIM.json",
+              "sha256": "8c7d55831715c0ab03c3f7009f6ae54eb0f34767586eb06f7e3841c4ca746b27"
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_carry",
+                "2024_carry_down",
+                "2024_down_auc",
+                "2024_down_delta",
+                "2024_frozen",
+                "2024_frozen_up",
+                "2024_hour",
+                "2024_hour_down",
+                "2024_up_delta",
+                "earlier",
+                "pooled_carry",
+                "pooled_carry_down",
+                "pooled_down_auc",
+                "pooled_down_delta",
+                "pooled_frozen",
+                "pooled_frozen_down",
+                "pooled_hour",
+                "pooled_hour_down",
+                "pooled_up_auc",
+                "pooled_up_delta"
+              ]
+            },
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_FINAL.receipt.json",
+              "sha256": "29541855229efc79e63973faacdef43f0941bc3fc5383e698977cf4c8890b160"
+            },
+            "final_members": 5,
+            "frozen_sha256": "94de8d85d376db53829742d150966b50e4faba7ad498c2ad28957df3f36e2643",
+            "months": 18,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PLAN.json",
+              "sha256": "01b58d7af7d7b9aba29adf69c58c06e839e156143e8c234f8005612d19b7b3e2"
+            },
+            "precision": {
+              "draws": 1000000,
+              "empty": 12,
+              "estimable": 231,
+              "family": 600,
+              "unavailable": 357,
+              "worsening": 0
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PREFLIGHT.json",
+              "sha256": "6378cc1361d88571f1e911a44d79568064172b7120bd7f739a4460f81faf8ca2"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "2569a57c0296d46ab1cbfcb9750857961386165cffa04fedbcad766c10eb21d5"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/RESULT.json",
+              "sha256": "9523e9e64f77aa82949fc3e724ee002d9b961930ec88f69353bd2a2fd4e1f802"
+            },
+            "scope": "SCORE_CHANGE 001. Change of frozen UP log odds across the exact causal IRECHECK origins versus score level. Same TRAIN development rows, no fitting.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE.receipt.json",
+              "sha256": "03f0c6db8db21f62d8a4dc7eb401fd48829632bc046b6d6c35a658ce6ddea139"
+            },
+            "source_commit": "2bf19d567d906910c7c0722b603e4d2eb45ad8f1",
+            "source_members": 549,
+            "stop": "FAIL. 62 fewer correct than score level and 95 fewer than continuation. Worse rank after observed DOWN in 2024. Reject this approach. No probability, independent or economic claim.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/TERMINAL.json",
+              "sha256": "f1188bf034703a2fd55b577762399ef8a938f6e86531f96e1915d9ffdab75074"
+            },
+            "test_data_used": false,
+            "wall_seconds": 33.859227780999845,
+            "windows": {
+              "2022": {
+                "by_side": {
+                  "down": {
+                    "auc": {
+                      "hi": 0.5474884645634644,
+                      "lo": 0.49121707156478145,
+                      "p_worse": null,
+                      "point": 0.5186362607249647,
+                      "upper95": 0.5428702753074074
+                    },
+                    "delta": {
+                      "hi": 0.039831679218326234,
+                      "lo": -0.021268286090628634,
+                      "p_worse": null,
+                      "point": 0.009619873681580793,
+                      "upper95": 0.034695734261179334
+                    },
+                    "level": {
+                      "hi": 0.5315310427542415,
+                      "lo": 0.4834310281996807,
+                      "p_worse": null,
+                      "point": 0.5090163870433839,
+                      "upper95": 0.5284210130503045
+                    },
+                    "n": 1602,
+                    "up": 767
+                  },
+                  "up": {
+                    "auc": {
+                      "hi": 0.5258565941608772,
+                      "lo": 0.4631366487648141,
+                      "p_worse": null,
+                      "point": 0.48841007088055827,
+                      "upper95": 0.5207406057530531
+                    },
+                    "delta": {
+                      "hi": 0.018256034124879195,
+                      "lo": -0.052845664338666144,
+                      "p_worse": null,
+                      "point": -0.022523498616620008,
+                      "upper95": 0.012107032504729425
+                    },
+                    "level": {
+                      "hi": 0.547356523789815,
+                      "lo": 0.4792997815167176,
+                      "p_worse": null,
+                      "point": 0.5109335694971783,
+                      "upper95": 0.5416720155295139
+                    },
+                    "n": 1597,
+                    "up": 826
+                  }
+                },
+                "carry": 1661,
+                "change_hits": 729,
+                "continuation_hits": 875,
+                "correct": 1604,
+                "frozen": 1623,
+                "n": 3199,
+                "ties": 0,
+                "up": 1593,
+                "up_calls": 1794
+              },
+              "2023": {
+                "by_side": {
+                  "down": {
+                    "auc": {
+                      "hi": 0.5237195868091522,
+                      "lo": 0.46276859105341983,
+                      "p_worse": null,
+                      "point": 0.4921726686877935,
+                      "upper95": 0.5203299656600139
+                    },
+                    "delta": {
+                      "hi": 0.05400583041764851,
+                      "lo": -0.03954730794003798,
+                      "p_worse": null,
+                      "point": 0.0029532569061392344,
+                      "upper95": 0.04583145634353415
+                    },
+                    "level": {
+                      "hi": 0.5436745348206591,
+                      "lo": 0.4437822408171185,
+                      "p_worse": null,
+                      "point": 0.4892194117816543,
+                      "upper95": 0.535676749006275
+                    },
+                    "n": 1581,
+                    "up": 778
+                  },
+                  "up": {
+                    "auc": {
+                      "hi": 0.5445024269399574,
+                      "lo": 0.45877508579052517,
+                      "p_worse": null,
+                      "point": 0.5041594463146102,
+                      "upper95": 0.5376931562724175
+                    },
+                    "delta": {
+                      "hi": 0.04630697778776817,
+                      "lo": -0.06252918516748147,
+                      "p_worse": null,
+                      "point": -0.004259789575818518,
+                      "upper95": 0.039155151311249185
+                    },
+                    "level": {
+                      "hi": 0.5420890429384527,
+                      "lo": 0.4709661000123641,
+                      "p_worse": null,
+                      "point": 0.5084192358904287,
+                      "upper95": 0.536821154849841
+                    },
+                    "n": 1514,
+                    "up": 753
+                  }
+                },
+                "carry": 1556,
+                "change_hits": 597,
+                "continuation_hits": 931,
+                "correct": 1528,
+                "frozen": 1567,
+                "n": 3095,
+                "ties": 0,
+                "up": 1531,
+                "up_calls": 1520
+              },
+              "2024": {
+                "by_side": {
+                  "down": {
+                    "auc": {
+                      "hi": 0.5147588851079749,
+                      "lo": 0.4306860839229016,
+                      "p_worse": null,
+                      "point": 0.47122514073115046,
+                      "upper95": 0.5082146022347341
+                    },
+                    "delta": {
+                      "hi": -0.012424644777603043,
+                      "lo": -0.08642531641640082,
+                      "p_worse": null,
+                      "point": -0.05007963560300582,
+                      "upper95": -0.01833148873099705
+                    },
+                    "level": {
+                      "hi": 0.5536436681043124,
+                      "lo": 0.4934099152770359,
+                      "p_worse": null,
+                      "point": 0.5213047763341563,
+                      "upper95": 0.5485606509114238
+                    },
+                    "n": 1700,
+                    "up": 817
+                  },
+                  "up": {
+                    "auc": {
+                      "hi": 0.577498312138647,
+                      "lo": 0.5008938757547818,
+                      "p_worse": null,
+                      "point": 0.5419706498951782,
+                      "upper95": 0.5712985776243071
+                    },
+                    "delta": {
+                      "hi": 0.06083392483816424,
+                      "lo": -0.009495190678433848,
+                      "p_worse": null,
+                      "point": 0.03035786531317808,
+                      "upper95": 0.05541354217191501
+                    },
+                    "level": {
+                      "hi": 0.5472329428474196,
+                      "lo": 0.477840697561204,
+                      "p_worse": null,
+                      "point": 0.5116127845820001,
+                      "upper95": 0.541573651883851
+                    },
+                    "n": 1650,
+                    "up": 855
+                  }
+                },
+                "carry": 1738,
+                "change_hits": 351,
+                "continuation_hits": 1377,
+                "correct": 1728,
+                "frozen": 1732,
+                "n": 3350,
+                "ties": 0,
+                "up": 1672,
+                "up_calls": 1694
+              },
+              "pooled": {
+                "by_side": {
+                  "down": {
+                    "auc": {
+                      "hi": 0.5154893434685692,
+                      "lo": 0.47404051192911456,
+                      "p_worse": null,
+                      "point": 0.49336849045494563,
+                      "upper95": 0.5123276251458001
+                    },
+                    "delta": {
+                      "hi": 0.010882772716745554,
+                      "lo": -0.03190466223862892,
+                      "p_worse": null,
+                      "point": -0.012062603008563821,
+                      "upper95": 0.006939267588539725
+                    },
+                    "level": {
+                      "hi": 0.5273406514283907,
+                      "lo": 0.4864606670584371,
+                      "p_worse": null,
+                      "point": 0.5054310934635095,
+                      "upper95": 0.5237505415740584
+                    },
+                    "n": 4883,
+                    "up": 2362
+                  },
+                  "up": {
+                    "auc": {
+                      "hi": 0.5362124842790317,
+                      "lo": 0.4906896241074066,
+                      "p_worse": null,
+                      "point": 0.5137622048906781,
+                      "upper95": 0.5331150366686297
+                    },
+                    "delta": {
+                      "hi": 0.01831145302767926,
+                      "lo": -0.025327149697783536,
+                      "p_worse": null,
+                      "point": -0.00231659427272779,
+                      "upper95": 0.014996429143146582
+                    },
+                    "level": {
+                      "hi": 0.5351380631938627,
+                      "lo": 0.4976777328105069,
+                      "p_worse": null,
+                      "point": 0.5160787991634059,
+                      "upper95": 0.5322301692873924
+                    },
+                    "n": 4761,
+                    "up": 2434
+                  }
+                },
+                "carry": 4955,
+                "change_hits": 1677,
+                "continuation_hits": 3183,
+                "correct": 4860,
+                "frozen": 4922,
+                "n": 9644,
+                "ties": 0,
+                "up": 4796,
+                "up_calls": 5008
+              }
+            }
+          },
           "post_hit_shift": {
             "analysis": {
               "absolute_probe_shift_reduction": 0.9158058805216094,
@@ -97065,7 +97444,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -98467,15 +98846,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
-      "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/TERMINAL.json",
+      "sha256": "f1188bf034703a2fd55b577762399ef8a938f6e86531f96e1915d9ffdab75074"
     },
     "latest_terminal_evidence_gaps": [
-      "HIT_CLOSE rejected. 34 Holm-adjusted losses, 31 stable to simulation sensitivity. 357 originally unestimable and 12 additional cells with an empty resample. No independent or economic confirmation."
+      "FAIL. 62 fewer correct than score level and 95 fewer than continuation. Worse rank after observed DOWN in 2024. Reject this approach. No probability, independent or economic claim."
     ],
-    "latest_terminal_evidence_scope": "CLOSE_HOLM 002. Secondary precision only. Exact replay of all 243 original estimable p-values, one million four-week draws, frozen HIT_CLOSE family and primary rejection unchanged.",
+    "latest_terminal_evidence_scope": "SCORE_CHANGE 001. Change of frozen UP log odds across the exact causal IRECHECK origins versus score level. Same TRAIN development rows, no fitting.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_close_holm",
+    "latest_terminal_role": "paired_passage_post_hit_score_change",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -98488,7 +98867,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
+    "next_action": "Qualify current-hour first-direction reference coverage for reused DEV in 2025 and H1 2026 with Q2 and June separately. Require exact time and source boundaries. No refit, rejected-model promotion or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -98540,7 +98919,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T07:16:50.248735+00:00",
+    "observed_utc": "2026-12-25T07:25:16.984588+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -98811,7 +99190,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -111486,6 +111865,47 @@
     },
     "training_authorized": false
   },
+  "m5_first_passage_post_hit_score_change_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/CLAIM.json",
+      "sha256": "8c7d55831715c0ab03c3f7009f6ae54eb0f34767586eb06f7e3841c4ca746b27"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_FINAL.receipt.json",
+      "sha256": "29541855229efc79e63973faacdef43f0941bc3fc5383e698977cf4c8890b160"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PLAN.json",
+      "sha256": "01b58d7af7d7b9aba29adf69c58c06e839e156143e8c234f8005612d19b7b3e2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_PREFLIGHT.json",
+      "sha256": "6378cc1361d88571f1e911a44d79568064172b7120bd7f739a4460f81faf8ca2"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2569a57c0296d46ab1cbfcb9750857961386165cffa04fedbcad766c10eb21d5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/RESULT.json",
+      "sha256": "9523e9e64f77aa82949fc3e724ee002d9b961930ec88f69353bd2a2fd4e1f802"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001_SOURCE.receipt.json",
+      "sha256": "03f0c6db8db21f62d8a4dc7eb401fd48829632bc046b6d6c35a658ce6ddea139"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_20261225_001/TERMINAL.json",
+      "sha256": "f1188bf034703a2fd55b577762399ef8a938f6e86531f96e1915d9ffdab75074"
+    },
+    "training_authorized": false
+  },
   "m5_first_passage_post_hit_shift_20261221_001": {
     "TEST_authorized": false,
     "claim": {
@@ -122792,14 +123212,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
-  "observed_utc": "2026-12-25T07:16:50.248735+00:00",
+  "next_action": "Qualify current-hour first-direction reference coverage for reused DEV in 2025 and H1 2026 with Q2 and June separately. Require exact time and source boundaries. No refit, rejected-model promotion or TEST.",
+  "observed_utc": "2026-12-25T07:25:16.984588+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_SCORE_CHANGE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
