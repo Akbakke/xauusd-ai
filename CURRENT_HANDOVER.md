@@ -22,11 +22,27 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**Fire avgrensede undersøkelser på TRAIN.** [Ti låste par](docs/NATIVE_M5_HYBRID_MATCHED_V1.md)
-med TS2Vec først. Se `direction_program.hybrid_matched_v1` og siste
-terminal i policy. Kvalifiser INITIAL, WARM og COLD før endepunktet.
-Én plan og én jobb om gangen. Tidligere kontrollfiler gjenbrukes.
-Ingen oppskalering, DEV, TEST eller handel.
+**Fire spor avsluttet 25.12 kl. 15.06 UTC.** [Vurdering](docs/NATIVE_M5_HYBRID_MATCHED_RESULTS_V1.md),
+[måletabeller](docs/NATIVE_M5_HYBRID_MATCHED_TABLES_V1.md) og
+[låst plan](docs/NATIVE_M5_HYBRID_MATCHED_V1.md). Kilde `8e2593825`.
+12 forbrukte engangsplaner, 24 verifiserte arkiver, 33 gjenleste filer.
+Siste MXSCORE 001 avsluttet med COMPLETE. Alle ti par AVVIST.
+Behold uendret Transformer, T0/T1 og S0 som kontroll. Ingen aktiv
+eller forberedt plan, relansering, oppskalering, DEV eller TEST.
+Se `direction_program.hybrid_matched_v1` og `evidence.post_hit_mxscore`.
+
+- TS2Vec ga direkte gradient på alle siste tolv M5 ved 424 746
+  prefiksbesøk per gjennomløp. To gjennomløp ga U-loggtap 0,692864
+  mot 0,692839 for T1 og 0,692736 for S0. 19 flere vendinger enn T1
+  ved samme tap av fortsettelser, men 131 bak å fortsette.
+- MultiRocket med PCA senket U-loggtap mot gammel bank med 0,001466.
+  Korrigert øvre grense −0,000253. 364 færre vendinger. Begge
+  PCA-bankene tapte på U mot T1.
+- Tolv regimegrupper endret 444 av 54 868 entydige første sider
+  mot konstant i 2023–24. ΔU −0,0000032, i 2024 +0,0000153.
+- Fritt konstantledd i T1 ga 202 færre riktige opp og 204 flere ned.
+  Diagnostisk T1 + S0 ga 0,692338 i U, men svekket aktivitet og seks
+  utfall. Ingen kandidat eller uavhengig bekreftelse.
 
 **Hybrid v1.** [Låst plan](docs/NATIVE_M5_HYBRID_V1.md).
 HYBRID_DATA 001 og HYBRID_T 001 fullført og arkivert. 212 508
