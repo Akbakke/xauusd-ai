@@ -96910,7 +96910,7 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
+      "source_unchanged_at_terminal": null,
       "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
       "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
@@ -98656,7 +98656,7 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
+    "source_unchanged_at_terminal": null,
     "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
     "terminal_exit_code": 1
   },
