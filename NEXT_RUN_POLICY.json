@@ -25874,7 +25874,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
+      "next_action": "Qualify CLOSE_HOLM 001 once for a frozen simulation precision audit of 600 HIT_CLOSE harm tests. No change to primary rejection, selection, fit, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26001,7 +26001,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
+        "current_milestone": "Qualify CLOSE_HOLM 001 once for a frozen simulation precision audit of 600 HIT_CLOSE harm tests. No change to primary rejection, selection, fit, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26055,6 +26055,22 @@
             "clock_project_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOCK_PROJECT_20261223_001/RESULT.json",
               "sha256": "0069cef8514333d158364d90f14f1cc2444042cd0452f9ca85d4c6b02574fe50"
+            },
+            "close_holm_gate": {
+              "adjustment": "PAIRED_HOLM add-one centered accuracy loss against each original control. Unsupported and newly empty cells keep p=1. Marginal Wilson endpoints passed through the same Holm calculation only as sensitivity to Monte Carlo noise.",
+              "alpha": 0.05,
+              "block": 4,
+              "chunk": 10000,
+              "comparisons": 600,
+              "controls": [
+                "carry",
+                "frozen",
+                "hour"
+              ],
+              "draws": 1000000,
+              "replay": "Require the same 18 months, 50 groups, four windows, 600 labels, support and point estimates. Replay all 243 estimable p-values on the same first 10000 paired draws before extension. Use the same joint calendar across all windows.",
+              "scope": "Secondary resolution check of HIT_CLOSE 001 only. No parameter changes, new forecasts, thresholds, selection, fit, DEV, TEST, scaling or trading. Keep rejection and all primary intervals exactly as published.",
+              "seed": 20261221
             },
             "common_mode_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_COMMON_MODE_20261223_001/RESULT.json",
@@ -98243,7 +98259,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
+    "next_action": "Qualify CLOSE_HOLM 001 once for a frozen simulation precision audit of 600 HIT_CLOSE harm tests. No change to primary rejection, selection, fit, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -122469,7 +122485,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
+  "next_action": "Qualify CLOSE_HOLM 001 once for a frozen simulation precision audit of 600 HIT_CLOSE harm tests. No change to primary rejection, selection, fit, DEV or TEST.",
   "observed_utc": "2026-12-25T07:06:21.389797+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

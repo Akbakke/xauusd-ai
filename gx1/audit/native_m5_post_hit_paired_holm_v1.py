@@ -110,10 +110,13 @@ def losses(d):
 
 
 def weekly(data, masks, slots, n, page):
-    vectors = losses(data)
+    return weekly_vectors(losses(data), masks, slots, n, page, blocks.LOSSES)
+
+
+def weekly_vectors(vectors, masks, slots, n, page, metrics):
     totals, counts, points, previous, labels = [], [], [], [], []
     for name in sorted(masks):
-        for key in blocks.LOSSES:
+        for key in metrics:
             item = page[name]["inference"].get(key)
             if not item:
                 continue
@@ -158,11 +161,16 @@ def precision(b, n):
     return max(0.0, center - width), (b + 1) / (n + 1), min(1.0, center + width)
 
 
-def adjust(pages, results, draws=DRAWS):
+def require_resolution(family, draws):
+    # Smallest possible Holm-adjusted add-one bootstrap p-value.
+    need(family > 0 and draws > 0 and family / (draws + 1) <= ALPHA, "HOLM_DRAW_RESOLUTION")
+
+
+def adjust(pages, results, draws=DRAWS, *, metrics=blocks.LOSSES):
     labels, raw, cells = [], [], {}
     for year in pool.WINDOWS:
         for name in sorted(pages[year]):
-            for metric in blocks.LOSSES:
+            for metric in metrics:
                 item = pages[year][name]["inference"].get(metric)
                 value = results[year].get((name, metric))
                 need((item is None) == (value is None), "HOLM_SUPPORT")
@@ -174,6 +182,7 @@ def adjust(pages, results, draws=DRAWS):
                 else:
                     raw.append(precision(value[0], draws))
                     row[metric] = dict(exceedances=value[0], p_worse=raw[-1][1], point=item["point"])
+    require_resolution(len(labels), draws)
     adjusted = np.array([blocks.holm(v) for v in np.asarray(raw).T]).T
     worse, stable, sensitive = [], [], []
     for (year, name, metric), (lo, center, hi) in zip(labels, adjusted.tolist(), strict=True):

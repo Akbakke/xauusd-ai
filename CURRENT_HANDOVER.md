@@ -22,6 +22,15 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**CLOSE_HOLM 001 forhåndsbundet.** Bare presisjonen i de opprinnelige
+600 gruppesammenligningene i HIT_CLOSE. Kontroller at minste mulige
+justerte p-verdi kan nå grensen før start. Gjenskap samme månedstall,
+klokker, feil, støtte og alle 243 målbare p-verdier før utvidelse til
+én million trekk. Samme fireukersblokker og felles årsvekter. Behold
+alle uavklarte celler og vis følsomhet for simuleringsfeil. Se
+`close_holm_gate`. Hovedavslaget og de opprinnelige intervallene
+står fast. Åtte tester bestått. Ingen aktiv eller klargjort jobb.
+
 **HIT_CLOSE 001 avslått.** Kilde `c358e2173`. Se `post_hit_hit_close`,
 `hit_close_gate` og `hit_close_evidence`. Ingen aktiv eller klargjort
 jobb. Ingen endring i IREAD-modellen eller utvalget.
@@ -62,11 +71,6 @@ plan. Ny hel kontroll besto på oppstart 115. Én CLAIM, 23 innganger,
 Alle tidligere skårer, klokker, 18 måneder og 50 grupper avstemt.
 Samme gamle TRAIN-kilde og datogrenser som IRECHECK nedenfor.
 Ingen DEV, TEST, handel eller økonomisk konklusjon.
-
-**Neste arbeid.** Gjenbruk PAIRED_HOLM som egen presisjonskontroll.
-Lås opprinnelig familie, gjenskap alle målbare p-verdier før flere
-trekk og kontroller minste mulige p-verdi før start. Ingen ny
-retningsregel, endring av hovedkonklusjon eller relansering.
 
 **IRECHECK 001 avslått.** Kilde `a6cf5c916`. Ingen aktiv eller
 klargjort jobb. Se `post_hit_irecheck`, `irecheck_gate` og
