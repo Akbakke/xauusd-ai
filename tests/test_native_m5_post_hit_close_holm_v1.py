@@ -44,3 +44,38 @@ def test_single_shared_weight_stream_and_paired_harm_sign():
     pages["2023"]["all"]["pairs"]["hour"]["lost"] += 1
     with pytest.raises(ValueError, match="CLOSE_HOLM_PAIRS"):
         j.table(d, masks, slots, sizes, pages)
+
+def test_calendar_slots_arrive_at_every_month_and_context(monkeypatch):
+    folds, months, groups, contexts = [], {}, {}, {}
+    for y in j.check.ir.YEARS:
+        issue = np.arange(np.datetime64(y + "-07-01"), np.datetime64(y + "-12-31"),
+                          np.timedelta64(1, "D")).astype("datetime64[ns]").astype(np.int64)
+        ones = np.ones(len(issue))
+        d = dict(issue=issue, year=np.full(len(issue), int(y)), known=ones > 0, valid=ones > 0,
+                 net=ones, strength=ones, first=ones, shared=ones, hour=ones)
+        folds.append(d)
+        groups[y] = dict(all=ones > 0)
+        for m, sl in j.check.ir.w._issue_months(issue, int(y)).items():
+            n = sl.stop - sl.start
+            if n:
+                months[m] = dict(n=n, issued=n, up=n, up_calls=n, correct=n, ties=0, continuation_hits=n,
+                                 change_hits=0, carry=n, frozen=n)
+    assert len(months) == 18
+    original = dict(coverage={}, frozen_sha256="synthetic", months=months, contexts=contexts)
+    monkeypatch.setattr(j, "read", lambda _: original)
+    monkeypatch.setattr(j.check, "collect", lambda *a, **kw: (folds, groups, {}, "synthetic"))
+    visited = []
+    class Replayed(Exception):
+        pass
+    def reached(data, masks, slots, sizes, pages):
+        assert np.array_equal(data["slots"], slots) and data["weeks"].shape == slots.shape
+        assert len(sizes) == 3 and sum(sizes) == slots[-1]+1 and masks["all"].all()
+        visited.append(True)
+        raise Replayed()
+    monkeypatch.setattr(j, "table", reached)
+    with pytest.raises(Replayed):
+        j.measure(dict(parent_result=None), {})
+    assert visited == [True]
+    months["2024-12"]["correct"] -= 1
+    with pytest.raises(ValueError, match="CLOSE_HOLM_MONTH"):
+        j.measure(dict(parent_result=None), {})

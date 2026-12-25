@@ -22,14 +22,18 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**CLOSE_HOLM 002 forhåndsbundet.** Samme 600 tester og uendret
+`close_holm_gate`. Eksisterende ukeindeks følger nå observasjonene
+til måneds- og gruppeavstemming. Ni tester besto. Regresjonstesten
+fører tre syntetiske delinger gjennom alle 18 måneder og avviser
+bevisst feil i den siste. Ny kilde-, verts- og engangskontroll
+kreves. Ingen aktiv eller klargjort jobb.
+
 **CLOSE_HOLM 001 avbrutt og lukket.** Kilde `c5c886da1`. Én
 CLAIM. Returkode 1 etter 23,5 s. SOURCE 538 og FINAL 4 kontrollert.
-Ingen RESULT eller relansering. Ukeindeksen var bare en lokal
-variabel. Den manglet i grunnlaget til første månedsavstemming
-(`KeyError: 'slots'`). Ingen nye p-verdier. Overfør samme indeks,
-test månedsavstemming fra foldene og krev egen kildelås, plan og
-vertskontroll før 002. Behold alle 600 sammenligninger og den
-opprinnelige avslagsbeslutningen. Ingen aktiv jobb.
+Ingen RESULT eller relansering. Lokal ukeindeks manglet i første
+månedsavstemming. Terminalen mangler feltet for uendret kilde ved
+avbrudd. Begge policykopier gjenspeiler nå nøyaktig det fraværet.
 
 **HIT_CLOSE 001 avslått.** Kilde `c358e2173`. Se `post_hit_hit_close`,
 `hit_close_gate` og `hit_close_evidence`. Ingen aktiv eller klargjort

@@ -25911,7 +25911,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Pass the existing week slots to the monthly consumer. Verify with synthetic folds before qualifying a separate CLOSE_HOLM 002 scope, with original outcome gates.",
+      "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26038,7 +26038,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Pass the existing week slots to the monthly consumer. Verify with synthetic folds before qualifying a separate CLOSE_HOLM 002 scope, with original outcome gates.",
+        "current_milestone": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -98334,7 +98334,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Pass the existing week slots to the monthly consumer. Verify with synthetic folds before qualifying a separate CLOSE_HOLM 002 scope, with original outcome gates.",
+    "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -122597,7 +122597,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Pass the existing week slots to the monthly consumer. Verify with synthetic folds before qualifying a separate CLOSE_HOLM 002 scope, with original outcome gates.",
+  "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
   "observed_utc": "2026-12-25T07:11:01.315424+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

@@ -13,11 +13,14 @@ from gx1.audit import native_m5_post_hit_paired_holm_v1 as precision
 check = parent.check
 h, ref, read, need = check.h, check.ref, check.read, check.need
 boot, diag, blocks, score = check.boot, check.diag, check.blocks, check.score
-NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001"
+ABORT = "M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001"
+NAME = "M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002"
 ROOT = h.EVIDENCE / NAME
 PLAN = ROOT.with_name(NAME + "_PLAN.json")
 QUALIFICATION = ROOT.with_name(NAME + "_SOURCE_QUALIFICATION.json")
-PARENT = dict(path=str(parent.ROOT / "TERMINAL.json"),
+PARENT = dict(path=str(h.EVIDENCE / ABORT / "TERMINAL.json"),
+              sha256="d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f")
+REFERENCE = dict(path=str(parent.ROOT / "TERMINAL.json"),
               sha256="d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223")
 FAMILY = 600
 
@@ -39,7 +42,7 @@ def plan():
     g = work["direction_low_adverse_work"]["paired_path_goal"]
     program = g["direction_program"]
     dec = program["decade"]
-    lane = score.scored.check.closed(policy, parent.NAME, PARENT)
+    lane = score.scored.check.closed(policy, parent.NAME, REFERENCE)
     p, result = read(lane["plan"]), read(lane["result"])
     need(work["latest_terminal"] == PARENT and lane["result"] == dec["hit_close_evidence"]
          == g["evidence"]["post_hit_hit_close"]["result"]
@@ -54,6 +57,18 @@ def plan():
          and FAMILY / (precision.CHUNK + 1) > precision.ALPHA
          and precision.CHUNK == blocks.DRAWS and precision.DRAWS == 1_000_000, "CLOSE_HOLM_PRECISION")
     diag.context.archive_verified(lane["final_archive"], lane["plan"], "FINAL", name=parent.NAME)
+    abort = policy[ABORT.lower()]
+    stop, prior = read(PARENT), read(abort["plan"])
+    need(abort == work["direction_low_adverse_work"][ABORT.lower()] and abort["state"] == "ABORTED_CONSUMED"
+         and abort["terminal"] == PARENT == dec["close_holm_abort"] and stop["status"] == "ABORTED"
+         and stop["failure"] == "'slots'" and stop["exit_code"] == 1 and "result" not in stop
+         and stop["plan"] == abort["plan"] and stop["claim"] == abort["claim"]
+         and not any(abort[k] for k in ("training_authorized", "execution_authorized", "relaunch_allowed", "TEST_authorized"))
+         and not stop["test_data_used"] and not stop["relaunch_allowed"]
+         and abort["remaining_invocations"] == stop["remaining_invocations"] == 0
+         and prior["name"] == ABORT and prior["protocol"] == protocol() and prior["parent_terminal"] == REFERENCE
+         and prior["parent_result"] == lane["result"] and prior["inputs"] == p["inputs"], "CLOSE_HOLM_ABORT")
+    diag.context.archive_verified(abort["final_archive"], abort["plan"], "FINAL", name=ABORT)
     host = read(q["host_observation"])
     need(q["name"] == NAME and q["source_commit"] == head and q["protocol"] == protocol() == dec["close_holm_gate"]
          and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS" and q["cases_passed"] > 0
@@ -61,9 +76,10 @@ def plan():
          and host["boot"] == read(p["reboot"])["after"] == p["expected_boot"] == h.current_live_boot()
          and not host["blocker_count"] and not host["training_authority"], "HIT_CLOSE_SOURCE")
     return dict(p, name=NAME, source_commit=head, qualification=ref(QUALIFICATION), protocol=protocol(),
-                parent_terminal=PARENT, parent_plan=lane["plan"], parent_result=lane["result"],
+                previous_terminal=PARENT, parent_terminal=REFERENCE, parent_plan=lane["plan"], parent_result=lane["result"],
                 parent_final=lane["final_archive"], output_root=str(ROOT),
-                evidence=[q["host_observation"], p["parent_terminal"], p["parent_plan"], p["parent_result"],
+                evidence=[PARENT, abort["plan"], abort["claim"], abort["final_archive"],
+                          q["host_observation"], p["parent_terminal"], p["parent_plan"], p["parent_result"],
                           p["parent_final"], *p["evidence"]])
 
 
@@ -106,6 +122,7 @@ def measure(p, guard):
     need(audit == old["coverage"] and digest == old["frozen_sha256"], "CLOSE_HOLM_REPLAY")
     data = {k: np.concatenate([f[k] for f in folds]) for k in folds[0]}
     data["weeks"], slots, _ = score.pool.stratified([f["issue"] for f in folds], draws=1)
+    data["slots"] = slots
     sizes = []
     for y in check.ir.YEARS:
         take = data["year"] == int(y)
