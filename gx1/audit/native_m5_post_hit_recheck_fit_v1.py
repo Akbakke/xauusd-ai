@@ -1,6 +1,7 @@
 """One change to the frozen-state readout. Only observed rechecks contribute to the fit loss."""
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 from gx1.audit import native_m5_post_hit_hit_lag_v1 as lag
 
 paired, check, score = lag.prev, lag.check, lag.score
@@ -25,7 +26,8 @@ RISKS = tuple(scope + "_" + metric for scope in ("all", "recheck") for metric in
 def recipe():
     return dict(
         role=ROLE,
-        scope="RFIT 001. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+        replay="One BLAS thread for both inference paths, exactly as IRECHECK. Unchanged eight-thread trainer for coefficient estimation. Reject nonidentical reference before specialist fit.",
+        scope="RFIT 002. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
         target=check.protocol()["target"],
         clock=check.protocol()["clock"],
         split=ir.recipe()["split"],
@@ -45,7 +47,7 @@ def sources(policy, ctx):
     dec = program["decade"]
     need(
         ctx.name == boot.RFIT
-        and ctx.previous_terminal == work["latest_terminal"] == boot.RFIT_PARENT
+        and ctx.previous_terminal == work["latest_terminal"] == boot.RFIT_STOP
         and dec["rfit_gate"] == recipe()
         and goal["automatic_offline"]["train_on_train"]
         and not (
@@ -97,7 +99,19 @@ def sources(policy, ctx):
         and original["sequence_updates"] == 0,
         "RFIT_ORIGINAL",
     )
+    old = policy["m5_first_passage_rfit_20261225_001"]
+    need(old == work["direction_low_adverse_work"]["m5_first_passage_rfit_20261225_001"]
+         and old["terminal"] == boot.RFIT_STOP and old["state"] == "FAILED_CONSUMED"
+         and old["remaining_invocations"] == 0 and not old["execution_authorized"]
+         and read(old["plan"])["inputs"] == p["inputs"], "RFIT_STOP")
+    check.diag.context.archive_verified(old["final_archive"], old["plan"], "FINAL", name="M5_FIRST_PASSAGE_RFIT_20261225_001")
+    evidence.extend(old[k] for k in ("plan", "terminal", "claim", "final_archive"))
     return links["hit_lag"], p, p["inputs"], evidence + p["evidence"]
+
+
+def predict(x, ck):
+    with threadpool_limits(limits=1, user_api="blas"):
+        return ir.predict(x, ck)
 
 
 def fit(x, side, hit, control, trace):
@@ -342,7 +356,7 @@ def measure(p, guard):
     t, prices, m5 = score.hour.moves.size_source(p, guard)
     scale = ir.first.scale.checked_h1(t, prices)
     traces, save, controls, cache, train = {}, {}, {}, {}, {}
-    predictions = {}
+    predictions, parallel = {}, {}
     for y, file in zip(ir.YEARS, r.prior.grad.FILES, strict=True):
         d = cache[y] = ir.a.load_named(p["inputs"][file], guard, r.prior.grad.KEYS)
         rows, issue, x = d["rows"], d["issue"], d["hidden"]
@@ -369,10 +383,14 @@ def measure(p, guard):
         side = metrics.prefix.sides(z)
         prefix = ir.tag_for(y, "control")
         ctrl = controls[y] = {k[len(prefix) :]: v for k, v in original.items() if k.startswith(prefix)}
-        predictions[y] = rows, issue, ir.predict(x, ctrl)
+        predictions[y] = rows, issue, predict(x, ctrl)
+        parallel[y] = ir.predict(x, ctrl)
         train[y] = (side, hit)
     old = read(p["recheck_result"])
     need(w.digest({y: v[-1] for y, v in predictions.items()}) == old["frozen_sha256"], "RFIT_CONTROL_FIRST")
+    difference = {y: dict(unequal=int((v != predictions[y][-1]).sum()),
+                          max_abs=float(abs(v - predictions[y][-1]).max())) for y, v in parallel.items()}
+    need(all(d["max_abs"] < 1e-12 for d in difference.values()), "RFIT_PLATFORM")
     for y, (side, hit) in train.items():
         checkpoint, trace = fit(cache[y]["hidden"][:len(side)], side, hit, controls[y], prior["trace"][y]["control"])
         need(trace["rows"] == FIT_ROWS[y], "RFIT_ROWS")
@@ -389,7 +407,7 @@ def measure(p, guard):
         ck = {k[len(tag) :]: v for k, v in saved.items() if k.startswith(tag)}
         need(all(np.array_equal(ck[k], controls[y][k]) for k in ("mu", "sd", "prior")), "RFIT_FROZEN")
         base = predictions[y][2]
-        trial = logits[y] = ir.predict(d["hidden"], ck)
+        trial = logits[y] = predict(d["hidden"], ck)
         side, hit = train[y]
         take = (hit != 0) & (side >= 0)
         training[y] = {
@@ -428,6 +446,7 @@ def measure(p, guard):
         trajectory=p["trajectory"],
         outputs={CK: result},
         trace=traces,
+        control_blas_difference=difference,
         fit=training,
         coverage=coverage,
         checkpoint_sha256=digest,

@@ -44,3 +44,13 @@ def test_scopes_are_distinct_and_errors_paired():
         assert out["all"]["trial"]["correct"] == n
         assert out["trial"]["correct"] == d["valid"].sum()
         assert out["trial"]["change_hits"] + out["trial"]["continuation_hits"] == d["valid"].sum()
+
+
+def test_exact_irecheck_inference_is_independent_of_outer_blas_width():
+    g = np.random.default_rng(116)
+    x = g.normal(size=(3021, 128))
+    ctrl = dict(mu=np.zeros(128), sd=np.ones(128), beta=g.normal(size=128), prior=np.array([.1]))
+    with j.threadpool_limits(limits=1, user_api="blas"):
+        expected = j.ir.predict(x, ctrl)
+    with j.threadpool_limits(limits=2, user_api="blas"):
+        assert np.array_equal(j.predict(x, ctrl), expected)

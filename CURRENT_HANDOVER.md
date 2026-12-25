@@ -22,6 +22,13 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Hybrid v1.** [Låst plan](docs/NATIVE_M5_HYBRID_V1.md).
+RFIT 001 stanset før fit på ulik kontrollhash. Lukket og arkivert,
+ingen relansering. 002 bruker IRECHECKs ene BLAS-tråd ved prognose
+i begge armer og krever fortsatt samme kontrollhash. Uendret
+tilpasning. T75-regnskap og fryste årsuttrekk er egne engangsjobber.
+Ikke åpne DEV, TEST eller skalering.
+
 **Pågående oppdrag 25.12, lokal hybrid.** Første uferdige kontroll
 er RFIT 001, 40 945 mot 9 134 tidligere entydige førstetreff.
 Kontrollens tre prognosevektorer må gjenskapes før spesialisten.

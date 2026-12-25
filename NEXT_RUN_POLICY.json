@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_RFIT_ABORTED",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,7 +902,7 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_RFIT_ABORTED",
       "current_stage": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
-        "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
+        "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
       },
       "latest_terminal_evidence_gaps": [
-        "FAIL. All eight simultaneous lower limits missed and no earlier year jointly better. No inversion, cutoff, subset or refit. Conditional rank only, no probability or economic evidence."
+        "No independent confirmation or trading evidence."
       ],
-      "latest_terminal_evidence_scope": "HIT_LAG 001. Mean elapsed bars among all starts making an agreed first passage now. Fixed faster continuation rank at 16248 distinct IRECHECK closes with 9644 resolved later TRAIN outcomes.",
-      "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_hit_lag",
+      "latest_terminal_evidence_scope": "RFIT. Frozen IREAD control vs recheck-only likelihood. Later half-year TRAIN 2022-24.",
+      "latest_terminal_exit_code": 1,
+      "latest_terminal_role": "paired_passage_rfit",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -19947,6 +19947,56 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_rfit_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/CLAIM.json",
+          "sha256": "6c4b1f87a55da327f70b6893a2bdd2e45c896423f1ca07d272801b59cebb21be"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_FINAL.receipt.json",
+          "sha256": "176b39f3d58adb1dcab613dab20a5cce538ab1676dfdcc7089249f0d5b98e67e"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_HOST_SCOPE.json",
+          "sha256": "2ef6ba3600f25ef57d2433e6f0cbb9b2acc3c4a926e01630625a47c938001db0"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PLAN.json",
+          "sha256": "53330153634b9ecc05cf33e86f8403ebef139068275527103df4a7f72f62150e"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "2c00c5ed88e3fdb204f189925fe9bfa7780829e44047dd73fed1b4adb2564225"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PREFLIGHT.json",
+          "sha256": "0a8f11f66c7c7a2f671f3560a03b5e2f511ca9da43397781d64562c40c3a8a97"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "5b741e821bb05da4c1d37e22350338c1e690f071c88e27d333ec4dcecb58350f"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": null,
+        "second_whole_inspection": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+          "sha256": "a5cda3ed5b38948dcf05f55496cccda2b377f821d4bf3adb8567b34496a8aa22"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE.receipt.json",
+          "sha256": "a1fb6454c5b9503025480c7c8b444b3b634a5db77832506759f84b5966ebf282"
+        },
+        "state": "FAILED_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
+          "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_rread_20261223_001": {
         "TEST_authorized": false,
         "claim": {
@@ -26075,7 +26125,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
+      "next_action": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26157,7 +26207,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T07:45:27.340741+00:00",
+      "observed_utc": "2026-12-25T08:47:20.764802+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -26202,7 +26252,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
+        "current_milestone": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -27184,6 +27234,24 @@
               },
               "gate": "Conjunction. Each prior side needs >=100 of each outcome over >=8 weeks per outcome in each year. Pooled and 2024 require both side AUC lower bounds above 0.5, both probability losses below the fit reference with upper bounds below zero, paired accuracy lower bounds above zero versus both sign controls. No loss of UP or DOWN recall versus either on matched rows. Both AUC and loss point improvements jointly in at least one earlier year. Missing support unresolved. At most descriptive on reused TRAIN.",
               "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
+              "replay": "One BLAS thread for both inference paths, exactly as IRECHECK. Unchanged eight-thread trainer for coefficient estimation. Reject nonidentical reference before specialist fit.",
+              "role": "rfit",
+              "scope": "RFIT 002. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+              "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
+              "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
+              "uncertainty": "At issue time, paired 4-week moving blocks within each year, seed 20261221. 10000 common draws for intervals. Single Holm family at 5 percent on higher Brier, log loss and direction error vs frozen control across 50 fixed groups x 4 windows x all and rechecks. 1000000 draws including original 10000. Unsupported or empty cells remain as p=1. Any adjusted worsening stops. Show weakest covered cells. A pass would be exploratory TRAIN evidence only."
+            },
+            "rfit_gate_001": {
+              "change": "Restrict mean logistic loss to eligible unique rechecks with resolved first direction. Reuse the 128 frozen chronological coordinates, all-issue fit normalization, prior log odds and exact ridge from the original control. Verify independently on all fit firsts. Zero start, 12 Newton steps with identical line search per year. Three fits. No sequence updates. Save and read back before later labels.",
+              "clock": "Within each half start with no pending origins. Each origin stays open for at most 12 consecutive M5 bars until its first crossing of 0.75 closed H1 ATR14 from its own close. Stop at gaps. At j count each close once. All new first hits must agree, any simultaneous or conflicting hits unresolved. Never require later observations to admit j.",
+              "extra": "Conjunction. Also require later pooled and 2024 paired 95 percent lower limits above zero for accuracy and side-specific AUC gains vs IREAD, upper limits below zero for Brier and log loss deltas. No UP, DOWN, change or continuation recall loss vs IREAD. Improve both losses and both conditional AUCs vs IREAD and beat previous-side prior on both losses and AUC 0.5 on both sides simultaneously in one earlier year. On all M5 firsts require no worse Brier, log loss, accuracy or AUC vs control pooled and 2024.",
+              "fit_rows": {
+                "2022": 3041,
+                "2023": 3029,
+                "2024": 3064
+              },
+              "gate": "Conjunction. Each prior side needs >=100 of each outcome over >=8 weeks per outcome in each year. Pooled and 2024 require both side AUC lower bounds above 0.5, both probability losses below the fit reference with upper bounds below zero, paired accuracy lower bounds above zero versus both sign controls. No loss of UP or DOWN recall versus either on matched rows. Both AUC and loss point improvements jointly in at least one earlier year. Missing support unresolved. At most descriptive on reused TRAIN.",
+              "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
               "role": "rfit",
               "scope": "RFIT 001. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
               "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
@@ -27363,6 +27431,65 @@
               10,
               20
             ]
+          },
+          "hybrid_v1": {
+            "DEV_authorized": false,
+            "TEST_authorized": false,
+            "protocols": {
+              "M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001": {
+                "feature_cutoff_ns": 1735689600000000000,
+                "limit_seconds": 900,
+                "minimum_d1": 471,
+                "question": "Reconstruct every TRAIN T75 origin, clock, mask, price and missing reason. Verify annual target hashes.",
+                "score_years": [
+                  2022,
+                  2023,
+                  2024
+                ],
+                "tasks": [
+                  "A",
+                  "J",
+                  "U",
+                  "Rup",
+                  "Rdown"
+                ],
+                "training": false
+              },
+              "M5_FIRST_PASSAGE_POST_HIT_HYBRID_T_20261225_001": {
+                "audit": "Match raw geometry and ATR, as-of clocks, annual normalization and mask ownership. Replay first, middle and final score batches at original geometry. Compare a single issue padded to 256. Exchange 14 real earlier donor routes on three rows. Check input and family contact by one +60 logit gradient per model at microbatch 32.",
+                "batch": 256,
+                "columns": [
+                  "rows",
+                  "issue",
+                  "hidden",
+                  "probs"
+                ],
+                "estimate": "1678 forwards. CLOCK_GRAD 002 took 521.65 s for 832 calls. About 1052 s before additional readback. Keep the existing 2370 s guard.",
+                "gradient_calls": 3,
+                "micro": 32,
+                "native_forwards": 1678,
+                "output": "Prefix rows, UTC ns, 128 FP32 coordinates and the original +5 to +60 close probabilities in equal/higher/lower order. CLOCK_HEAD is reused for later scores. These old probabilities are not first-touch probabilities.",
+                "prefix_rows": {
+                  "2022": 70590,
+                  "2023": 141736,
+                  "2024": 212420
+                },
+                "scope": "HYBRID_T 001. Frozen F22R, F23R and F24R on their own complete mature TRAIN prefixes. No refit or validation labels.",
+                "source": "CLOCK_GRAD 002 recent final states. Keep all five clocks, eight specialist families and four closed native D1 inputs. Only entry_q_timeframe_hidden[:,0,:] goes to the new readout.",
+                "stop": "Any mismatch blocks use. No optimizer, tuning, DEV, TEST or trading. Only sensitivity and exact historical replay are tested, never incremental predictive value.",
+                "years": [
+                  2022,
+                  2023,
+                  2024
+                ]
+              }
+            },
+            "qualification": {},
+            "scale_authority": false,
+            "study": {
+              "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_HYBRID_V1.md",
+              "sha256": "a8a5ac81dee6ae86c4e80d869e20a306c893de4c91161fb5de81eee3a2637243"
+            }
           },
           "launch_authority": false,
           "milestones": [
@@ -90272,6 +90399,58 @@
             "test_data_used": false,
             "wall_seconds": 169.3855598959999
           },
+          "post_hit_rfit_001": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/CLAIM.json",
+              "sha256": "6c4b1f87a55da327f70b6893a2bdd2e45c896423f1ca07d272801b59cebb21be"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_FINAL.receipt.json",
+              "sha256": "176b39f3d58adb1dcab613dab20a5cce538ab1676dfdcc7089249f0d5b98e67e"
+            },
+            "host_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_HOST_SCOPE.json",
+              "sha256": "2ef6ba3600f25ef57d2433e6f0cbb9b2acc3c4a926e01630625a47c938001db0"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PLAN.json",
+              "sha256": "53330153634b9ecc05cf33e86f8403ebef139068275527103df4a7f72f62150e"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "2c00c5ed88e3fdb204f189925fe9bfa7780829e44047dd73fed1b4adb2564225"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PREFLIGHT.json",
+              "sha256": "0a8f11f66c7c7a2f671f3560a03b5e2f511ca9da43397781d64562c40c3a8a97"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "5b741e821bb05da4c1d37e22350338c1e690f071c88e27d333ec4dcecb58350f"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": null,
+            "second_whole_inspection": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+              "sha256": "a5cda3ed5b38948dcf05f55496cccda2b377f821d4bf3adb8567b34496a8aa22"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE.receipt.json",
+              "sha256": "a1fb6454c5b9503025480c7c8b444b3b634a5db77832506759f84b5966ebf282"
+            },
+            "source_commit": "456529781f0e830aaf858a8e74ec14b5c2ef0d12",
+            "state": "FAILED_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
+              "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
+            },
+            "training_authorized": false,
+            "wall_seconds": 20.007060152999657
+          },
           "post_hit_rolling_hour": {
             "decision": {
               "status": "TARGET_ONLY"
@@ -97943,9 +98122,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
-      "terminal_exit_code": 0,
+      "source_unchanged_at_terminal": null,
+      "status": "FIRST_PASSAGE_RFIT_ABORTED",
+      "terminal_exit_code": 1,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -99346,15 +99525,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
-      "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
+      "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
     },
     "latest_terminal_evidence_gaps": [
-      "FAIL. All eight simultaneous lower limits missed and no earlier year jointly better. No inversion, cutoff, subset or refit. Conditional rank only, no probability or economic evidence."
+      "No independent confirmation or trading evidence."
     ],
-    "latest_terminal_evidence_scope": "HIT_LAG 001. Mean elapsed bars among all starts making an agreed first passage now. Fixed faster continuation rank at 16248 distinct IRECHECK closes with 9644 resolved later TRAIN outcomes.",
-    "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_hit_lag",
+    "latest_terminal_evidence_scope": "RFIT. Frozen IREAD control vs recheck-only likelihood. Later half-year TRAIN 2022-24.",
+    "latest_terminal_exit_code": 1,
+    "latest_terminal_role": "paired_passage_rfit",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -99367,7 +99546,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
+    "next_action": "RFIT 001 consumed on nonidentical forecast hash before fit. Qualify 002 with both inference calls on the original single BLAS thread and unchanged exact control gate. Then HYBRID_DATA and frozen HYBRID_T.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -99419,7 +99598,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T07:45:27.340741+00:00",
+    "observed_utc": "2026-12-25T08:47:20.764802+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -99689,9 +99868,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
-    "terminal_exit_code": 0
+    "source_unchanged_at_terminal": null,
+    "status": "FIRST_PASSAGE_RFIT_ABORTED",
+    "terminal_exit_code": 1
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -113989,6 +114168,56 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RESTORE_20261218_001/TERMINAL.json",
       "sha256": "3794d1be7f1d4ade8a1416ce21faa275b5a8398d7284be23a6f8277686f07857"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_rfit_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/CLAIM.json",
+      "sha256": "6c4b1f87a55da327f70b6893a2bdd2e45c896423f1ca07d272801b59cebb21be"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_FINAL.receipt.json",
+      "sha256": "176b39f3d58adb1dcab613dab20a5cce538ab1676dfdcc7089249f0d5b98e67e"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_HOST_SCOPE.json",
+      "sha256": "2ef6ba3600f25ef57d2433e6f0cbb9b2acc3c4a926e01630625a47c938001db0"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PLAN.json",
+      "sha256": "53330153634b9ecc05cf33e86f8403ebef139068275527103df4a7f72f62150e"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "2c00c5ed88e3fdb204f189925fe9bfa7780829e44047dd73fed1b4adb2564225"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PREFLIGHT.json",
+      "sha256": "0a8f11f66c7c7a2f671f3560a03b5e2f511ca9da43397781d64562c40c3a8a97"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "5b741e821bb05da4c1d37e22350338c1e690f071c88e27d333ec4dcecb58350f"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": null,
+    "second_whole_inspection": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_PHYSICAL_REBOOT/SECOND_WHOLE_INSPECTION.json",
+      "sha256": "a5cda3ed5b38948dcf05f55496cccda2b377f821d4bf3adb8567b34496a8aa22"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001_SOURCE.receipt.json",
+      "sha256": "a1fb6454c5b9503025480c7c8b444b3b634a5db77832506759f84b5966ebf282"
+    },
+    "state": "FAILED_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_001/TERMINAL.json",
+      "sha256": "48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82"
     },
     "training_authorized": false
   },

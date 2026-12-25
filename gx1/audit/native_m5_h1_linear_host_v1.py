@@ -1723,7 +1723,9 @@ def irecheck_boot():
     return BootContext(IRECHECK, IRECHECK_PARENT, previous, IRECHECK.lower())
 
 
-RFIT = "M5_FIRST_PASSAGE_RFIT_20261225_001"
+RFIT = "M5_FIRST_PASSAGE_RFIT_20261225_002"
+RFIT_STOP = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_RFIT_20261225_001" / "TERMINAL.json"),
+                 sha256="48f34e99d62db72bd0022a8075c936ff33dcad78b51660732030f809382e9e82")
 RFIT_PARENT = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001" / "TERMINAL.json"),
                    sha256="e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401")
 
@@ -1741,7 +1743,14 @@ def recheck_fit_boot():
          and proof["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" and proof["name"] == IRECHECK
          and proof["dispatch"] == dispatch and proof["after"]["physical_windows_boot_id"] == 115
          and not proof["TEST_authorized"], "RFIT_PREDECESSOR")
-    return BootContext(RFIT, RFIT_PARENT, previous, RFIT.lower(), dict(observation=previous, dispatch=dispatch))
+    failed = host.read(RFIT_STOP)
+    need(failed["status"] == "ABORTED" and failed["exit_code"] == 1 and failed["remaining_invocations"] == 0
+         and not failed["relaunch_allowed"] and not failed["test_data_used"]
+         and failed["failure"] == "EARLY_DEVELOPMENT_DATA_RFIT_CONTROL_FIRST"
+         and failed["plan"]["sha256"] == "53330153634b9ecc05cf33e86f8403ebef139068275527103df4a7f72f62150e"
+         and host.read(failed["plan"])["previous_terminal"] == RFIT_PARENT
+         and "result" not in failed, "RFIT_CONTROL_STOP")
+    return BootContext(RFIT, RFIT_STOP, previous, RFIT.lower(), dict(observation=previous, dispatch=dispatch))
 
 
 def passage_boot(name):
@@ -1960,7 +1969,8 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
     need(qualified["source_commit"] == source_commit and len(source_commit) == 40
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
-         and (previous_complete or (context.name == SREAD and context == state_readout_boot())
+         and (previous_complete or (context.name == RFIT and context == recheck_fit_boot())
+              or (context.name == SREAD and context == state_readout_boot())
               or (context.name == MREAD and context == move_readout_boot())
               or (context.name == RREAD and context == rolling_readout_boot())
               or (context.name == H1READ and context == h1_readout_boot())
