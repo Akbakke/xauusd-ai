@@ -15,6 +15,7 @@ read, ref = h.read, h.file_ref
 DOC = h.REPO / "docs/NATIVE_M5_HYBRID_V1.md"
 DATA = "M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001"
 T = transformer.NAME
+CHECK = "M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001"
 
 
 def side(name, suffix):
@@ -22,6 +23,9 @@ def side(name, suffix):
 
 
 def protocol(name):
+    if name == CHECK:
+        return dict(question="Verify frozen TRAIN arrays, causal chronology, rechecks, factorization, loss and resampling.",
+                    limit_seconds=900, model_forwards=0, training=False)
     need(name in (DATA, T), "HYBRID_ROLE")
     if name == DATA:
         return dict(question="Reconstruct every TRAIN T75 origin, clock, mask, price and missing reason. Verify annual target hashes.",
@@ -68,7 +72,13 @@ def plan(name):
          and obs["observation"]["source"] == obs["observation"]["source_bookend"] == boot.passage_time_identity()[1]["qualified_collector"],
          "HYBRID_HOST")
     boot.require_idle_queue(obs["observation"], obs["nonexecuting_maintenance"])
-    args = (data if name == DATA else transformer).bindings(policy)
+    if name == CHECK:
+        from gx1.audit import native_m5_hybrid_check_v1 as check
+        need(q["parent_name"] == boot.HYBRID["hyreport"] and
+             parent == goal["evidence"]["post_hit_hyreport"]["terminal"], "HYBRID_CHECK_PARENT")
+        args = check.bindings(policy)
+    else:
+        args = (data if name == DATA else transformer).bindings(policy)
     refs = [q["host_observation"], q["reboot"], q["study"], *args["evidence"]]
     if name == T:
         need(q["parent_name"] == DATA and parent == goal["evidence"]["post_hit_hybrid_data"]["terminal"],
@@ -109,7 +119,12 @@ prefix = FrozenPrefix()
 
 
 if __name__ == "__main__":
-    need(sys.dont_write_bytecode and sys.argv[1:] == ["run"], "HYBRID_CLI")
-    qualification = read(ref(side(DATA, "SOURCE_QUALIFICATION")))
+    need(sys.dont_write_bytecode and sys.argv[1:] in (["run"], ["check"]), "HYBRID_CLI")
+    name, run = DATA, data.measure
+    if sys.argv[1:] == ["check"]:
+        from gx1.audit import native_m5_hybrid_check_v1 as check
+        name, run = CHECK, check.measure
+        sys.argv[1] = "run"
+    qualification = read(ref(side(name, "SOURCE_QUALIFICATION")))
     h.fresh(read(qualification["host_observation"])["observation"]["completed_utc"])
-    diag.execute(DATA, qualification["parent"], lambda: plan(DATA), data.measure, FIREWALL)
+    diag.execute(name, qualification["parent"], lambda: plan(name), run, FIREWALL)

@@ -28,18 +28,19 @@ utstedelser, 203 187 hele timer og 82 796 entydige førstetreff.
 Tre fryste årsmodeller leverte tidligere 128-feltsprefikser og
 identiske kontrollprognoser. Null vektoppdateringer. TEST forseglet.
 
-**Separat halvårskontroll.** RFIT 001 stanset ved ulik kontrollhash.
-002 gjenskapte kontrollen og stanset ved lagring av nøkler med
-ledende siffer. Begge er lukket, ingen gyldig måling fra disse.
-003 bruker gyldige arkivnavn, med samme krav om identisk kontroll.
-40 945 mot 9 134 tidligere entydige førstetreff. Vedtatt endring
-er hvilke rader som inngår i gjennomsnittstapet. Samme prior,
-normalisering, faktisk ridge og 12 Newton-steg.
+**Avvist på gjenbrukt TRAIN.** Se HYREPORT 001. Alle tre årsmodellene
+og blandingene fullført. 82 796 entydige utfall. Regime minus T1 i
+loggtap +0,0003032, Brier +0,0001504. Regime minus konstant i 2023–24
+−0,0000104 i loggtap med intervall over begge sider av null.
+Ikke viderefør kandidaten. TEST, DEV og oppskalering stengt.
 
-**Videre.** RFIT 003, så HYINIT, HYWARM, HYCOLD før T1, S0, S,
-MultiRocket, HYDRA, R og tre separate kombinasjoner. Egen
-kildekvalifisering, ressurskontroll og engangsplan ved hvert steg.
-Se aktiv status i policy. Ingen ny DEV før alle primærkrav er bestått.
+**Separat halvårskontroll.** RFIT 001 stanset ved ulik kontrollhash.
+002 stanset på arkivnavn med ledende siffer. 003 brukte gyldige navn
+og gjenskapte kontrollen. Spesialisten traff 4 851 mot 4 922 av
+9 644, og ble avvist. Alle planer forbrukt. Ingen relansering.
+
+**Gjenstår.** Uavhengig kontroll av fryste utganger, maskert tap,
+vendinger og parede intervaller. Ingen modellberegning eller nye år.
 
 **HIT_LAG 001 avslått og lukket.** Kilde `34f539153`.
 Se `post_hit_hit_lag`, `hit_lag_gate` og `hit_lag_evidence`.
