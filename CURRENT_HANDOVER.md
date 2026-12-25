@@ -22,14 +22,14 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**CLOSE_HOLM 001 forhåndsbundet.** Bare presisjonen i de opprinnelige
-600 gruppesammenligningene i HIT_CLOSE. Kontroller at minste mulige
-justerte p-verdi kan nå grensen før start. Gjenskap samme månedstall,
-klokker, feil, støtte og alle 243 målbare p-verdier før utvidelse til
-én million trekk. Samme fireukersblokker og felles årsvekter. Behold
-alle uavklarte celler og vis følsomhet for simuleringsfeil. Se
-`close_holm_gate`. Hovedavslaget og de opprinnelige intervallene
-står fast. Åtte tester bestått. Ingen aktiv eller klargjort jobb.
+**CLOSE_HOLM 001 avbrutt og lukket.** Kilde `c5c886da1`. Én
+CLAIM. Returkode 1 etter 23,5 s. SOURCE 538 og FINAL 4 kontrollert.
+Ingen RESULT eller relansering. Ukeindeksen var bare en lokal
+variabel. Den manglet i grunnlaget til første månedsavstemming
+(`KeyError: 'slots'`). Ingen nye p-verdier. Overfør samme indeks,
+test månedsavstemming fra foldene og krev egen kildelås, plan og
+vertskontroll før 002. Behold alle 600 sammenligninger og den
+opprinnelige avslagsbeslutningen. Ingen aktiv jobb.
 
 **HIT_CLOSE 001 avslått.** Kilde `c358e2173`. Se `post_hit_hit_close`,
 `hit_close_gate` og `hit_close_evidence`. Ingen aktiv eller klargjort
