@@ -22,14 +22,52 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**HIT_LAG 001 forhåndsbundet.** Se `hit_lag_gate`. Ingen aktiv jobb.
-Kontroller kilde og vert før måling. Raskere førstetreff ventes
-å rangere fortsettelse høyere, betinget på observert side. Lås
-gjennomsnittlig tid fra alle startene som traff nå, én stemme
-per entydig M5-slutt. De samme 16 248 oppfølgingene på senere
-TRAIN og 9 644 entydige påfølgende utfall. Åtte samtidige nedre
-grenser mot konstant og fryst rang. Ingen tilpasning eller valg av
-motsatt fortegn ved svikt. 21 fokuserte tester. Ingen DEV eller TEST.
+**HIT_LAG 001 avslått og lukket.** Kilde `34f539153`.
+Se `post_hit_hit_lag`, `hit_lag_gate` og `hit_lag_evidence`.
+Ingen aktiv eller klargjort jobb. Engangsplanen er brukt.
+Ingen vending av fortegn, tidsgrense, gruppevalg eller oppskalering.
+
+Testet om raskere førstetreff varsler fortsettelse. Ved samme
+M5-slutt tok vi gjennomsnittlig antall femminuttersstolper fra
+alle starter som traff 0,75 av sin H1-ATR14 for første gang nå.
+Én stemme per entydig slutt. Varigheten var kjent før den nye
+timen. Uavhengig gjennomgang fra hver start bekreftet alle koblinger
+og tider. Uendret støtte og fryst skår fra IRECHECK på senere TRAIN.
+
+| Observert | Neste entydig | Fortsettelse / skifte | Tid før fortsettelse / skifte | AUC tid | AUC fryst | Paret forskjell med 95 % intervall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| OPP 2022–24 | 4 761 | 2 434 / 2 327 | 28,17 / 28,24 min | 0,5001 | 0,5161 | −0,0160 [−0,0448, +0,0085] |
+| NED 2022–24 | 4 883 | 2 521 / 2 362 | 27,81 / 27,52 min | 0,4938 | 0,5054 | −0,0116 [−0,0434, +0,0197] |
+| OPP 2024 | 1 650 | 855 / 795 | 29,74 / 29,03 min | 0,4830 | 0,5116 | −0,0286 [−0,0879, +0,0235] |
+| NED 2024 | 1 700 | 883 / 817 | 27,62 / 28,21 min | 0,5155 | 0,5213 | −0,0059 [−0,0809, +0,0658] |
+
+16 248 entydige oppfølginger, 9 644 entydige nye utfall. Rangert
+OPP først innen hver tidligere retning. Konstant grunnrate gir
+AUC 0,5. Alle åtte nedre grenser sviktet etter Bonferroni ved
+5 % samlet. Også kravet om forbedring i samme tidligere år sviktet.
+Ingen hovedmål manglet støtte. 10 000 parede fireukersblokkutvalg
+innen år. Tabellen viser ujusterte, tosidige intervaller.
+Bedre punktanslag enn fryst etter OPP i 8 av 18 måneder, etter NED
+i 6. Samlet bedre i 6 av 22 og 10 av 21 dekkede grupper av 50.
+Kun beskrivende. Ingen sannsynlighets- eller handelskonklusjon.
+
+21 fokuserte tester. Oppstart 115, 23 innganger, 27,8 s måling,
+returkode 0. SOURCE 558 og FINAL 5 gjenlest på samme disk.
+Alle 18 måneder og 200 gruppetabeller avstemt, ingen nye vekter,
+DEV-inndata eller TEST. Siste mulige TRAIN-utstedelse 30.12.2024
+kl. 23.55 UTC, moden time 31.12 kl. 00.55 og døgn kl. 23.55 UTC.
+
+**Neste arbeid.** Test om læringsgrunnlaget samsvarer med
+beslutningen som skal tas. IREAD-kontrollen lærte av alle entydige
+førstetreff. IRECHECK måler bare ny time etter et observert treff.
+På tidligere halvår er det 3 041, 3 029 og 3 064 entydige
+oppfølginger. Sammenlign én endring av hvilke rader som bidrar
+til tapsfunksjonen på den fryste representasjonen med 128 felt.
+Gjenbruk kontrollen, normalisering, utgangsnivå, løser og tidsdeling.
+Behold alle originale M5-vurderinger som kontroll av tilbakegang.
+Bind Brier, loggtap, rangering, skifte, fortsettelse, begge sider
+og gruppesvikt før måling. Egen kvalifisering og treningsadmisjon
+kreves. Ingen ny DEV, TEST eller ny runde på avviste enkeltskårer.
 
 **DEV_FIRST 001 fullført og lukket.** Kilde `975f9c172`.
 Se `post_hit_dev_first`, `dev_first_gate` og `dev_first_evidence`.

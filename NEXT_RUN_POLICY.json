@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DEV_FIRST_20261225_001/TERMINAL.json",
-        "sha256": "4ae1fca98ffe2feec55fbb55b63e27df074c92bf0dbdd63d362000b5ab81f1ef"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
+        "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
       },
       "latest_terminal_evidence_gaps": [
-        "No clear overall paired advantage in the primary periods. Trailing hour got 173 of 1242 switches and 1140 of 1334 continuations right on common H1 clocks. Reused DEV only, no model, independent or economic evidence."
+        "FAIL. All eight simultaneous lower limits missed and no earlier year jointly better. No inversion, cutoff, subset or refit. Conditional rank only, no probability or economic evidence."
       ],
-      "latest_terminal_evidence_scope": "DEV_FIRST 001. Descriptive references at all 105315 archived DEV issues, 2025 and H1 2026 with nested Q2 and June, fresh hour at 0.75 closed H1 ATR14.",
+      "latest_terminal_evidence_scope": "HIT_LAG 001. Mean elapsed bars among all starts making an agreed first passage now. Fixed faster continuation rank at 16248 distinct IRECHECK closes with 9644 resolved later TRAIN outcomes.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_dev_first",
+      "latest_terminal_role": "paired_passage_post_hit_hit_lag",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -16919,6 +16919,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_hit_lag_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/CLAIM.json",
+          "sha256": "905fc2a6228cfba7e08bc0d9576211fc1d7441b19634b12196b436ad6d43622a"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_FINAL.receipt.json",
+          "sha256": "caf5c60ffd7ce5b78998d6be70ea66c07c95efabf552c9922cf2ebe3acfa5403"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PLAN.json",
+          "sha256": "267eca1289f86dfaf94c5e8107e045ddbdca0b1df16e5d4960132e2c92098c9d"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PREFLIGHT.json",
+          "sha256": "3d6122dc8858141e77f760dc2a6d11a90f8b3aa29af062e396cdbf41b2850f18"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "a08dc641609f5687e6a5e87c122f9b1f719948705200110a4945b133429e864d"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/RESULT.json",
+          "sha256": "3428789b2d91cd9aa238889f34f42112200d02ab0e405fff924c255b6a908578"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE.receipt.json",
+          "sha256": "4a32a87d725cece7dc80fba1e3653c431c0666a1f29e76e35c35e5eff6db630f"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
+          "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_hour_change_20261223_001": {
         "TEST_authorized": false,
         "claim": {
@@ -26034,7 +26075,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
+      "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26116,7 +26157,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T07:36:54.486601+00:00",
+      "observed_utc": "2026-12-25T07:45:27.340741+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -26161,7 +26202,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
+        "current_milestone": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26961,6 +27002,10 @@
               "question": "Is the next first side more often a continuation when the crossing bar closes at or beyond the original boundary, holding observed hit side fixed?",
               "score": "Among agreeing origins at j use the fraction still at or beyond their own 0.75 H1 ATR14 boundary at the close of j. Each j has unit weight. Above half calls continuation, below half calls change. Exact half is separate and a strict miss. Score ranks continuation within prior side, never a probability. Nothing fitted.",
               "uncertainty": "Four-week within-year block resampling of the original j axis, 10000 draws with seed 20261221. Two-sided 95% intervals. Holm 5% harm on accuracy against each control over all 50 groups and four windows, unsupported p=1. Any adjusted harm stops. No threshold tuning, filters, model updates, DEV, TEST, scaling or trading."
+            },
+            "hit_lag_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/RESULT.json",
+              "sha256": "3428789b2d91cd9aa238889f34f42112200d02ab0e405fff924c255b6a908578"
             },
             "hit_lag_gate": {
               "gate": "10000 paired four-week moving block draws within year at hit time, seed 20261221. Eight one-sided Bonferroni lower limits at 0.05/8 for pooled and 2024 x both observed sides x both references must all exceed zero advantage. Both sides must also beat both references on points in the same earlier year. Failure stops. Missing required support unresolved. At most a TRAIN diagnostic, never scale.",
@@ -78954,6 +78999,215 @@
               }
             }
           },
+          "post_hit_hit_lag": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/CLAIM.json",
+              "sha256": "905fc2a6228cfba7e08bc0d9576211fc1d7441b19634b12196b436ad6d43622a"
+            },
+            "coverage": {
+              "2022": {
+                "down": {
+                  "better": 1,
+                  "covered": 15
+                },
+                "up": {
+                  "better": 6,
+                  "covered": 14
+                }
+              },
+              "2023": {
+                "down": {
+                  "better": 6,
+                  "covered": 14
+                },
+                "up": {
+                  "better": 7,
+                  "covered": 11
+                }
+              },
+              "2024": {
+                "down": {
+                  "better": 6,
+                  "covered": 15
+                },
+                "up": {
+                  "better": 4,
+                  "covered": 14
+                }
+              },
+              "pooled": {
+                "down": {
+                  "better": 10,
+                  "covered": 21
+                },
+                "up": {
+                  "better": 6,
+                  "covered": 22
+                }
+              }
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_down_auc",
+                "2024_down_delta",
+                "2024_up_auc",
+                "2024_up_delta",
+                "earlier",
+                "pooled_down_auc",
+                "pooled_down_delta",
+                "pooled_up_auc",
+                "pooled_up_delta"
+              ]
+            },
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_FINAL.receipt.json",
+              "sha256": "caf5c60ffd7ce5b78998d6be70ea66c07c95efabf552c9922cf2ebe3acfa5403"
+            },
+            "final_members": 5,
+            "frozen_sha256": "94de8d85d376db53829742d150966b50e4faba7ad498c2ad28957df3f36e2643",
+            "lag_sha256": "f0306f7a34baa1f9e74b272a3a921e3348cd8bc923f6e2dd100bf99ef2b305ef",
+            "months": 18,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PLAN.json",
+              "sha256": "267eca1289f86dfaf94c5e8107e045ddbdca0b1df16e5d4960132e2c92098c9d"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PREFLIGHT.json",
+              "sha256": "3d6122dc8858141e77f760dc2a6d11a90f8b3aa29af062e396cdbf41b2850f18"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "a08dc641609f5687e6a5e87c122f9b1f719948705200110a4945b133429e864d"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/RESULT.json",
+              "sha256": "3428789b2d91cd9aa238889f34f42112200d02ab0e405fff924c255b6a908578"
+            },
+            "scope": "HIT_LAG 001. Mean elapsed bars among all starts making an agreed first passage now. Fixed faster continuation rank at 16248 distinct IRECHECK closes with 9644 resolved later TRAIN outcomes.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE.receipt.json",
+              "sha256": "4a32a87d725cece7dc80fba1e3653c431c0666a1f29e76e35c35e5eff6db630f"
+            },
+            "source_commit": "34f5391531248320919c57729c6a0683da80a312",
+            "source_members": 558,
+            "stop": "FAIL. All eight simultaneous lower limits missed and no earlier year jointly better. No inversion, cutoff, subset or refit. Conditional rank only, no probability or economic evidence.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
+              "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
+            },
+            "test_data_used": false,
+            "wall_seconds": 27.78959829500036,
+            "windows": {
+              "2022": {
+                "down": {
+                  "auc": 0.47466839463185756,
+                  "level": 0.5090163870433839,
+                  "n": 1602,
+                  "stay": 835,
+                  "stay_bars": 4991.816666666666,
+                  "supported": true,
+                  "switch": 767,
+                  "switch_bars": 4398.7499639249645,
+                  "up": 767
+                },
+                "issued": 5394,
+                "n": 3199,
+                "up": {
+                  "auc": 0.49759596511558524,
+                  "level": 0.5109335694971783,
+                  "n": 1597,
+                  "stay": 826,
+                  "stay_bars": 4707.429797979798,
+                  "supported": true,
+                  "switch": 771,
+                  "switch_bars": 4364.876226551227,
+                  "up": 826
+                }
+              },
+              "2023": {
+                "down": {
+                  "auc": 0.49155880742844155,
+                  "level": 0.4892194117816543,
+                  "n": 1581,
+                  "stay": 803,
+                  "stay_bars": 4152.383333333333,
+                  "supported": true,
+                  "switch": 778,
+                  "switch_bars": 3992.3711038961037,
+                  "up": 778
+                },
+                "issued": 5161,
+                "n": 3095,
+                "up": {
+                  "auc": 0.5239558629258699,
+                  "level": 0.5084192358904287,
+                  "n": 1514,
+                  "stay": 753,
+                  "stay_bars": 3920.788961038961,
+                  "supported": true,
+                  "switch": 761,
+                  "switch_bars": 4161.093434343435,
+                  "up": 753
+                }
+              },
+              "2024": {
+                "down": {
+                  "auc": 0.5154544358209121,
+                  "level": 0.5213047763341563,
+                  "n": 1700,
+                  "stay": 883,
+                  "stay_bars": 4877.279473304474,
+                  "supported": true,
+                  "switch": 817,
+                  "switch_bars": 4609.017532467533,
+                  "up": 817
+                },
+                "issued": 5693,
+                "n": 3350,
+                "up": {
+                  "auc": 0.482964434146162,
+                  "level": 0.5116127845820001,
+                  "n": 1650,
+                  "stay": 855,
+                  "stay_bars": 5085.4633116883115,
+                  "supported": true,
+                  "switch": 795,
+                  "switch_bars": 4616.257287157287,
+                  "up": 855
+                }
+              },
+              "pooled": {
+                "down": {
+                  "auc": 0.4938340127518178,
+                  "level": 0.5054310934635095,
+                  "n": 4883,
+                  "stay": 2521,
+                  "stay_bars": 14021.479473304473,
+                  "supported": true,
+                  "switch": 2362,
+                  "switch_bars": 13000.138600288601,
+                  "up": 2362
+                },
+                "issued": 16248,
+                "n": 9644,
+                "up": {
+                  "auc": 0.5001199699571922,
+                  "level": 0.5160787991634059,
+                  "n": 4761,
+                  "stay": 2434,
+                  "stay_bars": 13713.682070707071,
+                  "supported": true,
+                  "switch": 2327,
+                  "switch_bars": 13142.226948051948,
+                  "up": 2434
+                }
+              }
+            }
+          },
           "post_hit_hour_change": {
             "coverage": {
               "2022": {
@@ -97673,7 +97927,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -99075,15 +99329,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DEV_FIRST_20261225_001/TERMINAL.json",
-      "sha256": "4ae1fca98ffe2feec55fbb55b63e27df074c92bf0dbdd63d362000b5ab81f1ef"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
+      "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
     },
     "latest_terminal_evidence_gaps": [
-      "No clear overall paired advantage in the primary periods. Trailing hour got 173 of 1242 switches and 1140 of 1334 continuations right on common H1 clocks. Reused DEV only, no model, independent or economic evidence."
+      "FAIL. All eight simultaneous lower limits missed and no earlier year jointly better. No inversion, cutoff, subset or refit. Conditional rank only, no probability or economic evidence."
     ],
-    "latest_terminal_evidence_scope": "DEV_FIRST 001. Descriptive references at all 105315 archived DEV issues, 2025 and H1 2026 with nested Q2 and June, fresh hour at 0.75 closed H1 ATR14.",
+    "latest_terminal_evidence_scope": "HIT_LAG 001. Mean elapsed bars among all starts making an agreed first passage now. Fixed faster continuation rank at 16248 distinct IRECHECK closes with 9644 resolved later TRAIN outcomes.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_dev_first",
+    "latest_terminal_role": "paired_passage_post_hit_hit_lag",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -99096,7 +99350,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
+    "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -99148,7 +99402,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T07:36:54.486601+00:00",
+    "observed_utc": "2026-12-25T07:45:27.340741+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -99419,7 +99673,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -110690,6 +110944,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
       "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_hit_lag_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/CLAIM.json",
+      "sha256": "905fc2a6228cfba7e08bc0d9576211fc1d7441b19634b12196b436ad6d43622a"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_FINAL.receipt.json",
+      "sha256": "caf5c60ffd7ce5b78998d6be70ea66c07c95efabf552c9922cf2ebe3acfa5403"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PLAN.json",
+      "sha256": "267eca1289f86dfaf94c5e8107e045ddbdca0b1df16e5d4960132e2c92098c9d"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PREFLIGHT.json",
+      "sha256": "3d6122dc8858141e77f760dc2a6d11a90f8b3aa29af062e396cdbf41b2850f18"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "a08dc641609f5687e6a5e87c122f9b1f719948705200110a4945b133429e864d"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/RESULT.json",
+      "sha256": "3428789b2d91cd9aa238889f34f42112200d02ab0e405fff924c255b6a908578"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_SOURCE.receipt.json",
+      "sha256": "4a32a87d725cece7dc80fba1e3653c431c0666a1f29e76e35c35e5eff6db630f"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001/TERMINAL.json",
+      "sha256": "e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401"
     },
     "training_authorized": false
   },
@@ -123482,14 +123777,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
-  "observed_utc": "2026-12-25T07:36:54.486601+00:00",
+  "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
+  "observed_utc": "2026-12-25T07:45:27.340741+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_DEV_FIRST_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
