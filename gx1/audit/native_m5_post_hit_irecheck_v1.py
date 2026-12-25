@@ -73,7 +73,7 @@ def plan():
                           p["parent_terminal"], p["parent_plan"], p["parent_final"], *p["evidence"]])
 
 
-def clock(t, px, distance):
+def clock(t, px, distance, *, with_held=False):
     """Look back from j. A future gap cannot invalidate a crossing already seen."""
     n = len(t)
     need(n > 0 and t.dtype == np.int64 and t.shape == distance.shape == (n,)
@@ -81,6 +81,7 @@ def clock(t, px, distance):
          and np.isfinite(px).all() and (px[:, 1] >= px[:, 3]).all() and (px[:, 3] >= px[:, 2]).all()
          and np.isfinite(distance).all() and (distance > 0).all(), "IRECHECK_GRID")
     counts = np.zeros((n, 3), np.int16)  # up only, down only, simultaneous
+    held = np.zeros(n, np.int16) if with_held else None
     high, low = np.full(n, -np.inf), np.full(n, np.inf)
     for lag in range(1, min(13, n)):
         j = np.arange(lag, n)
@@ -89,14 +90,17 @@ def clock(t, px, distance):
         pending = (t[j] - t[i] == lag * BAR) & (high[j] - c < d) & (c - low[j] < d)
         up, down = px[j, 1] - c >= d, c - px[j, 2] >= d
         counts[j] += np.column_stack((pending & up & ~down, pending & down & ~up, pending & up & down))
+        if with_held:
+            beyond = (up & (px[j, 3] - c >= d)) | (down & (c - px[j, 3] >= d))
+            held[j] += pending & (up != down) & beyond
         high[j] = np.maximum(high[j], px[i, 1])
         low[j] = np.minimum(low[j], px[i, 2])
     up, down, tie = (counts > 0).T
     side = np.where(tie, 0, up.astype(np.int8) - down.astype(np.int8))
-    return side, counts
+    return (side, counts, held) if with_held else (side, counts)
 
 
-def verify_clock(t, px, distance, counts, z):
+def verify_clock(t, px, distance, counts, z, *, held=None):
     """Independent origin-first walk. Check the legacy reference only on full in-split windows."""
     raw = np.zeros_like(counts)
     lead = np.zeros(len(t), np.int8)
@@ -115,6 +119,11 @@ def verify_clock(t, px, distance, counts, z):
         raw[j[take], kind[k]] += 1
         pending = i[~take]
     need(np.array_equal(raw, counts), "IRECHECK_ORACLE")
+    if held is not None:
+        i = np.flatnonzero((lead > 0) & (kind != 2))
+        j = i + lead[i]
+        confirmed = (px[j, 3] - px[i, 3]) * np.where(kind[i] == 0, 1., -1.) >= distance[i]
+        need(np.array_equal(held, np.bincount(j[confirmed], minlength=len(t))), "IRECHECK_CLOSE_ORACLE")
     full = z["seen"].all(1)
     a, b = np.where(z["first"] > 0, z["first"], 13).T
     first = np.minimum(a, b)
@@ -234,7 +243,7 @@ def verdict(pages, harm):
                 missing=sorted(missing), stops=sorted(stops))
 
 
-def collect(p, guard):
+def collect(p, guard, *, with_held=False):
     prior = read(p["iread_result"])
     key = ir.r.INDICATOR_CK
     ck = ir.a.load_named(p["inputs"][key], guard, prior["outputs"][key]["array_headers"])
@@ -260,7 +269,14 @@ def collect(p, guard):
         fit, later = ir.r.prior.split(issue, int(y))
         # Seal eligibility and observed side before calculating any subsequent outcomes.
         inputs = [(issue[s], prices[rows[s]], .75 * scale[0][rows[s]]) for s in (fit, later)]
-        pending = [clock(*a) for a in inputs]
+        pending = [clock(*inputs[0]), clock(*inputs[1], with_held=with_held)]
+        if with_held:
+            hit, multiplicity, held = pending[1]
+            pending[1] = (hit, multiplicity)
+            total = multiplicity.sum(1)
+            strength = np.divide(2 * held - total, total, out=np.zeros(len(hit)), where=hit != 0)
+            need(np.all(abs(strength) <= 1), "IRECHECK_CLOSE_RANGE")
+            strength.setflags(write=False)
         birth = ir.w.digest({str(i): b for i, b in enumerate(v for pair in pending for v in pair)})
         end = int(ir.a.base.year_bounds(int(y))[1])
         old = score.hour.task.targets(t, prices, rows, scale[0][rows], cutoff=end)
@@ -272,7 +288,8 @@ def collect(p, guard):
         book = audit[y] = dict(clock_sha256=birth, prior={})
         for k, sl, a, (observed, counts) in zip(("fit", "later"), (fit, later), inputs, pending, strict=True):
             target = {name: v[sl] for name, v in z.items()}
-            book[k] = dict(**coverage(observed, counts, target), **verify_clock(*a, counts, target))
+            book[k] = dict(**coverage(observed, counts, target), **verify_clock(
+                *a, counts, target, held=held if with_held and k == "later" else None))
         prior_hit, hit = pending[0][0], pending[1][0]
         base = np.full(len(hit), np.nan)
         for k, sign in SIDES:
@@ -285,6 +302,8 @@ def collect(p, guard):
         folds.append(dict(issue=issue[later], year=np.full(len(hit), int(y)), first=2 * side[later] - 1,
                           known=side[later] >= 0, valid=hit != 0, net=hit, shared=gaps[later], prior=base,
                           hour=np.where(past["valid"], past["net"], np.nan)))
+        if with_held:
+            folds[-1]["strength"] = strength
         cuts = read(entry["plan"])
         groups[y] = {k: m[later] for k, m in blocks.masks(d, cuts["cuts"], cuts["limits"])}
         need(len(groups[y]) == 50 and groups[y]["all"].all() and

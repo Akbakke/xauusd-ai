@@ -22,6 +22,21 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**IRECHECK 001 forhåndsbundet.** Ved ny M5-slutt teller vi nye
+førstetreff fra tidligere sluttkurser én gang per tidspunkt. Vi
+bruker bare sammenhengende observerte stolper fram til treffet.
+Motstridende og samtidige treff rapporteres separat. IREAD_SIGN
+kunne kreve hele opprinnelig time fordi den talte par i ettertid.
+Det kravet ville brukt senere data for å velge et tidligere tidspunkt.
+
+Fryst IREAD sammenlignes med fortsettelse, siste times fortegn og
+tidligere grunnrate gitt observert treffside. Egen ny time og skala.
+Krev begge sider, parvise intervaller, riktig dekning og alle
+forhåndsvalgte grupper etter `hit_close_gate`. Ingen modelloppdatering.
+25 fokuserte tester. Egen kildekvalifisering, to fulle kontroller av
+tomgang, døgnreservasjon, vanlig omstart av 114 og ny full kontroll
+før eventuell admisjon. Ingen aktiv kjøring.
+
 **IRECHECK 001 avslått.** Kilde `a6cf5c916`. Ingen aktiv eller
 klargjort jobb. Se `post_hit_irecheck`, `irecheck_gate` og
 `irecheck_evidence`. Gjenbruk de nye tidspunktene til kontroll av
@@ -75,14 +90,6 @@ Siste mulige M5-utstedelse i kilden 30.12.2024 kl. 23.55 UTC,
 time moden 31.12 kl. 00.55, 24 timer modne kl. 23.55. Henholdsvis
 724, 724 og 723 hele dager ved kontrollen. Ingen nyere bekreftelse,
 DEV, TEST, handel eller økonomisk konklusjon.
-
-**Neste kontroll.** Samme side ga stort utslag i modellens valg
-mellom år, mens andel faktisk OPP var nær halvparten. Undersøk
-om et treff som fortsatt er bekreftet av sluttkursen ved den nye
-prognosen, skiller fortsettelse fra skifte. Tell fortsatt ett
-tidspunkt én gang. Hold opprinnelig side fast, mål begge retninger
-og krev bedre resultater på de samme radene. Lås egen plan før
-måling. Ingen utvelgelse av perioder eller grupper.
 
 **IREAD_SIGN 001 avslått.** Kilde `b227e0cfd`. Ingen aktiv eller
 klargjort jobb. Begge engangsplaner er lukket. Se `post_hit_iread_sign`,
