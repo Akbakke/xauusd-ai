@@ -281,7 +281,7 @@ def _passage(repo, role, stage):
         ("mxbias", "M5_FIRST_PASSAGE_MXBIAS_20261225_001"),
         ("mxscore", "M5_FIRST_PASSAGE_MXSCORE_20261225_001"),
         ("fxaudit", "M5_FIRST_PASSAGE_FXAUDIT_20261225_001"),
-        ("fxaudit", "M5_FIRST_PASSAGE_FXAUDIT_20261225_002"),
+        ("fxaudit", "M5_FIRST_PASSAGE_FXAUDIT_20261225_003"),
         ("fxinit", "M5_FIRST_PASSAGE_FXINIT_20261225_001"),
         ("fxwarm", "M5_FIRST_PASSAGE_FXWARM_20261225_001"),
         ("fxcold", "M5_FIRST_PASSAGE_FXCOLD_20261225_001"),

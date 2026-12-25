@@ -1784,7 +1784,7 @@ FAIR = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
 )}
 FAIR_PARENT = MATCHED["mxscore"]
 FAIR_AUDIT_STOP = FAIR["fxaudit"]
-FAIR["fxaudit"] = "M5_FIRST_PASSAGE_FXAUDIT_20261225_002"
+FAIR["fxaudit"] = "M5_FIRST_PASSAGE_FXAUDIT_20261225_003"
 FAIR_AUDIT_SHA = "2fa35d7c66b534bb1153a47418f50eb589ce3f9e7fa7a0fec004fdda5ebee638"
 
 
@@ -2028,6 +2028,9 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and qualified["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
          and qualified["cases_passed"] > 0 and qualified["real_models_or_data_loaded"] is False
          and (previous_complete or (context.name == RFIT and context == recheck_fit_boot())
+              or (context.name == FAIR["fxaudit"] and context == passage_boot(context.name)
+                  and context.previous_terminal["sha256"] == FAIR_AUDIT_SHA
+                  and qualified["stopped"] == context.previous_terminal)
               or (context.name == SREAD and context == state_readout_boot())
               or (context.name == MREAD and context == move_readout_boot())
               or (context.name == RREAD and context == rolling_readout_boot())
