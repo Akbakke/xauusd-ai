@@ -22,6 +22,12 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Fire avgrensede undersøkelser på TRAIN.** [Ti låste par](docs/NATIVE_M5_HYBRID_MATCHED_V1.md)
+med TS2Vec først. Se `direction_program.hybrid_matched_v1` og siste
+terminal i policy. Kvalifiser INITIAL, WARM og COLD før endepunktet.
+Én plan og én jobb om gangen. Tidligere kontrollfiler gjenbrukes.
+Ingen oppskalering, DEV, TEST eller handel.
+
 **Hybrid v1.** [Låst plan](docs/NATIVE_M5_HYBRID_V1.md).
 HYBRID_DATA 001 og HYBRID_T 001 fullført og arkivert. 212 508
 utstedelser, 203 187 hele timer og 82 796 entydige førstetreff.

@@ -173,13 +173,92 @@ def _loss(a, b):
     return torch.stack(terms).mean()
 
 
-def _views(x, step):
+_OFFSETS = np.arange(-11, 1, dtype=np.int64)
+_BLOCK = 32
+
+
+def endpoint_recipe():
+    return dict(
+        change="Align both crops and both matched suffixes at the last closed M5, t.",
+        unchanged="Both crop lengths, overlap length k, step seeds, aligned mask draws, "
+                  "TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+        masks="Use original draw order. Keep A's last k and B's first k at their paired indices. "
+              "Rotate only the remaining masks to retain every shared historical UTC position.",
+        offsets=_OFFSETS.tolist(), views=["A", "B"], sizes=list(CROPS),
+        direct="Counts of paired timestamps per example, including masked occurrences. "
+               "original_direct is the v1 overlap count for the identical minibatches.",
+        gradient="Per view and position, count examples with a nonzero component of d(loss)/d(z) "
+                 "at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. "
+                 "These include all hierarchy levels and are not directional labels.",
+        continuation="Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at "
+                     "the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. "
+                     "Endpoint counters cover both passes, including the original alignment when selected.",
+        block_steps=_BLOCK, block=["updates", "examples", "example_weighted_loss", "example_weighted_grad_l2"],
+        diagnostics="First and last blocks of up to 32 updates, or half the steps for short runs "
+                    "(one step counted in both on COLD). Size counts by update, no reweighting. "
+                    "Different crops and examples make training loss descriptive only.")
+
+
+def _views(x, step, *, endpoint=False):
     gen = torch.Generator().manual_seed(SEED + step)
     size = CROPS[int(torch.randint(len(CROPS), (), generator=gen))]
     left = int(torch.randint(1, LENGTH-size, (), generator=gen))
     a, b = x[:, :left+size], x[:, left:]
     ma, mb = (torch.rand(*v.shape[:2], 1, generator=gen) < .5 for v in (a, b))
+    if endpoint:
+        # The new context for A starts at tail. B's old right context becomes
+        # its left context. Preserve the exact matched draws in their old order.
+        tail = LENGTH - left - size
+        a = x[:, tail:]
+        ma = torch.cat((ma[:, :left].roll(-tail, 1), ma[:, left:]), 1)
+        mb = torch.cat((mb[:, size:].roll(size, 1), mb[:, :size]), 1)
     return a, b, ma, mb, size
+
+
+def _endpoint_counts():
+    return dict(endpoint_offsets=_OFFSETS.copy(), endpoint_overlap=np.array(CROPS),
+                endpoint_direct=np.zeros(12, np.int64), endpoint_original_direct=np.zeros(12, np.int64),
+                endpoint_visible=np.zeros((2, 12), np.int64), endpoint_hidden_grad=np.zeros((2, 12), np.int64),
+                endpoint_input_grad=np.zeros((2, 12), np.int64),
+                endpoint_first_block=np.zeros(4), endpoint_last_block=np.zeros(4),
+                endpoint_first_sizes=np.zeros(len(CROPS), np.int64),
+                endpoint_last_sizes=np.zeros(len(CROPS), np.int64))
+
+
+def _record_endpoint(out, inputs, hidden, masks, size, loss, norm, step, start, stop, endpoint):
+    # Read the single real backward pass. Keep separate input leaves for the two
+    # views so that a visible value in one cannot give credit to a masked copy.
+    n = len(inputs[0])
+    tail = LENGTH - inputs[0].shape[1]
+    original = _OFFSETS <= -tail
+    direct = 12 if endpoint else max(0, 12-tail)
+    out["endpoint_direct"] += n if endpoint else n*original
+    out["endpoint_original_direct"] += n*original
+
+    def aligned(v, count):
+        # In v1 only the suffix of the match may intersect [t-11,t].
+        # View B can still carry gradients through context beyond the match.
+        if count == 12:
+            return v[:, -12:]
+        return F.pad(v[:, v.shape[1]-count:], (0, 12-count))
+
+    visible = torch.stack([aligned(masks[0][..., 0], direct), masks[1][:, -12:, 0]])
+    out["endpoint_visible"] += visible.sum(1).numpy()
+    for field, pair in (("hidden", hidden), ("input", inputs)):
+        grad = torch.stack([v.grad[:, -12:] for v in pair])
+        _check(torch.isfinite(grad).all(), "ENDPOINT_NONFINITE")
+        live = (grad != 0).any(-1)
+        if direct != 12:
+            live = torch.stack([aligned(live[0], direct),
+                                aligned(live[1], direct) if field == "hidden" else live[1]])
+        if field == "input":
+            _check(not (live & ~visible).any(), "MASK_GRADIENT")
+        out["endpoint_" + field + "_grad"] += live.sum(1).numpy()
+    width = min(_BLOCK, max(1, (stop-start)//2))
+    for part, enabled in (("first", step < start+width), ("last", step >= stop-width)):
+        if enabled:
+            out["endpoint_"+part+"_block"] += [1, n, n*loss.item(), n*norm.item()]
+            out["endpoint_"+part+"_sizes"][CROPS.index(size)] += 1
 
 
 def _restore(model, net):
@@ -197,21 +276,23 @@ def _state(net, opt):
     return result
 
 
-def _batches(idx):
+def _batches(idx, *, second=False):
     # Shuffle only inside the qualified prefix. Avoid losing a singleton tail.
-    rows = np.random.default_rng(SEED).permutation(idx)
+    rows = np.random.default_rng(SEED + int(second)).permutation(idx)
     chunks = list(np.split(rows, np.arange(TRAIN_BATCH, len(rows), TRAIN_BATCH)))
     if len(chunks[-1]) == 1:
         chunks[-2], chunks[-1] = chunks[-2][:-1], rows[-2:]
     return chunks
 
 
-def ts_stage(prefix, stage, warm=None):
+def ts_stage(prefix, stage, warm=None, *, endpoint=False, epochs=1, first_fit=None):
     """WARM records step 1 + expected step-2 state. COLD independently replays step 2.
     FIT always starts from seed, never from either mechanics state.
     """
     _check(stage in ("INITIAL", "WARM", "COLD", "FIT") and (stage == "COLD") == (warm is not None)
            and len(prefix.idx) >= 2, "STAGE")
+    _check(type(endpoint) is bool and type(epochs) is int and epochs in (1, 2)
+           and (stage == "FIT" or epochs == 1) and (epochs == 2) == (first_fit is not None), "EPOCHS")
     net = _initial()
     initial = _state(net, None)
     out = dict(prefix.meta, kind=np.array("S0" if stage == "INITIAL" else "S"),
@@ -220,13 +301,29 @@ def ts_stage(prefix, stage, warm=None):
     if stage == "INITIAL":
         return dict(out, **initial)
 
+    track = endpoint or epochs == 2
+    if track:
+        out.update(_endpoint_counts())
+        out["endpoint_anchored"] = np.array(endpoint)
     opt = torch.optim.AdamW(net.parameters(), lr=LR, betas=(.9, .999), eps=1e-8, weight_decay=DECAY)
     batches = _batches(prefix.idx)
+    first_steps = len(batches)
+    if epochs == 2:
+        _check(first_fit.get("stage") == "FIT" and first_fit.get("kind") == "S"
+               and first_fit.get("initial_sha") == out["initial_sha"]
+               and first_fit.get("updates") == first_steps and first_fit.get("examples") == len(prefix.idx)
+               and ("endpoint_offsets" in first_fit) == endpoint
+               and all(np.array_equal(first_fit.get(k), v) for k, v in prefix.meta.items()), "FIRST_FIT")
+        out["first_sha"] = np.array(digest({k: v for k, v in first_fit.items() if k.startswith("net_")}))
+        out["epoch_loss"] = np.zeros(2)
+        batches.extend(_batches(prefix.idx, second=True))
     start, stop = int(stage == "COLD"), len(batches) if stage == "FIT" else 2
     _check(stop <= len(batches), "MECHANICS_ROWS")
     if warm is not None:
         _check(warm["stage"] == "WARM" and warm["initial_sha"] == out["initial_sha"]
                and all(np.array_equal(warm[k], v) for k, v in prefix.meta.items()), "COLD_PREFIX")
+        _check(("endpoint_offsets" in warm) == endpoint and
+               (not endpoint or np.array_equal(warm["endpoint_offsets"], _OFFSETS)), "COLD_ALIGNMENT")
         _restore(warm, net)
         for name, p in net.named_parameters():
             opt.state[p] = {k: torch.from_numpy(warm[k+"_"+name].copy())
@@ -235,12 +332,24 @@ def ts_stage(prefix, stage, warm=None):
     seen, total = 0, 0.
     for step in range(start, stop):
         x = _batch(prefix.x, batches[step])
-        a, b, ma, mb, size = _views(x, step)
+        a, b, ma, mb, size = _views(x, step, endpoint=endpoint)
         opt.zero_grad(set_to_none=True)
-        loss = _loss(net(a, ma)[:, -size:], net(b, mb)[:, :size])
+        if track:
+            left = net(a.requires_grad_(), ma)[:, -size:]
+            window = slice(-size, None) if endpoint else slice(None, size)
+            right = net(b.requires_grad_(), mb)[:, window]
+            left.retain_grad()
+            right.retain_grad()
+            loss = _loss(left, right)
+        else:
+            loss = _loss(net(a, ma)[:, -size:], net(b, mb)[:, :size])
         loss.backward()
         grad_norm = nn.utils.clip_grad_norm_(net.parameters(), float("inf"), error_if_nonfinite=True)
         _check(torch.isfinite(loss) and grad_norm > 0, "GRADIENT")
+        if track:
+            _record_endpoint(out, (a, b), (left, right), (ma, mb), size, loss, grad_norm,
+                             step, start, stop, endpoint)
+            del left, right
         if step == start:
             _check(all(p.grad is not None and p.grad.count_nonzero() for p in net.parameters()),
                    "DISCONNECTED")
@@ -250,6 +359,16 @@ def ts_stage(prefix, stage, warm=None):
         total += loss.item() * len(x)
         if stage == "WARM" and step == 0:
             out.update(_state(net, opt))
+        if epochs == 2:
+            out["epoch_loss"][step//first_steps] += loss.item() * len(x)
+            if step+1 == first_steps:
+                _check(seen == len(prefix.idx) and digest(_state(net, None)) == out["first_sha"],
+                       "FIRST_REPLAY")
+    if epochs == 2:
+        out["epoch_loss"] /= len(prefix.idx)
+    if track:
+        for name in ("endpoint_first_block", "endpoint_last_block"):
+            out[name][2:] /= out[name][1]
     final = _state(net, opt if stage != "FIT" else None)
     _check(all(np.isfinite(v).all() for v in final.values())
            and digest(_state(net, None)) != str(out["initial_sha"]), "UPDATE")
@@ -260,7 +379,7 @@ def ts_stage(prefix, stage, warm=None):
             _check(digest(final) == str(warm["expected_cold_sha"]), "COLD_REPLAY")
             out["verified_cold_sha"] = warm["expected_cold_sha"].copy()
         else:
-            _check(seen == len(prefix.idx), "COVERAGE")
+            _check(seen == epochs*len(prefix.idx), "COVERAGE")
         out.update(final)
     out.update(updates=np.array(stop-start), examples=np.array(seen), average_loss=np.array(total/seen))
     return out

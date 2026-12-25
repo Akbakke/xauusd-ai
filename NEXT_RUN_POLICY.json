@@ -27049,7 +27049,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
+      "next_action": "Matched TRAIN only. Qualify MXINIT before any endpoint fit, then gate each role separately. Prior hybrid remains closed.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -27176,7 +27176,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
+        "current_milestone": "Matched TRAIN only. Qualify MXINIT before any endpoint fit, then gate each role separately. Prior hybrid remains closed.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -28377,6 +28377,3078 @@
               10,
               20
             ]
+          },
+          "hybrid_matched_v1": {
+            "DEV_authorized": false,
+            "TEST_authorized": false,
+            "parent": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+              "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
+            },
+            "protocols": {
+              "M5_FIRST_PASSAGE_MXBIAS_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hyt1"
+                ],
+                "max_updates": 150,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxbias",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXCOLD_20261225_001": {
+                "TEST": false,
+                "anchored": true,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "mxwarm"
+                ],
+                "max_updates": 3,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxcold",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXEND_20261225_001": {
+                "TEST": false,
+                "anchored": true,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "mxinit"
+                ],
+                "max_updates": 14025,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxend",
+                "selection": false,
+                "ts_epochs": 1
+              },
+              "M5_FIRST_PASSAGE_MXGATE_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hyt1",
+                  "hys",
+                  "hyr"
+                ],
+                "max_updates": 100,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxgate",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXHD_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hyhydra"
+                ],
+                "max_updates": 750,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxhd",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXINIT_20261225_001": {
+                "TEST": false,
+                "anchored": true,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hyinit"
+                ],
+                "max_updates": 0,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxinit",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXLONG_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hys"
+                ],
+                "max_updates": 27300,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxlong",
+                "selection": false,
+                "ts_epochs": 2
+              },
+              "M5_FIRST_PASSAGE_MXMR_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hymr"
+                ],
+                "max_updates": 750,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxmr",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXPOOL_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "hys"
+                ],
+                "max_updates": 750,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxpool",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXSCORE_20261225_001": {
+                "TEST": false,
+                "anchored": false,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "mxend",
+                  "hys",
+                  "mxpool",
+                  "mxlong",
+                  "mxtwo",
+                  "mxmr",
+                  "hymr",
+                  "mxhd",
+                  "hyhydra",
+                  "mxgate",
+                  "hyregime",
+                  "hyconst",
+                  "mxbias",
+                  "hyt1",
+                  "hyr",
+                  "hys0"
+                ],
+                "max_updates": 0,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxscore",
+                "selection": false,
+                "ts_epochs": 0
+              },
+              "M5_FIRST_PASSAGE_MXTWO_20261225_001": {
+                "TEST": false,
+                "anchored": true,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "mxend"
+                ],
+                "max_updates": 27300,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxtwo",
+                "selection": false,
+                "ts_epochs": 2
+              },
+              "M5_FIRST_PASSAGE_MXWARM_20261225_001": {
+                "TEST": false,
+                "anchored": true,
+                "axes": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "bias": "Only free U intercept on v1 T1. Same frozen hidden, normalization, prior logit, labels, ridge on slopes and solver.",
+                "comparison": [
+                  [
+                    "mxend",
+                    "hys"
+                  ],
+                  [
+                    "mxpool",
+                    "hys"
+                  ],
+                  [
+                    "mxlong",
+                    "hys"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxlong"
+                  ],
+                  [
+                    "mxtwo",
+                    "mxend"
+                  ],
+                  [
+                    "mxmr",
+                    "hymr"
+                  ],
+                  [
+                    "mxhd",
+                    "hyhydra"
+                  ],
+                  [
+                    "mxgate",
+                    "hyregime"
+                  ],
+                  [
+                    "mxgate",
+                    "hyconst"
+                  ],
+                  [
+                    "mxbias",
+                    "hyt1"
+                  ]
+                ],
+                "compression": {
+                  "banks": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "columns": 64,
+                  "covariance": "FP64 lower Gram / n minus outer product of TRAIN mean",
+                  "cpu_threads": 1,
+                  "fit": "Each bank separately on the exact mature v1 TRAIN prefix. No labels.",
+                  "gram_batch": 2048,
+                  "max_orthogonality_error_exclusive": 1e-06,
+                  "min_relative_eigenvalue": 1e-12,
+                  "operation": "Same v1 scaled FP32 features @ top 64 TRAIN covariance axes. Center covariance only, preserve HYDRA zeros, no whitening.",
+                  "raw_batch": 64,
+                  "raw_passes": {
+                    "score": 1,
+                    "train": 2
+                  },
+                  "solver": "scipy.linalg.eigh evr, descending, largest absolute loading positive",
+                  "v1_max_abs_exclusive": 1e-06
+                },
+                "dev": false,
+                "encoders": {
+                  "HYDRA": "4 groups of 8 per raw/diff bank and dilation, zero-mean unit L1 kernels, signed sqrt soft max and hard min, zero-preserving standardization",
+                  "MultiRocket": "84 length-9 kernels, log-uniform channel subsets, alternating valid/same, one TRAIN quantile per kernel and dilation, PPV, longest strict run, mean positive excess above threshold, mean positive index",
+                  "S": {
+                    "batch": 32,
+                    "betas": [
+                      0.9,
+                      0.999
+                    ],
+                    "cold_updates": 1,
+                    "differences": "compact channels and depth, shared crop boundaries within batch, fixed overlap choices, no dropout or moving average",
+                    "epochs": 1,
+                    "eps": 1e-08,
+                    "instance_weight": 0.5,
+                    "keep": 0.5,
+                    "lr": 0.001,
+                    "optimizer": "AdamW",
+                    "output": 128,
+                    "overlap": [
+                      16,
+                      32,
+                      48
+                    ],
+                    "pool": "max over bounded history",
+                    "residual_dilations": [
+                      1,
+                      2,
+                      4,
+                      8,
+                      16
+                    ],
+                    "temporal_weight": 0.5,
+                    "warm_updates": 2,
+                    "weight_decay": 0.01,
+                    "width": 16
+                  },
+                  "S0": "same zero-update encoder",
+                  "channels": [
+                    "cc",
+                    "oc",
+                    "body",
+                    "span",
+                    "upper",
+                    "lower",
+                    "location",
+                    "elapsed",
+                    "continuous",
+                    "range_known"
+                  ],
+                  "compression": "separate full TRAIN moments, constant columns inactive, balanced fixed signed orthonormal projection to 64 per bank; concatenate only after transform",
+                  "dilations": {
+                    "HYDRA": [
+                      1,
+                      2,
+                      4,
+                      8
+                    ],
+                    "MultiRocket": [
+                      1,
+                      3,
+                      11
+                    ]
+                  },
+                  "inference_batch": 64,
+                  "observed_m5": 96,
+                  "prefix": "all qualified issues strictly before cutoff minus 24h, no outcome filter",
+                  "previous_close_required": true,
+                  "raw_width": {
+                    "HYDRA": 512,
+                    "MultiRocket": 2016
+                  },
+                  "scaling": "asinh(1e4 log ratio), location [-1,1] neutral 0 only with range mask, log elapsed M5 periods, explicit continuity and positive range",
+                  "seed": 20261225
+                },
+                "endpoint": {
+                  "block": [
+                    "updates",
+                    "examples",
+                    "example_weighted_loss",
+                    "example_weighted_grad_l2"
+                  ],
+                  "block_steps": 32,
+                  "change": "Align both crops and both matched suffixes at the last closed M5, t.",
+                  "continuation": "Two epochs only on FIT. Recreate AdamW by replay, require exact net digest at the epoch-one boundary. Second permutation seed is seed+1, continuing step indices. Endpoint counters cover both passes, including the original alignment when selected.",
+                  "diagnostics": "First and last blocks of up to 32 updates, or half the steps for short runs (one step counted in both on COLD). Size counts by update, no reweighting. Different crops and examples make training loss descriptive only.",
+                  "direct": "Counts of paired timestamps per example, including masked occurrences. original_direct is the v1 overlap count for the identical minibatches.",
+                  "gradient": "Per view and position, count examples with a nonzero component of d(loss)/d(z) at the matched 128-vector or d(loss)/d(x) at a visible 10-channel input. These include all hierarchy levels and are not directional labels.",
+                  "masks": "Use original draw order. Keep A's last k and B's first k at their paired indices. Rotate only the remaining masks to retain every shared historical UTC position.",
+                  "offsets": [
+                    -11,
+                    -10,
+                    -9,
+                    -8,
+                    -7,
+                    -6,
+                    -5,
+                    -4,
+                    -3,
+                    -2,
+                    -1,
+                    0
+                  ],
+                  "sizes": [
+                    16,
+                    32,
+                    48
+                  ],
+                  "unchanged": "Both crop lengths, overlap length k, step seeds, aligned mask draws, TRAIN permutation, loss, optimizer, steps and inference pooling are identical to v1.",
+                  "views": [
+                    "A",
+                    "B"
+                  ]
+                },
+                "gate": "Replace four continuous coordinates by 12 one-hot cells. Same softmax, ridge and past out-of-fold scores.",
+                "inference": {
+                  "block_weeks": 4,
+                  "draws": 200000,
+                  "family_size": 10,
+                  "max_holm_tests": 912,
+                  "pass_rule": "Pooled U logloss upper bound and Brier delta strictly below zero. Negative U logloss delta in 2024 and an earlier included year. No worsening of six logloss/Brier, activity Brier, either side, caught reversals or retained continuations for pooled and 2024. No corrected harm.",
+                  "periods": "2022-24 and pooled, gate trials 2023-24 and active only. Same three annual draw matrices even when 2022 has zero weight.",
+                  "primary": "trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
+                  "primary_draws": 10000,
+                  "risk": "Joint Holm per trial across both distinct comparators, all periods, 57 strata, U logloss and Brier. Missing tests enter at p=1.",
+                  "risk_alpha": 0.005,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference.",
+                  "upper_percentile": 0.995
+                },
+                "inputs": [
+                  "mxinit"
+                ],
+                "max_updates": 6,
+                "parent_sha": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1",
+                "pool": "mean of maxima on last 1, 12, 96 encoded points of v1 S",
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "real_trading": false,
+                "reference_sha": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650",
+                "regime": {
+                  "atr_ratio": [
+                    0.8,
+                    1.25
+                  ],
+                  "efficiency": [
+                    0.25,
+                    0.5
+                  ],
+                  "order": [
+                    "sideways",
+                    "transition",
+                    "up",
+                    "down"
+                  ],
+                  "vol": [
+                    "low",
+                    "normal",
+                    "high"
+                  ]
+                },
+                "role": "mxwarm",
+                "selection": false,
+                "ts_epochs": 0
+              }
+            },
+            "qualification": {},
+            "relaunch_allowed": false,
+            "scale_authority": false,
+            "selection": false,
+            "status": "REGISTERED_TRAIN_ONLY",
+            "study": {
+              "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_HYBRID_MATCHED_V1.md",
+              "sha256": "4e5a22c5d8a1329f077ef9ff5cbc9583c4adf5c210305aa752e9274f896c357f"
+            }
           },
           "hybrid_v1": {
             "DEV_authorized": false,
@@ -103531,7 +106603,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
+    "next_action": "Matched TRAIN only. Qualify MXINIT before any endpoint fit, then gate each role separately. Prior hybrid remains closed.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -128931,7 +132003,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
+  "next_action": "Matched TRAIN only. Qualify MXINIT before any endpoint fit, then gate each role separately. Prior hybrid remains closed.",
   "observed_utc": "2026-12-25T11:06:56.611536+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

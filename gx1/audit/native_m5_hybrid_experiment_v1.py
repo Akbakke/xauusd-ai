@@ -576,24 +576,29 @@ def make(role):
     from gx1.audit import native_m5_first_passage_training_run_v1 as run
     from gx1.audit import native_m5_h1_linear_host_v1 as boot
 
-    name = boot.HYBRID[role]
+    owner = None
+    if role in boot.MATCHED:
+        from gx1.audit import native_m5_hybrid_matched_v1 as owner
+    name = (boot.MATCHED if owner else boot.HYBRID)[role]
+    study = owner.DOC if owner else route.DOC
+    recipe = owner.protocol(role) if owner else protocol(role)
     qref = ref(route.side(name, "SOURCE_QUALIFICATION"))
     q, policy = read(qref), read(ref(h.POLICY))
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
-    bound = goal["direction_program"]["hybrid_v1"]
+    bound = goal["direction_program"]["hybrid_matched_v1" if owner else "hybrid_v1"]
     head = q["source_commit"]
     h.head_clear(head)
     parent = q["parent"]
     need(
         q["name"] == name
-        and q["protocol"] == protocol(role) == bound["protocols"][name]
+        and q["protocol"] == recipe == bound["protocols"][name]
         and q["status"] == "PASS_SCOPED_SOURCE_AND_FOCUSED_TESTS"
         and q["cases_passed"] > 0
         and not q["real_models_or_data_loaded"]
         and q["sources"]
         and all(ref(h.typed(x)) == x for x in q["sources"])
-        and q["study"] == ref(route.DOC) == bound["study"]
+        and q["study"] == ref(study) == bound["study"]
         and qref == bound["qualification"][name]
         and not bound["scale_authority"]
         and parent
@@ -621,7 +626,7 @@ def make(role):
         ),
         "HYBRID_BOOT",
     )
-    spec = bindings(policy, role)
+    spec = owner.bindings(policy, role) if owner else bindings(policy, role)
     spec["evidence"].extend(
         [
             q["study"],
@@ -646,9 +651,9 @@ def make(role):
         runtime=rt,
         metadata=dict(runtime=live),
         output_root=str(h.EVIDENCE / name),
-        protocol=protocol(role),
-        updates_per_arm=budget(role),
-        full_epoch=role in FULL,
+        protocol=recipe,
+        updates_per_arm=owner.budget(role) if owner else budget(role),
+        full_epoch=role in (owner.FULL if owner else FULL),
         maximum_invocations=1,
         execution=dict(
             guard_limits=run.limits(role),

@@ -169,3 +169,115 @@ def test_future_mutation_single_batch_serialization_and_input_effect(data, kind)
     changed[t] *= 1.1
     assert not np.allclose(a, enc.encode(model, enc.channels(clock, changed), one))
     assert enc.digest(model) == checksum == enc.digest(frozen)
+
+
+def test_endpoint_matches_clock_and_original_masks(data):
+    p, *_ = data
+    x = enc._batch(p.x, p.idx[:6])
+    sizes = set()
+    for step in range(100):
+        old_a, old_b, old_ma, old_mb, size = enc._views(x, step)
+        a, b, ma, mb, k = enc._views(x, step, endpoint=True)
+        sizes.add(k)
+        left = old_a.shape[1] - size
+        tail = old_b.shape[1] - size
+        assert k == size and tail > 0 and left > 0
+        assert a.shape == old_a.shape and torch.equal(b, old_b)
+        assert torch.equal(a, x[:, tail:]) and torch.equal(b, x[:, left:])
+        assert torch.equal(a[:, -k:], b[:, -k:]) and torch.equal(a[:, -1], x[:, -1])
+        assert torch.equal(old_ma[:, -k:], ma[:, -k:])
+        assert torch.equal(old_mb[:, :k], mb[:, -k:])
+        for old, new in ((old_ma, ma), (old_mb, mb)):
+            assert torch.equal(old.sum(1), new.sum(1))
+        if tail < left:
+            assert torch.equal(old_ma[:, tail:left], ma[:, :left-tail])
+        if k < tail:
+            assert torch.equal(old_mb[:, k:tail], mb[:, k:tail])
+    assert sorted(sizes) == enc.endpoint_recipe()["sizes"]
+
+
+def test_endpoint_instrumented_gradients_and_cold(data, monkeypatch):
+    p, *_ = data
+    init = enc.ts_stage(p, "INITIAL", endpoint=True)
+    assert enc.digest(init) == enc.digest(enc.ts_stage(p, "INITIAL"))
+    # Same two updates, independent uninstrumented forward/backward.
+    net = enc._initial()
+    opt = torch.optim.AdamW(net.parameters(), lr=enc.LR, weight_decay=enc.DECAY)
+    expected, actual = [], []
+    for step, ids in enumerate(enc._batches(p.idx)[:2]):
+        a, b, ma, mb, k = enc._views(enc._batch(p.x, ids), step, endpoint=True)
+        opt.zero_grad(set_to_none=True)
+        enc._loss(net(a, ma)[:, -k:], net(b, mb)[:, -k:]).backward()
+        expected.append([v.grad.clone() for v in net.parameters()])
+        opt.step()
+    original = torch.nn.utils.clip_grad_norm_
+
+    def capture(params, *args, **kwargs):
+        params = list(params)
+        actual.append([v.grad.clone() for v in params])
+        return original(params, *args, **kwargs)
+
+    with monkeypatch.context() as m:
+        m.setattr(torch.nn.utils, "clip_grad_norm_", capture)
+        warm = _reload(enc.ts_stage(p, "WARM", endpoint=True))
+    assert len(actual) == len(expected) == int(warm["updates"]) == 2
+    assert all(torch.equal(a,b) for step, want in zip(actual, expected, strict=True)
+               for a,b in zip(step, want, strict=True))
+    cold = enc.ts_stage(p, "COLD", warm, endpoint=True)
+    assert cold["verified_cold_sha"] == warm["expected_cold_sha"] == enc.digest(enc._state(net,opt))
+    np.testing.assert_array_equal(warm["endpoint_last_block"], cold["endpoint_first_block"])
+    assert cold["updates"] == 1
+    with pytest.raises(ValueError, match="COLD_ALIGNMENT"):
+        enc.ts_stage(p, "COLD", warm)
+
+
+def test_endpoint_counts_and_causal_encode(data):
+    p, x, clock, prices = data
+    state = _reload(enc.ts_stage(p, "FIT", endpoint=True))
+    np.testing.assert_array_equal(state["endpoint_offsets"], np.arange(-11, 1))
+    assert state["endpoint_original_direct"][-1] == 0
+    assert (state["endpoint_direct"] == len(p.idx)).all()
+    assert (state["endpoint_hidden_grad"] == len(p.idx)).all()
+    assert (state["endpoint_visible"] > 0).all()
+    np.testing.assert_array_equal(state["endpoint_visible"], state["endpoint_input_grad"])
+    assert state["endpoint_visible"].shape == (2, 12)
+    assert state["endpoint_first_sizes"].sum() == state["endpoint_last_sizes"].sum() == 1
+    t = 209
+    single = np.array([t])
+    changed = prices.copy()
+    changed[t+1:] *= 1.1
+    z = enc.encode(state, x, single)
+    np.testing.assert_array_equal(z, enc.encode(state, enc.channels(clock, changed), single))
+    np.testing.assert_allclose(z[0], enc.encode(state, x, np.arange(t-30, t+1))[-1],
+                               rtol=2e-5, atol=2e-5)
+    changed[t] *= 1.1
+    assert not np.allclose(z, enc.encode(state, enc.channels(clock, changed), single))
+
+
+@pytest.mark.parametrize("endpoint", [False, True])
+def test_two_epoch_continuation_requires_matching_first_fit(data, endpoint):
+    p, *_ = data
+    first = _reload(enc.ts_stage(p, "FIT", endpoint=endpoint))
+    def run(state):
+        return enc.ts_stage(p, "FIT", endpoint=endpoint, epochs=2, first_fit=state)
+    second = _reload(run(first))
+    assert second["updates"] == 2*first["updates"]
+    assert second["examples"] == 2*len(p.idx)
+    assert second["epoch_loss"][0] == first["average_loss"]
+    assert second["epoch_loss"].mean() == pytest.approx(second["average_loss"])
+    assert second["first_sha"] == enc.digest({k:v for k,v in first.items() if k.startswith("net_")})
+    assert second["endpoint_direct"][-1] == (2*len(p.idx) if endpoint else 0)
+    assert not np.array_equal(first["net_last.weight"], second["net_last.weight"])
+    assert np.array_equal(np.concatenate(enc._batches(p.idx, second=True)),
+                          np.random.default_rng(enc.SEED+1).permutation(p.idx))
+    with pytest.raises(ValueError, match="FIRST_REPLAY"):
+        run(dict(first, **{"net_last.weight": first["net_last.weight"] + .1}))
+    for bad in (dict(first, updates=np.array(0)), dict(first, initial_sha=np.array("wrong")),
+                dict(first, clock_sha=np.array("wrong"))):
+        with pytest.raises(ValueError, match="FIRST_FIT"):
+            run(bad)
+    with pytest.raises(ValueError, match="FIRST_FIT"):
+        enc.ts_stage(p, "FIT", endpoint=not endpoint, epochs=2, first_fit=first)
+    for stage, epochs, proof in (("WARM",2,first), ("FIT",3,first), ("FIT",2,None), ("FIT",1,first)):
+        with pytest.raises(ValueError, match="EPOCHS"):
+            enc.ts_stage(p, stage, endpoint=endpoint, epochs=epochs, first_fit=proof)
