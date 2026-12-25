@@ -43,9 +43,16 @@ entydige treff per gruppe. Gradient fra nytt mål til delt tilstand
 fra steg to, direkte kontakt med alle 16 grupper på steg tre.
 Senere treffsikkerhet og økonomisk verdi er fortsatt ukjent.
 
-**Neste jobb.** Kvalifiser H1T75F24R 001 separat. Bruk samme
-opprinnelige INITIAL før 2024. Ingen vekter fra de to første
-delingene. Anslått 2 t 55 min fra 10 513,2 s for 830 steg.
+**H1T75F24R 001 fullført og lukket.** Kilde `c781d6b50`. Ny start
+fra INITIAL før 2024. 831 steg og 212 420 radbesøk per arm. 40 279 OPP
+først, 41 867 NED først og 130 274 maskerte. Minst åtte entydige per
+gruppe. Samme gradientkontroller bestått. Alle steg samsvarte med
+F24R og alle tre årsgrenser ble kontrollert på nytt fra fil. Trener,
+maskinvakt og arkivering ga returkode 0. SOURCE 505, FINAL 13.
+10 444,9 s trening. Se `post_hit_h1t75f24r` og `h1t75f24r_evidence`.
+
+**Neste steg.** Kvalifiser den fryste H1_T75_FIRST_SCORE 001 etter
+de låste kravene nedenfor. Gjenbruk alle seks sluttmodeller.
 Windows-boot 114 var 24.12 kl. 06.17.19 UTC. Følg døgnrutinen
 ved første trygge jobbgrense fra 25.12 kl. 06.17.20 UTC.
 
@@ -216,13 +223,7 @@ gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
 
-**Kontroll mot F24R.** Bruk H1_T75_FIRST_INITIAL før 2024. Samme epoke, 831 steg og 212 420 besøk per arm og tre
-årsgrenser mot F24R. Ingen gjenbruk av vektene fra 23R. 39 fokuserte
-tester besto for de to rollene. Låste krav i
-`paired_path_goal.direction_program.decade.h1_t75_first_fit_gate`.
-
-**Gjenstår.** Etter H1T75F24R trenger H1_T75_FIRST_SCORE 001
-egen kvalifisering. Sammenlign alle seks sluttmodeller på de samme
+**Gjenstår.** H1_T75_FIRST_SCORE 001 trenger egen kvalifisering. Sammenlign alle seks sluttmodeller på de samme
 senere TRAIN-radene i 2022, 2023 og 2024. Kontroller 82 796 første
 treff, 81 905 med forrige time, 24 078 vendinger og 26 481 fortsettelser.
 Rapporter begge retninger, like skårer, kalibrering, opprinnelige
