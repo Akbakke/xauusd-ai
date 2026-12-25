@@ -1777,11 +1777,21 @@ MATCHED = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
 MATCHED_PARENT = "M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001"
 
 
+FAIR = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
+    "fxaudit", "fxinit", "fxwarm", "fxcold", "fxorig", "fxcompact", "fxzero",
+    "fxpool", "fxlong", "fxmtf", "fxmr", "fxhd", "fxr", "fxraw",
+    "fxsplus", "fxzplus", "fxmrplus", "fxhdplus", "fxrplus", "fxmarket", "fxprobe", "fxscore",
+)}
+FAIR_PARENT = MATCHED["mxscore"]
+
+
 def passage_boot(name):
-    if name in HYBRID.values() or name in MATCHED.values():
+    if name in HYBRID.values() or name in MATCHED.values() or name in FAIR.values():
         qr = host.file_ref(EVIDENCE / (name + "_SOURCE_QUALIFICATION.json"))
         q = host.read(qr)
         prior = [MATCHED_PARENT, *MATCHED.values()] if name in MATCHED.values() else [RFIT, *HYBRID.values()]
+        if name in FAIR.values():
+            prior = [FAIR_PARENT, *FAIR.values()]
         expected = prior[prior.index(name)-1]
         terminal = host.read(q["parent"], EVIDENCE / expected / "TERMINAL.json")
         need(q["name"] == name and q["parent_name"] == expected and terminal["status"] == "COMPLETE"
@@ -1935,7 +1945,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1957,7 +1967,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

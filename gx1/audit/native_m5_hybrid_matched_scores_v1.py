@@ -31,15 +31,16 @@ COLUMNS = (
 )
 
 
-def protocol():
+def protocol(*, family=FAMILY, draws=DRAWS):
+    need((family, draws) in ((10, 200000), (16, 400000)), "MATCHED_DESIGN")
     return dict(
-        family_size=FAMILY,
-        upper_percentile=1 - ALPHA,
+        family_size=family,
+        upper_percentile=1 - 0.05 / family,
         seed=blocks.SEED,
         block_weeks=blocks.BLOCK,
         primary_draws=blocks.DRAWS,
-        draws=DRAWS,
-        risk_alpha=ALPHA,
+        draws=draws,
+        risk_alpha=0.05 / family,
         max_holm_tests=4 * 57 * 2 * 2,
         support=blocks.protocol()["support"],
         primary="trial minus baseline, conditional first-side logloss. Require the same tests against T1 when distinct.",
@@ -150,20 +151,33 @@ def _page(d, q, take, weeks, detail):
     return page
 
 
-def _bounds(sample, totals, column, primary):
+def _bounds(sample, totals, column, primary, *, family=FAMILY):
     # Never replace a missing replicate. Each block replicate uses its own row count.
     if not (sample[:, 0] > 0).all():
         return None
     v = sample[:, column] / sample[:, 0]
     info = blocks.summary(totals[column] / totals[0], v)
     if primary and info:
-        info["upper995"] = float(np.quantile(v, 1 - ALPHA))
+        info["upper995" if family == FAMILY else "upper_adjusted"] = float(
+            np.quantile(v, 1 - 0.05 / family)
+        )
     return info
 
 
-def _intervals(axis, known, periods, groups, q, controls, *, primary):
+def _intervals(
+    axis,
+    known,
+    periods,
+    groups,
+    q,
+    controls,
+    *,
+    primary,
+    family=FAMILY,
+    risk_draws=DRAWS,
+):
     """Share clocks, draws and denominators. Multiply at most eight strata at once."""
-    draws = blocks.DRAWS if primary else DRAWS
+    draws = blocks.DRAWS if primary else risk_draws
     week, slots, matrix = c.pool.stratified(axis, draws=draws)
     labels = known[:, 2]
     wk, loc = week[labels], slots[labels]
@@ -191,7 +205,9 @@ def _intervals(axis, known, periods, groups, q, controls, *, primary):
                 for i, k in enumerate(controls):
                     if primary or rows[k]["supported"]:
                         rows[k]["confidence"] = {
-                            m: _bounds(sample, totals, 1 + 2 * i + j, primary)
+                            m: _bounds(
+                                sample, totals, 1 + 2 * i + j, primary, family=family
+                            )
                             for j, m in enumerate(METRICS)
                         }
             pending.clear()
@@ -224,7 +240,8 @@ def _intervals(axis, known, periods, groups, q, controls, *, primary):
     return output
 
 
-def _risk(records):
+def _risk(records, *, family=FAMILY, draws=DRAWS):
+    alpha = 0.05 / family
     tests, worst = [], {}
     for page, groups in records.items():
         worst[page] = {}
@@ -238,7 +255,7 @@ def _risk(records):
             worst[page][loss] = max(resolved)[1] if resolved else None
     n = len(tests)
     need(
-        n <= 4 * 57 * 2 * 2 and 1 / (DRAWS + 1) <= ALPHA / n, "MATCHED_HOLM_RESOLUTION"
+        n <= 4 * 57 * 2 * 2 and 1 / (draws + 1) <= alpha / n, "MATCHED_HOLM_RESOLUTION"
     )
     adjusted = blocks.holm([item["p_worse"] if item else 1.0 for *_, item in tests])
     harm, unresolved = [], 0
@@ -247,12 +264,12 @@ def _risk(records):
             unresolved += 1
             continue
         item["holm"] = value
-        if value <= ALPHA and item["point"] > 0:
+        if value <= alpha and item["point"] > 0:
             harm.append([page, group, loss])
     return dict(
         family=n,
-        alpha=ALPHA,
-        draws=DRAWS,
+        alpha=alpha,
+        draws=draws,
         unresolved=unresolved,
         harm=harm,
         worst=worst,
@@ -273,7 +290,7 @@ def _limits(x):
     )
 
 
-def _decision(windows, contrasts, risk, controls, active):
+def _decision(windows, contrasts, risk, controls, active, *, family=FAMILY):
     years = c.YEARS[1:] if active else c.YEARS
     pool = "active" if active else "pooled"
 
@@ -301,7 +318,13 @@ def _decision(windows, contrasts, risk, controls, active):
             obj = pair[pool][loss]
             if obj and obj["point"] >= 0:
                 failed.append(pool + "_" + loss)
-        if pair[pool]["logloss"] and pair[pool]["logloss"]["upper995"] >= 0:
+        if (
+            pair[pool]["logloss"]
+            and pair[pool]["logloss"][
+                "upper995" if family == FAMILY else "upper_adjusted"
+            ]
+            >= 0
+        ):
             uncertain.append("adjusted_upper")
         wins = [
             y for y in years if pair[y]["logloss"] and pair[y]["logloss"]["point"] < 0
@@ -331,18 +354,30 @@ def _decision(windows, contrasts, risk, controls, active):
         eligible_for_followup=combined["status"] == "PASS",
         development_authorized=False,
         independent_confirmation=False,
-        family_size=FAMILY,
-        upper_percentile=1 - ALPHA,
+        family_size=family,
+        upper_percentile=1 - 0.05 / family,
     )
 
 
-def compare(book, forecasts, baseline, reference, prior, groups, *, active=False):
+def compare(
+    book,
+    forecasts,
+    baseline,
+    reference,
+    prior,
+    groups,
+    *,
+    active=False,
+    family=FAMILY,
+    draws=DRAWS,
+):
     """Compare aligned 2022-24 TRAIN rows only. The caller authenticates all frozen files."""
     need(
         isinstance(active, bool)
         and (blocks.DRAWS, blocks.SEED, blocks.BLOCK) == (10000, 20261221, 4),
         "MATCHED_PROTOCOL",
     )
+    locked = protocol(family=family, draws=draws)
     q = dict(trial=forecasts, baseline=baseline, T1=reference, prior=prior)
     _validate(book, q, groups)
     years, t = book["year"], book["issue"]
@@ -367,7 +402,9 @@ def compare(book, forecasts, baseline, reference, prior, groups, *, active=False
     )
     windows = {k: _page(book, q, v, weeks, True) for k, v in periods.items()}
     args = axis, book["mask"], periods
-    contrasts = _intervals(*args, {"all": groups["all"]}, q, controls, primary=True)
+    contrasts = _intervals(
+        *args, {"all": groups["all"]}, q, controls, primary=True, family=family
+    )
     for key in controls:
         for label, row in contrasts["trial_vs_" + key].items():
             page = windows[label]["models"]
@@ -380,13 +417,19 @@ def compare(book, forecasts, baseline, reference, prior, groups, *, active=False
                 ),
                 "MATCHED_PAIRED",
             )
-    risk = _risk(_intervals(*args, groups, q, controls, primary=False))
+    risk = _risk(
+        _intervals(
+            *args, groups, q, controls, primary=False, family=family, risk_draws=draws
+        ),
+        family=family,
+        draws=draws,
+    )
     return dict(
-        protocol=protocol(),
+        protocol=locked,
         active=active,
         windows=windows,
         months=months,
         contrasts=contrasts,
         robustness=risk,
-        decision=_decision(windows, contrasts, risk, controls, active),
+        decision=_decision(windows, contrasts, risk, controls, active, family=family),
     )

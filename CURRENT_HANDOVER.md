@@ -22,6 +22,13 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Fem nye spor registrert 25.12.** [Låst plan](docs/NATIVE_M5_HYBRID_FAIR_V1.md).
+Se `direction_program.hybrid_fair_v1` og eksakt siste terminal i policy.
+Først råpriskontroll FXAUDIT. Krev FOUNDATION_ONLY før TS2Vec INITIAL,
+WARM og COLD. Deretter original arkitektur før alle avledede kontroller.
+Ny engangsplan og vertskontroll per rolle. Kun TRAIN. Ingen oppskalering.
+Tidligere studier er avsluttet og beholdes som kontroller.
+
 **Fire spor avsluttet 25.12 kl. 15.06 UTC.** [Vurdering](docs/NATIVE_M5_HYBRID_MATCHED_RESULTS_V1.md),
 [måletabeller](docs/NATIVE_M5_HYBRID_MATCHED_TABLES_V1.md) og
 [låst plan](docs/NATIVE_M5_HYBRID_MATCHED_V1.md). Kilde `8e2593825`.
