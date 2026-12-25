@@ -138,7 +138,7 @@ def objective(beta, x, y, weight, offset, ridge):
     )
 
 
-def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False, unit_ridge=False):
+def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False, unit_ridge=False, reference_ridge=None):
     need(
         x.ndim == 2
         and len(x) == len(y) > x.shape[1]
@@ -159,6 +159,9 @@ def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False, unit_ridge=False)
     need(type(unit_ridge) is bool, "RESIDUAL_RIDGE_MODE")
     curvature = pc.objective(beta, x, y, np.ones_like(weight), offset)[2] if unit_ridge else initial[2]
     ridge = float(np.trace(curvature) / len(beta))
+    if reference_ridge is not None:
+        need(not unit_ridge and type(reference_ridge) is float, "RESIDUAL_REFERENCE_RIDGE")
+        ridge = reference_ridge
     need(np.isfinite(ridge) and ridge > 0, "RESIDUAL_CURVATURE")
     need(type(backtrack) is bool, "RESIDUAL_BACKTRACK")
     losses, changes = [], []
@@ -166,7 +169,7 @@ def fit(x, y, weight, offset, *, steps=STEPS, backtrack=False, unit_ridge=False)
     def evaluate(candidate, *, start=False):
         need(np.isfinite(candidate).all(), "RESIDUAL_DESCENT")
         if start:
-            # Reuse the zero-start derivatives that fixed the ridge.
+            # Reuse the zero-start derivatives with the locked penalty.
             value, grad, H = initial
             H = H + ridge * np.eye(len(candidate))
         else:

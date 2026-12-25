@@ -1,0 +1,46 @@
+"""Matched IREAD recheck control. Synthetic exercise of both scoring paths."""
+import numpy as np
+import pytest
+from gx1.audit import native_m5_post_hit_recheck_fit_v1 as j
+
+
+def test_only_likelihood_rows_change():
+    rng = np.random.default_rng(33)
+    x = rng.normal(size=(900, 128)).astype(np.float32)
+    y = rng.choice([-1, 0, 1], len(x))
+    hit = np.where(x[:, 0] > -.25, np.sign(x[:, 1]), 0)
+    ctrl, info = j.ir.fit(x, y)
+    same, t = j.fit(x, y, np.ones_like(hit), ctrl, info)
+    assert j.w.digest(same) == j.w.digest(ctrl)
+    ck, trace = j.fit(x, y, hit, ctrl, info)
+    assert info["ridge"] == t["ridge"] == trace["ridge"]
+    assert trace["rows"] == ((hit != 0) & (y >= 0)).sum()
+    assert all(np.array_equal(ck[k], ctrl[k]) for k in ("mu", "sd", "prior"))
+    assert not np.array_equal(ck["beta"], ctrl["beta"])
+    use = (hit != 0) & (y >= 0)
+    z = (x[use] - ctrl["mu"]) / ctrl["sd"]
+    pred = j.ir.predict(x[use], ck)
+    g = z.T @ (1 / (1 + np.exp(-pred)) - y[use]) / len(z)
+    assert abs(g + info["ridge"] * ck["beta"]).max() < 1e-9
+    with pytest.raises(ValueError, match="RFIT_REFERENCE"):
+        j.fit(x, y, hit, ctrl, dict(info, ridge=1.1 * info["ridge"]))
+    with pytest.raises(ValueError, match="RFIT_SAME_START"):
+        j.fit(x, y, hit, dict(ctrl, mu=ck["mu"]+.01), info)
+
+
+def test_scopes_are_distinct_and_errors_paired():
+    n = 26 * 80
+    rng = np.random.default_rng(44)
+    first = rng.choice([-1, 1], n)
+    weeks = np.arange(n) // 80
+    ok = np.ones(n, bool)
+    d = dict(first=first, net=rng.choice([-1, 1], n), shared=rng.normal(size=n),
+             trial=first * .4, known=ok, valid=np.arange(n)%3 != 1, prior=np.full(n, .5),
+             weeks=weeks, slots=weeks, hour=np.full(n, np.nan), issue=weeks)
+    v = j.vector_losses(d)
+    assert v["all_brier"][0].all() and v["recheck_error"][0].sum() == d["valid"].sum()
+    for weights in (None, np.ones((25, 26))):
+        out = j.report(d, ok, weights)
+        assert out["all"]["trial"]["correct"] == n
+        assert out["trial"]["correct"] == d["valid"].sum()
+        assert out["trial"]["change_hits"] + out["trial"]["continuation_hits"] == d["valid"].sum()

@@ -23,12 +23,17 @@ ROLL, ROLL_CK = "rread", "ROLLING_READOUT.npz"
 H1READ = "h1read"
 H1CAL, CAL_CK = "h1cal", "H1_CALIBRATION.npz"
 INDICATOR, INDICATOR_CK = "iread", "INDICATOR_FIRST.npz"
+RECHECK, RECHECK_CK = "rfit", "RECHECK_FIT.npz"
 STEPS = 12
 SCALES = state.native.TIMEFRAMES
 TASKS = ("activity", "side", "turn")
 
 
 def recipe(role=ROLE):
+    if role == RECHECK:
+        from gx1.audit import native_m5_post_hit_recheck_fit_v1 as recheck_fit
+
+        return recheck_fit.recipe()
     if role == INDICATOR:
         from gx1.audit import native_m5_post_hit_indicator_first_v1 as indicators
 
@@ -243,6 +248,10 @@ def make(role=ROLE):
         from gx1.audit import native_m5_post_hit_indicator_first_v1 as indicators
 
         source = indicators.sources
+    if role == RECHECK:
+        from gx1.audit import native_m5_post_hit_recheck_fit_v1 as recheck_fit
+
+        source = recheck_fit.sources
     lane, old, inputs, evidence = source(read(ref(h.POLICY)), ctx)
     return dict(
         schema="gx1_state_readout_v1",
@@ -270,6 +279,7 @@ def make(role=ROLE):
                 H1READ: ROLL_CK,
                 H1CAL: CAL_CK,
                 INDICATOR: INDICATOR_CK,
+                RECHECK: RECHECK_CK,
             }[role]
         ],
         **(
@@ -278,6 +288,7 @@ def make(role=ROLE):
             else {}
         ),
         folds=old["folds"],
+        **({k: old[k] for k in ("axes", "iread_result", "recheck_result")} if role == RECHECK else {}),
         **(
             {k: old[k] for k in ("snapshot", "axes", "hidden_result", "split_result", "frozen_targets")}
             if role == INDICATOR else {}
@@ -289,9 +300,9 @@ def make(role=ROLE):
         ),
         **(
             {k: old[k] for k in ("state_certificate", "train_rows")}
-            if role not in (PRICE, MOVE, ROLL, H1READ, H1CAL, INDICATOR)
+            if role not in (PRICE, MOVE, ROLL, H1READ, H1CAL, INDICATOR, RECHECK)
             else {k: old[k] for k in ("source_spec", "source_metadata")}
-            if role in (MOVE, ROLL, H1READ, H1CAL, INDICATOR)
+            if role in (MOVE, ROLL, H1READ, H1CAL, INDICATOR, RECHECK)
             else {}
         ),
         trajectory=dict(recipe=config, evaluation=q["evaluation"]),

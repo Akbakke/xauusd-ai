@@ -26075,7 +26075,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
+      "next_action": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26202,7 +26202,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
+        "current_milestone": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -27172,6 +27172,23 @@
             "restore_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_RESTORE_20261221_001/RESULT.json",
               "sha256": "0e6260d9476fb3705e13548cd2df35de3192a159333cb6fd50ea91623bdf47de"
+            },
+            "rfit_gate": {
+              "change": "Restrict mean logistic loss to eligible unique rechecks with resolved first direction. Reuse the 128 frozen chronological coordinates, all-issue fit normalization, prior log odds and exact ridge from the original control. Verify independently on all fit firsts. Zero start, 12 Newton steps with identical line search per year. Three fits. No sequence updates. Save and read back before later labels.",
+              "clock": "Within each half start with no pending origins. Each origin stays open for at most 12 consecutive M5 bars until its first crossing of 0.75 closed H1 ATR14 from its own close. Stop at gaps. At j count each close once. All new first hits must agree, any simultaneous or conflicting hits unresolved. Never require later observations to admit j.",
+              "extra": "Conjunction. Also require later pooled and 2024 paired 95 percent lower limits above zero for accuracy and side-specific AUC gains vs IREAD, upper limits below zero for Brier and log loss deltas. No UP, DOWN, change or continuation recall loss vs IREAD. Improve both losses and both conditional AUCs vs IREAD and beat previous-side prior on both losses and AUC 0.5 on both sides simultaneously in one earlier year. On all M5 firsts require no worse Brier, log loss, accuracy or AUC vs control pooled and 2024.",
+              "fit_rows": {
+                "2022": 3041,
+                "2023": 3029,
+                "2024": 3064
+              },
+              "gate": "Conjunction. Each prior side needs >=100 of each outcome over >=8 weeks per outcome in each year. Pooled and 2024 require both side AUC lower bounds above 0.5, both probability losses below the fit reference with upper bounds below zero, paired accuracy lower bounds above zero versus both sign controls. No loss of UP or DOWN recall versus either on matched rows. Both AUC and loss point improvements jointly in at least one earlier year. Missing support unresolved. At most descriptive on reused TRAIN.",
+              "reference": "Use original IREAD control logits and IRECHECK conditional prior, continuation and trailing hour on identical rows. All 106901 later issues remain, with 41637 unique firsts, 16248 agreed clocks and 9644 resolved rechecks.",
+              "role": "rfit",
+              "scope": "RFIT 001. Does learning only at observed first passages improve the next hour after a hit? Reused TRAIN 2022-24 only. No DEV, TEST, model selection, threshold changes, additional fits, trading or scaling.",
+              "split": "2022, 2023, 2024 separately. Fit only unique firsts with issue plus 24h strictly before July 1 UTC. Predict July to December through the original cutoff before producing their labels. No pooling across years for learning.",
+              "target": "New hour after j with its own scale. Report all clocks. Score UP-first only when uniquely ordered on complete future hours. Zero score is a miss. Report changes, continuations, both prior sides, months and the 50 fixed groups. Labels are never inputs to the clock.",
+              "uncertainty": "At issue time, paired 4-week moving blocks within each year, seed 20261221. 10000 common draws for intervals. Single Holm family at 5 percent on higher Brier, log loss and direction error vs frozen control across 50 fixed groups x 4 windows x all and rechecks. 1000000 draws including original 10000. Unsupported or empty cells remain as p=1. Any adjusted worsening stops. Show weakest covered cells. A pass would be exploratory TRAIN evidence only."
             },
             "rolling_hour_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_ROLLING_HOUR_20261223_001/RESULT.json",
@@ -99350,7 +99367,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
+    "next_action": "Qualify RFIT 001 on matched frozen IREAD control. Then audit T75 hybrid TRAIN windows and independent annual prefixes. One admission at a time, no DEV selection or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {

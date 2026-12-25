@@ -1723,7 +1723,30 @@ def irecheck_boot():
     return BootContext(IRECHECK, IRECHECK_PARENT, previous, IRECHECK.lower())
 
 
+RFIT = "M5_FIRST_PASSAGE_RFIT_20261225_001"
+RFIT_PARENT = dict(path=str(EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001" / "TERMINAL.json"),
+                   sha256="e65a1b401bb6660d2d1d8d0d0a25163a108deac53c71d3a317ecee0a51e17401")
+
+
+def recheck_fit_boot():
+    origin = irecheck_boot()
+    t = host.read(RFIT_PARENT)
+    p = host.read(t["plan"], EVIDENCE / "M5_FIRST_PASSAGE_POST_HIT_HIT_LAG_20261225_001_PLAN.json")
+    previous = host.file_ref(origin.post_path)
+    proof = host.read(previous)
+    dispatch = host.file_ref(origin.dispatch_path)
+    need(t["status"] == "COMPLETE" and t["exit_code"] == t["remaining_invocations"] == 0
+         and t["source_unchanged"] and not t["test_data_used"] and not t["relaunch_allowed"]
+         and p["reboot"] == previous and p["expected_boot"] == proof["after"]
+         and proof["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED" and proof["name"] == IRECHECK
+         and proof["dispatch"] == dispatch and proof["after"]["physical_windows_boot_id"] == 115
+         and not proof["TEST_authorized"], "RFIT_PREDECESSOR")
+    return BootContext(RFIT, RFIT_PARENT, previous, RFIT.lower(), dict(observation=previous, dispatch=dispatch))
+
+
 def passage_boot(name):
+    if name == RFIT:
+        return recheck_fit_boot()
     if name == IRECHECK:
         return irecheck_boot()
     if name == IREAD:
@@ -1867,7 +1890,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1889,7 +1912,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

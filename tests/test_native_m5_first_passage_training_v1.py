@@ -134,7 +134,7 @@ def test_binding(role):
         relaunch_allowed=False,
         execution_authorized=True,
         training_authorized=True,
-        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r"),
+        research_fit_authorized=role in ("scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r"),
         TEST_authorized=False,
     )
     x = dict(

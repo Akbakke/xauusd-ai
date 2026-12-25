@@ -22,6 +22,14 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Pågående oppdrag 25.12, lokal hybrid.** Første uferdige kontroll
+er RFIT 001, 40 945 mot 9 134 tidligere entydige førstetreff.
+Kontrollens tre prognosevektorer må gjenskapes før spesialisten.
+Samme prior, normalisering, faktiske ridge og 12 Newton-steg.
+Se `rfit_gate`. Deretter eget T75-årsregnskap, kvalifisering av
+fryste prefikser og T1, TS2Vec, MultiRocket og HYDRA. Hvert steg
+krever egen kontroll. Ingen ny DEV før låst kvalifisert kandidat.
+
 **HIT_LAG 001 avslått og lukket.** Kilde `34f539153`.
 Se `post_hit_hit_lag`, `hit_lag_gate` og `hit_lag_evidence`.
 Ingen aktiv eller klargjort jobb. Engangsplanen er brukt.

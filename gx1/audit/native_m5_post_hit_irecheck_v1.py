@@ -291,9 +291,15 @@ def collect(p, guard, *, with_held=False, with_change=False, with_lag=False):
         need(score.scored.check.decade.year_axis(y, rows, issue) == p["axes"][y], "IRECHECK_AXIS")
         gap = ir.predict(cache["hidden"], {k[len(tag):]: v for k, v in ck.items() if k.startswith(tag)})
         predictions[y] = rows, issue, gap
-    frozen = ir.w.digest({y: v[-1] for y, v in predictions.items()})
     t, prices, m5 = score.hour.moves.size_source(p, guard)
     scale = ir.first.scale.checked_h1(t, prices)
+    return replay(p, guard, prior, predictions, t, prices, m5, scale,
+                  with_held=with_held, with_change=with_change, with_lag=with_lag)
+
+
+def replay(p, guard, prior, predictions, t, prices, m5, scale, *,
+           with_held=False, with_change=False, with_lag=False, with_state=False):
+    frozen = ir.w.digest({y: v[-1] for y, v in predictions.items()})
     groups, folds, audit = {}, [], {}
     for y, (rows, issue, gaps) in predictions.items():
         entry = p["folds"][y]
@@ -350,6 +356,8 @@ def collect(p, guard, *, with_held=False, with_change=False, with_lag=False):
             folds[-1]["change"] = delta
         if with_lag:
             folds[-1]["elapsed"] = lag
+        if with_state:
+            folds[-1]["state"] = np.where(z["seen"].all(1), z["state"], -1)[later]
         cuts = read(entry["plan"])
         groups[y] = {k: m[later] for k, m in blocks.masks(d, cuts["cuts"], cuts["limits"])}
         need(len(groups[y]) == 50 and groups[y]["all"].all() and
