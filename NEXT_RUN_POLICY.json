@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
-        "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
+        "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
       },
       "latest_terminal_evidence_gaps": [
-        "FAIL. No rank improvement after positive hours. More both-correct reversals but fewer both-correct continuations and 228 fewer correct firsts overall. No out-of-sample or economic claim."
+        "FAIL. Frozen got 4922 versus 4955 carry. Within previous side rank intervals include chance pooled and in 2024. Conditional reference Brier beaten in 7 of 18 months. No independent or economic confirmation."
       ],
-      "latest_terminal_evidence_scope": "Frozen IREAD control conditional ranking within each prior-hour sign on the original later TRAIN clocks. No fitting or selection.",
+      "latest_terminal_evidence_scope": "IRECHECK 001. Distinct causal rechecks following observed first hits at 0.75 H1 ATR14 on July-December TRAIN 2022-24. Frozen IREAD control only.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_iread_sign",
+      "latest_terminal_role": "paired_passage_post_hit_irecheck",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -16927,6 +16927,55 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_irecheck_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/CLAIM.json",
+          "sha256": "9255ac06629eb93f943d089f1810021a40fb5262661707676d9d33d1e38e4c2d"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_FINAL.receipt.json",
+          "sha256": "6ee3164ecc345220c19c3f9b21ea1937cba4af21a8153e1b4ca7afa39887d55c"
+        },
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_HOST_SCOPE.json",
+          "sha256": "d8e5c921484c01763a2475717a47733d6c6899194068d0b1bcdd680f63b36755"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PLAN.json",
+          "sha256": "4a72336a641561732d2d485385a3e7e40d4cdb9eb9a1d5bbeff0713bf56a050e"
+        },
+        "postboot_proof": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+          "sha256": "7abc2ae756326a774873f36f7d51c9af7f6a33b55a3e90b93604513b02b394f6"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PREFLIGHT.json",
+          "sha256": "19fc75d631bf05354006f5984ac66a00aa2ceb4cc76b924e451112f544ed7093"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "2ed61f90d907b5f5c107b432a4b88901d8989c6a9236c81864a4aec5bab95f11"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/RESULT.json",
+          "sha256": "e4314530f50904451491a471ebb4f55b9124268e47f51b7096d2fde58eea2f53"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE.receipt.json",
+          "sha256": "4cc067ccd98e7a609fd459e7be7f129bdc3a4967eb1d29d4a846f6151dea8845"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
+          "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_labels_20261221_001": {
         "TEST_authorized": false,
         "claim": {
@@ -25784,7 +25833,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
+      "next_action": "Prebind one same-clock diagnostic of closing price holding the observed hit level versus moving back inside. No fit, selection, relaunch, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25866,7 +25915,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T06:16:12.239083+00:00",
+      "observed_utc": "2026-12-25T06:54:56.381762+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -25911,7 +25960,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
+        "current_milestone": "Prebind one same-clock diagnostic of closing price holding the observed hit level versus moving back inside. No fit, selection, relaunch, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26709,6 +26758,10 @@
               "replay": "Use only the original 128 hidden coordinates and IREAD control checkpoint. Verify all 18 monthly and three annual calls, ties, hits and rank metrics, H1 hashes, four windows and all matched pair counts including distinct clocks. Exact counts, probability and AUC tolerance 1e-12. Produce all scores before labels.",
               "sample": "Same later TRAIN issues July through December 2022-24. 0.75 closed H1 ATR14. Replay 41637 unique firsts and 41194 on matched histories. Zero return remains a miss in sign comparisons and is separate for conditional ranking. No new fits, filters, cutoffs or model selection.",
               "uncertainty": "Resample the same four-week blocks within years 10000 times with seed 20261221. AUC includes half credit for tied scores. Retain months and all 50 prespecified groups descriptively. No claim conditional on magnitude or other variables."
+            },
+            "irecheck_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/RESULT.json",
+              "sha256": "e4314530f50904451491a471ebb4f55b9124268e47f51b7096d2fde58eea2f53"
             },
             "irecheck_gate": {
               "clock": "Within each half start with no pending origins. Each origin stays open for at most 12 consecutive M5 bars until its first crossing of 0.75 closed H1 ATR14 from its own close. Stop at gaps. At j count each close once. All new first hits must agree, any simultaneous or conflicting hits unresolved. Never require later observations to admit j.",
@@ -81865,6 +81918,502 @@
               }
             }
           },
+          "post_hit_irecheck": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/CLAIM.json",
+              "sha256": "9255ac06629eb93f943d089f1810021a40fb5262661707676d9d33d1e38e4c2d"
+            },
+            "coverage": {
+              "2022": {
+                "clock_sha256": "cacee4a97fc230c431d52a1b9f2f4dd4fb13b591c465902df31dd360f9091668",
+                "fit": {
+                  "agreed": 5113,
+                  "already_hit_before_missing": 63,
+                  "ambiguous": 5,
+                  "complete_origins": 13780,
+                  "conflict": 9,
+                  "distinct": 5129,
+                  "incomplete": 63,
+                  "neither": 2004,
+                  "origins": 13843,
+                  "repeats": 8640,
+                  "rows": 34890,
+                  "scored": 3041,
+                  "simultaneous": 7
+                },
+                "later": {
+                  "agreed": 5394,
+                  "already_hit_before_missing": 30,
+                  "ambiguous": 12,
+                  "complete_origins": 14097,
+                  "conflict": 8,
+                  "distinct": 5418,
+                  "incomplete": 24,
+                  "neither": 2159,
+                  "origins": 14127,
+                  "repeats": 8630,
+                  "rows": 35715,
+                  "scored": 3199,
+                  "simultaneous": 16
+                },
+                "prior": {
+                  "down": {
+                    "n": 1511,
+                    "p": 0.4811383189940437,
+                    "up": 727
+                  },
+                  "up": {
+                    "n": 1530,
+                    "p": 0.5130718954248366,
+                    "up": 785
+                  }
+                }
+              },
+              "2023": {
+                "clock_sha256": "59c19bd0fcc58503341e0c2789a569cbf008a6c8750818fb943c041a86cf9256",
+                "fit": {
+                  "agreed": 5138,
+                  "already_hit_before_missing": 46,
+                  "ambiguous": 16,
+                  "complete_origins": 13595,
+                  "conflict": 10,
+                  "distinct": 5160,
+                  "incomplete": 24,
+                  "neither": 2069,
+                  "origins": 13641,
+                  "repeats": 8389,
+                  "rows": 34957,
+                  "scored": 3029,
+                  "simultaneous": 12
+                },
+                "later": {
+                  "agreed": 5161,
+                  "already_hit_before_missing": 27,
+                  "ambiguous": 29,
+                  "complete_origins": 13383,
+                  "conflict": 12,
+                  "distinct": 5198,
+                  "incomplete": 23,
+                  "neither": 2014,
+                  "origins": 13410,
+                  "repeats": 8068,
+                  "rows": 35474,
+                  "scored": 3095,
+                  "simultaneous": 25
+                },
+                "prior": {
+                  "down": {
+                    "n": 1514,
+                    "p": 0.45772787318361957,
+                    "up": 693
+                  },
+                  "up": {
+                    "n": 1515,
+                    "p": 0.5227722772277228,
+                    "up": 792
+                  }
+                }
+              },
+              "2024": {
+                "clock_sha256": "7b2c874042cc850f4099023fc69db281591e4cb03ff234f7e3d7602e21eb56bc",
+                "fit": {
+                  "agreed": 5097,
+                  "already_hit_before_missing": 46,
+                  "ambiguous": 21,
+                  "complete_origins": 13718,
+                  "conflict": 8,
+                  "distinct": 5121,
+                  "incomplete": 42,
+                  "neither": 1970,
+                  "origins": 13764,
+                  "repeats": 8556,
+                  "rows": 35208,
+                  "scored": 3064,
+                  "simultaneous": 16
+                },
+                "later": {
+                  "agreed": 5693,
+                  "already_hit_before_missing": 57,
+                  "ambiguous": 14,
+                  "complete_origins": 14335,
+                  "conflict": 8,
+                  "distinct": 5713,
+                  "incomplete": 38,
+                  "neither": 2291,
+                  "origins": 14392,
+                  "repeats": 8600,
+                  "rows": 35712,
+                  "scored": 3350,
+                  "simultaneous": 12
+                },
+                "prior": {
+                  "down": {
+                    "n": 1526,
+                    "p": 0.4639580602883355,
+                    "up": 708
+                  },
+                  "up": {
+                    "n": 1538,
+                    "p": 0.5188556566970091,
+                    "up": 798
+                  }
+                }
+              }
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_auc_down",
+                "2024_auc_up",
+                "2024_brier",
+                "2024_carry",
+                "2024_carry_down",
+                "2024_hour",
+                "2024_hour_down",
+                "2024_log_loss",
+                "earlier",
+                "pooled_auc_down",
+                "pooled_auc_up",
+                "pooled_brier",
+                "pooled_carry",
+                "pooled_carry_up",
+                "pooled_hour",
+                "pooled_hour_up",
+                "pooled_log_loss"
+              ]
+            },
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_FINAL.receipt.json",
+              "sha256": "6ee3164ecc345220c19c3f9b21ea1937cba4af21a8153e1b4ca7afa39887d55c"
+            },
+            "final_members": 5,
+            "frozen_sha256": "94de8d85d376db53829742d150966b50e4faba7ad498c2ad28957df3f36e2643",
+            "holm": {
+              "estimable": 162,
+              "family": 400,
+              "worsening": []
+            },
+            "host_scope": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_HOST_SCOPE.json",
+              "sha256": "d8e5c921484c01763a2475717a47733d6c6899194068d0b1bcdd680f63b36755"
+            },
+            "months": 18,
+            "optimizer_updates": 0,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PLAN.json",
+              "sha256": "4a72336a641561732d2d485385a3e7e40d4cdb9eb9a1d5bbeff0713bf56a050e"
+            },
+            "postboot_proof": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+              "sha256": "7abc2ae756326a774873f36f7d51c9af7f6a33b55a3e90b93604513b02b394f6"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PREFLIGHT.json",
+              "sha256": "19fc75d631bf05354006f5984ac66a00aa2ceb4cc76b924e451112f544ed7093"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "2ed61f90d907b5f5c107b432a4b88901d8989c6a9236c81864a4aec5bab95f11"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/RESULT.json",
+              "sha256": "e4314530f50904451491a471ebb4f55b9124268e47f51b7096d2fde58eea2f53"
+            },
+            "scope": "IRECHECK 001. Distinct causal rechecks following observed first hits at 0.75 H1 ATR14 on July-December TRAIN 2022-24. Frozen IREAD control only.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE.receipt.json",
+              "sha256": "4cc067ccd98e7a609fd459e7be7f129bdc3a4967eb1d29d4a846f6151dea8845"
+            },
+            "source_commit": "a6cf5c916c8eb3f5a3c6d342c6a9fd1b7f4ba744",
+            "source_members": 524,
+            "stop": "FAIL. Frozen got 4922 versus 4955 carry. Within previous side rank intervals include chance pooled and in 2024. Conditional reference Brier beaten in 7 of 18 months. No independent or economic confirmation.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
+              "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
+            },
+            "test_data_used": false,
+            "wall_seconds": 27.50208564399999,
+            "windows": {
+              "2022": {
+                "auc": 0.5111505113826915,
+                "brier": 0.25022094324483646,
+                "carry": {
+                  "delta": {
+                    "hi": 0.019537241964894682,
+                    "lo": -0.03807421640591069,
+                    "p_worse": null,
+                    "point": -0.011878712097530478,
+                    "upper95": 0.014758696605889377
+                  },
+                  "down": {
+                    "correct": 961,
+                    "n": 1606,
+                    "reference": 835
+                  },
+                  "lost": 783,
+                  "n": 3199,
+                  "net": 1661,
+                  "shared": 1623,
+                  "supported": true,
+                  "up": {
+                    "correct": 662,
+                    "n": 1593,
+                    "reference": 826
+                  },
+                  "weeks": 27,
+                  "won": 745
+                },
+                "change_hits": 745,
+                "continuation_hits": 878,
+                "continuations": 1661,
+                "correct": 1623,
+                "fit_brier": 0.24963778377070614,
+                "fit_log_loss": 0.6924225770604657,
+                "hour": {
+                  "delta": {
+                    "hi": 0.019214286482181937,
+                    "lo": -0.02484862897151943,
+                    "p_worse": null,
+                    "point": -0.004700720777185835,
+                    "upper95": 0.015500154170306786
+                  },
+                  "down": {
+                    "correct": 957,
+                    "n": 1602,
+                    "reference": 796
+                  },
+                  "lost": 783,
+                  "n": 3191,
+                  "net": 1634,
+                  "shared": 1619,
+                  "supported": true,
+                  "up": {
+                    "correct": 662,
+                    "n": 1589,
+                    "reference": 838
+                  },
+                  "weeks": 27,
+                  "won": 768
+                },
+                "issued": 5394,
+                "log_loss": 0.6935834697706886,
+                "n": 3199,
+                "recall_down": 0.5983810709838107,
+                "recall_up": 0.4155681104833647,
+                "up": 1593,
+                "up_calls": 1307
+              },
+              "2023": {
+                "auc": 0.4999064516614018,
+                "brier": 0.25138011840926044,
+                "carry": {
+                  "delta": {
+                    "hi": 0.02492144502147795,
+                    "lo": -0.015820550817655737,
+                    "p_worse": null,
+                    "point": 0.003554119547657512,
+                    "upper95": 0.021365037130963948
+                  },
+                  "down": {
+                    "correct": 1081,
+                    "n": 1564,
+                    "reference": 803
+                  },
+                  "lost": 646,
+                  "n": 3095,
+                  "net": 1556,
+                  "shared": 1567,
+                  "supported": true,
+                  "up": {
+                    "correct": 486,
+                    "n": 1531,
+                    "reference": 753
+                  },
+                  "weeks": 26,
+                  "won": 657
+                },
+                "change_hits": 657,
+                "continuation_hits": 910,
+                "continuations": 1556,
+                "correct": 1567,
+                "fit_brier": 0.2508838903530471,
+                "fit_log_loss": 0.6949204913593426,
+                "hour": {
+                  "delta": {
+                    "hi": 0.035628075143100714,
+                    "lo": -0.01545477975632615,
+                    "p_worse": null,
+                    "point": 0.008774780630484237,
+                    "upper95": 0.031168183543765257
+                  },
+                  "down": {
+                    "correct": 1080,
+                    "n": 1557,
+                    "reference": 794
+                  },
+                  "lost": 677,
+                  "n": 3077,
+                  "net": 1532,
+                  "shared": 1559,
+                  "supported": true,
+                  "up": {
+                    "correct": 479,
+                    "n": 1520,
+                    "reference": 738
+                  },
+                  "weeks": 26,
+                  "won": 704
+                },
+                "issued": 5161,
+                "log_loss": 0.6959360032446565,
+                "n": 3095,
+                "recall_down": 0.6911764705882353,
+                "recall_up": 0.31743958197256694,
+                "up": 1531,
+                "up_calls": 969
+              },
+              "2024": {
+                "auc": 0.529753893619084,
+                "brier": 0.24968263792663897,
+                "carry": {
+                  "delta": {
+                    "hi": 0.013325539656254623,
+                    "lo": -0.015576888032697264,
+                    "p_worse": null,
+                    "point": -0.001791044776119403,
+                    "upper95": 0.01087583114730878
+                  },
+                  "down": {
+                    "correct": 784,
+                    "n": 1678,
+                    "reference": 883
+                  },
+                  "lost": 448,
+                  "n": 3350,
+                  "net": 1738,
+                  "shared": 1732,
+                  "supported": true,
+                  "up": {
+                    "correct": 948,
+                    "n": 1672,
+                    "reference": 855
+                  },
+                  "weeks": 27,
+                  "won": 442
+                },
+                "change_hits": 442,
+                "continuation_hits": 1290,
+                "continuations": 1738,
+                "correct": 1732,
+                "fit_brier": 0.2497865262808205,
+                "fit_log_loss": 0.6927211316801624,
+                "hour": {
+                  "delta": {
+                    "hi": 0.015188480660471213,
+                    "lo": -0.02122487640291478,
+                    "p_worse": null,
+                    "point": -0.003290457672749028,
+                    "upper95": 0.011877516919408193
+                  },
+                  "down": {
+                    "correct": 781,
+                    "n": 1674,
+                    "reference": 900
+                  },
+                  "lost": 427,
+                  "n": 3343,
+                  "net": 1738,
+                  "shared": 1727,
+                  "supported": true,
+                  "up": {
+                    "correct": 946,
+                    "n": 1669,
+                    "reference": 838
+                  },
+                  "weeks": 27,
+                  "won": 416
+                },
+                "issued": 5693,
+                "log_loss": 0.6925151850481073,
+                "n": 3350,
+                "recall_down": 0.46722288438617404,
+                "recall_up": 0.5669856459330144,
+                "up": 1672,
+                "up_calls": 1842
+              },
+              "pooled": {
+                "auc": 0.5159490719714174,
+                "brier": 0.25040596235702334,
+                "carry": {
+                  "delta": {
+                    "hi": 0.010149674375981185,
+                    "lo": -0.01511265079471391,
+                    "p_worse": null,
+                    "point": -0.0034218166735794277,
+                    "upper95": 0.008007204665036757
+                  },
+                  "down": {
+                    "correct": 2826,
+                    "n": 4848,
+                    "reference": 2521
+                  },
+                  "lost": 1877,
+                  "n": 9644,
+                  "net": 4955,
+                  "shared": 4922,
+                  "supported": true,
+                  "up": {
+                    "correct": 2096,
+                    "n": 4796,
+                    "reference": 2434
+                  },
+                  "weeks": 80,
+                  "won": 1844
+                },
+                "change_hits": 1844,
+                "continuation_hits": 3078,
+                "continuations": 4955,
+                "correct": 4922,
+                "fit_brier": 0.2500893585613768,
+                "fit_log_loss": 0.6933279278206285,
+                "hour": {
+                  "delta": {
+                    "hi": 0.013858272096631133,
+                    "lo": -0.011833856792822374,
+                    "p_worse": null,
+                    "point": 0.00010404744563520966,
+                    "upper95": 0.011545963976485218
+                  },
+                  "down": {
+                    "correct": 2818,
+                    "n": 4833,
+                    "reference": 2490
+                  },
+                  "lost": 1887,
+                  "n": 9611,
+                  "net": 4904,
+                  "shared": 4905,
+                  "supported": true,
+                  "up": {
+                    "correct": 2087,
+                    "n": 4778,
+                    "reference": 2414
+                  },
+                  "weeks": 80,
+                  "won": 1888
+                },
+                "issued": 16248,
+                "log_loss": 0.693967370359789,
+                "n": 9644,
+                "recall_down": 0.5829207920792079,
+                "recall_up": 0.4370308590492077,
+                "up": 4796,
+                "up_calls": 4118
+              }
+            }
+          },
           "post_hit_labels": {
             "TRAIN_issues": 708466,
             "canonical_samples": 7680,
@@ -96082,7 +96631,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -97484,15 +98033,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
-      "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
+      "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
     },
     "latest_terminal_evidence_gaps": [
-      "FAIL. No rank improvement after positive hours. More both-correct reversals but fewer both-correct continuations and 228 fewer correct firsts overall. No out-of-sample or economic claim."
+      "FAIL. Frozen got 4922 versus 4955 carry. Within previous side rank intervals include chance pooled and in 2024. Conditional reference Brier beaten in 7 of 18 months. No independent or economic confirmation."
     ],
-    "latest_terminal_evidence_scope": "Frozen IREAD control conditional ranking within each prior-hour sign on the original later TRAIN clocks. No fitting or selection.",
+    "latest_terminal_evidence_scope": "IRECHECK 001. Distinct causal rechecks following observed first hits at 0.75 H1 ATR14 on July-December TRAIN 2022-24. Frozen IREAD control only.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_iread_sign",
+    "latest_terminal_role": "paired_passage_post_hit_irecheck",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -97505,7 +98054,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
+    "next_action": "Prebind one same-clock diagnostic of closing price holding the observed hit level versus moving back inside. No fit, selection, relaunch, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -97557,7 +98106,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T06:16:12.239083+00:00",
+    "observed_utc": "2026-12-25T06:54:56.381762+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -97828,7 +98377,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -109107,6 +109656,55 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IREAD_SIGN_20261225_001/TERMINAL.json",
       "sha256": "0c5d14d9698d03337df1ac117cd230f5bbe63a238a78715bdd9fc7f390d6a1e1"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_irecheck_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/CLAIM.json",
+      "sha256": "9255ac06629eb93f943d089f1810021a40fb5262661707676d9d33d1e38e4c2d"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_FINAL.receipt.json",
+      "sha256": "6ee3164ecc345220c19c3f9b21ea1937cba4af21a8153e1b4ca7afa39887d55c"
+    },
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_HOST_SCOPE.json",
+      "sha256": "d8e5c921484c01763a2475717a47733d6c6899194068d0b1bcdd680f63b36755"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PLAN.json",
+      "sha256": "4a72336a641561732d2d485385a3e7e40d4cdb9eb9a1d5bbeff0713bf56a050e"
+    },
+    "postboot_proof": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PHYSICAL_REBOOT/POSTBOOT_PROOF.json",
+      "sha256": "7abc2ae756326a774873f36f7d51c9af7f6a33b55a3e90b93604513b02b394f6"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_PREFLIGHT.json",
+      "sha256": "19fc75d631bf05354006f5984ac66a00aa2ceb4cc76b924e451112f544ed7093"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "2ed61f90d907b5f5c107b432a4b88901d8989c6a9236c81864a4aec5bab95f11"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/RESULT.json",
+      "sha256": "e4314530f50904451491a471ebb4f55b9124268e47f51b7096d2fde58eea2f53"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001_SOURCE.receipt.json",
+      "sha256": "4cc067ccd98e7a609fd459e7be7f129bdc3a4967eb1d29d4a846f6151dea8845"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
+      "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
     },
     "training_authorized": false
   },
@@ -121641,14 +122239,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify IRECHECK 001 on observed distinct M5 hit closes. Daily nonforce host boundary for boot 114 requires clearance. Frozen IREAD replay only. No relaunch, training, DEV or TEST.",
-  "observed_utc": "2026-12-25T06:16:12.239083+00:00",
+  "next_action": "Prebind one same-clock diagnostic of closing price holding the observed hit level versus moving back inside. No fit, selection, relaunch, DEV or TEST.",
+  "observed_utc": "2026-12-25T06:54:56.381762+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_IREAD_SIGN_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

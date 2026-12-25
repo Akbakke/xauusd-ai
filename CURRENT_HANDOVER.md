@@ -22,20 +22,67 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**IRECHECK 001 forhåndsbundet.** Ved ny M5-slutt teller vi nye
-førstetreff fra tidligere sluttkurser én gang per tidspunkt. Vi
-bruker bare sammenhengende observerte stolper fram til treffet.
-Motstridende og samtidige treff rapporteres separat. IREAD_SIGN
-kunne kreve hele opprinnelig time fordi den talte par i ettertid.
-Det kravet ville brukt senere data for å velge et tidligere tidspunkt.
+**IRECHECK 001 avslått.** Kilde `a6cf5c916`. Ingen aktiv eller
+klargjort jobb. Se `post_hit_irecheck`, `irecheck_gate` og
+`irecheck_evidence`. Gjenbruk de nye tidspunktene til kontroll av
+mulige årsaker. Ingen skalering eller relansering.
 
-Fryst IREAD sammenlignes med fortsettelse, siste times fortegn og
-tidligere grunnrate gitt observert treffside. Egen ny time og skala.
-Krev begge sider, parvise intervaller, riktig dekning og alle
-forhåndsvalgte grupper etter `irecheck_gate`. Ingen modelloppdatering.
-25 fokuserte tester. Egen kildekvalifisering, to fulle kontroller av
-tomgang, døgnreservasjon, vanlig omstart av 114 og ny full kontroll
-før eventuell admisjon. Ingen aktiv kjøring.
+Den tidligere partellingen krevde at hele den opprinnelige timen
+var observert. Det var gyldig for etterkontroll av to treff, men
+ville brukt senere informasjon til å velge tidspunktet for en ny
+prognose. Nå avgjør kun de 12 siste sammenhengende M5-intervallene
+om en tidligere grense treffes for første gang ved denne slutten.
+Egen sluttkurs og 0,75 av lukket H1-ATR14 ved hver opprinnelse.
+Uavhengig søk framover og bakover ga samme tellere. På komplette
+timer samsvarte første tid og side med opprinnelig fasit.
+
+106 901 senere M5-tidspunkter. 41 929 førstetreff fra tidligere
+startpunkter, inkludert 114 før senere hull i opprinnelig time.
+16 329 forskjellige sluttidspunkt. 53 med samtidig treff og 28 med
+motstridende sider er uavklarte. Flere treff samme vei telte én
+gang. 16 248 entydige tidspunkter fikk egen prognose med ny time
+og egen skala. Av de nye timene var 85 ufullstendige, 6 464 uten
+treff og 55 med begge sider først. Retningsmålet gjelder resten.
+
+| Senere TRAIN | Entydig neste | Fryst riktig | Fortsettelse riktig | OPP-valg | Faktisk OPP | Brier fryst / tidligere sidegrunnrate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 3 199 | 1 623 | 1 661 | 40,86 % | 49,80 % | 0,250221 / 0,249638 |
+| 2023 | 3 095 | 1 567 | 1 556 | 31,31 % | 49,47 % | 0,251380 / 0,250884 |
+| 2024 | 3 350 | 1 732 | 1 738 | 54,99 % | 49,91 % | 0,249683 / 0,249787 |
+| Samlet | 9 644 | 4 922 | 4 955 | 42,70 % | 49,73 % | 0,250406 / 0,250089 |
+
+Fryst traff 1 844 av 4 689 skifter og 3 078 av 4 955 fortsettelser.
+I 2024 ga 93 ekstra OPP-treff samtidig 99 færre NED-treff enn
+fortsettelse. Trefforskjell samlet −0,34 prosentpoeng, 95 % intervall
+[−1,51, +1,02]. Mot siste times fortegn 4 905 mot 4 904 på 9 611
+felles tidspunkt. I 2024 1 727 mot 1 738 av 3 343. Ingen sikker gevinst.
+
+AUC etter OPP og NED samlet 0,5161 og 0,5054, i 2024 0,5116 og
+0,5213. Alle fire intervaller dekker 0,5. Kun 7 av 18 måneder med
+lavere Brier enn tidligere grunnrate gitt observert side. Samlet
+loggtap 0,693967 mot 0,693328. Ingen av de 17 stoppene skyldes tynn
+hoveddekning. 162 av 400 gruppetester kunne beregnes, ingen sikker
+forverring etter Holm. Resten er uavklart. Største trefftap mot
+fortsettelse blant dekkede grupper i 2024 var 4,45 prosentpoeng ved
+lav volatilitet (877). Samlet 3,14 i MTF DUUUU (541).
+
+25 tester. NetWatchdog sperret en vertskontroll før reservasjon.
+Etter naturlig avslutning besto full kontroll. Én felles reservasjon,
+én ordinær omstart fra Windows 114, verifisert 115 med ny WSL,
+kilde og arkiver. Én CLAIM, 23 innganger, null vektoppdateringer,
+27,5 s måling, returkode 0. SOURCE 524 og FINAL 5 på samme disk.
+Siste mulige M5-utstedelse i kilden 30.12.2024 kl. 23.55 UTC,
+time moden 31.12 kl. 00.55, 24 timer modne kl. 23.55. Henholdsvis
+724, 724 og 723 hele dager ved kontrollen. Ingen nyere bekreftelse,
+DEV, TEST, handel eller økonomisk konklusjon.
+
+**Neste kontroll.** Samme side ga stort utslag i modellens valg
+mellom år, mens andel faktisk OPP var nær halvparten. Undersøk
+om et treff som fortsatt er bekreftet av sluttkursen ved den nye
+prognosen, skiller fortsettelse fra skifte. Tell fortsatt ett
+tidspunkt én gang. Hold opprinnelig side fast, mål begge retninger
+og krev bedre resultater på de samme radene. Lås egen plan før
+måling. Ingen utvelgelse av perioder eller grupper.
 
 **IREAD_SIGN 001 avslått.** Kilde `b227e0cfd`. Ingen aktiv eller
 klargjort jobb. Begge engangsplaner er lukket. Se `post_hit_iread_sign`,
@@ -234,8 +281,9 @@ FINAL under uendret policy og kilde. Ingen relansering. SOURCE 525 og
 FINAL 13 medlemmer. Kontrollerte alle lagrede tabeller, tidsakser,
 36 måneder, 50 grupper og beslutningen på nytt. Ingen DEV eller TEST.
 
-Windows-boot 114 var 24.12 kl. 06.17.19 UTC. Følg døgnrutinen
-ved første trygge jobbgrense fra 25.12 kl. 06.17.20 UTC.
+Windows-oppstart 115 er bekreftet 25.12 kl. 06.49.07 UTC. Neste
+ordinære omstart tidligst 26.12 kl. 06.49.09 UTC ved trygg jobbgrense
+hvis dette fortsatt er siste fysiske oppstart.
 
 **Tidligere kontroll av radfordelingen.** Behold de kronologiske referansene.
 Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
