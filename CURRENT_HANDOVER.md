@@ -22,6 +22,15 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**SCORE_CHANGE 001 forhåndsbundet.** På IRECHECK-tidspunktene er
+skåren gjennomsnittet av endringen i fryste logodds for OPP fra
+hver start som traff først akkurat nå, til nåværende M5-slutt.
+Dette er kun en rangering. Ett tidspunkt får én stemme. Kontroller
+fortsatt de samme 16 248 prognosene, 9 644 entydige neste treff,
+begge tidligere sider og tre referanser. Se `score_change_gate`.
+22 fokuserte tester. Ingen aktiv jobb. Egen kilde- og vertskontroll
+kreves før en eventuell engangsadmisjon.
+
 **CLOSE_HOLM 002 fullført og lukket.** Kilde `77aafebd9`,
 `post_hit_close_holm` og `close_holm_evidence`. Ingen aktiv eller
 klargjort jobb. Alle engangsplanene i denne runden er brukt.
@@ -65,16 +74,6 @@ Uavhengig utregning fra antall overskridelser, begge Wilson-grenser
 og sortert Holm stemte for alle celler. Ni fokuserte tester. Full
 vertskontroll på oppstart 115. 23 innganger, ingen modelloppdatering.
 Returkode 0 etter 32,7 s. SOURCE 542 og FINAL 5 verifisert lokalt.
-
-**Neste arbeid.** Hold sluttkursregelen lukket. Modellen endret
-OPP-valg fra 31,31 % til 54,99 % fra 2023 til 2024, mot bare 49,47 %
-til 49,91 % i fasit ved entydige nye treff. Avklar om endringen i
-den fryste retningsskåren fra de opprinnelige M5-tidspunktene til
-treffet rangerer neste retning bedre enn selve nivået. Bruk samme
-kausale tidspunkt én gang og et likt vektet gjennomsnitt av bare
-de startene som da traff. Lås alle kontroller før ny måling.
-En skårforskjell er ingen kalibrert sannsynlighet. Avslutt dette
-sporet dersom rangering ikke bedres for begge tidligere sider.
 
 **CLOSE_HOLM 001 avbrutt og lukket.** Kilde `c5c886da1`. Én
 CLAIM og returkode 1 etter 23,5 s. SOURCE 538 og FINAL 4 kontrollert.

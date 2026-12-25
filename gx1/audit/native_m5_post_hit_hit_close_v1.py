@@ -99,7 +99,7 @@ def contrast(side, strength, stay, gap, weeks, slots, weights):
     return out
 
 
-def summary(data, take, weights=None, *, detail=False):
+def summary(data, take, weights=None, *, detail=False, retention=True):
     use = take & data["known"] & data["valid"]
     side, strength, first, gap, weeks, slots, hour = (
         data[k][use] for k in ("net", "strength", "first", "shared", "weeks", "slots", "hour"))
@@ -114,7 +114,7 @@ def summary(data, take, weights=None, *, detail=False):
              carry=int(stay.sum()), frozen=int((np.sign(gap) == first).sum()))
     if weights is None:
         return v
-    if detail:
+    if detail and retention:
         v["by_side"] = contrast(side, strength, stay, gap, weeks, slots, weights)
     pairs = v["pairs"] = {}
     for label, raw in zip(CONTROLS, (side, gap, hour), strict=True):

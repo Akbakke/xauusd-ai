@@ -25952,7 +25952,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
+      "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26079,7 +26079,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
+        "current_milestone": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -27091,6 +27091,13 @@
               30
             ],
             "scope": "Create a native M5 feature archive only. Earlier 2009-14 raw bars for history. 2015-24 TRAIN. Require full 24-hour maturity strictly before 2025. No decoded 2025 or later raw data. No external macro, GC, M1, new data, normalization, model, labels, or trades.",
+            "score_change_gate": {
+              "change": "For each agreed hit close j average g(j)-g(i) over only origins i first crossing at j. g is the frozen UP log odds. Form before future labels. Count each j once. Positive calls UP, negative DOWN, zero misses. No probability interpretation.",
+              "comparison": "Within each observed hit side compare next UP-first AUC of change with level on identical resolved hours. Give ties half rank credit. Report paired accuracy against level, carry and trailing hour sign on common histories, by side and by outcome, including continuations and changes.",
+              "gate": "Require at least 100 of each outcome over eight weeks each per side and year. Pooled and 2024 require both AUC lower limits above 0.5 and both paired change-minus-level AUC lower limits above zero. Both rank improvements and both AUC above 0.5 also in one earlier year. Require lower accuracy deltas above zero vs all three controls and no UP or DOWN recall loss pooled and 2024. Missing support unresolved. Stop on any failure. At most descriptive.",
+              "precision": "Original common 10000 paired four-week within-year draws at j, seed 20261221, two-sided 95 percent intervals. Check 600 accuracy losses (50 groups x four windows x three controls) with Holm at 5 percent on 1000000 draws including the original 10000, retaining unsupported or empty cells as p=1. Stop for adjusted harm.",
+              "scope": "SCORE_CHANGE 001. Chronological IREAD control, identical 16248 IRECHECK clocks including 9644 resolved new hours. July through December TRAIN 2022-24. No fitting, model forwards, DEV, TEST, scaling, selection or trading."
+            },
             "side_prior_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_SIDE_PRIOR_20261223_001/RESULT.json",
               "sha256": "aac62ed78eb888dece841634d609b9849931f31d82e5f347ef8117dc7ac79fc2"
@@ -98481,7 +98488,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
+    "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -122785,7 +122792,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
+  "next_action": "Qualify SCORE_CHANGE 001 on the identical distinct causal rechecks. Paired change of frozen log odds versus level. No refit, selection, DEV, TEST or relaunch.",
   "observed_utc": "2026-12-25T07:16:50.248735+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
