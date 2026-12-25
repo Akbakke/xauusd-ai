@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,15 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
-        "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+        "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
       },
       "latest_terminal_evidence_gaps": [
-        "FAIL. Frozen got 4922 versus 4955 carry. Within previous side rank intervals include chance pooled and in 2024. Conditional reference Brier beaten in 7 of 18 months. No independent or economic confirmation."
+        "FAIL. Lost 449 versus carry overall and 149 even among clear majorities. The original Holm floor exceeds 0.05 and cannot assess harm. No independent or economic confirmation."
       ],
-      "latest_terminal_evidence_scope": "IRECHECK 001. Distinct causal rechecks following observed first hits at 0.75 H1 ATR14 on July-December TRAIN 2022-24. Frozen IREAD control only.",
+      "latest_terminal_evidence_scope": "HIT_CLOSE 001. Same causal clocks and scores. First-side continuation when a majority of original levels still hold at the current close, matched TRAIN rechecks only.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_post_hit_irecheck",
+      "latest_terminal_role": "paired_passage_post_hit_hit_close",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -16759,6 +16759,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_hit_close_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/CLAIM.json",
+          "sha256": "9d5bf67a5f72f5c057c210a09b60b7797a693fce9a5d282a8d13fa324c2bab5f"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_FINAL.receipt.json",
+          "sha256": "9b5cdcbbbc6af05299de85d6962ed284e81bbba0a13dbb7f3d85568c6ffcaeed"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PLAN.json",
+          "sha256": "19ceae2c0ac1dec0e73c5b837a07dcea90b89b18b0cabefd585bfaf6ef3c9096"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PREFLIGHT.json",
+          "sha256": "9408cad81aa478f7f62dbac0d8daa07e1e48433207acc7505a098facebeca894"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "bd323f2009927755d0b4aceaaaaff60e3dafd4912b8c6bd98503a819f46743f5"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/RESULT.json",
+          "sha256": "9f424e128d731600d8c07c6f989d3e407bf9fcc557f2240b964897b37a0237df"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE.receipt.json",
+          "sha256": "58071cf7f2274c13deefb3780656c1ac05472d678ae81f39746fbfca4621cc99"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+          "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_hour_change_20261223_001": {
         "TEST_authorized": false,
         "claim": {
@@ -25833,7 +25874,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify HIT_CLOSE 001 once. Compare observed close to all agreeing first-hit levels on locked IRECHECK clocks. No fit, selection, relaunch, DEV or TEST.",
+      "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25915,7 +25956,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T06:54:56.381762+00:00",
+      "observed_utc": "2026-12-25T07:06:21.389797+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -25960,7 +26001,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify HIT_CLOSE 001 once. Compare observed close to all agreeing first-hit levels on locked IRECHECK clocks. No fit, selection, relaunch, DEV or TEST.",
+        "current_milestone": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26714,6 +26755,10 @@
             "hidden_groups_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIDDEN_GROUPS_20261222_001/RESULT.json",
               "sha256": "cc097cd3b12ffc901e8602a1ad6ac4b12cdfbdf8e78b6bc492c396590d78a4ac"
+            },
+            "hit_close_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/RESULT.json",
+              "sha256": "9f424e128d731600d8c07c6f989d3e407bf9fcc557f2240b964897b37a0237df"
             },
             "hit_close_gate": {
               "clocks": "Identical IRECHECK 001 eligible TRAIN rechecks, July to December 2022-24. Require exact clock hashes, oracle counts, 16248 unique agreements, 9644 resolved new hours, all IREAD predictions and controls before interpretation.",
@@ -78254,6 +78299,142 @@
             "test_data_used": false,
             "wall_seconds": 14.260700220009312
           },
+          "post_hit_hit_close": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/CLAIM.json",
+              "sha256": "9d5bf67a5f72f5c057c210a09b60b7797a693fce9a5d282a8d13fa324c2bab5f"
+            },
+            "decision": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_carry",
+                "2024_carry_down",
+                "2024_carry_up",
+                "2024_down_auc",
+                "2024_frozen",
+                "2024_frozen_down",
+                "2024_frozen_up",
+                "2024_hour",
+                "2024_hour_down",
+                "2024_hour_up",
+                "2024_up_auc",
+                "2024_up_delta",
+                "pooled_carry",
+                "pooled_carry_down",
+                "pooled_carry_up",
+                "pooled_down_auc",
+                "pooled_down_delta",
+                "pooled_frozen",
+                "pooled_frozen_down",
+                "pooled_hour",
+                "pooled_hour_down",
+                "pooled_hour_up",
+                "pooled_up_auc",
+                "pooled_up_delta"
+              ]
+            },
+            "economic_edge_proven": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_FINAL.receipt.json",
+              "sha256": "9b5cdcbbbc6af05299de85d6962ed284e81bbba0a13dbb7f3d85568c6ffcaeed"
+            },
+            "final_members": 5,
+            "frozen_sha256": "94de8d85d376db53829742d150966b50e4faba7ad498c2ad28957df3f36e2643",
+            "holm": {
+              "estimable": 243,
+              "family": 600,
+              "worsening": []
+            },
+            "months": 18,
+            "optimizer_updates": 0,
+            "original_resolution": {
+              "adequate": false,
+              "adjusted_floor": 0.059994000599940006,
+              "alpha": 0.05,
+              "at_floor": 31
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PLAN.json",
+              "sha256": "19ceae2c0ac1dec0e73c5b837a07dcea90b89b18b0cabefd585bfaf6ef3c9096"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PREFLIGHT.json",
+              "sha256": "9408cad81aa478f7f62dbac0d8daa07e1e48433207acc7505a098facebeca894"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "bd323f2009927755d0b4aceaaaaff60e3dafd4912b8c6bd98503a819f46743f5"
+            },
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/RESULT.json",
+              "sha256": "9f424e128d731600d8c07c6f989d3e407bf9fcc557f2240b964897b37a0237df"
+            },
+            "scope": "HIT_CLOSE 001. Same causal clocks and scores. First-side continuation when a majority of original levels still hold at the current close, matched TRAIN rechecks only.",
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE.receipt.json",
+              "sha256": "58071cf7f2274c13deefb3780656c1ac05472d678ae81f39746fbfca4621cc99"
+            },
+            "source_commit": "c358e217348e4ee2178d6564f8102686dd54c46f",
+            "source_members": 531,
+            "stop": "FAIL. Lost 449 versus carry overall and 149 even among clear majorities. The original Holm floor exceeds 0.05 and cannot assess harm. No independent or economic confirmation.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+              "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
+            },
+            "test_data_used": false,
+            "wall_seconds": 27.945228645000043,
+            "windows": {
+              "2022": {
+                "carry": 1661,
+                "change_hits": 831,
+                "clear_carry": 1561,
+                "continuation_hits": 670,
+                "correct": 1501,
+                "frozen": 1623,
+                "n": 3199,
+                "ties": 190,
+                "up": 1593,
+                "up_calls": 1558
+              },
+              "2023": {
+                "carry": 1556,
+                "change_hits": 788,
+                "clear_carry": 1463,
+                "continuation_hits": 647,
+                "correct": 1435,
+                "frozen": 1567,
+                "n": 3095,
+                "ties": 201,
+                "up": 1531,
+                "up_calls": 1488
+              },
+              "2024": {
+                "carry": 1738,
+                "change_hits": 899,
+                "clear_carry": 1631,
+                "continuation_hits": 671,
+                "correct": 1570,
+                "frozen": 1732,
+                "n": 3350,
+                "ties": 195,
+                "up": 1672,
+                "up_calls": 1606
+              },
+              "pooled": {
+                "carry": 4955,
+                "change_hits": 2518,
+                "clear_carry": 4655,
+                "continuation_hits": 1988,
+                "correct": 4506,
+                "frozen": 4922,
+                "n": 9644,
+                "ties": 586,
+                "up": 4796,
+                "up_calls": 4652
+              }
+            }
+          },
           "post_hit_hour_change": {
             "coverage": {
               "2022": {
@@ -96639,7 +96820,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -98041,15 +98222,15 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_IRECHECK_20261225_001/TERMINAL.json",
-      "sha256": "7fa9a2a01c8db91564e6906a4cb2d9af8c008e59e18db0a2d242c136f4dbe0d5"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+      "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
     },
     "latest_terminal_evidence_gaps": [
-      "FAIL. Frozen got 4922 versus 4955 carry. Within previous side rank intervals include chance pooled and in 2024. Conditional reference Brier beaten in 7 of 18 months. No independent or economic confirmation."
+      "FAIL. Lost 449 versus carry overall and 149 even among clear majorities. The original Holm floor exceeds 0.05 and cannot assess harm. No independent or economic confirmation."
     ],
-    "latest_terminal_evidence_scope": "IRECHECK 001. Distinct causal rechecks following observed first hits at 0.75 H1 ATR14 on July-December TRAIN 2022-24. Frozen IREAD control only.",
+    "latest_terminal_evidence_scope": "HIT_CLOSE 001. Same causal clocks and scores. First-side continuation when a majority of original levels still hold at the current close, matched TRAIN rechecks only.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_post_hit_irecheck",
+    "latest_terminal_role": "paired_passage_post_hit_hit_close",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -98062,7 +98243,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify HIT_CLOSE 001 once. Compare observed close to all agreeing first-hit levels on locked IRECHECK clocks. No fit, selection, relaunch, DEV or TEST.",
+    "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -98114,7 +98295,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T06:54:56.381762+00:00",
+    "observed_utc": "2026-12-25T07:06:21.389797+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -98385,7 +98566,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -109496,6 +109677,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIDDEN_GROUPS_20261222_001/TERMINAL.json",
       "sha256": "13a918ca460f91cc29d2f8f9e83f7d1fd5b2ccbdc9760650b0a78773d0aa928c"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_hit_close_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/CLAIM.json",
+      "sha256": "9d5bf67a5f72f5c057c210a09b60b7797a693fce9a5d282a8d13fa324c2bab5f"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_FINAL.receipt.json",
+      "sha256": "9b5cdcbbbc6af05299de85d6962ed284e81bbba0a13dbb7f3d85568c6ffcaeed"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PLAN.json",
+      "sha256": "19ceae2c0ac1dec0e73c5b837a07dcea90b89b18b0cabefd585bfaf6ef3c9096"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_PREFLIGHT.json",
+      "sha256": "9408cad81aa478f7f62dbac0d8daa07e1e48433207acc7505a098facebeca894"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "bd323f2009927755d0b4aceaaaaff60e3dafd4912b8c6bd98503a819f46743f5"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/RESULT.json",
+      "sha256": "9f424e128d731600d8c07c6f989d3e407bf9fcc557f2240b964897b37a0237df"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001_SOURCE.receipt.json",
+      "sha256": "58071cf7f2274c13deefb3780656c1ac05472d678ae81f39746fbfca4621cc99"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+      "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
     },
     "training_authorized": false
   },
@@ -122247,14 +122469,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify HIT_CLOSE 001 once. Compare observed close to all agreeing first-hit levels on locked IRECHECK clocks. No fit, selection, relaunch, DEV or TEST.",
-  "observed_utc": "2026-12-25T06:54:56.381762+00:00",
+  "next_action": "Qualify an isolated precision audit using PAIRED_HOLM on the identical 600 comparisons. Reproduce 243 p-values first. Keep primary rejection. No relaunch, selection, fit, DEV or TEST.",
+  "observed_utc": "2026-12-25T07:06:21.389797+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_IRECHECK_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_HIT_CLOSE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }

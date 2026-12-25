@@ -22,20 +22,51 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**IRECHECK 001 forhåndsbundet.** Ved ny M5-slutt teller vi nye
-førstetreff fra tidligere sluttkurser én gang per tidspunkt. Vi
-bruker bare sammenhengende observerte stolper fram til treffet.
-Motstridende og samtidige treff rapporteres separat. IREAD_SIGN
-kunne kreve hele opprinnelig time fordi den talte par i ettertid.
-Det kravet ville brukt senere data for å velge et tidligere tidspunkt.
+**HIT_CLOSE 001 avslått.** Kilde `c358e2173`. Se `post_hit_hit_close`,
+`hit_close_gate` og `hit_close_evidence`. Ingen aktiv eller klargjort
+jobb. Ingen endring i IREAD-modellen eller utvalget.
 
-Fryst IREAD sammenlignes med fortsettelse, siste times fortegn og
-tidligere grunnrate gitt observert treffside. Egen ny time og skala.
-Krev begge sider, parvise intervaller, riktig dekning og alle
-forhåndsvalgte grupper etter `hit_close_gate`. Ingen modelloppdatering.
-25 fokuserte tester. Egen kildekvalifisering, to fulle kontroller av
-tomgang, døgnreservasjon, vanlig omstart av 114 og ny full kontroll
-før eventuell admisjon. Ingen aktiv kjøring.
+Samme 16 248 oppfølgingstidspunkter og samme 9 644 entydige nye
+førstetreff som IRECHECK. Prognose om fortsettelse når flertallet
+av de opprinnelige nivåene fortsatt var passert eller lik sluttkurs
+ved treffet. Ellers skifte. Lik fordeling teller som bom.
+Én observasjon per tidspunkt. Ingen tilpasning.
+
+| Senere TRAIN | Treff med sluttkurs | Enkel fortsettelse | Fryst | Uavgjort |
+| --- | ---: | ---: | ---: | ---: |
+| 2022 | 1 501 av 3 199 | 1 661 | 1 623 | 190 |
+| 2023 | 1 435 av 3 095 | 1 556 | 1 567 | 201 |
+| 2024 | 1 570 av 3 350 | 1 738 | 1 732 | 195 |
+| Samlet | 4 506 av 9 644 | 4 955 | 4 922 | 586 |
+
+Mot fortsettelse −4,66 prosentpoeng [−5,99, −3,23] samlet og
+−5,01 [−7,62, −2,74] i 2024. På samme rader mot siste time
+4 490 mot 4 904 av 9 611. Selv på radene med klart flertall
+4 506 mot 4 655. 2 518 riktige skifter, 1 988 riktige fortsettelser.
+Etter OPP var det 51,23 % fortsettelse når grensen holdt og
+51,18 % ved retur innenfor. Etter NED henholdsvis 51,44 % og
+51,67 %. I 2024 var forskjellene −3,27 og +3,47 prosentpoeng.
+Fortegnene var motsatt i 2023. AUC samlet 0,5015 og 0,4977.
+24 stopp. Ingen manglende hovedmål.
+
+**Avvik ved flertallskorreksjon.** Ved 600 Holm-tester må laveste
+p-verdi kunne bli høyst 0,05/600. Med ett tillegg i teller og nevner
+og 10 000 trekk ble lavest mulige justerte verdi 0,059994.
+31 av 243 målbare tester traff gulvet. De andre 357 av 600 manglet
+dekning og beholdes i familien. Null utslag kunne derfor ikke
+frikjenne noen gruppe. Hovedavslaget er uavhengig av denne feilen.
+
+13 fokuserte tester. Windows-vedlikehold sperret to kontroller før
+plan. Ny hel kontroll besto på oppstart 115. Én CLAIM, 23 innganger,
+27,9 s måling. SOURCE 531 og FINAL 5 gjenlest på samme disk.
+Alle tidligere skårer, klokker, 18 måneder og 50 grupper avstemt.
+Samme gamle TRAIN-kilde og datogrenser som IRECHECK nedenfor.
+Ingen DEV, TEST, handel eller økonomisk konklusjon.
+
+**Neste arbeid.** Gjenbruk PAIRED_HOLM som egen presisjonskontroll.
+Lås opprinnelig familie, gjenskap alle målbare p-verdier før flere
+trekk og kontroller minste mulige p-verdi før start. Ingen ny
+retningsregel, endring av hovedkonklusjon eller relansering.
 
 **IRECHECK 001 avslått.** Kilde `a6cf5c916`. Ingen aktiv eller
 klargjort jobb. Se `post_hit_irecheck`, `irecheck_gate` og
