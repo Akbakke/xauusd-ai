@@ -146,3 +146,20 @@ def test_donor_diagnostics_alignment():
     assert len(report0["routes"]) == 14 and all(
         v["delta_log"] == v["changed"] == 0 for v in report0["routes"].values()
     )
+
+
+def test_repeated_donor_in_gap_keeps_every_issue():
+    # Three distinct issuance times land in the same prior closure.
+    class Provider:
+        issue_ns = np.array([2, 3, 8, 9, 10, 11, 12], dtype=np.int64) * m.DAY
+        input_ready = np.ones(7, dtype=bool)
+
+        def gather(self, ix, max_rows):
+            assert ix.tolist() == [0, 1] and max_rows == ex.a.B
+            return dict(x=ix[:, None], mask=ix == 1)
+
+    rows = ex.t.paths.donors(Provider(), np.array([3, 4, 5, 6]))
+    assert rows.tolist() == [0, 1, 1, 1]
+    value = report._donor_batch(Provider(), rows)
+    assert np.array_equal(value["x"][:, 0], rows)
+    assert value["mask"].tolist() == [False, True, True, True]

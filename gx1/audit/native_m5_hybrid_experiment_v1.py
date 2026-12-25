@@ -592,7 +592,7 @@ def make(role):
     head = q["source_commit"]
     h.head_clear(head)
     parent = q["parent"]
-    stop = q["stopped"] if role in ("fxaudit", "fxinit") else None
+    stop = q["stopped"] if role in ("fxaudit", "fxinit", "fxprobe") else None
     need(
         q["name"] == name
         and q["protocol"] == recipe == bound["protocols"][name]
@@ -631,13 +631,19 @@ def make(role):
     )
     spec = owner.bindings(policy, role) if owner else bindings(policy, role)
     if stop:
-        stopped_name = boot.FAIR_AUDIT_STOP if role == "fxaudit" else boot.FAIR_INIT_STOP
+        stopped_name = dict(fxaudit=boot.FAIR_AUDIT_STOP, fxinit=boot.FAIR_INIT_STOP,
+                            fxprobe=boot.FAIR_PROBE_STOP)[role]
         prior = policy[stopped_name.lower()]
         need(prior == work["direction_low_adverse_work"][stopped_name.lower()]
              and prior["state"] == "FAILED_CONSUMED" and prior["terminal"] == stop
              and prior["plan"] == read(stop)["plan"] and prior["claim"] == read(stop)["claim"]
              and prior["result"] is None and ctx.previous_terminal == stop, "FAIR_STOP_ARCHIVE")
-        archive, label = ("final_archive", "FINAL") if role == "fxaudit" else ("guard_stop_archive", "GUARD_STOP_FINAL")
+        archive, label = ("final_archive", "FINAL") if role != "fxinit" else ("guard_stop_archive", "GUARD_STOP_FINAL")
+        if role == "fxprobe":
+            old = read(prior["plan"])
+            need(old["protocol"] == recipe and old["execution"]["guard_limits"] == run.limits(role)
+                 and all(old[k] == spec[k] for k in ("inputs", "output_names", "headers", "folds",
+                     "maximum_native_forwards", "maximum_gradient_calls")), "FXPROBE_UNCHANGED")
         if role == "fxinit":
             old = read(prior["plan"])
             need(prior["guard_stop"] == stop and old["protocol"] == recipe

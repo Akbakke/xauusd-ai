@@ -303,6 +303,7 @@ def _passage(repo, role, stage):
         ("fxrplus", "M5_FIRST_PASSAGE_FXRPLUS_20261225_001"),
         ("fxmarket", "M5_FIRST_PASSAGE_FXMARKET_20261225_001"),
         ("fxprobe", "M5_FIRST_PASSAGE_FXPROBE_20261225_001"),
+        ("fxprobe", "M5_FIRST_PASSAGE_FXPROBE_20261225_002"),
         ("fxscore", "M5_FIRST_PASSAGE_FXSCORE_20261225_001"),
         ("h1read", "M5_FIRST_PASSAGE_H1READ_20261223_001"),
         ("h1read", "M5_FIRST_PASSAGE_H1READ_20261223_002"),

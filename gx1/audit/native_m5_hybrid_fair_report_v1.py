@@ -26,6 +26,16 @@ def _control(q, z, logged, ck):
     return replay
 
 
+def _donor_batch(provider, rows):
+    # More than one issue can share a donor when t minus one week is a gap.
+    # The provider requires distinct physical reads. Preserve every requested pair.
+    unique, back = np.unique(rows, return_inverse=True)
+    need(rows.ndim == 1 and 0 < len(rows) <= ex.a.B
+         and np.array_equal(unique[back], rows), "FX_DONOR_KEYS")
+    values = provider.gather(unique, max_rows=ex.a.B)
+    return {k: v[back] for k, v in values.items()}
+
+
 @torch.no_grad()
 def probe(p, guard, book):
     t = ex.t
@@ -78,7 +88,7 @@ def probe(p, guard, book):
         with net.register_forward_hook(lambda *_: counts.append(1)):
             for sl in ex.a.batches(len(rows)):
                 now = provider.gather(rows[sl], max_rows=ex.a.B)
-                other = provider.gather(donor[sl], max_rows=ex.a.B)
+                other = _donor_batch(provider, donor[sl])
                 t.donors._check(now, layout, aliases)
                 t.donors._check(other, layout, aliases)
                 z, _ = t.emit(net, now)
@@ -97,6 +107,7 @@ def probe(p, guard, book):
         files[ex.filename("fxprobe", y)] = item
         years[str(y)] = dict(
             routes=list(routes),
+            distinct_donors=len(np.unique(donor)),
             rows=len(ii),
             changed=contact.tolist(),
             calls=len(counts),

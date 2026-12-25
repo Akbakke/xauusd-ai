@@ -1783,6 +1783,9 @@ FAIR = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261225_001" for key in (
     "fxsplus", "fxzplus", "fxmrplus", "fxhdplus", "fxrplus", "fxmarket", "fxprobe", "fxscore",
 )}
 FAIR_PARENT = MATCHED["mxscore"]
+FAIR_PROBE_STOP = FAIR["fxprobe"]
+FAIR["fxprobe"] = "M5_FIRST_PASSAGE_FXPROBE_20261225_002"
+FAIR_PROBE_SHA = "b435934176ef27aef05ae07b56e2ecbfa9a9333a7766bef61f9c5dde72db1029"
 FAIR_INIT_STOP = FAIR["fxinit"]
 FAIR["fxinit"] = "M5_FIRST_PASSAGE_FXINIT_20261225_002"
 FAIR_INIT_SHA = "d5288137b37ca9214f5e42b2ae8e2ae013cbb54c2d8e34e50847b2251c522348"
@@ -1805,11 +1808,15 @@ def passage_boot(name):
              and not terminal["relaunch_allowed"] and not terminal["test_data_used"], "HYBRID_BOUND_PARENT")
         anchor = recheck_fit_boot()
         previous = q["parent"]
-        if name == FAIR["fxaudit"]:
+        if name in (FAIR["fxaudit"], FAIR["fxprobe"]):
+            audit = name == FAIR["fxaudit"]
+            failed_name = FAIR_AUDIT_STOP if audit else FAIR_PROBE_STOP
+            failed_sha = FAIR_AUDIT_SHA if audit else FAIR_PROBE_SHA
+            reason = "'day_mature_ns'" if audit else "NATIVE_M5_FEATURE_BATCH_ROWS"
             previous = q["stopped"]
-            stopped = host.read(previous, EVIDENCE / FAIR_AUDIT_STOP / "TERMINAL.json")
-            need(previous["sha256"] == FAIR_AUDIT_SHA and stopped["status"] == "ABORTED"
-                 and stopped["failure"] == "'day_mature_ns'" and stopped["exit_code"] == 1
+            stopped = host.read(previous, EVIDENCE / failed_name / "TERMINAL.json")
+            need(previous["sha256"] == failed_sha and stopped["status"] == "ABORTED"
+                 and stopped["failure"] == reason and stopped["exit_code"] == 1
                  and not stopped["remaining_invocations"] and not stopped["test_data_used"]
                  and not stopped["relaunch_allowed"] and "result" not in stopped
                  and host.read(stopped["plan"])["previous_terminal"] == q["parent"], "FAIR_STOP_BOUND")
@@ -2042,6 +2049,9 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
          and (previous_complete or (context.name == RFIT and context == recheck_fit_boot())
               or (context.name == FAIR["fxinit"] and context == passage_boot(context.name)
                   and context.previous_terminal["sha256"] == FAIR_INIT_SHA
+                  and qualified["stopped"] == context.previous_terminal)
+              or (context.name == FAIR["fxprobe"] and context == passage_boot(context.name)
+                  and context.previous_terminal["sha256"] == FAIR_PROBE_SHA
                   and qualified["stopped"] == context.previous_terminal)
               or (context.name == FAIR["fxaudit"] and context == passage_boot(context.name)
                   and context.previous_terminal["sha256"] == FAIR_AUDIT_SHA

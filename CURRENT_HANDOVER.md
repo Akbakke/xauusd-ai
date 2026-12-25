@@ -29,6 +29,12 @@ WARM og COLD. Deretter original arkitektur før alle avledede kontroller.
 Ny engangsplan og vertskontroll per rolle. Kun TRAIN. Ingen oppskalering.
 Tidligere studier er avsluttet og beholdes som kontroller.
 
+**Trening ferdig til og med FXMARKET.** 16 fryste varianter.
+FXPROBE 001 stanset før resultat fordi flere utstedelser kan ha samme
+historiske giver rundt et hull. Arkivert uten gjenbruk. 002 leser hver
+giver én gang per batch og gjenskaper eksakt bestilt rekkefølge og antall.
+Først etter FXPROBE følger den låste målingen FXSCORE.
+
 **FXAUDIT 003 besto.** Alle 40 kontrollfelt per tidsramme stemte.
 Alle 212 508 T1-prognoser ble reprodusert fra de fryste tilstandene.
 D1 hadde 2 999 lukkede stolper ved første utstedelse. Tre kontrollrader
