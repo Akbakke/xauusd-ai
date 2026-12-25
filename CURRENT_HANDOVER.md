@@ -22,18 +22,67 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**CLOSE_HOLM 002 forhåndsbundet.** Samme 600 tester og uendret
-`close_holm_gate`. Eksisterende ukeindeks følger nå observasjonene
-til måneds- og gruppeavstemming. Ni tester besto. Regresjonstesten
-fører tre syntetiske delinger gjennom alle 18 måneder og avviser
-bevisst feil i den siste. Ny kilde-, verts- og engangskontroll
-kreves. Ingen aktiv eller klargjort jobb.
+**CLOSE_HOLM 002 fullført og lukket.** Kilde `77aafebd9`,
+`post_hit_close_holm` og `close_holm_evidence`. Ingen aktiv eller
+klargjort jobb. Alle engangsplanene i denne runden er brukt.
+HIT_CLOSE er fortsatt avslått. Ikke velg noen av undergruppene.
+
+Langsiktig mål er robust retning ved hver M5-slutt, ny prognose for
+neste time, begge sider og begge bein. Krev forbedring mot låste
+referanser i senere perioder, inkludert nyeste dekkede marked, med
+usikkerhet og uten vesentlig svikt i dekkede regimer. Lås én kandidat
+før én uavhengig bekreftelse utenfor TEST. Ingen påvist økonomisk edge.
+
+**Presisjon i undergruppene.** Den låste korreksjonen omfatter 50
+grupper × fire tidsvinduer × tre referanser. Alle 243 opprinnelige
+målbare p-verdier ble gjenskapt eksakt i første del på 10 000 trekk.
+Én million trekk totalt, fortsatt med fireukersblokker innen hvert
+år. 357 celler manglet opprinnelig grunnlag. 12 til fikk minst ett
+tomt utvalg ved utvidelsen. Alle 369 er beholdt med p lik 1, så 231
+kunne sammenlignes. Samme 18 måneder, støtte, treff og feil som før.
+
+| Senere TRAIN | Forverringer etter Holm | Stabile ved øvre Wilson-grense |
+| --- | ---: | ---: |
+| 2022 | 8 | 7 |
+| 2023 | 5 | 4 |
+| 2024 | 5 | 5 |
+| Samlet vindu | 16 | 15 |
+| Hele familien | 34 | 31 |
+
+I 2024 tapte regelen mot alle tre referanser i hele vinduet og
+mot fortsettelse og fryst skår i gruppen for sidelengs marked.
+I hele 2024 var justert p mot fortsettelse 0,00865, mot fryst
+0,00175 og mot timesfortegn 0,00407. Også samlet tapte den mot
+alle tre, justert p 0,00060 per kontroll. 34 utslag kan overlappe
+og er ikke 34 uavhengige forsøk. Tre er følsomme for simuleringsfeil.
+Wilson-grensene gjelder simuleringsfeil per celle. De er ikke en
+ny test av markedsdata. De opprinnelige intervallene står fast.
+
+Kontroll av oppløsning før ny presisjonsmåling. Krev at antall
+planlagte tester delt på antall trekk pluss én er høyst 0,05
+for denne korreksjonen. Bruk `paired_holm.require_resolution`.
+Uavhengig utregning fra antall overskridelser, begge Wilson-grenser
+og sortert Holm stemte for alle celler. Ni fokuserte tester. Full
+vertskontroll på oppstart 115. 23 innganger, ingen modelloppdatering.
+Returkode 0 etter 32,7 s. SOURCE 542 og FINAL 5 verifisert lokalt.
+
+**Neste arbeid.** Hold sluttkursregelen lukket. Modellen endret
+OPP-valg fra 31,31 % til 54,99 % fra 2023 til 2024, mot bare 49,47 %
+til 49,91 % i fasit ved entydige nye treff. Avklar om endringen i
+den fryste retningsskåren fra de opprinnelige M5-tidspunktene til
+treffet rangerer neste retning bedre enn selve nivået. Bruk samme
+kausale tidspunkt én gang og et likt vektet gjennomsnitt av bare
+de startene som da traff. Lås alle kontroller før ny måling.
+En skårforskjell er ingen kalibrert sannsynlighet. Avslutt dette
+sporet dersom rangering ikke bedres for begge tidligere sider.
 
 **CLOSE_HOLM 001 avbrutt og lukket.** Kilde `c5c886da1`. Én
-CLAIM. Returkode 1 etter 23,5 s. SOURCE 538 og FINAL 4 kontrollert.
+CLAIM og returkode 1 etter 23,5 s. SOURCE 538 og FINAL 4 kontrollert.
 Ingen RESULT eller relansering. Lokal ukeindeks manglet i første
-månedsavstemming. Terminalen mangler feltet for uendret kilde ved
-avbrudd. Begge policykopier gjenspeiler nå nøyaktig det fraværet.
+månedsavstemming. Terminalen manglet feltet for uendret kilde ved
+avbrudd. Begge policykopier gjenspeiler fraværet. Egen 002-plan
+etter at måneds- og grupperapporten fikk samme ukeindeks.
+Regresjonstesten avviser feil også i siste av de 18 månedene.
 
 **HIT_CLOSE 001 avslått.** Kilde `c358e2173`. Se `post_hit_hit_close`,
 `hit_close_gate` og `hit_close_evidence`. Ingen aktiv eller klargjort

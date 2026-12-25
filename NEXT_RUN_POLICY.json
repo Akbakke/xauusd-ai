@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,14 +5505,14 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001/TERMINAL.json",
-        "sha256": "d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
+        "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
       },
       "latest_terminal_evidence_gaps": [
-        "ABORTED KeyError slots before first monthly replay. Week slots were local but not supplied to the monthly summary. No new inference."
+        "HIT_CLOSE rejected. 34 Holm-adjusted losses, 31 stable to simulation sensitivity. 357 originally unestimable and 12 additional cells with an empty resample. No independent or economic confirmation."
       ],
-      "latest_terminal_evidence_scope": "CLOSE_HOLM 001 technical abort. No relaunch.",
-      "latest_terminal_exit_code": 1,
+      "latest_terminal_evidence_scope": "CLOSE_HOLM 002. Secondary precision only. Exact replay of all 243 original estimable p-values, one million four-week draws, frozen HIT_CLOSE family and primary rejection unchanged.",
+      "latest_terminal_exit_code": 0,
       "latest_terminal_role": "paired_passage_post_hit_close_holm",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
@@ -14574,6 +14574,47 @@
         "terminal": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001/TERMINAL.json",
           "sha256": "d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f"
+        },
+        "training_authorized": false
+      },
+      "m5_first_passage_post_hit_close_holm_20261225_002": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/CLAIM.json",
+          "sha256": "b427bdc519f515b7a9cf841c64ef0e1b0f9b3a7ad979ddc4acce5b2c49c26adc"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_FINAL.receipt.json",
+          "sha256": "ab889656db899c7470c93ab0618c8ad6ba572bff490980ada6a3544dbe22f807"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PLAN.json",
+          "sha256": "ed4a7e57dab4973602d61158cd293621da40e4441e005994d1b9c23624815df2"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PREFLIGHT.json",
+          "sha256": "8cc1fad3a0456aa25ab615348f1046ffd485e8dc20ad8c14922253abd0b72036"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE_QUALIFICATION.json",
+          "sha256": "d418351fcb029b2db61695f50dbbef93a726f0be8d484235670b1f65a518fb37"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/RESULT.json",
+          "sha256": "ebc850589d2153a3b447c42ecc08aaabab232a809fa16a77f0403aed8b157146"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE.receipt.json",
+          "sha256": "7176c843a87ff3277b26ddc190fc6d01561936095287c4709d116b20e3c8de4a"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
+          "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
         },
         "training_authorized": false
       },
@@ -25911,7 +25952,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
+      "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -25993,7 +26034,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T07:11:01.315424+00:00",
+      "observed_utc": "2026-12-25T07:16:50.248735+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -26038,7 +26079,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
+        "current_milestone": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26096,6 +26137,10 @@
             "close_holm_abort": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001/TERMINAL.json",
               "sha256": "d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f"
+            },
+            "close_holm_evidence": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/RESULT.json",
+              "sha256": "ebc850589d2153a3b447c42ecc08aaabab232a809fa16a77f0403aed8b157146"
             },
             "close_holm_gate": {
               "adjustment": "PAIRED_HOLM add-one centered accuracy loss against each original control. Unsupported and newly empty cells keep p=1. Marginal Wilson endpoints passed through the same Holm calculation only as sensitivity to Monte Carlo noise.",
@@ -61384,6 +61429,108 @@
             },
             "test_data_used": false,
             "wall_seconds": 11.854322166007478
+          },
+          "post_hit_close_holm": {
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/CLAIM.json",
+              "sha256": "b427bdc519f515b7a9cf841c64ef0e1b0f9b3a7ad979ddc4acce5b2c49c26adc"
+            },
+            "draws": 1000000,
+            "economic_edge_proven": false,
+            "empty": 12,
+            "estimable": 231,
+            "family": 600,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_FINAL.receipt.json",
+              "sha256": "ab889656db899c7470c93ab0618c8ad6ba572bff490980ada6a3544dbe22f807"
+            },
+            "final_members": 5,
+            "independent_confirmation": false,
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PLAN.json",
+              "sha256": "ed4a7e57dab4973602d61158cd293621da40e4441e005994d1b9c23624815df2"
+            },
+            "precision_only": true,
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PREFLIGHT.json",
+              "sha256": "8cc1fad3a0456aa25ab615348f1046ffd485e8dc20ad8c14922253abd0b72036"
+            },
+            "primary_rejection": {
+              "missing": [],
+              "status": "FAIL",
+              "stops": [
+                "2024_carry",
+                "2024_carry_down",
+                "2024_carry_up",
+                "2024_down_auc",
+                "2024_frozen",
+                "2024_frozen_down",
+                "2024_frozen_up",
+                "2024_hour",
+                "2024_hour_down",
+                "2024_hour_up",
+                "2024_up_auc",
+                "2024_up_delta",
+                "pooled_carry",
+                "pooled_carry_down",
+                "pooled_carry_up",
+                "pooled_down_auc",
+                "pooled_down_delta",
+                "pooled_frozen",
+                "pooled_frozen_down",
+                "pooled_hour",
+                "pooled_hour_down",
+                "pooled_hour_up",
+                "pooled_up_auc",
+                "pooled_up_delta"
+              ]
+            },
+            "prior_terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HIT_CLOSE_20261225_001/TERMINAL.json",
+              "sha256": "d45f73647ea07c003d5e71cb85c6eeb6ead1b65b398e4b2d352409ec77010223"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE_QUALIFICATION.json",
+              "sha256": "d418351fcb029b2db61695f50dbbef93a726f0be8d484235670b1f65a518fb37"
+            },
+            "replayed": 243,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/RESULT.json",
+              "sha256": "ebc850589d2153a3b447c42ecc08aaabab232a809fa16a77f0403aed8b157146"
+            },
+            "scope": "CLOSE_HOLM 002. Secondary precision only. Exact replay of all 243 original estimable p-values, one million four-week draws, frozen HIT_CLOSE family and primary rejection unchanged.",
+            "sensitive": [
+              [
+                "2022",
+                "session_Europe/London",
+                "carry"
+              ],
+              [
+                "2023",
+                "all",
+                "frozen"
+              ],
+              [
+                "pooled",
+                "session_America/New_York",
+                "frozen"
+              ]
+            ],
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE.receipt.json",
+              "sha256": "7176c843a87ff3277b26ddc190fc6d01561936095287c4709d116b20e3c8de4a"
+            },
+            "source_commit": "77aafebd911546a66ccc9b9c718b9767f31ea3f9",
+            "source_members": 542,
+            "stable": 31,
+            "stop": "HIT_CLOSE rejected. 34 Holm-adjusted losses, 31 stable to simulation sensitivity. 357 originally unestimable and 12 additional cells with an empty resample. No independent or economic confirmation.",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
+              "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
+            },
+            "unavailable": 357,
+            "wall_seconds": 32.73725921999994,
+            "worsening": 34
           },
           "post_hit_close_holm_abort": {
             "claim": {
@@ -96910,9 +97057,9 @@
         ],
         "training_authorized": false
       },
-      "source_unchanged_at_terminal": null,
-      "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
-      "terminal_exit_code": 1,
+      "source_unchanged_at_terminal": true,
+      "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+      "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
         "FINAL_backup": {
@@ -98313,14 +98460,14 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001/TERMINAL.json",
-      "sha256": "d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
+      "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
     },
     "latest_terminal_evidence_gaps": [
-      "ABORTED KeyError slots before first monthly replay. Week slots were local but not supplied to the monthly summary. No new inference."
+      "HIT_CLOSE rejected. 34 Holm-adjusted losses, 31 stable to simulation sensitivity. 357 originally unestimable and 12 additional cells with an empty resample. No independent or economic confirmation."
     ],
-    "latest_terminal_evidence_scope": "CLOSE_HOLM 001 technical abort. No relaunch.",
-    "latest_terminal_exit_code": 1,
+    "latest_terminal_evidence_scope": "CLOSE_HOLM 002. Secondary precision only. Exact replay of all 243 original estimable p-values, one million four-week draws, frozen HIT_CLOSE family and primary rejection unchanged.",
+    "latest_terminal_exit_code": 0,
     "latest_terminal_role": "paired_passage_post_hit_close_holm",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
@@ -98334,7 +98481,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
+    "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -98386,7 +98533,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T07:11:01.315424+00:00",
+    "observed_utc": "2026-12-25T07:16:50.248735+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -98656,9 +98803,9 @@
       ],
       "training_authorized": false
     },
-    "source_unchanged_at_terminal": null,
-    "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
-    "terminal_exit_code": 1
+    "source_unchanged_at_terminal": true,
+    "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
+    "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
   "full_epoch_training_allowed": false,
@@ -107586,6 +107733,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_001/TERMINAL.json",
       "sha256": "d8eedb09f8194de679c8d845b0776b196cbf63205c803b9a5b7032cfee6a411f"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_close_holm_20261225_002": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/CLAIM.json",
+      "sha256": "b427bdc519f515b7a9cf841c64ef0e1b0f9b3a7ad979ddc4acce5b2c49c26adc"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_FINAL.receipt.json",
+      "sha256": "ab889656db899c7470c93ab0618c8ad6ba572bff490980ada6a3544dbe22f807"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PLAN.json",
+      "sha256": "ed4a7e57dab4973602d61158cd293621da40e4441e005994d1b9c23624815df2"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_PREFLIGHT.json",
+      "sha256": "8cc1fad3a0456aa25ab615348f1046ffd485e8dc20ad8c14922253abd0b72036"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE_QUALIFICATION.json",
+      "sha256": "d418351fcb029b2db61695f50dbbef93a726f0be8d484235670b1f65a518fb37"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/RESULT.json",
+      "sha256": "ebc850589d2153a3b447c42ecc08aaabab232a809fa16a77f0403aed8b157146"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002_SOURCE.receipt.json",
+      "sha256": "7176c843a87ff3277b26ddc190fc6d01561936095287c4709d116b20e3c8de4a"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_20261225_002/TERMINAL.json",
+      "sha256": "3c30826a91f89c93f763d867ff2c7a3d8f9f816bf82da342953d794e8414c394"
     },
     "training_authorized": false
   },
@@ -122597,14 +122785,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a separate CLOSE_HOLM 002 precision audit with the existing slots passed to the month consumer. Preserve original 600 endpoints, thresholds, all primary failures and the 001 terminal. No fit or selection.",
-  "observed_utc": "2026-12-25T07:11:01.315424+00:00",
+  "next_action": "Check if within-event change of frozen IREAD directional scores ranks the next first side better than their level on distinct observed rechecks. Use only already-hit origins at issue, prebind precision and controls. No relaunch, threshold selection, DEV or TEST.",
+  "observed_utc": "2026-12-25T07:16:50.248735+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_ABORTED_CONSUMED",
+  "status": "FIRST_PASSAGE_POST_HIT_CLOSE_HOLM_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
