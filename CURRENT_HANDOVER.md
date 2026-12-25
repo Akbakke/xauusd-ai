@@ -39,8 +39,15 @@ Ikke viderefør kandidaten. TEST, DEV og oppskalering stengt.
 og gjenskapte kontrollen. Spesialisten traff 4 851 mot 4 922 av
 9 644, og ble avvist. Alle planer forbrukt. Ingen relansering.
 
-**Gjenstår.** Uavhengig kontroll av fryste utganger, maskert tap,
-vendinger og parede intervaller. Ingen modellberegning eller nye år.
+**Ferdig og verifisert.** [Konklusjon og kildebevis](docs/NATIVE_M5_HYBRID_RESULTS_V1.md),
+[tabeller](docs/NATIVE_M5_HYBRID_TABLES_V1.md) og
+[innganger og maskeregnskap](docs/NATIVE_M5_HYBRID_INPUTS_V1.md).
+HYBRID_CHECK 001 gjenleste 28 filer, avstemte tolv varianter i hvert
+år og gjenskapte begge primærintervallene. Verifisert avvisning.
+Se `direction_program.hybrid_v1` og `post_hit_hyreport`.
+Ingen aktiv eller forberedt plan. Behold T0 og T1. Ingen relansering,
+ny DEV, terskeljakt eller oppskalering av denne hypotesen. En ny,
+selvstendig hypotese krever egen kvalifisering.
 
 **HIT_LAG 001 avslått og lukket.** Kilde `34f539153`.
 Se `post_hit_hit_lag`, `hit_lag_gate` og `hit_lag_evidence`.
@@ -76,18 +83,6 @@ returkode 0. SOURCE 558 og FINAL 5 gjenlest på samme disk.
 Alle 18 måneder og 200 gruppetabeller avstemt, ingen nye vekter,
 DEV-inndata eller TEST. Siste mulige TRAIN-utstedelse 30.12.2024
 kl. 23.55 UTC, moden time 31.12 kl. 00.55 og døgn kl. 23.55 UTC.
-
-**Neste arbeid.** Test om læringsgrunnlaget samsvarer med
-beslutningen som skal tas. IREAD-kontrollen lærte av alle entydige
-førstetreff. IRECHECK måler bare ny time etter et observert treff.
-På tidligere halvår er det 3 041, 3 029 og 3 064 entydige
-oppfølginger. Sammenlign én endring av hvilke rader som bidrar
-til tapsfunksjonen på den fryste representasjonen med 128 felt.
-Gjenbruk kontrollen, normalisering, utgangsnivå, løser og tidsdeling.
-Behold alle originale M5-vurderinger som kontroll av tilbakegang.
-Bind Brier, loggtap, rangering, skifte, fortsettelse, begge sider
-og gruppesvikt før måling. Egen kvalifisering og treningsadmisjon
-kreves. Ingen ny DEV, TEST eller ny runde på avviste enkeltskårer.
 
 **DEV_FIRST 001 fullført og lukket.** Kilde `975f9c172`.
 Se `post_hit_dev_first`, `dev_first_gate` og `dev_first_evidence`.

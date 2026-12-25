@@ -62,7 +62,7 @@ Kontrollen gir ingen fullstendig uavhengig rekonstruksjon fra råpris av hver en
 
 ## Utfall og masker
 
-`resolve` legger til fasit etter at vurderingsaksen er bestemt. Øvre og nedre grense er sluttkurs ± 0,75 × sist lukkede H1 Wilder ATR14, låst ved vurderingen. Rå M5-baner ble kontrollert mot eksisterende mål og årlige kontrollsummer. Tabellen gir **fasitstøtte** per oppgave. Prognosedekning må kontrolleres separat for hver modell.
+`resolve` legger til fasit etter at vurderingsaksen er bestemt. Øvre og nedre grense er sluttkurs ± 0,75 × sist lukkede H1 Wilder ATR14, låst ved vurderingen. Rå M5-baner ble kontrollert mot eksisterende mål og årlige kontrollsummer. Tabellen gir **fasitstøtte** per oppgave. Den [separate kontrollen](NATIVE_M5_HYBRID_RESULTS_V1.md) bekreftet prognosedekning på alle disse radene.
 
 | År | Vurderinger | Ufullstendige | A | J | U | Ropp | Rned |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -72,6 +72,14 @@ Kontrollen gir ingen fullstendig uavhengig rekonstruksjon fra råpris av hver en
 | Samlet | 212 508 | 9 321 | 203 187 | 83 123 | 82 796 | 41 227 | 41 569 |
 
 De komplette timene fordelte seg på 120 064 uten treff, 39 069 bare opp, 39 353 bare ned, 2 158 opp så ned, 2 216 ned så opp og 327 samtidig i første treffstolpe. Begge grenser ble nådd i 4 701 timer. Den separate lokale ro-masken med spenn under 0,5 ATR omfattet 30 244 timer. Av ufullstendige timer hadde 1 800 ukestenging og 7 521 manglet observasjon i forventet åpent intervall. Ingen hadde begge årsaker. Mer presis årsak til manglende observasjoner er ukjent.
+
+| År | Ingen | Bare opp | Bare ned | Opp så ned | Ned så opp | Samme M5 | Ukestengt | Mangler i åpningstid | Mål-SHA |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2022 | 39 753 | 13 147 | 13 417 | 642 | 722 | 59 | 600 | 2 541 | `9a9a82fd73b3c3` |
+| 2023 | 40 517 | 12 554 | 12 775 | 768 | 831 | 155 | 600 | 2 484 | `c8bfd70184abed` |
+| 2024 | 39 794 | 13 368 | 13 161 | 748 | 663 | 113 | 600 | 2 496 | `262947fb9d2aa9` |
+
+`seen` og `opened` beskriver hvert av de tolv tidsintervallene. `reason` er 0 ved komplett time, 1 ved ukestenging, 2 ved manglende observasjon i forventet åpent marked og 3 hvis begge årsaker gjelder. Fra henholdsvis 93, 73 og 103 starter var et treff allerede observert før datamangel. Slike hendelser kan bidra til klokken for en ny vurdering ved treff. Ingen ufullstendig time får en konstruert klasse eller et tap i seksutfallsmodellen. Alle historiske inputsekvenser innenfor prefikset var tilgjengelige for selvveiledet trening.
 
 Siste vurdering var 30. desember 2024 kl. 23.55 UTC, med timesfasit 31. desember kl. 00.55 og døgnmodning kl. 23.55. Alle 203 187 komplette vinduer går inn under tidskravet før 2025. De 265 siste råstolpene lå allerede utenfor den opprinnelige vurderingsaksen. [Eksisterende banekontrakt](../gx1/contracts/market_state_native_m5_targets_v1.py) beholder 288 horisonter fra 5 minutter til 24 timer. Hybridens seks utfall gjelder første time. Denne kontrollen trente ingen nye hoder for 288 horisonter.
 

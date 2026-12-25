@@ -452,7 +452,7 @@
       "rule_owner": "GX1_RULES.md",
       "storage_scope": "local_3090"
     },
-    "current_activity": "FIRST_PASSAGE_HYREPORT_COMPLETE",
+    "current_activity": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
     "current_research_id": "GX1_DIRECTION_LOW_ADVERSE_20261203_001",
     "current_status_owner": "current_work.direction_low_adverse_work",
     "direction_low_adverse_work": {
@@ -902,8 +902,8 @@
         "test_data_authorized": false,
         "training_authorized": false
       },
-      "current_activity": "FIRST_PASSAGE_HYREPORT_COMPLETE",
-      "current_stage": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
+      "current_activity": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
+      "current_stage": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
       "d1_provider_side_contrast_control": {
         "FINAL_backup": {
           "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_D1_PROVIDER_SIDE_CONTRAST_20261214_001_FINAL.receipt.json",
@@ -5505,15 +5505,16 @@
         "training_authorized": false
       },
       "latest_terminal": {
-        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HYREPORT_20261225_001/TERMINAL.json",
-        "sha256": "50165d8afdbe91beef9311efbbd0d720fbfd1e966181aca8474f24ce827565bb"
+        "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+        "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
       },
       "latest_terminal_evidence_gaps": [
-        "No independent confirmation or trading evidence."
+        "Regime vs constant confidence interval includes zero. 216 of 798 group tests unresolved.",
+        "No new DEV, independent confirmation, execution or economic evidence."
       ],
-      "latest_terminal_evidence_scope": "Hybrid v1 hyreport. Matched TRAIN 2022-24. No DEV or TEST.",
+      "latest_terminal_evidence_scope": "Verified 28 immutable files from TRAIN. 212508 issues, 203187 complete, 82796 unique, 54868 unique in gate years. Candidate and matched RFIT rejected.",
       "latest_terminal_exit_code": 0,
-      "latest_terminal_role": "paired_passage_hyreport",
+      "latest_terminal_role": "paired_passage_post_hit_hybrid_check",
       "latest_year_support_terminal": {
         "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
         "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
@@ -17690,6 +17691,47 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_post_hit_hybrid_check_20261225_001": {
+        "TEST_authorized": false,
+        "claim": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/CLAIM.json",
+          "sha256": "e7add4dc398c0ae897e8e0120f87ba02614ef8c8a5f6807c2cdecc78cca09bef"
+        },
+        "execution_authorized": false,
+        "final_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_FINAL.receipt.json",
+          "sha256": "20c30d2507ead6debeb315632710b25a05e9b53a3255157e82c19bf9929af4e1"
+        },
+        "plan": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PLAN.json",
+          "sha256": "60dc021637ad4c9d49dce26ebd35ae36bcf3875492f3bae7ac680289d31be946"
+        },
+        "preflight": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PREFLIGHT.json",
+          "sha256": "474c9b3ae550871a2fe8112196c0fb9cab41b3051fceaf85e8cf28d52f23b700"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE_QUALIFICATION.json",
+          "sha256": "b954402ef1f76aec21a9af0fba2887dff4934281cb531f83307c658da911eeb6"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "result": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/RESULT.json",
+          "sha256": "257edd0939ab0e54145980ba2f08bc31861c679f6c0aff3c8832f115c146162a"
+        },
+        "source_archive": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE.receipt.json",
+          "sha256": "aad1bbffec706f37e3544aac4bb271a19e3a38f51689abbcd91a6fcbf0185d3c"
+        },
+        "state": "COMPLETE_CONSUMED",
+        "terminal": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+          "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
+        },
+        "training_authorized": false
+      },
       "m5_first_passage_post_hit_hybrid_data_20261225_001": {
         "TEST_authorized": false,
         "claim": {
@@ -27007,7 +27049,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "HYBRID v1 rejected on TRAIN. Independently verify frozen outputs and paired intervals and close without DEV. No retrain or scaling.",
+      "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -27089,7 +27131,7 @@
         "training_authorized": false
       },
       "objective": "Audit the complete active native M5/MTF pipeline and qualify future UP/DOWN/FLAT forecasts on all288leads5..1440min; first remove inactive GX1 files and stale run routes on3090 andMac.",
-      "observed_utc": "2026-12-25T10:54:22.890843+00:00",
+      "observed_utc": "2026-12-25T11:06:56.611536+00:00",
       "operator_authorization": {
         "date": "2026-12-12",
         "scope": "Fix the concrete sensor findings and complete bounded offline learning diagnosis; each genuine audit/model execution still needs its own exact qualification/admission. No automatic fit series or TEST adaptation.",
@@ -27134,7 +27176,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "HYBRID v1 rejected on TRAIN. Independently verify frozen outputs and paired intervals and close without DEV. No retrain or scaling.",
+        "current_milestone": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -28339,8 +28381,56 @@
           "hybrid_v1": {
             "DEV_authorized": false,
             "TEST_authorized": false,
+            "all_plans_consumed": true,
             "attempts_used": true,
+            "backward_compatibility": "Existing native Transformer checkpoints unchanged. No change to deployed behavior.",
             "candidate": "regime",
+            "chronological_checks": {
+              "2022": {
+                "issued": 70881,
+                "tasks": [
+                  67740,
+                  27987,
+                  27928,
+                  13789,
+                  14139
+                ],
+                "verified": 12
+              },
+              "2023": {
+                "issued": 70684,
+                "tasks": [
+                  67600,
+                  27083,
+                  26928,
+                  13322,
+                  13606
+                ],
+                "verified": 12
+              },
+              "2024": {
+                "issued": 70943,
+                "tasks": [
+                  67847,
+                  28053,
+                  27940,
+                  14116,
+                  13824
+                ],
+                "verified": 12
+              }
+            },
+            "evidence_scope": "TRAIN 2022-24 only. Restore existing Transformer. Preserve T0 and T1 as controls. Candidate failed direction, activity, six-outcome and stability gates. No DEV or TEST.",
+            "primary_intervals": {
+              "T1": [
+                -0.00028028295932026035,
+                0.0009391660106580784
+              ],
+              "constant": [
+                -4.151400316321378e-05,
+                1.3908051906435218e-05
+              ]
+            },
             "protocols": {
               "M5_FIRST_PASSAGE_HYCOLD_20261225_001": {
                 "axes": {
@@ -30167,6 +30257,10 @@
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HYWARM_20261225_001_SOURCE_QUALIFICATION.json",
                 "sha256": "f682a79435723c494969f03d8eb9c0d583508a8104eb106db4d780c56143880c"
               },
+              "M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE_QUALIFICATION.json",
+                "sha256": "b954402ef1f76aec21a9af0fba2887dff4934281cb531f83307c658da911eeb6"
+              },
               "M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001": {
                 "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_DATA_20261225_001_SOURCE_QUALIFICATION.json",
                 "sha256": "64e6c51360cba3bd598f9e51da416a946305b9d2346feb7406e919f455bbb886"
@@ -30176,17 +30270,33 @@
                 "sha256": "2ef3dbe8775437a568426215ff607e27a58f4db8c6f81b815159ace0d9f64904"
               }
             },
+            "regime_increment": "UAVKLART",
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "reports": [
+              "docs/NATIVE_M5_HYBRID_RESULTS_V1.md",
+              "docs/NATIVE_M5_HYBRID_TABLES_V1.md",
+              "docs/NATIVE_M5_HYBRID_INPUTS_V1.md"
+            ],
             "result": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HYREPORT_20261225_001/RESULT.json",
               "sha256": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650"
             },
             "scale_authority": false,
-            "status": "TRAIN_REJECTED_PENDING_FROZEN_CHECK",
+            "separate_recheck": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_RFIT_20261225_003/RESULT.json",
+              "sha256": "fb82ae412fa923ccbba9b246a8d041720e3cc16463d1f937dacd85cbafdb98be"
+            },
+            "status": "CLOSED_TRAIN_REJECTED_VERIFIED",
             "study": {
               "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_HYBRID_V1.md",
               "sha256": "a8a5ac81dee6ae86c4e80d869e20a306c893de4c91161fb5de81eee3a2637243"
             },
-            "verdict": "AVVIST"
+            "verdict": "AVVIST",
+            "verification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/RESULT.json",
+              "sha256": "257edd0939ab0e54145980ba2f08bc31861c679f6c0aff3c8832f115c146162a"
+            }
           },
           "launch_authority": false,
           "milestones": [
@@ -84026,6 +84136,53 @@
             },
             "wall_seconds": 11.028063726000255
           },
+          "post_hit_hybrid_check": {
+            "TEST_authorized": false,
+            "claim": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/CLAIM.json",
+              "sha256": "e7add4dc398c0ae897e8e0120f87ba02614ef8c8a5f6807c2cdecc78cca09bef"
+            },
+            "decision": {
+              "candidate_status": "AVVIST",
+              "status": "VERIFIED"
+            },
+            "execution_authorized": false,
+            "final_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_FINAL.receipt.json",
+              "sha256": "20c30d2507ead6debeb315632710b25a05e9b53a3255157e82c19bf9929af4e1"
+            },
+            "plan": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PLAN.json",
+              "sha256": "60dc021637ad4c9d49dce26ebd35ae36bcf3875492f3bae7ac680289d31be946"
+            },
+            "preflight": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PREFLIGHT.json",
+              "sha256": "474c9b3ae550871a2fe8112196c0fb9cab41b3051fceaf85e8cf28d52f23b700"
+            },
+            "qualification": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE_QUALIFICATION.json",
+              "sha256": "b954402ef1f76aec21a9af0fba2887dff4934281cb531f83307c658da911eeb6"
+            },
+            "relaunch_allowed": false,
+            "remaining_invocations": 0,
+            "research_fit_authorized": false,
+            "result": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/RESULT.json",
+              "sha256": "257edd0939ab0e54145980ba2f08bc31861c679f6c0aff3c8832f115c146162a"
+            },
+            "source_archive": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE.receipt.json",
+              "sha256": "aad1bbffec706f37e3544aac4bb271a19e3a38f51689abbcd91a6fcbf0185d3c"
+            },
+            "source_commit": "db1a464eba5eb79fd996ea5931541a7de8f16f93",
+            "state": "COMPLETE_CONSUMED",
+            "terminal": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+              "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
+            },
+            "training_authorized": false,
+            "wall_seconds": 9.74552421899898
+          },
           "post_hit_hybrid_data": {
             "TEST_authorized": false,
             "claim": {
@@ -101950,7 +102107,7 @@
         "training_authorized": false
       },
       "source_unchanged_at_terminal": true,
-      "status": "FIRST_PASSAGE_HYREPORT_COMPLETE",
+      "status": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
       "terminal_exit_code": 0,
       "threshold_selected_on_SCORE": false,
       "turn_quiet_readout_boot_control": {
@@ -103352,15 +103509,16 @@
       "training_authorized": false
     },
     "latest_terminal": {
-      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HYREPORT_20261225_001/TERMINAL.json",
-      "sha256": "50165d8afdbe91beef9311efbbd0d720fbfd1e966181aca8474f24ce827565bb"
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+      "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
     },
     "latest_terminal_evidence_gaps": [
-      "No independent confirmation or trading evidence."
+      "Regime vs constant confidence interval includes zero. 216 of 798 group tests unresolved.",
+      "No new DEV, independent confirmation, execution or economic evidence."
     ],
-    "latest_terminal_evidence_scope": "Hybrid v1 hyreport. Matched TRAIN 2022-24. No DEV or TEST.",
+    "latest_terminal_evidence_scope": "Verified 28 immutable files from TRAIN. 212508 issues, 203187 complete, 82796 unique, 54868 unique in gate years. Candidate and matched RFIT rejected.",
     "latest_terminal_exit_code": 0,
-    "latest_terminal_role": "paired_passage_hyreport",
+    "latest_terminal_role": "paired_passage_post_hit_hybrid_check",
     "latest_untouched_oanda_source_qualification": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_UNTOUCHED_OANDA_SOURCE_QUALIFICATION_20261217_001.json",
       "sha256": "d0673b29fff64dac40a9572c8f50c7a938b090aa995e8968dd87ced51688c96d"
@@ -103373,7 +103531,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "HYBRID v1 rejected on TRAIN. Independently verify frozen outputs and paired intervals and close without DEV. No retrain or scaling.",
+    "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -103425,7 +103583,7 @@
       "training_authorized": false,
       "validation_year": 2025
     },
-    "observed_utc": "2026-12-25T10:54:22.890843+00:00",
+    "observed_utc": "2026-12-25T11:06:56.611536+00:00",
     "prepared_plan": null,
     "sensor_fix_diagnosis_work": {
       "QUIET_geometry_probe": {
@@ -103696,7 +103854,7 @@
       "training_authorized": false
     },
     "source_unchanged_at_terminal": true,
-    "status": "FIRST_PASSAGE_HYREPORT_COMPLETE",
+    "status": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
     "terminal_exit_code": 0
   },
   "exit_training_and_evaluation_this_wave": false,
@@ -115738,6 +115896,47 @@
     "terminal": {
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HOUR_CHANGE_20261223_001/TERMINAL.json",
       "sha256": "a619a116ea2b3603fd9adc4bcc1671a5cf152a9529db297cc235e09117c00f3d"
+    },
+    "training_authorized": false
+  },
+  "m5_first_passage_post_hit_hybrid_check_20261225_001": {
+    "TEST_authorized": false,
+    "claim": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/CLAIM.json",
+      "sha256": "e7add4dc398c0ae897e8e0120f87ba02614ef8c8a5f6807c2cdecc78cca09bef"
+    },
+    "execution_authorized": false,
+    "final_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_FINAL.receipt.json",
+      "sha256": "20c30d2507ead6debeb315632710b25a05e9b53a3255157e82c19bf9929af4e1"
+    },
+    "plan": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PLAN.json",
+      "sha256": "60dc021637ad4c9d49dce26ebd35ae36bcf3875492f3bae7ac680289d31be946"
+    },
+    "preflight": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_PREFLIGHT.json",
+      "sha256": "474c9b3ae550871a2fe8112196c0fb9cab41b3051fceaf85e8cf28d52f23b700"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE_QUALIFICATION.json",
+      "sha256": "b954402ef1f76aec21a9af0fba2887dff4934281cb531f83307c658da911eeb6"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "result": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/RESULT.json",
+      "sha256": "257edd0939ab0e54145980ba2f08bc31861c679f6c0aff3c8832f115c146162a"
+    },
+    "source_archive": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001_SOURCE.receipt.json",
+      "sha256": "aad1bbffec706f37e3544aac4bb271a19e3a38f51689abbcd91a6fcbf0185d3c"
+    },
+    "state": "COMPLETE_CONSUMED",
+    "terminal": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_20261225_001/TERMINAL.json",
+      "sha256": "db71b84a0d0432c1be55fc08d0043fc0d55d0f228dbea18e940421d15d6057a1"
     },
     "training_authorized": false
   },
@@ -128732,14 +128931,14 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Qualify a matched TRAIN control changing only the loss rows to causal rechecks on frozen 128-state inputs. Hold scaling, prior, solver, calendar and evaluation fixed. Check all original M5 issues for regression. Require a separate fit gate. No DEV, TEST or scale.",
-  "observed_utc": "2026-12-25T07:45:27.340741+00:00",
+  "next_action": "HYBRID v1 and matched RFIT closed. Keep T0/T1, do not scale, retune or relaunch. No further run bound. Any distinct hypothesis requires separate qualification.",
+  "observed_utc": "2026-12-25T11:06:56.611536+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
-  "status": "FIRST_PASSAGE_POST_HIT_HIT_LAG_COMPLETE",
+  "status": "FIRST_PASSAGE_POST_HIT_HYBRID_CHECK_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
 }
