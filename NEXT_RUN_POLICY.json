@@ -26034,7 +26034,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "On earlier TRAIN, qualify whether elapsed time to an already observed first hit separates continuation and switch conditional on observed side. Same IRECHECK clocks, equal weight per close, no lag or subgroup selection. No new DEV, TEST or scale.",
+      "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -26161,7 +26161,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "On earlier TRAIN, qualify whether elapsed time to an already observed first hit separates continuation and switch conditional on observed side. Same IRECHECK clocks, equal weight per close, no lag or subgroup selection. No new DEV, TEST or scale.",
+        "current_milestone": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -26961,6 +26961,13 @@
               "question": "Is the next first side more often a continuation when the crossing bar closes at or beyond the original boundary, holding observed hit side fixed?",
               "score": "Among agreeing origins at j use the fraction still at or beyond their own 0.75 H1 ATR14 boundary at the close of j. Each j has unit weight. Above half calls continuation, below half calls change. Exact half is separate and a strict miss. Score ranks continuation within prior side, never a probability. Nothing fitted.",
               "uncertainty": "Four-week within-year block resampling of the original j axis, 10000 draws with seed 20261221. Two-sided 95% intervals. Holm 5% harm on accuracy against each control over all 50 groups and four windows, unsupported p=1. Any adjusted harm stops. No threshold tuning, filters, model updates, DEV, TEST, scaling or trading."
+            },
+            "hit_lag_gate": {
+              "gate": "10000 paired four-week moving block draws within year at hit time, seed 20261221. Eight one-sided Bonferroni lower limits at 0.05/8 for pooled and 2024 x both observed sides x both references must all exceed zero advantage. Both sides must also beat both references on points in the same earlier year. Failure stops. Missing required support unresolved. At most a TRAIN diagnostic, never scale.",
+              "hypothesis": "Faster attainment of 0.75 closed H1 ATR14 predicts continuation. Average lag in bars over all starts reaching their first boundary together. One close, one vote. Require agreement and no gaps. Freeze before the following hour and check each link and duration against the forward walk.",
+              "scope": "HIT_LAG 001. TRAIN July-December 2022-24 only. Same 16248 distinct known closes as IRECHECK, 9644 complete resolved next firsts. No new fit, thresholds, inversion, selection, DEV payload, TEST or trading.",
+              "score": "Within observed UP, shorter ranks UP higher. Within observed DOWN, longer ranks UP higher. Half credit for equal means. Compare conditional UP-first AUC to a constant within side (0.5) and the matched frozen IREAD level. No probability or hard decision from duration.",
+              "support": "At least 100 UP and 100 DOWN each across eight weeks per side per year. Keep all 18 months and 50 fixed groups. Group points and coverage descriptive only, no selection or individual significance claims."
             },
             "hour_change_evidence": {
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_HOUR_CHANGE_20261223_001/RESULT.json",
@@ -99089,7 +99096,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "On earlier TRAIN, qualify whether elapsed time to an already observed first hit separates continuation and switch conditional on observed side. Same IRECHECK clocks, equal weight per close, no lag or subgroup selection. No new DEV, TEST or scale.",
+    "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -123475,7 +123482,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "On earlier TRAIN, qualify whether elapsed time to an already observed first hit separates continuation and switch conditional on observed side. Same IRECHECK clocks, equal weight per close, no lag or subgroup selection. No new DEV, TEST or scale.",
+  "next_action": "Qualify HIT_LAG 001 on matched TRAIN rechecks. Faster first passage predicts continuation, eight simultaneous lower bounds. No inversion, thresholds, refit, DEV or TEST.",
   "observed_utc": "2026-12-25T07:36:54.486601+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

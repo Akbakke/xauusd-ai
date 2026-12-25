@@ -117,7 +117,7 @@ def score_change(gap, origins, side):
     return delta
 
 
-def verify_clock(t, px, distance, counts, z, *, held=None, change=None):
+def verify_clock(t, px, distance, counts, z, *, held=None, change=None, elapsed=None):
     """Independent origin-first walk. Check the legacy reference only on full in-split windows."""
     raw = np.zeros_like(counts)
     lead = np.zeros(len(t), np.int8)
@@ -145,6 +145,15 @@ def verify_clock(t, px, distance, counts, z, *, held=None, change=None):
         total = np.bincount(j, weights=gap[i], minlength=len(t))
         expected = gap[take] - total[take] / counts[take].sum(1)
         need(np.allclose(delta[take], expected, atol=1e-12, rtol=0), "IRECHECK_CHANGE_ORACLE")
+    if elapsed is not None:
+        lag, side, origins = elapsed
+        i = np.flatnonzero((lead > 0) & (kind != 2))
+        j = i + lead[i]
+        need(origins.sum() == len(i) and origins[j, lead[i]-1].all(), "IRECHECK_LAG_LINKS")
+        take = side != 0
+        total = np.bincount(j, weights=lead[i], minlength=len(t))
+        need(np.array_equal(lag[take], total[take]/counts[take].sum(1)) and not lag[~take].any(),
+             "IRECHECK_LAG_ORACLE")
     if held is not None:
         i = np.flatnonzero((lead > 0) & (kind != 2))
         j = i + lead[i]
@@ -269,7 +278,7 @@ def verdict(pages, harm):
                 missing=sorted(missing), stops=sorted(stops))
 
 
-def collect(p, guard, *, with_held=False, with_change=False):
+def collect(p, guard, *, with_held=False, with_change=False, with_lag=False):
     prior = read(p["iread_result"])
     key = ir.r.INDICATOR_CK
     ck = ir.a.load_named(p["inputs"][key], guard, prior["outputs"][key]["array_headers"])
@@ -295,8 +304,10 @@ def collect(p, guard, *, with_held=False, with_change=False):
         fit, later = ir.r.prior.split(issue, int(y))
         # Seal eligibility and observed side before calculating any subsequent outcomes.
         inputs = [(issue[s], prices[rows[s]], .75 * scale[0][rows[s]]) for s in (fit, later)]
-        origins = np.zeros((len(gaps[later]), 12), bool) if with_change else None
+        origins = np.zeros((len(gaps[later]), 12), bool) if with_change or with_lag else None
         pending = [clock(*inputs[0]), clock(*inputs[1], with_held=with_held, origins=origins)]
+        if with_lag:
+            lag = score_change(np.arange(len(origins)), origins, pending[1][0])
         if with_change:
             delta = score_change(gaps[later], origins, pending[1][0])
         if with_held:
@@ -319,6 +330,7 @@ def collect(p, guard, *, with_held=False, with_change=False):
             target = {name: v[sl] for name, v in z.items()}
             book[k] = dict(**coverage(observed, counts, target), **verify_clock(
                 *a, counts, target, held=held if with_held and k == "later" else None,
+                elapsed=(lag, observed, origins) if with_lag and k == "later" else None,
                 change=(gaps[later], delta, observed, origins) if with_change and k == "later" else None))
         prior_hit, hit = pending[0][0], pending[1][0]
         base = np.full(len(hit), np.nan)
@@ -336,6 +348,8 @@ def collect(p, guard, *, with_held=False, with_change=False):
             folds[-1]["strength"] = strength
         if with_change:
             folds[-1]["change"] = delta
+        if with_lag:
+            folds[-1]["elapsed"] = lag
         cuts = read(entry["plan"])
         groups[y] = {k: m[later] for k, m in blocks.masks(d, cuts["cuts"], cuts["limits"])}
         need(len(groups[y]) == 50 and groups[y]["all"].all() and

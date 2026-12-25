@@ -22,6 +22,15 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**HIT_LAG 001 forhåndsbundet.** Se `hit_lag_gate`. Ingen aktiv jobb.
+Kontroller kilde og vert før måling. Raskere førstetreff ventes
+å rangere fortsettelse høyere, betinget på observert side. Lås
+gjennomsnittlig tid fra alle startene som traff nå, én stemme
+per entydig M5-slutt. De samme 16 248 oppfølgingene på senere
+TRAIN og 9 644 entydige påfølgende utfall. Åtte samtidige nedre
+grenser mot konstant og fryst rang. Ingen tilpasning eller valg av
+motsatt fortegn ved svikt. 21 fokuserte tester. Ingen DEV eller TEST.
+
 **DEV_FIRST 001 fullført og lukket.** Kilde `975f9c172`.
 Se `post_hit_dev_first`, `dev_first_gate` og `dev_first_evidence`.
 Ingen aktiv eller klargjort jobb. Engangsplanen er brukt.
@@ -72,15 +81,6 @@ måneder, 200 gruppetabeller og 48 faser. Rådelene slutter med
 Siste utstedelse og entydige retning fra 29.06.2026 kl. 23.55,
 time moden 30.06 kl. 00.55, 24 timer modne kl. 23.55 UTC.
 178, 178 og 177 hele dager gamle ved målingen.
-
-**Neste arbeid.** Test på tidligere TRAIN om tid brukt fram til
-et allerede observert førstetreff skiller skifte fra fortsettelse.
-Bruk alle entydige starter som traff for første gang ved samme
-M5-slutt, gjennomsnittlig antall stolper, én stemme per tidspunkt.
-Kontroller begge tidligere retninger separat mot låst grunnrate
-og fryst IRECHECK. Ingen valg av tidsgrense, retning eller gruppe
-i ettertid. Krev egen plan, årsvis skille, støttekontroll og
-parvis usikkerhet før konklusjon. Ingen ny DEV eller TEST nå.
 
 **SCORE_CHANGE 001 avslått.** Kilde `2bf19d567`. Se `score_change_gate`,
 `score_change_evidence` og `post_hit_score_change`. Avslutt dette

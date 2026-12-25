@@ -71,7 +71,7 @@ def plan():
                           p["parent_final"], *p["evidence"]])
 
 
-def ranked(data, take, weights):
+def ranked(data, take, weights, *, signal="change", lower_tail=None):
     result = {}
     for k, sign in check.SIDES:
         use = take & data["valid"] & data["known"] & (data["net"] == sign)
@@ -81,7 +81,7 @@ def ranked(data, take, weights):
             continue
         estimates = []
         wt = np.vstack((np.ones(weights.shape[1]), weights))
-        for key in ("change", "shared"):
+        for key in (signal, "shared"):
             values = data[key][use]
             res = blocks.weighted_auc(data["slots"][use], values, truth, wt)
             expected = score.scored.score.w.side_metrics.exact_auc(values, truth)
@@ -90,6 +90,8 @@ def ranked(data, take, weights):
         change, level = estimates
         for name, a in (("auc", change), ("level", level), ("delta", change - level)):
             row[name] = blocks.summary(a[0], a[1:], test=False)
+            if lower_tail is not None and row[name] is not None:
+                row[name]["lower_adjusted"] = float(np.quantile(a[1:], lower_tail))
     return result
 
 
