@@ -4,7 +4,7 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 24. desember 2026 UTC
+## Status 25. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
@@ -22,8 +22,34 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
-**Status ved overlevering.** Ingen aktiv eller klargjort jobb.
-Alle engangsplaner er forbrukt. Behold de kronologiske referansene.
+**25.12 UTC. H1T75F23R 001 fullført og lukket.** Kilde `2cf851f89`.
+Begge engangsportene er stengt. Ingen aktiv eller klargjort plan.
+TERMINAL og maskinvakt ga returkode 0 etter 10 513,2 s trening.
+Starteren var avsluttet uten FINAL ved overtakelsen. Arkiveieren
+fullførte FINAL separat mens policy og kilde fortsatt var fryst.
+SOURCE 506 og FINAL 13 medlemmer ble lest tilbake på samme disk.
+Se `post_hit_h1t75f23r` og `h1t75f23r_evidence`.
+
+| TRAIN før | Steg per arm | Radbesøk per arm | OPP først | NED først | Maskert |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2022 | 276 | 70 590 | 13 094 | 14 089 | 43 407 |
+| 2023 | 554 | 141 736 | 26 957 | 28 261 | 86 518 |
+
+1 660 oppdateringer. Ingen avvik fra F22R og F23R i tap, støtte
+eller oppdateringsmålinger på de 830 kontrollstegene. Alle tre
+årskontrollpunktene ble lest på nytt. Vekter, AdamW og tilfeldig
+tilstand i den opprinnelige kontrollen stemte eksakt. Minst 25
+entydige treff per gruppe. Gradient fra nytt mål til delt tilstand
+fra steg to, direkte kontakt med alle 16 grupper på steg tre.
+Senere treffsikkerhet og økonomisk verdi er fortsatt ukjent.
+
+**Neste jobb.** Kvalifiser H1T75F24R 001 separat. Bruk samme
+opprinnelige INITIAL før 2024. Ingen vekter fra de to første
+delingene. Anslått 2 t 55 min fra 10 513,2 s for 830 steg.
+Windows-boot 114 var 24.12 kl. 06.17.19 UTC. Følg døgnrutinen
+ved første trygge jobbgrense fra 25.12 kl. 06.17.20 UTC.
+
+**Tidligere kontroll av radfordelingen.** Behold de kronologiske referansene.
 Den spredte radfordelingen besto sekvenskontroll, WARM og COLD.
 Én epoke på hver av tre delinger ga 1 428 færre riktige på 203 026
 senere TRAIN-par og høyere Brier i 34 av 36 måneder. Fordelingen er
@@ -190,13 +216,30 @@ gradient i alle tre forsøk. COLD 171,7 s. Ny prosess gjenskapte
 alle 12 oppdateringer etter steg to nøyaktig, også AdamW og
 tilfeldighetstilstand. Ingen vekter herfra brukes videre.
 
-**Neste steg.** Én matchet epoke fra H1_T75_FIRST_INITIAL med
-H1T75F23R 001 (830 batcher per arm) og H1T75F24R 001 (831).
-39 fokuserte tester. Separate engangsplaner med ferske kontroller.
-Se `h1_t75_first_fit_gate` for låste krav til første retning, begge
-sider, kalibrering, bevaring av opprinnelige mål, nye vurderinger
-og vendinger. Bare sluttvektene skal måles på senere TRAIN-år.
-Ingen terskelsøk, videre epoke, DEV eller TEST.
+**Kontroll mot F24R.** Bruk H1_T75_FIRST_INITIAL før 2024. Samme epoke, 831 steg og 212 420 besøk per arm og tre
+årsgrenser mot F24R. Ingen gjenbruk av vektene fra 23R. 39 fokuserte
+tester besto for de to rollene. Låste krav i
+`paired_path_goal.direction_program.decade.h1_t75_first_fit_gate`.
+
+**Gjenstår.** Etter H1T75F24R trenger H1_T75_FIRST_SCORE 001
+egen kvalifisering. Sammenlign alle seks sluttmodeller på de samme
+senere TRAIN-radene i 2022, 2023 og 2024. Kontroller 82 796 første
+treff, 81 905 med forrige time, 24 078 vendinger og 26 481 fortsettelser.
+Rapporter begge retninger, like skårer, kalibrering, opprinnelige
+mål og usikkerhet etter den låste planen. Vis 2024 separat.
+Ingen oppskalering ved svikt. Ingen terskelsøk, ekstra epoke, DEV
+eller TEST. Treningskontroll alene gir ingen målt treffsikkerhet.
+
+**Brukerens spørsmål om hva modellen lærer.** RREAD ga bedre
+rangering av treff på begge sider. AUC for første side lå nær 0,5. I den
+forrige 0,75-varianten påvirket alle 48 veier skårene i stikkprøvene,
+men 2022 ga ingen OPP-valg. Ved svak ny måling, undersøk først
+lagrede prognoser. Aktuell hypotese for egen senere kontroll er
+at retning kan leses bedre direkte fra de kausale indikatorene enn
+fra den fryste sekvensens interne verdier. Bruk samme enkle modell,
+modne tidsdelinger, mål og referanser i begge tilfeller. Skill
+læring på TRAIN fra senere generalisering. Ingen slik sammenligning
+er godkjent i aktiv plan. tsfresh, MiniRocket og GC er ikke lagt inn.
 
 **Avvik ved gradientmåling.** H1_T75_EQUAL_PATHS 001, kilde
 `83c38304a`, SOURCE 481, FINAL 10. 16 tester, 36 modellkall på
@@ -351,9 +394,9 @@ ved fullføring eller feil, uten løpende modellrunder.
 var 47,65 % av utfallene OPP. Steg 1 109 valgte OPP i 55,76 % av
 tilfellene, PCONTRAST i 55,38 % og tiårsmodellen i 73,90 %.
 Siste DEV-prognose var 29.06.2026 kl. 23.55 UTC, fullt modnet 30.06
-kl. 23.55 UTC. Omtrent 177 og 176 dager før denne overleveringen.
+kl. 23.55 UTC. Omtrent 178 og 177 dager før denne overleveringen.
 Siste TRAIN-prognose var 30.12.2024 kl. 23.55 UTC og siste modning
-31.12 kl. 23.55 UTC, omtrent 723 og 722 dager tidligere.
+31.12 kl. 23.55 UTC, omtrent 724 og 723 dager tidligere.
 Ingen urørt nyere periode utenfor TEST er kvalifisert. Ved kald start
 trengs minst 471 lukkede D1-stolper. Se `paired_path_goal.evidence.fresh_d1_history`.
 
