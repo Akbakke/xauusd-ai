@@ -80,6 +80,33 @@ Omtrent 1 330 handler i året, 50 % med gevinst, median åtte timer. Marginen er
   ordrestørrelse og nyheter er ikke med. S&P-utbytte er grovt anslått.
 - OANDAs historiske priser kan avvike fra det en konto faktisk får.
 
+## Tåler den virkelige forhold?
+
+Kravet for «godt nok til et lite forsøk» ble låst på forhånd og er bestått: pluss i alle
+tre perioder under samlet stress, og minst 95 % sjanse for at resultatet er bedre enn
+det beste av 24 verdiløse oppsett. Det erstatter ikke nye priser.
+
+Risikoenheter per år:
+
+| | 2013–2015 | 2016–2021 | 2022–2026H1 |
+|---|---|---|---|
+| Vanlige kostnader | +51 | +42 | +33 |
+| Dobbel spread | +14 | +19 | +17 |
+| Dobbelt finansieringspåslag | +46 | +39 | +29 |
+| Alle ordre én time sent | +44 | +38 | +34 |
+| Alt samtidig | +2 | +11 | +14 |
+
+- **Spreaden er det som kan felle boten.** Dobles den, forsvinner om lag halvparten av
+  gevinsten eller mer. Under samlet stress er 2013–2015 nesten null.
+- **Flaks:** 99,3 % mot 24 oppsett og 87,7 % mot 1 000. Under samlet stress er det ikke
+  lenger skilt fra flaks (17 %).
+- **Konto:** med hele enheter ga 10 000 dollar 11,7 % i året i 2022–2026H1, 5 000 ga
+  10,8 % og 1 000 ga 8,6 %, mot 12,5 % uten avrunding. OANDAs minste størrelser er ikke sjekket.
+- **Stoppgrense:** med vanlige kostnader falt bare ett av tjue simulerte år mer enn
+  11,4 %. Målt spread over 1,5 ganger den antatte, eller et større fall enn dette,
+  er grunn til å stoppe og se på boten på nytt.
+- Simulert sjanse for tap: 12 % i et halvår og 5 % i et år. Under stress 41 % og 37 %.
+
 ## Fryst bot
 
 `/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226`, lært på alt før 1. juli 2026. Den

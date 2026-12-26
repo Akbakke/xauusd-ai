@@ -149363,11 +149363,17 @@
         "2013-2015"
       ],
       "financing_rate": "ASSUMED",
-      "next": "ONE_CHECK_FROM_2026-07-01_NEEDS_OPERATOR_DECISION"
+      "next": "ONE_CHECK_FROM_2026-07-01_NEEDS_OPERATOR_DECISION",
+      "readiness": "PASSED_LOCKED_STRESS_RULE",
+      "main_risk": "SPREAD",
+      "stop_if": {
+        "measured_spread_over_assumed": 1.5,
+        "fall_percent_at_10_percent_volatility": 11.4
+      }
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "e14b3df2f8578860d050207f0a325b71f9d4965b21fa6b069fb923c1910c16da"
+      "sha256": "411e9b32bb279fe2bac59a200e51791ee6ab4534010403c48267042b414c6225"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149405,6 +149411,10 @@
       {
         "path": "/home/andre2/GX1_RUNS/PANEL_BOT_REVIEW_20261226_001/leak12.txt",
         "sha256": "1c8a95b3510c66edfeee491936f1caacdc67701a18b529edca7dcd8d69ea0c06"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_READY_20261226_001/RESULT.json",
+        "sha256": "56b0dbecd6e557ba93f6ef4acca792aeb4f62a9afdaaec0edf220df7193e9b3c"
       }
     ]
   }
