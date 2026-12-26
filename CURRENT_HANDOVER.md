@@ -35,8 +35,14 @@ indikatorene var kontrollert. Se [grunnmuren](docs/NATIVE_M5_DIRECTION_FOUNDATIO
 og `direction_foundation_v1`. Verdiene er riktige, og de 61 feltene i den
 selektive modellen beholdes. Nye nett skal lese `lean_direction_inputs_v1`,
 med 200 kolonner og 299 kopier ute og manglende nivå skilt fra avstand 0.
-T1s Transformer ble aldri trent på retningsfasiten. Neste prøve er å
-trene den direkte på den med lang historikk. Ikke startet.
+T1s Transformer ble aldri trent på retningsfasiten.
+
+**Nett på retning 26.12.** Transformer, TS2Vec og et felles nett er trent
+direkte på fasiten fra 2010. Ingen slo trærne, som gir 60,2 % på de 10 %
+sikreste. Se [resultatet](docs/NATIVE_M5_SHARED_DIRECTION_V1.md) og
+`shared_direction_v1`. Nettene pugger, og større nett ble dårligere. Ikke
+prioriter flere nett på samme priser. Ny informasjon er neste hypotese og
+krever brukerens beslutning.
 
 **Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
 GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)

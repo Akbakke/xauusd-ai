@@ -61,9 +61,8 @@ kryssing av kursen etter fem minutter, og sluttkursens side i opptil 24 timer.
 Målt tap i F24R var 1,72, 2,86 og 0,60. Første side av ±0,75 H1-ATR, som T1
 dømmes på, inngikk aldri. HYBRID_T-planen sier «Frozen» og «No refit».
 
-Neste riktige prøve er derfor en Transformer trent direkte på retningsfasiten
-med lang historikk. `long_history_networks_v1` gjør det for prisbaner og de 61
-feltene, men er ikke kjørt.
+En Transformer trent direkte på retningsfasiten med lang historikk er siden
+prøvd. Den slo ikke trærne. Se [resultatet](NATIVE_M5_SHARED_DIRECTION_V1.md).
 
 ## Kjente mangler
 

@@ -268,16 +268,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
+    parser.add_argument("--variant", help="shared only: see shared_direction_network_v1")
+    parser.add_argument("--seed", type=int, choices=SEEDS, help="shared only")
+    parser.add_argument("--resume", type=Path, help="shared only: folder with the years already saved")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))
     model.need(run.YEARS[0] <= first <= last <= run.YEARS[-1], "YEARS")
     a.out_dir.mkdir(parents=True, exist_ok=False)
     bars = run.load_tape()
-    side, _, _ = model.first_side(bars)
+    side, resolved, _ = model.first_side(bars)
     years, at, part = bars.time.dt.year.to_numpy(), np.arange(len(bars)), session(bars)
     market = Market(bars, device, int(np.searchsorted(years, 2015)) - model.PURGE_BARS)
     rows = {y: np.flatnonzero((years == y) & (at > model.WARMUP_BARS)) for y in run.YEARS}
@@ -298,6 +301,16 @@ def main():
         print(json.dumps(dict(fit_rows=len(some), all_rows={y: len(fit(y, 2010)) for y in run.YEARS}, loss=loss,
                               seconds=dict(zip(("transformer_epoch", "ts2vec_200", "readout"), np.diff(t).round(1).tolist())),
                               peak_mib=torch.cuda.max_memory_reserved() >> 20)), flush=True)
+        return
+    if a.kind == "shared":
+        from gx1.audit import shared_direction_network_v1 as shared
+
+        model.need(a.variant in shared.VARIANTS and a.seed in SEEDS and first == run.YEARS[0], "SHARED_ARGUMENTS")
+        shared.train(market, bars, side, resolved, rows, a.variant, a.seed, a.out_dir, a.resume, range(first, last + 1))
+        run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
+            plan=shared.__doc__, variant=a.variant, seed=a.seed, passes=shared.PASSES, source_sha256=shared.source(),
+            resume=str(a.resume), seconds=round(time.time() - began), peak_mib=torch.cuda.max_memory_reserved() >> 20),
+            indent=1) + "\n").encode())
         return
     saved, notes = {}, {}
     if a.kind == "ts2vec":

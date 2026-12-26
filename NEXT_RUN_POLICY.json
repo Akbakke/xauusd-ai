@@ -149056,7 +149056,7 @@
   "tf32_allowed": false,
   "training_enabled": false,
   "direction_foundation_v1": {
-    "status": "FOUNDATION_READY_NETWORKS_NOT_TRAINED",
+    "status": "FOUNDATION_READY",
     "TEST_authorized": false,
     "execution_authorized": false,
     "confirmed_on_untouched_data": false,
@@ -149077,7 +149077,7 @@
     "t1_backbone_trained_on_direction_target": false,
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_DIRECTION_FOUNDATION_V1.md",
-      "sha256": "60ed5bcef5e9f705f0df73af248d0c6dc06c86d5daa6aa68a843719d3ea49556"
+      "sha256": "c87178238a0f38c235031c47d3f9e01b19399c8bc84812877ab8bdc6ca3a3df3"
     },
     "evidence": [
       {
@@ -149091,6 +149091,43 @@
       {
         "path": "/home/andre2/GX1_RUNS/DIRECTION_FOUNDATION_STUDY_20261226_002/RESULT.json",
         "sha256": "30bc5c2648b77e96269a554092e37dff25acdbdb0e2ff0448146f2b6ab20cb83"
+      }
+    ]
+  },
+  "shared_direction_v1": {
+    "status": "REJECTED_KEEP_TREES",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Start treningen, deretter Ja, bygg den",
+    "decision": {
+      "transformer_yearly": "REJECTED",
+      "ts2vec": "REJECTED",
+      "stack": "REJECTED",
+      "shared": "REJECTED",
+      "shared_large": "REJECTED"
+    },
+    "surest_10_percent_hits": {
+      "trees": 60.2,
+      "transformer": 58.2,
+      "ts2vec": 55.2,
+      "shared": 57.4,
+      "shared_without_stage_1": 58.9,
+      "shared_large": 54.5
+    },
+    "next_hypothesis": "external information, needs an operator decision",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SHARED_DIRECTION_V1.md",
+      "sha256": "a14caf96e4eecf224176bfdef416c8cd5b28e5e882cc1e51c96aada70df22868"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/LONG_HISTORY_NETWORKS_REPORT_20261226_001/RESULT.json",
+        "sha256": "da3f53dc179e6ad175e180c072c2808b4bee44bb512530ee1eead601f9d902f6"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/SHARED_DIRECTION_REPORT_20261226_001/RESULT.json",
+        "sha256": "0c05439f2506d81e1431731192361b1e51b13840cfad8af80a435cace7fec774"
       }
     ]
   }

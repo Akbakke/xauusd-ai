@@ -167,7 +167,7 @@ def main():
     forecasts["RULE"] = rule(bars, forecasts["TREES"])
     sessions = by_session(forecasts, side, resolved, years, part)
     result = dict(plan=__doc__, inputs=[str(p) for p in (a.banks, *a.networks)], chosen=chosen, transformer_auc_by_epoch=curve,
-                  stack_weights=dict(order=["intercept", *PARTS], **weights),
+                  stack_weights={"order": ["intercept", *PARTS], **weights},
                   result=banks.summary(forecasts, side, resolved, years, week), sessions=sessions)
     run.publish(a.out, (json.dumps(result, indent=1) + "\n").encode())
     show(result)
