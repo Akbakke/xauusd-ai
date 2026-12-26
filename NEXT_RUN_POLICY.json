@@ -149324,5 +149324,28 @@
         "sha256": "2e881d8c2438c73070a3cebef70e289cbdb6b13a772256507c3f0fd9672f8458"
       }
     ]
+  },
+  "entry_cost_v1": {
+    "status": "SIX_OF_SIX_TESTS_NOT_MET",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "broker_access_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: OANDA (as broker for the later bot)",
+    "decision": {
+      "closest": "ONE_HOUR_CONFIRM_CHEAP",
+      "financing_rate": "ASSUMED_6_PERCENT_ON_BOUGHT_POSITIONS",
+      "account_pricing_model": "UNKNOWN"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_ENTRY_COST_V1.md",
+      "sha256": "6a4fe27ddb83f40e7f2622a49d0eaa22487abd38b4688a7b7a995ee8de73f0c1"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/ENTRY_COST_STUDY_20261226_001/RESULT.json",
+        "sha256": "f3e60eacd018f05f67efe1fe34651705991ccbc29a0abcf697552b3fb00b52f4"
+      }
+    ]
   }
 }

@@ -71,6 +71,10 @@ Etter spread er den ikke bevist lønnsom. Salg taper fortsatt litt.
 `entry_timing_v1`. På fire timer: første varsel. På én time treffer ekstra
 sikre varsler 71 %. Ingen inngang er bevist lønnsom med spreaden i prisene.
 
+**OANDAs kostnader, 26.12.** Brukeren valgte OANDA. Se [resultatet](docs/NATIVE_M5_ENTRY_COST_V1.md)
+og `entry_cost_v1`. Ingen regel besto. Nærmest er én time med bekreftelse og lav
+spread: +0,088 R etter spread og antatt finansiering, usikkerheten går under null.
+
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det
 neste. Ingen av seks tester slo dagens modell på retning i spot.
