@@ -149180,7 +149180,7 @@
       "turning_points": "NOT_CALLED_BY_THE_MODEL",
       "join_the_move_with_following_stop": "BEST_SO_FAR_ABOUT_BREAK_EVEN_UNPROVEN"
     },
-    "next_hypothesis": "does a tested level hold or break, asked only where price tests a known level",
+    "next_hypothesis": "tested in level_tests_v1",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_ALL_FIELDS_AND_TURNS_V1.md",
       "sha256": "d8f66d6b5ab5d330c4048e84f2eabdf6757534c2140d6e84b8865c1b8470ddf1"
@@ -149205,6 +149205,34 @@
       {
         "path": "/home/andre2/GX1_RUNS/RIDE_THE_MOVE_STUDY_20261226_001/RESULT.json",
         "sha256": "9e17153e42becf936dcf32e1cee2ec53659b0d7be32a88b395f600e605c382a2"
+      }
+    ]
+  },
+  "level_tests_v1": {
+    "status": "MIX_CRITERION_MET_NOT_ATTRIBUTED_TO_LEVELS",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Test niv\u00e5ene f\u00f8rst",
+    "decision": {
+      "level_fields": "NO_GAIN_OVER_SAME_MODEL_WITHOUT_THEM",
+      "mean_of_two_models_four_hours_on_level_tests": "CRITERION_MET_ON_REUSED_YEARS_UNCONFIRMED",
+      "value_after_spread": "REJECTED",
+      "mirrored_training": "CRITERION_NOT_MET_CANDIDATE_FOR_NEXT_MODEL"
+    },
+    "next_hypothesis": "scheduled news times as information outside the price, requires the operator's yes",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_LEVEL_TESTS_V1.md",
+      "sha256": "7eac66d1d3cc43678eb0efec5338215bfd173dd5b86dc7b632e692abdc5fe501"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/LEVEL_TEST_STUDY_20261226_001/RESULT.json",
+        "sha256": "4fdc00ba262cfe43b58a006f86658af632692c5d32c3600571cf80a276894070"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/MIRRORED_DIRECTION_STUDY_20261226_001/RESULT.json",
+        "sha256": "271890370c61c1087b85e6493157638741c150478b00a9435f674ccd6134296f"
       }
     ]
   }

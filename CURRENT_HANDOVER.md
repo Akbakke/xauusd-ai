@@ -54,7 +54,12 @@ og `all_fields_and_turns_v1`. Brukeren vil ha retningen først, så en robot som
 handler på den. 1 177 felt slo ikke de 61 på én time, fire timer eller døgn.
 Ingen av 15 klassiske oppsett tjente etter spread. Modellen treffer midt i en
 bevegelse, men ikke ved vendinger. Å bli med på bevegelsen med følgende stopp
-ga +0,015 R på én time, bedre enn tilfeldig, men ikke bevist. Neste hypotese er vendinger ved kjente nivåer.
+ga +0,015 R på én time, bedre enn tilfeldig, men ikke bevist.
+
+**Nivåtester og speilet trening 26.12.** Se [resultatet](docs/NATIVE_M5_LEVEL_TESTS_V1.md)
+og `level_tests_v1`. Kjente nivåer ryker 1–3 poeng oftere enn falske. Felt om
+nivået hjalp ikke. Speilet trening ga +1,0 poeng på alle firetimersvarsler, men
+ikke målbart blant de sikreste. Neste hypotese er nyhetstider, etter brukerens ja.
 
 **Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
 GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)
