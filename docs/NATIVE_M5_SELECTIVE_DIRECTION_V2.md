@@ -44,8 +44,11 @@ nærmere balanse med 58 %. Opp og ned treffer omtrent likt, 61,6 % og 62,2 %.
   +0,9 [−0,3, +2,1] på én time og +0,4 [−1,9, +2,8] på fire. Det er altså ikke sikkert.
 - Søndagsrettingen alene ga ikke målbart løft. Den er med fordi den er riktig.
 - **Treffene kommer i klynger.** Tas bare det første varselet i hver serie,
-  treffer det 53,9 % på én time (i dag 54,2) og 58,1 % på fire (i dag 53,8).
-  Tallet på 62 % gjelder alle stolper, ikke hver nye handel.
+  treffer det 59,4 % på én time (i dag 58,9) og 64,9 % på fire (i dag 58,0).
+  Omtrent 70 % av de første varslene når ingen av grensene i tide og er ikke med i
+  tallet. Rettet samme dag: 53,9 og 58,1 % sto her først. De var talt blant bare
+  varsler som senere fikk et utfall, og 58–59 % av dem var ikke det første.
+  Se [når boten bør gå inn](NATIVE_M5_ENTRY_TIMING_V1.md).
 - Svakeste år: 2023 med 52,7 % på én time, og 2023 med 53,2 % på fire.
 - Når én time peker samme vei som et sikkert firetimersvarsel, treffer det 62,1 %.
   Det gjelder 97 % av dem, så det skiller lite.

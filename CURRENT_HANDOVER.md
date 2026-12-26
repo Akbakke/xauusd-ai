@@ -63,8 +63,13 @@ ikke målbart blant de sikreste. Neste hypotese er nyhetstider, etter brukerens 
 
 **Retningsmodell versjon 2, 26.12.** Se [resultatet](docs/NATIVE_M5_SELECTIVE_DIRECTION_V2.md) og
 `selective_direction_v2`. Speilet trening og fire timer i tillegg til én. Kravet
-er bestått, løftet er rundt ett poeng. Første varsel i en serie treffer bare 54–58 %.
+er bestått, løftet er rundt ett poeng. Første varsel i en serie treffer 59 % på
+én time og 65 % på fire.
 Etter spread er den ikke bevist lønnsom. Salg taper fortsatt litt.
+
+**Når boten bør gå inn, 26.12.** Se [resultatet](docs/NATIVE_M5_ENTRY_TIMING_V1.md) og
+`entry_timing_v1`. På fire timer: første varsel. På én time treffer ekstra
+sikre varsler 71 %. Ingen inngang er bevist lønnsom med spreaden i prisene.
 
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det

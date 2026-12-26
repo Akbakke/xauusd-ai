@@ -149294,12 +149294,34 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SELECTIVE_DIRECTION_V2.md",
-      "sha256": "9bea8cc43bb15db081e33c97ed373b2a11745153fa1e439cf78e5321405e3366"
+      "sha256": "46a9db099871e6fca9f72a7849cf32abcab54d0f1f36875ac70f5a6c7fdd37e9"
     },
     "evidence": [
       {
         "path": "/home/andre2/GX1_RUNS/RIDE_THE_MOVE_V2_20261226_001/RESULT.json",
         "sha256": "1b0829a5ac122ce1c02c416b8d78d9c4cc4e47a888999fc815623d517180d529"
+      }
+    ]
+  },
+  "entry_timing_v1": {
+    "status": "WAITING_DOES_NOT_HELP_FOUR_HOURS",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Ja, test det",
+    "decision": {
+      "four_hours": "ENTER_AT_FIRST_CALL",
+      "one_hour": "SUREST_2_PERCENT_BETTER_HIT_RATE_CRITERION_MET",
+      "value_after_spread": "NOT_PROVEN_FOR_ANY_ENTRY"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_ENTRY_TIMING_V1.md",
+      "sha256": "5376a67134936898b35fb24b6ad99fdfb3ae512011edbf9e1963ac3080e78561"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/ENTRY_TIMING_STUDY_20261226_001/RESULT.json",
+        "sha256": "2e881d8c2438c73070a3cebef70e289cbdb6b13a772256507c3f0fd9672f8458"
       }
     ]
   }
