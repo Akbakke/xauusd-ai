@@ -1116,6 +1116,13 @@ ikke konto, ordre, handel, M1, andre instrumenter, øvrig TEST-lesing eller
 andre faste jobber. Timeren kan stanses under en kjøring som krever tom vert:
 `systemctl --user stop gx1-selective-direction-log.timer`.
 
+Senere samme dag vedtok brukeren: «nei, vi skal ikke ha M5 pr. nå. stopp dette.
+fortsett på ordrebok». Timeren er stanset og slått av før noen prognose ble
+logget. Den startes ikke igjen uten nytt vedtak. Loggmappen bevares, og prisene i
+den brukes ikke til trening eller vurdering. Vedtaket åpner lokal forskning på de 26
+månedene med GC MBP-1 som ligger på disk. Det åpner ikke kjøp av data, GC i aktiv
+profil, TEST, ordre eller handel.
+
 ## Operatørvedtak 11.10.2026 (kveld): forward-journal og native D1-kontekst
 
 Brukeren vedtok «Ja, gjør begge» på de to forslagene etter stage C:

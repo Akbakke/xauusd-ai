@@ -43,8 +43,8 @@ innen fem minutter etter stolpens slutt. Loggen er hashkjedet, og `score`
 stopper hvis logg eller priser er endret.
 
 `log_selective_direction_v1` henter nye lukkede M5 og logger én prognose.
-Den kjøres hvert femte minutt av `scripts/systemd/gx1-selective-direction-log.timer`
-etter operatørvedtaket 26.12.2026 i GX1_RULES. Logg og priser ligger i
+Timeren `scripts/systemd/gx1-selective-direction-log.timer` er stanset og slått av
+etter brukerens ordre 26.12.2026, se GX1_RULES. Logg og priser ligger i
 `GX1_RUNS/SELECTIVE_DIRECTION_V1_LOG_20261226_001`. En stolpe som ble
 misset, får ingen prognose. Bare prognoser logget før utfallet teller. Ingen ny tilpasning på loggede
 utfall. Vurder først etter minst 200 nådde utfall blant de 10 % sikreste,

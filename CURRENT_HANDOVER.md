@@ -61,13 +61,13 @@ og `level_tests_v1`. Kjente nivåer ryker 1–3 poeng oftere enn falske. Felt om
 nivået hjalp ikke. Speilet trening ga +1,0 poeng på alle firetimersvarsler, men
 ikke målbart blant de sikreste. Neste hypotese er nyhetstider, etter brukerens ja.
 
-**Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
-GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)
-leser nye XAU_USD M5 og logger hvert femte minutt. Første prognose ventes
-når markedet åpner 27.12. kl. 23 UTC. Vurder først etter minst 200 nådde
-utfall blant de 10 % sikreste over åtte uker. Ikke rør modell- eller
-loggfiler, da nekter jobben å logge. Den kan slå ut i kontroll av tom
-vert. Stans da timeren med `systemctl --user stop`, og start den etterpå.
+**Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
+`order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det
+neste. Ingen av seks tester slo dagens modell på retning i spot.
+
+**Prognoseloggen er stanset 26.12.** etter brukerens ordre, se GX1_RULES.
+Timeren `gx1-selective-direction-log.timer` er slått av og startes ikke uten
+nytt vedtak. Ingen prognose ble logget. Bevar loggmappen. Ikke bruk prisene der.
 Ikke kjør `systemd-analyze --user verify`. Den ødela tilkoblingen til
 systemd --user 26.12., og `user@1000.service` måtte startes på nytt.
 

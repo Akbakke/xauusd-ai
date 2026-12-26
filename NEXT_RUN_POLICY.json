@@ -149024,7 +149024,7 @@
     "execution_authorized": false,
     "refit_authorized": false,
     "forward_log_started": true,
-    "status": "FORWARD_LOG_RUNNING",
+    "status": "FORWARD_LOG_STOPPED_BY_OPERATOR",
     "confirmed_on_untouched_data": false,
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_20261226_001/MANIFEST.json",
@@ -149036,9 +149036,9 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SELECTIVE_DIRECTION_V1.md",
-      "sha256": "186d0428b81be9034d74d3f8fb3359db065d46c44d928ccb8f547709485c9dbb"
+      "sha256": "de53dc24899323f9ad49bbbb26988a54c88bad3256d700ad84080a7ec88ffc76"
     },
-    "price_read_authorized": "OANDA practice XAU_USD M5 candles from 2026-06-30T12:00Z, GET only",
+    "price_read_authorized": "none, stopped by the operator 2026-12-26",
     "forward_log": {
       "root": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_LOG_20261226_001",
       "owner": "gx1.scripts.log_selective_direction_v1",
@@ -149049,7 +149049,8 @@
         "reached_outcomes": 200,
         "weeks": 8,
         "requirement": "lower 95 percent week-block bound above 50 percent"
-      }
+      },
+      "stopped": "2026-12-26: nei, vi skal ikke ha M5 pr. n\u00e5. stopp dette"
     }
   },
   "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
@@ -149233,6 +149234,39 @@
       {
         "path": "/home/andre2/GX1_RUNS/MIRRORED_DIRECTION_STUDY_20261226_001/RESULT.json",
         "sha256": "271890370c61c1087b85e6493157638741c150478b00a9435f674ccd6134296f"
+      }
+    ]
+  },
+  "order_book_v1": {
+    "status": "NO_GAIN_OVER_TODAYS_MODEL",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "spending_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: fortsett p\u00e5 ordrebok",
+    "decision": {
+      "flow_fields_with_todays_forecast": "SIX_OF_SIX_TESTS_NOT_MET",
+      "flow_after_price": "NOT_MEASURABLE_15_MINUTES_TO_FOUR_HOURS",
+      "next_minute": "REAL_BUT_FAR_BELOW_THE_SPREAD"
+    },
+    "not_tested": [
+      "deeper book",
+      "single large trades",
+      "volume by price level",
+      "flow at known levels"
+    ],
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_ORDER_BOOK_V1.md",
+      "sha256": "e667283b5cd85d5e3692771e3c6096e2af116eb2ca6f5fae0c238b89096653f0"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GC_FLOW_STUDY_20261226_001/RESULT.json",
+        "sha256": "55def7f764086cf049c141c9203b7cd7a3239911b38dd06afa4a27f0a23b5a2e"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/GC_MINUTE_DECAY_20261226_001/RESULT.json",
+        "sha256": "caed375a50af77aaec8a73e399f5a7fdb1bc00480d438b175c2606bb7ba597d2"
       }
     ]
   }
