@@ -149369,11 +149369,12 @@
       "stop_if": {
         "measured_spread_over_assumed": 1.5,
         "fall_percent_at_10_percent_volatility": 11.4
-      }
+      },
+      "stricter_version": "FOUR_SPREADS_NOT_PASSED_KEEP_THREE"
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "411e9b32bb279fe2bac59a200e51791ee6ab4534010403c48267042b414c6225"
+      "sha256": "41cca6cae07ced598d30f8c2a91f88788f78c5d41a5c9c0eebb53ae87694eed1"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149415,6 +149416,10 @@
       {
         "path": "/home/andre2/GX1_RUNS/PANEL_BOT_READY_20261226_001/RESULT.json",
         "sha256": "56b0dbecd6e557ba93f6ef4acca792aeb4f62a9afdaaec0edf220df7193e9b3c"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SPREAD_20261226_001/RESULT.json",
+        "sha256": "1b6b82cb64688c28046aaeb5f39c62c3017f637e47a99ab82926d84a3d3eae85"
       }
     ]
   }

@@ -107,6 +107,22 @@ Risikoenheter per år:
   er grunn til å stoppe og se på boten på nytt.
 - Simulert sjanse for tap: 12 % i et halvår og 5 % i et år. Under stress 41 % og 37 %.
 
+## Strengere utgave mot høy spread
+
+Åtte utgaver, valgt på 2016–2021 med dobbel spread. Valgt ble krav om fire spreader i
+stedet for tre. Den **består ikke** og erstatter ikke boten.
+
+| Sharpe | 2013–2015 | 2016–2021 | 2022–2026H1 |
+|---|---|---|---|
+| Dagens bot, dobbel spread | 0,55 | 0,89 | 0,68 |
+| Fire spreader, dobbel spread | 0,86 | 1,19 | 0,98 |
+| Dagens bot, vanlig spread | 1,94 | 1,96 | 1,35 |
+| Fire spreader, vanlig spread | 1,92 | 1,89 | 1,43 |
+
+Forbedringen har 95 % intervall [−0,4, +10,3], altså så vidt ikke sikker. Alle åtte
+utgavene ga pluss i alle tre periodene, også med dobbel spread. Periodene er nå brukt
+flere ganger. Flere valg på de samme årene gir lite ny kunnskap.
+
 ## Fryst bot
 
 `/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226`, lært på alt før 1. juli 2026. Den
