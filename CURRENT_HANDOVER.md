@@ -22,6 +22,16 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Selektiv retningsmodell bygget 26.12.** Bruker ba om retning, ikke
+handel. Se [resultat og grenser](docs/NATIVE_M5_SELECTIVE_DIRECTION_V1.md)
+og `selective_direction_v1`. OPP, NED eller USIKKER på T1-fasiten. De
+2 % sikreste kallene traff 66,9 % i 2016–2026H1, de 10 % sikreste
+60,2 % og alle stolper 52,8 %. Svakeste år er 2023. Fem års historikk
+eller mer var nødvendig, og T1 er trent fra 2021. Gjenbrukt DEV, ingen
+urørt bekreftelse. Neste steg er brukerens vedtak om å hente og lese M5
+fra 01.07.2026 som inndata til prognoser som logges før utfallet.
+VWHOLE er parkert til fordel for dette.
+
 **Ny kildekvalifisering kreves for VWHOLE 26.12.** Kvalifiseringen
 med 537 bundne filer gjaldt `03cbcb118`. Etter ordre fra bruker er
 74 frakoblede engangsmoduler og 19 tester fjernet i `d9b08103b`.

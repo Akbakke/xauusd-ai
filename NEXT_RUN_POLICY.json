@@ -29023,7 +29023,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
+      "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -29150,7 +29150,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
+        "current_milestone": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -121638,7 +121638,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
+    "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -149011,13 +149011,34 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
+  "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
   "observed_utc": "2026-12-25T20:53:49.158383+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
     "sha256": "4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3"
   },
   "schema_version": "gx1_next_native_run_policy_v1",
+  "selective_direction_v1": {
+    "TEST_authorized": false,
+    "broker_access_authorized": false,
+    "execution_authorized": false,
+    "refit_authorized": false,
+    "forward_log_started": false,
+    "status": "FROZEN_AWAITING_FORWARD_INPUT_DECISION",
+    "confirmed_on_untouched_data": false,
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_20261226_001/MANIFEST.json",
+      "sha256": "0e279bfcafc0122c8581ff659c4f00f0b324aa9a00aad5d5449c46a0dabefbc7"
+    },
+    "model": {
+      "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_20261226_001/MODEL.joblib",
+      "sha256": "2f34084ccf461a39ee6dfa54499d0a85c06b1948db069b937faacb94a6d5ca9b"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SELECTIVE_DIRECTION_V1.md",
+      "sha256": "64c7ef769b7f7dc20e421952f57b8ced1a870b11e37cc42e9ecf308f240b75b8"
+    }
+  },
   "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
   "tf32_allowed": false,
   "training_enabled": false
