@@ -149115,7 +149115,7 @@
       "shared_without_stage_1": 58.9,
       "shared_large": 54.5
     },
-    "next_hypothesis": "external information, needs an operator decision",
+    "next_hypothesis": "tested in setups_v1",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SHARED_DIRECTION_V1.md",
       "sha256": "a14caf96e4eecf224176bfdef416c8cd5b28e5e882cc1e51c96aada70df22868"
@@ -149128,6 +149128,40 @@
       {
         "path": "/home/andre2/GX1_RUNS/SHARED_DIRECTION_REPORT_20261226_001/RESULT.json",
         "sha256": "0c05439f2506d81e1431731192361b1e51b13840cfad8af80a435cace7fec774"
+      }
+    ]
+  },
+  "setups_v1": {
+    "status": "NO_CRITERION_MET",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Ja, test det (andre markeder). Deretter: ikke hver M5-stolpe, f\u00e5 oppsett som kan vare s\u00e5 lenge de vil",
+    "decision": {
+      "outside_markets_hourly": "REJECTED",
+      "direction_four_hours": "PRESENT_BUT_BELOW_SPREAD",
+      "direction_one_day": "NOT_BETTER_THAN_ALWAYS_BUYING",
+      "direction_one_week": "NOT_FOUND",
+      "setup_value_four_hours": "REJECTED",
+      "setup_value_one_day": "REJECTED"
+    },
+    "next_hypothesis": "the operator's own setups, written as exact rules before counting",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SETUPS_V1.md",
+      "sha256": "8f81dc9ef4bed881786d41adda8e0742ef4f8d6e486f539d6a174710c2a8f231"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/OUTSIDE_MARKETS_STUDY_20261226_001/RESULT.json",
+        "sha256": "2e0038f1e55135fb2609b42eb78e9b3f06e3c915e3a12c2ac1412044e5b27be9"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/LONGER_HORIZON_STUDY_20261226_001/RESULT.json",
+        "sha256": "ef78314931d942b81a89f4208f6f19be18ae9c7831e6f40731140cc27dee3b72"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/SETUP_VALUE_STUDY_20261226_001/RESULT.json",
+        "sha256": "c30500da8ccc6da5ae6bb0d54d8193536319521db7944f0ecf2b27bc11e82837"
       }
     ]
   }

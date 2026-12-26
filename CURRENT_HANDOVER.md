@@ -41,8 +41,13 @@ T1s Transformer ble aldri trent på retningsfasiten.
 direkte på fasiten fra 2010. Ingen slo trærne, som gir 60,2 % på de 10 %
 sikreste. Se [resultatet](docs/NATIVE_M5_SHARED_DIRECTION_V1.md) og
 `shared_direction_v1`. Nettene pugger, og større nett ble dårligere. Ikke
-prioriter flere nett på samme priser. Ny informasjon er neste hypotese og
-krever brukerens beslutning.
+prioriter flere nett på samme priser.
+
+**Andre markeder, tid og oppsett 26.12.** Se [resultatet](docs/NATIVE_M5_SETUPS_V1.md)
+og `setups_v1`. Dollar, renter, sølv og aksjer per time hjalp ikke. Retning
+finnes over én og fire timer, men er mindre verdt enn spreaden. De 2 % beste
+firetimersoppsettene ga +0,033 R etter spread, ikke bevist. Brukeren ønsker få
+oppsett som kan vare lenge. Neste hypotese er brukerens egne oppsett.
 
 **Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
 GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)
