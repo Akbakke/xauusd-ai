@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the GX1 selective direction log after each M5 bar
+
+[Timer]
+OnCalendar=*:0/5:10
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

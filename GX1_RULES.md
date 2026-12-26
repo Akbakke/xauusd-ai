@@ -1103,6 +1103,19 @@ candlestick-/mønsterfelt pauses ut av D1-forskningens inputsett uten sletting,
 native beholder alle åtte familier. Programmet står i
 docs/ENTRY_DIRECTION_SWING_PROGRAM_20261011.md.
 
+## Operatørvedtak 26.12.2026: logg for selektiv retningsmodell
+
+Brukeren vedtok «Ja, start loggen» for den fryste modellen i
+`selective_direction_v1`. `gx1.scripts.log_selective_direction_v1` får lese
+lukkede XAU_USD M5-stolper fra OANDA practice fra og med 30.06.2026 kl. 12
+UTC, og en systemd-timer kjører den hvert femte minutt. Stolpene fra
+01.07.2026 brukes som inndata og til å avgjøre prognoser som allerede er
+logget. De brukes ikke til tilpasning, modellvalg eller treff på perioden
+før loggen startet. Ingen prognose fylles inn i etterkant. Vedtaket åpner
+ikke konto, ordre, handel, M1, andre instrumenter, øvrig TEST-lesing eller
+andre faste jobber. Timeren kan stanses under en kjøring som krever tom vert:
+`systemctl --user stop gx1-selective-direction-log.timer`.
+
 ## Operatørvedtak 11.10.2026 (kveld): forward-journal og native D1-kontekst
 
 Brukeren vedtok «Ja, gjør begge» på de to forslagene etter stage C:

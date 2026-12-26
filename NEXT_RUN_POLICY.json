@@ -29023,7 +29023,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
+      "next_action": "Selective direction forecast log runs every five minutes since 2026-12-26 by operator decision. Keep model and log source unchanged. First judgement after 200 reached outcomes among the surest 10 percent over at least eight weeks. VWHOLE is parked and needs new source qualification on the current HEAD. No refit, earlier TEST scoring, orders or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -29150,7 +29150,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
+        "current_milestone": "Selective direction forecast log runs every five minutes since 2026-12-26 by operator decision. Keep model and log source unchanged. First judgement after 200 reached outcomes among the surest 10 percent over at least eight weeks. VWHOLE is parked and needs new source qualification on the current HEAD. No refit, earlier TEST scoring, orders or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -121638,7 +121638,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
+    "next_action": "Selective direction forecast log runs every five minutes since 2026-12-26 by operator decision. Keep model and log source unchanged. First judgement after 200 reached outcomes among the surest 10 percent over at least eight weeks. VWHOLE is parked and needs new source qualification on the current HEAD. No refit, earlier TEST scoring, orders or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -149011,7 +149011,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Selective direction model v1 is built and frozen on pre-TEST M5. Next is an explicit operator decision to fetch and read M5 from 2026-07-01 as forecast input, then log forecasts before outcomes. VWHOLE is parked and needs new source qualification on the current HEAD. No TEST scoring, orders or relaunch.",
+  "next_action": "Selective direction forecast log runs every five minutes since 2026-12-26 by operator decision. Keep model and log source unchanged. First judgement after 200 reached outcomes among the surest 10 percent over at least eight weeks. VWHOLE is parked and needs new source qualification on the current HEAD. No refit, earlier TEST scoring, orders or relaunch.",
   "observed_utc": "2026-12-25T20:53:49.158383+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",
@@ -149023,8 +149023,8 @@
     "broker_access_authorized": false,
     "execution_authorized": false,
     "refit_authorized": false,
-    "forward_log_started": false,
-    "status": "FROZEN_AWAITING_FORWARD_INPUT_DECISION",
+    "forward_log_started": true,
+    "status": "FORWARD_LOG_RUNNING",
     "confirmed_on_untouched_data": false,
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_20261226_001/MANIFEST.json",
@@ -149036,7 +149036,20 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SELECTIVE_DIRECTION_V1.md",
-      "sha256": "64c7ef769b7f7dc20e421952f57b8ced1a870b11e37cc42e9ecf308f240b75b8"
+      "sha256": "186d0428b81be9034d74d3f8fb3359db065d46c44d928ccb8f547709485c9dbb"
+    },
+    "price_read_authorized": "OANDA practice XAU_USD M5 candles from 2026-06-30T12:00Z, GET only",
+    "forward_log": {
+      "root": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_LOG_20261226_001",
+      "owner": "gx1.scripts.log_selective_direction_v1",
+      "timer": "gx1-selective-direction-log.timer",
+      "operator_decision": "2026-12-26: Ja, start loggen",
+      "first_judgement": {
+        "tier": "SURE_10",
+        "reached_outcomes": 200,
+        "weeks": 8,
+        "requirement": "lower 95 percent week-block bound above 50 percent"
+      }
     }
   },
   "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",

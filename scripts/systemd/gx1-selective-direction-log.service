@@ -1,0 +1,14 @@
+[Unit]
+Description=GX1 selective direction forecast log, read-only prices, no orders
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/andre2/src/GX1_CURRENT
+Environment=PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONWARNINGS=ignore
+ExecStart=/home/andre2/src/GX1_CURRENT/.venv/bin/python -m gx1.scripts.log_selective_direction_v1 --root /home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_LOG_20261226_001 --model /home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V1_20261226_001
+TimeoutStartSec=240
+MemoryMax=5G
+MemorySwapMax=0
+CPUQuota=100%
+Nice=10
+NoNewPrivileges=yes

@@ -42,8 +42,10 @@ T1 treffer 51,1 % totalt og 53,6 % på sine 2 % sikreste i 2022–24.
 innen fem minutter etter stolpens slutt. Loggen er hashkjedet, og `score`
 stopper hvis logg eller priser er endret.
 
-Verktøyet henter ingen data. Bekreftelse krever M5 fra og med 01.07.2026 som
-inndata, og dermed et eget operatørvedtak om henting og lesing av perioden.
-Bare prognoser logget før utfallet teller. Ingen ny tilpasning på loggede
+`log_selective_direction_v1` henter nye lukkede M5 og logger én prognose.
+Den kjøres hvert femte minutt av `scripts/systemd/gx1-selective-direction-log.timer`
+etter operatørvedtaket 26.12.2026 i GX1_RULES. Logg og priser ligger i
+`GX1_RUNS/SELECTIVE_DIRECTION_V1_LOG_20261226_001`. En stolpe som ble
+misset, får ingen prognose. Bare prognoser logget før utfallet teller. Ingen ny tilpasning på loggede
 utfall. Vurder først etter minst 200 nådde utfall blant de 10 % sikreste,
 fordelt på minst åtte uker. Kravet er nedre 95 %-grense over 50 %.

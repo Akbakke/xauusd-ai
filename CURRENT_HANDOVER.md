@@ -28,9 +28,17 @@ og `selective_direction_v1`. OPP, NED eller USIKKER på T1-fasiten. De
 2 % sikreste kallene traff 66,9 % i 2016–2026H1, de 10 % sikreste
 60,2 % og alle stolper 52,8 %. Svakeste år er 2023. Fem års historikk
 eller mer var nødvendig, og T1 er trent fra 2021. Gjenbrukt DEV, ingen
-urørt bekreftelse. Neste steg er brukerens vedtak om å hente og lese M5
-fra 01.07.2026 som inndata til prognoser som logges før utfallet.
-VWHOLE er parkert til fordel for dette.
+urørt bekreftelse. VWHOLE er parkert til fordel for dette.
+
+**Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
+GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)
+leser nye XAU_USD M5 og logger hvert femte minutt. Første prognose ventes
+når markedet åpner 27.12. kl. 23 UTC. Vurder først etter minst 200 nådde
+utfall blant de 10 % sikreste over åtte uker. Ikke rør modell- eller
+loggfiler, da nekter jobben å logge. Den kan slå ut i kontroll av tom
+vert. Stans da timeren med `systemctl --user stop`, og start den etterpå.
+Ikke kjør `systemd-analyze --user verify`. Den ødela tilkoblingen til
+systemd --user 26.12., og `user@1000.service` måtte startes på nytt.
 
 **Ny kildekvalifisering kreves for VWHOLE 26.12.** Kvalifiseringen
 med 537 bundne filer gjaldt `03cbcb118`. Etter ordre fra bruker er
