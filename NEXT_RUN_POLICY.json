@@ -149374,7 +149374,7 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "615bded47400490a8f4db82f01a277bbb84472e595e7159276291b349214f939"
+      "sha256": "94e583ddae32607401382e634081268fa0dc46e4c94d2a44806bde7aeedb5c7c"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149443,6 +149443,11 @@
         "USB10Y_USD": "2f749672ac5c2413bd47aaedc19748e72769f27d3136a7e311c70079235d0103",
         "EUR_USD": "2c2d1dd0866ec084bec39542809943fe8f520b32adb89ae4ca0a1966b45e5ede",
         "USD_JPY": "1dc1670612319e8b78d203fc763dec84bb3dc4bae47ab013beae33d86eea8b9f"
+      },
+      "interrupted": {
+        "folder": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_001",
+        "result_seen": false,
+        "stopped_by": "OPERATOR"
       }
     }
   }

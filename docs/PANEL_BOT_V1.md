@@ -140,3 +140,8 @@ Perioden er 1. juli til 9. oktober 2026. Se planen i `gx1/audit/panel_bot_test_v
   posisjonene er flyttet i tid.
 - **Uklart:** alt annet. En like god bot som før taper i omtrent én av fire slike
   perioder, så bestått er støtte og ikke bevis.
+
+**Avbrutt forsøk.** Første kjøring ble stoppet av brukeren etter at kravet var pushet i
+`c95d9109c`. Mappen `PANEL_BOT_TEST_20261226_001` ble laget, men er tom, og ingen tall
+ble vist eller lagret. Resultat finnes derfor ikke ennå. En fullføring skal bruke samme kode, priser
+og krav, skrive til `_002`, og regnes som den ene tillatte kjøringen.
