@@ -47,7 +47,14 @@ prioriter flere nett på samme priser.
 og `setups_v1`. Dollar, renter, sølv og aksjer per time hjalp ikke. Retning
 finnes over én og fire timer, men er mindre verdt enn spreaden. De 2 % beste
 firetimersoppsettene ga +0,033 R etter spread, ikke bevist. Brukeren ønsker få
-oppsett som kan vare lenge. Neste hypotese er brukerens egne oppsett.
+oppsett som kan vare lenge.
+
+**Alle felt, chart-oppsett og vendinger 26.12.** Se [resultatet](docs/NATIVE_M5_ALL_FIELDS_AND_TURNS_V1.md)
+og `all_fields_and_turns_v1`. Brukeren vil ha retningen først, så en robot som
+handler på den. 1 177 felt slo ikke de 61 på én time, fire timer eller døgn.
+Ingen av 15 klassiske oppsett tjente etter spread. Modellen treffer midt i en
+bevegelse, men ikke ved vendinger. Å bli med på bevegelsen med følgende stopp
+ga +0,015 R på én time, bedre enn tilfeldig, men ikke bevist. Neste hypotese er vendinger ved kjente nivåer.
 
 **Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
 GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)

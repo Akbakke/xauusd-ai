@@ -149145,7 +149145,7 @@
       "setup_value_four_hours": "REJECTED",
       "setup_value_one_day": "REJECTED"
     },
-    "next_hypothesis": "the operator's own setups, written as exact rules before counting",
+    "next_hypothesis": "tested in all_fields_and_turns_v1",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SETUPS_V1.md",
       "sha256": "8f81dc9ef4bed881786d41adda8e0742ef4f8d6e486f539d6a174710c2a8f231"
@@ -149162,6 +149162,49 @@
       {
         "path": "/home/andre2/GX1_RUNS/SETUP_VALUE_STUDY_20261226_001/RESULT.json",
         "sha256": "c30500da8ccc6da5ae6bb0d54d8193536319521db7944f0ecf2b27bc11e82837"
+      }
+    ]
+  },
+  "all_fields_and_turns_v1": {
+    "status": "NO_CRITERION_MET",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Ja, tell dem (klassiske chart-oppsett). Deretter: bruk alle indikatorene, og f\u00e5 retningen p\u00e5 plass f\u00f8r handel",
+    "decision": {
+      "classic_chart_setups_15_tests": "REJECTED",
+      "all_fields_direction_one_hour": "NOT_BETTER_THAN_61_FIELDS",
+      "all_fields_direction_four_hours": "NOT_BETTER_THAN_61_FIELDS",
+      "all_fields_direction_one_day": "NOT_BETTER_THAN_61_FIELDS",
+      "all_fields_value_after_spread": "REJECTED",
+      "turning_points": "NOT_CALLED_BY_THE_MODEL",
+      "join_the_move_with_following_stop": "BEST_SO_FAR_ABOUT_BREAK_EVEN_UNPROVEN"
+    },
+    "next_hypothesis": "does a tested level hold or break, asked only where price tests a known level",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_ALL_FIELDS_AND_TURNS_V1.md",
+      "sha256": "d8f66d6b5ab5d330c4048e84f2eabdf6757534c2140d6e84b8865c1b8470ddf1"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/CHART_SETUP_STUDY_20261226_001/RESULT.json",
+        "sha256": "9dff0c6df35c1a806c08f464801c7f6b3227710e84c592d2ba2c22f3385b4807"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/ALL_FIELDS_DIRECTION_STUDY_20261226_001/RESULT.json",
+        "sha256": "8611f46659fe71fe9aa389d9c64435cd6d6bdad5cee7982e7ffababde358137a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/ALL_FIELDS_VALUE_STUDY_20261226_001/RESULT.json",
+        "sha256": "200c604fc33ff2a6221c811c47062e36f0f60b99c85e77402db68382d13ffaed"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/TURNING_POINTS_20261226_002/RESULT.json",
+        "sha256": "e5bbf3901c1f8a88c615548d6a2d1daab36a445bc8618ec1dd12ee4fc804e9d3"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/RIDE_THE_MOVE_STUDY_20261226_001/RESULT.json",
+        "sha256": "9e17153e42becf936dcf32e1cee2ec53659b0d7be32a88b395f600e605c382a2"
       }
     ]
   }
