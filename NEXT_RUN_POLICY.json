@@ -24804,6 +24804,23 @@
         },
         "training_authorized": false
       },
+      "m5_first_passage_vwhole_20261226_001": {
+        "TEST_authorized": false,
+        "execution_authorized": false,
+        "host_scope": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_HOST_SCOPE.json",
+          "sha256": "f5ada6e95a0add7f6e80129b057509221603a74955c7c594de162c2d7ecec821"
+        },
+        "qualification": {
+          "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_SOURCE_QUALIFICATION.json",
+          "sha256": "4ac7efe983ab01b09ab322b0aa8063387e3d3262f7d89c496366894b69cfabbe"
+        },
+        "relaunch_allowed": false,
+        "remaining_invocations": 0,
+        "research_fit_authorized": false,
+        "state": "HOST_QUALIFICATION",
+        "training_authorized": false
+      },
       "m5_first_passage_warm_20261219_001": {
         "TEST_authorized": false,
         "execution_authorized": false,
@@ -29006,7 +29023,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
+      "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -29133,7 +29150,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
+        "current_milestone": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -42486,6 +42503,10 @@
               "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
               "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
             },
+            "prereboot_blocked_receipt": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_PHYSICAL_REBOOT/BLOCKED_20261226T100447157422Z.json",
+              "sha256": "4fdda973e521edb72ab77591dd284620407c4752fd1cf9739c34a13837b1af5e"
+            },
             "protocols": {
               "M5_FIRST_PASSAGE_VPARTS_20261226_001": {
                 "TEST": false,
@@ -46076,11 +46097,276 @@
                 }
               }
             },
-            "qualification": {},
+            "qualification": {
+              "M5_FIRST_PASSAGE_VWHOLE_20261226_001": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_SOURCE_QUALIFICATION.json",
+                "sha256": "4ac7efe983ab01b09ab322b0aa8063387e3d3262f7d89c496366894b69cfabbe"
+              }
+            },
+            "reference_audit": {
+              "T1": {
+                "2022": {
+                  "all": {
+                    "actual_up": 13789,
+                    "auc": 0.5147279963147406,
+                    "brier": 0.25001427435361,
+                    "correct": 14119,
+                    "correct_down": 11767,
+                    "correct_up": 2352,
+                    "delta_brier_vs_prior": -9.130495709624986e-05,
+                    "delta_logloss_vs_prior": -0.00018156967034188565,
+                    "logloss": 0.6931770136208812,
+                    "n": 27928,
+                    "selected_up": 4724
+                  },
+                  "relative_high": {
+                    "actual_up": 1259,
+                    "auc": 0.5058182906779395,
+                    "brier": 0.24994877010488425,
+                    "correct": 1331,
+                    "correct_down": 1082,
+                    "correct_up": 249,
+                    "delta_brier_vs_prior": 1.895002982715832e-05,
+                    "delta_logloss_vs_prior": 3.680006695083726e-05,
+                    "logloss": 0.6930437077798405,
+                    "n": 2575,
+                    "selected_up": 483
+                  },
+                  "relative_low": {
+                    "actual_up": 1577,
+                    "auc": 0.4737278388699958,
+                    "brier": 0.2510985417621697,
+                    "correct": 1580,
+                    "correct_down": 1396,
+                    "correct_up": 184,
+                    "delta_brier_vs_prior": 0.0013749565171686517,
+                    "delta_logloss_vs_prior": 0.002756404507669785,
+                    "logloss": 0.6953506582119973,
+                    "n": 3263,
+                    "selected_up": 474
+                  },
+                  "relative_normal": {
+                    "actual_up": 10953,
+                    "auc": 0.5217161515722598,
+                    "brier": 0.249861748726011,
+                    "correct": 11208,
+                    "correct_down": 9289,
+                    "correct_up": 1919,
+                    "delta_brier_vs_prior": -0.0003207444220964806,
+                    "delta_logloss_vs_prior": -0.000641004338353568,
+                    "logloss": 0.692871475379137,
+                    "n": 22090,
+                    "selected_up": 3767
+                  }
+                },
+                "2023": {
+                  "all": {
+                    "actual_up": 13322,
+                    "auc": 0.5091890046124683,
+                    "brier": 0.2499604676021438,
+                    "correct": 13623,
+                    "correct_down": 8833,
+                    "correct_up": 4790,
+                    "delta_brier_vs_prior": -5.442036034120079e-05,
+                    "delta_logloss_vs_prior": -0.00010888381862106389,
+                    "logloss": 0.6930681041311891,
+                    "n": 26928,
+                    "selected_up": 9563
+                  },
+                  "relative_high": {
+                    "actual_up": 1217,
+                    "auc": 0.5090667429667018,
+                    "brier": 0.2498443905595473,
+                    "correct": 1323,
+                    "correct_down": 941,
+                    "correct_up": 382,
+                    "delta_brier_vs_prior": 0.0002905082540889947,
+                    "delta_logloss_vs_prior": 0.0005853876012191783,
+                    "logloss": 0.6928401927865956,
+                    "n": 2561,
+                    "selected_up": 785
+                  },
+                  "relative_low": {
+                    "actual_up": 1823,
+                    "auc": 0.4752934387481736,
+                    "brier": 0.2510753187760494,
+                    "correct": 1636,
+                    "correct_down": 938,
+                    "correct_up": 698,
+                    "delta_brier_vs_prior": 0.00029396473473136675,
+                    "delta_logloss_vs_prior": 0.0005886653645552631,
+                    "logloss": 0.6952988705247176,
+                    "n": 3458,
+                    "selected_up": 1395
+                  },
+                  "relative_normal": {
+                    "actual_up": 10282,
+                    "auc": 0.5122358285288706,
+                    "brier": 0.24979030728585536,
+                    "correct": 10664,
+                    "correct_down": 6954,
+                    "correct_up": 3710,
+                    "delta_brier_vs_prior": -0.00015428538689987725,
+                    "delta_logloss_vs_prior": -0.00030928336817559465,
+                    "logloss": 0.6927270878589944,
+                    "n": 20909,
+                    "selected_up": 7383
+                  }
+                },
+                "2024": {
+                  "all": {
+                    "actual_up": 14116,
+                    "auc": 0.5287847339061663,
+                    "brier": 0.24956657576849034,
+                    "correct": 14529,
+                    "correct_down": 9263,
+                    "correct_up": 5266,
+                    "delta_brier_vs_prior": -0.0006278628996227997,
+                    "delta_logloss_vs_prior": -0.0012556701982826546,
+                    "logloss": 0.6922804477901164,
+                    "n": 27940,
+                    "selected_up": 9827
+                  },
+                  "relative_high": {
+                    "actual_up": 1700,
+                    "auc": 0.5522184056104193,
+                    "brier": 0.24904284725293846,
+                    "correct": 1765,
+                    "correct_down": 1321,
+                    "correct_up": 444,
+                    "delta_brier_vs_prior": -0.0012124406662813447,
+                    "delta_logloss_vs_prior": -0.00242810686904682,
+                    "logloss": 0.6912297247843496,
+                    "n": 3344,
+                    "selected_up": 767
+                  },
+                  "relative_low": {
+                    "actual_up": 2132,
+                    "auc": 0.5109887805953219,
+                    "brier": 0.2501744668328361,
+                    "correct": 2026,
+                    "correct_down": 838,
+                    "correct_up": 1188,
+                    "delta_brier_vs_prior": -0.0008837717847122173,
+                    "delta_logloss_vs_prior": -0.0017651791382220505,
+                    "logloss": 0.6934987539959386,
+                    "n": 3877,
+                    "selected_up": 2095
+                  },
+                  "relative_normal": {
+                    "actual_up": 10284,
+                    "auc": 0.5253212129615704,
+                    "brier": 0.24953735401548763,
+                    "correct": 10738,
+                    "correct_down": 7104,
+                    "correct_up": 3634,
+                    "delta_brier_vs_prior": -0.00048562694232764936,
+                    "delta_logloss_vs_prior": -0.0009711007505688318,
+                    "logloss": 0.6922220590923662,
+                    "n": 20719,
+                    "selected_up": 6965
+                  }
+                },
+                "pooled": {
+                  "all": {
+                    "actual_up": 41227,
+                    "auc": 0.5172417803430399,
+                    "brier": 0.2498456960808465,
+                    "correct": 42271,
+                    "correct_down": 29863,
+                    "correct_up": 12408,
+                    "delta_brier_vs_prior": -0.00026037351708430023,
+                    "delta_logloss_vs_prior": -0.0005203914024970446,
+                    "logloss": 0.6928390412061511,
+                    "n": 82796,
+                    "selected_up": 24114
+                  },
+                  "relative_high": {
+                    "actual_up": 4176,
+                    "auc": 0.5238041508211198,
+                    "brier": 0.2495600057142575,
+                    "correct": 4419,
+                    "correct_down": 3344,
+                    "correct_up": 1075,
+                    "delta_brier_vs_prior": -0.0003846242479385309,
+                    "delta_logloss_vs_prior": -0.0007695343810109057,
+                    "logloss": 0.6922669199219841,
+                    "n": 8480,
+                    "selected_up": 2035
+                  },
+                  "relative_low": {
+                    "actual_up": 5532,
+                    "auc": 0.4992814658510553,
+                    "brier": 0.25075291583397286,
+                    "correct": 5242,
+                    "correct_down": 3172,
+                    "correct_up": 2070,
+                    "delta_brier_vs_prior": 0.00019594545752904535,
+                    "delta_logloss_vs_prior": 0.0003949946424108841,
+                    "logloss": 0.6946562899851362,
+                    "n": 10598,
+                    "selected_up": 3964
+                  },
+                  "relative_normal": {
+                    "actual_up": 31519,
+                    "auc": 0.5179653500430954,
+                    "brier": 0.24973282278546755,
+                    "correct": 32610,
+                    "correct_down": 23347,
+                    "correct_up": 9263,
+                    "delta_brier_vs_prior": -0.0003197354288723697,
+                    "delta_logloss_vs_prior": -0.0006394869303878448,
+                    "logloss": 0.6926129259158101,
+                    "n": 63718,
+                    "selected_up": 18115
+                  }
+                }
+              },
+              "discovery": {
+                "annual": {
+                  "2022": -0.0006438965249482428,
+                  "2023": -0.00054550704433877,
+                  "2024": -0.00019160142533833574
+                },
+                "changed": 24576,
+                "conditional_order": "swap minus frozen T1, exploratory unadjusted intervals",
+                "delta_brier": -0.00023070770478060226,
+                "delta_log": -0.0004606807465488347,
+                "hi": -5.501359319156703e-05,
+                "lo": -0.0008125357153568046,
+                "mean_abs": 0.006152285381782274,
+                "n": 9548,
+                "supported": true
+              },
+              "first_issue_history_D1": 2999,
+              "measured_by": "HYREPORT 001 and FXSCORE 001, frozen T1. Descriptive only, no intervention.",
+              "old_audit": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXAUDIT_20261225_003/RESULT.json",
+                "sha256": "61da5b57d299a3bf2ea5269fafd0b14bc8816f989582e71611213f611d56ab7a"
+              },
+              "older_contact": {
+                "changed": 54,
+                "distinct_rows": 9,
+                "paths_per_row": 6
+              },
+              "other_fields_checked_from_source_only": 12,
+              "parameter_available_ns": 1357077600000000000,
+              "raw_witnesses": [
+                "atr_bps_14"
+              ],
+              "receipt": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_HYREPORT_20261225_001/RESULT.json",
+                "sha256": "8fa7418e9d84a741e6f2a69589ef892a9c7f3ea28354c6a07ef36568e4073650"
+              },
+              "snapshot": {
+                "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_POST_HIT_DECADE_20261221_001/FEATURE_INPUTS.json",
+                "sha256": "9c42ad51168fc181257388bce621a8dd07b78c25bd1d68da139c3cc18f0f32df"
+              }
+            },
             "relaunch_allowed": false,
             "scale_authority": false,
             "selection": false,
-            "status": "REGISTERED_TRAIN_ONLY",
+            "status": "SOURCE_REQUALIFICATION_REQUIRED",
             "study": {
               "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_VOLATILITY_V1.md",
               "sha256": "56f5b1b60494cc5b2cb4df06cb36132c501145a99755ce13651e51374aceb5fd"
@@ -121352,7 +121638,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
+    "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -140832,6 +141118,23 @@
     },
     "training_authorized": false
   },
+  "m5_first_passage_vwhole_20261226_001": {
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "host_scope": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_HOST_SCOPE.json",
+      "sha256": "f5ada6e95a0add7f6e80129b057509221603a74955c7c594de162c2d7ecec821"
+    },
+    "qualification": {
+      "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_VWHOLE_20261226_001_SOURCE_QUALIFICATION.json",
+      "sha256": "4ac7efe983ab01b09ab322b0aa8063387e3d3262f7d89c496366894b69cfabbe"
+    },
+    "relaunch_allowed": false,
+    "remaining_invocations": 0,
+    "research_fit_authorized": false,
+    "state": "HOST_QUALIFICATION",
+    "training_authorized": false
+  },
   "m5_first_passage_warm_20261219_001": {
     "TEST_authorized": false,
     "execution_authorized": false,
@@ -148708,7 +149011,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
+  "next_action": "VWHOLE source qualification on 03cbcb118 is superseded by cleanup commit d9b08103b. Requalify the source on the current clean HEAD, then bind a new host scope and recheck idle host. No plan, dispatch or claim exists. No fit, DEV, TEST or relaunch.",
   "observed_utc": "2026-12-25T20:53:49.158383+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

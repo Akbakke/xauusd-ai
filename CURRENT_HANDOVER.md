@@ -22,6 +22,47 @@ GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
 
+**Ny kildekvalifisering kreves for VWHOLE 26.12.** Kvalifiseringen
+med 537 bundne filer gjaldt `03cbcb118`. Etter ordre fra bruker er
+74 frakoblede engangsmoduler og 19 tester fjernet i `d9b08103b`.
+Ingen av dem var bundet av VWHOLE, men verktøyet krever eksakt HEAD.
+Kvalifiser derfor kilden på nytt på gjeldende rene HEAD, og bind ny
+vertsprofil før `inspect-pre`. De gamle kvitteringene er bevart som
+historikk og gir ingen adgang. Ingen plan, omstart, reservasjon eller
+claim finnes.
+Første vertskontroll ble sperret av en Claude Remote-økt og tre
+planlagte Windows-oppgaver, `Metadata Refresh`,
+`Microsoft-Windows-DiskDiagnosticDataCollector` og `VerifyWinRE`. Se
+`prereboot_blocked_receipt`. Bevar økten, og kontroller begge deler
+på nytt når verten er ledig, før eventuell `dispatch`. Ingen omstart
+hvis reservasjon eller intensjon finnes. Verifiser fysisk boot, WSL
+og kilde etterpå. Gå videre med ordinær admisjon. For `03cbcb118`
+bestod 60 fokuserte tester og 10 ekstra indikatorprøver.
+
+**Før byttet.** HYREPORT og FXSCORE stemmer for fryst T1.
+Ved H1 ATR i basispunkter under 80 % av medianen for 120 tidligere
+H1 var ΔU-loggtap mot grunnrate +0,000395 på 10 598 utfall,
+øvrig normalgruppe −0,000639 på 63 718 og over 125 % −0,000770 på
+8 480. I 2024 var alle tre negative. OPP-valg ved høy relativ
+volatilitet i 2024 var 22,94 % mot 50,84 % faktiske. Beskrivende
+forskjeller mellom markeder gir ingen årsakstest. Se
+`volatility_v1.reference_audit`.
+
+**Kontroll av grunnlaget.** FXAUDIT 003 bekrefter ATR14 i bp
+fra råpris på alle fem tidsrammer og 2 999 D1 ved første vurdering
+i regnskapet mot krav 471. Parametergrensen i FEATURE_INPUTS var
+01.01.2013 kl. 22 UTC. På ni tidligere kontrollrader påvirket alle
+seks volatilitetsutgangene U, 54 av 54 bytter. Det måler kontakt.
+Tolv av tretten TF-felt er sporet til formel og konsum uten egen ny
+råprisverifisering på hele aksen. Se `volatility_v1.reference_audit`.
+Signalene bruker observerte stolper på hver klokke over tidsbrudd.
+atr_z er z-skår på to 50-vinduer og er ulik Wilder ATR14 i bp.
+range_z20 og _v1_range_z bruker henholdsvis 20 og 48 intervaller.
+Squeeze bruker et fryst fremoverfilter, og tid siden slipp starter
+med venstresensur ved oppvarming. Historisk bytte av råfelt kan
+gi kombinasjoner med dagens øvrige ATR- og båndfelt som sjelden
+oppstår naturlig. Hold det atskilt fra en modell trent uten gruppen.
+
 **Volatilitet og første retning, registrert 26.12.** Se
 [låst protokoll](docs/NATIVE_M5_VOLATILITY_V1.md) og
 `direction_program.volatility_v1`. Fire avgrensede engangsplaner
