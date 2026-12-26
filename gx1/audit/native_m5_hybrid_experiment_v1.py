@@ -581,14 +581,16 @@ def make(role):
         from gx1.audit import native_m5_hybrid_matched_v1 as owner
     if role in boot.FAIR:
         from gx1.audit import native_m5_hybrid_fair_v1 as owner
-    name = (boot.FAIR if role in boot.FAIR else boot.MATCHED if owner else boot.HYBRID)[role]
+    if role in boot.VOL:
+        from gx1.audit import native_m5_volatility_v1 as owner
+    name = (boot.VOL if role in boot.VOL else boot.FAIR if role in boot.FAIR else boot.MATCHED if owner else boot.HYBRID)[role]
     study = owner.DOC if owner else route.DOC
     recipe = owner.protocol(role) if owner else protocol(role)
     qref = ref(route.side(name, "SOURCE_QUALIFICATION"))
     q, policy = read(qref), read(ref(h.POLICY))
     work = policy["current_work"]
     goal = work["direction_low_adverse_work"]["paired_path_goal"]
-    bound = goal["direction_program"]["hybrid_fair_v1" if role in boot.FAIR else "hybrid_matched_v1" if owner else "hybrid_v1"]
+    bound = goal["direction_program"]["volatility_v1" if role in boot.VOL else "hybrid_fair_v1" if role in boot.FAIR else "hybrid_matched_v1" if owner else "hybrid_v1"]
     head = q["source_commit"]
     h.head_clear(head)
     parent = q["parent"]

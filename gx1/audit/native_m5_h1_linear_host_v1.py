@@ -1794,7 +1794,39 @@ FAIR["fxaudit"] = "M5_FIRST_PASSAGE_FXAUDIT_20261225_003"
 FAIR_AUDIT_SHA = "2fa35d7c66b534bb1153a47418f50eb589ce3f9e7fa7a0fec004fdda5ebee638"
 
 
+VOL = {key: f"M5_FIRST_PASSAGE_{key.upper()}_20261226_001" for key in (
+    "vwhole", "vparts", "vpath", "vscore",
+)}
+VOL_PARENT = FAIR["fxscore"]
+VOL_SHA = "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
+
+
 def passage_boot(name):
+    if name in VOL.values():
+        q = host.read(host.file_ref(EVIDENCE / (name + "_SOURCE_QUALIFICATION.json")))
+        prior = [VOL_PARENT, *VOL.values()]
+        expected = prior[prior.index(name)-1]
+        terminal = host.read(q["parent"], EVIDENCE / expected / "TERMINAL.json")
+        need(q["name"] == name and q["parent_name"] == expected and terminal["status"] == "COMPLETE"
+             and terminal["remaining_invocations"] == terminal["exit_code"] == 0 and terminal["source_unchanged"]
+             and not terminal["relaunch_allowed"] and not terminal["test_data_used"], "VOL_BOUND_PARENT")
+        plan = host.read(terminal["plan"], EVIDENCE / (expected + "_PLAN.json"))
+        if expected == VOL_PARENT:
+            proof = host.read(plan["reboot"])
+            need(q["parent"]["sha256"] == VOL_SHA and plan["expected_boot"] == proof["after"]
+                 and proof["name"] == expected and proof["status"] == "PASS_SHARED_PHYSICAL_BOOT_QUALIFIED"
+                 and proof["after"]["physical_windows_boot_id"] == 115 and not proof["TEST_authorized"],
+                 "VOL_ANCHOR")
+            return BootContext(name, q["parent"], plan["reboot"], name.lower())
+        origin = passage_boot(VOL["vwhole"])
+        previous = host.file_ref(origin.post_path)
+        proof = host.read(previous)
+        dispatch = host.file_ref(origin.dispatch_path)
+        need(proof["name"] == origin.name and proof["status"] == "PASS_NEW_PHYSICAL_BOOT_QUALIFIED"
+             and proof["dispatch"] == dispatch and proof["after"] == plan["expected_boot"]
+             and not proof["TEST_authorized"], "VOL_SHARED")
+        return BootContext(name, q["parent"], previous, name.lower(), dict(observation=previous, dispatch=dispatch))
+
     if name in HYBRID.values() or name in MATCHED.values() or name in FAIR.values():
         qr = host.file_ref(EVIDENCE / (name + "_SOURCE_QUALIFICATION.json"))
         q = host.read(qr)
@@ -1976,7 +2008,7 @@ def passage_time_identity(*, publish=False):
 
 
 def collector_identity(context):
-    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
+    if context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), *VOL.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT]:
         need(context == passage_boot(context.name), "PASSAGE_COLLECTOR_CONTEXT")
         return passage_time_identity()
     if _aux0_defender_context(context):
@@ -1998,7 +2030,7 @@ def build_scope(source_commit, source_qualification, *, context=DEFAULT_BOOT_CON
                       H4_TURN_NATIVE_LEVEL_BOOT, EARLY_DEV_FIT_BOOT, EARLY_DEV_FIT_REQUALIFIED_BOOT, EARLY_DEV_CALIBRATION_BOOT, AUX0_SIDE_READOUT_FIT_BOOT,
                       AUX0_PERSISTENCE_OFFSET_FIT_BOOT, PAIRWISE_UP_FIT_BOOT)
          or _centered_up_context(context) or _whole_h1_context(context)
-         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
+         or (context.name in PASSAGE_STAGES + MOMENTUM_STAGES + POST_HIT_STAGES + TEN_STAGES + FOLD22 + HISTORY22 + FOLD23 + HISTORY23 + FOLD24 + HISTORY24 + SPREAD + FRESH_STAGES + [F22PC, F23PC, F24PC, HREAD, SREAD, OREAD, DIREAD, DIFIT, MREAD, RREAD, H1READ, H1CAL, IREAD, IRECHECK, RFIT, *HYBRID.values(), *MATCHED.values(), *FAIR.values(), *VOL.values(), TEN_RESUME, H23_RESUME, POST_CONTRAST, RANK_PILOT, POST_RESIDUAL, SIGNED_PILOT] and context == passage_boot(context.name))
          or (context.name == HISTORICAL_FOLD_NAME and context == historical_fold_boot())
          or (context.name == HISTORICAL_ALL_TF_NAME and context == historical_all_tf_boot())
          or (context.name == HISTORICAL_PATH_LEARNING_NAME and context == historical_path_learning_boot())

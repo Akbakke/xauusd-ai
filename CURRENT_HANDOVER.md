@@ -4,7 +4,7 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
-## Status 25. desember 2026 UTC
+## Status 26. desember 2026 UTC
 
 **Stående fullmakt.** Integrator kvalifiserer og starter lokal trening på
 TRAIN og målinger på gjenbrukt DEV automatisk, uten nytt samtykke.
@@ -21,6 +21,14 @@ kode, overlevering og aggregater til work/gx1-current, kontroller mot
 GitHub. Ingen rådata, vekter eller hemmeligheter.
 
 ### Sammendrag til neste agent
+
+**Volatilitet og første retning, registrert 26.12.** Se
+[låst protokoll](docs/NATIVE_M5_VOLATILITY_V1.md) og
+`direction_program.volatility_v1`. Fire avgrensede engangsplaner
+VWHOLE, VPARTS, VPATH og VSCORE i den rekkefølgen. Kontroller
+faktisk status i policy og terminal før videre arbeid. Kun fryst
+TRAIN-inferens og separat poengberegning. Ingen vektoppdateringer,
+DEV, TEST, relansering eller oppskalering. T1 uendret.
 
 **Fem nye spor avsluttet 25.12.2026.** [Resultater](docs/NATIVE_M5_HYBRID_FAIR_RESULTS_V1.md),
 [tabeller](docs/NATIVE_M5_HYBRID_FAIR_TABLES_V1.md),

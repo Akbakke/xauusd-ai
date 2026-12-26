@@ -29006,7 +29006,7 @@
       },
       "model_winner_selected": false,
       "new_fit_admitted": false,
-      "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
+      "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
       "next_historical_path_diagnosis": {
         "TEST_authorized": false,
         "chronological_calibration": {
@@ -29133,7 +29133,7 @@
           "First passage, timing, adverse path and direction measured without selecting on future events.",
           "Later untouched evaluation, executable net over all references, both windows and every cost case before any scaling."
         ],
-        "current_milestone": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
+        "current_milestone": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
         "date": "2026-12-19",
         "direction_program": {
           "date": "2026-12-21",
@@ -42478,6 +42478,3613 @@
             },
             "training_authority": false,
             "veto": "Older averages cannot compensate recent or supported material regime failure. Insufficient support is unknown and cannot qualify that regime. Limit scope and reject unsupported claims. Keep TRAIN design, reused DEV and one separately locked independent period outside TEST distinct."
+          },
+          "volatility_v1": {
+            "DEV_authorized": false,
+            "TEST_authorized": false,
+            "parent": {
+              "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIRST_PASSAGE_FXSCORE_20261225_001/TERMINAL.json",
+              "sha256": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b"
+            },
+            "protocols": {
+              "M5_FIRST_PASSAGE_VPARTS_20261226_001": {
+                "TEST": false,
+                "arms": [
+                  "atr",
+                  "compression",
+                  "range"
+                ],
+                "dev": false,
+                "encoder": {
+                  "change": "Replace full encoder sequences before mean plus last. Downstream gates and interactions run normally on each current pass.",
+                  "donor": "One separate forward on aligned donors at least seven days earlier. Caller binds issue times and keys.",
+                  "family": "vol_compression_encoder",
+                  "native_forwards_per_batch": 4,
+                  "order": "Local, then five separate shared-encoder calls identified by their clock-specific feature gates. Preserve batch and residual sizes.",
+                  "output": "Frozen 128-column FP32 hidden states. Control and readout handled separately.",
+                  "swaps": {
+                    "encoder": [
+                      "local",
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ],
+                    "local": [
+                      "local"
+                    ],
+                    "mtf": [
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ]
+                  }
+                },
+                "half": "0.5 + 0.5 * (U - 0.5). All other pairs diagnostic.",
+                "hours": {
+                  "fortnight": 336,
+                  "hour": 1,
+                  "week": 168
+                },
+                "max_calls": 3328,
+                "optimizer_updates": 0,
+                "pairs": [
+                  [
+                    "hour",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "T1"
+                  ],
+                  [
+                    "fortnight",
+                    "T1"
+                  ],
+                  [
+                    "atr",
+                    "T1"
+                  ],
+                  [
+                    "compression",
+                    "T1"
+                  ],
+                  [
+                    "range",
+                    "T1"
+                  ],
+                  [
+                    "encoder",
+                    "T1"
+                  ],
+                  [
+                    "local",
+                    "T1"
+                  ],
+                  [
+                    "mtf",
+                    "T1"
+                  ],
+                  [
+                    "half",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "half"
+                  ]
+                ],
+                "primary": "week vs T1 and week vs half, pooled outside discovery and all. U-only, A J and both R frozen.",
+                "raw": {
+                  "batch": 256,
+                  "cells_per_row": {
+                    "atr": 1537,
+                    "compression": 3629,
+                    "range": 3204,
+                    "whole": 8370
+                  },
+                  "donor": "Last input-ready close at or before issue minus lag in UTC. Keep repeated donors.",
+                  "exact_signal_mtf_pairs": {
+                    "D1": [
+                      [
+                        218,
+                        0
+                      ],
+                      [
+                        220,
+                        237
+                      ]
+                    ],
+                    "H1": [
+                      [
+                        210,
+                        0
+                      ]
+                    ],
+                    "H4": [
+                      [
+                        214,
+                        0
+                      ]
+                    ],
+                    "M15": [
+                      [
+                        224,
+                        237
+                      ]
+                    ],
+                    "M5": [
+                      [
+                        187,
+                        27
+                      ],
+                      [
+                        188,
+                        28
+                      ],
+                      [
+                        189,
+                        29
+                      ],
+                      [
+                        190,
+                        0
+                      ],
+                      [
+                        0,
+                        193
+                      ],
+                      [
+                        3,
+                        196
+                      ],
+                      [
+                        5,
+                        197
+                      ],
+                      [
+                        11,
+                        198
+                      ],
+                      [
+                        7,
+                        200
+                      ],
+                      [
+                        12,
+                        201
+                      ],
+                      [
+                        10,
+                        203
+                      ]
+                    ]
+                  },
+                  "family": "family:vol_compression_encoder",
+                  "groups": {
+                    "atr": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      }
+                    },
+                    "compression": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      }
+                    },
+                    "range": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    },
+                    "whole": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30,
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2",
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    }
+                  },
+                  "hours": [
+                    1,
+                    168,
+                    336
+                  ],
+                  "lengths": {
+                    "ctx_cat": 1,
+                    "ctx_cont": 1,
+                    "seq_d1": 252,
+                    "seq_h1": 96,
+                    "seq_h4": 96,
+                    "seq_m15": 64,
+                    "seq_m5": 16,
+                    "seq_x": 96,
+                    "snap_x": 1
+                  },
+                  "other_family_overlap_columns": {
+                    "family:chart_geometry_encoder": 0,
+                    "family:momentum_flow_encoder": 0,
+                    "family:price_action_candle_encoder": 0,
+                    "family:session_regime_encoder": 0,
+                    "family:smc_liquidity_encoder": 0,
+                    "family:structure_swing_encoder": 0,
+                    "family:trend_ema_encoder": 0
+                  },
+                  "profile_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+                  "retained": {
+                    "categories": [
+                      "session_id",
+                      "smc_swing_state",
+                      "mtf_smc_swing_state"
+                    ],
+                    "examples": [
+                      "bb_position",
+                      "spread_bps",
+                      "close_range_observed",
+                      "mom_5_atr"
+                    ],
+                    "limits": "Other families still carry ATR-scaled distances, returns and native daily volatility.",
+                    "xau_daily": [
+                      "XAU_USD_logret_1D",
+                      "XAU_USD_logret_5D",
+                      "XAU_USD_logret_20D",
+                      "XAU_USD_rv_20D"
+                    ]
+                  },
+                  "substitution": "Copy every timestep before normalization. Keep every unselected column."
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "reuse": "FXPROBE 002 week only, 8192 issuance positions per year. All other positions issued before scoring.",
+                "role": "vparts",
+                "rows": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "scale": false,
+                "selection": false,
+                "source_terminal_sha": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b",
+                "support": [
+                  203187,
+                  83123,
+                  82796,
+                  41227,
+                  41569
+                ],
+                "uncertainty": {
+                  "alpha": 0.0015625,
+                  "block_weeks": 4,
+                  "draws": 100000,
+                  "family": 32,
+                  "group_draws": 400000,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference."
+                }
+              },
+              "M5_FIRST_PASSAGE_VPATH_20261226_001": {
+                "TEST": false,
+                "arms": [
+                  "encoder",
+                  "local",
+                  "mtf"
+                ],
+                "dev": false,
+                "encoder": {
+                  "change": "Replace full encoder sequences before mean plus last. Downstream gates and interactions run normally on each current pass.",
+                  "donor": "One separate forward on aligned donors at least seven days earlier. Caller binds issue times and keys.",
+                  "family": "vol_compression_encoder",
+                  "native_forwards_per_batch": 4,
+                  "order": "Local, then five separate shared-encoder calls identified by their clock-specific feature gates. Preserve batch and residual sizes.",
+                  "output": "Frozen 128-column FP32 hidden states. Control and readout handled separately.",
+                  "swaps": {
+                    "encoder": [
+                      "local",
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ],
+                    "local": [
+                      "local"
+                    ],
+                    "mtf": [
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ]
+                  }
+                },
+                "half": "0.5 + 0.5 * (U - 0.5). All other pairs diagnostic.",
+                "hours": {
+                  "fortnight": 336,
+                  "hour": 1,
+                  "week": 168
+                },
+                "max_calls": 4160,
+                "optimizer_updates": 0,
+                "pairs": [
+                  [
+                    "hour",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "T1"
+                  ],
+                  [
+                    "fortnight",
+                    "T1"
+                  ],
+                  [
+                    "atr",
+                    "T1"
+                  ],
+                  [
+                    "compression",
+                    "T1"
+                  ],
+                  [
+                    "range",
+                    "T1"
+                  ],
+                  [
+                    "encoder",
+                    "T1"
+                  ],
+                  [
+                    "local",
+                    "T1"
+                  ],
+                  [
+                    "mtf",
+                    "T1"
+                  ],
+                  [
+                    "half",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "half"
+                  ]
+                ],
+                "primary": "week vs T1 and week vs half, pooled outside discovery and all. U-only, A J and both R frozen.",
+                "raw": {
+                  "batch": 256,
+                  "cells_per_row": {
+                    "atr": 1537,
+                    "compression": 3629,
+                    "range": 3204,
+                    "whole": 8370
+                  },
+                  "donor": "Last input-ready close at or before issue minus lag in UTC. Keep repeated donors.",
+                  "exact_signal_mtf_pairs": {
+                    "D1": [
+                      [
+                        218,
+                        0
+                      ],
+                      [
+                        220,
+                        237
+                      ]
+                    ],
+                    "H1": [
+                      [
+                        210,
+                        0
+                      ]
+                    ],
+                    "H4": [
+                      [
+                        214,
+                        0
+                      ]
+                    ],
+                    "M15": [
+                      [
+                        224,
+                        237
+                      ]
+                    ],
+                    "M5": [
+                      [
+                        187,
+                        27
+                      ],
+                      [
+                        188,
+                        28
+                      ],
+                      [
+                        189,
+                        29
+                      ],
+                      [
+                        190,
+                        0
+                      ],
+                      [
+                        0,
+                        193
+                      ],
+                      [
+                        3,
+                        196
+                      ],
+                      [
+                        5,
+                        197
+                      ],
+                      [
+                        11,
+                        198
+                      ],
+                      [
+                        7,
+                        200
+                      ],
+                      [
+                        12,
+                        201
+                      ],
+                      [
+                        10,
+                        203
+                      ]
+                    ]
+                  },
+                  "family": "family:vol_compression_encoder",
+                  "groups": {
+                    "atr": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      }
+                    },
+                    "compression": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      }
+                    },
+                    "range": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    },
+                    "whole": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30,
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2",
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    }
+                  },
+                  "hours": [
+                    1,
+                    168,
+                    336
+                  ],
+                  "lengths": {
+                    "ctx_cat": 1,
+                    "ctx_cont": 1,
+                    "seq_d1": 252,
+                    "seq_h1": 96,
+                    "seq_h4": 96,
+                    "seq_m15": 64,
+                    "seq_m5": 16,
+                    "seq_x": 96,
+                    "snap_x": 1
+                  },
+                  "other_family_overlap_columns": {
+                    "family:chart_geometry_encoder": 0,
+                    "family:momentum_flow_encoder": 0,
+                    "family:price_action_candle_encoder": 0,
+                    "family:session_regime_encoder": 0,
+                    "family:smc_liquidity_encoder": 0,
+                    "family:structure_swing_encoder": 0,
+                    "family:trend_ema_encoder": 0
+                  },
+                  "profile_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+                  "retained": {
+                    "categories": [
+                      "session_id",
+                      "smc_swing_state",
+                      "mtf_smc_swing_state"
+                    ],
+                    "examples": [
+                      "bb_position",
+                      "spread_bps",
+                      "close_range_observed",
+                      "mom_5_atr"
+                    ],
+                    "limits": "Other families still carry ATR-scaled distances, returns and native daily volatility.",
+                    "xau_daily": [
+                      "XAU_USD_logret_1D",
+                      "XAU_USD_logret_5D",
+                      "XAU_USD_logret_20D",
+                      "XAU_USD_rv_20D"
+                    ]
+                  },
+                  "substitution": "Copy every timestep before normalization. Keep every unselected column."
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "reuse": "FXPROBE 002 week only, 8192 issuance positions per year. All other positions issued before scoring.",
+                "role": "vpath",
+                "rows": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "scale": false,
+                "selection": false,
+                "source_terminal_sha": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b",
+                "support": [
+                  203187,
+                  83123,
+                  82796,
+                  41227,
+                  41569
+                ],
+                "uncertainty": {
+                  "alpha": 0.0015625,
+                  "block_weeks": 4,
+                  "draws": 100000,
+                  "family": 32,
+                  "group_draws": 400000,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference."
+                }
+              },
+              "M5_FIRST_PASSAGE_VSCORE_20261226_001": {
+                "TEST": false,
+                "arms": [],
+                "dev": false,
+                "encoder": {
+                  "change": "Replace full encoder sequences before mean plus last. Downstream gates and interactions run normally on each current pass.",
+                  "donor": "One separate forward on aligned donors at least seven days earlier. Caller binds issue times and keys.",
+                  "family": "vol_compression_encoder",
+                  "native_forwards_per_batch": 4,
+                  "order": "Local, then five separate shared-encoder calls identified by their clock-specific feature gates. Preserve batch and residual sizes.",
+                  "output": "Frozen 128-column FP32 hidden states. Control and readout handled separately.",
+                  "swaps": {
+                    "encoder": [
+                      "local",
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ],
+                    "local": [
+                      "local"
+                    ],
+                    "mtf": [
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ]
+                  }
+                },
+                "half": "0.5 + 0.5 * (U - 0.5). All other pairs diagnostic.",
+                "hours": {
+                  "fortnight": 336,
+                  "hour": 1,
+                  "week": 168
+                },
+                "max_calls": 0,
+                "optimizer_updates": 0,
+                "pairs": [
+                  [
+                    "hour",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "T1"
+                  ],
+                  [
+                    "fortnight",
+                    "T1"
+                  ],
+                  [
+                    "atr",
+                    "T1"
+                  ],
+                  [
+                    "compression",
+                    "T1"
+                  ],
+                  [
+                    "range",
+                    "T1"
+                  ],
+                  [
+                    "encoder",
+                    "T1"
+                  ],
+                  [
+                    "local",
+                    "T1"
+                  ],
+                  [
+                    "mtf",
+                    "T1"
+                  ],
+                  [
+                    "half",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "half"
+                  ]
+                ],
+                "primary": "week vs T1 and week vs half, pooled outside discovery and all. U-only, A J and both R frozen.",
+                "raw": {
+                  "batch": 256,
+                  "cells_per_row": {
+                    "atr": 1537,
+                    "compression": 3629,
+                    "range": 3204,
+                    "whole": 8370
+                  },
+                  "donor": "Last input-ready close at or before issue minus lag in UTC. Keep repeated donors.",
+                  "exact_signal_mtf_pairs": {
+                    "D1": [
+                      [
+                        218,
+                        0
+                      ],
+                      [
+                        220,
+                        237
+                      ]
+                    ],
+                    "H1": [
+                      [
+                        210,
+                        0
+                      ]
+                    ],
+                    "H4": [
+                      [
+                        214,
+                        0
+                      ]
+                    ],
+                    "M15": [
+                      [
+                        224,
+                        237
+                      ]
+                    ],
+                    "M5": [
+                      [
+                        187,
+                        27
+                      ],
+                      [
+                        188,
+                        28
+                      ],
+                      [
+                        189,
+                        29
+                      ],
+                      [
+                        190,
+                        0
+                      ],
+                      [
+                        0,
+                        193
+                      ],
+                      [
+                        3,
+                        196
+                      ],
+                      [
+                        5,
+                        197
+                      ],
+                      [
+                        11,
+                        198
+                      ],
+                      [
+                        7,
+                        200
+                      ],
+                      [
+                        12,
+                        201
+                      ],
+                      [
+                        10,
+                        203
+                      ]
+                    ]
+                  },
+                  "family": "family:vol_compression_encoder",
+                  "groups": {
+                    "atr": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      }
+                    },
+                    "compression": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      }
+                    },
+                    "range": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    },
+                    "whole": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30,
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2",
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    }
+                  },
+                  "hours": [
+                    1,
+                    168,
+                    336
+                  ],
+                  "lengths": {
+                    "ctx_cat": 1,
+                    "ctx_cont": 1,
+                    "seq_d1": 252,
+                    "seq_h1": 96,
+                    "seq_h4": 96,
+                    "seq_m15": 64,
+                    "seq_m5": 16,
+                    "seq_x": 96,
+                    "snap_x": 1
+                  },
+                  "other_family_overlap_columns": {
+                    "family:chart_geometry_encoder": 0,
+                    "family:momentum_flow_encoder": 0,
+                    "family:price_action_candle_encoder": 0,
+                    "family:session_regime_encoder": 0,
+                    "family:smc_liquidity_encoder": 0,
+                    "family:structure_swing_encoder": 0,
+                    "family:trend_ema_encoder": 0
+                  },
+                  "profile_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+                  "retained": {
+                    "categories": [
+                      "session_id",
+                      "smc_swing_state",
+                      "mtf_smc_swing_state"
+                    ],
+                    "examples": [
+                      "bb_position",
+                      "spread_bps",
+                      "close_range_observed",
+                      "mom_5_atr"
+                    ],
+                    "limits": "Other families still carry ATR-scaled distances, returns and native daily volatility.",
+                    "xau_daily": [
+                      "XAU_USD_logret_1D",
+                      "XAU_USD_logret_5D",
+                      "XAU_USD_logret_20D",
+                      "XAU_USD_rv_20D"
+                    ]
+                  },
+                  "substitution": "Copy every timestep before normalization. Keep every unselected column."
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "reuse": "FXPROBE 002 week only, 8192 issuance positions per year. All other positions issued before scoring.",
+                "role": "vscore",
+                "rows": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "scale": false,
+                "selection": false,
+                "source_terminal_sha": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b",
+                "support": [
+                  203187,
+                  83123,
+                  82796,
+                  41227,
+                  41569
+                ],
+                "uncertainty": {
+                  "alpha": 0.0015625,
+                  "block_weeks": 4,
+                  "draws": 100000,
+                  "family": 32,
+                  "group_draws": 400000,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference."
+                }
+              },
+              "M5_FIRST_PASSAGE_VWHOLE_20261226_001": {
+                "TEST": false,
+                "arms": [
+                  "hour",
+                  "week",
+                  "fortnight"
+                ],
+                "dev": false,
+                "encoder": {
+                  "change": "Replace full encoder sequences before mean plus last. Downstream gates and interactions run normally on each current pass.",
+                  "donor": "One separate forward on aligned donors at least seven days earlier. Caller binds issue times and keys.",
+                  "family": "vol_compression_encoder",
+                  "native_forwards_per_batch": 4,
+                  "order": "Local, then five separate shared-encoder calls identified by their clock-specific feature gates. Preserve batch and residual sizes.",
+                  "output": "Frozen 128-column FP32 hidden states. Control and readout handled separately.",
+                  "swaps": {
+                    "encoder": [
+                      "local",
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ],
+                    "local": [
+                      "local"
+                    ],
+                    "mtf": [
+                      "M5",
+                      "M15",
+                      "H1",
+                      "H4",
+                      "D1"
+                    ]
+                  }
+                },
+                "half": "0.5 + 0.5 * (U - 0.5). All other pairs diagnostic.",
+                "hours": {
+                  "fortnight": 336,
+                  "hour": 1,
+                  "week": 168
+                },
+                "max_calls": 3968,
+                "optimizer_updates": 0,
+                "pairs": [
+                  [
+                    "hour",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "T1"
+                  ],
+                  [
+                    "fortnight",
+                    "T1"
+                  ],
+                  [
+                    "atr",
+                    "T1"
+                  ],
+                  [
+                    "compression",
+                    "T1"
+                  ],
+                  [
+                    "range",
+                    "T1"
+                  ],
+                  [
+                    "encoder",
+                    "T1"
+                  ],
+                  [
+                    "local",
+                    "T1"
+                  ],
+                  [
+                    "mtf",
+                    "T1"
+                  ],
+                  [
+                    "half",
+                    "T1"
+                  ],
+                  [
+                    "week",
+                    "half"
+                  ]
+                ],
+                "primary": "week vs T1 and week vs half, pooled outside discovery and all. U-only, A J and both R frozen.",
+                "raw": {
+                  "batch": 256,
+                  "cells_per_row": {
+                    "atr": 1537,
+                    "compression": 3629,
+                    "range": 3204,
+                    "whole": 8370
+                  },
+                  "donor": "Last input-ready close at or before issue minus lag in UTC. Keep repeated donors.",
+                  "exact_signal_mtf_pairs": {
+                    "D1": [
+                      [
+                        218,
+                        0
+                      ],
+                      [
+                        220,
+                        237
+                      ]
+                    ],
+                    "H1": [
+                      [
+                        210,
+                        0
+                      ]
+                    ],
+                    "H4": [
+                      [
+                        214,
+                        0
+                      ]
+                    ],
+                    "M15": [
+                      [
+                        224,
+                        237
+                      ]
+                    ],
+                    "M5": [
+                      [
+                        187,
+                        27
+                      ],
+                      [
+                        188,
+                        28
+                      ],
+                      [
+                        189,
+                        29
+                      ],
+                      [
+                        190,
+                        0
+                      ],
+                      [
+                        0,
+                        193
+                      ],
+                      [
+                        3,
+                        196
+                      ],
+                      [
+                        5,
+                        197
+                      ],
+                      [
+                        11,
+                        198
+                      ],
+                      [
+                        7,
+                        200
+                      ],
+                      [
+                        12,
+                        201
+                      ],
+                      [
+                        10,
+                        203
+                      ]
+                    ]
+                  },
+                  "family": "family:vol_compression_encoder",
+                  "groups": {
+                    "atr": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          193
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "atr_z"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          190,
+                          210,
+                          214,
+                          218
+                        ],
+                        "names": [
+                          "atr_z",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2"
+                        ]
+                      }
+                    },
+                    "compression": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          20,
+                          27,
+                          28,
+                          29,
+                          198,
+                          203
+                        ],
+                        "names": [
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_bb_squeeze_20_2"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          10,
+                          11,
+                          187,
+                          188,
+                          189
+                        ],
+                        "names": [
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel"
+                        ]
+                      }
+                    },
+                    "range": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          196,
+                          197,
+                          200,
+                          201,
+                          237
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          3,
+                          5,
+                          7,
+                          12,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    },
+                    "whole": {
+                      "ctx_cat": {
+                        "indices": [],
+                        "names": []
+                      },
+                      "ctx_cont": {
+                        "indices": [
+                          0,
+                          21,
+                          26,
+                          30,
+                          33,
+                          37
+                        ],
+                        "names": [
+                          "atr_bps",
+                          "_v1h1_atr_bps",
+                          "_v1h4_atr_bps",
+                          "d1_atr14_bps_canon_v2",
+                          "d1_range_z_20_canon_v2",
+                          "m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "seq_d1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h1": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_h4": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m15": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_m5": {
+                        "indices": [
+                          0,
+                          20,
+                          27,
+                          28,
+                          29,
+                          193,
+                          196,
+                          197,
+                          198,
+                          200,
+                          201,
+                          203,
+                          237
+                        ],
+                        "names": [
+                          "atr_bps_14",
+                          "bb_width_atr",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_range_z",
+                          "_v1_kurt_r",
+                          "_v1_bb_squeeze_20_2",
+                          "range_z20"
+                        ]
+                      },
+                      "seq_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      },
+                      "snap_x": {
+                        "indices": [
+                          0,
+                          3,
+                          5,
+                          7,
+                          10,
+                          11,
+                          12,
+                          187,
+                          188,
+                          189,
+                          190,
+                          210,
+                          214,
+                          218,
+                          220,
+                          224
+                        ],
+                        "names": [
+                          "atr_z",
+                          "rvol_20",
+                          "_v1_pk_sigma20",
+                          "_v1_range_z",
+                          "_v1_bb_squeeze_20_2",
+                          "_v1_bb10_bandwidth_change_3",
+                          "_v1_kurt_r",
+                          "volatility.bars_in_squeeze",
+                          "volatility.squeeze_release_age_bars",
+                          "volatility.bandwidth_rel",
+                          "ctx_cont.atr_bps",
+                          "ctx_cont._v1h1_atr_bps",
+                          "ctx_cont._v1h4_atr_bps",
+                          "ctx_cont.d1_atr14_bps_canon_v2",
+                          "ctx_cont.d1_range_z_20_canon_v2",
+                          "ctx_cont.m15_range_z_20_canon_v2"
+                        ]
+                      }
+                    }
+                  },
+                  "hours": [
+                    1,
+                    168,
+                    336
+                  ],
+                  "lengths": {
+                    "ctx_cat": 1,
+                    "ctx_cont": 1,
+                    "seq_d1": 252,
+                    "seq_h1": 96,
+                    "seq_h4": 96,
+                    "seq_m15": 64,
+                    "seq_m5": 16,
+                    "seq_x": 96,
+                    "snap_x": 1
+                  },
+                  "other_family_overlap_columns": {
+                    "family:chart_geometry_encoder": 0,
+                    "family:momentum_flow_encoder": 0,
+                    "family:price_action_candle_encoder": 0,
+                    "family:session_regime_encoder": 0,
+                    "family:smc_liquidity_encoder": 0,
+                    "family:structure_swing_encoder": 0,
+                    "family:trend_ema_encoder": 0
+                  },
+                  "profile_sha256": "a0fdaf47276ff11e2732dbbcf5bdc8e3f180f7a6cea06714464fb787a8f5b73a",
+                  "retained": {
+                    "categories": [
+                      "session_id",
+                      "smc_swing_state",
+                      "mtf_smc_swing_state"
+                    ],
+                    "examples": [
+                      "bb_position",
+                      "spread_bps",
+                      "close_range_observed",
+                      "mom_5_atr"
+                    ],
+                    "limits": "Other families still carry ATR-scaled distances, returns and native daily volatility.",
+                    "xau_daily": [
+                      "XAU_USD_logret_1D",
+                      "XAU_USD_logret_5D",
+                      "XAU_USD_logret_20D",
+                      "XAU_USD_rv_20D"
+                    ]
+                  },
+                  "substitution": "Copy every timestep before normalization. Keep every unselected column."
+                },
+                "readout": {
+                  "eps": 1e-12,
+                  "gate_ridge": 0.01,
+                  "prior": "Jeffreys, half count",
+                  "ridge": 0.25,
+                  "start": "zero",
+                  "steps": 50,
+                  "supported": "100 per side across 8 weeks each"
+                },
+                "reuse": "FXPROBE 002 week only, 8192 issuance positions per year. All other positions issued before scoring.",
+                "role": "vwhole",
+                "rows": {
+                  "2022": [
+                    70590,
+                    70881
+                  ],
+                  "2023": [
+                    141736,
+                    70684
+                  ],
+                  "2024": [
+                    212420,
+                    70943
+                  ]
+                },
+                "scale": false,
+                "selection": false,
+                "source_terminal_sha": "61bd10feed4e91de7dee8f2e0ae75554dd8e7443cccc8a58c1934609b5b9397b",
+                "support": [
+                  203187,
+                  83123,
+                  82796,
+                  41227,
+                  41569
+                ],
+                "uncertainty": {
+                  "alpha": 0.0015625,
+                  "block_weeks": 4,
+                  "draws": 100000,
+                  "family": 32,
+                  "group_draws": 400000,
+                  "seed": 20261221,
+                  "support": "At least 100 known outcomes and calls of each sign over at least eight distinct UTC weeks for both compared arms. Show unsupported groups without inference."
+                }
+              }
+            },
+            "qualification": {},
+            "relaunch_allowed": false,
+            "scale_authority": false,
+            "selection": false,
+            "status": "REGISTERED_TRAIN_ONLY",
+            "study": {
+              "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_VOLATILITY_V1.md",
+              "sha256": "56f5b1b60494cc5b2cb4df06cb36132c501145a99755ce13651e51374aceb5fd"
+            }
           }
         },
         "evidence": {
@@ -117745,7 +121352,7 @@
       "path": "/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001/M5_FIVE_SIDE_YEAR_VISIT_SUPPORT_20261216_001/TERMINAL.json",
       "sha256": "0aa31cdd1147c38dfdbe3a886e9561bc423a4416a0f35bfe1ceb38a72815ce78"
     },
-    "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
+    "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
     "next_historical_path_diagnosis": {
       "TEST_authorized": false,
       "chronological_calibration": {
@@ -145101,7 +148708,7 @@
   },
   "native_launch_authorized": false,
   "native_training_enabled": false,
-  "next_action": "Closed fair TRAIN. Keep original Transformer and T1, retain untrained controls. No further fit, scale-up, DEV, TEST or relaunch for this study. Any distinct future hypothesis needs separate qualification.",
+  "next_action": "Volatility TRAIN only. Qualify VWHOLE, VPARTS, VPATH and VSCORE separately. Frozen inference only. No fit, DEV or TEST.",
   "observed_utc": "2026-12-25T20:53:49.158383+00:00",
   "original_project_goal": {
     "path": "/home/andre2/src/GX1_CURRENT/docs/ORIGINAL_PROJECT_GOAL.md",

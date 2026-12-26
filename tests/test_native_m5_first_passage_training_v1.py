@@ -108,7 +108,7 @@ echo "$NATIVE_M5_FIRST_HIT_OPPORTUNITY_ROLE" "$TRAINER_MAX_WALL_SECONDS" "$TRAIN
 
     for call in (args, args + ["--preflight"]):
         ret = run(call)
-        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r", "hys", "hymr", "mxend", "mxlong", "mxtwo", "mxmr", "mxhd", "mxscore", "fxorig", "fxcompact", "fxlong", "fxmtf", "fxmarket", "fxmr", "fxhd", "fxr", "fxraw", "fxmrplus", "fxhdplus", "fxrplus", "fxprobe", "fxscore") else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r") else "900 870"
+        bounds = "3630 3600" if role in ("tresume", "f22r", "s22r", "hys", "hymr", "mxend", "mxlong", "mxtwo", "mxmr", "mxhd", "mxscore", "fxorig", "fxcompact", "fxlong", "fxmtf", "fxmarket", "fxmr", "fxhd", "fxr", "fxraw", "fxmrplus", "fxhdplus", "fxrplus", "fxprobe", "fxscore", *r.boot.VOL) else "21630 21600" if role in ("pepoch", "tepoch", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r") else "900 870"
         assert ret.returncode == 0 and ret.stdout.strip() == f"{role} {bounds} 200 210"
     if role in ("fxaudit", "fxinit", "fxprobe"):
         old = dict(fxaudit=r.boot.FAIR_AUDIT_STOP, fxinit=r.boot.FAIR_INIT_STOP,
@@ -139,7 +139,7 @@ def test_binding(role):
         remaining_invocations=1,
         relaunch_allowed=False,
         execution_authorized=True,
-        training_authorized=role not in ("hyinit", "hyfixed", "hyreport", "mxinit", "mxscore", "fxaudit", "fxinit", "fxprobe", "fxscore"),
+        training_authorized=role not in ("hyinit", "hyfixed", "hyreport", "mxinit", "mxscore", "fxaudit", "fxinit", "fxprobe", "fxscore", *r.boot.VOL),
         research_fit_authorized=role in ("fxorig", "fxcompact", "fxzero", "fxpool", "fxlong", "fxmtf", "fxmr", "fxhd", "fxr", "fxraw", "fxsplus", "fxzplus", "fxmrplus", "fxhdplus", "fxrplus", "fxmarket", "mxend", "mxpool", "mxlong", "mxtwo", "mxmr", "mxhd", "mxgate", "mxbias", "hyt1", "hys0", "hys", "hymr", "hyhydra", "hyr", "hyconst", "hyregime", "scientific", "extension", "mfit", "pepoch", "pcontrast", "presid", "drpilot", "tspilot", "tepoch", "tresume", "f22r", "f22pc", "f23pc", "f24pc", "hread", "sread", "oread", "diread", "difit", "mread", "rread", "h1read", "h1cal", "iread", "rfit", "h22r", "f23r", "h23r", "h23s", "f24r", "h24r", "s23r", "s24r", "s22r", "fresh23r", "fresh24r", "h1fresh23r", "h1fresh24r", "h1touch23r", "h1touch24r", "h1t7523r", "h1t7524r", "h1t75eq23r", "h1t75eq24r", "h1t75f23r", "h1t75f24r"),
         TEST_authorized=False,
     )
@@ -153,7 +153,7 @@ def test_binding(role):
     n[key] = lane
     p = dict.fromkeys(r.h.FLAGS, False)
     p.update(
-        training_enabled=role not in ("hyinit", "hyfixed", "hyreport", "mxinit", "mxscore", "fxaudit", "fxinit", "fxprobe", "fxscore"),
+        training_enabled=role not in ("hyinit", "hyfixed", "hyreport", "mxinit", "mxscore", "fxaudit", "fxinit", "fxprobe", "fxscore", *r.boot.VOL),
         full_epoch_training_allowed=role in ("fxorig", "fxcompact", "fxlong", "fxmtf", "fxmarket","mxend", "mxlong", "mxtwo","hys","pepoch","tepoch","tresume","f22r","h22r","f23r","h23r","h23s","f24r","h24r","s22r","s23r","s24r","fresh23r","fresh24r","h1fresh23r","h1fresh24r","h1touch23r","h1touch24r","h1t7523r","h1t7524r","h1t75eq23r","h1t75eq24r","h1t75f23r","h1t75f24r"),
         tf32_allowed=False,
         current_work=dict(x, direction_low_adverse_work=n),
