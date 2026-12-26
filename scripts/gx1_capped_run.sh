@@ -58,6 +58,8 @@ TA_CURRENT_MODES_PRODUCER_MODULE=gx1.audit.observe_market_state_ta_current_modes
 TA_CONTEXT_DRIFT_PRODUCER_MODULE=gx1.audit.observe_market_state_ta_context_drift_v1
 TA_HEAD_INPUT_PRODUCER_MODULE=gx1.audit.observe_market_state_ta_head_input_v1
 TA_FOLD2_FRESH_INITIAL_PRODUCER_MODULE=gx1.audit.observe_market_state_ta_fold2_fresh_initial_v1
+# Pre-TEST M5 research fits, yearly walk-forward. Same guard, limits and one-hour stop as the other producers.
+LONG_HISTORY_NETWORKS_PRODUCER_MODULE=gx1.audit.long_history_networks_v1
 TA_FOLD2_SHARED_M5_INITIAL_PRODUCER_MODULE=gx1.audit.observe_market_state_ta_fold2_shared_m5_initial_v1
 TA_FOLD2_SHARED_M5_FIT_TRAINER_MODULE=gx1.audit.run_market_state_ta_fold2_shared_m5_fit_v1
 TA_INTEGRATED_FOLD2_FIT_TRAINER_MODULE=gx1.audit.run_market_state_ta_integrated_fold2_fit_v1
@@ -6277,6 +6279,7 @@ validate_target_command() {
           && [[ "${3:-}" != "$TA_CURRENT_MODES_PRODUCER_MODULE" ]] \
           && [[ "${3:-}" != "$TA_CONTEXT_DRIFT_PRODUCER_MODULE" ]] \
           && [[ "${3:-}" != "$TA_HEAD_INPUT_PRODUCER_MODULE" ]] \
+          && [[ "${3:-}" != "$LONG_HISTORY_NETWORKS_PRODUCER_MODULE" ]] \
           && [[ "${3:-}" != "$TA_FOLD2_FRESH_INITIAL_PRODUCER_MODULE" ]] && [[ "${3:-}" != "$TA_FOLD2_SHARED_M5_INITIAL_PRODUCER_MODULE" ]]; }; then
         echo "FATAL: --cuda-producer is reserved for an allow-listed TRAIN/VAL-only evidence producer" >&2
         exit 75
@@ -6322,6 +6325,11 @@ validate_target_command() {
       # window, but is still terminated after one hour if it stalls.
       TRAINER_MAX_WALL_SECONDS=3600
       TRAINER_MODEL_MAX_WALL_SECONDS=3600
+      if [[ "${3:-}" == "$LONG_HISTORY_NETWORKS_PRODUCER_MODULE" ]]; then
+        # Same power envelope as the native first-passage trainer.
+        TRAINER_GPU_MAX_POWER_LIMIT_W=200
+        TRAINER_GPU_MAX_POWER_DRAW_W=210
+      fi
       if [[ "${3:-}" == "$TECHNICAL_VALIDATION_PRODUCER_MODULE" \
         && "${4:-}" == --direction-gc-q1-freshness-plan ]]; then
         local gc_root=/home/andre2/GX1_RUNS/INDEPENDENT_DIRECTION_EDGE_20261027_01a17d63

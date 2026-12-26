@@ -149054,5 +149054,44 @@
   },
   "status": "FIRST_PASSAGE_FXSCORE_COMPLETE",
   "tf32_allowed": false,
-  "training_enabled": false
+  "training_enabled": false,
+  "direction_foundation_v1": {
+    "status": "FOUNDATION_READY_NETWORKS_NOT_TRAINED",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: grunnmur f\u00f8r trening, deretter ja til fjerning, retting av manglende niv\u00e5er og kontroll av T1-m\u00e5let",
+    "inputs_for_new_networks": "gx1.features.lean_direction_inputs_v1",
+    "columns": {
+      "stored": 1280,
+      "removed": 200,
+      "copies_not_read": 299
+    },
+    "decision": {
+      "selective_61_fields": "KEEP",
+      "session_day_window_fields": "REJECTED",
+      "m5_lines_96": "REJECTED",
+      "one_model_per_session": "REJECTED",
+      "multirocket_hydra": "REJECTED"
+    },
+    "t1_backbone_trained_on_direction_target": false,
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_DIRECTION_FOUNDATION_V1.md",
+      "sha256": "60ed5bcef5e9f705f0df73af248d0c6dc06c86d5daa6aa68a843719d3ea49556"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/LONG_HISTORY_BANKS_20261226_001/RESULT.json",
+        "sha256": "61ff2d67d7553aac46ebe3f96939b3bcc8e84f33af78206f5298f112c9ea0bfc"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/DIRECTION_FOUNDATION_STUDY_20261226_001/RESULT.json",
+        "sha256": "f3c97db044da4ae21275264724e39b54588eca6060206a0ac7acdade5bd6751b"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/DIRECTION_FOUNDATION_STUDY_20261226_002/RESULT.json",
+        "sha256": "30bc5c2648b77e96269a554092e37dff25acdbdb0e2ff0448146f2b6ab20cb83"
+      }
+    ]
+  }
 }

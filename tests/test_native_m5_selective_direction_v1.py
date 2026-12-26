@@ -35,6 +35,41 @@ def test_features_and_barrier_are_identical_without_the_future():
         np.testing.assert_array_equal(model.h1_atr(past), reach[:cut])
 
 
+def test_feature_values_match_a_slow_direct_calculation():
+    b = bars(9000, seed=4)
+    x = model.features(b)
+    o, h, low, c = (b[k].to_numpy() for k in ("open", "high", "low", "close"))
+    lc = np.log(c)
+
+    def slow_ema(span, i):
+        value = lc[0]
+        for v in lc[1 : i + 1]:
+            value += 2 / (span + 1) * (v - value)
+        return value
+
+    def noise(m, i):
+        return np.sqrt(np.mean([(lc[k] - lc[k - 1]) ** 2 for k in range(i - m + 1, i + 1)]))
+
+    for i in (6000, 7345, 8999):
+        assert x.ret12[i] == pytest.approx((lc[i] - lc[i - 12]) / (noise(276, i) * 12**0.5), rel=1e-4)
+        for tf, m in (("m5", 1), ("m15", 3), ("h1", 12), ("h4", 48), ("d1", 276)):
+            true = [(max(h[k], c[k - 1]) - min(low[k], c[k - 1])) / c[k] for k in range(i - 14 * m + 1, i + 1)]
+            atr = np.mean(true) * np.sqrt(m)
+            assert x[f"ema20_{tf}"][i] == pytest.approx((lc[i] - slow_ema(20 * m, i)) / atr, rel=1e-3, abs=1e-4)
+            moves = [lc[k] - lc[k - m] for k in range(i - 14 * m + 1, i + 1)]
+            up, down = sum(v for v in moves if v > 0), -sum(v for v in moves if v < 0)
+            assert x[f"rsi_{tf}"][i] == pytest.approx(up / (up + down), rel=1e-4)
+            top, floor = max(h[i - 20 * m + 1 : i + 1]), min(low[i - 20 * m + 1 : i + 1])
+            assert x[f"donch_{tf}"][i] == pytest.approx((c[i] - floor) / (top - floor), rel=1e-4)
+            top, floor = max(h[i - m + 1 : i + 1]), min(low[i - m + 1 : i + 1])
+            assert x[f"body_{tf}"][i] == pytest.approx((c[i] - o[i - m + 1]) / (top - floor), rel=1e-4, abs=1e-6)
+            assert x[f"clv_{tf}"][i] == pytest.approx((c[i] - floor) / (top - floor), rel=1e-4)
+        day = b.time.dt.floor("D")
+        before = b[day == day[i] - pd.Timedelta("1D")]
+        assert x.pdh[i] == pytest.approx((c[i] - before.high.max()) / c[i] / noise(276, i), rel=1e-4, abs=1e-5)
+        assert x.dow[i] == b.time[i].dayofweek
+
+
 def test_h1_atr_uses_only_the_last_closed_hour():
     b = flat()
     b.loc[120:131, "high"] = 2050.0  # the hour 10:00-10:55

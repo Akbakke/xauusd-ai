@@ -30,6 +30,14 @@ og `selective_direction_v1`. OPP, NED eller USIKKER på T1-fasiten. De
 eller mer var nødvendig, og T1 er trent fra 2021. Gjenbrukt DEV, ingen
 urørt bekreftelse. VWHOLE er parkert til fordel for dette.
 
+**Grunnmuren først 26.12.** Brukeren stanset trening av store nett til
+indikatorene var kontrollert. Se [grunnmuren](docs/NATIVE_M5_DIRECTION_FOUNDATION_V1.md)
+og `direction_foundation_v1`. Verdiene er riktige, og de 61 feltene i den
+selektive modellen beholdes. Nye nett skal lese `lean_direction_inputs_v1`,
+med 200 kolonner og 299 kopier ute og manglende nivå skilt fra avstand 0.
+T1s Transformer ble aldri trent på retningsfasiten. Neste prøve er å
+trene den direkte på den med lang historikk. Ikke startet.
+
 **Prognoseloggen går fra 26.12.** Brukeren vedtok «Ja, start loggen», se
 GX1_RULES. Timeren `gx1-selective-direction-log.timer` (systemd --user)
 leser nye XAU_USD M5 og logger hvert femte minutt. Første prognose ventes
