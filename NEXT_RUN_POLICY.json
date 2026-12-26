@@ -149374,7 +149374,7 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "41cca6cae07ced598d30f8c2a91f88788f78c5d41a5c9c0eebb53ae87694eed1"
+      "sha256": "615bded47400490a8f4db82f01a277bbb84472e595e7159276291b349214f939"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149421,6 +149421,29 @@
         "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SPREAD_20261226_001/RESULT.json",
         "sha256": "1b6b82cb64688c28046aaeb5f39c62c3017f637e47a99ab82926d84a3d3eae85"
       }
-    ]
+    ],
+    "sealed_run": {
+      "status": "AUTHORIZED_NOT_RUN",
+      "operator_decision": "2026-12-26: Ja, pr\u00f8v den",
+      "period": [
+        "2026-07-01",
+        "2026-10-09"
+      ],
+      "runs_allowed": 1,
+      "code": "936c60b0a44c202e4b3ad5f346c74d61fbb9ff2e380b53f0391004f176185282",
+      "prices": {
+        "XAU_USD": "26ba0f908e10bf65b9c47244a6f8495774f27edf297622d661deda09990ca31f",
+        "XAG_USD": "fd226e08dfc615c810ed1ed95faea1eb4bedf97da173fd88ddbb89ee69bb9daf",
+        "XPT_USD": "64a8d0c7eb5d5b9475f111a151ecbb1e71e863355d75a2369384c7f89c120f53",
+        "XPD_USD": "74ddb33ed3f3c693ec5014a7936ba8b71cbe0e55c2b81830687a85363ce60dd0",
+        "XCU_USD": "f8a58519139e20957f40bac2bb39adcf361d031744cf5421d0894fe92289927e",
+        "WTICO_USD": "35b68ebb621aa8cfcc73f12aa1c7747b4864a0f1ae7d79af6b6cd9b5ebbacbbe",
+        "BCO_USD": "ef828d4effde87e7ffa05edad55024a7ce8a25566b5dc43aaa9e631934a4541a",
+        "SPX500_USD": "6f38fc4cef340419f7079ca663811b7eadc9bc59cd2d5d35a4e33b5e28de20f3",
+        "USB10Y_USD": "2f749672ac5c2413bd47aaedc19748e72769f27d3136a7e311c70079235d0103",
+        "EUR_USD": "2c2d1dd0866ec084bec39542809943fe8f520b32adb89ae4ca0a1966b45e5ede",
+        "USD_JPY": "1dc1670612319e8b78d203fc763dec84bb3dc4bae47ab013beae33d86eea8b9f"
+      }
+    }
   }
 }

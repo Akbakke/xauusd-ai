@@ -129,7 +129,14 @@ flere ganger. Flere valg på de samme årene gir lite ny kunnskap.
 gjenskaper de lagrede prognosene for 2026. `decide` gir ønsket posisjon per marked, men
 sender ingen ordre og henter ingen priser. Endre ikke de fire kildefilene i manifestet.
 
-## Neste prøve
+## Prøven på forseglede priser
 
-Forseglede priser fra 1. juli 2026 kan brukes én gang på den fryste boten. Det krever
-et eget vedtak. Et halvår kan avsløre at den er ødelagt, men er for kort til å bevise den.
+Brukeren sa «Ja, prøv den» 26. desember 2026. Kravet er låst og pushet før prisene leses.
+Perioden er 1. juli til 9. oktober 2026. Se planen i `gx1/audit/panel_bot_test_v1.py`.
+
+- **Ødelagt:** svakere enn det én av tjue like lange perioder ga i 2022–2026H1, eller
+  tap samtidig som prognosene peker feil vei.
+- **Bestått:** gevinst, prognoser som peker riktig vei, og bedre enn 80 % av kopier der
+  posisjonene er flyttet i tid.
+- **Uklart:** alt annet. En like god bot som før taper i omtrent én av fire slike
+  perioder, så bestått er støtte og ikke bevis.
