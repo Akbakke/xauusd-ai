@@ -61,6 +61,11 @@ og `level_tests_v1`. Kjente nivåer ryker 1–3 poeng oftere enn falske. Felt om
 nivået hjalp ikke. Speilet trening ga +1,0 poeng på alle firetimersvarsler, men
 ikke målbart blant de sikreste. Neste hypotese er nyhetstider, etter brukerens ja.
 
+**Retningsmodell versjon 2, 26.12.** Se [resultatet](docs/NATIVE_M5_SELECTIVE_DIRECTION_V2.md) og
+`selective_direction_v2`. Speilet trening og fire timer i tillegg til én. Kravet
+er bestått, løftet er rundt ett poeng. Første varsel i en serie treffer bare 54–58 %.
+Etter spread er den ikke bevist lønnsom. Salg taper fortsatt litt.
+
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det
 neste. Ingen av seks tester slo dagens modell på retning i spot.

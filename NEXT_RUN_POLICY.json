@@ -149219,7 +149219,7 @@
       "level_fields": "NO_GAIN_OVER_SAME_MODEL_WITHOUT_THEM",
       "mean_of_two_models_four_hours_on_level_tests": "CRITERION_MET_ON_REUSED_YEARS_UNCONFIRMED",
       "value_after_spread": "REJECTED",
-      "mirrored_training": "CRITERION_NOT_MET_CANDIDATE_FOR_NEXT_MODEL"
+      "mirrored_training": "CRITERION_NOT_MET_USED_IN_SELECTIVE_DIRECTION_V2"
     },
     "next_hypothesis": "scheduled news times as information outside the price, requires the operator's yes",
     "study": {
@@ -149267,6 +149267,39 @@
       {
         "path": "/home/andre2/GX1_RUNS/GC_MINUTE_DECAY_20261226_001/RESULT.json",
         "sha256": "caed375a50af77aaec8a73e399f5a7fdb1bc00480d438b175c2606bb7ba597d2"
+      }
+    ]
+  },
+  "selective_direction_v2": {
+    "status": "NEXT_MODEL_CRITERION_MET_ON_REUSED_YEARS",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "broker_access_authorized": false,
+    "refit_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: Ja (neste retningsmodell med speilet trening)",
+    "decision": {
+      "direction_against_version_1": "BETTER_ABOUT_ONE_POINT",
+      "surest_10_percent_one_hour": "CRITERION_MET_NOT_ROBUST_TO_EQUAL_COUNTS",
+      "surest_10_percent_four_hours": "CRITERION_NOT_MET",
+      "value_after_spread": "NOT_PROVEN"
+    },
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V2_20261226_001/MANIFEST.json",
+      "sha256": "30720b2a2dc4c190977fdf8e3257137c99e26763b4ce3e8c6b56c7f268f8241c"
+    },
+    "model": {
+      "path": "/home/andre2/GX1_RUNS/SELECTIVE_DIRECTION_V2_20261226_001/MODEL.joblib",
+      "sha256": "04239d1e1a06218c43bd64f97169dd2a93c5550be0f89ee20e1f4afb59a3eb0f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SELECTIVE_DIRECTION_V2.md",
+      "sha256": "9bea8cc43bb15db081e33c97ed373b2a11745153fa1e439cf78e5321405e3366"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/RIDE_THE_MOVE_V2_20261226_001/RESULT.json",
+        "sha256": "1b0829a5ac122ce1c02c416b8d78d9c4cc4e47a888999fc815623d517180d529"
       }
     ]
   }
