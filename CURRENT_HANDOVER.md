@@ -75,6 +75,11 @@ sikre varsler 71 %. Ingen inngang er bevist lønnsom med spreaden i prisene.
 og `entry_cost_v1`. Ingen regel besto. Nærmest er én time med bekreftelse og lav
 spread: +0,088 R etter spread og antatt finansiering, usikkerheten går under null.
 
+**Bot på elleve markeder, 26.12.** Første oppsett som besto låste krav, også på
+2013–2015. Se [resultatet](docs/PANEL_BOT_V1.md) og `panel_bot_v1`. Fryst i
+`GX1_RUNS/PANEL_BOT_V1_20261226`. Kandidat, ikke bevist. Forseglede priser fra
+1. juli 2026 krever eget vedtak. Ingen ordre, paper eller kontotilgang.
+
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det
 neste. Ingen av seks tester slo dagens modell på retning i spot.

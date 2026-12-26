@@ -149347,5 +149347,65 @@
         "sha256": "f3e60eacd018f05f67efe1fe34651705991ccbc29a0abcf697552b3fb00b52f4"
       }
     ]
+  },
+  "panel_bot_v1": {
+    "status": "CANDIDATE_FROZEN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "broker_access_authorized": false,
+    "confirmed_on_untouched_data": false,
+    "operator_decision": "2026-12-26: go through the whole project, try what can improve it, find a setup good enough to trade",
+    "decision": {
+      "setup": "TOGETHER_12H_K3",
+      "chosen_on": "2016-2021",
+      "passed_on": [
+        "2022-2026H1",
+        "2013-2015"
+      ],
+      "financing_rate": "ASSUMED",
+      "next": "ONE_CHECK_FROM_2026-07-01_NEEDS_OPERATOR_DECISION"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
+      "sha256": "e14b3df2f8578860d050207f0a325b71f9d4965b21fa6b069fb923c1910c16da"
+    },
+    "manifest": {
+      "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
+      "sha256": "e8173494621426d70bec229efb89d00ca0bd43f325c5e6f29c79142744dad13e"
+    },
+    "model": {
+      "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MODEL.joblib",
+      "sha256": "8e7e3dceabfc8a34c34bae495afaa8290b929b49ffa66faddc719ffe31e214cf"
+    },
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_VALUE_STUDY_20261226_001/RESULT.json",
+        "sha256": "68296846d24db28ba2a807661873924873cb690e7cb8ffc44ab89d1d9dce6dec"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_CHECK_20261226_001/RESULT.json",
+        "sha256": "d0412447bd70ebe585eb48a3bbd9da93771eaab164b51e7bb824d97ea862fb58"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_MODELS_STUDY_20261226_001/RESULT.json",
+        "sha256": "aeac9e49723bf783c133496b0adb3116c8c4c2369e8f2bb64bce2aa52a5c30ca"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/MARKET_PANEL_DIRECTION_STUDY_20261226_001/RESULT.json",
+        "sha256": "d663430435aae4ad9bb8144a7162e31e43a25394ba48536a0862170f66461c34"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/TREND_PORTFOLIO_STUDY_20261226_001/RESULT.json",
+        "sha256": "3629c32b6217100733b641a3526d912eec4a1d33ec576d832106e8482eef827a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_REVIEW_20261226_001/check12.txt",
+        "sha256": "84222a3aaa521270d1f1e9eafa3ee7d4c4a83e1f76b15501d1efafddca64140e"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_REVIEW_20261226_001/leak12.txt",
+        "sha256": "1c8a95b3510c66edfeee491936f1caacdc67701a18b529edca7dcd8d69ea0c06"
+      }
+    ]
   }
 }

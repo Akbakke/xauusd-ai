@@ -1,0 +1,92 @@
+# Én bot på elleve markeder v1
+
+26. desember 2026. Brukerens ordre: gå gjennom hele prosjektet, prøv det som kan
+forbedre det, og finn et oppsett som er godt nok til å ta handler.
+
+**Konklusjon.** Dette er det første oppsettet som besto krav låst på forhånd, og det
+besto igjen på tre år modellen ikke var prøvd på. Det er en kandidat, ikke et bevis på
+framtidig gevinst. TEST er ikke åpnet, og ingen ordre er sendt.
+
+## Hva gjennomgangen viste
+
+- Retning finnes i alle elleve markeder. De sikreste varslene traff 57–66 % på fire timer.
+- Den gamle regelen, handle når modellen er sikker, tapte likevel. Fordelen på fire
+  timer var 0,075 av grensen og spreaden 0,071 i de billige markedene.
+- Boten må derfor velge etter forventet bevegelse minus kostnad.
+
+## Oppsettet
+
+- **Markeder:** gull, sølv, platina, palladium, kobber, to oljer, S&P 500, tiårs
+  statsrente, euro og yen. Lukkede timepriser fra OANDA siden 2009.
+- **Modell:** beslutningstrær lært på alle markeder samtidig, hver rad også speilvendt.
+  50 indikatorer fra markedet selv og seks om hva de andre ti tilsier.
+- **Mål:** hvor langt prisen går de neste tolv timene, målt i ATR.
+- **Inn:** når forventet bevegelse er over tre spreader pluss finansiering, men ikke
+  kl. 16–19 New York. **Ut:** når forventningen snur. Lik daglig risiko per handel.
+
+Oppsettet ble valgt blant 24 på 2016–2021 og prøvd én gang på 2022–2026H1.
+
+## Resultat etter spread og antatt finansiering
+
+Risikoenheter per år. Én enhet er omtrent én normal dagsbevegelse i én posisjon.
+
+| Periode | Rolle | Per år | Sharpe | Uten markedsdrift, 95 % |
+|---|---|---|---|---|
+| 2016–2021 | valgt her | +42 | 1,96 | +40 [+20, +61] |
+| 2022–2026H1 | prøvd én gang | +33 | 1,35 | +32 [+9, +58] |
+| 2013–2015 | ikke brukt før | +51 | 1,94 | +43 [+16, +68] |
+
+På en konto med mål om 10 % svingning i året, 2017–2026H1:
+
+| | Vanlig spread | 50 % høyere spread |
+|---|---|---|
+| Gevinst i året | 15,6 % | 11,3 % |
+| Største fall | 17,7 % | 19,6 % |
+| Verste måned | −6,6 % | −7,0 % |
+| Måneder med pluss | 69 % | 65 % |
+| År med tap | 2023 (−4,3 %) | 2020 (−3,8 %) og 2023 (−7,2 %) |
+
+Omtrent 1 330 handler i året, 50 % med gevinst, median åtte timer. Marginen er vanligvis
+4 % av kontoen og på det høyeste 39 %.
+
+## Forsøk på å knekke det
+
+- Alt etter juni 2024 slettet, alle felt og modellen laget på nytt: samme prognoser.
+- Egen opptelling handel for handel med bud og salg: 400,9 mot studiens 401,7.
+- Handel én og to timer for sent: 34 og 32 per år i 2022–2026H1. Fire timer: 23.
+- Nesten alle naboer med tolv og 23 timer ga også pluss i begge perioder. 69 og 115
+  timer var svake eller negative i 2016–2021.
+- Samme posisjoner flyttet i tid: slo alle 300 kopier i begge prøveperiodene.
+- Uten gull: +25 per år i 2022–2026H1.
+- Et nevralt nett ga nesten samme gevinst, +42 og +31. Sammen med trærne ga det
+  ikke mer, så trærne beholdes. En lineær modell var for svak.
+- Den første studien utelot søndag kveld ved en feil. Tallene her har den med.
+
+## Prøvd og forkastet
+
+- Gulloppskriften på alle markeder: ingen av fire tester besto.
+- Trend over én til tolv måneder: 7,8 % per år før kostnad, 2,3 % etter, usikkerhet
+  under null. Dobbelt kostnad ga tap.
+- Transformer på elleve markeder: skrevet, men ikke kjørt. Kjørevakten har ikke
+  godkjent den for skjermkortet.
+
+## Svakheter
+
+- Kjøp ga nesten alt i 2022–2026H1: +0,040 mot +0,007 per salg.
+- Den beste prosenten av handlene i 2022–2026H1 var like mye verdt som hele gevinsten.
+- 2022–2026H1 er brukt i andre studier. 2013–2015 er eldre marked.
+- 24 oppsett ble prøvd, etter mange tidligere studier på gull.
+- Finansieringen er antatt, ikke OANDAs satser. Glidning, avviste ordre, minste
+  ordrestørrelse og nyheter er ikke med. S&P-utbytte er grovt anslått.
+- OANDAs historiske priser kan avvike fra det en konto faktisk får.
+
+## Fryst bot
+
+`/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226`, lært på alt før 1. juli 2026. Den
+gjenskaper de lagrede prognosene for 2026. `decide` gir ønsket posisjon per marked, men
+sender ingen ordre og henter ingen priser. Endre ikke de fire kildefilene i manifestet.
+
+## Neste prøve
+
+Forseglede priser fra 1. juli 2026 kan brukes én gang på den fryste boten. Det krever
+et eget vedtak. Et halvår kan avsløre at den er ødelagt, men er for kort til å bevise den.
