@@ -1,0 +1,57 @@
+"""LightGBM and CatBoost with small trees and strong brakes, and probabilities put right on later data."""
+
+import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.special import expit
+
+
+class Trees:
+    """One fitted model of either kind. `score` is log odds, `shap` one value per row and field."""
+
+    def __init__(self, kind, cfg):
+        self.kind, self.cfg = kind, cfg
+
+    def fit(self, x, y, w, x_tune, y_tune, w_tune):
+        if self.kind == "LIGHTGBM":
+            import lightgbm
+
+            self.model = lightgbm.LGBMClassifier(**self.cfg.lightgbm, random_state=self.cfg.seed, n_jobs=1, deterministic=True, verbose=-1)
+            self.model.fit(x, y, sample_weight=w, eval_set=[(x_tune, y_tune)], eval_sample_weight=[w_tune], eval_metric="binary_logloss",
+                           callbacks=[lightgbm.early_stopping(self.cfg.patience, verbose=False)])
+            self.rounds = self.model.best_iteration_
+        else:
+            import catboost
+
+            self.model = catboost.CatBoostClassifier(**self.cfg.catboost, random_seed=self.cfg.seed, thread_count=1, verbose=False, allow_writing_files=False)
+            self.model.fit(catboost.Pool(x, y, weight=w), eval_set=catboost.Pool(x_tune, y_tune, weight=w_tune), early_stopping_rounds=self.cfg.patience)
+            self.rounds = self.model.tree_count_
+        return self
+
+    def score(self, x):
+        if self.kind == "LIGHTGBM":
+            return self.model.booster_.predict(x, raw_score=True, num_iteration=self.rounds, num_threads=1)
+        return self.model.predict(x, prediction_type="RawFormulaVal")
+
+    def shap(self, x):
+        if self.kind == "LIGHTGBM":
+            return self.model.booster_.predict(x, pred_contrib=True, num_iteration=self.rounds, num_threads=1)[:, :-1]
+        import catboost
+
+        return self.model.get_feature_importance(catboost.Pool(x), type="ShapValues")[:, :-1]
+
+
+class Slope:
+    """One number from score to probability. No constant, so three months of rising prices do not become a belief in up.
+
+    The slope cannot be negative: a model that was wrong gives no opinion, not the opposite one.
+    """
+
+    def fit(self, score, y, w):
+        w, wide = w / w.sum(), max(float(np.std(score)), 1e-9)
+        z = score / wide
+        found = minimize_scalar(lambda v: (w * (np.logaddexp(0, v * z) - y * v * z)).sum(), bounds=(0, 20), method="bounded", options=dict(xatol=1e-6))
+        self.slope = found.x / wide if found.x > 1e-4 else 0.0
+        return self
+
+    def chance_up(self, score):
+        return expit(self.slope * score)

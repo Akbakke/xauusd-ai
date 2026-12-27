@@ -149653,7 +149653,7 @@
     }
   },
   "deep_ts2vec_v1": {
-    "status": "LOCKED_NOT_TRAINED",
+    "status": "STOPPED_BY_USER_CHANGE_OF_DIRECTION",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: TS2Vec, GC and larger or other models have not had deep training; test and adjust much more",
@@ -149687,7 +149687,55 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_DEEP_TS2VEC_V1.md",
-      "sha256": "5fce945063e1a4702d2249c5644c514d9c81eef92802086bb288cc85c210de0a"
+      "sha256": "91e7bc99242e99e9faae43c514ede9cb7eef0fb895750f2101dc96270a498b3a"
+    },
+    "stopped": "2026-12-27",
+    "first_seed": {
+      "TS_PLAIN": {
+        "loss": 0.69069,
+        "epoch": 2,
+        "run": {
+          "path": "/home/andre2/GX1_RUNS/DEEP_TS_PLAIN_1_20261227_001/RUN.json",
+          "sha256": "bd7ca18607de8eeafb20916b2802acabcb47f4a8919c7c90eb6be403d363e544"
+        }
+      },
+      "TS_DEEP": {
+        "loss": 0.69067,
+        "epoch": 2,
+        "run": {
+          "path": "/home/andre2/GX1_RUNS/DEEP_TS_DEEP_1_20261227_001/RUN.json",
+          "sha256": "325f2c37d787187f9f0c7e074c0570e064c90b6177f8f66c57355a973ee8ee04"
+        }
+      }
+    }
+  },
+  "gbdt_v1": {
+    "status": "LOCKED_NOT_RUN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: leave deep networks, build LightGBM and CatBoost with purged walk-forward and SHAP. Market direction first, trades after",
+    "module": "gx1.gbdt.pipeline",
+    "train_months": [
+      24,
+      60,
+      0
+    ],
+    "prices_before": "2026-07-01",
+    "source": {
+      "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+      "config.py": "58c7f72e5eb7ba7dedb05bc7fbcb85826cb6b711d18c078c193e443ef189e6c5",
+      "data.py": "737e30dc9d9d5529cd74fa54df3fdc0b916a4ea7a0aafd6c73adfdba89e17355",
+      "evaluate.py": "1afe84cbcbc53d2306e3b4aa9a77871b32ac3fb5db403bda88de12a060f066c4",
+      "importance.py": "047c6d6b5b9aa0651f2f26dbf441b84d9f0f86faa1735c53937ffa52b05aa18d",
+      "labels.py": "3f0140648b6fde1b0e2c0c9efe0ad584bb409c5a5bf7e55c60bea4e1cd6125f5",
+      "models.py": "f0209cfdc80caf4fb8373609de48b114eac02516327b9aebe3c5573cd8093be9",
+      "pipeline.py": "0dc068d4583812fcd52b7f7ed0a7eda9233c7aaf7265964a559d2bdf957c778f",
+      "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+      "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V1.md",
+      "sha256": "5ecf6058d35d54a1b39e68cf68174b322856539756a0ad0de72909beb4154fe5"
     }
   }
 }

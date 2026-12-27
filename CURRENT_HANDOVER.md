@@ -96,7 +96,12 @@ over fire timer (trærne 0,535). De sikreste traff 90 %, men det er bare 15 hend
 
 **Dyp TS2Vec, 27.12.** Brukerens ordre: dypere læring av TS2Vec, GC og andre modeller. Først TS2Vec
 etter [planen](docs/NATIVE_M5_DEEP_TS2VEC_V1.md) og `deep_ts2vec_v1`: `--kind encoder`, så `--kind deep`,
-bedømt med `deep_ts2vec_report_v1` på 2024–2025. Så GC i et nett som først har lært ti år med priser.
+bedømt med `deep_ts2vec_report_v1` på 2024–2025. **Stanset samme dag** etter ett startpunkt uten gevinst.
+
+**Retning med LightGBM og CatBoost, 27.12.** Brukerens ordre: bort fra dype nett, over til trær med
+ATR-skalert fasit, renset walk-forward og SHAP. Først bare markedsretning, handler etterpå. Se
+[planen](docs/NATIVE_M5_GBDT_V1.md), `gbdt_v1` og pakken `gx1/gbdt`. `trades.py` er lagt til side.
+CatBoost 1.2.10 ligger i `/home/andre2/pylibs/catboost`, utenfor `.venv`, og må stå i PYTHONPATH.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
