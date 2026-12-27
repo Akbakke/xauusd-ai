@@ -2,8 +2,6 @@
 
 from dataclasses import replace
 import os
-import threading
-import time
 
 import numpy as np
 import pandas as pd
@@ -139,14 +137,6 @@ def test_models_find_a_planted_signal_give_true_shap_and_true_probabilities(kind
     score = m.score(x)
     s = m.shap(x)
     assert s.shape == x.shape
-    threads = []
-    watch = threading.Thread(target=lambda: [threads.append(len(os.listdir("/proc/self/task"))) or time.sleep(0.0005) for _ in range(400)])
-    before = len(os.listdir("/proc/self/task"))
-    watch.start()
-    for _ in range(20):
-        m.score(x), m.shap(x[:500])
-    watch.join()
-    assert max(threads) <= before + 3  # the guarded runner allows 64 threads for all workers together
     np.testing.assert_allclose(np.ptp(score - s.sum(1)), 0, atol=1e-4)  # SHAP adds up to the forecast, apart from one constant
     p = Slope().fit(m.score(sample(6000, 4)[0]), sample(6000, 4)[1], w).chance_up(score)
     top = p > np.quantile(p, 0.9)
@@ -154,6 +144,21 @@ def test_models_find_a_planted_signal_give_true_shap_and_true_probabilities(kind
     rng = np.random.default_rng(5)
     chosen = importance.choose([importance.shap_share(m, x)], [importance.permutation(m, x, y, w, rng)], x, 2, 0.9)
     assert chosen[0] == 0 and chosen[1] in (2, 3)
+
+
+def _threads_after_a_catboost_fit(seed):
+    m = Trees("CATBOOST", Config()).fit(*sample(3000, seed), *sample(1000, seed + 1))
+    m.shap(sample(500, 3)[0])
+    return len(os.listdir("/proc/self/task")), tuple(os.sched_getaffinity(0))
+
+
+def test_each_worker_keeps_to_one_core_and_a_few_threads():
+    pytest.importorskip("catboost")
+    from gx1.gbdt.pipeline import seated
+
+    with seated(2) as pool:
+        got = list(pool.map(_threads_after_a_catboost_fit, [1, 5, 9, 13]))
+    assert all(threads <= 3 and len(cores) == 1 for threads, cores in got)
 
 
 def test_a_model_that_was_wrong_gives_no_calls_and_a_rising_quarter_gives_no_belief_in_up():

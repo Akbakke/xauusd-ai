@@ -10,8 +10,10 @@ import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from itertools import cycle, islice
 import json
 import multiprocessing
+import os
 from pathlib import Path
 import time
 
@@ -71,6 +73,20 @@ def teach(answer, weight, fold, cfg):
         run(kind, "CHOSEN", chosen)
     note.update(chosen=[names[j] for j in chosen], shap=np.mean(shaps, 0), permutation=np.concatenate(perms).mean(0))
     return chances, note
+
+
+def seated(workers):
+    """A pool where every worker keeps to one core. CatBoost starts threads by the number of cores it sees, whatever it is told,
+    and the guarded runner allows 64 threads for all workers together."""
+    context = multiprocessing.get_context("fork")
+    cores = context.SimpleQueue()
+    for core in islice(cycle(sorted(os.sched_getaffinity(0))), workers):
+        cores.put(core)
+    return ProcessPoolExecutor(workers, mp_context=context, initializer=_sit, initargs=(cores,))
+
+
+def _sit(cores):
+    os.sched_setaffinity(0, {cores.get()})
 
 
 def one_fold(job):
@@ -152,7 +168,7 @@ def walk(cfg, workers, out, benchmark=today):
     _SHARED.update(cfg=cfg, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.uniqueness(a) for h, a in answers.items()})
     folds = list(purged_walk_forward(bars.time, cfg, WARMUP))
     told, notes = {h: [] for h in cfg.horizons}, []
-    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as pool:
+    with seated(workers) as pool:
         for n, (name, h, rows, note) in enumerate(pool.map(one_fold, [(f, h) for f in folds for h in cfg.horizons]), 1):
             told[h].append(rows)
             notes.append(dict(fold=name, horizon=h, **note))
