@@ -9,7 +9,7 @@ import pytest
 
 from gx1.gbdt import evaluate, importance, labels, trades
 from gx1.gbdt.config import Config, Horizon
-from gx1.gbdt.models import Slope, Trees
+from gx1.gbdt.models import Ranks, Slope, Trees
 from gx1.gbdt.splits import purged_walk_forward
 
 
@@ -101,49 +101,67 @@ def test_uniqueness_is_one_alone_and_shared_when_labels_overlap():
     last = np.arange(n)
     last[[0, 20, 21]] = 10, 30, 31
     w = labels.uniqueness(labels.Direction(np.zeros(n), np.zeros(n), last, known))
+    assert labels.fade([0, 36, 72], 36).tolist() == [1, 0.5, 0.25]
     assert w[0] == pytest.approx(1) and w[20] == pytest.approx((1 + 9 / 2) / 10) and w[21] == pytest.approx((1 + 9 / 2) / 10)
 
 
-def test_no_answer_reaches_into_a_later_part():
-    cfg = replace(Config(), first_test="2016-01-01", end="2017-01-01")
-    time = pd.Series(pd.date_range("2013-06-01", "2016-12-31", freq="5min", tz="UTC"))
+@pytest.mark.parametrize("months, days", [(24, (730, 731)), (60, (1826, 1827))])
+def test_no_answer_reaches_into_a_later_part(months, days):
+    cfg = replace(Config(), first_test="2016-01-01", end="2017-01-01", train_months=months)
+    time = pd.Series(pd.date_range("2010-06-01", "2016-12-31", freq="5min", tz="UTC"))
     folds, seen = list(purged_walk_forward(time, cfg)), []
     assert len(folds) == 6
     for f in folds:
         parts = [f.fit, f.tune, f.calibrate, f.test]
         for a, b in zip(parts, parts[1:]):
             assert a[-1] + cfg.longest + cfg.embargo < b[0] and b[0] - a[-1] <= cfg.longest + cfg.embargo + 1
-        assert (time[f.test[0]] - time[f.fit[0]]).days in (730, 731)
+        assert (time[f.test[0]] - time[f.fit[0]]).days in days
         seen.append(f.test)
     seen = np.concatenate(seen)
     assert (np.diff(seen) == 1).all() and time[seen[0]] == pd.Timestamp("2016-01-01", tz="UTC") and seen[-1] == len(time) - 1
 
 
+def test_twins_leave_one_and_strangers_stay():
+    rng = np.random.default_rng(1)
+    a, b = rng.normal(size=(2, 4000))
+    near = lambda v, s: v + s * rng.normal(size=4000)  # noqa: E731
+    x = np.c_[near(a, 0.5), a, near(a, 0.5), b, np.exp(b), rng.normal(size=4000)]
+    kept = importance.without_twins(x, 0.85)
+    assert kept.tolist() == [1, 3, 5]  # the middle one stands for its group, and a bent copy is still a copy
+    corr = importance.rank_correlation(x[:, kept])
+    assert (corr[~np.eye(3, dtype=bool)] < 0.85).all()
+
+
 def sample(n, seed, strength=1.2):
     rng = np.random.default_rng(seed)
     x = rng.normal(size=(n, 12)).astype(np.float32)
-    x[:, 3] = x[:, 2] + 0.01 * rng.normal(size=n)  # a near copy
-    chance = 1 / (1 + np.exp(-strength * (x[:, 0] + 0.7 * x[:, 2])))
-    return x, (rng.random(n) < chance).astype(float), np.ones(n)
+    return x, (rng.random(n) < 1 / (1 + np.exp(-strength * (x[:, 0] + 0.7 * x[:, 2])))).astype(float), np.ones(n)
 
 
 @pytest.mark.parametrize("kind", ["LIGHTGBM", "CATBOOST"])
-def test_models_find_a_planted_signal_give_true_shap_and_true_probabilities(kind):
+def test_models_find_a_planted_signal_with_true_shap_and_true_probabilities(kind):
     if kind == "CATBOOST":
         pytest.importorskip("catboost")
-    cfg = Config()
-    m = Trees(kind, cfg).fit(*sample(9000, 1), *sample(3000, 2))
+    m = Trees(kind, Config()).fit(*sample(9000, 1), *sample(3000, 2))
     x, y, w = sample(6000, 3)
     score = m.score(x)
-    s = m.shap(x)
-    assert s.shape == x.shape
-    np.testing.assert_allclose(np.ptp(score - s.sum(1)), 0, atol=1e-4)  # SHAP adds up to the forecast, apart from one constant
-    p = Slope().fit(m.score(sample(6000, 4)[0]), sample(6000, 4)[1], w).chance_up(score)
+    np.testing.assert_allclose(np.ptp(score - m.shap(x).sum(1)), 0, atol=1e-4)  # SHAP adds up to the forecast, apart from one constant
+    assert set(np.argsort(-importance.shap_share(m, x, w))[:2]) == {0, 2} == set(np.argsort(-importance.missed(m, x, y, w, np.random.default_rng(1)))[:2])
+    before = sample(6000, 4)
+    scale = Ranks(m.score(before[0]))
+    p = Slope().fit(scale(m.score(before[0])) - 0.5, before[1], w).chance_up(scale(score) - 0.5)
     top = p > np.quantile(p, 0.9)
-    assert abs(p[top].mean() - y[top].mean()) < 0.03 and y[top].mean() > 0.85
-    rng = np.random.default_rng(5)
-    chosen = importance.choose([importance.shap_share(m, x)], [importance.permutation(m, x, y, w, rng)], x, 2, 0.9)
-    assert chosen[0] == 0 and chosen[1] in (2, 3)
+    assert abs(p[top].mean() - y[top].mean()) < 0.05 and y[top].mean() > 0.85
+
+
+def test_ranks_give_a_loud_and_a_quiet_model_the_same_say():
+    rng = np.random.default_rng(1)
+    loud, quiet = rng.normal(0, 1, 4000), rng.normal(0, 0.05, 4000)
+    a, b = Ranks(loud)(loud), Ranks(quiet)(quiet)
+    both = (a + b) / 2
+    assert np.corrcoef(both, a)[0, 1] == pytest.approx(np.corrcoef(both, b)[0, 1], abs=0.02) and np.corrcoef((loud + quiet) / 2, loud)[0, 1] > 0.99
+    np.testing.assert_allclose(Ranks(loud)(-loud), 1 - a, atol=1e-12)
+    assert Ranks(loud)(np.zeros(1))[0] == 0.5 and (Ranks(np.zeros(9))(np.zeros(3)) == 0.5).all()
 
 
 def _threads_after_a_catboost_fit(seed):
@@ -196,7 +214,7 @@ def test_the_page_counts_right_calls_against_luck_and_first_calls_only_once():
     later, year = np.array([1, -1, -1, 1, 1, 1]), np.full(6, 2020)
     by_luck = evaluate.luck(call, side, year)
     assert by_luck.tolist() == pytest.approx([0.6, 0.6, 0.4, 0.4, 0.4, 0.6])
-    p = evaluate.page(call, side, later, by_luck, np.arange(6))
+    p = evaluate.page(call, side, later, by_luck, np.arange(6), np.arange(6))
     assert (p["calls"], p["decided"], p["right"], p["right_all"]) == (5, 4, 0.75, 0.6) and p["over_luck"] == pytest.approx(0.2)
     first = evaluate.first_of_run(np.array([0, 1, 5, 30, 31]), np.array([1, 1, -1, 1, -1]), 12)
     assert first.tolist() == [True, False, True, True, True]
@@ -225,17 +243,17 @@ def test_fields_hold_no_price_level_and_never_look_ahead():
     np.testing.assert_allclose(data.atr(mid.iloc[:25000])[-1], data.atr(mid)[24999])
 
 
-def small(tmp_path, monkeypatch, bars):
+def small(tmp_path, monkeypatch, bars, **change):
     from gx1.gbdt import data, pipeline
 
     cfg = replace(Config(), first_test="2020-07-01", end="2020-08-01", train_months=3, tune_months=1, calibrate_months=1, test_months=1, every=2,
-                  lightgbm=dict(Config().lightgbm, n_estimators=80, learning_rate=0.1), catboost=dict(Config().catboost, iterations=80, learning_rate=0.1), horizons={"1h": Horizon(12, 0.75)})
+                  lightgbm=dict(Config().lightgbm, n_estimators=80, learning_rate=0.1), catboost=dict(Config().catboost, iterations=80, learning_rate=0.1), horizons={"1h": Horizon(12, 0.75)}, **change)
     monkeypatch.setattr(data, "load", lambda end: bars)
     monkeypatch.setattr(pipeline, "WARMUP", 15000)
 
-    def older(answers, years):  # a rival that tosses a coin
+    def older(answers, years, surest):  # a rival that tosses a coin
         rows, rng = np.arange(15000, len(bars)), np.random.default_rng(9)
-        return {"1h": pd.DataFrame(dict(row=rows, up=rng.random(len(rows)), call=rng.choice([-1, 0, 1], len(rows), p=[0.05, 0.9, 0.05]).astype(np.int8)))}
+        return {"1h": pd.DataFrame(dict(row=rows, up=rng.random(len(rows)), **{pipeline.level(s): rng.choice([-1, 0, 1], len(rows), p=[s / 2, 1 - s, s / 2]).astype(np.int8) for s in surest}))}
 
     tmp_path.mkdir(exist_ok=True)
     return pipeline.walk(cfg, 1, tmp_path, older), pd.read_parquet(tmp_path / "FORECASTS_1h.parquet")
@@ -246,27 +264,61 @@ def test_the_whole_walk_finds_nothing_in_a_coin_toss_market(tmp_path, monkeypatc
     bars = with_mid(walk(60000, spread=0.0))
     got, told = small(tmp_path, monkeypatch, bars)
     pages = got["results"]["1h"]
-    assert got["folds"] == 1 and set(pages) == {f"{k}_{s}" for k in ("LIGHTGBM", "CATBOOST", "BOTH") for s in ("ALL", "CHOSEN")} | {"TODAY"}
+    assert got["folds"] == 1 and set(pages) == {"LIGHTGBM", "CATBOOST", "BOTH", "TODAY"}
     for r in pages.values():
-        assert 0.44 < r["auc"] < 0.56 and 0.44 < r["every_bar"]["right"] < 0.56 and r["first_calls"]["calls"] <= r["surest"]["calls"]
+        assert 0.44 < r["auc"] < 0.56 and 0.44 < r["every_bar"]["right"] < 0.56 and r["top10"]["first_calls"]["calls"] <= r["top10"]["all"]["calls"]
     assert not got["verdict"]["1h"]["BETTER_THAN_TODAY"]
     assert bars.time[told.row.min()] == pd.Timestamp("2020-07-01", tz="UTC") and len(got["fields"]["1h"]) == 61
 
 
-def test_the_whole_walk_finds_a_direction_that_is_there(tmp_path, monkeypatch):
-    pytest.importorskip("catboost")
-    rng, n = np.random.default_rng(4), 60000
-    drift = np.repeat(rng.choice([-0.35, 0.35], n // 48 + 1), 48)[:n]  # four hours with a wind from one side
+def windy(n=60000):
+    """Four hours at a time with a wind from one side."""
+    rng = np.random.default_rng(4)
+    drift = np.repeat(rng.choice([-0.35, 0.35], n // 48 + 1), 48)[:n]
     close = 5000 + np.cumsum(drift + rng.normal(0, 1, n))
     open_ = np.r_[5000, close[:-1]]
-    bars = with_mid(tape(np.c_[open_, np.maximum(open_, close) + rng.random(n), np.minimum(open_, close) - rng.random(n), close]))
-    got, _ = small(tmp_path, monkeypatch, bars)
-    best = got["results"]["1h"]["BOTH_CHOSEN"]
-    assert best["surest"]["right"] > 0.65 and best["auc"] > 0.57 and best["against_today"]["low"] > 0 and got["verdict"]["1h"]["BETTER_THAN_TODAY"]
+    return with_mid(tape(np.c_[open_, np.maximum(open_, close) + rng.random(n), np.minimum(open_, close) - rng.random(n), close]))
+
+
+@pytest.mark.parametrize("months", [3, 4])
+def test_the_whole_walk_finds_a_direction_that_is_there(tmp_path, monkeypatch, months):
+    pytest.importorskip("catboost")
+    got, _ = small(tmp_path, monkeypatch, windy(), **({} if months == 3 else dict(overlap_weights=False, twins=1.01, keep=61)))
+    best = got["results"]["1h"]["BOTH"]
+    assert best["top10"]["all"]["right"] > 0.65 and best["auc"] > 0.57 and best["top10"]["against_today"]["low"] > 0 and got["verdict"]["1h"]["BETTER_THAN_TODAY"]
+    assert best["top2"]["share_called"] < best["top5"]["share_called"] < best["top10"]["share_called"] < 0.25
+    assert sum(f["chosen"] == 1 for f in got["fields"]["1h"]) == (Config().keep if months == 3 else 61)
+
+
+def test_nothing_in_the_test_period_can_change_fields_limits_or_earlier_calls(tmp_path, monkeypatch):
+    """The strongest check for leaks: replace the later half of the test period with another market and compare."""
+    pytest.importorskip("catboost")
+    bars = windy()
+    half = int((bars.time < pd.Timestamp("2020-07-12", tz="UTC")).sum())
+    other, late = bars.copy(), with_mid(walk(len(bars) - half, 77, 0.9))
+    cols = [c for c in bars.columns if c != "time"]
+    other.loc[half:, cols] = late[cols].to_numpy()
+    (one, a), (two, b) = (small(tmp_path / k, monkeypatch, m) for k, m in (("a", bars), ("b", other)))
+    chosen = [{f["field"] for f in r["fields"]["1h"] if f["chosen"]} for r in (one, two)]
+    assert chosen[0] == chosen[1] and len(chosen[0]) == Config().keep
+    assert not a[a.row >= half].reset_index(drop=True).equals(b[b.row >= half].reset_index(drop=True))
+    a, b = (t[t.row < half].reset_index(drop=True) for t in (a, b))
+    pd.testing.assert_frame_equal(a, b)
+    assert len(a) > 1000 and (a.top10 != 0).any()
+
+
+def test_variants_change_what_they_say_and_locked_changes_nothing():
+    from gx1.gbdt.config import VARIANTS, variant
+
+    base, trees, fields = Config(), {"lightgbm", "catboost"}, {"twins", "keep"}
+    changed = {name: {k for k, v in variant(base, name).as_dict().items() if v != base.as_dict()[k]} for name in VARIANTS}
+    assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields,
+                           LIKE_TODAY={"overlap_weights", "half_life_months", "most_rows"} | trees | fields)
+
 
 def test_sealed_prices_cannot_be_asked_for(tmp_path, monkeypatch):
     from gx1.gbdt import pipeline
 
-    monkeypatch.setattr("sys.argv", ["pipeline", "--out", str(tmp_path / "x"), "--end", "2026-08-01"])
+    monkeypatch.setattr("sys.argv", ["pipeline", "--out", str(tmp_path / "x"), "--train-months", "24", "--end", "2026-08-01"])
     with pytest.raises(SystemExit, match="SEALED_PRICES"):
         pipeline.main()

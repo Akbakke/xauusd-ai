@@ -1,8 +1,9 @@
-"""Walk forward with LightGBM and CatBoost, all fields and the chosen few, and report how often the direction is right.
+"""Purged walk-forward for market direction: twins out, CatBoost picks the fields, LightGBM and CatBoost learn on them, ranks are joined.
 
-python -m gx1.gbdt.pipeline --out <new folder> [--train-months 24] [--workers 8]
+python -m gx1.gbdt.pipeline --out <new folder> --train-months 24|60|0 [--variant LOCKED] [--workers 8]
 
-Choices made inside a fold (rounds, fields, probabilities, the limit) use only rows before its test period.
+Judged by how often the direction is right, against luck and against today's model. No trades and no spread.
+Every choice in a fold (fields, rounds, rank scale, probabilities, limits) uses only rows before its test period.
 TODAY is version 2 of the selective direction model, with its stored walk-forward forecasts on the same rows.
 """
 
@@ -22,20 +23,42 @@ import pandas as pd
 
 from gx1.audit.long_history_banks_v1 import auc
 from gx1.gbdt import data, evaluate, importance, labels
-from gx1.gbdt.config import Config
-from gx1.gbdt.models import Slope, Trees
+from gx1.gbdt.config import VARIANTS, Config, variant
+from gx1.gbdt.models import Ranks, Slope, Trees
 from gx1.gbdt.splits import purged_walk_forward
 
-KINDS, SETS = ("LIGHTGBM", "CATBOOST"), ("ALL", "CHOSEN")
+KINDS = ("LIGHTGBM", "CATBOOST")
 WARMUP = 20000  # bars before the slowest field is settled
 PERIODS = {"2016-2021": (2016, 2021), "2022-2026H1": (2022, 2026)}
-LOOKS = 6  # three lengths of history on two horizons
+LOOKS = 4  # two lengths of history on two horizons
 _SHARED = {}
 
 
-def teach(answer, weight, fold, cfg):
-    """Both kinds on all fields, then on the chosen ones. Returns {(kind, set): (calibrate, test)} and a note."""
-    x, z, names = (_SHARED[k] for k in ("x", "z", "names"))
+def level(share):
+    return f"top{round(100 * share)}"
+
+
+def seated(workers):
+    """A pool where every worker keeps to one core. CatBoost starts threads by the number of cores it sees, whatever it is told,
+    and the guarded runner allows 64 threads for all workers together."""
+    context = multiprocessing.get_context("fork")
+    cores = context.SimpleQueue()
+    for core in islice(cycle(sorted(os.sched_getaffinity(0))), workers):
+        cores.put(core)
+    return ProcessPoolExecutor(workers, mp_context=context, initializer=_sit, initargs=(cores,))
+
+
+def _sit(cores):
+    os.sched_setaffinity(0, {cores.get()})
+
+
+def one_fold(job):
+    """Twins out, CatBoost picks the fields, both kinds learn on them, ranks are joined, limits are set. All before the test period."""
+    fold, horizon = job
+    cfg, x, z, names, answer = *(_SHARED[k] for k in ("cfg", "x", "z", "names")), _SHARED["answers"][horizon]
+    weight = _SHARED["weights"][horizon]
+    if cfg.train_months != 24:
+        weight = weight * labels.fade((_SHARED["days"][fold.test[0]] - _SHARED["days"]) / 30.44, cfg.half_life_months)
 
     def thin(rows):
         rows = rows[answer.side[rows] != 0]
@@ -54,66 +77,47 @@ def teach(answer, weight, fold, cfg):
         s = model.score(x[np.ix_(rows, cols)])
         return (s - model.score(z[np.ix_(rows, cols)])) / 2 if cfg.mirror else s
 
-    chances, note = {}, dict(rounds={}, slope={}, rows=len(fit))
+    single = importance.without_twins(x[fit], cfg.twins)
+    referee, seen = Trees("CATBOOST", cfg).fit(*see(fit, single), *see(tune, single)), see(tune, single)
+    share = importance.shap_share(referee, seen[0], seen[2])
+    chosen = np.sort(single[np.argsort(-share, kind="stable")[: cfg.keep]])
+    shap, missed = np.zeros((2, len(names)))
+    shap[single] = share
 
-    def run(kind, which, cols):
-        model = Trees(kind, cfg).fit(*see(fit, cols), *see(tune, cols))
-        slope = Slope().fit(score(model, calibrate, cols), (answer.side[calibrate] > 0).astype(float), weight[calibrate])
-        chances[kind, which] = tuple(slope.chance_up(score(model, rows, cols)) for rows in (fold.calibrate, fold.test))
-        note["rounds"][f"{kind}_{which}"], note["slope"][f"{kind}_{which}"] = int(model.rounds), round(float(slope.slope), 3)
-        return model
-
-    every = np.arange(x.shape[1])
-    models, rng = [run(k, "ALL", every) for k in KINDS], np.random.default_rng(cfg.seed)
-    up = (answer.side[tune] > 0).astype(float)
-    shaps = [importance.shap_share(m, x[tune]) for m in models]
-    perms = [importance.permutation(m, x[tune], up, weight[tune], rng) for m in models]
-    chosen = importance.choose(shaps, perms, x[tune], cfg.keep, cfg.alike)
+    ranks, note, known = {}, dict(rounds={}, slope={}, rows=len(fit), singles=len(single), chosen=[names[c] for c in chosen]), answer.known[fold.calibrate]
     for kind in KINDS:
-        run(kind, "CHOSEN", chosen)
-    note.update(chosen=[names[j] for j in chosen], shap=np.mean(shaps, 0), permutation=np.concatenate(perms).mean(0))
-    return chances, note
+        model = Trees(kind, cfg).fit(*see(fit, chosen), *see(tune, chosen))
+        scale = Ranks(score(model, fold.calibrate[known], chosen))
+        ranks[kind] = {part: scale(score(model, rows, chosen)) for part, rows in (("learn", calibrate), ("before", fold.calibrate[known]), ("now", fold.test))}
+        note["rounds"][kind] = int(model.rounds)
+        if kind == "CATBOOST":
+            missed[chosen] = importance.missed(model, *see(tune, chosen), np.random.default_rng(cfg.seed))
+    ranks["BOTH"] = {part: (ranks["LIGHTGBM"][part] + ranks["CATBOOST"][part]) / 2 for part in ranks["CATBOOST"]}
+    out = []
+    for version, rank in ranks.items():
+        slope = Slope().fit(rank["learn"] - 0.5, (answer.side[calibrate] > 0).astype(float), weight[calibrate])
+        before, now = (slope.chance_up(rank[part] - 0.5) for part in ("before", "now"))
+        note["slope"][version] = round(float(slope.slope), 3)
+        levels = {level(s): evaluate.calls(now, np.quantile(np.abs(before - 0.5), 1 - s)) for s in cfg.surest}
+        out.append(pd.DataFrame(dict(version=version, row=fold.test, up=now, **levels)))
+    return fold.name, horizon, pd.concat(out, ignore_index=True), dict(note, shap=shap, missed=missed)
 
 
-def seated(workers):
-    """A pool where every worker keeps to one core. CatBoost starts threads by the number of cores it sees, whatever it is told,
-    and the guarded runner allows 64 threads for all workers together."""
-    context = multiprocessing.get_context("fork")
-    cores = context.SimpleQueue()
-    for core in islice(cycle(sorted(os.sched_getaffinity(0))), workers):
-        cores.put(core)
-    return ProcessPoolExecutor(workers, mp_context=context, initializer=_sit, initargs=(cores,))
-
-
-def _sit(cores):
-    os.sched_setaffinity(0, {cores.get()})
-
-
-def one_fold(job):
-    fold, horizon = job
-    cfg, answer = _SHARED["cfg"], _SHARED["answers"][horizon]
-    seen, note = teach(answer, _SHARED["weights"][horizon], fold, cfg)
-    versions = {f"{k}_{w}": [(k, w)] for w in SETS for k in KINDS} | {f"BOTH_{w}": [(k, w) for k in KINDS] for w in SETS}
-    rows, known = [], answer.known[fold.calibrate]
-    for version, members in versions.items():
-        before, now = (np.mean([seen[m][part] for m in members], 0) for part in (0, 1))
-        limit = np.quantile(np.abs(before[known] - 0.5), 1 - cfg.surest)
-        rows.append(pd.DataFrame(dict(version=version, row=fold.test, up=now, call=evaluate.calls(now, limit))))
-    return fold.name, horizon, pd.concat(rows, ignore_index=True), note
-
-
-def today(answers, years):
-    """Version 2 as it is: its yearly forecasts, and calls beyond the limit from the year before."""
+def today(answers, years, surest):
+    """Version 2 of the selective model as it is: its yearly forecasts, and calls beyond the limits from the year before."""
     from gx1.scripts import run_selective_direction_v1 as run
 
     stored = np.load(run.TAPE.parents[3] / "GX1_RUNS/SELECTIVE_DIRECTION_V2_20261226_001/FORECASTS.npz")
     inside = stored["rows"] < len(years)
     out, rows = {}, stored["rows"][inside]
     for name, key in (("1h", "ONE_HOUR"), ("4h", "FOUR_HOURS")):
-        p, y, known, call = stored[key][inside], years[rows], answers[name].known[rows], np.zeros(len(rows), np.int8)
-        for year in np.unique(y)[1:]:
-            call[y == year] = evaluate.calls(p[y == year], np.quantile(np.abs(p[(y == year - 1) & known] - 0.5), 0.9))
-        out[name] = pd.DataFrame(dict(row=rows, up=p, call=call))
+        p, y, known = stored[key][inside], years[rows], answers[name].known[rows]
+        out[name] = pd.DataFrame(dict(row=rows, up=p))
+        for s in surest:
+            call = np.zeros(len(rows), np.int8)
+            for year in np.unique(y)[1:]:
+                call[y == year] = evaluate.calls(p[y == year], np.quantile(np.abs(p[(y == year - 1) & known] - 0.5), 1 - s))
+            out[name][level(s)] = call
     return out
 
 
@@ -126,46 +130,50 @@ def regimes(bars, x, atr):
                 hours_utc=np.array(["00-06", "06-12", "12-18", "18-24"])[bars.time.dt.hour.to_numpy() // 6])
 
 
-def judge(told, answer, groups, week, length):
-    """One version on one horizon: all bars, the surest calls, the first call of each run, periods and market states."""
+def judge(told, answer, groups, week, month, length, surest):
+    """One version on one horizon: every bar, then for each level of sureness all calls, the first of each run, periods and market states."""
     told = told[answer.known[told.row.to_numpy()]].sort_values("row")
     row, up = told.row.to_numpy(), told.up.to_numpy()
-    side, later, year, w = answer.side[row], answer.later[row], groups["year"][row], week[row]
+    side, later, year, w, m = answer.side[row], answer.later[row], groups["year"][row], week[row], month[row]
     done, every = side != 0, np.where(up >= 0.5, 1, -1)
-    sure = told.call.to_numpy()
-    first = np.where(evaluate.first_of_run(row, sure, length), sure, 0)
-    show = lambda call, m=slice(None): evaluate.page(call[m], side[m], later[m], evaluate.luck(call, side, year)[m], w[m], up[m])  # noqa: E731
-    parts = (sure, side, later, evaluate.luck(sure, side, year), w)
-    return dict(auc=round(auc(up[done], side[done] > 0), 4), every_bar=show(every), surest=show(sure), share_called=round(float((sure != 0).mean()), 4),
-                first_calls=show(first), periods={p: show(sure, (year >= a) & (year <= b)) for p, (a, b) in PERIODS.items()},
-                by={name: evaluate.by_group(g[row], *parts) for name, g in groups.items()},
-                up_calls=show(np.where(sure > 0, 1, 0)), down_calls=show(np.where(sure < 0, -1, 0)))
+    show = lambda call, on=slice(None): evaluate.page(call[on], side[on], later[on], evaluate.luck(call, side, year)[on], w[on], m[on], up[on])  # noqa: E731
+    out = dict(auc=round(auc(up[done], side[done] > 0), 4), every_bar=show(every))
+    for s in surest:
+        sure = told[level(s)].to_numpy()
+        parts = (sure, side, later, evaluate.luck(sure, side, year), w, m)
+        out[level(s)] = dict(all=show(sure), share_called=round(float((sure != 0).mean()), 4), first_calls=show(np.where(evaluate.first_of_run(row, sure, length), sure, 0)),
+                             periods={p: show(sure, (year >= a) & (year <= b)) for p, (a, b) in PERIODS.items()}, by={name: evaluate.by_group(g[row], *parts) for name, g in groups.items()},
+                             up_calls=show(np.where(sure > 0, 1, 0)), down_calls=show(np.where(sure < 0, -1, 0)))
+    return out
 
 
-def against(told, old, answer, years, week):
-    """Surest calls of a version minus those of TODAY, in points over luck, on the bars both have seen."""
+def against(told, old, name, answer, years, week):
+    """Calls of a version minus those of TODAY at the same level of sureness, in points over luck, on the bars both have seen."""
     both = np.intersect1d(told.row, old.row)
     both, sets = both[answer.known[both]], []
     side = answer.side[both]
     for t in (told, old):
-        call = t.set_index("row").call.reindex(both).to_numpy()
+        call = t.set_index("row")[name].reindex(both).to_numpy()
         rows = np.flatnonzero((call != 0) & (side != 0))
+        if len(rows) == 0:
+            return None
         sets.append(((call == side)[rows] - evaluate.luck(call, side, years[both])[rows], rows))
     return evaluate.gap(*sets, week[both], 100 - 5 / LOOKS)
 
 
 def verdict(page, versus):
-    """The locked demand for BOTH_CHOSEN on one horizon."""
+    """The locked demand on direction for BOTH at 10 percent on one horizon."""
     years = [v["over_luck"] > 0 for v in page["by"]["year"].values() if v["decided"]]
-    return dict(FINDS_DIRECTION=bool(all(p["decided"] and p["over_luck_95"][0] > 0 for p in page["periods"].values()) and sum(years) >= 9), years_over_luck=f"{sum(years)} of {len(years)}",
-                BETTER_THAN_TODAY=bool(versus["low"] > 0))
+    steady = all(p["decided"] and p["over_luck_95"][0] > 0 and p["over_luck_month_95"][0] > 0 for p in page["periods"].values())
+    return dict(FINDS_DIRECTION=bool(steady and sum(years) >= 9), years_over_luck=f"{sum(years)} of {len(years)}", BETTER_THAN_TODAY=bool(versus is not None and versus["low"] > 0))
 
 
 def walk(cfg, workers, out, benchmark=today):
     began, bars = time.time(), data.load(cfg.end)
     x, atr = data.fields(bars), data.atr(bars)
     answers, names = {h: labels.direction(bars, atr, how) for h, how in cfg.horizons.items()}, list(x.columns)
-    _SHARED.update(cfg=cfg, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.uniqueness(a) for h, a in answers.items()})
+    days = (bars.time - pd.Timestamp("2010-01-04", tz="UTC")).dt.total_seconds().to_numpy() / 86400
+    _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.uniqueness(a) if cfg.overlap_weights else a.known.astype(float) for h, a in answers.items()})
     folds = list(purged_walk_forward(bars.time, cfg, WARMUP))
     told, notes = {h: [] for h in cfg.horizons}, []
     with seated(workers) as pool:
@@ -174,27 +182,30 @@ def walk(cfg, workers, out, benchmark=today):
             notes.append(dict(fold=name, horizon=h, **note))
             if n % 14 == 0:
                 print("done", n, "of", len(folds) * len(cfg.horizons), "seconds", round(time.time() - began), flush=True)
-    groups, week = regimes(bars, x, atr), ((bars.time - pd.Timestamp("2010-01-04", tz="UTC")).dt.days // 7).to_numpy()
-    old, result = benchmark(answers, groups["year"]), dict(config=cfg.as_dict(), folds=len(folds), results={}, fields={}, verdict={})
+    groups, week = regimes(bars, x, atr), (days // 7).astype(int)
+    month = groups["year"] * 12 + bars.time.dt.month.to_numpy()
+    old, result = benchmark(answers, groups["year"], cfg.surest), dict(config=cfg.as_dict(), folds=len(folds), results={}, fields={}, verdict={})
     for h, parts in told.items():
         table = pd.concat(parts, ignore_index=True)
         table.to_parquet(out / f"FORECASTS_{h}.parquet")
-        page = lambda t: judge(t, answers[h], groups, week, cfg.horizons[h].bars)  # noqa: B023, E731
+        page = lambda t: judge(t, answers[h], groups, week, month, cfg.horizons[h].bars, cfg.surest)  # noqa: B023, E731
         result["results"][h] = pages = {v: page(g) for v, g in table.groupby("version")}
         if h in old:
             seen = old[h][old[h].row.isin(table.row)]
             pages["TODAY"] = page(seen)
             for v, g in table.groupby("version"):
-                pages[v]["against_today"] = against(g, seen, answers[h], groups["year"], week)
-            result["verdict"][h] = verdict(pages["BOTH_CHOSEN"], pages["BOTH_CHOSEN"]["against_today"])
+                for s in cfg.surest:
+                    pages[v][level(s)]["against_today"] = against(g, seen, level(s), answers[h], groups["year"], week)
+            result["verdict"][h] = verdict(pages["BOTH"][level(cfg.surest[0])], pages["BOTH"][level(cfg.surest[0])]["against_today"])
         mine = [n for n in notes if n["horizon"] == h]
         times = Counter(f for n in mine for f in n["chosen"])
-        shap, perm = (np.mean([n[k] for n in mine], 0) for k in ("shap", "permutation"))
-        result["fields"][h] = sorted((dict(field=f, chosen=round(times[f] / len(mine), 3), shap=round(float(s), 4), permutation=round(float(p) * 1e5, 2))
-                                      for f, s, p in zip(names, shap, perm)), key=lambda d: -d["chosen"])
+        shap, missed = (np.mean([n[k] for n in mine], 0) for k in ("shap", "missed"))
+        result["fields"][h] = sorted((dict(field=f, chosen=round(times[f] / len(mine), 3), shap=round(float(s), 4), missed=round(float(m) * 1e5, 2))
+                                      for f, s, m in zip(names, shap, missed)), key=lambda d: -d["chosen"])
     result["rounds"] = {v: float(np.median([n["rounds"][v] for n in notes])) for v in notes[0]["rounds"]}
     result["no_opinion_share"] = {v: round(float(np.mean([n["slope"][v] == 0 for n in notes])), 3) for v in notes[0]["slope"]}
     result["rows_learned"] = [int(f([n["rows"] for n in notes])) for f in (min, np.median, max)]
+    result["singles"] = [int(f([n["singles"] for n in notes])) for f in (min, np.median, max)]
     result["drift"] = data.drift(x[WARMUP:], bars.time.dt.year[WARMUP:]).round(2).head(12).to_dict()
     result["seconds"] = round(time.time() - began)
     return result
@@ -203,7 +214,8 @@ def walk(cfg, workers, out, benchmark=today):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--train-months", type=int, default=Config.train_months, help="0 is everything since 2010")
+    ap.add_argument("--train-months", type=int, choices=(24, 60, 0), required=True, help="0 is everything since 2010")
+    ap.add_argument("--variant", choices=VARIANTS, default="LOCKED")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--first-test", default=Config.first_test)
     ap.add_argument("--end", default=Config.end)
@@ -211,13 +223,15 @@ def main():
     if a.end > Config.end:
         raise SystemExit("SEALED_PRICES")
     a.out.mkdir()
-    result = walk(replace(Config(), train_months=a.train_months, first_test=a.first_test, end=a.end), a.workers, a.out)
+    result = dict(variant=a.variant, **walk(variant(replace(Config(), train_months=a.train_months, first_test=a.first_test, end=a.end), a.variant), a.workers, a.out))
     (a.out / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
     for h, versions in result["results"].items():
         for v, r in versions.items():
-            s, f = r["surest"], r["first_calls"]
-            print(h, f"{v:15s} auc {r['auc']} all {r['every_bar']['right']} surest", s.get("right"), s.get("right_95"), "over luck", s.get("over_luck"), "calls", r["share_called"], "first", f.get("right"),
-                  {p: q.get("right") for p, q in r["periods"].items()}, "against today", r.get("against_today"))
+            print(h, f"{v:8s} auc {r['auc']} every bar {r['every_bar']['right']}")
+            for name in map(level, Config.surest):
+                q = r[name]
+                print("  ", f"{name:5s}", *(q["all"].get(k) for k in ("right", "right_95", "over_luck", "over_luck_month_95")), "called", q["share_called"], "first", q["first_calls"].get("right"),
+                      {p: c.get("right") for p, c in q["periods"].items()}, "against today", q.get("against_today"))
     print("verdict", result["verdict"], "seconds", result["seconds"])
 
 

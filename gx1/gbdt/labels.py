@@ -66,3 +66,8 @@ def uniqueness(answer):
     weight = np.zeros(n)
     weight[rows] = (share[answer.last[rows] + 1] - share[rows + 1]) / (answer.last[rows] - rows)
     return weight
+
+
+def fade(age_months, half_life_months):
+    """Weight of a row that is `age_months` old when half of it is gone after `half_life_months`."""
+    return 0.5 ** (np.asarray(age_months, float) / half_life_months)

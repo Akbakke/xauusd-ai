@@ -1,4 +1,4 @@
-"""LightGBM and CatBoost with small trees and strong brakes, and probabilities put right on later data."""
+"""LightGBM and CatBoost with small trees and strong brakes, put on the same scale before they are joined."""
 
 from pathlib import Path
 import sys
@@ -45,6 +45,19 @@ class Trees:
         import catboost
 
         return self.model.get_feature_importance(catboost.Pool(x), type="ShapValues", thread_count=1)[:, :-1]
+
+
+class Ranks:
+    """Score to its place, 0 to 1, among the scores of the months before the test. Two models with different spread then weigh the same.
+
+    Every score counts with both signs, so a score of zero is exactly one half and up and down stay mirror images.
+    """
+
+    def __init__(self, scores):
+        self.scores = np.sort(np.r_[scores, -np.asarray(scores, float)])
+
+    def __call__(self, score):
+        return (np.searchsorted(self.scores, score, "left") + np.searchsorted(self.scores, score, "right")) / (2 * len(self.scores))
 
 
 class Slope:

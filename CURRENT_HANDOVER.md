@@ -100,7 +100,8 @@ bedømt med `deep_ts2vec_report_v1` på 2024–2025. **Stanset samme dag** etter
 
 **Retning med LightGBM og CatBoost, 27.12.** Brukerens ordre: bort fra dype nett, over til trær med
 ATR-skalert fasit, renset walk-forward og SHAP. Først bare markedsretning, handler etterpå. Se
-[planen](docs/NATIVE_M5_GBDT_V1.md), `gbdt_v1` og pakken `gx1/gbdt`. `trades.py` er lagt til side.
+[v1](docs/NATIVE_M5_GBDT_V1.md): fant retning, men svakere enn dagens modell. Nå gjelder [v2](docs/NATIVE_M5_GBDT_V2.md) og
+`gbdt_v2`: ren retning, felt valgt i hver runde. Bare markedsretning til den er god nok. `trades.py` er lagt til side.
 CatBoost 1.2.10 ligger i `/home/andre2/pylibs/catboost`, utenfor `.venv`. `gx1/gbdt/models.py` finner den selv.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,

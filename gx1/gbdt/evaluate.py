@@ -10,7 +10,7 @@ def calls(chance_up, limit):
 
 
 def interval(value, week, draws=2000, seed=11, percent=95.0):
-    """Interval of the mean, whole weeks drawn together."""
+    """Block bootstrap: interval of the mean when whole weeks (or months) are drawn, since calls close in time share the same move."""
     if len(value) == 0:
         return None, None
     _, k = np.unique(week, return_inverse=True)
@@ -51,7 +51,7 @@ def first_of_run(rows, call, length):
     return out
 
 
-def page(call, side, later, by_luck, week, chance=None):
+def page(call, side, later, by_luck, week, month, chance=None):
     """`right` counts calls where a side was reached, `right_all` every call by where the price ended."""
     on = call != 0
     done, moved = on & (side != 0), on & (later != 0)
@@ -59,7 +59,7 @@ def page(call, side, later, by_luck, week, chance=None):
         return dict(calls=int(on.sum()), decided=0)
     hit = (call[done] == side[done]).astype(float)
     out = dict(calls=int(on.sum()), decided=int(done.sum()), ups=round(float((call[on] > 0).mean()), 3), right=round(float(hit.mean()), 4), right_95=interval(hit, week[done]),
-               over_luck=round(float((hit - by_luck[done]).mean()), 4), over_luck_95=interval(hit - by_luck[done], week[done]),
+               over_luck=round(float((hit - by_luck[done]).mean()), 4), over_luck_95=interval(hit - by_luck[done], week[done]), over_luck_month_95=interval(hit - by_luck[done], month[done]),
                right_all=round(float((call[moved] == later[moved]).mean()), 4))
     if chance is not None:
         out["promised"] = round(float(np.maximum(chance, 1 - chance)[done].mean()), 4)

@@ -1,6 +1,6 @@
 """Every choice in one place. Fixed before a run and written next to its results."""
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 
 @dataclass(frozen=True)
@@ -17,23 +17,25 @@ class Config:
     first_test: str = "2016-01-01"
     end: str = "2026-07-01"  # prices from this day are sealed
     train_months: int = 24  # fit + tune + calibrate. 0 is everything since 2010
-    tune_months: int = 3  # early stopping and choice of fields
-    calibrate_months: int = 3  # probabilities and the limit for "surest"
+    tune_months: int = 3  # early stopping and SHAP, never learned from
+    calibrate_months: int = 3  # rank scale, probabilities and the limits for "surest"
     test_months: int = 2
     embargo: int = 48  # bars kept empty between two parts, on top of the longest horizon
     every: int = 3  # neighbours are almost the same row: learn from every third or fewer, test on all
     most_rows: int = 60000  # long histories are thinned to this many rows, evenly in time
+    half_life_months: float = 36.0  # used when more than 24 months are learned: a bar this old counts half
+    overlap_weights: bool = True  # answers that share their market move with many others count less
     mirror: bool = True  # every row is also learned upside down with the opposite answer, so a rising market is not a habit
     # Fields and calls
+    twins: float = 0.85  # rank correlation inside the fit part above this: only one of the two is kept
     keep: int = 18
-    alike: float = 0.9  # rank correlation above this: only the better of the two is kept
-    surest: float = 0.10
+    surest: tuple = (0.10, 0.05, 0.02)
     seed: int = 7
     lightgbm: dict = field(default_factory=lambda: dict(
-        objective="binary", learning_rate=0.02, n_estimators=1500, max_depth=3, num_leaves=7, min_child_samples=400,
+        objective="binary", learning_rate=0.02, n_estimators=3000, max_depth=3, num_leaves=7, min_child_samples=400,
         reg_lambda=50.0, colsample_bytree=0.5, subsample=0.7, subsample_freq=1, max_bin=63))
     catboost: dict = field(default_factory=lambda: dict(
-        loss_function="Logloss", learning_rate=0.03, iterations=1500, depth=4, l2_leaf_reg=50.0, rsm=0.5,
+        loss_function="Logloss", learning_rate=0.03, iterations=3000, depth=4, l2_leaf_reg=50.0, rsm=0.5,
         bootstrap_type="Bernoulli", subsample=0.7, border_count=63))  # symmetric trees: CatBoost's SHAP does not add up for the other kinds
     patience: int = 100
 
@@ -43,3 +45,15 @@ class Config:
 
     def as_dict(self):
         return asdict(self)
+
+
+def variant(cfg, name):
+    """LOCKED is the user's method. The others change it towards today's model, to see what each step costs. They decide nothing."""
+    deeper = dict(lightgbm=dict(cfg.lightgbm, max_depth=6, num_leaves=15, colsample_bytree=1.0), catboost=dict(cfg.catboost, depth=6, rsm=1.0))
+    fields, even = dict(twins=1.01, keep=61), dict(overlap_weights=False)
+    change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_FIELDS=fields, ALL_THREE=dict(**even, **deeper, **fields),
+                  LIKE_TODAY=dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000))
+    return replace(cfg, **change[name])
+
+
+VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY")

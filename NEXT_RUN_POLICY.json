@@ -149710,7 +149710,7 @@
     }
   },
   "gbdt_v1": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_REUSED_DEV_WEAKER_THAN_TODAY",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: leave deep networks, build LightGBM and CatBoost with purged walk-forward and SHAP. Market direction first, trades after",
@@ -149735,7 +149735,93 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V1.md",
-      "sha256": "5ecf6058d35d54a1b39e68cf68174b322856539756a0ad0de72909beb4154fe5"
+      "sha256": "e689f0768a39b1da2a09ca586c161ee70e560f97f70cb3dd5b28b43519bd6394"
+    },
+    "source_commit": "93df0c7ae",
+    "evidence": {
+      "24": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V1_24M_20261227_004/RESULT.json",
+        "sha256": "0136aa831b53c87c262a17d55d69d0442088a36cc7f56a2dbb407e6036b82949",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V1_60M_20261227_004/RESULT.json",
+        "sha256": "32c424d1392cefb53519a0f1a6237b1dd747f0f5a67cd2cb6a5fd0d096480250",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "0": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V1_0M_20261227_004/RESULT.json",
+        "sha256": "ae3bc2713ad9c636aef308c75dfb707f6ea9d49af93e725041112be0015b56dd",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      }
+    }
+  },
+  "gbdt_v2": {
+    "status": "LOCKED_NOT_RUN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: direction only, no trades. Per round: twins out, CatBoost SHAP picks fields, ranks joined, limits from before the test, block bootstrap, 24 and 60 months",
+    "module": "gx1.gbdt.pipeline",
+    "train_months": [
+      24,
+      60
+    ],
+    "side_investigation": [
+      "EVEN_WEIGHTS",
+      "DEEPER",
+      "ALL_FIELDS",
+      "ALL_THREE",
+      "LIKE_TODAY"
+    ],
+    "prices_before": "2026-07-01",
+    "source": {
+      "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+      "config.py": "88c26addc7524aae86bb24e0af731379dc3e2f33dbbbb7bea83352ca4c9d6f53",
+      "data.py": "737e30dc9d9d5529cd74fa54df3fdc0b916a4ea7a0aafd6c73adfdba89e17355",
+      "evaluate.py": "7a495960504075d3a7a027005f8b2d1b6369e04acecf764c88ac4dcc764970c7",
+      "importance.py": "1ce3089b15ed2a63f79236eb429c4d345d5bd8df7e800c03925dd0b9e1f9276b",
+      "labels.py": "ac7f88d6d8df582c7c2d0747aab347e565957f48cdf62866d03f3b5c58d2ff1a",
+      "models.py": "19722f967b26fac40e193ed288e8493165a9e3bcdfc00c95e67757815f3b48a4",
+      "pipeline.py": "9fb158ae87eafd82eba37fdb8a69aa0edfef49798fff24b2349156f15a6940ec",
+      "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+      "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V2.md",
+      "sha256": "8205812ff99d2ae096b50ed9e0c1f8c743a3a4c1c439399ca636d6997f8d9a9d"
     }
   }
 }

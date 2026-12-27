@@ -4,7 +4,7 @@
 fasit, renset walk-forward og SHAP. Så, samme dag: «Vi skal ikke legge inn trade nå, men heller
 konsentrere oss om markedsretningen». Bare M5-stolper til og med juni 2026. Ingen TEST eller ordre.
 
-**Status:** planen er låst. Ikke kjørt.
+**Status:** kjørt 27.12. på brukte år. Avløst av [v2](NATIVE_M5_GBDT_V2.md) etter ny ordre fra brukeren.
 
 ## Plan, låst før første resultat
 
@@ -38,3 +38,20 @@ Bestått er derfor et spor som trenger nye priser, ikke et bevis.
 `gx1/gbdt/trades.py` har trippel barriere på ekte bud og ask, én handel om gangen og resultat i R.
 Den er testet, men ingenting bruker den. 600 tilfeldige handler fra 2016 er talt på nytt med egen
 kode uten avvik. En handel på en vilkårlig stolpe taper i snitt 0,17 R på én time og 0,09 R på fire.
+
+## Resultat
+
+Treff i prosent blant de 10 % sikreste, snittet av de to med valgte felt.
+
+| Horisont | Måneder | Treff | Finner retning | Bedre enn i dag |
+|---|---|---:|---|---|
+| 1 time | 24 | 55,1 | ja | nei |
+| 1 time | 60 | 55,6 | ja | nei |
+| 1 time | alt | 56,2 | ja | nei |
+| 1 time | dagens modell | 61,8 | | |
+| 4 timer | 24 | 54,9 | ja | nei |
+| 4 timer | 60 | 56,0 | ja | nei |
+| 4 timer | alt | 57,2 | ja | nei |
+| 4 timer | dagens modell | 61,3 | | |
+
+Koden for v1 ligger i `93df0c7ae`.
