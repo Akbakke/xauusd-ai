@@ -41,7 +41,7 @@ def test_turned_view_is_the_view_of_a_turned_market():
 
 @pytest.mark.parametrize("variant", list(nets.TEN_YEARS))
 def test_learns_a_visible_signal_and_ignores_undecided_rows(monkeypatch, variant):
-    monkeypatch.setattr(nets, "TEN_YEARS", {k: dict(v, rate=3e-3) for k, v in nets.TEN_YEARS.items()})
+    monkeypatch.setattr(nets, "TEN_YEARS", {k: {**v, "rate": 3e-3, **(dict(width=48, layers=2, heads=2) if "width" in v else {})} for k, v in nets.TEN_YEARS.items()})
     market = nets.BothWays(bars(9000), CPU, 6300)
     side = np.where(market.x[0, :, 0].numpy() > 0, 1, -1)
     sides = np.stack([side, side], 1)
@@ -49,9 +49,19 @@ def test_learns_a_visible_signal_and_ignores_undecided_rows(monkeypatch, variant
     valid = np.arange(8300, 8800)
     weights, p, best, log = nets.fit_ten_years(market, sides, np.arange(5800, 8000), valid, 1, variant, 3, 3)
     assert min(nets.judged(p, sides[valid])[1]) > 0.9 and log[best - 1]["valid_loss"] == min(x["valid_loss"] for x in log)
-    net = nets.TwoAnswers(market.f.shape[1], 0.1)
+    net = nets.TwoAnswers(market.f.shape[1], nets.TEN_YEARS[variant])
     net.load_state_dict(weights)
     np.testing.assert_allclose(nets.chances(net, market, valid, nets.TEN_YEARS[variant]["flip"]), p, atol=1e-6)
+
+
+def test_a_step_in_parts_is_the_same_step(monkeypatch):
+    base = dict(dropout=0.0, rate=1e-3, decay=0.2, flip=True)
+    monkeypatch.setattr(nets, "TEN_YEARS", dict(WHOLE=base, PARTS=dict(base, part=256)))
+    market = nets.BothWays(bars(9000), CPU, 6300)
+    sides = np.random.default_rng(1).choice([-1, 0, 1], (9000, 2))
+    a, b = (nets.fit_ten_years(market, sides, np.arange(5800, 7400), np.arange(8300, 8500), 1, v, 1, 1) for v in ("WHOLE", "PARTS"))
+    np.testing.assert_allclose(a[1], b[1], atol=1e-4)
+    assert abs(a[3][0]["train_loss"] - b[3][0]["train_loss"]) < 1e-3
 
 
 def test_stops_early_on_noise():
@@ -59,6 +69,19 @@ def test_stops_early_on_noise():
     sides = np.random.default_rng(1).choice([-1, 1], (9000, 2))
     *_, best, log = nets.fit_ten_years(market, sides, np.arange(5800, 6800), np.arange(8300, 8800), 1, "ASKED", 30, 2)
     assert len(log) == best + 2 < 30
+
+
+def test_a_stopped_training_goes_on_as_if_nothing_happened(tmp_path):
+    market = nets.BothWays(bars(9000), CPU, 6300)
+    sides = np.random.default_rng(1).choice([-1, 1], (9000, 2))
+    args = market, sides, np.arange(5800, 6400), np.arange(8300, 8500), 1, "CALM", 3, 3
+    whole = nets.fit_ten_years(*args)
+    part = nets.fit_ten_years(*args, until=0)
+    assert isinstance(part, dict) and len(part["log"]) == 1
+    torch.save(part, tmp_path / "UNFINISHED.pt")
+    rest = nets.fit_ten_years(*args, saved=torch.load(tmp_path / "UNFINISHED.pt", weights_only=True))
+    assert whole[2] == rest[2] and [x["valid_loss"] for x in whole[3]] == [x["valid_loss"] for x in rest[3]]
+    np.testing.assert_array_equal(whole[1], rest[1])
 
 
 def test_verdict():

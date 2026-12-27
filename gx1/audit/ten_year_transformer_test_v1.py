@@ -2,9 +2,10 @@
 
 PLAN, fixed before any network was trained. The user, 27 December 2026: transformer on ten years, 30 epochs and early
 stopping, without futures and the like, training 2015 to 2025, validation and test in 2026.
-- Training 2015-2025. January to March 2026 stops the training and picks between two versions: ASKED, the earlier
-  transformer, and CALM, which also learns the market upside down with more dropout and slower steps. Two seeds each,
-  averaged. The version with the lowest validation loss is tested. April to June 2026 is read once, after that choice.
+- Training 2015-2025. January to March 2026 stops the training and picks between three versions: ASKED, the earlier
+  transformer, CALM, which also learns the market upside down with more dropout and slower steps, and LARGE, which is CALM
+  with about seventeen times as many weights. LARGE was added before any training, after the user asked for a big one. Two
+  seeds each, averaged. The version with the lowest validation loss is tested. April to June 2026 is read once, after that choice.
 - Two questions: which side comes first, 0.75 H1 ATR within one hour or 1.5 within four hours. FOUR_HOURS decides, because
   the moves there are larger against the spread.
 - Compared with trees of version 2 taught on the same rows of 2015-2025.
@@ -76,6 +77,13 @@ def traded(name, rows, p, limits, bars, atr, now):
                 buys=[int((d[:, 1] > 0).sum()), round(float(d[d[:, 1] > 0, 2].sum()), 1)], sells=[int((d[:, 1] < 0).sum()), round(float(d[d[:, 1] < 0, 2].sum()), 1)], median_hours=round(float(np.median(d[:, 3])) / 12, 1))
 
 
+def finished(root, version, seed):
+    """The one folder where this training ended. A long training goes over several folders."""
+    found = sorted(p.parent for p in root.parent.glob(f"{root.name}_{version}_{seed}_20261227_*/RUN.json"))
+    model.need(len(found) == 1, "ONE_FINISHED_TRAINING")
+    return found[0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--trained", type=Path, required=True, help="folder name up to the version, for example GX1_RUNS/TEN_YEARS")
@@ -84,7 +92,7 @@ def main():
     began, bars = time.time(), run.load_tape()
     fit, valid, test = nets.ten_split(bars)
     sides = nets.two_sides(bars)
-    folders = {v: [Path(f"{a.trained}_{v}_{s}_20261227_001") for s in nets.SEEDS] for v in nets.TEN_YEARS}
+    folders = {v: [finished(a.trained, v, s) for s in nets.SEEDS] for v in nets.TEN_YEARS}
     seen, losses = {}, {}
     for v, pair in folders.items():
         parts = []
@@ -101,7 +109,7 @@ def main():
     device = torch.device("cpu")
     market, parts, again = nets.BothWays(bars, device, int(fit[-1]) + 1), [], []
     for f in folders[chosen]:
-        net = nets.TwoAnswers(market.f.shape[1], nets.TEN_YEARS[chosen]["dropout"])
+        net = nets.TwoAnswers(market.f.shape[1], nets.TEN_YEARS[chosen])
         net.load_state_dict(torch.load(f / "WEIGHTS.pt", map_location=device, weights_only=True))
         flip = nets.TEN_YEARS[chosen]["flip"]
         again.append(nets.chances(net, market, valid[::50], flip)), parts.append(nets.chances(net, market, test, flip))

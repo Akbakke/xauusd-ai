@@ -286,17 +286,19 @@ class BothWays(Market):
         return [self.window(t, j) * turn for j in range(len(STEPS))], torch.where(flip[:, None], self.g[t], self.f[t])
 
 
-class TwoAnswers(Transformer):
-    """The same transformer with one answer for one hour and one for four hours."""
+class TwoAnswers(nn.Module):
+    """The same kind of transformer in a chosen size, with one answer for one hour and one for four hours."""
 
-    def __init__(self, features, dropout):
-        super().__init__(features)
-        self.out = nn.Sequential(nn.LayerNorm(WIDTH), nn.Linear(WIDTH, 2))
-        for part in self.modules():
-            if isinstance(part, nn.Dropout):
-                part.p = dropout
-            elif isinstance(part, nn.MultiheadAttention):
-                part.dropout = dropout
+    def __init__(self, features, how):
+        super().__init__()
+        width, layers, heads, dropout = how.get("width", WIDTH), how.get("layers", LAYERS), how.get("heads", HEADS), how["dropout"]
+        self.patch = nn.ModuleList(nn.Linear(PATCH * CHANNELS, width) for _ in STEPS)
+        self.place = nn.Parameter(torch.randn(1, len(STEPS) * (LENGTH // PATCH) + 2, width) * 0.02)
+        self.start = nn.Parameter(torch.zeros(1, 1, width))
+        self.known = nn.Sequential(nn.Linear(features, width), nn.GELU(), nn.Linear(width, width))
+        layer = nn.TransformerEncoderLayer(width, heads, 4 * width, dropout, "gelu", batch_first=True, norm_first=True)
+        self.body = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
+        self.out = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 2))
 
     def forward(self, windows, f):
         n = len(f)
@@ -305,9 +307,12 @@ class TwoAnswers(Transformer):
         return self.out(self.body(z)[:, 0])
 
 
-# ASKED is the earlier transformer. CALM also learns the market upside down, with more dropout and slower steps.
-TEN_YEARS = dict(ASKED=dict(dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True))
+# ASKED is the earlier transformer. CALM also learns the market upside down, with more dropout and slower steps. LARGE is CALM in a
+# network with about seventeen times as many weights.
+TEN_YEARS = dict(ASKED=dict(dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True),
+                 LARGE=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True, width=384, layers=8, heads=6, part=256))
 TEN_EPOCHS, PATIENCE = 30, 5
+JOB_SECONDS = 3300  # the guard ends a job after one hour
 TEN_SPLIT = ("2015-01-01", "2026-01-01", "2026-04-01")  # training, validation and test begin
 
 
@@ -347,18 +352,30 @@ def judged(p, sides):
     return float(np.mean(loss)), rank
 
 
-def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, patience=PATIENCE):
-    """Up to `epochs` passes. Stops when validation loss has not improved for `patience` passes and keeps the best."""
+def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, patience=PATIENCE, saved=None, until=None):
+    """Up to `epochs` passes. Stops when validation loss has not improved for `patience` passes and keeps the best.
+
+    When the next pass would not end before `until`, everything needed to go on is returned instead, and given back as `saved`.
+    """
     device, how = market.level.device, TEN_YEARS[variant]
     torch.manual_seed(seed)
-    net, kept = (TwoAnswers(market.f.shape[1], how["dropout"]).to(device) for _ in range(2))
+    net, kept = (TwoAnswers(market.f.shape[1], how).to(device) for _ in range(2))
     kept.load_state_dict(net.state_dict())
     slow, fast = [p for p in net.parameters() if p.ndim > 1], [p for p in net.parameters() if p.ndim <= 1]
     opt = torch.optim.AdamW([dict(params=slow, weight_decay=how["decay"]), dict(params=fast, weight_decay=0.0)], lr=how["rate"])
     fit = fit[(sides[fit] != 0).any(1)]
     rows, side = torch.as_tensor(fit, device=device), torch.as_tensor(sides[fit].astype(np.float32), device=device)
     order, step, log, best, state = torch.Generator(device).manual_seed(seed), 0, [], (np.inf, 0), None
-    for epoch in range(1, epochs + 1):
+    if saved is not None:
+        net.load_state_dict(saved["net"]), kept.load_state_dict(saved["kept"]), opt.load_state_dict(saved["opt"])
+        order.set_state(saved["order"]), torch.set_rng_state(saved["rng"])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(saved["cuda"], device)
+        step, log, best, state = saved["step"], saved["log"], tuple(saved["best"]), (saved["weights"], saved["p"].numpy())
+    for epoch in range(len(log) + 1, epochs + 1):
+        if until is not None and log and time.time() + 1.1 * max(x["seconds"] for x in log) > until:
+            return dict(net=net.state_dict(), kept=kept.state_dict(), opt=opt.state_dict(), order=order.get_state(), rng=torch.get_rng_state(),
+                        cuda=torch.cuda.get_rng_state(device) if device.type == "cuda" else torch.zeros(1), step=step, log=log, best=list(best), weights=state[0], p=torch.from_numpy(state[1]))
         net.train()
         total, began = [], time.time()
         for pick in torch.randperm(len(rows), generator=order, device=device).split(BATCH):
@@ -367,23 +384,24 @@ def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, p
                 group["lr"] = how["rate"] * min(1.0, step / WARMUP)
             flip = torch.rand(len(pick), generator=order, device=device) < (0.5 if how["flip"] else 0.0)
             truth = side[pick] * torch.where(flip, -1.0, 1.0)[:, None]
-            with half(device):
-                logit = net(*market.view(rows[pick], flip))
-            each = F.binary_cross_entropy_with_logits(logit.float(), (truth > 0).float(), reduction="none")
             on = (truth != 0).float()
-            loss = ((each * on).sum(0) / on.sum(0).clamp(min=1)).mean()
+            share = on / on.sum(0).clamp(min=1) / 2
             opt.zero_grad(set_to_none=True)
-            loss.backward()
+            for part in torch.arange(len(pick), device=device).split(how.get("part", BATCH)):  # same step, less memory
+                with half(device):
+                    logit = net(*market.view(rows[pick[part]], flip[part]))
+                loss = (F.binary_cross_entropy_with_logits(logit.float(), (truth[part] > 0).float(), reduction="none") * share[part]).sum()
+                loss.backward()
+                total.append(loss.detach())
             nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             opt.step()
-            total.append(loss.detach())
             with torch.no_grad():
                 keep = min(AVERAGE, step / (step + 10))
                 torch._foreach_lerp_(list(kept.parameters()), list(net.parameters()), 1 - keep)
         p = chances(kept, market, valid, how["flip"])
         model.need(np.isfinite(p).all(), "FINITE_NETWORK")
         lost, rank = judged(p, sides[valid])
-        log.append(dict(epoch=epoch, train_loss=round(float(torch.stack(total).mean()), 4), valid_loss=round(lost, 5), valid_auc=rank, seconds=round(time.time() - began, 1)))
+        log.append(dict(epoch=epoch, train_loss=round(float(torch.stack(total).sum()) / -(-len(rows) // BATCH), 4), valid_loss=round(lost, 5), valid_auc=rank, seconds=round(time.time() - began, 1)))
         print("done", log[-1], flush=True)
         if lost < best[0]:
             best, state = (lost, epoch), ({k: v.detach().cpu().clone() for k, v in kept.state_dict().items()}, p)
@@ -396,13 +414,23 @@ def ten_years(a, device, began):
     """The user's order of 27 December 2026: ten years, up to 30 passes with early stopping, nothing but gold's own prices."""
     bars = run.load_tape()
     fit, valid, test = ten_split(bars)
+    torch.backends.cuda.matmul.allow_tf32 = True
     sides, market = two_sides(bars), BothWays(bars, device, int(fit[-1]) + 1)
     print("loaded", round(time.time() - began), "rows", len(fit), len(valid), len(test), flush=True)
     if a.rehearse:
         fit = fit[::40]
-    weights, p, best, log = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else ()))
+    if a.rehearse:  # two short passes with a stop and a restart between them
+        a.resume = a.out_dir
+        torch.save(fit_ten_years(market, sides, fit, valid, a.seed, a.variant, 2, 1, until=0), a.out_dir / "UNFINISHED.pt")
+    saved = torch.load(a.resume / "UNFINISHED.pt", map_location="cpu", weights_only=True) if a.resume else None
+    done = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else ()), saved=saved, until=None if a.rehearse else began + JOB_SECONDS)
     if a.rehearse:
         return
+    if isinstance(done, dict):
+        torch.save(done, a.out_dir / "UNFINISHED.pt")
+        print("unfinished after pass", len(done["log"]), flush=True)
+        return
+    weights, p, best, log = done
     torch.save(weights, a.out_dir / "WEIGHTS.pt")
     np.savez(a.out_dir / "VALID.npz", rows=valid, p=p)
     run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
@@ -417,9 +445,9 @@ def main():
     parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
-    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED or CALM")
+    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE")
     parser.add_argument("--seed", type=int, choices=SEEDS, help="shared and ten_years")
-    parser.add_argument("--resume", type=Path, help="shared only: folder with the years already saved")
+    parser.add_argument("--resume", type=Path, help="shared: folder with the years already saved. ten_years: folder with UNFINISHED.pt")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))

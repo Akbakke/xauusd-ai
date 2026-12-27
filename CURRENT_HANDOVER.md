@@ -84,8 +84,11 @@ Ikke godkjent for handel. Ikke juster på perioden. Ingen ordre, paper eller kon
 Prognosene traff 49 %. Boten er lagt bort og skal ikke justeres mer.
 
 **Transformer på ti år, 27.12.** Brukerens ordre. Kravet er låst i
-[planen](docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md) og `ten_year_transformer_v1`. Fire GPU-jobber
-gjennom kjørevakten med `long_history_networks_v1 --kind ten_years`, etter omstart av 3090-PC-en.
+[planen](docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md) og `ten_year_transformer_v1`. Tre utgaver, to
+startpunkter hver, gjennom kjørevakten med `long_history_networks_v1 --kind ten_years`. PC-en er
+startet på nytt 27.12. kl. 06.50. Telemetribroen svarte ikke etterpå, fordi Windows startet før
+nettverket til WSL var klart. Samme videresending (172.30.224.1:38128 til 127.0.0.1:38127) ble
+lagt inn på nytt med `netsh interface portproxy`, som i kontrollerens egen oppstart.
 Deretter én test med `ten_year_transformer_test_v1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,

@@ -149549,7 +149549,8 @@
       "kind": "ten_years",
       "versions": [
         "ASKED",
-        "CALM"
+        "CALM",
+        "LARGE"
       ],
       "seeds": [
         1,
@@ -149561,17 +149562,17 @@
         "2026-04-01",
         "2026-07-01"
       ],
-      "code": "ede25a462a5ac7a20bcd9da41f479895bd4d4fc47c8360c8dc1009e6c986544d"
+      "code": "d3cf94c557e1cb14ef2269fd556cd2bf8a67393f3e60880003eef85bf1d0dac4"
     },
     "test": {
       "module": "gx1.audit.ten_year_transformer_test_v1",
-      "code": "502f4f0a8124d2b11c1ac56226a995f2dabd2a182abbe4eedd4788e5667f56b9",
+      "code": "ddd9a68b5971753a7f0468c4d045ac5766f74bfe1ba84bb435dd32244b591e2f",
       "runs_allowed": 1
     },
-    "host_restart": "ORDERED_BY_OPERATOR_BEFORE_TRAINING",
+    "host_restart": "DONE_2026-12-27_06:50",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md",
-      "sha256": "c614a145ec0cd1aaa990123e34860c06ca366475c57ec184b033b488ff966035"
+      "sha256": "08b363ad8a6f1e8fc50b8c6b0fc2876c8474abbb363527738dcfd08929d1a6b8"
     }
   }
 }
