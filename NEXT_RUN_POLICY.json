@@ -150124,7 +150124,7 @@
     "finding": "Letting old years count less is weaker than MOVE at 1h and 2h, also since 2022. MOVE is kept"
   },
   "gbdt_v6": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_REUSED_DEV_REJECTED",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-26: test other markets. 2026-12-27: direction only, no trades",
@@ -150155,7 +150155,30 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V6.md",
-      "sha256": "6e623233a1d59176ee7b07cb9992f897691f8ca10e75f78a7849baeaddd87d03"
-    }
+      "sha256": "645ee8ff6a98f0bfdd69d26eb00118c4b10cf42c9bdbba0f916f3b561d14e238"
+    },
+    "source_commit": "0e6dcbc39",
+    "evidence": {
+      "MOVE_OTHERS": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V6_0M_MOVE_OTHERS_20261227_001/RESULT.json",
+        "sha256": "3c1a0a5a6ba2ba327be7877cf3f5163b87bb286abaed1c5999f8e4d731fe3237",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "MOVES_THAT_WAY": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": true
+          },
+          "2h": {
+            "FINDS_DIRECTION": false,
+            "MOVES_THAT_WAY": false,
+            "years_over_luck": "8 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      }
+    },
+    "control": "MOVE_OTHERS_LATE not run, since MOVE_OTHERS did not beat MOVE",
+    "finding": "Five other markets do not help at 1h and hurt at 2h. MOVE at 1h is the candidate and is not tuned further on reused years. A check on sealed prices needs a new decision by the user"
   }
 }
