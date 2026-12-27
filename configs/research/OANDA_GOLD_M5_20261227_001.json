@@ -1,0 +1,18 @@
+{
+  "schema": "gx1_gold_m5_manifest_v1",
+  "manifest_id": "OANDA_GOLD_M5_20261227_001",
+  "operator_authorization": "27.12.2026: Ja, on the question of fetching five-minute gold prices for September to December 2026 from OANDA, read only and without orders, and using the sealed prices from 1 July to 24 December 2026 for one test of the one-hour model",
+  "server": "OANDA practice",
+  "request": "GET /v3/instruments/XAU_USD/candles in parts of 3000 bars",
+  "market": "XAU_USD",
+  "granularity": "M5",
+  "price": "MBA",
+  "include_incomplete": false,
+  "from_utc": "2026-09-01T00:00:00Z",
+  "to_utc_exclusive": "2026-12-25T00:00:00Z",
+  "orders_allowed": false,
+  "account_read_allowed": false,
+  "spending_allowed": false,
+  "use": "One run of gx1/audit/gbdt_sealed_test_v1.py. No tuning and no other model.",
+  "data_directory": "/home/andre2/GX1_DATA/research/OANDA_GOLD_M5_20261227"
+}

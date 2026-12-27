@@ -150180,5 +150180,41 @@
     },
     "control": "MOVE_OTHERS_LATE not run, since MOVE_OTHERS did not beat MOVE",
     "finding": "Five other markets do not help at 1h and hurt at 2h. MOVE at 1h is the candidate and is not tuned further on reused years. A check on sealed prices needs a new decision by the user"
+  },
+  "gbdt_v7": {
+    "status": "ONE_SEALED_RUN_LOCKED",
+    "module": "gx1.audit.gbdt_sealed_test_v1",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V7.md",
+      "sha256": "98a00e0cb10860623c071c8d721b3f0e66a8460fe17ec338f82f83819f0e6663"
+    },
+    "sealed_run": {
+      "status": "AUTHORIZED_NOT_RUN",
+      "operator_decision": "2026-12-27: yes to fetching gold M5 prices for September to December 2026 from OANDA, read only, and to one test of the one-hour model on 1 July to 24 December 2026",
+      "period": [
+        "2026-07-01",
+        "2026-12-24"
+      ],
+      "runs_allowed": 1,
+      "source": {
+        "gbdt_sealed_test_v1.py": "378335c4dc436643a75441e636b6ec6cb8fb4be07379698c5e1e282931e04d38",
+        "native_m5_selective_direction_v1.py": "89948756fa8c9aa5c1ba610b85738f0e22d2b6ace0d5e01d3032dc2fc1d0f1ae",
+        "run_selective_direction_v1.py": "a7a075b19ea909df16e2ff6a71659a84fa3a4e3891a76db76adbc7fced203cbe",
+        "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+        "config.py": "66b8701355aa550d9ec636bea0290d3473c6ae28d0f36ff6601e963fbed9d89b",
+        "data.py": "008d65b64230d12f4307c3a47d1b5d6c2f460f2862291d63a5d23dcfcaadaf29",
+        "evaluate.py": "a7cb19ecd46c53a45eaa8b6c74cbcea3903d550e833508435e191b6aac40e52f",
+        "importance.py": "1ce3089b15ed2a63f79236eb429c4d345d5bd8df7e800c03925dd0b9e1f9276b",
+        "labels.py": "9b184ae2c7f49d78460318d1101de713367a2885e0185891aaf9a053b07e6ab7",
+        "models.py": "19722f967b26fac40e193ed288e8493165a9e3bcdfc00c95e67757815f3b48a4",
+        "pipeline.py": "ec1db9bf614fbd0c7f66d2940e69ef1f5b31e34475d19616dbeb710854a1aefc",
+        "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+        "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+      },
+      "fetch_code": "fdbd921ef54b4dfef6a382edb929bf641f7d55fa944741232b659c5114f0cf09",
+      "manifest": "e819437e0349907b50c6ec19da9346cd6b4d0e9771150c9ca8f21f4887defc74",
+      "manifest_path": "configs/research/OANDA_GOLD_M5_20261227_001.json",
+      "prices_seen_before_lock": false
+    }
   }
 }
