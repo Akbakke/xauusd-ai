@@ -77,9 +77,9 @@ spread: +0,088 R etter spread og antatt finansiering, usikkerheten går under nu
 
 **Bot på elleve markeder, 26.12.** Første oppsett som besto låste krav, også på
 2013–2015. Se [resultatet](docs/PANEL_BOT_V1.md) og `panel_bot_v1`. Fryst i
-`GX1_RUNS/PANEL_BOT_V1_20261226`. Kandidat, ikke bevist. Besto
-også låst stresskrav, men dobbel spread tar halvparten eller mer. Forseglede priser fra
-1. juli 2026 krever eget vedtak. Ingen ordre, paper eller kontotilgang.
+`GX1_RUNS/PANEL_BOT_V1_20261226`. **Strøk 27.12.** på den ene tillatte prøven, 1. juli til
+9. oktober 2026: −4,2 %, dom «ødelagt», ikke bedre enn flyttede posisjoner. Prøven er brukt.
+Ikke godkjent for handel. Ikke juster på perioden. Ingen ordre, paper eller kontotilgang.
 
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det

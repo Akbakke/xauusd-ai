@@ -3,9 +3,9 @@
 26. desember 2026. Brukerens ordre: gå gjennom hele prosjektet, prøv det som kan
 forbedre det, og finn et oppsett som er godt nok til å ta handler.
 
-**Konklusjon.** Dette er det første oppsettet som besto krav låst på forhånd, og det
-besto igjen på tre år modellen ikke var prøvd på. Det er en kandidat, ikke et bevis på
-framtidig gevinst. TEST er ikke åpnet, og ingen ordre er sendt.
+**Konklusjon.** Boten er **ikke godkjent for handel**. Den besto kravene på gamle priser,
+men strøk på nye priser fra 1. juli til 9. oktober 2026: −4,2 % på kontoen, og dommen etter
+det låste kravet er «ødelagt». Den ene tillatte prøven er brukt. Ingen ordre er sendt.
 
 ## Hva gjennomgangen viste
 
@@ -143,5 +143,31 @@ Perioden er 1. juli til 9. oktober 2026. Se planen i `gx1/audit/panel_bot_test_v
 
 **Avbrutt forsøk.** Første kjøring ble stoppet av brukeren etter at kravet var pushet i
 `c95d9109c`. Mappen `PANEL_BOT_TEST_20261226_001` ble laget, men er tom, og ingen tall
-ble vist eller lagret. Resultat finnes derfor ikke ennå. En fullføring skal bruke samme kode, priser
-og krav, skrive til `_002`, og regnes som den ene tillatte kjøringen.
+ble vist eller lagret. Fullføringen brukte samme kode, priser og krav og skrev til `_002`.
+
+### Resultat: ødelagt
+
+Kjørt én gang 27. desember 2026. Bevis: `GX1_RUNS/PANEL_BOT_TEST_20261226_002`.
+
+| | Målt | Krav |
+|---|---|---|
+| Gevinst, risikoenheter | −10,9 | ødelagt under −9,9 |
+| Prognoser mot utfall | +0,025 | over 0 |
+| Bedre enn flyttede kopier | 48,6 % | minst 80 % |
+
+- Kontoen falt 4,2 %, og største fall var 5,9 %. 458 handler på 74 dager, 41 % av dagene i pluss.
+- Boten var ikke bedre enn de samme posisjonene flyttet i tid. Valget av tidspunkt ga
+  altså ingenting i denne perioden.
+- Kjøp ga +9,9 og salg −20,8. Brent alene ga −11,3, de ti andre til sammen +0,4.
+  Gull ga −0,8. Dette er sett etterpå og gir ikke grunn til å fjerne salg eller olje.
+- Juli −10,8, august +1,4, september −5,1, oktober +3,6.
+- Høy spread er ikke forklaringen: den var lik eller lavere enn i første halvår i nesten alle markeder.
+  Målt mot ATR var den opptil en tredel høyere i noen. Med alt stress samtidig −23,7.
+- **Marginen var liten.** 5,4 % av alle like lange perioder i 2022–2026H1 var like dårlige
+  eller verre. Egen kontroll med to ukers blokker og med faktiske perioder satte grensen
+  til −11,1 og −11,5, og da ville dommen blitt uklar. Kravet var låst, så dommen står. Ingen av dem ville gitt bestått.
+
+**Hva det betyr.** Fjorten uker kan ikke alene vise at boten aldri virker, men støtten den
+trengte, uteble. Gevinsten på gamle år kan ikke lenger brukes som forventning. Perioden er
+nå sett og kan ikke gi en ny urørt prøve, heller ikke for en endret utgave av denne boten.
+Et nytt svar krever priser etter 9. oktober 2026, over lengre tid og med krav låst først.

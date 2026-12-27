@@ -149349,7 +149349,7 @@
     ]
   },
   "panel_bot_v1": {
-    "status": "CANDIDATE_FROZEN",
+    "status": "FAILED_SEALED_CHECK",
     "TEST_authorized": false,
     "execution_authorized": false,
     "broker_access_authorized": false,
@@ -149363,7 +149363,7 @@
         "2013-2015"
       ],
       "financing_rate": "ASSUMED",
-      "next": "ONE_CHECK_FROM_2026-07-01_NEEDS_OPERATOR_DECISION",
+      "next": "NOT_APPROVED_FOR_TRADING_NEW_PRICES_AFTER_2026-10-09_NEED_OPERATOR_DECISION",
       "readiness": "PASSED_LOCKED_STRESS_RULE",
       "main_risk": "SPREAD",
       "stop_if": {
@@ -149374,7 +149374,7 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "94e583ddae32607401382e634081268fa0dc46e4c94d2a44806bde7aeedb5c7c"
+      "sha256": "119a2b8f653eadf2fa50ae69b86c4318c3e7d2649ed585accbf405f8f678f848"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149420,10 +149420,22 @@
       {
         "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SPREAD_20261226_001/RESULT.json",
         "sha256": "1b6b82cb64688c28046aaeb5f39c62c3017f637e47a99ab82926d84a3d3eae85"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_002/RESULT.json",
+        "sha256": "cf57f660fca4045b8e6aecb993939144865464dc2b248f88ce306863b34a18ed"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_002/DAILY.csv",
+        "sha256": "3a33b5c0e0d0781927d4884cdaa5ed3986525f314f899794d4f48f6c5a8462fb"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_002/POSITIONS.npz",
+        "sha256": "b39f74e6e128f9ff130be33762c83a121b5c46386f74fc5e60bb3174dd805530"
       }
     ],
     "sealed_run": {
-      "status": "AUTHORIZED_NOT_RUN",
+      "status": "CONSUMED",
       "operator_decision": "2026-12-26: Ja, pr\u00f8v den",
       "period": [
         "2026-07-01",
@@ -149448,6 +149460,17 @@
         "folder": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_001",
         "result_seen": false,
         "stopped_by": "OPERATOR"
+      },
+      "runs_left": 0,
+      "consumed_on": "2026-12-27",
+      "verdict": "BROKEN",
+      "result": {
+        "gain": -10.9,
+        "broken_below": -9.91,
+        "link": 0.0254,
+        "beats_moved_percent": 48.6,
+        "account_percent": -4.15,
+        "worst_fall_percent": 5.92
       }
     }
   }

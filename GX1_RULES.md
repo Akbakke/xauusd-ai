@@ -1049,7 +1049,8 @@ Før implementasjon og fokuserte kontroller består, er den nye ruten stengt.
 Operatørunntak 26.12.2026: «Ja, prøv den» åpner forseglede priser 01.07.–09.10.2026 for
 én kjøring av den fryste `PANEL_BOT_V1` med `gx1/audit/panel_bot_test_v1.py`. Kode, priser og
 modell er hashbundet i `panel_bot_v1.sealed_run`. Ingen tilpasning, ny kjøring, ordre,
-kontotilgang eller pengebruk. For alle andre modeller består TEST-seglet.
+kontotilgang eller pengebruk. For alle andre modeller består TEST-seglet. Konsumert
+27.12.2026 og gjenåpnes ikke.
 
 Operatørunntak05.11.2026: «Ja, kjør plan 003 én gang» åpner bare `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_003.json`, SHA256 `197f1cf0bf330109989b471af8b60e4a5937a3b0ce3339da39053cb0c1c68de4`: én M5-kilde-/ATR-observasjon med høyst tre M5- og ett M1-candle-GET fra OANDA practice XAU_USD. Uendret 35 dagers oppvarming, ATR på fem TF, capped audit 2 GiB/512 MiB og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/ordreoppslag, modell, target/TEST, handel, spending eller klokkeendring. Begge tidligere forsøk er konsumert og gjenåpnes ikke. Status og faktisk konsum eies av NEXT_RUN_POLICY og immutable kvitteringer.
 
