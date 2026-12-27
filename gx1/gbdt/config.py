@@ -9,9 +9,12 @@ class Horizon:
     reach: float  # how far it must go, in H1 ATR, the same up and down
 
 
+HORIZONS = {"30m": Horizon(6, 0.5), "1h": Horizon(12, 0.75), "2h": Horizon(24, 1.0), "4h": Horizon(48, 1.5)}
+
+
 @dataclass(frozen=True)
 class Config:
-    horizons: dict = field(default_factory=lambda: {"1h": Horizon(12, 0.75), "4h": Horizon(48, 1.5)})
+    horizons: dict = field(default_factory=lambda: {h: HORIZONS[h] for h in ("1h", "4h")})
 
     answer: str = "FIRST"  # FIRST: the side reached first, quiet moments left out. END: where time ran out, every moment. MOVE: END, weighed by the size of the move
     # Purged walk-forward, in months

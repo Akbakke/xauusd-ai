@@ -358,3 +358,19 @@ def test_sealed_prices_cannot_be_asked_for(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["pipeline", "--out", str(tmp_path / "x"), "--train-months", "24", "--end", "2026-08-01"])
     with pytest.raises(SystemExit, match="SEALED_PRICES"):
         pipeline.main()
+
+
+def test_a_length_of_time_todays_model_does_not_know_is_judged_without_it(tmp_path, monkeypatch):
+    from gx1.gbdt import pipeline
+    from gx1.gbdt.config import HORIZONS
+
+    seen = {}
+    monkeypatch.setattr(pipeline, "walk", lambda cfg, workers, out, **_: seen.update(cfg=cfg) or dict(results={}, verdict={}, seconds=0))
+    monkeypatch.setattr("sys.argv", ["pipeline", "--out", str(tmp_path / "new"), "--train-months", "0", "--variant", "MOVE", "--horizons", "30m", "2h"])
+    pipeline.main()
+    assert list(seen["cfg"].horizons) == ["30m", "2h"] and seen["cfg"].longest == 24 and seen["cfg"].answer == "MOVE"
+    assert Config().horizons == {h: HORIZONS[h] for h in ("1h", "4h")}
+    good = dict(right=0.6, decided=9, over_luck=0.1, over_luck_95=(0.05, 0.2), over_luck_month_95=(0.05, 0.2))
+    far = dict(calls=9, over_drift_95=(0.01, 0.1), over_drift_month_95=(0.01, 0.1))
+    page = dict(by=dict(year={y: good for y in range(11)}), periods={p: good for p in pipeline.PERIODS}, moved={p: far for p in pipeline.PERIODS})
+    assert pipeline.verdict(page, None) == dict(FINDS_DIRECTION=True, MOVES_THAT_WAY=True, years_over_luck="11 of 11", BETTER_THAN_TODAY=False)

@@ -149941,7 +149941,7 @@
     "finding": "Hit rates count decided calls only. Over all calls the end price went the called way about half of the time, for today's model too"
   },
   "gbdt_v3": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_REUSED_DEV_MOVE_1H_PASSED",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: direction only, no trades. Every moment gets an answer",
@@ -149968,7 +149968,81 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V3.md",
-      "sha256": "958ab7401fa15ee9f2cfa771df930466df6fc1f73afc335a5d4f172d3a4bc578"
+      "sha256": "3ad9d0f87ad9a368b60c047a8b14487b8d9a4335fa8c4662c74cac92e63da547"
+    },
+    "source_commit": "6a2ee8539",
+    "evidence": {
+      "END": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V3_0M_END_20261227_001/RESULT.json",
+        "sha256": "324ecd17c6571a98c55df8ef5fea6ddb2ebd58cc88c8721d751a0444d7382aef",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "MOVES_THAT_WAY": false,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": true
+          },
+          "4h": {
+            "FINDS_DIRECTION": false,
+            "MOVES_THAT_WAY": false,
+            "years_over_luck": "10 of 11",
+            "BETTER_THAN_TODAY": true
+          }
+        }
+      },
+      "MOVE": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V3_0M_MOVE_20261227_001/RESULT.json",
+        "sha256": "f5dee002e59e675006f94093494d3b14958a6a816cc06a3b8dfbac783408568a",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "MOVES_THAT_WAY": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": true
+          },
+          "4h": {
+            "FINDS_DIRECTION": false,
+            "MOVES_THAT_WAY": false,
+            "years_over_luck": "6 of 11",
+            "BETTER_THAN_TODAY": true
+          }
+        }
+      }
+    },
+    "finding": "MOVE at 1h meets all three demands on reused years, weaker after 2021. 4h does not. END is right more often but wrong on the largest moves. Not proven on new prices"
+  },
+  "gbdt_v4": {
+    "status": "LOCKED_NOT_RUN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: direction only, no trades",
+    "module": "gx1.gbdt.pipeline",
+    "train_months": [
+      0
+    ],
+    "variants": [
+      "MOVE"
+    ],
+    "horizons": [
+      "30m",
+      "2h"
+    ],
+    "prices_before": "2026-07-01",
+    "source": {
+      "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+      "config.py": "3d5b3017433b6daefc14a86ccba28f776d1dda48c2bb3a23635589fdc82f0808",
+      "data.py": "737e30dc9d9d5529cd74fa54df3fdc0b916a4ea7a0aafd6c73adfdba89e17355",
+      "evaluate.py": "5638d293955ba9c0bbac9f575fe7febf14020d89655b2b6a115b5e929e2243ba",
+      "importance.py": "1ce3089b15ed2a63f79236eb429c4d345d5bd8df7e800c03925dd0b9e1f9276b",
+      "labels.py": "9b184ae2c7f49d78460318d1101de713367a2885e0185891aaf9a053b07e6ab7",
+      "models.py": "19722f967b26fac40e193ed288e8493165a9e3bcdfc00c95e67757815f3b48a4",
+      "pipeline.py": "dd6bcd4473fc0d8b5d4545646c7f68125d380ae008f571f0dd62f5ad899848af",
+      "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+      "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V4.md",
+      "sha256": "e792e51f39def2ea8da4cac0231e172cb044bae97170ef525eb417f8940027c3"
     }
   }
 }

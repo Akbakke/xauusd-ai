@@ -1,6 +1,6 @@
 """Purged walk-forward for market direction: twins out, CatBoost picks the fields, LightGBM and CatBoost learn on them, ranks are joined.
 
-python -m gx1.gbdt.pipeline --out <new folder> --train-months 24|60|0 [--variant LOCKED] [--workers 8]
+python -m gx1.gbdt.pipeline --out <new folder> --train-months 24|60|0 [--variant LOCKED] [--horizons 1h 4h] [--workers 8]
 
 Judged by how often the direction is right and how far the price went that way, against luck and today's model. No trades, no spread.
 Every choice in a fold (fields, rounds, rank scale, probabilities, limits) uses only rows before its test period.
@@ -23,7 +23,7 @@ import pandas as pd
 
 from gx1.audit.long_history_banks_v1 import auc
 from gx1.gbdt import data, evaluate, importance, labels
-from gx1.gbdt.config import VARIANTS, Config, variant
+from gx1.gbdt.config import HORIZONS, VARIANTS, Config, variant
 from gx1.gbdt.models import Ranks, Slope, Trees
 from gx1.gbdt.splits import purged_walk_forward
 
@@ -104,13 +104,15 @@ def one_fold(job):
 
 
 def today(answers, years, surest):
-    """Version 2 of the selective model as it is: its yearly forecasts, and calls beyond the limits from the year before."""
+    """Version 2 of the selective model as it is: its yearly forecasts, and calls beyond the limits from the year before. It knows 1h and 4h only."""
     from gx1.scripts import run_selective_direction_v1 as run
 
     stored = np.load(run.TAPE.parents[3] / "GX1_RUNS/SELECTIVE_DIRECTION_V2_20261226_001/FORECASTS.npz")
     inside = stored["rows"] < len(years)
     out, rows = {}, stored["rows"][inside]
     for name, key in (("1h", "ONE_HOUR"), ("4h", "FOUR_HOURS")):
+        if name not in answers:
+            continue
         p, y, known = stored[key][inside], years[rows], answers[name].known[rows]
         out[name] = pd.DataFrame(dict(row=rows, up=p))
         for s in surest:
@@ -198,7 +200,8 @@ def walk(cfg, workers, out, benchmark=today):
             for v, g in table.groupby("version"):
                 for s in cfg.surest:
                     pages[v][level(s)]["against_today"] = against(g, seen, level(s), answers[h], groups["year"], week)
-            result["verdict"][h] = verdict(pages["BOTH"][level(cfg.surest[0])], pages["BOTH"][level(cfg.surest[0])]["against_today"])
+        best = pages["BOTH"][level(cfg.surest[0])]
+        result["verdict"][h] = verdict(best, best.get("against_today"))
         mine = [n for n in notes if n["horizon"] == h]
         times = Counter(f for n in mine for f in n["chosen"])
         shap, missed = (np.mean([n[k] for n in mine], 0) for k in ("shap", "missed"))
@@ -218,6 +221,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--train-months", type=int, choices=(24, 60, 0), required=True, help="0 is everything since 2010")
     ap.add_argument("--variant", choices=VARIANTS, default="LOCKED")
+    ap.add_argument("--horizons", nargs="+", choices=HORIZONS, default=["1h", "4h"])
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--first-test", default=Config.first_test)
     ap.add_argument("--end", default=Config.end)
@@ -225,7 +229,7 @@ def main():
     if a.end > Config.end:
         raise SystemExit("SEALED_PRICES")
     a.out.mkdir()
-    result = dict(variant=a.variant, **walk(variant(replace(Config(), train_months=a.train_months, first_test=a.first_test, end=a.end), a.variant), a.workers, a.out))
+    result = dict(variant=a.variant, **walk(variant(replace(Config(), horizons={h: HORIZONS[h] for h in a.horizons}, train_months=a.train_months, first_test=a.first_test, end=a.end), a.variant), a.workers, a.out))
     (a.out / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
     for h, versions in result["results"].items():
         for v, r in versions.items():
