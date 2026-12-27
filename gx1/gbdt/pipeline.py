@@ -2,7 +2,7 @@
 
 python -m gx1.gbdt.pipeline --out <new folder> --train-months 24|60|0 [--variant LOCKED] [--workers 8]
 
-Judged by how often the direction is right, against luck and against today's model. No trades and no spread.
+Judged by how often the direction is right and how far the price went that way, against luck and today's model. No trades, no spread.
 Every choice in a fold (fields, rounds, rank scale, probabilities, limits) uses only rows before its test period.
 TODAY is version 2 of the selective direction model, with its stored walk-forward forecasts on the same rows.
 """
@@ -143,6 +143,7 @@ def judge(told, answer, groups, week, month, length, surest):
         parts = (sure, side, later, evaluate.luck(sure, side, year), w, m)
         out[level(s)] = dict(all=show(sure), share_called=round(float((sure != 0).mean()), 4), first_calls=show(np.where(evaluate.first_of_run(row, sure, length), sure, 0)),
                              periods={p: show(sure, (year >= a) & (year <= b)) for p, (a, b) in PERIODS.items()}, by={name: evaluate.by_group(g[row], *parts) for name, g in groups.items()},
+                             moved={p: evaluate.moved(sure[on], answer.move[row][on], year[on], w[on], m[on]) for p, on in {"all": year > 0, **{p: (year >= a) & (year <= b) for p, (a, b) in PERIODS.items()}}.items()},
                              up_calls=show(np.where(sure > 0, 1, 0)), down_calls=show(np.where(sure < 0, -1, 0)))
     return out
 
@@ -165,15 +166,16 @@ def verdict(page, versus):
     """The locked demand on direction for BOTH at 10 percent on one horizon."""
     years = [v["over_luck"] > 0 for v in page["by"]["year"].values() if v["decided"]]
     steady = all(p["decided"] and p["over_luck_95"][0] > 0 and p["over_luck_month_95"][0] > 0 for p in page["periods"].values())
-    return dict(FINDS_DIRECTION=bool(steady and sum(years) >= 9), years_over_luck=f"{sum(years)} of {len(years)}", BETTER_THAN_TODAY=bool(versus is not None and versus["low"] > 0))
+    far = all(page["moved"][p]["calls"] and min(page["moved"][p][k][0] for k in ("over_drift_95", "over_drift_month_95")) > 0 for p in page["periods"])
+    return dict(FINDS_DIRECTION=bool(steady and sum(years) >= 9), MOVES_THAT_WAY=bool(far), years_over_luck=f"{sum(years)} of {len(years)}", BETTER_THAN_TODAY=bool(versus is not None and versus["low"] > 0))
 
 
 def walk(cfg, workers, out, benchmark=today):
     began, bars = time.time(), data.load(cfg.end)
     x, atr = data.fields(bars), data.atr(bars)
-    answers, names = {h: labels.direction(bars, atr, how) for h, how in cfg.horizons.items()}, list(x.columns)
+    answers, names = {h: labels.direction(bars, atr, how, cfg.answer) for h, how in cfg.horizons.items()}, list(x.columns)
     days = (bars.time - pd.Timestamp("2010-01-04", tz="UTC")).dt.total_seconds().to_numpy() / 86400
-    _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.uniqueness(a) if cfg.overlap_weights else a.known.astype(float) for h, a in answers.items()})
+    _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.weights(a, cfg) for h, a in answers.items()})
     folds = list(purged_walk_forward(bars.time, cfg, WARMUP))
     told, notes = {h: [] for h in cfg.horizons}, []
     with seated(workers) as pool:
@@ -232,6 +234,7 @@ def main():
                 q = r[name]
                 print("  ", f"{name:5s}", *(q["all"].get(k) for k in ("right", "right_95", "over_luck", "over_luck_month_95")), "called", q["share_called"], "first", q["first_calls"].get("right"),
                       {p: c.get("right") for p, c in q["periods"].items()}, "against today", q.get("against_today"))
+                print("        moved", q["moved"])
     print("verdict", result["verdict"], "seconds", result["seconds"])
 
 

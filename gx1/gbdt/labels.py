@@ -3,6 +3,9 @@
 From the close of bar i, limits lie the same distance above and below, scaled by the H1 ATR known at that moment. The side
 reached first within the time limit is the answer. When neither is reached, or both inside one bar, there is no answer to
 learn from, but `later` still says where the price stood when the time was out, so every call can be judged.
+
+Nobody knows beforehand which moments will be decided. A model can be right in 62 percent of the decided ones and in half of
+all. With END and MOVE every moment has an answer: the sign of the move from the close to where time ran out.
 """
 
 from dataclasses import dataclass
@@ -20,6 +23,7 @@ class Direction:
     later: np.ndarray  # the side, or for undecided rows the sign of the move when time was out
     last: np.ndarray  # the bar where the answer was known
     known: np.ndarray  # False where ATR or later bars are missing
+    move: np.ndarray = None  # from the close to where time ran out, in H1 ATR. NaN where not known
 
 
 def can_be_followed(bars, atr, length):
@@ -45,14 +49,17 @@ def _first(close, high, low, reach, length, usable):
     return side, last
 
 
-def direction(bars, atr, horizon):
+def direction(bars, atr, horizon, answer="FIRST"):
     close, high, low = (bars[k].to_numpy(float) for k in ("close", "high", "low"))
     known = can_be_followed(bars, atr, horizon.bars)
     side, last = _first(close, high, low, horizon.reach * np.asarray(atr, float), horizon.bars, known)
     move = np.zeros(len(close))
     move[: -horizon.bars] = close[horizon.bars :] - close[: -horizon.bars]
     later = np.where(side != 0, side, np.where(known, np.sign(move), 0)).astype(np.int8)
-    return Direction(side, later, last, known)
+    size = np.where(known, move / np.where(known, atr, 1), np.nan)
+    if answer != "FIRST":
+        side, last = np.where(known, np.sign(move), 0).astype(np.int8), np.where(known, np.arange(len(close)) + horizon.bars, np.arange(len(close)))
+    return Direction(side, side if answer != "FIRST" else later, last, known, size)
 
 
 def uniqueness(answer):
@@ -71,3 +78,8 @@ def uniqueness(answer):
 def fade(age_months, half_life_months):
     """Weight of a row that is `age_months` old when half of it is gone after `half_life_months`."""
     return 0.5 ** (np.asarray(age_months, float) / half_life_months)
+
+
+def weights(answer, cfg):
+    w = uniqueness(answer) if cfg.overlap_weights else answer.known.astype(float)
+    return w * np.minimum(np.abs(np.nan_to_num(answer.move)), 3) if cfg.answer == "MOVE" else w

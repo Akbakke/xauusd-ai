@@ -4,7 +4,7 @@
 «vi skal jo ikke konsentrere oss om handler nå, vi skal finne retning!» Derfor ingen spread, gevinst, stopp
 eller R her. `trades.py` ligger parkert. Bare priser til og med juni 2026.
 
-**Status:** planen er låst. Ikke kjørt.
+**Status:** kjørt 27.12. på brukte år og talt på nytt med egen kode uten avvik. Fortsetter i [v3](NATIVE_M5_GBDT_V3.md).
 
 ## Metode
 
@@ -35,3 +35,26 @@ Med 60 måneder kjøres EVEN_WEIGHTS, DEEPER og ALL_FIELDS, én endring hver, og
 tre med alt siden 2010, 150 000 rader og uten tidsvekt. En vinner her er en ny hypotese på brukte år.
 
 Årene er brukt mange ganger før. Bestått er et spor som må prøves på nye priser, ikke et bevis.
+
+## Resultat
+
+Prosent riktig blant de 10 % sikreste, snittet av de to. «Avgjort» er varsler der en side ble nådd. «Alle» er alle
+varsler, etter hvor prisen endte.
+
+| Utgave, måneder | 1 t avgjort | 1 t alle | 4 t avgjort | 4 t alle |
+|---|---:|---:|---:|---:|
+| LOCKED, 24 | 54,0 | 47,9 | 53,8 | 48,2 |
+| LOCKED, 60 | 54,9 | 48,0 | 55,2 | 48,2 |
+| EVEN_WEIGHTS, 60 | 58,9 | 48,7 | 57,2 | 46,9 |
+| DEEPER, 60 | 55,5 | 48,0 | 55,3 | 47,5 |
+| ALL_FIELDS, 60 | 55,5 | 48,3 | 56,5 | 48,9 |
+| ALL_THREE, 60 | 60,4 | 49,6 | 58,9 | 48,0 |
+| LIKE_TODAY, alt | 61,0 | 50,3 | 64,4 | 49,1 |
+| TODAY | 61,8 | 50,1 | 61,3 | 49,3 |
+
+Kravet: 24 måneder 1h: FINDS_DIRECTION ja, BETTER_THAN_TODAY nei; 24 måneder 4h: FINDS_DIRECTION nei, BETTER_THAN_TODAY nei; 60 måneder 1h: FINDS_DIRECTION ja, BETTER_THAN_TODAY nei; 60 måneder 4h: FINDS_DIRECTION ja, BETTER_THAN_TODAY nei.
+
+- Vekten for overlapp kostet mest. Uten den, med dypere trær, alle felt og alle år er trærne på høyde med TODAY.
+- Feltvalget hjalp ikke: alle 61 felt var like godt eller litt bedre enn 18.
+- **Kolonnen «alle» endrer bildet.** Bare 28–45 % av varslene blir avgjort, og det kan ingen vite på forhånd.
+  Over alle varsler endte prisen riktig vei omtrent halvparten av gangene eller sjeldnere, også for TODAY.

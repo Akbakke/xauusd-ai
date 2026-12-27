@@ -149790,7 +149790,7 @@
     }
   },
   "gbdt_v2": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_REUSED_DEV_NOT_BETTER_THAN_TODAY",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: direction only, no trades. Per round: twins out, CatBoost SHAP picks fields, ranks joined, limits from before the test, block bootstrap, 24 and 60 months",
@@ -149821,7 +149821,154 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V2.md",
-      "sha256": "8205812ff99d2ae096b50ed9e0c1f8c743a3a4c1c439399ca636d6997f8d9a9d"
+      "sha256": "9d921b280d88e4d9e0831e49e3aa9b4659351e01ec35d5090132f9431220e884"
+    },
+    "source_commit": "3b4df648b",
+    "evidence": {
+      "24_LOCKED": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_24M_LOCKED_20261227_001/RESULT.json",
+        "sha256": "fc5c37da30e3d37529eca41ba9ece47fd86f2496936f3fb5e11d35bc242728e9",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": false,
+            "years_over_luck": "9 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60_LOCKED": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_60M_LOCKED_20261227_001/RESULT.json",
+        "sha256": "12f2be438272750a5a3e2a75546abc024cc4c63f4b34def33b9613ee7a7df1f6",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "10 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "10 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60_EVEN_WEIGHTS": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_60M_EVEN_WEIGHTS_20261227_001/RESULT.json",
+        "sha256": "86eec2405f7698c3aad5ebcbbcbd9e26d35ac1f8cb490133a4c7d6db11f80f2a",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": false,
+            "years_over_luck": "9 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60_DEEPER": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_60M_DEEPER_20261227_001/RESULT.json",
+        "sha256": "698775652c0d77c84bbf8397636783a0b284ff3d5418226a054e61784f0c42dd",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "10 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60_ALL_FIELDS": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_60M_ALL_FIELDS_20261227_001/RESULT.json",
+        "sha256": "f145c894138d9bc3e77957b0f1de749af5b3cfc8e52389f23950669804e44356",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "60_ALL_THREE": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_60M_ALL_THREE_20261227_001/RESULT.json",
+        "sha256": "e40dcd60f05a27e946300f0856970bbc7530558e3a66f169393fc1437471577f",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": false,
+            "years_over_luck": "10 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      },
+      "0_LIKE_TODAY": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V2_0M_LIKE_TODAY_20261227_001/RESULT.json",
+        "sha256": "fa009f8eea395b0340ac4c7f12047c6f4f1c018ab2698e6042f8bffe6997b344",
+        "verdict": {
+          "1h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "4h": {
+            "FINDS_DIRECTION": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      }
+    },
+    "finding": "Hit rates count decided calls only. Over all calls the end price went the called way about half of the time, for today's model too"
+  },
+  "gbdt_v3": {
+    "status": "LOCKED_NOT_RUN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: direction only, no trades. Every moment gets an answer",
+    "module": "gx1.gbdt.pipeline",
+    "train_months": [
+      0
+    ],
+    "variants": [
+      "END",
+      "MOVE"
+    ],
+    "prices_before": "2026-07-01",
+    "source": {
+      "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+      "config.py": "49346e3c9e225195d875b70d15880d8fc98abcf55c440403a10739a61cc9571f",
+      "data.py": "737e30dc9d9d5529cd74fa54df3fdc0b916a4ea7a0aafd6c73adfdba89e17355",
+      "evaluate.py": "5638d293955ba9c0bbac9f575fe7febf14020d89655b2b6a115b5e929e2243ba",
+      "importance.py": "1ce3089b15ed2a63f79236eb429c4d345d5bd8df7e800c03925dd0b9e1f9276b",
+      "labels.py": "9b184ae2c7f49d78460318d1101de713367a2885e0185891aaf9a053b07e6ab7",
+      "models.py": "19722f967b26fac40e193ed288e8493165a9e3bcdfc00c95e67757815f3b48a4",
+      "pipeline.py": "f1105fade2019a3659c4c55da105294fd6c63be70ac95eb09a1417940fca9f7a",
+      "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+      "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V3.md",
+      "sha256": "958ab7401fa15ee9f2cfa771df930466df6fc1f73afc335a5d4f172d3a4bc578"
     }
   }
 }

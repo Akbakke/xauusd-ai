@@ -209,6 +209,33 @@ def test_direction_equals_the_answer_of_todays_model_and_a_slow_recount():
         assert got.later[i] == (side or np.sign(bars.close[i + 48] - c))
 
 
+def test_every_moment_has_an_answer_when_the_end_counts():
+    from gx1.gbdt import data
+
+    bars, how = with_mid(walk(4000)), Horizon(12, 0.75)
+    atr = data.atr(bars)
+    first, end = (labels.direction(bars, atr, how, k) for k in ("FIRST", "END"))
+    quiet = first.known & (first.side == 0)
+    assert quiet.sum() > 500 and (end.known == first.known).all() and (end.side[quiet] != 0).mean() > 0.99
+    i = np.flatnonzero(end.known)
+    move = (bars.close.to_numpy()[i + 12] - bars.close.to_numpy()[i]) / atr[i]
+    np.testing.assert_allclose(end.move[i], move)
+    np.testing.assert_array_equal(end.side[i], np.sign(move))
+    assert (end.last[i] == i + 12).all() and np.isnan(end.move[~end.known]).all()
+    w = labels.weights(end, replace(Config(), overlap_weights=False, answer="MOVE"))
+    np.testing.assert_allclose(w[i], np.minimum(np.abs(move), 3))
+    assert (w[~end.known] == 0).all() and (labels.weights(end, replace(Config(), overlap_weights=False))[i] == 1).all()
+
+
+def test_big_moves_one_way_and_small_ones_the_other_are_no_direction():
+    """The trap: right in every decided case, and still worth nothing over all calls."""
+    move = np.tile([3.0, -1.0, -1.0, -1.0], 200)
+    side, call, k = np.where(move > 2, 1, 0), np.ones(800, int), np.arange(800) // 8
+    p = evaluate.page(call, side, np.sign(move).astype(int), np.full(800, 0.5), k, k)
+    m = evaluate.moved(call, move, np.full(800, 2020), k, k)
+    assert p["right"] == 1 and p["right_all"] == 0.25 == m["right"] and m["mean"] == 0 == m["over_drift"] and m["median"] == -1
+
+
 def test_the_page_counts_right_calls_against_luck_and_first_calls_only_once():
     call, side = np.array([1, 1, -1, 0, -1, 1]), np.array([1, -1, -1, 1, 0, 1])
     later, year = np.array([1, -1, -1, 1, 1, 1]), np.full(6, 2020)
@@ -280,6 +307,15 @@ def windy(n=60000):
     return with_mid(tape(np.c_[open_, np.maximum(open_, close) + rng.random(n), np.minimum(open_, close) - rng.random(n), close]))
 
 
+@pytest.mark.parametrize("answer", ["END", "MOVE"])
+def test_the_whole_walk_finds_the_wind_when_every_moment_counts(tmp_path, monkeypatch, answer):
+    pytest.importorskip("catboost")
+    got, _ = small(tmp_path, monkeypatch, windy(), answer=answer, overlap_weights=False)
+    best = got["results"]["1h"]["BOTH"]["top10"]
+    assert best["all"]["right"] == best["moved"]["all"]["right"] > 0.62 and best["moved"]["all"]["over_drift_95"][0] > 0.1 and best["against_today"]["low"] > 0
+    assert best["all"]["decided"] > 0.99 * best["all"]["calls"]
+
+
 @pytest.mark.parametrize("months", [3, 4])
 def test_the_whole_walk_finds_a_direction_that_is_there(tmp_path, monkeypatch, months):
     pytest.importorskip("catboost")
@@ -313,7 +349,7 @@ def test_variants_change_what_they_say_and_locked_changes_nothing():
     base, trees, fields = Config(), {"lightgbm", "catboost"}, {"twins", "keep"}
     changed = {name: {k for k, v in variant(base, name).as_dict().items() if v != base.as_dict()[k]} for name in VARIANTS}
     assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields,
-                           LIKE_TODAY={"overlap_weights", "half_life_months", "most_rows"} | trees | fields)
+                           **{k: {"overlap_weights", "half_life_months", "most_rows"} | trees | fields | more for k, more in (("LIKE_TODAY", set()), ("END", {"answer"}), ("MOVE", {"answer"}))})
 
 
 def test_sealed_prices_cannot_be_asked_for(tmp_path, monkeypatch):

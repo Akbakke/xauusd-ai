@@ -13,6 +13,7 @@ class Horizon:
 class Config:
     horizons: dict = field(default_factory=lambda: {"1h": Horizon(12, 0.75), "4h": Horizon(48, 1.5)})
 
+    answer: str = "FIRST"  # FIRST: the side reached first, quiet moments left out. END: where time ran out, every moment. MOVE: END, weighed by the size of the move
     # Purged walk-forward, in months
     first_test: str = "2016-01-01"
     end: str = "2026-07-01"  # prices from this day are sealed
@@ -51,9 +52,10 @@ def variant(cfg, name):
     """LOCKED is the user's method. The others change it towards today's model, to see what each step costs. They decide nothing."""
     deeper = dict(lightgbm=dict(cfg.lightgbm, max_depth=6, num_leaves=15, colsample_bytree=1.0), catboost=dict(cfg.catboost, depth=6, rsm=1.0))
     fields, even = dict(twins=1.01, keep=61), dict(overlap_weights=False)
+    like = dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000)
     change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_FIELDS=fields, ALL_THREE=dict(**even, **deeper, **fields),
-                  LIKE_TODAY=dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000))
+                  LIKE_TODAY=like, END=dict(**like, answer="END"), MOVE=dict(**like, answer="MOVE"))
     return replace(cfg, **change[name])
 
 
-VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY")
+VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE")

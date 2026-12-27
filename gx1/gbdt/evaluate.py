@@ -68,3 +68,16 @@ def page(call, side, later, by_luck, week, month, chance=None):
 
 def by_group(group, *arrays):
     return {str(g): page(*(a[group == g] for a in arrays)) for g in np.unique(group)}
+
+
+def moved(call, move, year, week, month):
+    """How far the price went the called way, in H1 ATR, over every call. `over_drift` is without the usual move of that year."""
+    on = call != 0
+    if not on.any():
+        return dict(calls=0)
+    usual = np.zeros(len(call))
+    for y in np.unique(year):
+        usual[year == y] = move[year == y].mean()
+    got, more = (call * move)[on], (call * (move - usual))[on]
+    return dict(calls=int(on.sum()), right=round(float((got[got != 0] > 0).mean()), 4), mean=round(float(got.mean()), 4), median=round(float(np.median(got)), 4),
+                over_drift=round(float(more.mean()), 4), over_drift_95=interval(more, week[on]), over_drift_month_95=interval(more, month[on]))
