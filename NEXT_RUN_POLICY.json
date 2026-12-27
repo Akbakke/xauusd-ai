@@ -149363,7 +149363,7 @@
         "2013-2015"
       ],
       "financing_rate": "ASSUMED",
-      "next": "NOT_APPROVED_FOR_TRADING_NEW_PRICES_AFTER_2026-10-09_NEED_OPERATOR_DECISION",
+      "next": "SECOND_AND_LAST_CHECK_LOCKED",
       "readiness": "PASSED_LOCKED_STRESS_RULE",
       "main_risk": "SPREAD",
       "stop_if": {
@@ -149374,7 +149374,7 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "119a2b8f653eadf2fa50ae69b86c4318c3e7d2649ed585accbf405f8f678f848"
+      "sha256": "c4204c81adde3d7c8afd07b497f51425eb3872ab05c330e8d19e56ca17ad558e"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149472,6 +149472,24 @@
         "account_percent": -4.15,
         "worst_fall_percent": 5.92
       }
+    },
+    "second_run": {
+      "status": "AUTHORIZED_NOT_RUN",
+      "operator_decision": "2026-12-27: yes to fetching OANDA prices for the eleven markets from 10 October 2026 until today, read only",
+      "period": [
+        "2026-10-10",
+        "2026-12-27"
+      ],
+      "runs_allowed": 1,
+      "code": "6e171cf6f4583a7435e50b7d73592755c838394909490a366c88ebfcaa3a33f2",
+      "fetch_code": "41c4867184356f8ce50b2c59a8bd62a1c4baf985a27129390720ddae693120e8",
+      "manifest": "eecad6cdaa9172f4823b61b178ece7f158db47b2dd331e277df8eda53035585c",
+      "manifest_path": "configs/research/OANDA_PANEL_PRICES_20261227_001.json",
+      "setups": [
+        "THREE",
+        "FOUR"
+      ],
+      "prices_seen_before_lock": false
     }
   }
 }

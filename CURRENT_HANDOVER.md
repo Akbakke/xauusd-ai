@@ -80,6 +80,7 @@ spread: +0,088 R etter spread og antatt finansiering, usikkerheten går under nu
 `GX1_RUNS/PANEL_BOT_V1_20261226`. **Strøk 27.12.** på den ene tillatte prøven, 1. juli til
 9. oktober 2026: −4,2 %, dom «ødelagt», ikke bedre enn flyttede posisjoner. Prøven er brukt.
 Ikke godkjent for handel. Ikke juster på perioden. Ingen ordre, paper eller kontotilgang.
+Andre prøve på priser fra 10. oktober er låst, se `panel_bot_v1.second_run`.
 
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det

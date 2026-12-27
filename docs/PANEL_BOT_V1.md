@@ -171,3 +171,19 @@ Kjørt én gang 27. desember 2026. Bevis: `GX1_RUNS/PANEL_BOT_TEST_20261226_002`
 trengte, uteble. Gevinsten på gamle år kan ikke lenger brukes som forventning. Perioden er
 nå sett og kan ikke gi en ny urørt prøve, heller ikke for en endret utgave av denne boten.
 Et nytt svar krever priser etter 9. oktober 2026, over lengre tid og med krav låst først.
+
+## Andre prøve, på priser fra 10. oktober 2026
+
+Brukeren sa ja 27. desember 2026 til å hente OANDA-priser for de elleve markedene fra
+10. oktober til i dag, kun lesing. Kravet er låst og pushet før prisene hentes. Se planen i
+`gx1/audit/panel_bot_second_test_v1.py` og manifestet
+`configs/research/OANDA_PANEL_PRICES_20261227_001.json`.
+
+- To oppsett prøves, ikke flere: dagens bot (tre spreader) og den strengere (fire). Trærne er de samme.
+- **Støttet:** gevinst etter kostnader, prognoser som peker riktig vei, og bedre enn 90 % av
+  kopier flyttet i tid. Dagens bot må også ha pluss for begge prøvene samlet.
+- **Strøket:** null eller tap, eller svakere enn halvparten av kopiene. **Uklart:** alt annet.
+- Blir ingen av dem støttet, legges disse trærne bort og justeres ikke mer. Støttet er ikke bevis
+  etter en prøve som strøk.
+- Elleve uker er kort. En like god bot som før ville tapt i omtrent én av fire slike perioder.
+- Prisene fra juli til oktober brukes bare som historikk for indikatorene.

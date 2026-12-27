@@ -1052,6 +1052,13 @@ modell er hashbundet i `panel_bot_v1.sealed_run`. Ingen tilpasning, ny kjøring,
 kontotilgang eller pengebruk. For alle andre modeller består TEST-seglet. Konsumert
 27.12.2026 og gjenåpnes ikke.
 
+Operatørunntak 27.12.2026: brukerens ja åpner ett uttrekk av lukkede timepriser fra OANDA
+practice for de elleve panelmarkedene, 10.10.–27.12.2026, etter manifestet
+`configs/research/OANDA_PANEL_PRICES_20261227_001.json` med `gx1/scripts/fetch_panel_prices_v1.py`,
+og én kjøring av `gx1/audit/panel_bot_second_test_v1.py`. Prisene 01.07.–09.10.2026 er da bare
+indikatorhistorikk. Ingen kontolesing, tilpasning, ny kjøring, ordre eller pengebruk. For alle
+andre modeller består seglet. Status står i `panel_bot_v1.second_run`.
+
 Operatørunntak05.11.2026: «Ja, kjør plan 003 én gang» åpner bare `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_003.json`, SHA256 `197f1cf0bf330109989b471af8b60e4a5937a3b0ce3339da39053cb0c1c68de4`: én M5-kilde-/ATR-observasjon med høyst tre M5- og ett M1-candle-GET fra OANDA practice XAU_USD. Uendret 35 dagers oppvarming, ATR på fem TF, capped audit 2 GiB/512 MiB og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/ordreoppslag, modell, target/TEST, handel, spending eller klokkeendring. Begge tidligere forsøk er konsumert og gjenåpnes ikke. Status og faktisk konsum eies av NEXT_RUN_POLICY og immutable kvitteringer.
 
 Operatørunntak05.11.2026: «Ja, tillat ett diagnosekall» åpner bare `configs/research/XAU_HTTP400_DIAGNOSTIC_20261105_002.json`, SHA256 `4b1142d498713dc0f0c8db2fe4af18f426ea89ae3da8ccc9f8917c6c64572742`: ett identisk OANDA practice XAU_USD/M5/MBA-GET for 1.–16. oktober 2026 kl. 09:45 UTC. Det begrensede svaret bevares privat. Eksisterende capped audit-rute, 2 GiB minne/512 MiB swap og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, endret forespørsel, automatisk videreføring, ATR, modell, target/TEST, konto-/ordreoppslag, handel eller spending. Den gamle firekallsplanen forblir konsumert. Faktisk konsum og status står bare i NEXT_RUN_POLICY og immutable kvitteringer.
