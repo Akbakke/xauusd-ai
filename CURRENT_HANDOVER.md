@@ -83,6 +83,11 @@ Ikke godkjent for handel. Ikke juster på perioden. Ingen ordre, paper eller kon
 **Andre prøve strøk også 27.12.**, 10. oktober til jul: −2,3 %, og den strengere utgaven −1,4 %.
 Prognosene traff 49 %. Boten er lagt bort og skal ikke justeres mer.
 
+**Transformer på ti år, 27.12.** Brukerens ordre. Kravet er låst i
+[planen](docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md) og `ten_year_transformer_v1`. Fire GPU-jobber
+gjennom kjørevakten med `long_history_networks_v1 --kind ten_years`, etter omstart av 3090-PC-en.
+Deretter én test med `ten_year_transformer_test_v1`.
+
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
 og 20 dager (`ENTRY_DIRECTION_SWING_D1_20261011_015`) ga lavere Sharpe enn å eie gull i alle fire

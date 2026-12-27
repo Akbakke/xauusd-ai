@@ -149538,5 +149538,40 @@
         }
       }
     }
+  },
+  "ten_year_transformer_v1": {
+    "status": "LOCKED_NOT_TRAINED",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: transformer on ten years, 30 epochs and early stopping, no futures, training 2015-2025, validation and test in 2026",
+    "training": {
+      "module": "gx1.audit.long_history_networks_v1",
+      "kind": "ten_years",
+      "versions": [
+        "ASKED",
+        "CALM"
+      ],
+      "seeds": [
+        1,
+        2
+      ],
+      "split": [
+        "2015-01-01",
+        "2026-01-01",
+        "2026-04-01",
+        "2026-07-01"
+      ],
+      "code": "ede25a462a5ac7a20bcd9da41f479895bd4d4fc47c8360c8dc1009e6c986544d"
+    },
+    "test": {
+      "module": "gx1.audit.ten_year_transformer_test_v1",
+      "code": "502f4f0a8124d2b11c1ac56226a995f2dabd2a182abbe4eedd4788e5667f56b9",
+      "runs_allowed": 1
+    },
+    "host_restart": "ORDERED_BY_OPERATOR_BEFORE_TRAINING",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md",
+      "sha256": "c614a145ec0cd1aaa990123e34860c06ca366475c57ec184b033b488ff966035"
+    }
   }
 }

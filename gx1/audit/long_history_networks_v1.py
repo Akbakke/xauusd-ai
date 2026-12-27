@@ -264,20 +264,170 @@ def session_readout(net, market, side, part, fits, score):
     return out
 
 
+class BothWays(Market):
+    """Market with the 61 fields of version 2, and the same moments with the market upside down."""
+
+    SIGN = (-1.0, -1.0, 1.0, -1.0, 1.0)  # level, change, range, place in range, volume
+
+    def __init__(self, bars, device, fit_end):
+        from gx1.models import native_m5_selective_direction_v2 as second
+
+        super().__init__(bars, device, fit_end)
+        x = second.features(bars)
+        early = x.to_numpy()[FIRST:fit_end]
+        mid, spread = np.nanmedian(early, 0), np.nanpercentile(early, 75, 0) - np.nanpercentile(early, 25, 0)
+        self.f, self.g = (torch.from_numpy(np.nan_to_num((v - mid) / np.where(spread > 0, spread, 1)).clip(-5, 5).astype(np.float32)).to(device)
+                          for v in (x.to_numpy(), second.turned(x).to_numpy()))
+        self.sign = torch.tensor(self.SIGN, device=device)
+
+    def view(self, t, flip):
+        """Windows and fields, turned upside down where `flip` is true."""
+        turn = torch.where(flip[:, None, None], self.sign, 1.0)
+        return [self.window(t, j) * turn for j in range(len(STEPS))], torch.where(flip[:, None], self.g[t], self.f[t])
+
+
+class TwoAnswers(Transformer):
+    """The same transformer with one answer for one hour and one for four hours."""
+
+    def __init__(self, features, dropout):
+        super().__init__(features)
+        self.out = nn.Sequential(nn.LayerNorm(WIDTH), nn.Linear(WIDTH, 2))
+        for part in self.modules():
+            if isinstance(part, nn.Dropout):
+                part.p = dropout
+            elif isinstance(part, nn.MultiheadAttention):
+                part.dropout = dropout
+
+    def forward(self, windows, f):
+        n = len(f)
+        parts = [p(w.reshape(n, -1, PATCH * CHANNELS)) for p, w in zip(self.patch, windows)]
+        z = torch.cat([self.start.expand(n, -1, -1), self.known(f)[:, None], *parts], 1) + self.place
+        return self.out(self.body(z)[:, 0])
+
+
+# ASKED is the earlier transformer. CALM also learns the market upside down, with more dropout and slower steps.
+TEN_YEARS = dict(ASKED=dict(dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True))
+TEN_EPOCHS, PATIENCE = 30, 5
+TEN_SPLIT = ("2015-01-01", "2026-01-01", "2026-04-01")  # training, validation and test begin
+
+
+def ten_split(bars):
+    """Rows for training 2015-2025, validation January-March 2026 and test April-June 2026, one purge apart."""
+    start, valid, test = (int((bars.time < day).sum()) for day in TEN_SPLIT)
+    return np.arange(max(start, FIRST), valid - model.PURGE_BARS), np.arange(valid, test - model.PURGE_BARS), np.arange(test, len(bars))
+
+
+def two_sides(bars):
+    from gx1.audit import longer_horizon_study_v1 as horizons
+
+    return np.stack([horizons.first_reach(bars, *horizons.HORIZONS[h])[0] for h in ("ONE_HOUR", "FOUR_HOURS")], 1)
+
+
+@torch.no_grad()
+def chances(net, market, rows, flip):
+    """Chance of up per row and horizon. With `flip` the mean of both ways of seeing the market."""
+    net.eval()
+    out = []
+    with half(market.level.device):
+        for t in torch.as_tensor(rows, device=market.level.device).split(4096):
+            no = torch.zeros(len(t), dtype=torch.bool, device=t.device)
+            p = torch.sigmoid(net(*market.view(t, no)).float())
+            out.append((p + 1 - torch.sigmoid(net(*market.view(t, ~no)).float())) / 2 if flip else p)
+    return torch.cat(out).cpu().numpy().astype(np.float64)
+
+
+def judged(p, sides):
+    """Mean log loss over the two horizons on decided rows, and the ranking score of each."""
+    loss, rank = [], []
+    for j in range(2):
+        on = sides[:, j] != 0
+        q, up = p[on, j].clip(1e-6, 1 - 1e-6), sides[on, j] > 0
+        loss.append(float(-np.where(up, np.log(q), np.log(1 - q)).mean()))
+        rank.append(round(banks.auc(q, up), 4))
+    return float(np.mean(loss)), rank
+
+
+def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, patience=PATIENCE):
+    """Up to `epochs` passes. Stops when validation loss has not improved for `patience` passes and keeps the best."""
+    device, how = market.level.device, TEN_YEARS[variant]
+    torch.manual_seed(seed)
+    net, kept = (TwoAnswers(market.f.shape[1], how["dropout"]).to(device) for _ in range(2))
+    kept.load_state_dict(net.state_dict())
+    slow, fast = [p for p in net.parameters() if p.ndim > 1], [p for p in net.parameters() if p.ndim <= 1]
+    opt = torch.optim.AdamW([dict(params=slow, weight_decay=how["decay"]), dict(params=fast, weight_decay=0.0)], lr=how["rate"])
+    fit = fit[(sides[fit] != 0).any(1)]
+    rows, side = torch.as_tensor(fit, device=device), torch.as_tensor(sides[fit].astype(np.float32), device=device)
+    order, step, log, best, state = torch.Generator(device).manual_seed(seed), 0, [], (np.inf, 0), None
+    for epoch in range(1, epochs + 1):
+        net.train()
+        total, began = [], time.time()
+        for pick in torch.randperm(len(rows), generator=order, device=device).split(BATCH):
+            step += 1
+            for group in opt.param_groups:
+                group["lr"] = how["rate"] * min(1.0, step / WARMUP)
+            flip = torch.rand(len(pick), generator=order, device=device) < (0.5 if how["flip"] else 0.0)
+            truth = side[pick] * torch.where(flip, -1.0, 1.0)[:, None]
+            with half(device):
+                logit = net(*market.view(rows[pick], flip))
+            each = F.binary_cross_entropy_with_logits(logit.float(), (truth > 0).float(), reduction="none")
+            on = (truth != 0).float()
+            loss = ((each * on).sum(0) / on.sum(0).clamp(min=1)).mean()
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
+            total.append(loss.detach())
+            with torch.no_grad():
+                keep = min(AVERAGE, step / (step + 10))
+                torch._foreach_lerp_(list(kept.parameters()), list(net.parameters()), 1 - keep)
+        p = chances(kept, market, valid, how["flip"])
+        model.need(np.isfinite(p).all(), "FINITE_NETWORK")
+        lost, rank = judged(p, sides[valid])
+        log.append(dict(epoch=epoch, train_loss=round(float(torch.stack(total).mean()), 4), valid_loss=round(lost, 5), valid_auc=rank, seconds=round(time.time() - began, 1)))
+        print("done", log[-1], flush=True)
+        if lost < best[0]:
+            best, state = (lost, epoch), ({k: v.detach().cpu().clone() for k, v in kept.state_dict().items()}, p)
+        elif epoch - best[1] >= patience:
+            break
+    return state[0], state[1], best[1], log
+
+
+def ten_years(a, device, began):
+    """The user's order of 27 December 2026: ten years, up to 30 passes with early stopping, nothing but gold's own prices."""
+    bars = run.load_tape()
+    fit, valid, test = ten_split(bars)
+    sides, market = two_sides(bars), BothWays(bars, device, int(fit[-1]) + 1)
+    print("loaded", round(time.time() - began), "rows", len(fit), len(valid), len(test), flush=True)
+    if a.rehearse:
+        fit = fit[::40]
+    weights, p, best, log = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else ()))
+    if a.rehearse:
+        return
+    torch.save(weights, a.out_dir / "WEIGHTS.pt")
+    np.savez(a.out_dir / "VALID.npz", rows=valid, p=p)
+    run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
+        plan=ten_years.__doc__, variant=a.variant, settings=TEN_YEARS[a.variant], seed=a.seed, split=TEN_SPLIT, passes=len(log), best_pass=best, log=log, test_read=False,
+        source_sha256=run.sha(Path(__file__).read_bytes()), seconds=round(time.time() - began), peak_mib=torch.cuda.max_memory_reserved() >> 20), indent=1) + "\n").encode())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
-    parser.add_argument("--variant", help="shared only: see shared_direction_network_v1")
-    parser.add_argument("--seed", type=int, choices=SEEDS, help="shared only")
+    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED or CALM")
+    parser.add_argument("--seed", type=int, choices=SEEDS, help="shared and ten_years")
     parser.add_argument("--resume", type=Path, help="shared only: folder with the years already saved")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))
     model.need(run.YEARS[0] <= first <= last <= run.YEARS[-1], "YEARS")
+    if a.kind == "ten_years":
+        model.need(a.variant in TEN_YEARS and a.seed in SEEDS and first == last == 2026, "TEN_YEARS_ARGUMENTS")
+        a.out_dir.mkdir(parents=True, exist_ok=False)
+        return ten_years(a, device, began)
     a.out_dir.mkdir(parents=True, exist_ok=False)
     bars = run.load_tape()
     side, resolved, _ = model.first_side(bars)
