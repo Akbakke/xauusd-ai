@@ -149540,10 +149540,10 @@
     }
   },
   "ten_year_transformer_v1": {
-    "status": "LOCKED_NOT_TRAINED",
+    "status": "COMPARING_INPUTS_TEST_NOT_READ",
     "TEST_authorized": false,
     "execution_authorized": false,
-    "operator_decision": "2026-12-27: transformer on ten years, 30 epochs and early stopping, no futures, training 2015-2025, validation and test in 2026",
+    "operator_decision": "2026-12-27: transformer on ten years, 30 epochs and early stopping, no futures, training 2015-2025, validation and test in 2026; then real chart bars, and the windows compared before the test",
     "training": {
       "module": "gx1.audit.long_history_networks_v1",
       "kind": "ten_years",
@@ -149562,17 +149562,59 @@
         "2026-04-01",
         "2026-07-01"
       ],
-      "code": "d3cf94c557e1cb14ef2269fd556cd2bf8a67393f3e60880003eef85bf1d0dac4"
+      "code": "acac0a7cb96abf84a85cb24a0f969eea7fc00ffb8de37f8ea6f6ab37eaf21fca"
     },
     "test": {
       "module": "gx1.audit.ten_year_transformer_test_v1",
-      "code": "ddd9a68b5971753a7f0468c4d045ac5766f74bfe1ba84bb435dd32244b591e2f",
+      "code": "da3277b47c58e33be97258b0822801ac09ce30148058a5ff7aaa7b78d92a5510",
       "runs_allowed": 1
     },
     "host_restart": "DONE_2026-12-27_06:50",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md",
-      "sha256": "08b363ad8a6f1e8fc50b8c6b0fc2876c8474abbb363527738dcfd08929d1a6b8"
+      "sha256": "ca0dd18696666a6150373bb8a67d2c78a492c4e68e673fff3abe76aebf44ebe3"
+    },
+    "rolling_bars_run": {
+      "code": "d3cf94c557e1cb14ef2269fd556cd2bf8a67393f3e60880003eef85bf1d0dac4",
+      "commit": "12a375298",
+      "valid_loss": {
+        "ASKED": [
+          0.68453,
+          0.68802
+        ],
+        "CALM": [
+          0.68551,
+          0.68743
+        ],
+        "LARGE": [
+          0.68807,
+          null
+        ]
+      },
+      "status": "SUPERSEDED_NOT_TESTED"
+    },
+    "input_comparison": {
+      "module": "gx1.audit.window_comparison_v1",
+      "kind": "windows",
+      "windows": [
+        "ROLLING_64",
+        "CHART_32",
+        "CHART_64",
+        "CHART_128",
+        "CHART_256"
+      ],
+      "seeds": [
+        1,
+        2
+      ],
+      "split": [
+        "2015-01-01",
+        "2024-01-01",
+        "2026-01-01"
+      ],
+      "rule": "lowest loss among chart windows",
+      "code": "61a5cd43bbb583aeca54bac892f15f8f8ccf6728dab29c9ad072697cfa6ff5f1",
+      "checks": "153045256800979247e5b2fd10e9690f708722458f5f6413f809c38dbffe03e7"
     }
   }
 }

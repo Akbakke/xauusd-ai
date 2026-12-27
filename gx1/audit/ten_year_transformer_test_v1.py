@@ -107,7 +107,7 @@ def main():
     chosen = min(losses, key=lambda v: losses[v][0])
     a.out.mkdir(parents=True, exist_ok=False)  # the choice is made, the test is read from here
     device = torch.device("cpu")
-    market, parts, again = nets.BothWays(bars, device, int(fit[-1]) + 1), [], []
+    market, parts, again = nets.bars_seen(bars, device, int(fit[-1]) + 1, nets.TEN_YEARS[chosen]), [], []
     for f in folders[chosen]:
         net = nets.TwoAnswers(market.f.shape[1], nets.TEN_YEARS[chosen])
         net.load_state_dict(torch.load(f / "WEIGHTS.pt", map_location=device, weights_only=True))

@@ -89,7 +89,9 @@ startpunkter hver, gjennom kjørevakten med `long_history_networks_v1 --kind ten
 startet på nytt 27.12. kl. 06.50. Telemetribroen svarte ikke etterpå, fordi Windows startet før
 nettverket til WSL var klart. Samme videresending (172.30.224.1:38128 til 127.0.0.1:38127) ble
 lagt inn på nytt med `netsh interface portproxy`, som i kontrollerens egen oppstart.
-Deretter én test med `ten_year_transformer_test_v1`.
+Brukeren valgte så ekte chartbarer. Vinduer på 32, 64, 128 og 256 barer sammenlignes på 2024–2025
+med `--kind windows` og `window_comparison_v1`. Beste chartvindu trenes på 2015–2025. Deretter én
+test med `ten_year_transformer_test_v1`. Inngangene kontrolleres med `ten_year_inputs_check_v1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5

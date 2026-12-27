@@ -286,14 +286,68 @@ class BothWays(Market):
         return [self.window(t, j) * turn for j in range(len(STEPS))], torch.where(flip[:, None], self.g[t], self.f[t])
 
 
+def chart_number(bars, m):
+    """Which chart bar each M5 bar belongs to. M15 and H1 follow the clock, H4 and D1 start at 17:00 in New York as on a gold chart."""
+    if m <= 12:
+        key = model.clock(bars) // (m * model.BAR_NS)
+    else:
+        local = bars.time.dt.tz_convert("America/New_York").dt.tz_localize(None).astype("datetime64[ns]").astype("int64").to_numpy()
+        key = (local + 7 * 12 * model.BAR_NS) // (m // 48 * 48 * model.BAR_NS if m == 48 else 288 * model.BAR_NS)
+    return np.r_[0, np.cumsum(np.diff(key) != 0)]
+
+
+class ChartBars(BothWays):
+    """The bars a trader sees: closed M5, M15, H1, H4 and D1 bars, and last the bar being formed, up to the issue moment.
+
+    Channels as in Market, and how much of the bar is done.
+    """
+
+    SIGN = (*BothWays.SIGN, 1.0)
+
+    def __init__(self, bars, device, fit_end, length):
+        import pandas as pd
+
+        super().__init__(bars, device, fit_end)
+        lc, vol = banks.inputs(bars)
+        high, low = (np.log(bars[k].to_numpy(float)) for k in ("high", "low"))
+        volume = pd.Series(np.log1p(bars.volume.to_numpy(float)))
+        usual, swing = volume.rolling(5520).mean().to_numpy(), volume.rolling(5520).std().to_numpy()
+        self.x, self.closed, self.now, self.number = None, [], [], []
+        for m in STEPS:
+            k = chart_number(bars, m)
+            g, last = pd.DataFrame(dict(h=high, l=low, v=volume)).groupby(k), np.flatnonzero(np.r_[np.diff(k) > 0, True])
+            top, floor, rows = g.h.cummax().to_numpy(), g.l.cummin().to_numpy(), g.cumcount().to_numpy() + 1
+            before = np.r_[np.nan, lc[last]][k]  # close of the chart bar before
+            unit, span = vol * np.sqrt(m), top - floor
+            place = np.divide(2 * lc - top - floor, span, out=np.zeros_like(span), where=span > 0)
+            amount = (g.v.cumsum().to_numpy() / rows - usual) / swing
+            x = np.stack([(lc - before) / unit, span / unit, place, amount], 1)
+            x = np.c_[np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0).clip(-10, 10), np.minimum(rows / m, 1)].astype(np.float32)
+            done = x[last].copy()
+            done[:, 4] = 1
+            self.closed.append((torch.from_numpy(lc[last]).to(device), torch.from_numpy(done).to(device)))
+            self.now.append(torch.from_numpy(x).to(device))
+            self.number.append(torch.from_numpy(k).to(device))
+        self.back = torch.arange(length - 1, 0, -1, device=device)
+
+    def window(self, t, j):
+        """(batch, length, 6) for timeframe j, oldest first. The last bar is the one being formed at bar t."""
+        at = self.number[j][t][:, None] - self.back
+        level, x = self.closed[j]
+        level = (level[at] - self.level[t][:, None]).float() / (self.vol[t][:, None] * math.sqrt(STEPS[j]))
+        level = torch.cat([level, torch.zeros_like(level[:, :1])], 1)
+        return torch.cat([level.clamp(-30, 30)[..., None] / 4, torch.cat([x[at], self.now[j][t][:, None]], 1)], -1)
+
+
 class TwoAnswers(nn.Module):
     """The same kind of transformer in a chosen size, with one answer for one hour and one for four hours."""
 
     def __init__(self, features, how):
         super().__init__()
         width, layers, heads, dropout = how.get("width", WIDTH), how.get("layers", LAYERS), how.get("heads", HEADS), how["dropout"]
-        self.patch = nn.ModuleList(nn.Linear(PATCH * CHANNELS, width) for _ in STEPS)
-        self.place = nn.Parameter(torch.randn(1, len(STEPS) * (LENGTH // PATCH) + 2, width) * 0.02)
+        self.wide = PATCH * (CHANNELS + (how.get("chart") is not None))
+        self.patch = nn.ModuleList(nn.Linear(self.wide, width) for _ in STEPS)
+        self.place = nn.Parameter(torch.randn(1, len(STEPS) * ((how.get("chart") or LENGTH) // PATCH) + 2, width) * 0.02)
         self.start = nn.Parameter(torch.zeros(1, 1, width))
         self.known = nn.Sequential(nn.Linear(features, width), nn.GELU(), nn.Linear(width, width))
         layer = nn.TransformerEncoderLayer(width, heads, 4 * width, dropout, "gelu", batch_first=True, norm_first=True)
@@ -302,7 +356,7 @@ class TwoAnswers(nn.Module):
 
     def forward(self, windows, f):
         n = len(f)
-        parts = [p(w.reshape(n, -1, PATCH * CHANNELS)) for p, w in zip(self.patch, windows)]
+        parts = [p(w.reshape(n, -1, self.wide)) for p, w in zip(self.patch, windows)]
         z = torch.cat([self.start.expand(n, -1, -1), self.known(f)[:, None], *parts], 1) + self.place
         return self.out(self.body(z)[:, 0])
 
@@ -311,14 +365,24 @@ class TwoAnswers(nn.Module):
 # network with about seventeen times as many weights.
 TEN_YEARS = dict(ASKED=dict(dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True),
                  LARGE=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True, width=384, layers=8, heads=6, part=256))
+# Which bars and how many, compared before the ten-year run and judged on 2024-2025 only. `chart` is the number of chart bars per
+# timeframe, ROLLING_64 the earlier input. Everything else is CALM.
+WINDOW_SPLIT = ("2015-01-01", "2024-01-01", "2026-01-01")
+WINDOWS = dict(ROLLING_64={}, CHART_32=dict(chart=32), CHART_64=dict(chart=64), CHART_128=dict(chart=128, part=512), CHART_256=dict(chart=256, part=256))
+WINDOWS = {k: {**TEN_YEARS["CALM"], **v} for k, v in WINDOWS.items()}
+WINDOW_EPOCHS, WINDOW_PATIENCE = 15, 3
 TEN_EPOCHS, PATIENCE = 30, 5
 JOB_SECONDS = 3300  # the guard ends a job after one hour
 TEN_SPLIT = ("2015-01-01", "2026-01-01", "2026-04-01")  # training, validation and test begin
 
 
-def ten_split(bars):
+def bars_seen(bars, device, fit_end, how):
+    return ChartBars(bars, device, fit_end, how["chart"]) if how.get("chart") else BothWays(bars, device, fit_end)
+
+
+def ten_split(bars, split=TEN_SPLIT):
     """Rows for training 2015-2025, validation January-March 2026 and test April-June 2026, one purge apart."""
-    start, valid, test = (int((bars.time < day).sum()) for day in TEN_SPLIT)
+    start, valid, test = (int((bars.time < day).sum()) for day in split)
     return np.arange(max(start, FIRST), valid - model.PURGE_BARS), np.arange(valid, test - model.PURGE_BARS), np.arange(test, len(bars))
 
 
@@ -357,7 +421,7 @@ def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, p
 
     When the next pass would not end before `until`, everything needed to go on is returned instead, and given back as `saved`.
     """
-    device, how = market.level.device, TEN_YEARS[variant]
+    device, how = market.level.device, {**TEN_YEARS, **WINDOWS}[variant]
     torch.manual_seed(seed)
     net, kept = (TwoAnswers(market.f.shape[1], how).to(device) for _ in range(2))
     kept.load_state_dict(net.state_dict())
@@ -412,10 +476,14 @@ def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, p
 
 def ten_years(a, device, began):
     """The user's order of 27 December 2026: ten years, up to 30 passes with early stopping, nothing but gold's own prices."""
+    windows = a.kind == "windows"  # the comparison of inputs, which never sees 2026
+    how, passes = (WINDOWS if windows else TEN_YEARS)[a.variant], (WINDOW_EPOCHS, WINDOW_PATIENCE) if windows else (TEN_EPOCHS, PATIENCE)
     bars = run.load_tape()
-    fit, valid, test = ten_split(bars)
+    if windows:
+        bars = bars[bars.time < WINDOW_SPLIT[2]]
+    fit, valid, test = ten_split(bars, WINDOW_SPLIT if windows else TEN_SPLIT)
     torch.backends.cuda.matmul.allow_tf32 = True
-    sides, market = two_sides(bars), BothWays(bars, device, int(fit[-1]) + 1)
+    sides, market = two_sides(bars), bars_seen(bars, device, int(fit[-1]) + 1, how)
     print("loaded", round(time.time() - began), "rows", len(fit), len(valid), len(test), flush=True)
     if a.rehearse:
         fit = fit[::40]
@@ -423,7 +491,7 @@ def ten_years(a, device, began):
         a.resume = a.out_dir
         torch.save(fit_ten_years(market, sides, fit, valid, a.seed, a.variant, 2, 1, until=0), a.out_dir / "UNFINISHED.pt")
     saved = torch.load(a.resume / "UNFINISHED.pt", map_location="cpu", weights_only=True) if a.resume else None
-    done = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else ()), saved=saved, until=None if a.rehearse else began + JOB_SECONDS)
+    done = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else passes), saved=saved, until=None if a.rehearse else began + JOB_SECONDS)
     if a.rehearse:
         return
     if isinstance(done, dict):
@@ -434,7 +502,7 @@ def ten_years(a, device, began):
     torch.save(weights, a.out_dir / "WEIGHTS.pt")
     np.savez(a.out_dir / "VALID.npz", rows=valid, p=p)
     run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
-        plan=ten_years.__doc__, variant=a.variant, settings=TEN_YEARS[a.variant], seed=a.seed, split=TEN_SPLIT, passes=len(log), best_pass=best, log=log, test_read=False,
+        plan=ten_years.__doc__, variant=a.variant, settings=how, kind=a.kind, seed=a.seed, split=WINDOW_SPLIT if windows else TEN_SPLIT, passes=len(log), best_pass=best, log=log, test_read=False,
         source_sha256=run.sha(Path(__file__).read_bytes()), seconds=round(time.time() - began), peak_mib=torch.cuda.max_memory_reserved() >> 20), indent=1) + "\n").encode())
 
 
@@ -442,10 +510,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
-    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE")
+    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE. windows: see WINDOWS")
     parser.add_argument("--seed", type=int, choices=SEEDS, help="shared and ten_years")
     parser.add_argument("--resume", type=Path, help="shared: folder with the years already saved. ten_years: folder with UNFINISHED.pt")
     a = parser.parse_args()
@@ -454,6 +522,10 @@ def main():
     model.need(run.YEARS[0] <= first <= last <= run.YEARS[-1], "YEARS")
     if a.kind == "ten_years":
         model.need(a.variant in TEN_YEARS and a.seed in SEEDS and first == last == 2026, "TEN_YEARS_ARGUMENTS")
+        a.out_dir.mkdir(parents=True, exist_ok=False)
+        return ten_years(a, device, began)
+    if a.kind == "windows":
+        model.need(a.variant in WINDOWS and a.seed in SEEDS and (first, last) == (2024, 2025), "WINDOWS_ARGUMENTS")
         a.out_dir.mkdir(parents=True, exist_ok=False)
         return ten_years(a, device, began)
     a.out_dir.mkdir(parents=True, exist_ok=False)

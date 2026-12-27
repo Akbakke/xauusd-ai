@@ -3,7 +3,7 @@
 27. desember 2026. Brukerens ordre: tren transformer på ti år med 30 epoker og tidlig stopp,
 uten GC og lignende, 2015 til 2025, med validering og test i 2026.
 
-**Status:** kravet er låst. Trening og test gjenstår.
+**Status:** inngangene sammenlignes først. Endelig trening og test gjenstår. April–juni 2026 er ikke lest.
 
 ## Oppsett, låst før trening
 
@@ -27,3 +27,31 @@ uten GC og lignende, 2015 til 2025, med validering og test i 2026.
 Den forrige transformeren var best etter tre av tolv epoker og pugget etterpå. April–juni er
 bare tre måneder og er brukt til å måle andre modeller. Bestått åpner en prøve på senere
 priser, ikke handel.
+
+## Første trening, på rullende barer
+
+«M15», «H1», «H4» og «D1» var de siste 3, 12, 48 og 276 M5-barene, ikke barene på chartet.
+Tapet på januar–mars 2026 (myntkast er 0,6931):
+
+| Utgave | Startpunkt 1 | Startpunkt 2 | Best etter epoke |
+|---|---:|---:|---|
+| ASKED | 0,6845 | 0,6880 | 1 og 1 |
+| CALM | 0,6855 | 0,6874 | 5 og 1 |
+| LARGE | 0,6881 | ikke kjørt | 1, stoppet etter 4 |
+
+LARGE ble stoppet da brukeren valgte ekte chartbarer. Disse modellene testes ikke.
+
+[Kontrollene](../gx1/audit/ten_year_inputs_check_v1.py) regner inngang, fasit og oppdeling ut på
+nytt på ekte priser. Alt stemte. Men ASKED rangerte nesten like godt når barene ble spilt
+baklengs, 0,590 mot 0,595 over fire timer, og vanlig RSI på H1 ga 0,589. Den leser altså mest
+siste trend. Tallene bygger på tre måneder og er usikre.
+
+## Sammenligning av innganger, låst før trening
+
+Brukeren valgte ekte chartbarer: M15 og H1 følger klokka, H4 og D1 begynner kl. 17 i New York.
+Siste bar er den som er under dannelse. [Sammenligningen](../gx1/audit/window_comparison_v1.py)
+gjelder 32, 64, 128 og 256 barer per tidsramme, med de rullende barene ved siden av.
+
+- **Trening:** 2015–2023. **Dommer:** 2024–2025. Ingenting fra 2026 leses.
+- **Modell:** CALM, to startpunkter, høyst 15 epoker, stopp etter tre uten bedring.
+- **Valg:** lavest tap blant chartvinduene brukes i den endelige treningen på 2015–2025.
