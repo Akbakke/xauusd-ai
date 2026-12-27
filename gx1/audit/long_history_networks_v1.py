@@ -146,13 +146,13 @@ def fit_transformer(market, side, fit, score, seed, epochs=EPOCHS):
 class Encoder(nn.Module):
     """TS2Vec: linear input, latent masking, six dilated residual blocks. One network for all timeframes."""
 
-    def __init__(self, hidden=64, width=128, depth=6):
+    def __init__(self, hidden=64, width=128, depth=6, channels=None, dropout=0.0):
         super().__init__()
-        self.first, self.frame = nn.Linear(CHANNELS, hidden), nn.Embedding(len(STEPS), hidden)
+        self.first, self.frame = nn.Linear(channels or CHANNELS, hidden), nn.Embedding(len(STEPS), hidden)
         self.blocks = nn.ModuleList(nn.Sequential(nn.GELU(), nn.Conv1d(hidden, hidden, 3, dilation=2**i, padding=2**i),
                                                   nn.GELU(), nn.Conv1d(hidden, hidden, 3, dilation=2**i, padding=2**i))
                                     for i in range(depth))
-        self.last = nn.Conv1d(hidden, width, 1)
+        self.last, self.forget = nn.Conv1d(hidden, width, 1), nn.Dropout(dropout)
 
     def forward(self, x, j, mask=None):
         z = self.first(x)
@@ -161,7 +161,7 @@ class Encoder(nn.Module):
         z = (z + self.frame.weight[j]).transpose(1, 2)
         for block in self.blocks:
             z = z + block(z)
-        return self.last(z).transpose(1, 2)
+        return self.forget(self.last(z).transpose(1, 2))
 
 
 def contrast(a, b):
@@ -361,6 +361,34 @@ class TwoAnswers(nn.Module):
         return self.out(self.body(z)[:, 0])
 
 
+class DeepAnswers(nn.Module):
+    """TS2Vec reads every bar of the five charts, a transformer puts the charts together. Everything is taught together."""
+
+    def __init__(self, features, how):
+        super().__init__()
+        width, out = WIDTH, how["encoder"]["width"]
+        self.encoder = Encoder(**how["encoder"], channels=CHANNELS + 1)
+        self.join = nn.Linear(2 * out, width)
+        self.place = nn.Parameter(torch.randn(1, len(STEPS) * (how["chart"] // PATCH) + 2, width) * 0.02)
+        self.start = nn.Parameter(torch.zeros(1, 1, width))
+        self.known = nn.Sequential(nn.Linear(features, width), nn.GELU(), nn.Linear(width, width))
+        layer = nn.TransformerEncoderLayer(width, HEADS, 4 * width, how["dropout"], "gelu", batch_first=True, norm_first=True)
+        self.body = nn.TransformerEncoder(layer, how["layers"], enable_nested_tensor=False)
+        self.out = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 2))
+
+    def forward(self, windows, f):
+        parts = []
+        for j, w in enumerate(windows):  # the last and the strongest answer of every four bars
+            z = self.encoder(w, j).unflatten(1, (-1, PATCH))
+            parts.append(self.join(torch.cat([z[:, :, -1], z.amax(2)], -1)))
+        z = torch.cat([self.start.expand(len(f), -1, -1), self.known(f)[:, None], *parts], 1) + self.place
+        return self.out(self.body(z)[:, 0])
+
+
+def network(features, how):
+    return (DeepAnswers if "encoder" in how else TwoAnswers)(features, how)
+
+
 # ASKED is the earlier transformer. CALM also learns the market upside down, with more dropout and slower steps. LARGE is CALM in a
 # network with about seventeen times as many weights. All see 64 chart bars per timeframe, the choice of window_comparison_v1.
 TEN_YEARS = dict(ASKED=dict(chart=64, dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(chart=64, dropout=0.3, rate=1e-4, decay=0.2, flip=True),
@@ -370,6 +398,11 @@ TEN_YEARS = dict(ASKED=dict(chart=64, dropout=0.1, rate=3e-4, decay=0.05, flip=F
 WINDOW_SPLIT = ("2015-01-01", "2024-01-01", "2026-01-01")
 WINDOWS = dict(ROLLING_64=dict(chart=None), CHART_32=dict(chart=32), CHART_64=dict(chart=64), CHART_128=dict(chart=128, part=512), CHART_256=dict(chart=256, part=256))
 WINDOWS = {k: {**TEN_YEARS["CALM"], **v} for k, v in WINDOWS.items()}
+# TS2Vec on the winning chart bars, on the same rows and years as WINDOWS. TS_DEEP begins from an encoder taught for DEEP_PASSES
+# passes on bars without answers, TS_PLAIN is the same network without that. The encoder learns direction too, at a third of the rate.
+DEEP = {k: dict(chart=64, dropout=0.3, rate=1e-4, decay=0.2, flip=True, layers=4, part=512, slow_encoder=1 / 3 if k == "TS_DEEP" else 1.0,
+                encoder=dict(hidden=128, width=320, depth=7, dropout=0.1)) for k in ("TS_DEEP", "TS_PLAIN")}
+DEEP_PASSES, DEEP_BATCH, DEEP_RATE = 30, 256, 1e-3
 WINDOW_EPOCHS, WINDOW_PATIENCE = 15, 3
 TEN_EPOCHS, PATIENCE = 30, 5
 JOB_SECONDS = 3300  # the guard ends a job after one hour
@@ -416,17 +449,84 @@ def judged(p, sides):
     return float(np.mean(loss)), rank
 
 
-def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, patience=PATIENCE, saved=None, until=None):
+def teach_encoder(market, rows, seed, how, passes=DEEP_PASSES, saved=None, until=None):
+    """TS2Vec on chart bars without any answer. One pass is as many draws as there are rows, on each of the five charts, half of them upside down.
+
+    Two overlapping cuts of the same window with different bars hidden must be described alike, and unlike other windows and moments.
+    Stops at `until` like fit_ten_years. Returns the slow average of the weights and the log.
+    """
+    device = market.level.device
+    torch.manual_seed(seed)
+    net, kept = (Encoder(**how["encoder"], channels=CHANNELS + 1).to(device) for _ in range(2))
+    kept.load_state_dict(net.state_dict())
+    opt = torch.optim.AdamW(net.parameters(), lr=DEEP_RATE, weight_decay=0.01)
+    rows, order, near, log = torch.as_tensor(rows, device=device), torch.Generator(device).manual_seed(seed), torch.Generator().manual_seed(seed), []
+    steps, length, step = max(len(rows) // DEEP_BATCH, 1) * len(STEPS), how["chart"], 0
+    if saved is not None:
+        net.load_state_dict(saved["net"]), kept.load_state_dict(saved["kept"]), opt.load_state_dict(saved["opt"])
+        order.set_state(saved["order"]), near.set_state(saved["near"]), torch.set_rng_state(saved["rng"])
+        if device.type == "cuda":
+            torch.cuda.set_rng_state(saved["cuda"], device)
+        step, log = saved["step"], saved["log"]
+    for epoch in range(len(log) + 1, passes + 1):
+        if until is not None and log and time.time() + 1.1 * max(x["seconds"] for x in log) > until:
+            return dict(net=net.state_dict(), kept=kept.state_dict(), opt=opt.state_dict(), order=order.get_state(), near=near.get_state(), rng=torch.get_rng_state(),
+                        cuda=torch.cuda.get_rng_state(device) if device.type == "cuda" else torch.zeros(1), step=step, log=log)
+        net.train()
+        lost, began = [], time.time()
+        for i in range(steps):
+            j, step = i % len(STEPS), step + 1
+            for group in opt.param_groups:
+                group["lr"] = DEEP_RATE * min(1.0, step / WARMUP) * (0.05 + 0.95 * (1 + math.cos(math.pi * step / (steps * passes))) / 2)
+            t = rows[torch.randint(len(rows), (DEEP_BATCH,), generator=order, device=device)]
+            turn = torch.where(torch.rand(len(t), generator=order, device=device) < 0.5, 1.0, 0.0)[:, None, None]
+            x = market.window(t, j)
+            x = x * (turn * market.sign + 1 - turn)
+            size = int(torch.randint(8, length + 1, (), generator=near))
+            left = int(torch.randint(0, length - size + 1, (), generator=near))
+            a0, b1 = int(torch.randint(0, left + 1, (), generator=near)), int(torch.randint(left + size, length + 1, (), generator=near))
+            masks = [torch.rand(len(t), k, 1, device=device) < 0.5 for k in (left + size - a0, b1 - left)]
+            with half(device):
+                a, b = net(x[:, a0 : left + size], j, masks[0])[:, -size:], net(x[:, left:b1], j, masks[1])[:, :size]
+            loss = hierarchy(a.float(), b.float())
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
+            with torch.no_grad():
+                torch._foreach_lerp_(list(kept.parameters()), list(net.parameters()), 1 - min(AVERAGE, step / (step + 10)))
+            lost.append(loss.detach())
+        log.append(dict(epoch=epoch, loss=round(float(torch.stack(lost).mean()), 4), directions=directions(kept, market, rows), seconds=round(time.time() - began, 1)))
+        model.need(np.isfinite(log[-1]["loss"]), "FINITE_ENCODER")
+        print("done", log[-1], flush=True)
+    return {k: v.detach().cpu().clone() for k, v in kept.state_dict().items()}, log
+
+
+@torch.no_grad()
+def directions(net, market, rows):
+    """How many independent directions the last vector uses on each chart. Near one means the encoder has collapsed."""
+    net.eval()
+    out, t = [], rows[:: max(len(rows) // 2048, 1)]
+    for j in range(len(STEPS)):
+        v = torch.linalg.svdvals((z := net(market.window(t, j), j)[:, -1].float()) - z.mean(0)) ** 2
+        out.append(round(float(v.sum() ** 2 / (v**2).sum()), 1))
+    return out
+
+
+def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, patience=PATIENCE, saved=None, until=None, encoder=None):
     """Up to `epochs` passes. Stops when validation loss has not improved for `patience` passes and keeps the best.
 
     When the next pass would not end before `until`, everything needed to go on is returned instead, and given back as `saved`.
     """
-    device, how = market.level.device, {**TEN_YEARS, **WINDOWS}[variant]
+    device, how = market.level.device, {**TEN_YEARS, **WINDOWS, **DEEP}[variant]
     torch.manual_seed(seed)
-    net, kept = (TwoAnswers(market.f.shape[1], how).to(device) for _ in range(2))
+    net, kept = (network(market.f.shape[1], how).to(device) for _ in range(2))
+    if encoder is not None:
+        net.encoder.load_state_dict(encoder)
     kept.load_state_dict(net.state_dict())
-    slow, fast = [p for p in net.parameters() if p.ndim > 1], [p for p in net.parameters() if p.ndim <= 1]
-    opt = torch.optim.AdamW([dict(params=slow, weight_decay=how["decay"]), dict(params=fast, weight_decay=0.0)], lr=how["rate"])
+    groups = [dict(params=[p for k, p in net.named_parameters() if (p.ndim > 1) == big and k.startswith("encoder.") == inside], weight_decay=how["decay"] * big, scale=how.get("slow_encoder", 1.0) if inside else 1.0)
+              for inside in (False, True) for big in (True, False)]
+    opt = torch.optim.AdamW([g for g in groups if g["params"]], lr=how["rate"])
     fit = fit[(sides[fit] != 0).any(1)]
     rows, side = torch.as_tensor(fit, device=device), torch.as_tensor(sides[fit].astype(np.float32), device=device)
     order, step, log, best, state = torch.Generator(device).manual_seed(seed), 0, [], (np.inf, 0), None
@@ -445,7 +545,7 @@ def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, p
         for pick in torch.randperm(len(rows), generator=order, device=device).split(BATCH):
             step += 1
             for group in opt.param_groups:
-                group["lr"] = how["rate"] * min(1.0, step / WARMUP)
+                group["lr"] = how["rate"] * min(1.0, step / WARMUP) * group["scale"]
             flip = torch.rand(len(pick), generator=order, device=device) < (0.5 if how["flip"] else 0.0)
             truth = side[pick] * torch.where(flip, -1.0, 1.0)[:, None]
             on = (truth != 0).float()
@@ -476,8 +576,8 @@ def fit_ten_years(market, sides, fit, valid, seed, variant, epochs=TEN_EPOCHS, p
 
 def ten_years(a, device, began):
     """The user's order of 27 December 2026: ten years, up to 30 passes with early stopping, nothing but gold's own prices."""
-    windows = a.kind == "windows"  # the comparison of inputs, which never sees 2026
-    how, passes = (WINDOWS if windows else TEN_YEARS)[a.variant], (WINDOW_EPOCHS, WINDOW_PATIENCE) if windows else (TEN_EPOCHS, PATIENCE)
+    windows = a.kind != "ten_years"  # comparisons on 2024-2025, which never see 2026
+    how, passes = {**TEN_YEARS, **WINDOWS, **DEEP}[a.variant], (WINDOW_EPOCHS, WINDOW_PATIENCE) if windows else (TEN_EPOCHS, PATIENCE)
     bars = run.load_tape()
     if windows:
         bars = bars[bars.time < WINDOW_SPLIT[2]]
@@ -485,13 +585,29 @@ def ten_years(a, device, began):
     torch.backends.cuda.matmul.allow_tf32 = True
     sides, market = two_sides(bars), bars_seen(bars, device, int(fit[-1]) + 1, how)
     print("loaded", round(time.time() - began), "rows", len(fit), len(valid), len(test), flush=True)
+    if a.kind == "encoder":
+        rows = fit[::40] if a.rehearse else fit
+        saved = torch.load(a.resume / "UNFINISHED.pt", map_location="cpu", weights_only=True) if a.resume else None
+        done = teach_encoder(market, rows, a.seed, how, 2 if a.rehearse else DEEP_PASSES, saved, None if a.rehearse else began + JOB_SECONDS)
+        if a.rehearse:
+            return
+        if isinstance(done, dict):
+            torch.save(done, a.out_dir / "UNFINISHED.pt")
+            print("unfinished after pass", len(done["log"]), flush=True)
+            return
+        torch.save(done[0], a.out_dir / "WEIGHTS.pt")
+        run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
+            plan=teach_encoder.__doc__, settings=how, kind=a.kind, seed=a.seed, split=WINDOW_SPLIT, passes=DEEP_PASSES, log=done[1], test_read=False, source_sha256=run.sha(Path(__file__).read_bytes()),
+            seconds=round(time.time() - began), peak_mib=torch.cuda.max_memory_reserved() >> 20), indent=1) + "\n").encode())
+        return
+    encoder = torch.load(a.encoder / "WEIGHTS.pt", map_location="cpu", weights_only=True) if a.encoder else None
     if a.rehearse:
         fit = fit[::40]
     if a.rehearse:  # two short passes with a stop and a restart between them
         a.resume = a.out_dir
-        torch.save(fit_ten_years(market, sides, fit, valid, a.seed, a.variant, 2, 1, until=0), a.out_dir / "UNFINISHED.pt")
+        torch.save(fit_ten_years(market, sides, fit, valid, a.seed, a.variant, 2, 1, until=0, encoder=encoder), a.out_dir / "UNFINISHED.pt")
     saved = torch.load(a.resume / "UNFINISHED.pt", map_location="cpu", weights_only=True) if a.resume else None
-    done = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else passes), saved=saved, until=None if a.rehearse else began + JOB_SECONDS)
+    done = fit_ten_years(market, sides, fit, valid, a.seed, a.variant, *((2, 1) if a.rehearse else passes), saved=saved, until=None if a.rehearse else began + JOB_SECONDS, encoder=encoder)
     if a.rehearse:
         return
     if isinstance(done, dict):
@@ -502,7 +618,7 @@ def ten_years(a, device, began):
     torch.save(weights, a.out_dir / "WEIGHTS.pt")
     np.savez(a.out_dir / "VALID.npz", rows=valid, p=p)
     run.publish(a.out_dir / "RUN.json", (json.dumps(dict(
-        plan=ten_years.__doc__, variant=a.variant, settings=how, kind=a.kind, seed=a.seed, split=WINDOW_SPLIT if windows else TEN_SPLIT, passes=len(log), best_pass=best, log=log, test_read=False,
+        plan=ten_years.__doc__, variant=a.variant, settings=how, kind=a.kind, encoder=str(a.encoder), seed=a.seed, split=WINDOW_SPLIT if windows else TEN_SPLIT, passes=len(log), best_pass=best, log=log, test_read=False,
         source_sha256=run.sha(Path(__file__).read_bytes()), seconds=round(time.time() - began), peak_mib=torch.cuda.max_memory_reserved() >> 20), indent=1) + "\n").encode())
 
 
@@ -510,18 +626,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows", "encoder", "deep"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
     parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE. windows: see WINDOWS")
     parser.add_argument("--seed", type=int, choices=SEEDS, help="shared and ten_years")
     parser.add_argument("--resume", type=Path, help="shared: folder with the years already saved. ten_years: folder with UNFINISHED.pt")
+    parser.add_argument("--encoder", type=Path, help="deep: folder of a finished encoder, for TS_DEEP")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))
     model.need(run.YEARS[0] <= first <= last <= run.YEARS[-1], "YEARS")
     if a.kind == "ten_years":
         model.need(a.variant in TEN_YEARS and a.seed in SEEDS and first == last == 2026, "TEN_YEARS_ARGUMENTS")
+        a.out_dir.mkdir(parents=True, exist_ok=False)
+        return ten_years(a, device, began)
+    if a.kind in ("encoder", "deep"):
+        model.need(a.variant in DEEP and a.seed in SEEDS and (first, last) == (2024, 2025) and (a.encoder is not None) == (a.kind == "deep" and a.variant == "TS_DEEP"), "DEEP_ARGUMENTS")
         a.out_dir.mkdir(parents=True, exist_ok=False)
         return ten_years(a, device, began)
     if a.kind == "windows":

@@ -3,7 +3,7 @@
 27. desember 2026. Brukerens ordre: tren transformer på ti år med 30 epoker og tidlig stopp,
 uten GC og lignende, 2015 til 2025, med validering og test i 2026.
 
-**Status:** 64 chartbarer er valgt. Endelig trening og test gjenstår. April–juni 2026 er ikke lest.
+**Status:** ferdig. **Strøket** på april–juni 2026, lest én gang.
 
 ## Oppsett, låst før trening
 
@@ -76,3 +76,35 @@ barene baklengs ble evnen ikke lavere (0,558 mot 0,556 over fire timer, 3 547 ra
 bruker altså ikke rekkefølgen på barene. 2024–2025 stoppet også treningen, så tallene er litt for gode.
 
 Alle tre utgavene trenes nå på 2015–2025 med 64 chartbarer, 30 epoker og stopp etter fem uten bedring.
+
+## Endelig trening
+
+Tap og evne over fire timer på januar–mars 2026, snitt av to startpunkter:
+
+| Utgave | Tap | Evne 4 t | Best etter epoke |
+|---|---:|---:|---|
+| ASKED | 0,6823 | 0,594 | 2 og 1 |
+| CALM | 0,6856 | 0,582 | 1 og 5 |
+| LARGE | 0,6878 | 0,567 | 1 og 2 |
+
+CALM, startpunkt 2, ble stoppet av strømvakten etter epoke 5 på én måling på 210,58 W (grense
+210). Den ble kjørt på nytt fra start i `_002` med samme oppsett og ga de samme tallene.
+
+## Testen
+
+ASKED hadde lavest tap og ble testet. Snitt R er etter spread og finansiering.
+
+| April–juni 2026 | Evne | Treff, alle | Treff, sikreste | Handler | Snitt R | Tilfeldig R |
+|---|---:|---:|---|---:|---:|---:|
+| Transformer, 4 t | 0,500 | 48,2 % | 90,2 % av 123 [60,9, 97,5] | 19 | 0,15 | 0,20 |
+| Trærne, 4 t | 0,535 | 53,8 % | 76,1 % av 142 [56,7, 95,1] | 20 | -0,12 | -0,04 |
+| Transformer, 1 t | 0,519 | 51,4 % | 65,6 % av 209 [32,5, 85,2] | 47 | 0,19 | -0,01 |
+| Trærne, 1 t | 0,527 | 51,6 % | 58,8 % av 359 [45,1, 70,1] | 78 | 0,07 | 0,02 |
+
+**Strøket:** evnen over fire timer var 0,4997, altså myntkast, og kravet var over 0,5. Handlene ga
+mindre enn tilfeldige innganger. De sikreste varslene traff 90 %, men de 123 varslene er bare 15
+adskilte hendelser på 17 dager, og 30 % kom på én dag. Første varsel i hver hendelse traff 73 %.
+Det er for lite til å si noe sikkert, men stemmer med tidligere funn: modellen er best når den er
+sikker. Egen opptelling med ny fasit og egen rangering ga samme tall.
+
+Større nett hjalp ikke. Alle utgavene begynte å pugge etter få epoker.

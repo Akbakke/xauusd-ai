@@ -91,8 +91,12 @@ nettverket til WSL var klart. Samme videresending (172.30.224.1:38128 til 127.0.
 lagt inn på nytt med `netsh interface portproxy`, som i kontrollerens egen oppstart.
 Brukeren valgte så ekte chartbarer. Vinduer på 32, 64, 128 og 256 barer sammenlignes på 2024–2025
 med `--kind windows` og `window_comparison_v1`. 64 barer ble valgt, men 128, 256, rullende barer og
-trærne er like gode innenfor usikkerheten. 64 trenes på 2015–2025 (`TEN_YEARS_CHART_*`). Deretter én
-test med `ten_year_transformer_test_v1`. Inngangene kontrolleres med `ten_year_inputs_check_v1`.
+trærne er like gode innenfor usikkerheten. **Testen på april–juni 2026 er brukt og strøk:** evne 0,4997
+over fire timer (trærne 0,535). De sikreste traff 90 %, men det er bare 15 hendelser. Ikke test igjen.
+
+**Dyp TS2Vec, 27.12.** Brukerens ordre: dypere læring av TS2Vec, GC og andre modeller. Først TS2Vec
+etter [planen](docs/NATIVE_M5_DEEP_TS2VEC_V1.md) og `deep_ts2vec_v1`: `--kind encoder`, så `--kind deep`,
+bedømt med `deep_ts2vec_report_v1` på 2024–2025. Så GC i et nett som først har lært ti år med priser.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5

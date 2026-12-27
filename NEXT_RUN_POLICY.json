@@ -149540,7 +149540,7 @@
     }
   },
   "ten_year_transformer_v1": {
-    "status": "INPUT_CHOSEN_FINAL_TRAINING_TEST_NOT_READ",
+    "status": "TESTED_ONCE_FAILED",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: transformer on ten years, 30 epochs and early stopping, no futures, training 2015-2025, validation and test in 2026; then real chart bars, and the windows compared before the test",
@@ -149566,17 +149566,33 @@
       "chart_bars": 64,
       "epochs": 30,
       "patience": 5,
-      "runs": "/home/andre2/GX1_RUNS/TEN_YEARS_CHART_*"
+      "runs": "/home/andre2/GX1_RUNS/TEN_YEARS_CHART_*",
+      "commit": "b2793ab4f",
+      "guard_stop": "TEN_YEARS_CHART_CALM_2_20261227_001: one power reading 210.58 W, limit 210; taught again from the start in _002 with the same settings"
     },
     "test": {
       "module": "gx1.audit.ten_year_transformer_test_v1",
       "code": "eaf158bc22f0cbe4dbb8676359e004de8e5646b1c8ea61cb4c998fb1b5658bdf",
-      "runs_allowed": 1
+      "runs_allowed": 0,
+      "result": {
+        "verdict": "FAILED",
+        "chosen": "ASKED",
+        "auc": {
+          "TRANSFORMER|ONE_HOUR": 0.519,
+          "TRANSFORMER|FOUR_HOURS": 0.4997,
+          "TREES|ONE_HOUR": 0.5267,
+          "TREES|FOUR_HOURS": 0.5353
+        },
+        "evidence": {
+          "path": "/home/andre2/GX1_RUNS/TEN_YEARS_TEST_20261227_001/RESULT.json",
+          "sha256": "846fbf2a621a7f64e4056c664bdc77d29ac02542c5acc96214a889a2c010356b"
+        }
+      }
     },
     "host_restart": "DONE_2026-12-27_06:50",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md",
-      "sha256": "f163350ac5339807e9172b6cb937c86aacaf11c3977598c7e0d48cfd26558917"
+      "sha256": "b954ee38e0f78ca477f314a06b94017dcd9d1c79c2a9f2275a05d804ad1a2ca7"
     },
     "rolling_bars_run": {
       "code": "d3cf94c557e1cb14ef2269fd556cd2bf8a67393f3e60880003eef85bf1d0dac4",
@@ -149634,6 +149650,44 @@
         "path": "/home/andre2/GX1_RUNS/WINDOWS_COMPARED_20261227_001/RESULT.json",
         "sha256": "59e5ac9c3b28b31f0df01d0309771572514a4f74e0c518e22f4c9ecaa6547fe2"
       }
+    }
+  },
+  "deep_ts2vec_v1": {
+    "status": "LOCKED_NOT_TRAINED",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: TS2Vec, GC and larger or other models have not had deep training; test and adjust much more",
+    "training": {
+      "module": "gx1.audit.long_history_networks_v1",
+      "kinds": [
+        "encoder",
+        "deep"
+      ],
+      "versions": [
+        "TS_DEEP",
+        "TS_PLAIN"
+      ],
+      "seeds": [
+        1,
+        2
+      ],
+      "split": [
+        "2015-01-01",
+        "2024-01-01",
+        "2026-01-01"
+      ],
+      "encoder_passes": 30,
+      "passes": 15,
+      "patience": 3,
+      "code": "a034d74528d796d333a40fdbdea68ef0defc88eb55d1c9b2b608980188ce10c5"
+    },
+    "report": {
+      "module": "gx1.audit.deep_ts2vec_report_v1",
+      "code": "77f8402e1d4fa7f0793220241cea93d13fe87e9c144fb912b7a4ea3f2bbddd8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_DEEP_TS2VEC_V1.md",
+      "sha256": "5fce945063e1a4702d2249c5644c514d9c81eef92802086bb288cc85c210de0a"
     }
   }
 }
