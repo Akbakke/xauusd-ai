@@ -362,13 +362,13 @@ class TwoAnswers(nn.Module):
 
 
 # ASKED is the earlier transformer. CALM also learns the market upside down, with more dropout and slower steps. LARGE is CALM in a
-# network with about seventeen times as many weights.
-TEN_YEARS = dict(ASKED=dict(dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True),
-                 LARGE=dict(dropout=0.3, rate=1e-4, decay=0.2, flip=True, width=384, layers=8, heads=6, part=256))
+# network with about seventeen times as many weights. All see 64 chart bars per timeframe, the choice of window_comparison_v1.
+TEN_YEARS = dict(ASKED=dict(chart=64, dropout=0.1, rate=3e-4, decay=0.05, flip=False), CALM=dict(chart=64, dropout=0.3, rate=1e-4, decay=0.2, flip=True),
+                 LARGE=dict(chart=64, dropout=0.3, rate=1e-4, decay=0.2, flip=True, width=384, layers=8, heads=6, part=256))
 # Which bars and how many, compared before the ten-year run and judged on 2024-2025 only. `chart` is the number of chart bars per
 # timeframe, ROLLING_64 the earlier input. Everything else is CALM.
 WINDOW_SPLIT = ("2015-01-01", "2024-01-01", "2026-01-01")
-WINDOWS = dict(ROLLING_64={}, CHART_32=dict(chart=32), CHART_64=dict(chart=64), CHART_128=dict(chart=128, part=512), CHART_256=dict(chart=256, part=256))
+WINDOWS = dict(ROLLING_64=dict(chart=None), CHART_32=dict(chart=32), CHART_64=dict(chart=64), CHART_128=dict(chart=128, part=512), CHART_256=dict(chart=256, part=256))
 WINDOWS = {k: {**TEN_YEARS["CALM"], **v} for k, v in WINDOWS.items()}
 WINDOW_EPOCHS, WINDOW_PATIENCE = 15, 3
 TEN_EPOCHS, PATIENCE = 30, 5
@@ -398,7 +398,7 @@ def chances(net, market, rows, flip):
     net.eval()
     out = []
     with half(market.level.device):
-        for t in torch.as_tensor(rows, device=market.level.device).split(4096):
+        for t in torch.as_tensor(rows, device=market.level.device).split(4096 if market.level.device.type == "cuda" else 512):
             no = torch.zeros(len(t), dtype=torch.bool, device=t.device)
             p = torch.sigmoid(net(*market.view(t, no)).float())
             out.append((p + 1 - torch.sigmoid(net(*market.view(t, ~no)).float())) / 2 if flip else p)

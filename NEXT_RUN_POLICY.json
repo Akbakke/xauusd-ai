@@ -149540,7 +149540,7 @@
     }
   },
   "ten_year_transformer_v1": {
-    "status": "COMPARING_INPUTS_TEST_NOT_READ",
+    "status": "INPUT_CHOSEN_FINAL_TRAINING_TEST_NOT_READ",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: transformer on ten years, 30 epochs and early stopping, no futures, training 2015-2025, validation and test in 2026; then real chart bars, and the windows compared before the test",
@@ -149562,17 +149562,21 @@
         "2026-04-01",
         "2026-07-01"
       ],
-      "code": "acac0a7cb96abf84a85cb24a0f969eea7fc00ffb8de37f8ea6f6ab37eaf21fca"
+      "code": "53cca6e0476998b5d33dca369bc942b282db61247eda6718c220b78f2045e4a2",
+      "chart_bars": 64,
+      "epochs": 30,
+      "patience": 5,
+      "runs": "/home/andre2/GX1_RUNS/TEN_YEARS_CHART_*"
     },
     "test": {
       "module": "gx1.audit.ten_year_transformer_test_v1",
-      "code": "da3277b47c58e33be97258b0822801ac09ce30148058a5ff7aaa7b78d92a5510",
+      "code": "eaf158bc22f0cbe4dbb8676359e004de8e5646b1c8ea61cb4c998fb1b5658bdf",
       "runs_allowed": 1
     },
     "host_restart": "DONE_2026-12-27_06:50",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md",
-      "sha256": "ca0dd18696666a6150373bb8a67d2c78a492c4e68e673fff3abe76aebf44ebe3"
+      "sha256": "f163350ac5339807e9172b6cb937c86aacaf11c3977598c7e0d48cfd26558917"
     },
     "rolling_bars_run": {
       "code": "d3cf94c557e1cb14ef2269fd556cd2bf8a67393f3e60880003eef85bf1d0dac4",
@@ -149614,7 +149618,22 @@
       ],
       "rule": "lowest loss among chart windows",
       "code": "61a5cd43bbb583aeca54bac892f15f8f8ccf6728dab29c9ad072697cfa6ff5f1",
-      "checks": "153045256800979247e5b2fd10e9690f708722458f5f6413f809c38dbffe03e7"
+      "checks": "d0ed40f6c807943bb7d9abd0bc671d9daa4a0e3577cb6dbd7a9ce0c9edb1f8ec",
+      "training_code": "acac0a7cb96abf84a85cb24a0f969eea7fc00ffb8de37f8ea6f6ab37eaf21fca",
+      "commit": "a3a2353d9",
+      "chosen": "CHART_64",
+      "loss": {
+        "ROLLING_64": 0.69035,
+        "CHART_32": 0.69106,
+        "CHART_64": 0.69033,
+        "CHART_128": 0.69045,
+        "CHART_256": 0.69076,
+        "TREES": 0.6907
+      },
+      "evidence": {
+        "path": "/home/andre2/GX1_RUNS/WINDOWS_COMPARED_20261227_001/RESULT.json",
+        "sha256": "59e5ac9c3b28b31f0df01d0309771572514a4f74e0c518e22f4c9ecaa6547fe2"
+      }
     }
   }
 }

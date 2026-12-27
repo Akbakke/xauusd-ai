@@ -14,6 +14,7 @@ import pandas as pd
 import torch
 
 from gx1.audit import long_history_networks_v1 as nets
+from gx1.audit.ten_year_transformer_test_v1 import finished
 from gx1.audit import longer_horizon_study_v1 as horizons
 from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.models import native_m5_selective_direction_v2 as second
@@ -303,13 +304,13 @@ if PART == "FASIT":
     check("siste treningssvar er kjent før valideringen starter", fit[-1] + 48 < valid[0] and valid[-1] + 48 < test[0], f"{valid[0] - fit[-1] - 1} barer luft")
 
 if PART == "MODELL":
-    R = "/home/andre2/GX1_RUNS/TEN_YEARS_"
+    R = Path("/home/andre2/GX1_RUNS/TEN_YEARS_CHART")
     sides = nets.two_sides(bars)
-    market = nets.BothWays(bars, CPU, int(fit[-1]) + 1)
+    market = nets.bars_seen(bars, CPU, int(fit[-1]) + 1, nets.TEN_YEARS["CALM"])
     code = run.sha(Path(nets.__file__).read_bytes())
     P = {}
-    for v_ in ("ASKED_1", "CALM_1"):
-        F = Path(R + v_ + "_20261227_001")
+    for v_ in ("ASKED_1", "ASKED_2", "CALM_1", "CALM_2"):
+        F = finished(R, *v_.split("_"))
         note = json.loads((F / "RUN.json").read_text())
         z = np.load(F / "VALID.npz")
         P[v_] = z["p"]
@@ -318,7 +319,7 @@ if PART == "MODELL":
         check(f"{v_}: trent med koden som er låst, testen ikke lest", note["source_sha256"] == code and note["test_read"] is False)
         check(
             f"{v_}: beste epoke er valgt, stopp etter fem uten bedring",
-            note["best_pass"] == int(np.argmin(loss)) + 1 and len(loss) == note["best_pass"] + 5,
+            note["best_pass"] == int(np.argmin(loss)) + 1 and len(loss) == min(note["best_pass"] + 5, 30),
             f"epoke {note['best_pass']} av {len(loss)}",
         )
         check(f"{v_}: riktige valideringsrader", np.array_equal(z["rows"], valid))

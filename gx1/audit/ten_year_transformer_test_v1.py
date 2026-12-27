@@ -1,11 +1,13 @@
 """The transformer taught on 2015-2025, tested once on 2026. Gold's own M5 prices only. No orders.
 
-PLAN, fixed before any network was trained. The user, 27 December 2026: transformer on ten years, 30 epochs and early
+PLAN, fixed before any network was trained, and the bars before any of the final ones. The user, 27 December 2026: transformer on ten years, 30 epochs and early
 stopping, without futures and the like, training 2015 to 2025, validation and test in 2026.
 - Training 2015-2025. January to March 2026 stops the training and picks between three versions: ASKED, the earlier
   transformer, CALM, which also learns the market upside down with more dropout and slower steps, and LARGE, which is CALM
   with about seventeen times as many weights. LARGE was added before any training, after the user asked for a big one. Two
   seeds each, averaged. The version with the lowest validation loss is tested. April to June 2026 is read once, after that choice.
+- All see 64 real chart bars of M5, M15, H1, H4 and D1, the last one being formed. The user asked for chart bars and for the
+  windows to be compared first. window_comparison_v1 chose 64 on 2024-2025. Six runs on rolling bars are not used here.
 - Two questions: which side comes first, 0.75 H1 ATR within one hour or 1.5 within four hours. FOUR_HOURS decides, because
   the moves there are larger against the spread.
 - Compared with trees of version 2 taught on the same rows of 2015-2025.

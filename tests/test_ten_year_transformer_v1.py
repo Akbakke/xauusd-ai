@@ -43,8 +43,8 @@ def test_turned_view_is_the_view_of_a_turned_market():
 @pytest.mark.parametrize("variant", list(nets.TEN_YEARS))
 def test_learns_a_visible_signal_and_ignores_undecided_rows(monkeypatch, variant):
     monkeypatch.setattr(nets, "TEN_YEARS", {k: {**v, "rate": 3e-3, **(dict(width=48, layers=2, heads=2) if "width" in v else {})} for k, v in nets.TEN_YEARS.items()})
-    market = nets.BothWays(bars(9000), CPU, 6300)
-    side = np.where(market.x[0, :, 0].numpy() > 0, 1, -1)
+    market = nets.bars_seen(bars(9000), CPU, 6300, nets.TEN_YEARS[variant])
+    side = np.where(market.now[0][:, 0].numpy() > 0, 1, -1)
     sides = np.stack([side, side], 1)
     sides[::3, 0] = 0
     valid = np.arange(8300, 8800)
@@ -66,14 +66,14 @@ def test_a_step_in_parts_is_the_same_step(monkeypatch):
 
 
 def test_stops_early_on_noise():
-    market = nets.BothWays(bars(9000), CPU, 6300)
+    market = nets.bars_seen(bars(9000), CPU, 6300, nets.TEN_YEARS["ASKED"])
     sides = np.random.default_rng(1).choice([-1, 1], (9000, 2))
     *_, best, log = nets.fit_ten_years(market, sides, np.arange(5800, 6800), np.arange(8300, 8800), 1, "ASKED", 30, 2)
     assert len(log) == best + 2 < 30
 
 
 def test_a_stopped_training_goes_on_as_if_nothing_happened(tmp_path):
-    market = nets.BothWays(bars(9000), CPU, 6300)
+    market = nets.bars_seen(bars(9000), CPU, 6300, nets.TEN_YEARS["CALM"])
     sides = np.random.default_rng(1).choice([-1, 1], (9000, 2))
     args = market, sides, np.arange(5800, 6400), np.arange(8300, 8500), 1, "CALM", 3, 3
     whole = nets.fit_ten_years(*args)
@@ -137,6 +137,10 @@ def test_every_window_can_be_taught(monkeypatch, name):
     valid = np.arange(8300, 8700)
     weights, p, best, log = nets.fit_ten_years(market, sides, np.arange(5800, 8000), valid, 1, name, 3, 3)
     assert min(nets.judged(p, sides[valid])[1]) > 0.85
+
+
+def test_the_final_networks_see_the_window_that_won():
+    assert {v["chart"] for v in nets.TEN_YEARS.values()} == {64} and nets.WINDOWS["CHART_64"] == nets.TEN_YEARS["CALM"] and nets.WINDOWS["ROLLING_64"]["chart"] is None
 
 
 def test_windows_are_judged_before_2026():
