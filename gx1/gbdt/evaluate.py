@@ -47,7 +47,8 @@ def first_of_run(rows, call, length):
     out = np.zeros(len(rows), bool)
     for way in (1, -1):
         at = np.flatnonzero(call == way)
-        out[at[np.r_[np.inf, np.diff(rows[at])] > length]] = True
+        if len(at):
+            out[at[np.r_[np.inf, np.diff(rows[at])] > length]] = True
     return out
 
 

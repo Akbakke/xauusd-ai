@@ -349,6 +349,7 @@ def test_variants_change_what_they_say_and_locked_changes_nothing():
     base, trees, fields = Config(), {"lightgbm", "catboost"}, {"twins", "keep"}
     changed = {name: {k for k, v in variant(base, name).as_dict().items() if v != base.as_dict()[k]} for name in VARIANTS}
     assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields, MOVE_FADED={"overlap_weights", "most_rows", "answer"} | trees | fields,
+                           **{k: {"overlap_weights", "half_life_months", "most_rows", "answer", "others"} | trees | fields for k in ("MOVE_OTHERS", "MOVE_OTHERS_LATE")},
                            **{k: {"overlap_weights", "half_life_months", "most_rows"} | trees | fields | more for k, more in (("LIKE_TODAY", set()), ("END", {"answer"}), ("MOVE", {"answer"}))})
 
 
@@ -374,3 +375,48 @@ def test_a_length_of_time_todays_model_does_not_know_is_judged_without_it(tmp_pa
     far = dict(calls=9, over_drift_95=(0.01, 0.1), over_drift_month_95=(0.01, 0.1))
     page = dict(by=dict(year={y: good for y in range(11)}), periods={p: good for p in pipeline.PERIODS}, moved={p: far for p in pipeline.PERIODS})
     assert pipeline.verdict(page, None) == dict(FINDS_DIRECTION=True, MOVES_THAT_WAY=True, years_over_luck="11 of 11", BETTER_THAN_TODAY=False)
+
+
+def test_the_walk_uses_a_market_that_knows_and_gains_nothing_from_the_same_market_late(tmp_path, monkeypatch):
+    """The wind in gold is hidden from the 61 fields here, but the euro moves with it."""
+    pytest.importorskip("catboost")
+    from gx1.features import outside_markets_v1 as outside
+
+    rng, n = np.random.default_rng(6), 60000
+    wind = np.repeat(rng.choice([-0.4, 0.4], n // 24 + 1), 24)[:n]
+    close = 5000 + np.cumsum(np.r_[np.zeros(12), wind[:-12]] + rng.normal(0, 1, n))
+    open_ = np.r_[5000, close[:-1]]
+    bars = with_mid(tape(np.c_[open_, np.maximum(open_, close) + rng.random(n), np.minimum(open_, close) - rng.random(n), close]))
+    ends = outside.gold_hours(bars).index
+    noise = {k: pd.Series(np.cumsum(rng.normal(0, 1e-3, len(ends))), ends) for k in outside.MARKETS.values()}
+    hourly = wind[: len(ends) * 12].reshape(-1, 12).mean(1)
+    noise["EUR_USD"] = pd.Series(np.cumsum(hourly * 1e-2 + rng.normal(0, 1e-3, len(ends))), ends)
+    monkeypatch.setattr(outside, "load", lambda name: (noise[name], "sha"))
+    how = dict(answer="MOVE", overlap_weights=False, twins=1.01, keep=999)
+    right = {}
+    for when in ("", "NOW", "LATE"):
+        got, _ = small(tmp_path / (when or "none"), monkeypatch, bars, others=when, **how)
+        assert len(got["fields"]["1h"]) == (87 if when else 61)
+        right[when] = got["results"]["1h"]["BOTH"]["auc"]
+    assert right["NOW"] > max(right[""], right["LATE"]) + 0.03
+
+
+def test_other_markets_upside_down_are_the_turned_fields(monkeypatch):
+    from gx1.features import outside_markets_v1 as outside
+    from gx1.gbdt import data
+
+    bars, rng = with_mid(walk(20000)), np.random.default_rng(3)
+    ends = outside.gold_hours(bars).index
+    world = {k: pd.Series(np.cumsum(rng.normal(0, 1e-3, len(ends))), ends) for k in outside.MARKETS.values()}
+    monkeypatch.setattr(outside, "load", lambda name: (world[name], "sha"))
+    a = data.others(bars)
+    flipped = bars.assign(**{p: 4e6 / bars[q] for p, q in (("open", "open"), ("high", "low"), ("low", "high"), ("close", "close"))})
+    world.update({k: -s for k, s in world.items()})
+    pd.testing.assert_frame_equal(data.others(flipped), data.turned_others(a), atol=1e-3)
+    assert a.shape[1] == 26
+
+
+def test_first_calls_when_no_call_goes_one_way_or_none_at_all():
+    rows = np.arange(6)
+    assert evaluate.first_of_run(rows, np.array([0, 1, 1, 0, 0, 1]), 2).tolist() == [False, True, False, False, False, True]
+    assert not evaluate.first_of_run(rows, np.zeros(6, int), 2).any()

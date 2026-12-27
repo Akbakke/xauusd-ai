@@ -2,7 +2,7 @@
 
 27. desember 2026. Fortsetter [v4](NATIVE_M5_GBDT_V4.md). Bare retning, ingen handler. Priser til og med juni 2026.
 
-**Status:** planen er låst. Ikke kjørt.
+**Status:** kjørt 27.12. på brukte år og talt på nytt med egen kode uten avvik. Forkastet, MOVE beholdes. Fortsetter i [v6](NATIVE_M5_GBDT_V6.md).
 
 ## Hvorfor
 
@@ -22,3 +22,18 @@ like mye som i fjor. Tesen er at modellen slipper døde mønstre raskere når ga
 - FINDS_DIRECTION og MOVES_THAT_WAY som før må også være ja. Ellers beholdes MOVE.
 
 2022–2026 er sett på mange ganger, og tesen er laget etter å ha sett dem. Bestått er et spor, ikke et bevis.
+
+## Resultat
+
+De 10 % sikreste, alle varsler, etter hvor prisen endte.
+
+| Tid | Utgave | Riktig %, alle år | 2022–2026H1 | Fordel mot MOVE i 2022–2026H1, poeng [97,5 %] |
+|---|---|---:|---:|---|
+| 1 time | MOVE | 55,7 | 54,2 | |
+| 1 time | MOVE_FADED | 54,6 | 53,6 | −0,9 [−2,5, 0,7] |
+| 2 timer | MOVE | 54,8 | 53,8 | |
+| 2 timer | MOVE_FADED | 53,8 | 52,3 | −1,2 [−3,9, 1,4] |
+
+- BETTER_LATELY: nei på begge tider. På 2 timer faller også FINDS_DIRECTION og MOVES_THAT_WAY.
+- Retningen på forskjellen er den samme på 10, 5 og 2 %. Tesen er forkastet: mye historie er bedre enn fersk historie.
+- Mønsteret før dagspausen ble heller ikke sluppet raskere: 55,1 % fra 2024, mot 55,2 % for MOVE.

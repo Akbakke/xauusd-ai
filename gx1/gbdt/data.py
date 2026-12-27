@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 
+from gx1.features import outside_markets_v1 as outside
 from gx1.models import native_m5_selective_direction_v1 as first
 from gx1.models import native_m5_selective_direction_v2 as second
 from gx1.scripts import run_selective_direction_v1 as run
@@ -29,6 +30,16 @@ def fields(bars):
 def turned(x):
     """The same moments with the market upside down."""
     return second.turned(x)
+
+
+def others(bars, late=False):
+    """Euro, yen, ten-year notes, silver and S&P 500, each hour only after it has ended. `late` shifts them 28 days."""
+    return outside.fields(bars, {k: outside.load(v)[0] for k, v in outside.MARKETS.items()}, pd.Timedelta("28D") if late else None)
+
+
+def turned_others(x):
+    """Every one of them is a move, except the age of the newest hour."""
+    return (-x).assign(hour_age=x.hour_age)
 
 
 def atr(bars):

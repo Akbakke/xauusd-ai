@@ -175,9 +175,13 @@ def verdict(page, versus):
 def walk(cfg, workers, out, benchmark=today):
     began, bars = time.time(), data.load(cfg.end)
     x, atr = data.fields(bars), data.atr(bars)
+    z = data.turned(x)
+    if cfg.others:
+        more = data.others(bars, cfg.others == "LATE")
+        x, z = pd.concat([x, more], axis=1), pd.concat([z, data.turned_others(more)], axis=1)
     answers, names = {h: labels.direction(bars, atr, how, cfg.answer) for h, how in cfg.horizons.items()}, list(x.columns)
     days = (bars.time - pd.Timestamp("2010-01-04", tz="UTC")).dt.total_seconds().to_numpy() / 86400
-    _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=data.turned(x).to_numpy(np.float32), names=names, answers=answers, weights={h: labels.weights(a, cfg) for h, a in answers.items()})
+    _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=z.to_numpy(np.float32), names=names, answers=answers, weights={h: labels.weights(a, cfg) for h, a in answers.items()})
     folds = list(purged_walk_forward(bars.time, cfg, WARMUP))
     told, notes = {h: [] for h in cfg.horizons}, []
     with seated(workers) as pool:

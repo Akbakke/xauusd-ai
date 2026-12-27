@@ -17,6 +17,7 @@ class Config:
     horizons: dict = field(default_factory=lambda: {h: HORIZONS[h] for h in ("1h", "4h")})
 
     answer: str = "FIRST"  # FIRST: the side reached first, quiet moments left out. END: where time ran out, every moment. MOVE: END, weighed by the size of the move
+    others: str = ""  # NOW: the 61 fields and 26 from five other markets. LATE: the same 26 delayed 28 days, a control that knows nothing new
     # Purged walk-forward, in months
     first_test: str = "2016-01-01"
     end: str = "2026-07-01"  # prices from this day are sealed
@@ -58,8 +59,9 @@ def variant(cfg, name):
     like = dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000)
     change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_FIELDS=fields, ALL_THREE=dict(**even, **deeper, **fields),
                   LIKE_TODAY=like, END=dict(**like, answer="END"), MOVE=dict(**like, answer="MOVE"),
-                  MOVE_FADED=dict(like, answer="MOVE", half_life_months=cfg.half_life_months))
+                  MOVE_FADED=dict(like, answer="MOVE", half_life_months=cfg.half_life_months),
+                  **{name: dict(like, answer="MOVE", keep=999, others=when) for name, when in (("MOVE_OTHERS", "NOW"), ("MOVE_OTHERS_LATE", "LATE"))})
     return replace(cfg, **change[name])
 
 
-VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE", "MOVE_FADED")
+VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE", "MOVE_FADED", "MOVE_OTHERS", "MOVE_OTHERS_LATE")
