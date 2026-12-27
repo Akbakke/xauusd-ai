@@ -103,9 +103,10 @@ ATR-skalert fasit, renset walk-forward og SHAP. Først bare markedsretning, hand
 [v1](docs/NATIVE_M5_GBDT_V1.md) og [v2](docs/NATIVE_M5_GBDT_V2.md) er kjørt. **Viktig:** treff på 61–62 % for den
 selektive modellen gjelder bare varsler der en side nås, rundt 28 %. Over alle varsler er treffet 49–50 % etter hvor
 prisen endte. Oppgi alltid begge tall. I [v3](docs/NATIVE_M5_GBDT_V3.md) teller hvert øyeblikk: **MOVE på én time besto alle
-tre kravene** på brukte år, 55,7 % av alle varsler på 10 %-nivået, svakere etter 2021. Fire timer besto ikke. Nå gjelder
-[v4](docs/NATIVE_M5_GBDT_V4.md) og `gbdt_v4`: samme oppskrift på 30 minutter og 2 timer. Bare markedsretning til den er
-god nok. `trades.py` er lagt til side.
+tre kravene** på brukte år, 55,7 % av alle varsler på 10 %-nivået, svakere etter 2021. I
+[v4](docs/NATIVE_M5_GBDT_V4.md) besto også 2 timer (54,8 %). 30 minutter og 4 timer besto ikke. Det sterkeste mønsteret,
+timen før dagspausen, har falt fra rundt 70 % til 54 % i 2025. Nå gjelder [v5](docs/NATIVE_M5_GBDT_V5.md) og `gbdt_v5`:
+nyere år teller mer. Bare markedsretning til den er god nok. `trades.py` er lagt til side.
 CatBoost 1.2.10 ligger i `/home/andre2/pylibs/catboost`, utenfor `.venv`. `gx1/gbdt/models.py` finner den selv.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,

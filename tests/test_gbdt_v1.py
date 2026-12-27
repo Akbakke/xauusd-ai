@@ -348,7 +348,7 @@ def test_variants_change_what_they_say_and_locked_changes_nothing():
 
     base, trees, fields = Config(), {"lightgbm", "catboost"}, {"twins", "keep"}
     changed = {name: {k for k, v in variant(base, name).as_dict().items() if v != base.as_dict()[k]} for name in VARIANTS}
-    assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields,
+    assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields, MOVE_FADED={"overlap_weights", "most_rows", "answer"} | trees | fields,
                            **{k: {"overlap_weights", "half_life_months", "most_rows"} | trees | fields | more for k, more in (("LIKE_TODAY", set()), ("END", {"answer"}), ("MOVE", {"answer"}))})
 
 

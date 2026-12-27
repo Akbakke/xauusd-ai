@@ -57,8 +57,9 @@ def variant(cfg, name):
     fields, even = dict(twins=1.01, keep=61), dict(overlap_weights=False)
     like = dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000)
     change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_FIELDS=fields, ALL_THREE=dict(**even, **deeper, **fields),
-                  LIKE_TODAY=like, END=dict(**like, answer="END"), MOVE=dict(**like, answer="MOVE"))
+                  LIKE_TODAY=like, END=dict(**like, answer="END"), MOVE=dict(**like, answer="MOVE"),
+                  MOVE_FADED=dict(like, answer="MOVE", half_life_months=cfg.half_life_months))
     return replace(cfg, **change[name])
 
 
-VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE")
+VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE", "MOVE_FADED")

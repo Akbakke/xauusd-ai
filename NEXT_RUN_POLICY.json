@@ -150012,7 +150012,7 @@
     "finding": "MOVE at 1h meets all three demands on reused years, weaker after 2021. 4h does not. END is right more often but wrong on the largest moves. Not proven on new prices"
   },
   "gbdt_v4": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_REUSED_DEV_MOVE_2H_PASSED",
     "TEST_authorized": false,
     "execution_authorized": false,
     "operator_decision": "2026-12-27: direction only, no trades",
@@ -150042,7 +150042,63 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V4.md",
-      "sha256": "e792e51f39def2ea8da4cac0231e172cb044bae97170ef525eb417f8940027c3"
+      "sha256": "302fc45815403e73b998b9cd218cac41ad8403d16bf8a9b438b95b4d810e2322"
+    },
+    "source_commit": "dfe24afbb",
+    "evidence": {
+      "MOVE": {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V4_0M_MOVE_20261227_001/RESULT.json",
+        "sha256": "d31b5adbf306e1fd0968cfe28838db329a4b0849c4496b8e4c57779dc7215933",
+        "verdict": {
+          "30m": {
+            "FINDS_DIRECTION": true,
+            "MOVES_THAT_WAY": false,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          },
+          "2h": {
+            "FINDS_DIRECTION": true,
+            "MOVES_THAT_WAY": true,
+            "years_over_luck": "11 of 11",
+            "BETTER_THAN_TODAY": false
+          }
+        }
+      }
+    },
+    "finding": "2h meets both demands, 30m finds direction but no move after 2021. The strongest pattern, the hour before the daily break, fell from about 70 percent to 54 in 2025. Not proven on new prices"
+  },
+  "gbdt_v5": {
+    "status": "LOCKED_NOT_RUN",
+    "TEST_authorized": false,
+    "execution_authorized": false,
+    "operator_decision": "2026-12-27: direction only, no trades",
+    "module": "gx1.gbdt.pipeline",
+    "train_months": [
+      0
+    ],
+    "variants": [
+      "MOVE_FADED"
+    ],
+    "horizons": [
+      "1h",
+      "2h"
+    ],
+    "prices_before": "2026-07-01",
+    "source": {
+      "__init__.py": "3d560b675aebff24c8b9ca8b1974bad88f00e3f780f1b7d249baab5360bbe64e",
+      "config.py": "b261652da6057dda1d55dc69a903f70e0dbef556c5420f444d21e0e476d5403e",
+      "data.py": "737e30dc9d9d5529cd74fa54df3fdc0b916a4ea7a0aafd6c73adfdba89e17355",
+      "evaluate.py": "5638d293955ba9c0bbac9f575fe7febf14020d89655b2b6a115b5e929e2243ba",
+      "importance.py": "1ce3089b15ed2a63f79236eb429c4d345d5bd8df7e800c03925dd0b9e1f9276b",
+      "labels.py": "9b184ae2c7f49d78460318d1101de713367a2885e0185891aaf9a053b07e6ab7",
+      "models.py": "19722f967b26fac40e193ed288e8493165a9e3bcdfc00c95e67757815f3b48a4",
+      "pipeline.py": "dd6bcd4473fc0d8b5d4545646c7f68125d380ae008f571f0dd62f5ad899848af",
+      "splits.py": "e46e93c425e36d90ba95a80a2b9369176956a9e3198ca0cf5203d9953f611cf6",
+      "trades.py": "fd6bfd7eef31072ae2e68d2323889190eca1c67f6a556e199fedf3b11e3c6b8f"
+    },
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V5.md",
+      "sha256": "454655c7debf4e748befb04d3efc788e4b27cd5da58d0c01564c8bb11db06988"
     }
   }
 }
