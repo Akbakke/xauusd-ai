@@ -83,6 +83,12 @@ Ikke godkjent for handel. Ikke juster på perioden. Ingen ordre, paper eller kon
 **Andre prøve strøk også 27.12.**, 10. oktober til jul: −2,3 %, og den strengere utgaven −1,4 %.
 Prognosene traff 49 %. Boten er lagt bort og skal ikke justeres mer.
 
+**Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
+chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
+og 20 dager (`ENTRY_DIRECTION_SWING_D1_20261011_015`) ga lavere Sharpe enn å eie gull i alle fire
+oppsett, −0,24 til −0,33, usikkert. Intet oppsett er godt nok til handel. Et nytt forsøk
+trenger en ny type data eller priser etter jul 2026, med krav låst først.
+
 **Ordrebok 26.12.** Se [resultatet](docs/NATIVE_M5_ORDER_BOOK_V1.md) og
 `order_book_v1`. Ordreflyten i GC forklarer minuttet den skjer i, men ikke det
 neste. Ingen av seks tester slo dagens modell på retning i spot.
