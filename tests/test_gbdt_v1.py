@@ -1,6 +1,9 @@
 """Boosted trees: honest answers, nothing from the future, brakes that work, and direction judged against luck. The parked trades too."""
 
 from dataclasses import replace
+import os
+import threading
+import time
 
 import numpy as np
 import pandas as pd
@@ -136,6 +139,14 @@ def test_models_find_a_planted_signal_give_true_shap_and_true_probabilities(kind
     score = m.score(x)
     s = m.shap(x)
     assert s.shape == x.shape
+    threads = []
+    watch = threading.Thread(target=lambda: [threads.append(len(os.listdir("/proc/self/task"))) or time.sleep(0.0005) for _ in range(400)])
+    before = len(os.listdir("/proc/self/task"))
+    watch.start()
+    for _ in range(20):
+        m.score(x), m.shap(x[:500])
+    watch.join()
+    assert max(threads) <= before + 3  # the guarded runner allows 64 threads for all workers together
     np.testing.assert_allclose(np.ptp(score - s.sum(1)), 0, atol=1e-4)  # SHAP adds up to the forecast, apart from one constant
     p = Slope().fit(m.score(sample(6000, 4)[0]), sample(6000, 4)[1], w).chance_up(score)
     top = p > np.quantile(p, 0.9)

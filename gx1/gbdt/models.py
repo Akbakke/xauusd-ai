@@ -37,14 +37,14 @@ class Trees:
     def score(self, x):
         if self.kind == "LIGHTGBM":
             return self.model.booster_.predict(x, raw_score=True, num_iteration=self.rounds, num_threads=1)
-        return self.model.predict(x, prediction_type="RawFormulaVal")
+        return self.model.predict(x, prediction_type="RawFormulaVal", thread_count=1)
 
     def shap(self, x):
         if self.kind == "LIGHTGBM":
             return self.model.booster_.predict(x, pred_contrib=True, num_iteration=self.rounds, num_threads=1)[:, :-1]
         import catboost
 
-        return self.model.get_feature_importance(catboost.Pool(x), type="ShapValues")[:, :-1]
+        return self.model.get_feature_importance(catboost.Pool(x), type="ShapValues", thread_count=1)[:, :-1]
 
 
 class Slope:
