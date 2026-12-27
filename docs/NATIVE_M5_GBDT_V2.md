@@ -39,7 +39,8 @@ tre med alt siden 2010, 150 000 rader og uten tidsvekt. En vinner her er en ny h
 ## Resultat
 
 Prosent riktig blant de 10 % sikreste, snittet av de to. «Avgjort» er varsler der en side ble nådd. «Alle» er alle
-varsler, etter hvor prisen endte.
+varsler: siden som ble nådd, eller hvor prisen endte når ingen ble nådd. Bare etter hvor prisen endte er TODAY 49,5 %
+på én time og 48,6 % på fire.
 
 | Utgave, måneder | 1 t avgjort | 1 t alle | 4 t avgjort | 4 t alle |
 |---|---:|---:|---:|---:|
@@ -57,4 +58,4 @@ Kravet: 24 måneder 1h: FINDS_DIRECTION ja, BETTER_THAN_TODAY nei; 24 måneder 4
 - Vekten for overlapp kostet mest. Uten den, med dypere trær, alle felt og alle år er trærne på høyde med TODAY.
 - Feltvalget hjalp ikke: alle 61 felt var like godt eller litt bedre enn 18.
 - **Kolonnen «alle» endrer bildet.** Bare 28–45 % av varslene blir avgjort, og det kan ingen vite på forhånd.
-  Over alle varsler endte prisen riktig vei omtrent halvparten av gangene eller sjeldnere, også for TODAY.
+  Over alle varsler er treffet omtrent halvparten eller lavere, også for TODAY.
