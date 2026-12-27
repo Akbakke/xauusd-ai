@@ -3,9 +3,9 @@
 26. desember 2026. Brukerens ordre: gå gjennom hele prosjektet, prøv det som kan
 forbedre det, og finn et oppsett som er godt nok til å ta handler.
 
-**Konklusjon.** Boten er **ikke godkjent for handel**. Den besto kravene på gamle priser,
-men strøk på nye priser fra 1. juli til 9. oktober 2026: −4,2 % på kontoen, og dommen etter
-det låste kravet er «ødelagt». Den ene tillatte prøven er brukt. Ingen ordre er sendt.
+**Konklusjon.** Boten er **lagt bort og ikke godkjent for handel**. Den besto kravene på gamle
+priser, men strøk på nye priser to ganger: −4,2 % fra 1. juli til 9. oktober 2026 og −2,3 % fra
+10. oktober til jul. Den strengere utgaven strøk også. Ingen ordre er sendt.
 
 ## Hva gjennomgangen viste
 
@@ -187,3 +187,29 @@ Brukeren sa ja 27. desember 2026 til å hente OANDA-priser for de elleve markede
   etter en prøve som strøk.
 - Elleve uker er kort. En like god bot som før ville tapt i omtrent én av fire slike perioder.
 - Prisene fra juli til oktober brukes bare som historikk for indikatorene.
+
+### Resultat: begge strøk
+
+Kjørt én gang 27. desember 2026. Bevis: `GX1_RUNS/PANEL_BOT_SECOND_TEST_20261227_001`.
+
+| | Tre spreader | Fire spreader |
+|---|---|---|
+| Gevinst, risikoenheter | −6,1 | −3,6 |
+| Konto | −2,3 % | −1,4 % |
+| Bedre enn flyttede kopier | 52,8 % | 61,9 % |
+| Handler | 468 | 363 |
+| Sammen med første prøve | −17,0 | ikke målt |
+
+- **Prognosene så ikke retningen.** 49,2 % pekte riktig vei tolv timer fram, og 50,7 % av de
+  sikreste. Sammenhengen med utfallet var −0,014.
+- I første prøve var salg svakest, i denne var kjøp svakest. Det finnes altså ingen side som bare
+  kan fjernes. Olje og kobber tapte mest, gull og yen ga pluss. Det er sett etterpå og er ikke et nytt oppsett.
+- Fordelen var tynn også på gamle priser. Halvår for halvår i 2016–2026 traff alle prognosene
+  50,5–52,8 %, og de sikreste 50,5–58,1 %.
+- Så svak sammenheng over 25 uker ville kommet i omtrent 5 % av tilfellene hvis boten var like god som i
+  2022–2026H1. Enten har markedet endret seg, eller så var gevinsten på gamle priser delvis flaks.
+- Egen opptelling handel for handel med bud og salg ga −5,2 og −2,7 før finansiering, mot −6,1 og
+  −3,6 etter. Statsrenten hadde ikke priser etter 4. desember, men boten handlet den ikke.
+
+**Følge, låst på forhånd:** disse trærne justeres ikke mer. Prisene fram til jul 2026 er brukt
+for denne boten.

@@ -149349,7 +149349,7 @@
     ]
   },
   "panel_bot_v1": {
-    "status": "FAILED_SEALED_CHECK",
+    "status": "LAID_ASIDE_FAILED_TWO_CHECKS",
     "TEST_authorized": false,
     "execution_authorized": false,
     "broker_access_authorized": false,
@@ -149363,7 +149363,7 @@
         "2013-2015"
       ],
       "financing_rate": "ASSUMED",
-      "next": "SECOND_AND_LAST_CHECK_LOCKED",
+      "next": "NONE_NO_FURTHER_TUNING_OF_THESE_TREES",
       "readiness": "PASSED_LOCKED_STRESS_RULE",
       "main_risk": "SPREAD",
       "stop_if": {
@@ -149374,7 +149374,7 @@
     },
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/PANEL_BOT_V1.md",
-      "sha256": "c4204c81adde3d7c8afd07b497f51425eb3872ab05c330e8d19e56ca17ad558e"
+      "sha256": "8356eb1e344d6b0dcf2cf49f8a8f67c42e301333bdecd5f34faeff8955eb81cf"
     },
     "manifest": {
       "path": "/home/andre2/GX1_RUNS/PANEL_BOT_V1_20261226/MANIFEST.json",
@@ -149432,6 +149432,26 @@
       {
         "path": "/home/andre2/GX1_RUNS/PANEL_BOT_TEST_20261226_002/POSITIONS.npz",
         "sha256": "b39f74e6e128f9ff130be33762c83a121b5c46386f74fc5e60bb3174dd805530"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SECOND_TEST_20261227_001/RESULT.json",
+        "sha256": "fa81698bcfafbafb0f508f30918b961972cda27c5410d285ec8924c6dc8c1895"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SECOND_TEST_20261227_001/DAILY_THREE.csv",
+        "sha256": "2a3c584b8c502634117f01b06e37b12c7a8ef36929caceda150d565d0eda9575"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SECOND_TEST_20261227_001/DAILY_FOUR.csv",
+        "sha256": "33a8800efdfcebcb07bb0587db5d5cbab0676491b3534861be0da7e619f9b92a"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/PANEL_BOT_SECOND_TEST_20261227_001/POSITIONS.npz",
+        "sha256": "3122655fa35f888971fbe6017677ffb933e9484f6ddbdbba8665a0bd294157f7"
+      },
+      {
+        "path": "/home/andre2/GX1_DATA/research/OANDA_PANEL_PRICES_20261227/RECEIPT.json",
+        "sha256": "8cdaf2cc0968cfb34db822727cf5c33a848c076f67d727eaa75361a92a9d3e3b"
       }
     ],
     "sealed_run": {
@@ -149474,7 +149494,7 @@
       }
     },
     "second_run": {
-      "status": "AUTHORIZED_NOT_RUN",
+      "status": "CONSUMED",
       "operator_decision": "2026-12-27: yes to fetching OANDA prices for the eleven markets from 10 October 2026 until today, read only",
       "period": [
         "2026-10-10",
@@ -149489,7 +149509,34 @@
         "THREE",
         "FOUR"
       ],
-      "prices_seen_before_lock": false
+      "prices_seen_before_lock": false,
+      "runs_left": 0,
+      "consumed_on": "2026-12-27",
+      "prices_receipt": {
+        "path": "/home/andre2/GX1_DATA/research/OANDA_PANEL_PRICES_20261227/RECEIPT.json",
+        "sha256": "8cdaf2cc0968cfb34db822727cf5c33a848c076f67d727eaa75361a92a9d3e3b"
+      },
+      "right_way_percent": {
+        "all": 49.2,
+        "surest_tenth": 50.7
+      },
+      "link": -0.0142,
+      "result": {
+        "THREE": {
+          "verdict": "FAILED",
+          "gain": -6.08,
+          "with_first_check": -16.98,
+          "beats_moved_percent": 52.8,
+          "account_percent": -2.32
+        },
+        "FOUR": {
+          "verdict": "FAILED",
+          "gain": -3.61,
+          "with_first_check": null,
+          "beats_moved_percent": 61.9,
+          "account_percent": -1.38
+        }
+      }
     }
   }
 }
