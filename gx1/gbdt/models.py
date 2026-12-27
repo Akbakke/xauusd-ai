@@ -1,8 +1,15 @@
 """LightGBM and CatBoost with small trees and strong brakes, and probabilities put right on later data."""
 
+from pathlib import Path
+import sys
+
 import numpy as np
 from scipy.optimize import minimize_scalar
 from scipy.special import expit
+
+CATBOOST = Path("/home/andre2/pylibs/catboost")  # version 1.2.10, kept apart from the project environment and searched last
+if CATBOOST.is_dir() and str(CATBOOST) not in sys.path:
+    sys.path.append(str(CATBOOST))
 
 
 class Trees:
