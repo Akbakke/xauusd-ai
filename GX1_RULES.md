@@ -1063,7 +1063,7 @@ Operatørunntak 27.12.2026, nummer to: brukerens ja åpner ett uttrekk av lukked
 practice, 01.09.–24.12.2026, etter manifestet `configs/research/OANDA_GOLD_M5_20261227_001.json` med
 `gx1/scripts/fetch_gold_m5_v1.py`, og én kjøring av `gx1/audit/gbdt_sealed_test_v1.py` på 01.07.–24.12.2026.
 Ingen kontolesing, justering av modellen, ny kjøring, ordre eller pengebruk. For alle andre modeller består
-seglet. Status står i `gbdt_v7.sealed_run`.
+seglet. Uttrekk og kjøring er konsumert 27.12.2026 og gjenåpnes ikke.
 
 Operatørunntak05.11.2026: «Ja, kjør plan 003 én gang» åpner bare `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_003.json`, SHA256 `197f1cf0bf330109989b471af8b60e4a5937a3b0ce3339da39053cb0c1c68de4`: én M5-kilde-/ATR-observasjon med høyst tre M5- og ett M1-candle-GET fra OANDA practice XAU_USD. Uendret 35 dagers oppvarming, ATR på fem TF, capped audit 2 GiB/512 MiB og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/ordreoppslag, modell, target/TEST, handel, spending eller klokkeendring. Begge tidligere forsøk er konsumert og gjenåpnes ikke. Status og faktisk konsum eies av NEXT_RUN_POLICY og immutable kvitteringer.
 

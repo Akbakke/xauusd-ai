@@ -2,7 +2,7 @@
 
 27. desember 2026. Fortsetter [v6](NATIVE_M5_GBDT_V6.md). Bare retning, ingen handler.
 
-**Status:** planen er låst før noen av prisene er lest. Ikke kjørt.
+**Status:** kjørt én gang 27.12. og talt på nytt med egen kode. **FAILED.** Modellen er lagt bort.
 
 Brukeren sa ja 27. desember 2026 til å hente M5-gullpriser for september–desember fra OANDA, bare lesing, og til å bruke
 de forseglede prisene fra 1. juli til 24. desember 2026 til én test av modellen på én time.
@@ -27,3 +27,25 @@ omtrent fire av ti ganger og FAILED omtrent én av tjue. Kan den ingenting, blir
 omtrent én av førti.
 
 Kode: `gx1/audit/gbdt_sealed_test_v1.py`. Generalprøven på januar–juni 2026 skal gi samme varsler som v3.
+
+## Resultat
+
+| De 10 % sikreste, 1. juli–24. desember 2026 | |
+|---|---:|
+| Varsler | 1 321 |
+| Riktig | 45,5 % |
+| Over flaks, poeng [95 %] | −5,5 [−11,6, 0,8] |
+| Snittbevegelse varslets vei, H1-ATR | −0,083 [−0,206, 0,052] |
+| Første varsel i hver rekke, 180 stykker | 50,6 % |
+
+- **Modellen var taus fra juli til oktober.** I to av tre runder ga prøvemånedene før testen ingen tro på modellen, og
+  da varsler den ikke. Alle varslene kom i november og desember, over ni uker. November traff 51,3 %, desember 38,9 %.
+- Trærne stoppet etter én og to runder. De fant altså nesten ingenting i 2026 som holdt i månedene rett etter.
+- Alle barer, også de usikre: 48,8 %.
+- CatBoost alene traff 54,0 %, LightGBM alene 43,4 %. Det var ikke det som skulle prøves, og er ikke et funn.
+- Intervallet rører så vidt null. Testen viser ikke at modellen er dårligere enn flaks, bare at fordelen ikke var der.
+- De hentede barene er like den tidligere timehentingen i alle 1 235 felles timer.
+
+Feilmarginen ble rundt ±6 poeng, ikke ±4,5 som anslått, fordi modellen varslet i ni uker og ikke i 25.
+
+Etter planen legges modellen bort. Den justeres ikke på disse prisene, og de er brukt opp for den.

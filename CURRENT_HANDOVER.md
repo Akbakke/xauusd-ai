@@ -107,8 +107,9 @@ tre kravene** på brukte år, 55,7 % av alle varsler på 10 %-nivået, svakere e
 [v4](docs/NATIVE_M5_GBDT_V4.md) besto også 2 timer (54,8 %). 30 minutter og 4 timer besto ikke. Det sterkeste mønsteret,
 timen før dagspausen, har falt fra rundt 70 % til 54 % i 2025. I [v5](docs/NATIVE_M5_GBDT_V5.md) ble det svakere å la
 nyere år telle mer, og i [v6](docs/NATIVE_M5_GBDT_V6.md) hjalp ikke fem andre markeder. **MOVE på én time er kandidaten**
-og skal ikke justeres mer på brukte år. To timer er skjørt. Brukeren sa ja til én test på priser fra 1. juli til
-24. desember 2026, låst i [v7](docs/NATIVE_M5_GBDT_V7.md) og `gbdt_v7.sealed_run`. Bare markedsretning til den er god nok. `trades.py` er lagt til side.
+og skal ikke justeres mer på brukte år. To timer er skjørt. **Testen på nye priser, 1. juli–
+24. desember 2026, strøk:** 45,5 % riktig, 5,5 poeng under flaks, se [v7](docs/NATIVE_M5_GBDT_V7.md). Modellen er lagt
+bort. Prisene er brukt og testen gjentas ikke. Bare markedsretning til den er god nok. `trades.py` er lagt til side.
 CatBoost 1.2.10 ligger i `/home/andre2/pylibs/catboost`, utenfor `.venv`. `gx1/gbdt/models.py` finner den selv.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
