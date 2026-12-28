@@ -150267,21 +150267,22 @@
     }
   },
   "swing_and_macro_v1": {
-    "status": "COMPLETE_NO_RULE_HOLDS_LEADS_PREPARED",
+    "status": "LEADS_LOCKED_NOT_RUN",
     "modules": [
       "gx1.setups.swing_scanner",
-      "gx1.setups.macro"
+      "gx1.setups.macro",
+      "gx1.setups.leads"
     ],
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SWING_AND_MACRO_V1.md",
-      "sha256": "ff90ca0d72b8c37696cfd4144a7bb1f31455265ae225a1bdae1c05aae4714b7d"
+      "sha256": "d8f8c519ce3766042d0038ff75e52a84d4cb11e88d3d4b6c28517539ad2c9023"
     },
     "source": {
       "swing.py": "7d7a8aa3169fe04311af6c8ba88333ed7c0dbf8e1a0becebbbc401608623cf08",
       "swing_scanner.py": "3837e54a2f4a8103c655c61863a47cb8a57e121690532da51e21faa9410f443f",
       "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871",
       "swing_panel.py": "b50743415482887c621b0c38b5aadd5fb339cad2dc2e80d920614e345d9228a4",
-      "leads.py": "d7be70b62df3cec4373e02d7595af06778d1d4aa8ac340ac4a53680296c72dfe"
+      "leads.py": "089e9b3e395605935d37f6e62e8706e1eeaab222e9dbbc7de9a83f48507e1305"
     },
     "calendar": {
       "path": "/home/andre2/GX1_DATA/research/macro_calendar_20261228/events.csv",
@@ -150314,11 +150315,17 @@
       "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871"
     },
     "source_note": "swing.read got a full_day argument for hourly bars after the first run. Rerun on gold gave identical events and results.",
-    "prepared_fetch": {
+    "fetch": {
       "manifest": "/home/andre2/src/GX1_CURRENT/configs/research/OUTSIDE_M5_20261228_001.json",
       "sha256": "db913c86af316cc3e68cab29d1b94451f4f79fa8bb9360d4f07bf4cdba701718",
       "module": "gx1.scripts.fetch_outside_m5_v1",
-      "approved": false
+      "approved": true,
+      "operator_decision": "2026-12-28: yes, fetch them",
+      "status": "CONSUMED",
+      "receipt": {
+        "path": "/home/andre2/GX1_DATA/research/OANDA_OUTSIDE_M5_2015_2026H1/RECEIPT.json",
+        "sha256": "cea0b64b77e86b47eb30d446f35c441c4b75d69e3508a103917ae66e2fa2ce19"
+      }
     }
   }
 }

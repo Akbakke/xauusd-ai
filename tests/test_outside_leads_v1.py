@@ -58,6 +58,42 @@ def test_divergence_wants_all_three_the_same_way():
     assert leads.divergence(up, up, -up)[-1] == 0 and leads.divergence(-up, up, up)[-1] == 0
 
 
+def judged(n=400, over=0.1, r=0.05, same=0.1):
+    year = np.repeat([2018, 2023, 2025], n)
+    rng = np.random.default_rng(1)
+    e = pd.DataFrame(dict(year=year, week=np.arange(3 * n) // 4))
+    for k, v in {"1.0_2h|right|over": over, "1.0_2h|right|same": same, "1.0_2h|r": r}.items():
+        e[k] = v + rng.normal(0, 0.1, 3 * n)
+    return e
+
+
+@pytest.mark.parametrize("change, direction, money", [({}, "HOLDS", "PAYS"), (dict(over=-0.1), "FAILS", "PAYS"), (dict(same=0.0), "FAILS", "PAYS"), (dict(r=-0.05), "HOLDS", "COSTS_MORE"), (dict(n=140), "TOO_FEW", "TOO_FEW")])
+def test_the_locked_demands(change, direction, money):
+    got = leads.verdict(judged(**change), 7)
+    assert (got["direction"], got["money"]) == (direction, money)
+
+
+def test_one_bad_epoch_is_enough_to_fail():
+    e = judged()
+    e.loc[e.year == 2023, ["1.0_2h|right|over", "1.0_2h|r"]] -= 0.2
+    got = leads.verdict(e, 7)
+    assert (got["direction"], got["money"]) == ("FAILS", "COSTS_MORE")
+
+
+def test_the_basket_rises_when_the_dollar_does(monkeypatch):
+    bars = pd.DataFrame(dict(time=pd.date_range("2025-01-06 10:00", periods=2, freq="5min", tz="UTC")))
+    price = {"EUR_USD": [1.1, 1.0], "GBP_USD": [1.3, 1.2], "USD_JPY": [150, 151], "USD_CAD": [1.4, 1.41], "USB10Y_USD": [110, 109], "XAG_USD": [30, 31]}
+    def told(m):
+        return pd.Series(np.log(price[m]), pd.DatetimeIndex(bars.time) + leads.FIVE)
+    monkeypatch.setattr(leads, "outside", told)
+    monkeypatch.setattr(leads, "euro", lambda: told("EUR_USD"))
+    by, plain = leads.drivers(bars)
+    assert all(np.diff(x)[0] > 0 for x in (*by.values(), plain))
+    for m in leads.BASKET:
+        price[m] = price[m][:1] * 2
+    assert np.diff(leads.drivers(bars)[0]["DOLLAR"])[0] == 0
+
+
 class Fake:
     def __init__(self):
         self.asked = []
@@ -75,16 +111,20 @@ def manifest(tmp_path, **change):
 
 
 def test_the_fetcher_asks_for_what_the_manifest_says_and_writes_once(tmp_path):
-    client = Fake()
-    got = fetcher.fetch(manifest(tmp_path), client, tmp_path / "x")
-    assert client.asked == [("USB10Y_USD", "M5", pd.Timestamp("2015-10-01", tz="UTC"), pd.Timestamp("2026-07-01", tz="UTC"))] and got["USB10Y_USD"]["rows"] == 4
-    with pytest.raises(FileExistsError):
-        fetcher.fetch(manifest(tmp_path), client, tmp_path / "x")
+    client, out = Fake(), tmp_path / "x"
+    got = fetcher.fetch(manifest(tmp_path), lambda: client, out)
+    first = ("USB10Y_USD", "M5", pd.Timestamp("2015-10-01", tz="UTC"), pd.Timestamp("2026-07-01", tz="UTC"))
+    assert client.asked == [first] and got["USB10Y_USD"]["rows"] == 4
+    more = fetcher.fetch(manifest(tmp_path, markets=["USB10Y_USD", "USD_JPY"]), lambda: client, out)  # goes on where it stopped
+    assert client.asked == [first, ("USD_JPY", *first[1:])] and more["USB10Y_USD"] == got["USB10Y_USD"] and set(more) == {"USB10Y_USD", "USD_JPY"}
+    (out / "RECEIPT.json").write_text("{}")
+    with pytest.raises(ValueError):
+        fetcher.fetch(manifest(tmp_path), lambda: client, out)
 
 
 @pytest.mark.parametrize("change", [dict(to_utc_exclusive="2026-07-02T00:00:00Z"), dict(markets=["XAU_USD"]), dict(markets=[]), dict(granularity="M1"), dict(orders_allowed=True), dict(account_read_allowed=True)])
 def test_the_fetcher_refuses_anything_else(tmp_path, change):
     client = Fake()
     with pytest.raises(ValueError):
-        fetcher.fetch(manifest(tmp_path, **change), client, tmp_path / "x")
+        fetcher.fetch(manifest(tmp_path, **change), lambda: client, tmp_path / "x")
     assert not client.asked and not (tmp_path / "x").exists()

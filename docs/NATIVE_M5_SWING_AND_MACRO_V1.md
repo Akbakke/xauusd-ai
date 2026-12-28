@@ -4,15 +4,16 @@
 forseglet og leses ikke.
 
 **Status:** spor 1 og 3 er kjørt én gang 28.12. og regnet på nytt med egen kode. **Ingen regel besto alle kravene**, men spor 1 er det
-beste sporet hittil. På ti andre markeder gjentok det seg ikke godt nok. Spor 2 er klart, men mangler renter per fem minutter.
+beste sporet hittil. På ti andre markeder gjentok det seg ikke godt nok. Spor 2 er låst og ikke kjørt.
 
 ## Data vi har
 
 | Hva | Lokalt | Kvalitet |
 |---|---|---|
 | Euro mot dollar | M1 bud og salg, 2003–juni 2026 | Klar til 15–120 minutter |
-| Yen, tiårsrente (`USB10Y`), sølv, S&P 500 | H1 bud og salg, 2009–juni 2026 | For grovt til 15–30 minutter |
-| Dollarindeks (DXY) | Bare Feds brede indeks, én gang i døgnet | Ikke DXY. Euro er 58 % av DXY |
+| Tiårsrente (`USB10Y`), sølv, yen, pund, kanadiske dollar | M5 bud og salg, oktober 2015–juni 2026 | Klar til 15–120 minutter |
+| S&P 500 | H1 bud og salg, 2009–juni 2026 | For grovt til 15–30 minutter |
+| Dollarindeks (DXY) | Bare Feds brede indeks, én gang i døgnet | Ikke DXY. Euro, yen, pund og kanadiske dollar er 92 % av DXY |
 | US10Y, realrente, VIX | FRED, én gang i døgnet | Bare til dagsnivå |
 | Makrokalender | Jobbtall, KPI, PPI, detaljsalg, BNP og Fed-møter 2009–juni 2026 | Klar |
 
@@ -167,26 +168,37 @@ Grenser på 1,5 u innen én time. Epokene viser poeng over flaks.
   kostnaden. Kalenderen gjør altså ikke sporet handlebart.
 - Vending på og rundt nyheter i 2022–2024 så sterkt ut (+9 til +12 poeng), men 2016–2021 ga nær null.
 
-## Spor 2: følger gull etter dollar og renter?
+## Spor 2: følger gull etter dollar, renter og sølv?
 
-Klart, ikke målt. `gx1/setups/leads.py` leser euro per minutt som dollar, renter per time, og renter per fem minutter når de er hentet.
+Prisene ble hentet 28.12. etter brukerens ja, én gang, fra OANDAs øvingsserver, bare lesing. Siste bar er i juni 2026.
 
-- `LEAD`: dollar eller rente går over 1,5 ganger sin vanlige bevegelse på 15 eller 30 minutter. Vekten mot gull kommer fra de 20 handelsdagene før
+- **Dollar** er en kurv med vektene fra DXY: euro 57,6, yen 13,6, pund 11,9 og kanadiske dollar 9,1. Svenske kroner og sveitserfranc mangler.
+- **Rente** er tiårsnoten snudd. **Sølv** er tatt med fordi det var i hentingen.
+- `LEAD`: driveren går over 1,5 ganger sin vanlige bevegelse på 15 eller 30 minutter. Vekten mot gull kommer fra de 20 handelsdagene før
   bevegelsen startet, og sammenhengen må være minst 0,1. Gull har gjort under halvparten av det vekten tilsier. Veien er resten.
 - `DIVERGENCE`: dollar, rente og gull går samme vei over fire timer, alle med over halvparten av vanlig bevegelse. Veien er gulls.
-- Mål: riktig vei etter 15, 30, 60 og 120 minutter, og netto R med tre sett grenser. Flaks er som i skanneren.
+- Sperretid to timer per regel. Flaks er samme måned, time i New York og retning, som i skanneren.
 
 | Antall | 2016–21 | 2022–24 | 2025–26H1 |
 |---|---:|---:|---:|
-| Dollar leder, 15 min | 7041 | 3471 | 1862 |
-| Dollar leder, 30 min | 7122 | 3571 | 1920 |
-| Divergens, renter per time | 1312 | 799 | 548 |
+| Dollar leder, 15 min | 6981 | 3482 | 1859 |
+| Dollar leder, 30 min | 7145 | 3607 | 1894 |
+| Rente leder, 15 min | 6055 | 3737 | 1223 |
+| Rente leder, 30 min | 6065 | 3683 | 1272 |
+| Sølv leder, 15 min | 5165 | 2821 | 1491 |
+| Sølv leder, 30 min | 5489 | 3000 | 1556 |
+| Divergens, fire timer | 1184 | 900 | 623 |
 
-Sammenhengen mellom gull og dollar over 30 minutter er mellom −0,27 (2025) og −0,55 (2018). Kravene til bestått låses når rentene er på plass og
-før utfallene leses.
+**Låst før utfallene er lest.** Hovedmålet er 1,0 H1-ATR hver vei innen to timer. En regel **HOLDS** på retning når alle er sanne:
 
-**Det som mangler** er `USB10Y` per fem minutter. `gx1/scripts/fetch_outside_m5_v1.py` og `configs/research/OUTSIDE_M5_20261228_001.json` er klare. De leser bare
-priser fra OANDAs øvingsserver til og med juni 2026, uten konto, ordre eller kostnad. Hentingen er ikke godkjent og ikke kjørt.
+1. Minst 150 hendelser i hver epoke.
+2. Bedre enn flaks i hver epoke.
+3. Bedre enn flaks over alle år med 99,29 % intervall (5 % delt på sju forsøk), med uker som blokker.
+4. Bedre enn alle øyeblikk i samme epoke der gull selv nettopp hadde gått like langt, med 95 % intervall. Ellers er det gulls egen
+   bevegelse som virker, og ikke driveren.
+
+Den **PAYS** når netto R er positiv i hver epoke, og over alle år med 95 % intervall. De andre grensene, riktig vei etter 15, 30, 60 og
+120 minutter, og euro alene i stedet for kurven oppgis ved siden av og avgjør ingenting.
 
 ## Kontroll
 
@@ -202,5 +214,6 @@ og målt på nytt uten avvik. Kutt i de ekte prisene fire steder viste at ingen 
     python -m gx1.setups.macro --out KJØREMAPPE
     python -m gx1.setups.swing_panel --out KJØREMAPPE
     python -m gx1.setups.leads --count             # spor 2, uten utfall
+    python -m gx1.setups.leads --out KJØREMAPPE
 
 Ingen ordre, og ingen aktiv profil endres.
