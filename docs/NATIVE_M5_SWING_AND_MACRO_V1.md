@@ -3,8 +3,8 @@
 28. desember 2026. Brukerens ordre: tre spor uten maskinlæring. Gull 2016 til og med juni 2026. Priser fra 1. juli 2026 er
 forseglet og leses ikke.
 
-**Status:** spor 1 og 3 er kjørt én gang 28.12. og regnet på nytt med egen kode. **Ingen regel besto alle kravene**, men spor 1 er det
-beste sporet hittil. På ti andre markeder gjentok det seg ikke godt nok. Spor 2 er låst og ikke kjørt.
+**Status:** alle tre spor er kjørt én gang 28.12. og regnet på nytt med egen kode. **Når tiårsrenten går først, følger gull etter litt oftere
+enn ved flaks.** Det er den eneste regelen som besto kravene til retning, men fordelen er mindre enn kostnaden. Ingen regel tjente sikkert.
 
 ## Data vi har
 
@@ -200,11 +200,41 @@ Prisene ble hentet 28.12. etter brukerens ja, én gang, fra OANDAs øvingsserver
 Den **PAYS** når netto R er positiv i hver epoke, og over alle år med 95 % intervall. De andre grensene, riktig vei etter 15, 30, 60 og
 120 minutter, og euro alene i stedet for kurven oppgis ved siden av og avgjør ingenting.
 
+### Resultat, spor 2
+
+Grenser på 1,0 H1-ATR innen to timer. Epokene viser poeng over flaks.
+
+| Regel | Antall | Riktig % | 2016–21 | 2022–24 | 2025–26H1 | Alle | 99,29 % intervall | Netto R | Retning |
+|---|---:|---:|---:|---:|---:|---:|---|---:|---|
+| Rente leder, 15 min | 11015 | 51,9 | +3,2 | +0,4 | +2,7 | +2,2 | +0,9 til +3,4 | −0,088 | **HOLDS** |
+| Rente leder, 30 min | 11020 | 51,6 | +2,1 | +1,5 | +0,4 | +1,7 | +0,5 til +2,9 | −0,074 | **HOLDS** |
+| Dollar leder, 15 min | 12322 | 50,5 | +0,4 | +0,4 | +2,1 | +0,6 | −0,5 til +1,8 | −0,105 | nei |
+| Dollar leder, 30 min | 12646 | 50,8 | +0,7 | +1,1 | +1,3 | +0,9 | −0,3 til +2,0 | −0,094 | nei |
+| Sølv leder, 15 min | 9477 | 49,7 | −0,9 | +1,3 | −1,5 | −0,3 | −1,7 til +1,1 | −0,117 | nei |
+| Sølv leder, 30 min | 10045 | 49,8 | −0,1 | +0,5 | −1,6 | −0,2 | −1,5 til +1,1 | −0,109 | nei |
+| Divergens, fire timer | 2707 | 48,4 | −3,5 | −0,8 | +0,2 | −1,8 | −4,3 til +0,7 | −0,116 | nei |
+
+- **Renten består kravene til retning, både på 15 og 30 minutter.** Den slår også øyeblikk der gull selv hadde gått like langt, så det er ikke bare
+  gulls egen bevegelse. Alle sju mål, fra 15 minutter til to timer, peker samme vei.
+- **Den kan ikke handles alene.** Gull går i snitt 0,02–0,03 H1-ATR i riktig retning utover flaks. Kostnaden er rundt 0,1. Netto R er negativ for alle regler i alle epoker.
+- **Dollaren** gir et svakere spor: rundt 2 poeng over flaks etter 30 minutter, som er borte etter en til to timer. Den strøk på hovedmålet.
+- **Sølv** leder ikke gull. **Divergens** pekte feil vei: gull snudde oftere enn den fortsatte.
+
+Sett etterpå, og derfor bare forklaring: fordelen finnes i kjøp og salg, og like mye når alle rentebarene er ferske. Den er nær null eller
+under i 2020, 2023 og 2024 (15 minutter), og størst kl. 18–20 og 12–17 i New York. Leses renten fem minutter for sent, faller den fra 2,2 til 0,9 poeng.
+Når dollar og rente peker samme vei, er 15-minuttersregelen 5,1 poeng over flaks på 797 hendelser, men fortsatt −0,04 R.
+
+**Årene er brukt mange ganger før.** Kravet tar høyde for sju forsøk, ikke for alt som er prøvd i prosjektet. Bekreftelse krever nye priser.
+
 ## Kontroll
 
 Egen kode bygget H4 og D1 på nytt og skrev alle åtte regler som enkle løkker. Alle 2 055 hendelser ble funnet igjen. Min telling
 hadde én til, 3. januar 2011, før indikatorene har nok historie. Alle handler ga samme R på alle tre utganger. Alle 6 030 hendelser i spor 3 fikk samme gruppe, og bevegelsene ble funnet
 og målt på nytt uten avvik. Kutt i de ekte prisene fire steder viste at ingen regel ser fremover.
+
+I spor 2 fant egen kode alle hendelsene med samme retning i alle ni rader, og samme utfall og R. Unntaket er 6–27 hendelser per rad der begge grenser
+ble nådd i samme bar. Dem hoppet egen kode over i treffprosenten. De nye M5-prisene for rente, yen og sølv er like timeprisene vi hadde fra før,
+og klokken stemmer mot euro i alle fem.
 
 ## Bruk
 

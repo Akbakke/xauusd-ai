@@ -120,8 +120,9 @@ klokken i de 61 feltene går fortsatt på fast UTC.
 **Oppsett over dager og makroslipp 28.12.** Se [rapporten](docs/NATIVE_M5_SWING_AND_MACRO_V1.md) og `swing_and_macro_v1`. **Ingen av 24
 forsøk på 1–20 dager besto.** Beste spor er brudd på 50 dagers topp eller bunn med trenden, stopp 1 og mål 2,5 D1-ATR: +0,28 R etter kostnader
 i gull på 128 handler, men bare +0,03 R på ti andre markeder. Å følge store bevegelser på makroslipp tapte, og vending virket like godt med
-som uten nyheter. Dollar, renter og sølv som ledetråd
-(`gx1/setups/leads.py`) er låst på nye M5-priser og ikke kjørt.
+som uten nyheter. **Tiårsrenten leder gull**
+(`gx1/setups/leads.py`): den eneste regelen som besto retningskravene, 2,2 poeng over flaks på 11 015 hendelser, men −0,09 R etter spread. Den er
+et mulig felt i en retningsmodell, ikke en handel. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
