@@ -150331,5 +150331,26 @@
         "sha256": "cea0b64b77e86b47eb30d446f35c441c4b75d69e3508a103917ae66e2fa2ce19"
       }
     }
+  },
+  "gbdt_v8": {
+    "status": "LOCKED_NOT_RUN",
+    "module": "gx1.setups.rate_model",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V8.md",
+      "sha256": "c67c4d7b04f485306787435b8576a89e64692697b1809e4e4fadb5195abbd44a"
+    },
+    "source": {
+      "rate_model.py": "89efbc5eff5efb3196d51af56ccb0eefd37618084152cea0c5b05fb27e4a01c6",
+      "leads.py": "089e9b3e395605935d37f6e62e8706e1eeaab222e9dbbc7de9a83f48507e1305",
+      "pipeline.py": "ec1db9bf614fbd0c7f66d2940e69ef1f5b31e34475d19616dbeb710854a1aefc"
+    },
+    "operator_decision": "2026-12-28: build US10Y into the direction model",
+    "period": [
+      "2018-01-01",
+      "2026-06-30"
+    ],
+    "compared_with": "/home/andre2/GX1_RUNS/GBDT_V3_0M_MOVE_20261227_001/FORECASTS_1h.parquet",
+    "outcomes_seen_before_lock": false,
+    "orders": false
   }
 }
