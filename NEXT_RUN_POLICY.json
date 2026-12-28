@@ -150265,5 +150265,32 @@
       "best_weakest_epoch_usual": 0.0087,
       "best_weakest_epoch_95": 0.0219
     }
+  },
+  "swing_and_macro_v1": {
+    "status": "PLAN_LOCKED_NOT_RUN",
+    "modules": [
+      "gx1.setups.swing_scanner",
+      "gx1.setups.macro"
+    ],
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SWING_AND_MACRO_V1.md",
+      "sha256": "b89edf3d2058ef9e64d6093e542da137c1ee5490c588ee3b4dbc22cbf8548417"
+    },
+    "source": {
+      "swing.py": "d159db608fad4857ce5f7b20af5f27203a697d2a024f42cf696b5eabd4f24f98",
+      "swing_scanner.py": "3837e54a2f4a8103c655c61863a47cb8a57e121690532da51e21faa9410f443f",
+      "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871"
+    },
+    "calendar": {
+      "path": "/home/andre2/GX1_DATA/research/macro_calendar_20261228/events.csv",
+      "sha256": "a0842a7734d8d9190f480ce7bff9b4b1a802e113ababab7babbb0261d1c1ca0a"
+    },
+    "operator_decision": "2026-12-28: test multi-day setups with asymmetric exits and night costs, then prepare outside markets and the US release calendar",
+    "period": [
+      "2016-01-01",
+      "2026-06-30"
+    ],
+    "outcomes_seen_before_lock": false,
+    "orders": false
   }
 }

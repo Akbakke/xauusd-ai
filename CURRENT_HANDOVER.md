@@ -117,6 +117,9 @@ York- og London-tid, uten maskinlæring. **Ingen besto**, og ingen tjente etter 
 2,2 ATR på en time er beste spor, plukket ut i ettertid. Nye regler legges i `gx1/setups/rules.py`. `session_detector` og
 klokken i de 61 feltene går fortsatt på fast UTC.
 
+**Oppsett over dager og makroslipp 28.12.** Se [planen](docs/NATIVE_M5_SWING_AND_MACRO_V1.md) og `swing_and_macro_v1`. Låst før
+utfallene er lest.
+
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
 og 20 dager (`ENTRY_DIRECTION_SWING_D1_20261011_015`) ga lavere Sharpe enn å eie gull i alle fire
