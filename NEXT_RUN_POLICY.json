@@ -150267,14 +150267,14 @@
     }
   },
   "swing_and_macro_v1": {
-    "status": "GOLD_AND_NEWS_COMPLETE_NO_RULE_HOLDS_PANEL_LOCKED_NOT_RUN",
+    "status": "COMPLETE_NO_RULE_HOLDS_LEADS_PREPARED",
     "modules": [
       "gx1.setups.swing_scanner",
       "gx1.setups.macro"
     ],
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SWING_AND_MACRO_V1.md",
-      "sha256": "fe492f7e71c06f27f643678832d37ed603bcc94a38d78a94d7b34a1eddf47a53"
+      "sha256": "ff90ca0d72b8c37696cfd4144a7bb1f31455265ae225a1bdae1c05aae4714b7d"
     },
     "source": {
       "swing.py": "7d7a8aa3169fe04311af6c8ba88333ed7c0dbf8e1a0becebbbc401608623cf08",
@@ -150302,6 +150302,10 @@
       {
         "path": "/home/andre2/GX1_RUNS/MACRO_MOVES_V1_20261228_001/RESULT.json",
         "sha256": "0dfc6792078a8d70487288d6a34e506d8b5097e945247b9f9d686fe1542c2565"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/SWING_PANEL_V1_20261228_001/RESULT.json",
+        "sha256": "73bc43d965c16a3a076baf85a0cbaca43a357bebb630e3c5bc0d7385fbf4ccc0"
       }
     ],
     "source_at_first_run": {

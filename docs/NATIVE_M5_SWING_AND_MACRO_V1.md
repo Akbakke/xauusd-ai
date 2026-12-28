@@ -4,7 +4,7 @@
 forseglet og leses ikke.
 
 **Status:** spor 1 og 3 er kjørt én gang 28.12. og regnet på nytt med egen kode. **Ingen regel besto alle kravene**, men spor 1 er det
-beste sporet hittil. Prøven på ti andre markeder er låst og ikke kjørt. Spor 2 er klart, men mangler renter per fem minutter.
+beste sporet hittil. På ti andre markeder gjentok det seg ikke godt nok. Spor 2 er klart, men mangler renter per fem minutter.
 
 ## Data vi har
 
@@ -90,7 +90,7 @@ Netto R per handel etter alle kostnader. De 24 radene er alle forsøkene.
 | `COMPRESSION_BREAK` | CHANDELIER | 129 | +0,22 | +0,06 | +1,24 | +0,25 | +0,07 til +0,44 | +0,20 | +0,18 |
 | `COMPRESSION_BREAK` | TIME | 129 | +0,25 | +0,34 | +0,30 | +0,28 | +0,02 til +0,55 | +0,28 | +0,27 |
 
-- **Ingen besto krav 4**, altså sikkert bedre enn flaks når det er gjort 24 forsøk. Seks til ti rader er dessuten for sjeldne.
+- **Ingen besto krav 4**, altså sikkert bedre enn flaks når det er gjort 24 forsøk. 10 av radene er dessuten for sjeldne.
 - **13 av 24 tjente og slo flaks i alle tre epoker, og de samme 13 også i 2011–2015.** Flyttes alle signalene samlet til tilfeldige
   tidspunkt, 1 000 ganger, klarer vanligvis 2 det (8 ved 95 %, og 0,8 % av gangene minst 13). Denne prøven ble laget etter at
   resultatet var sett, og radene ligner hverandre. Den er et hint om at det finnes noe, ikke et bevis.
@@ -110,6 +110,21 @@ kobber, to oljetyper, S&P 500, tiårsrenten, euro og yen, 2011–juni 2026, på 
 Låst før utfallene er lest: hovedforsøkene er de to beste fra gull, `DONCHIAN_50` med `FIXED` og `COMPRESSION_BREAK` med `TIME`. Et forsøk
 **GJENTAR SEG** når det over alle ti markeder samlet har positiv netto R, slår flaks med hele 97,5 % intervallet (måneder som blokker, trukket
 felles for alle markeder), og slår flaks i minst seks av ti markeder. Prisene er brukt i tidligere studier, men ikke med disse reglene.
+
+### Resultat, ti markeder
+
+| Regel | Utgang | Antall | Netto R | Over flaks | 97,5 % intervall | Bedre enn flaks | Gull på H1 |
+|---|---|---:|---:|---:|---|---:|---:|
+| `DONCHIAN_50` | FIXED | 1923 | +0,03 | +0,08 | −0,01 til +0,16 | 8 av 10 | +0,24 |
+| `DONCHIAN_20` | FIXED | 2685 | −0,01 | +0,04 | −0,03 til +0,11 | 7 av 10 | +0,10 |
+| `DONCHIAN_10` | FIXED | 3130 | −0,03 | +0,03 | −0,04 til +0,09 | 7 av 10 | +0,12 |
+| `COMPRESSION_BREAK` | TIME | 2147 | −0,10 | −0,03 | −0,10 til +0,03 | 3 av 10 | +0,26 |
+
+- **Ingen av de to gjentok seg etter kravene.** `COMPRESSION_BREAK` falt helt bort: den tapte i alle fire epoker. Tallet i gull var trolig flaks.
+- **`DONCHIAN_50` med `FIXED` var nær.** Den slo flaks i åtte av ti markeder og i tre av fire epoker, men intervallet når så vidt under null, og netto
+  R er bare +0,03. Et svakt trendmønster kan finnes, men det dekker knapt kostnadene. Gull alene (+0,24 over flaks) ser ut som et heldig utvalg.
+- Kobber, olje, S&P 500 og renten mangler ekte spread i 16–21 % av timene. Kostnaden er derfor satt litt for lavt der.
+- Egen kode fant de samme 1 928 hendelsene for `DONCHIAN_50` og samme R i alle ti markeder. Gull på H1 ga nesten samme svar som på M5.
 
 ## Spor 3: store bevegelser med og uten makroslipp
 
@@ -175,8 +190,8 @@ priser fra OANDAs øvingsserver til og med juni 2026, uten konto, ordre eller ko
 
 ## Kontroll
 
-Egen kode bygget H4 og D1 på nytt og skrev alle åtte regler som enkle løkker. 2 059 av 2 060 hendelser var like. Den ene er 3. januar 2011, før
-indikatorene har nok historie. Alle handler ga samme R på alle tre utganger. Alle 6 030 hendelser i spor 3 fikk samme gruppe, og bevegelsene ble funnet
+Egen kode bygget H4 og D1 på nytt og skrev alle åtte regler som enkle løkker. Alle 2 055 hendelser ble funnet igjen. Min telling
+hadde én til, 3. januar 2011, før indikatorene har nok historie. Alle handler ga samme R på alle tre utganger. Alle 6 030 hendelser i spor 3 fikk samme gruppe, og bevegelsene ble funnet
 og målt på nytt uten avvik. Kutt i de ekte prisene fire steder viste at ingen regel ser fremover.
 
 ## Bruk
@@ -185,5 +200,7 @@ og målt på nytt uten avvik. Kutt i de ekte prisene fire steder viste at ingen 
     python -m gx1.setups.swing_scanner --out KJØREMAPPE
     python -m gx1.setups.macro --count
     python -m gx1.setups.macro --out KJØREMAPPE
+    python -m gx1.setups.swing_panel --out KJØREMAPPE
+    python -m gx1.setups.leads --count             # spor 2, uten utfall
 
 Ingen ordre, og ingen aktiv profil endres.

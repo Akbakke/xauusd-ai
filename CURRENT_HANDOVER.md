@@ -117,8 +117,10 @@ York- og London-tid, uten maskinlæring. **Ingen besto**, og ingen tjente etter 
 2,2 ATR på en time er beste spor, plukket ut i ettertid. Nye regler legges i `gx1/setups/rules.py`. `session_detector` og
 klokken i de 61 feltene går fortsatt på fast UTC.
 
-**Oppsett over dager og makroslipp 28.12.** Se [planen](docs/NATIVE_M5_SWING_AND_MACRO_V1.md) og `swing_and_macro_v1`. Låst før
-utfallene er lest.
+**Oppsett over dager og makroslipp 28.12.** Se [rapporten](docs/NATIVE_M5_SWING_AND_MACRO_V1.md) og `swing_and_macro_v1`. **Ingen av 24
+forsøk på 1–20 dager besto.** Beste spor er brudd på 50 dagers topp eller bunn med trenden, stopp 1 og mål 2,5 D1-ATR: +0,28 R etter kostnader
+i gull på 128 handler, men bare +0,03 R på ti andre markeder. Å følge store bevegelser på makroslipp tapte, og vending virket like godt med
+som uten nyheter. Dollar og renter som ledetråd (`gx1/setups/leads.py`) er klart, men mangler `USB10Y` per fem minutter. Henting er ikke godkjent.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
