@@ -224,7 +224,8 @@ Sett etterpå, og derfor bare forklaring: fordelen finnes i kjøp og salg, og li
 under i 2020, 2023 og 2024 (15 minutter), og størst kl. 18–20 og 12–17 i New York. Leses renten fem minutter for sent, faller den fra 2,2 til 0,9 poeng.
 Når dollar og rente peker samme vei, er 15-minuttersregelen 5,1 poeng over flaks på 797 hendelser, men fortsatt −0,04 R.
 
-**Årene er brukt mange ganger før.** Kravet tar høyde for sju forsøk, ikke for alt som er prøvd i prosjektet. Bekreftelse krever nye priser.
+**Årene er brukt mange ganger før.** Kravet tar høyde for sju forsøk, ikke for alt som er prøvd i prosjektet. Renteregelen ble derfor prøvd på
+2012–2015 samme kveld og gjentok seg, se [v9](NATIVE_M5_GBDT_V9.md).
 
 ## Kontroll
 

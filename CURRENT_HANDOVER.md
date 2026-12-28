@@ -124,7 +124,9 @@ som uten nyheter. **Tiårsrenten leder gull**
 (`gx1/setups/leads.py`): den eneste regelen som besto retningskravene, 2,2 poeng over flaks på 11 015 hendelser, men −0,09 R etter spread. Den er
 et mulig felt i en retningsmodell, ikke en handel. Den er nå bygget inn i MOVE på én time,
 se [v8](docs/NATIVE_M5_GBDT_V8.md) og `gx1/setups/rate_model.py`. **Det hjalp ikke:** 54,9 % riktig med rente og 55,0 % uten i 2018–juni 2026.
-Om sikre varsler er bedre når renten er enig, prøves på 2012–2015 i [v9](docs/NATIVE_M5_GBDT_V9.md): låst, ikke kjørt. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
+**Renteregelen gjentok seg på 2012–2015**, 2,9 poeng over flaks,
+se [v9](docs/NATIVE_M5_GBDT_V9.md). Det er det første funnet som holder på år det ikke ble laget på. Sikre varsler var 2,2 poeng bedre når renten var enig,
+men det er ikke sikkert (−1,2 til +5,7). Prisene er brukt, og testen gjentas ikke. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
