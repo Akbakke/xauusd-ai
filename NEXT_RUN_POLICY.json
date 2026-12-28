@@ -150333,11 +150333,11 @@
     }
   },
   "gbdt_v8": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_RATES_DO_NOT_HELP",
     "module": "gx1.setups.rate_model",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V8.md",
-      "sha256": "c67c4d7b04f485306787435b8576a89e64692697b1809e4e4fadb5195abbd44a"
+      "sha256": "9d8212edbee6a963fd3c220d54f6bfd1beee505d023872baadcdff503bc3db4c"
     },
     "source": {
       "rate_model.py": "89efbc5eff5efb3196d51af56ccb0eefd37618084152cea0c5b05fb27e4a01c6",
@@ -150351,6 +150351,12 @@
     ],
     "compared_with": "/home/andre2/GX1_RUNS/GBDT_V3_0M_MOVE_20261227_001/FORECASTS_1h.parquet",
     "outcomes_seen_before_lock": false,
-    "orders": false
+    "orders": false,
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V8_RATES_20261228_001/RESULT.json",
+        "sha256": "0dea223fb79f844a56a90d47fae2a2b5f59332ee4c686fadfb264ac070e27d0d"
+      }
+    ]
   }
 }
