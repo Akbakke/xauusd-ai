@@ -150267,19 +150267,21 @@
     }
   },
   "swing_and_macro_v1": {
-    "status": "PLAN_LOCKED_NOT_RUN",
+    "status": "GOLD_AND_NEWS_COMPLETE_NO_RULE_HOLDS_PANEL_LOCKED_NOT_RUN",
     "modules": [
       "gx1.setups.swing_scanner",
       "gx1.setups.macro"
     ],
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SWING_AND_MACRO_V1.md",
-      "sha256": "b89edf3d2058ef9e64d6093e542da137c1ee5490c588ee3b4dbc22cbf8548417"
+      "sha256": "fe492f7e71c06f27f643678832d37ed603bcc94a38d78a94d7b34a1eddf47a53"
     },
     "source": {
-      "swing.py": "d159db608fad4857ce5f7b20af5f27203a697d2a024f42cf696b5eabd4f24f98",
+      "swing.py": "7d7a8aa3169fe04311af6c8ba88333ed7c0dbf8e1a0becebbbc401608623cf08",
       "swing_scanner.py": "3837e54a2f4a8103c655c61863a47cb8a57e121690532da51e21faa9410f443f",
-      "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871"
+      "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871",
+      "swing_panel.py": "b50743415482887c621b0c38b5aadd5fb339cad2dc2e80d920614e345d9228a4",
+      "leads.py": "d7be70b62df3cec4373e02d7595af06778d1d4aa8ac340ac4a53680296c72dfe"
     },
     "calendar": {
       "path": "/home/andre2/GX1_DATA/research/macro_calendar_20261228/events.csv",
@@ -150291,6 +150293,28 @@
       "2026-06-30"
     ],
     "outcomes_seen_before_lock": false,
-    "orders": false
+    "orders": false,
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/SWING_SETUPS_V1_20261228_001/RESULT.json",
+        "sha256": "71a2816697abc5cefa6e6a2ea8eac96e9b3c0908d10157e7f81c544564e194c9"
+      },
+      {
+        "path": "/home/andre2/GX1_RUNS/MACRO_MOVES_V1_20261228_001/RESULT.json",
+        "sha256": "0dfc6792078a8d70487288d6a34e506d8b5097e945247b9f9d686fe1542c2565"
+      }
+    ],
+    "source_at_first_run": {
+      "swing.py": "d159db608fad4857ce5f7b20af5f27203a697d2a024f42cf696b5eabd4f24f98",
+      "swing_scanner.py": "3837e54a2f4a8103c655c61863a47cb8a57e121690532da51e21faa9410f443f",
+      "macro.py": "b57d524635d4b317d3d2c2858a144855077452ee7bf2dbf3abed6f0fb95d3871"
+    },
+    "source_note": "swing.read got a full_day argument for hourly bars after the first run. Rerun on gold gave identical events and results.",
+    "prepared_fetch": {
+      "manifest": "/home/andre2/src/GX1_CURRENT/configs/research/OUTSIDE_M5_20261228_001.json",
+      "sha256": "db913c86af316cc3e68cab29d1b94451f4f79fa8bb9360d4f07bf4cdba701718",
+      "module": "gx1.scripts.fetch_outside_m5_v1",
+      "approved": false
+    }
   }
 }

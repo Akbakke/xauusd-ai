@@ -1,0 +1,18 @@
+{
+  "schema": "gx1_outside_m5_manifest_v1",
+  "granularity": "M5",
+  "markets": [
+    "USB10Y_USD",
+    "USD_JPY",
+    "GBP_USD",
+    "USD_CAD",
+    "XAG_USD"
+  ],
+  "from_utc": "2015-10-01T00:00:00Z",
+  "to_utc_exclusive": "2026-07-01T00:00:00Z",
+  "data_directory": "/home/andre2/GX1_DATA/research/OANDA_OUTSIDE_M5_2015_2026H1",
+  "orders_allowed": false,
+  "account_read_allowed": false,
+  "spending_allowed": false,
+  "status": "PREPARED_NOT_APPROVED"
+}

@@ -3,7 +3,8 @@
 28. desember 2026. Brukerens ordre: tre spor uten maskinlæring. Gull 2016 til og med juni 2026. Priser fra 1. juli 2026 er
 forseglet og leses ikke.
 
-**Status:** planen for spor 1 og 3 er låst. Bare antall hendelser er talt. Ikke kjørt.
+**Status:** spor 1 og 3 er kjørt én gang 28.12. og regnet på nytt med egen kode. **Ingen regel besto alle kravene**, men spor 1 er det
+beste sporet hittil. Prøven på ti andre markeder er låst og ikke kjørt. Spor 2 er klart, men mangler renter per fem minutter.
 
 ## Data vi har
 
@@ -58,6 +59,58 @@ En regel med én utgang **HOLDS** når alle er sanne:
 Retning etter fem dager og 2011–2015 oppgis ved siden av. Med så få hendelser kan bare en stor fordel bevises, rundt
 0,3 R per handel. **Stryk betyr derfor ikke bevist, ikke at regelen er motbevist.**
 
+### Resultat, spor 1
+
+Netto R per handel etter alle kostnader. De 24 radene er alle forsøkene.
+
+| Regel | Utgang | Antall | 2016–21 | 2022–24 | 2025–26H1 | Alle | 95 % intervall | Over flaks | 2011–15 |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|
+| `DONCHIAN_50` | FIXED | 128 | +0,20 | +0,10 | +0,91 | +0,28 | +0,03 til +0,51 | +0,24 | +0,11 |
+| `DONCHIAN_50` | CHANDELIER | 127 | +0,18 | +0,00 | +1,15 | +0,27 | +0,04 til +0,53 | +0,16 | +0,12 |
+| `DONCHIAN_50` | TIME | 128 | +0,14 | +0,16 | +0,79 | +0,25 | −0,02 til +0,51 | +0,21 | +0,22 |
+| `DONCHIAN_20` | FIXED | 175 | +0,11 | +0,04 | +0,37 | +0,13 | −0,08 til +0,35 | +0,11 | +0,04 |
+| `DONCHIAN_20` | CHANDELIER | 174 | +0,12 | −0,08 | +0,80 | +0,17 | −0,03 til +0,37 | +0,07 | +0,08 |
+| `DONCHIAN_20` | TIME | 175 | +0,01 | +0,09 | +0,29 | +0,08 | −0,14 til +0,30 | +0,06 | +0,14 |
+| `DONCHIAN_10` | FIXED | 212 | +0,10 | +0,13 | +0,46 | +0,17 | −0,01 til +0,35 | +0,14 | +0,02 |
+| `DONCHIAN_10` | CHANDELIER | 211 | +0,11 | −0,06 | +0,80 | +0,17 | −0,01 til +0,36 | +0,07 | +0,03 |
+| `DONCHIAN_10` | TIME | 212 | +0,02 | +0,08 | +0,39 | +0,10 | −0,09 til +0,29 | +0,07 | +0,11 |
+| `PULLBACK_H4` | FIXED | 325 | −0,10 | +0,25 | +0,57 | +0,10 | −0,04 til +0,24 | +0,08 | +0,02 |
+| `PULLBACK_H4` | CHANDELIER | 323 | +0,06 | +0,09 | +0,63 | +0,14 | +0,01 til +0,28 | +0,06 | +0,06 |
+| `PULLBACK_H4` | TIME | 325 | −0,11 | +0,20 | +0,62 | +0,08 | −0,06 til +0,23 | +0,06 | +0,07 |
+| `PULLBACK_D1` | FIXED | 164 | −0,21 | −0,15 | +0,17 | −0,14 | −0,32 til +0,06 | −0,14 | +0,01 |
+| `PULLBACK_D1` | CHANDELIER | 163 | −0,07 | +0,06 | +0,55 | +0,05 | −0,08 til +0,20 | −0,01 | +0,11 |
+| `PULLBACK_D1` | TIME | 164 | −0,19 | −0,12 | +0,18 | −0,12 | −0,31 til +0,10 | −0,12 | +0,04 |
+| `COMPRESSION_H4` | FIXED | 196 | −0,03 | +0,05 | +0,09 | +0,00 | −0,16 til +0,18 | +0,03 | −0,04 |
+| `COMPRESSION_H4` | CHANDELIER | 195 | −0,07 | −0,08 | +0,46 | −0,03 | −0,16 til +0,11 | −0,06 | +0,03 |
+| `COMPRESSION_H4` | TIME | 196 | −0,01 | +0,04 | +0,12 | +0,01 | −0,17 til +0,21 | +0,03 | −0,02 |
+| `COMPRESSION_D1` | FIXED | 61 | +0,20 | +0,76 | +0,70 | +0,35 | +0,00 til +0,71 | +0,38 | +0,18 |
+| `COMPRESSION_D1` | CHANDELIER | 61 | +0,06 | +0,28 | +0,87 | +0,14 | −0,08 til +0,37 | +0,11 | +0,13 |
+| `COMPRESSION_D1` | TIME | 61 | +0,19 | +0,66 | +0,53 | +0,31 | −0,07 til +0,72 | +0,33 | +0,15 |
+| `COMPRESSION_BREAK` | FIXED | 129 | +0,15 | +0,12 | +0,29 | +0,15 | −0,06 til +0,38 | +0,16 | +0,16 |
+| `COMPRESSION_BREAK` | CHANDELIER | 129 | +0,22 | +0,06 | +1,24 | +0,25 | +0,07 til +0,44 | +0,20 | +0,18 |
+| `COMPRESSION_BREAK` | TIME | 129 | +0,25 | +0,34 | +0,30 | +0,28 | +0,02 til +0,55 | +0,28 | +0,27 |
+
+- **Ingen besto krav 4**, altså sikkert bedre enn flaks når det er gjort 24 forsøk. Seks til ti rader er dessuten for sjeldne.
+- **13 av 24 tjente og slo flaks i alle tre epoker, og de samme 13 også i 2011–2015.** Flyttes alle signalene samlet til tilfeldige
+  tidspunkt, 1 000 ganger, klarer vanligvis 2 det (8 ved 95 %, og 0,8 % av gangene minst 13). Denne prøven ble laget etter at
+  resultatet var sett, og radene ligner hverandre. Den er et hint om at det finnes noe, ikke et bevis.
+- **`DONCHIAN_50` med `FIXED`** er klarest: +0,28 R på 128 handler, 52 % i pluss, både kjøp (+0,30) og salg (+0,24). Uten de fem beste
+  handlene +0,19. Prisen sto riktig vei etter fem dager i 60,9 %, mot 53,1 % ved flaks. Årene 2017, 2022 og 2023 tapte.
+- **`COMPRESSION_BREAK` med `TIME`** ga +0,28 R på 129 handler, men bare 9 av dem i siste epoke.
+- **Gulloppgangen er stor.** I 2025–juni 2026 tjente et kjøp etter et hvilket som helst H4-lukk +0,30 R med `FIXED`. Derfor teller tallet over
+  flaks mer enn netto R. `CHANDELIER` ser best ut i netto R, men mye av det er oppgangen, og salgene tapte i alle tre Donchian.
+- **Kostnad:** spread er 0,02–0,03 R per handel. Natt er i tillegg rundt 0,04 R i snitt for `FIXED`. Til sammen med glidning er det rundt 0,08 R, ikke
+  0,01–0,02.
+
+## Prøven på ti andre markeder
+
+Et ekte trendmønster bør finnes flere steder enn i gull. De samme åtte reglene og tre utgangene kjøres uendret på sølv, platina, palladium,
+kobber, to oljetyper, S&P 500, tiårsrenten, euro og yen, 2011–juni 2026, på H1 bud og salg. `gx1/setups/swing_panel.py`.
+
+Låst før utfallene er lest: hovedforsøkene er de to beste fra gull, `DONCHIAN_50` med `FIXED` og `COMPRESSION_BREAK` med `TIME`. Et forsøk
+**GJENTAR SEG** når det over alle ti markeder samlet har positiv netto R, slår flaks med hele 97,5 % intervallet (måneder som blokker, trukket
+felles for alle markeder), og slår flaks i minst seks av ti markeder. Prisene er brukt i tidligere studier, men ikke med disse reglene.
+
 ## Spor 3: store bevegelser med og uten makroslipp
 
 En bevegelse er over 2,2 H1-ATR på under tolv M5-barer. `NEWS`: et slipp kom inne i de tolv barene. `SAME_DAY`: et slipp kom
@@ -79,6 +132,52 @@ time, der sporet ble funnet. Flaks, netto R og uker som blokker er som i skanner
 (fire forsøk). Forskjellen `QUIET` minus `NEWS` oppgis med 95 % intervall.
 
 Vendingen ble plukket ut på de samme årene. Selv et bestått `REVERSAL` i `QUIET` er derfor et spor, ikke et bevis.
+
+### Resultat, spor 3
+
+Grenser på 1,5 u innen én time. Epokene viser poeng over flaks.
+
+| Vei | Gruppe | Antall | Riktig % | 2016–21 | 2022–24 | 2025–26H1 | Netto R | 95 % intervall |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| REVERSAL | NEWS | 342 | 53,8 | +1,0 | +8,6 | +5,3 | −0,024 | −0,117 til +0,066 |
+| REVERSAL | SAME_DAY | 426 | 54,2 | −0,9 | +11,8 | +8,1 | −0,046 | −0,107 til +0,017 |
+| REVERSAL | QUIET | 1974 | 53,1 | +2,0 | +4,4 | +6,1 | −0,059 | −0,086 til −0,029 |
+| MOMENTUM | NEWS | 378 | 47,3 | −3,4 | −4,8 | +5,2 | −0,105 | −0,193 til −0,017 |
+| MOMENTUM | SAME_DAY | 521 | 46,6 | −0,4 | −8,4 | −7,8 | −0,114 | −0,168 til −0,059 |
+| MOMENTUM | QUIET | 2389 | 47,6 | −3,0 | −1,6 | −2,9 | −0,068 | −0,095 til −0,041 |
+
+- **Hypotesen stemte ikke.** Bevegelser på nyheter fortsetter ikke: å følge dem traff 47,3 % og tapte. Vending virket minst like godt på nyheter
+  som uten. Forskjellen `QUIET` minus `NEWS` er −0,7 poeng (−6,0 til +4,9), og på de tre andre målene −2,9 til −4,5 poeng.
+- Vending uten nyheter slo flaks i alle tre epoker, +3,3 poeng samlet, også med 98,75 % intervall. Men **netto R er −0,06**. Fordelen er mindre enn
+  kostnaden. Kalenderen gjør altså ikke sporet handlebart.
+- Vending på og rundt nyheter i 2022–2024 så sterkt ut (+9 til +12 poeng), men 2016–2021 ga nær null.
+
+## Spor 2: følger gull etter dollar og renter?
+
+Klart, ikke målt. `gx1/setups/leads.py` leser euro per minutt som dollar, renter per time, og renter per fem minutter når de er hentet.
+
+- `LEAD`: dollar eller rente går over 1,5 ganger sin vanlige bevegelse på 15 eller 30 minutter. Vekten mot gull kommer fra de 20 handelsdagene før
+  bevegelsen startet, og sammenhengen må være minst 0,1. Gull har gjort under halvparten av det vekten tilsier. Veien er resten.
+- `DIVERGENCE`: dollar, rente og gull går samme vei over fire timer, alle med over halvparten av vanlig bevegelse. Veien er gulls.
+- Mål: riktig vei etter 15, 30, 60 og 120 minutter, og netto R med tre sett grenser. Flaks er som i skanneren.
+
+| Antall | 2016–21 | 2022–24 | 2025–26H1 |
+|---|---:|---:|---:|
+| Dollar leder, 15 min | 7041 | 3471 | 1862 |
+| Dollar leder, 30 min | 7122 | 3571 | 1920 |
+| Divergens, renter per time | 1312 | 799 | 548 |
+
+Sammenhengen mellom gull og dollar over 30 minutter er mellom −0,27 (2025) og −0,55 (2018). Kravene til bestått låses når rentene er på plass og
+før utfallene leses.
+
+**Det som mangler** er `USB10Y` per fem minutter. `gx1/scripts/fetch_outside_m5_v1.py` og `configs/research/OUTSIDE_M5_20261228_001.json` er klare. De leser bare
+priser fra OANDAs øvingsserver til og med juni 2026, uten konto, ordre eller kostnad. Hentingen er ikke godkjent og ikke kjørt.
+
+## Kontroll
+
+Egen kode bygget H4 og D1 på nytt og skrev alle åtte regler som enkle løkker. 2 059 av 2 060 hendelser var like. Den ene er 3. januar 2011, før
+indikatorene har nok historie. Alle handler ga samme R på alle tre utganger. Alle 6 030 hendelser i spor 3 fikk samme gruppe, og bevegelsene ble funnet
+og målt på nytt uten avvik. Kutt i de ekte prisene fire steder viste at ingen regel ser fremover.
 
 ## Bruk
 

@@ -72,12 +72,12 @@ def trading_time(bars):
     return bars.time.dt.tz_convert("America/New_York").dt.tz_localize(None) + pd.Timedelta(hours=7)
 
 
-def read(bars, spans=(5, 10, 20, 50)):
+def read(bars, spans=(5, 10, 20, 50), full_day=FULL_DAY):
     bars = model.check_bars(bars.reset_index(drop=True))
     t = trading_time(bars)
     b = bars[["open", "high", "low", "close"]].astype(float).assign(row=np.arange(len(bars)))
     raw = pd.factorize(t.dt.floor("D"))[0]
-    whole, joined = np.bincount(raw) >= FULL_DAY, np.arange(raw[-1] + 1)
+    whole, joined = np.bincount(raw) >= full_day, np.arange(raw[-1] + 1)
     for k in range(raw[-1] - 1, -1, -1):
         if not whole[k]:
             joined[k] = joined[k + 1]
