@@ -150358,5 +150358,34 @@
         "sha256": "0dea223fb79f844a56a90d47fae2a2b5f59332ee4c686fadfb264ac070e27d0d"
       }
     ]
+  },
+  "gbdt_v9": {
+    "status": "LOCKED_NOT_RUN",
+    "module": "gx1.setups.rate_agreement",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V9.md",
+      "sha256": "82b12c641ffa25966aa5d980cbcfe5be30d316dd6135bd1c216272c3b73b3326"
+    },
+    "source": {
+      "rate_agreement.py": "70b513b7ee78a3c6d35d28c7dfd7c181e7347e2d464c52e3bde95e809b45d45c",
+      "leads.py": "089e9b3e395605935d37f6e62e8706e1eeaab222e9dbbc7de9a83f48507e1305",
+      "rate_model.py": "89efbc5eff5efb3196d51af56ccb0eefd37618084152cea0c5b05fb27e4a01c6",
+      "pipeline.py": "ec1db9bf614fbd0c7f66d2940e69ef1f5b31e34475d19616dbeb710854a1aefc"
+    },
+    "operator_decision": "2026-12-28: test the agreement between model and rates on new prices",
+    "period": [
+      "2012-01-01",
+      "2015-12-31"
+    ],
+    "sealed_prices_read": false,
+    "outcomes_seen_before_lock": false,
+    "runs_allowed": 1,
+    "orders": false,
+    "fetch": {
+      "manifest": "/home/andre2/src/GX1_CURRENT/configs/research/NOTES_M5_20261228_002.json",
+      "sha256": "f211446294e151789646e8eec71d565d07bc322cddc28cb2a91b9cd7973c1d62",
+      "module": "gx1.scripts.fetch_outside_m5_v1",
+      "status": "LOCKED_NOT_FETCHED"
+    }
   }
 }
