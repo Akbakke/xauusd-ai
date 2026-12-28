@@ -150235,11 +150235,11 @@
     }
   },
   "setup_scanner_v1": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_NO_SETUP_HOLDS",
     "module": "gx1.setups.setup_scanner",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SETUP_SCANNER_V1.md",
-      "sha256": "89a626a15a581f73cc8300181cb4bd92a001569b6deeffc1adf004a65ccf8151"
+      "sha256": "7d3afdb188c8629452a965a7ad0475e38553805ee03a967575561eec3b5c1f58"
     },
     "source": {
       "__init__.py": "f2b7dd57774a31c9bbd548b1a6ca8545c31953500a7784501a1fc9f9b6e06154",
@@ -150254,6 +150254,16 @@
     ],
     "outcomes_seen_before_lock": false,
     "main": "1.0 H1 ATR within four hours, all events, over luck",
-    "orders": false
+    "orders": false,
+    "evidence": {
+      "path": "/home/andre2/GX1_RUNS/SETUP_SCANNER_V1_20261228_001/RESULT.json",
+      "sha256": "f8f1d43e069788eab0f8b9d6b92323e9c3742a34a526630ac3ded19e8c17b093"
+    },
+    "by_chance": {
+      "over_luck_every_epoch_usual": 2.45,
+      "over_luck_every_epoch_95": 5,
+      "best_weakest_epoch_usual": 0.0087,
+      "best_weakest_epoch_95": 0.0219
+    }
   }
 }

@@ -112,6 +112,11 @@ og skal ikke justeres mer på brukte år. To timer er skjørt. **Testen på nye 
 bort. Prisene er brukt og testen gjentas ikke. Bare markedsretning til den er god nok. `trades.py` er lagt til side.
 CatBoost 1.2.10 ligger i `/home/andre2/pylibs/catboost`, utenfor `.venv`. `gx1/gbdt/models.py` finner den selv.
 
+**Regelbaserte oppsett 28.12.** Se [skanneren](docs/NATIVE_M5_SETUP_SCANNER_V1.md) og `setup_scanner_v1`. 23 regler med New
+York- og London-tid, uten maskinlæring. **Ingen besto**, og ingen tjente etter spread i alle tre epoker. Vending etter over
+2,2 ATR på en time er beste spor, plukket ut i ettertid. Nye regler legges i `gx1/setups/rules.py`. `session_detector` og
+klokken i de 61 feltene går fortsatt på fast UTC.
+
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
 og 20 dager (`ENTRY_DIRECTION_SWING_D1_20261011_015`) ga lavere Sharpe enn å eie gull i alle fire
