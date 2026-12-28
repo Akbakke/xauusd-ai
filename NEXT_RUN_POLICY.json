@@ -150233,5 +150233,27 @@
         0.0076
       ]
     }
+  },
+  "setup_scanner_v1": {
+    "status": "LOCKED_NOT_RUN",
+    "module": "gx1.setups.setup_scanner",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_SETUP_SCANNER_V1.md",
+      "sha256": "89a626a15a581f73cc8300181cb4bd92a001569b6deeffc1adf004a65ccf8151"
+    },
+    "source": {
+      "__init__.py": "f2b7dd57774a31c9bbd548b1a6ca8545c31953500a7784501a1fc9f9b6e06154",
+      "market.py": "80f27abacd7da1e50ea8c4fc8a21aa65c5251bea0ff5c35a6740b7c9f96ce032",
+      "rules.py": "669ad3adc29914118be1a03c95544b88a300447b10b58572b8efdce397e0ea95",
+      "setup_scanner.py": "e3c549701b04f59ebac1ddcfdfd4f8c591eacc05759cbb3af4aa92bc449ccbf6"
+    },
+    "operator_decision": "2026-12-28: scan rule-based gold setups without machine learning, sessions in New York and London time",
+    "period": [
+      "2016-01-01",
+      "2026-06-30"
+    ],
+    "outcomes_seen_before_lock": false,
+    "main": "1.0 H1 ATR within four hours, all events, over luck",
+    "orders": false
   }
 }
