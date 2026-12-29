@@ -129,7 +129,8 @@ se [v9](docs/NATIVE_M5_GBDT_V9.md). Det er det første funnet som holder på år
 men det er ikke sikkert (−1,2 til +5,7). Prisene er brukt, og testen gjentas ikke.
 Ren retning fra neste åpning til slutt er kjørt i [v10](docs/NATIVE_M5_GBDT_V10.md): **30 minutter, 1 time og 4 timer finner retning på brukte år, 15 minutter ikke,
 og ingen betaler spreaden.** Modellen treffer best når prisen flytter seg lite. Kjøringen gjentas ikke.
-Tre modeller med hver sin oppgave og en fast regel står i [v11](docs/NATIVE_M5_GBDT_V11.md): låst, ikke kjørt. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
+Tre modeller med hver sin oppgave og en fast regel er kjørt i [v11](docs/NATIVE_M5_GBDT_V11.md): **vokteren stopper 90 % av de store tapene, men varslene blir ikke
+sikkert mer verdt. Alle tre enige finner retning på brukte år, men betaler ikke spreaden,** og er svakere enn v10 bak samme lys. Kjøringen gjentas ikke. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5

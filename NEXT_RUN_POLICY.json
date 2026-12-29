@@ -150431,11 +150431,11 @@
     ]
   },
   "gbdt_v11": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_FINDS_DIRECTION_DOES_NOT_PAY_SPREAD",
     "module": "gx1.setups.three_gates",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V11.md",
-      "sha256": "2d09addddd6f11fd1eca0aed75bf2a8f482edc515b996d0a6705757cf5382d98"
+      "sha256": "0cb57aea5c9ab24fa933cab925d834be38756b152aa33f9166f0483e120aa7ab"
     },
     "source": {
       "three_gates.py": "70f1e2a19e5a59de603188701a1597947af79f952358360b00b4592b4ffb875c",
@@ -150457,6 +150457,13 @@
     "sealed_prices_read": false,
     "outcomes_seen_before_lock": false,
     "runs_allowed": 1,
-    "orders": false
+    "orders": false,
+    "runs_left": 0,
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V11_GATES_20261229_001/RESULT.json",
+        "sha256": "a9117ca8a3653404b9953a9333076e966ed2be708179e332c2d93392bf93d210"
+      }
+    ]
   }
 }
