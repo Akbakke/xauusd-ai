@@ -150400,11 +150400,11 @@
     ]
   },
   "gbdt_v10": {
-    "status": "LOCKED_NOT_RUN",
+    "status": "COMPLETE_FINDS_DIRECTION_30M_1H_4H_NONE_PAYS_SPREAD",
     "module": "gx1.setups.close_model",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V10.md",
-      "sha256": "4a71d1616c130b3a0f72e521c512f5dc110aa8c313c479e0bb992e4e3db4405b"
+      "sha256": "45aee0bfdecf3b9b585b6e7607f05e950d59301fc7e3c0d2b35a4e60fd6e4104"
     },
     "source": {
       "close_model.py": "525e0041dabe9600df70b28589f22c06c53d54c2da3f35b0ffecae0ae4316cfe",
@@ -150421,6 +150421,13 @@
     "sealed_prices_read": false,
     "outcomes_seen_before_lock": false,
     "runs_allowed": 1,
-    "orders": false
+    "orders": false,
+    "runs_left": 0,
+    "evidence": [
+      {
+        "path": "/home/andre2/GX1_RUNS/GBDT_V10_CLOSE_20261229_001/RESULT.json",
+        "sha256": "b2e72514e13a5dce3c5b51b5e53dd6caf31ca91bec2ae322e46e925806e585ac"
+      }
+    ]
   }
 }

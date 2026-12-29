@@ -127,7 +127,8 @@ se [v8](docs/NATIVE_M5_GBDT_V8.md) og `gx1/setups/rate_model.py`. **Det hjalp ik
 **Renteregelen gjentok seg på 2012–2015**, 2,9 poeng over flaks,
 se [v9](docs/NATIVE_M5_GBDT_V9.md). Det er det første funnet som holder på år det ikke ble laget på. Sikre varsler var 2,2 poeng bedre når renten var enig,
 men det er ikke sikkert (−1,2 til +5,7). Prisene er brukt, og testen gjentas ikke.
-Ren retning fra neste åpning til slutt på 15 minutter til fire timer, lært av tydelige bevegelser, står i [v10](docs/NATIVE_M5_GBDT_V10.md): låst, ikke kjørt. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
+Ren retning fra neste åpning til slutt er kjørt i [v10](docs/NATIVE_M5_GBDT_V10.md): **30 minutter, 1 time og 4 timer finner retning på brukte år, 15 minutter ikke,
+og ingen betaler spreaden.** Modellen treffer best når prisen flytter seg lite. Kjøringen gjentas ikke. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
