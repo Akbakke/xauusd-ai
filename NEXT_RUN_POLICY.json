@@ -150429,5 +150429,34 @@
         "sha256": "b2e72514e13a5dce3c5b51b5e53dd6caf31ca91bec2ae322e46e925806e585ac"
       }
     ]
+  },
+  "gbdt_v11": {
+    "status": "LOCKED_NOT_RUN",
+    "module": "gx1.setups.three_gates",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V11.md",
+      "sha256": "2d09addddd6f11fd1eca0aed75bf2a8f482edc515b996d0a6705757cf5382d98"
+    },
+    "source": {
+      "three_gates.py": "70f1e2a19e5a59de603188701a1597947af79f952358360b00b4592b4ffb875c",
+      "close_model.py": "525e0041dabe9600df70b28589f22c06c53d54c2da3f35b0ffecae0ae4316cfe",
+      "leads.py": "089e9b3e395605935d37f6e62e8706e1eeaab222e9dbbc7de9a83f48507e1305",
+      "rate_model.py": "89efbc5eff5efb3196d51af56ccb0eefd37618084152cea0c5b05fb27e4a01c6",
+      "rate_agreement.py": "70b513b7ee78a3c6d35d28c7dfd7c181e7347e2d464c52e3bde95e809b45d45c",
+      "pipeline.py": "ec1db9bf614fbd0c7f66d2940e69ef1f5b31e34475d19616dbeb710854a1aefc"
+    },
+    "compared_with": {
+      "path": "/home/andre2/GX1_RUNS/GBDT_V10_CLOSE_20261229_001/PART_0.4.parquet",
+      "sha256": "d2137aa9cafcc2bb34b889955acc6717ca112e12e722b82e715d7926eb877f31"
+    },
+    "operator_decision": "2026-12-29: three specialised models (volatility guard, 4h compass, 1h timing), a fixed rule, no meta model",
+    "period": [
+      "2016-01-01",
+      "2026-06-30"
+    ],
+    "sealed_prices_read": false,
+    "outcomes_seen_before_lock": false,
+    "runs_allowed": 1,
+    "orders": false
   }
 }
