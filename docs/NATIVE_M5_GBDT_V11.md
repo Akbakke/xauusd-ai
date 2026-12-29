@@ -47,7 +47,7 @@ Koden er prøvd på januar og februar 2015, utenfor prøven.
 
 | Krav | Svar | Tall for alle år [97,5 %] |
 |---|---|---|
-| WEEDS_OUT_BIG_LOSSES | **ja** | −2,1 poeng færre store tap [−2,4, −1,9] |
+| WEEDS_OUT_BIG_LOSSES | **ja** | 2,1 poeng færre store tap [1,9, 2,4] |
 | GREEN_IS_WORTH_MORE | **nei** | 0,017 ATR mer per varsel [−0,001, 0,036], og under null i 2025–juni 2026 |
 | FINDS_DIRECTION, 1 time | **ja** | 6,5 poeng over flaks [4,5, 8,5] |
 | FINDS_DIRECTION, 4 timer | **ja** | 6,2 poeng over flaks [3,3, 9,1] |
@@ -117,11 +117,11 @@ Koden er prøvd på januar og februar 2015, utenfor prøven.
 
 - **Vokteren virker, men store tap var ikke hovedproblemet.** Bare 2,5 % av varslene ved rødt lys taper over 2 ATR, og 1,5 % vinner like mye. Når begge stoppes, blir lite igjen.
   AUC for A er 0,82.
-- **Den er for en stor del en klokke.** Fra 07 til 11 i New York er lyset nesten alltid rødt, fra 14 til 01 nesten alltid grønt. Klokketimen alene gir AUC 0,79, regnet på de samme årene.
+- **Den er for en stor del en klokke.** Fra 07 til 11 i New York er lyset nesten alltid rødt, fra 14 til 01 for det meste grønt. Klokketimen alene gir AUC 0,79, regnet på de samme årene.
   Innenfor samme time er AUC for A 0,68, så den ser også noe mer.
 - **Spreaden er hovedproblemet.** Ved grønt lys gir et riktig varsel fra C 0,36 ATR, et galt koster 0,38 og spreaden er 0,09. Da må rundt 64 % være riktige. C traff 54,7 %.
 - **Kompasset er svakt.** AUC er rundt 0,51. I 16 av 63 runder lærte minst én av de to B-modellene nesten ingenting, og en fjerdedel av varslene kommer fra slike runder.
-- **2022–2024 er svakest.** Treffet er 53,1 % på 1 time og 51,6 % på 4 timer, og prisen gikk i snitt feil vei.
+- **2022–2024 er svakest.** Treffet er 53,1 % på 1 time og 51,6 % på 4 timer, og prisen gikk i snitt feil vei når hver bar telles.
 - **Fire timer i 2025–juni 2026 er ikke et funn.** Bevegelsen er 4,88 dollar mot 0,74 i spread, men 91 % av varslene er kjøp mens gull steg. Med ett varsel om gangen er det
   217 varsler, 58,1 % treff og 0,072 ATR etter spread, fra −0,120 til +0,255 (95 %).
 - **Én modell slår tre.** v10 bak samme lys traff 57,9 % og ga 0,048 ATR på 77 varsler i uka. De tre enige ga 56,8 % og 0,030 ATR på 23. Heller ikke v10 betaler

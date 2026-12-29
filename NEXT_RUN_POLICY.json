@@ -150435,7 +150435,7 @@
     "module": "gx1.setups.three_gates",
     "study": {
       "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V11.md",
-      "sha256": "0cb57aea5c9ab24fa933cab925d834be38756b152aa33f9166f0483e120aa7ab"
+      "sha256": "40e2e811607b1ea99262c4d805609aa518d44dea9281b98ba52d36be6207ccff"
     },
     "source": {
       "three_gates.py": "70f1e2a19e5a59de603188701a1597947af79f952358360b00b4592b4ffb875c",
