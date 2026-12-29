@@ -133,11 +133,16 @@ Tre modeller med hver sin oppgave og en fast regel er kjørt i [v11](docs/NATIVE
 sikkert mer verdt. Alle tre enige finner retning på brukte år, men betaler ikke spreaden,** og er svakere enn v10 bak samme lys. Kjøringen gjentas ikke. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
 **Full revisjon og rydding 29.12.** Brukerens ordre: les hele prosjektet, rydd, og finn ut hvorfor forspranget mangler. Slettet med brukerens
-ja: 488 pakkede kjøringskopier (40 GB, `DELETE_COMPLETE` i `gx1_evidence_retention_cleanup_reports`), `passord.md` i 11 grener, 31 engangsstudier i
+ja: 488 pakkede kjøringskopier (40 GB, `DELETE_COMPLETE` i `gx1_evidence_retention_cleanup_reports`), `passord.md` i 11 grener, 30 engangsstudier i
 `gx1/audit` og to inngangsfiler som alltid stoppet (`market_state_ta_*_campaign_inputs_v1`). Hjelperne deres ligger nå i
 `run_market_state_ta_apr_jun_paired_fit_v1` og `run_market_state_ta_m5_decision_fit_v1`. Alt slettet ligger i git før denne commiten. **Brukeren
 beholder** transformer, TS2Vec, ordreflyt, retning og indikatorer til et mulig nytt oppsett. Rutene i `scripts/gx1_capped_run.sh` til slettede filer
-står igjen og stopper med feil. Kjøringene i `GX1_RUNS` er vurdert, men venter på brukerens ja.
+står igjen og stopper med feil. 72 GB gamle kjøringer er også slettet med brukerens ja: 552 hele mapper og store filer i 147 andre
+(vedtak `DELETE_OLD_RUNS_20261229_R01`–`R09`). Småfilene ligger i `reddet_fra_kjoringene.tar.xz` i brukerens rapportmappe. 894 mapper til (148 GB) er ikke
+avgjort: `NEXT_RUN_POLICY.json` og gamle oppsett nevner dem. **To feil er rettet samme dag:** `native_m5_direction_price_path_diagnosis_v1` er hentet
+tilbake, og `JOINT_TARGETS.npz` i `M5_JOINT_STATE_PATH_DATA_20261208_001` er laget på nytt med samme sha256. Kode finner filer gjennom sammensatte stier
+og kildelister i kvitteringer, så søk etter hele navn er ikke nok før sletting. **Kjent feil siden 11.12.:** ordreflytkoden mangler registeret
+`configs/research/NATIVE_GC_CONTEXT_FIELDS_20261018_049.json` (fjernet i `0a1b778ec`). Med det tilbake blir 151 av 165 røde tester grønne.
 **Målt på brukte år til juni 2026** (LightGBM, 10 % sikreste, snittbevegelse uten gulloppgangen): alle 1 177 felt, endring over tid med prissteg i
 rekkefølge, og ferdige samspill mellom tidsrammene ga ingen sikker gevinst på 1 eller 4 timer. Å lære selve bevegelsen i stedet for opp eller ned ga
 0,132 mot 0,069 ATR på 4 timer (forskjell 0,063, −0,003 til +0,127), +0,032 etter spread, ikke bevist. Døm på snittbevegelse etter spread, ikke bare
