@@ -10,11 +10,9 @@ from pathlib import Path
 import subprocess
 import time
 
-from gx1.audit.market_state_ta_apr_jun_campaign_inputs_v1 import (
+from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import (
     REPO, SCORE_ROWS, TRAIN_ROWS, COLD_FIT_ROWS, COLD_SCORE_START, COLD_SCORE_ROWS,
     COLD_VIEW_SHA256, campaign_input_refs, cold_campaign_input_refs, need, prepare, read, ref,
-)
-from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import (
     BATCH, BATCHES, SCORE_BATCHES, SEED, SOURCES as PAIRED_SOURCES,
     physical_windows_boot_id, score,
 )
@@ -47,9 +45,7 @@ EMA_DECISION_SHA = 'dada493e3e9c48cee54f98a9b5d476894d6df3aa4771bc8f544726b794b1
 EMA_PAIR_SHA = 'de4808076ff2cf7f838f80797d946b47613841c6bd5a17a94bb2f3303ef0fbb1'
 EMA_PRIOR_LOSS_SHA = '2bcdacf11c849ff60da490af984ec065abf18948540f8494d6a8805517203f20'
 EMA_SOURCES = tuple(dict.fromkeys((*SOURCES,
-    'gx1/audit/market_state_ta_ema_delta_campaign_inputs_v1.py',
     'gx1/audit/qualify_ta_ema_delta_full_gather_v1.py',
-    'gx1/audit/qualify_ta_ema_delta_initial_preflight_v1.py',
     'gx1/contracts/entry_ema_delta_feature_view_v1.py',
     'tests/test_market_state_ta_ema_delta_joint_fit_plan_v1.py',
     'scripts/gx1_capped_run.sh')))
@@ -709,8 +705,20 @@ def run_cold(plan_sha):
             context['release']()
 
 
+def successor_input_refs():
+    """The EMA inputs were built on M1-derived targets and are retired; every entry refuses before input IO."""
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
+
+
+def _receipts(inputs):
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
+
+
+def prepare_ema(*, device, inputs):
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
+
+
 def ema_input_refs():
-    from gx1.audit.market_state_ta_ema_delta_campaign_inputs_v1 import successor_input_refs
     return {**successor_input_refs(),
         'initial_result': ref(EMA_INITIAL_ROOT / 'RESULT.json'),
         'initial_terminal': ref(EMA_INITIAL_ROOT / 'TERMINAL.json')}
@@ -718,9 +726,6 @@ def ema_input_refs():
 
 def build_ema_plan(*, source_base_commit=None, return_stats=False):
     """Seal exact completed 318/256 inputs and fresh zero-update initial evidence."""
-    from gx1.audit.market_state_ta_ema_delta_campaign_inputs_v1 import (
-        successor_input_refs, _receipts,
-    )
     from gx1.contracts.market_state_ta_m5_decision_v1 import contract, fit_statistics
     from gx1.contracts.market_state_ta_integrated_paired_objective_v1 import contract as paired_contract
     inputs = ema_input_refs()
@@ -877,9 +882,6 @@ def run_ema(plan_sha):
     """Fresh 318/256 FIT one pass and two fixed later development readouts."""
     import numpy as np
     import torch
-    from gx1.audit.market_state_ta_ema_delta_campaign_inputs_v1 import (
-        successor_input_refs, prepare as prepare_ema,
-    )
     from gx1.contracts.entry_native_direction_feature_view_v1 import build_native_direction_research_model
     from gx1.contracts.gx1_capped_execution_v1 import require_guarded_cuda_trainer_execution
     from gx1.contracts.market_state_ta_integrated_model_v1 import IntegratedTAMarketStateModel

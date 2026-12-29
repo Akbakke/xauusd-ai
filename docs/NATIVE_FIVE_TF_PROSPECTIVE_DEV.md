@@ -265,7 +265,7 @@ ettervalg av tidsramme, månedsvindu, terskel eller kandidat.
 ### Deterministisk retningsprognose ved utstedelse
 
 Det arkiverte ordnede sidehodet har et eget utstedelsesteg.
-[Bindingsleseren](../gx1/audit/native_m5_frozen_side_issue_bindings_v1.py)
+Bindingsleseren (`native_m5_frozen_side_issue_bindings_v1`, slettet 29.12.2026)
 verifiserer JSON-kvitteringene for Newton-tilstand, varm
 featuremodell, ordnet 2025-sidehode og det signerte encoder-
 vitnet. Den laster de frosne tallene for prognoseregning

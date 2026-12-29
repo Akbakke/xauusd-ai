@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 import torch
 
-from gx1.audit import deep_ts2vec_report_v1 as report
 from gx1.audit import long_history_networks_v1 as nets
 from tests.test_native_m5_selective_direction_v1 import bars
 
@@ -42,10 +41,3 @@ def test_deep_network_learns_a_visible_signal_and_moves_the_encoder(variant):
     assert min(nets.judged(p, sides[valid])[1]) > 0.85
     if encoder:
         assert not torch.equal(weights["encoder.first.weight"], encoder["first.weight"])
-
-
-def test_verdict_needs_every_rival_beaten():
-    win, draw = [-0.002, -0.003, -0.001], [-0.001, -0.002, 0.001]
-    assert report.verdict(dict(CHART_64=win, TREES=win, TS_PLAIN=win)) == "PASSED"
-    assert report.verdict(dict(CHART_64=win, TREES=draw, TS_PLAIN=win)) == "PRETRAINING_HELPS"
-    assert report.verdict(dict(CHART_64=win, TREES=win, TS_PLAIN=draw)) == "NOT_BETTER"

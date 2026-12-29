@@ -11,9 +11,49 @@ from pathlib import Path
 import subprocess
 import time
 
-from gx1.audit.market_state_ta_apr_jun_campaign_inputs_v1 import (
-    REPO, SCORE_ROWS, TRAIN_ROWS, campaign_input_refs, need, prepare, read, ref,
-)
+REPO = Path('/home/andre2/src/GX1_CURRENT')
+PHYSICAL = Path('/home/andre2/GX1_RUNS/TA_FOLD2_APR_JUN_INPUTS_20261117_001')
+ISSUE = Path('/home/andre2/GX1_RUNS/TA_INTEGRATED_APR_JUN_ISSUE_INPUTS_20261117_002')
+BASE_VIEW = REPO / 'configs/research/TA_FOLD2_APR_JUN_FEATURE_VIEW_20261117_001.json'
+MODEL_VIEW = REPO / 'configs/research/TA_FOLD2_APR_JUN_INTEGRATED_VIEW_20261117_001.json'
+FIT_REVIEW = REPO / 'docs/TA_INTEGRATED_FOLD2_FIT_INPUTS_REVIEW_20261116.json'
+TRAIN_ROWS = 47338
+SCORE_ROWS = 17536
+COLD_FIT_ROWS, COLD_SCORE_START, COLD_SCORE_ROWS = 29574, 29849, 17489
+COLD_VIEW_SHA256 = '7cdcc64b80ba8a1ac92aae24ac7fcd2b62252da31cf96e57ad7a86fc943c3293'
+
+
+def need(ok, reason):
+    if not bool(ok):
+        raise RuntimeError('TA_APR_JUN_CAMPAIGN_INPUT_' + reason)
+
+
+def ref(path):
+    path = Path(path)
+    need(path.is_file() and not path.is_symlink(), 'FILE')
+    digest = hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(block)
+    return {'path': str(path), 'sha256': digest.hexdigest()}
+
+
+def read(binding):
+    need(ref(binding['path']) == binding, 'REF')
+    return json.loads(Path(binding['path']).read_text())
+
+
+def campaign_input_refs():
+    """The M1-derived inputs of this fit are retired; every entry refuses before input IO."""
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
+
+
+def cold_campaign_input_refs():
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
+
+
+def prepare(*, device, cold_inputs=None):
+    raise RuntimeError('DIRECTION_M1_PROVENANCE_RETIRED_REQUIRES_NATIVE_M5')
 
 STAGE = 'ta_integrated_apr_jun_paired_fit_20261117_002'
 PLAN = REPO / 'configs/research/TA_INTEGRATED_APR_JUN_PAIRED_FIT_20261117_002.json'
@@ -22,7 +62,6 @@ BATCH, SEED = 16, 20260911
 BATCHES = (TRAIN_ROWS + BATCH - 1) // BATCH
 SCORE_BATCHES = SCORE_ROWS // BATCH
 SOURCES = ('gx1/audit/run_market_state_ta_apr_jun_paired_fit_v1.py',
-           'gx1/audit/market_state_ta_apr_jun_campaign_inputs_v1.py',
            'gx1/contracts/market_state_ta_integrated_model_v1.py',
            'gx1/contracts/market_state_ta_integrated_paired_objective_v1.py',
            'gx1/contracts/market_state_ta_decoder_view_rebind_v1.py',

@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from gx1.audit.market_state_ta_apr_jun_campaign_inputs_v1 import (
+from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import (
     BASE_VIEW, FIT_REVIEW, ISSUE, MODEL_VIEW, PHYSICAL, REPO, SCORE_ROWS,
     need, prepare, read, ref,
 )
@@ -20,7 +20,6 @@ STAGE = 'ta_integrated_apr_jun_paired_preflight_20261117_001'
 PLAN = REPO / 'configs/research/TA_INTEGRATED_APR_JUN_PAIRED_PREFLIGHT_20261117_001.json'
 ROOT = Path('/home/andre2/GX1_RUNS/TA_INTEGRATED_APR_JUN_PAIRED_PREFLIGHT_20261117_001')
 SOURCES = ('gx1/audit/qualify_market_state_ta_apr_jun_paired_preflight_v1.py',
-           'gx1/audit/market_state_ta_apr_jun_campaign_inputs_v1.py',
            'gx1/contracts/market_state_ta_integrated_model_v1.py',
            'gx1/contracts/market_state_ta_integrated_paired_objective_v1.py',
            'gx1/contracts/market_state_ta_decoder_view_rebind_v1.py')

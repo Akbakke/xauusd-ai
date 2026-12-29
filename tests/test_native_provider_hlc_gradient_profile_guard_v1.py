@@ -272,33 +272,3 @@ def test_actual_native_export_keyset_is_exactly_the_profile_contract():
     actual = re.findall(r'--setenv=(GX1_NATIVE_[A-Z0-9_]+)=', RUNNER.read_text())
     assert len(actual) == len(set(actual)) == len(NATIVE_EXPORT_BINDINGS)
     assert set(actual) == {key for key in ENV if key.startswith('GX1_NATIVE_')}
-
-
-@pytest.mark.parametrize('preflight', [False, True])
-def test_actual_shell_configure_exports_enter_only_the_new_owner_scope(tmp_path, monkeypatch, preflight):
-    # Runs only during the integrator's capped synthetic suite; no model is built.
-    from gx1.audit import diagnose_native_provider_hlc_gradient_profile_v1 as owner
-    result, output, expected = harness(tmp_path, case='preflight' if preflight else None,
-                                       capture_exports=True)
-    assert result.returncode == 0, result.stderr
-    actual = dict(line.split('=', 1) for line in result.stdout.splitlines())
-    assert actual == expected
-    repo = output.parent.parent
-    monkeypatch.setattr(owner, 'REPO', repo)
-    monkeypatch.setattr(owner, 'PLAN', repo / 'configs/research' / (NAME + '.json'))
-    monkeypatch.setattr(owner, 'ROOT', output)
-    monkeypatch.chdir(repo)
-    calls = []
-    monkeypatch.setattr(owner, 'require_guarded_cuda_trainer_execution',
-                        lambda: calls.append(True) or {'synthetic_common_guard': True})
-    env = {key: SHA if value == 'SHA' else value for key, value in ENV.items()
-           if not key.startswith('GX1_NATIVE_')}
-    env.update(actual)
-    argv = [str(repo / '.venv/bin/python'), '-m', MODULE, '--plan-sha256', SHA]
-    if preflight: argv.append('--preflight')
-    assert owner.require_scope(SHA, preflight=preflight, environ=env, argv=argv) == {'synthetic_common_guard': True}
-    assert calls == [True]
-    env['GX1_NATIVE_UNDECLARED'] = ''
-    with pytest.raises(ValueError, match='EXACT_EXECUTION_ENV'):
-        owner.require_scope(SHA, preflight=preflight, environ=env, argv=argv)
-    assert calls == [True]

@@ -132,6 +132,17 @@ og ingen betaler spreaden.** Modellen treffer best når prisen flytter seg lite.
 Tre modeller med hver sin oppgave og en fast regel er kjørt i [v11](docs/NATIVE_M5_GBDT_V11.md): **vokteren stopper 90 % av de store tapene, men varslene blir ikke
 sikkert mer verdt. Alle tre enige finner retning på brukte år, men betaler ikke spreaden,** og er svakere enn v10 bak samme lys. Kjøringen gjentas ikke. Dollar, sølv og divergens strøk. M5-prisene ligger i `OANDA_OUTSIDE_M5_2015_2026H1`.
 
+**Full revisjon og rydding 29.12.** Brukerens ordre: les hele prosjektet, rydd, og finn ut hvorfor forspranget mangler. Slettet med brukerens
+ja: 488 pakkede kjøringskopier (40 GB, `DELETE_COMPLETE` i `gx1_evidence_retention_cleanup_reports`), `passord.md` i 11 grener, 31 engangsstudier i
+`gx1/audit` og to inngangsfiler som alltid stoppet (`market_state_ta_*_campaign_inputs_v1`). Hjelperne deres ligger nå i
+`run_market_state_ta_apr_jun_paired_fit_v1` og `run_market_state_ta_m5_decision_fit_v1`. Alt slettet ligger i git før denne commiten. **Brukeren
+beholder** transformer, TS2Vec, ordreflyt, retning og indikatorer til et mulig nytt oppsett. Rutene i `scripts/gx1_capped_run.sh` til slettede filer
+står igjen og stopper med feil. Kjøringene i `GX1_RUNS` er vurdert, men venter på brukerens ja.
+**Målt på brukte år til juni 2026** (LightGBM, 10 % sikreste, snittbevegelse uten gulloppgangen): alle 1 177 felt, endring over tid med prissteg i
+rekkefølge, og ferdige samspill mellom tidsrammene ga ingen sikker gevinst på 1 eller 4 timer. Å lære selve bevegelsen i stedet for opp eller ned ga
+0,132 mot 0,069 ATR på 4 timer (forskjell 0,063, −0,003 til +0,127), +0,032 etter spread, ikke bevist. Døm på snittbevegelse etter spread, ikke bare
+på andel riktige.
+
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5
 og 20 dager (`ENTRY_DIRECTION_SWING_D1_20261011_015`) ga lavere Sharpe enn å eie gull i alle fire
@@ -3085,7 +3096,7 @@ OPP-valg hvis vi bare endrer ved uenighet og bevarer begge treffrater.
 Svakere grenser ellers lar spørsmålet stå åpent. Q2 inngår i H1, juni
 i Q2. Se `post_hit_difit.agreement_bounds`.
 
-**[AGREEMENT](gx1/audit/native_m5_post_hit_agreement_v1.py) er avsluttet.**
+**AGREEMENT (`native_m5_post_hit_agreement_v1`, slettet 29.12.2026) er avsluttet.**
 PCONTRAST er en variant av den kronologiske modellen. Tabellen viser
 faktiske felles feil, valg som PCONTRAST reddet eller ødela, og minste
 gjenværende avvik hvis bare uenigheter kan endres. Begge opprinnelige

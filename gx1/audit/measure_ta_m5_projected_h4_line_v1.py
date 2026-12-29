@@ -12,9 +12,9 @@ import subprocess
 import time
 
 from gx1.audit import score_ta_ema_final_fit_v1 as replay
-from gx1.audit import market_state_ta_ema_delta_campaign_inputs_v1 as ema_inputs
+from gx1.audit import qualify_ta_ema_delta_full_gather_v1 as gathered
 from gx1.audit import run_market_state_ta_m5_decision_fit_v1 as fit_owner
-from gx1.audit.market_state_ta_apr_jun_campaign_inputs_v1 import need, read, ref
+from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import need, read, ref
 
 REPO = replay.REPO
 STAGE = 'ta_m5_projected_h4_line_20261118_001'
@@ -55,15 +55,15 @@ def frozen_refs():
          and terminal['result'] == score['result']
          and terminal['remaining_invocations'] == 0, 'FROZEN_FIT_SCORE')
     consumed, prior = replay.consumed_refs()
-    need(prior['score_rows'] == ema_inputs.LATER_ROWS
+    need(prior['score_rows'] == gathered.LATER_ROWS
          and prior['final_capture'] == consumed['final_capture']
          and prior['source_unchanged'] is True, 'FROZEN_LATER_SCORE')
     return score, consumed
 
 
 def qualified_inputs():
-    inputs = ema_inputs.successor_input_refs()
-    ema_inputs._receipts(inputs)
+    inputs = fit_owner.successor_input_refs()
+    fit_owner._receipts(inputs)
     old = read(inputs['old_physical_plan'])
     caches = old['caches']['H4']
     enriched = old['inputs']['enriched']
@@ -104,7 +104,7 @@ def build_plan(*, source_base_commit=None):
         'h4_physical_oracle': oracle_ref, 'h4_oracle_rows': oracle_rows,
         'frozen_fit_score': score, 'consumed_ema': consumed,
         'field_map': FIELD_MAP, 'output_root': str(ROOT),
-        'fit_rows': replay.FIT_ROWS, 'later_rows': ema_inputs.LATER_ROWS,
+        'fit_rows': replay.FIT_ROWS, 'later_rows': gathered.LATER_ROWS,
         'model_forwards': 0, 'optimizer_updates': 0, 'max_seconds': MAX_SECONDS,
         'h4_grid': 'UTC02_06_10_14_18_22_last_closed',
         'projection': 'L0=H4close +/- dist_atr*ATR; L(D)=L0+slope_atr_per_bar*ATR*(D-H4close_time)/4h',
@@ -158,7 +158,7 @@ def inspect(plan_sha, *, admitted):
          and gate.get('plan') == ref(PLAN)
          and gate.get('output_root') == str(ROOT)
          and gate.get('fit_rows') == replay.FIT_ROWS
-         and gate.get('later_rows') == ema_inputs.LATER_ROWS
+         and gate.get('later_rows') == gathered.LATER_ROWS
          and gate.get('model_forwards') == gate.get('optimizer_updates') == 0
          and gate.get('training_authorized') is False
          and gate.get('test_authorized') is False
@@ -210,12 +210,12 @@ def _axes(plan):
     targets = plan['inputs']['fit_targets']['path']
     with np.load(targets, allow_pickle=False) as z:
         parent, issues = z['parent_rows'], z['issue_ns']
-    need(parent.shape == issues.shape == (ema_inputs.LATER_STOP,)
+    need(parent.shape == issues.shape == (gathered.LATER_STOP,)
          and parent.dtype == issues.dtype == np.int64
          and np.all(np.diff(parent) > 0)
          and np.all(np.diff(issues) > 0), 'TARGET_AXIS')
     phases = {'FIT': slice(0, replay.FIT_ROWS),
-              'LATER': slice(ema_inputs.LATER_START, ema_inputs.LATER_STOP)}
+              'LATER': slice(gathered.LATER_START, gathered.LATER_STOP)}
     for phase, span in phases.items():
         capture = (plan['frozen_fit_score']['capture'] if phase == 'FIT'
                    else plan['consumed_ema']['final_capture'])
@@ -365,9 +365,9 @@ def _readouts(plan, axes, geometry):
          len(prior['tasks']['future']['raw_logits']) == 5, 'FROZEN_PRIOR')
     prior_logit = float(prior['tasks']['future']['raw_logits'][3][1])
     need(np.isfinite(prior_logit), 'FROZEN_PRIOR_FINITE')
-    full = fit_owner.load_targets(plan['inputs']['fit_targets'], ema_inputs.LATER_STOP)
+    full = fit_owner.load_targets(plan['inputs']['fit_targets'], gathered.LATER_STOP)
     phase_spans = {'FIT': slice(0, replay.FIT_ROWS),
-                   'LATER': slice(ema_inputs.LATER_START, ema_inputs.LATER_STOP)}
+                   'LATER': slice(gathered.LATER_START, gathered.LATER_STOP)}
     reports, arrays = {}, {}
     cursor = 0
     for phase, span in phase_spans.items():

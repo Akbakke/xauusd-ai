@@ -1,15 +1,11 @@
 """Outside prices are used only after their hour has ended, and the arithmetic matches a slow calculation."""
 
-import copy
-import json
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from gx1.audit import outside_markets_study_v1 as study
 from gx1.features import outside_markets_v1 as outside
-from gx1.scripts import run_selective_direction_v1 as run
 from tests.test_native_m5_selective_direction_v1 import bars
 
 
@@ -77,24 +73,3 @@ def test_a_market_silent_for_more_than_three_hours_is_missing(world):
     got = outside.on_hours(quiet, ends)
     gaps = (ends - ends[999])[1000:1010] <= outside.OLDEST
     assert np.array_equal(np.isfinite(got[1000:1010]), gaps) and np.isfinite(got[1010])
-
-
-def test_sham_is_the_same_markets_later(world):
-    data, others = world
-    a, b = outside.fields(data, others), outside.fields(data, others, study.DELAY)
-    assert list(a) == list(b) and len(a.columns) == 26
-    pd.testing.assert_series_equal(a.gold_since_hour, b.gold_since_hour)
-    assert not np.allclose(a.eur_24h[-2000:], b.eur_24h[-2000:], equal_nan=True)
-
-
-def test_success_needs_every_part_of_the_rule():
-    gap = {k: dict(difference=np.float64(1), week_block_95=[0.1, 2.0]) for k in ("all", *run.PERIODS)}
-    good = {"OUTSIDE": {"minus_TREES": {"surest_10_percent": gap}, "surest_10_percent": {"all": dict(hit_percent=61.0)}},
-            "SHAM": {"surest_10_percent": {"all": dict(hit_percent=60.0)}}}
-    assert study.verdict(good)["success"] and json.dumps(study.verdict(good))
-    for path, bad in ((("all", "week_block_95"), [-0.1, 2.0]), (("2022-2024", "difference"), -0.1)):
-        case = copy.deepcopy(good)
-        case["OUTSIDE"]["minus_TREES"]["surest_10_percent"][path[0]][path[1]] = bad
-        assert not study.verdict(case)["success"]
-    good["SHAM"]["surest_10_percent"]["all"]["hit_percent"] = 61.0
-    assert not study.verdict(good)["success"]

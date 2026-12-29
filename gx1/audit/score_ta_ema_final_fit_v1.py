@@ -9,14 +9,12 @@ import subprocess
 import time
 
 from gx1.audit import run_market_state_ta_m5_decision_fit_v1 as prior_fit
-from gx1.audit.market_state_ta_ema_delta_campaign_inputs_v1 import (
-    FIT_ROWS, REPO, _receipts, prepare, successor_input_refs,
-)
-from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import BATCH, SEED, _proper
+from gx1.audit.qualify_ta_ema_delta_full_gather_v1 import FIT_ROWS, REPO
+from gx1.audit.run_market_state_ta_apr_jun_paired_fit_v1 import BATCH, SEED, _proper, need, read, ref
 from gx1.audit.run_market_state_ta_m5_decision_fit_v1 import (
-    EMA_ROOT, EMA_SOURCES, decision_readout, load_targets, publish, target_slice,
+    EMA_ROOT, EMA_SOURCES, _receipts, decision_readout, load_targets, prepare_ema as prepare,
+    publish, successor_input_refs, target_slice,
 )
-from gx1.audit.market_state_ta_apr_jun_campaign_inputs_v1 import need, read, ref
 
 STAGE = 'ta_m5_ema_final_fit_score_20261118_001'
 PLAN = REPO / 'configs/research/TA_M5_EMA_FINAL_FIT_SCORE_20261118_001.json'

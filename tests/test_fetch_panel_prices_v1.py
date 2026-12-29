@@ -2,7 +2,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from gx1.audit import panel_bot_second_test_v1 as second
 from gx1.features import market_panel_v1 as mp
 from gx1.scripts import fetch_panel_prices_v1 as prices
 
@@ -45,28 +44,3 @@ def test_bad_prices_stop_the_fetch():
     for bad in (hole, crossed, bars("2026-10-09"), bars("2026-10-11 20:00")):
         with pytest.raises(ValueError):
             prices.checked(bad, start, stop)
-
-
-def test_run_is_open_only_for_the_agreed_code_and_manifest():
-    def policy(**k):
-        return {"panel_bot_v1": {"second_run": dict(dict(status="AUTHORIZED_NOT_RUN", code="c", manifest="m"), **k)}}
-
-    second.permission(policy(), "c", "m", {"manifest": "m"})
-    for p, receipt in ((policy(status="CONSUMED"), "m"), (policy(code="x"), "m"), (policy(manifest="x"), "m"), (policy(), "x")):
-        with pytest.raises(ValueError, match="SECOND_RUN_NOT_OPEN"):
-            second.permission(p, "c", "m", {"manifest": receipt})
-
-
-def test_verdict_and_direction():
-    assert second.verdict(12, 0.05, 95, 1) == "SUPPORTED"
-    assert second.verdict(5, 0.05, 95, -6) == second.verdict(5, -0.01, 95, 5) == second.verdict(5, 0.05, 80, 5) == "UNCLEAR"
-    assert second.verdict(0, 0.05, 95, 5) == second.verdict(5, 0.05, 40, 5) == "FAILED"
-    pairs = np.array([[k, 1.0 if k > 0 else 1.0] for k in (-3, -2, -1, 1, 2, 3, 4, 5, 6, 30)], float)
-    assert second.right_way(pairs) == {"all": 70.0, "surest_tenth": 100.0}
-
-
-def test_four_spreads_open_less_than_three():
-    n = 50
-    d = dict(atr=np.full(n, 0.01), spread=np.full(n, 0.01), fee={1: np.zeros(n), -1: np.zeros(n)}, open_=np.ones(n, int))
-    expected = np.full(n, 0.035 / (0.01 * np.sqrt(12)))
-    assert (second.side_for(d, expected, 3) == 1).all() and (second.side_for(d, expected, 4) == 0).all()
