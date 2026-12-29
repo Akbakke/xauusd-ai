@@ -150398,5 +150398,29 @@
         "sha256": "00f73bdb3e5739a9f784903d85984f5529cebbfec2d1f4e9b83a64681cc2a27d"
       }
     ]
+  },
+  "gbdt_v10": {
+    "status": "LOCKED_NOT_RUN",
+    "module": "gx1.setups.close_model",
+    "study": {
+      "path": "/home/andre2/src/GX1_CURRENT/docs/NATIVE_M5_GBDT_V10.md",
+      "sha256": "4a71d1616c130b3a0f72e521c512f5dc110aa8c313c479e0bb992e4e3db4405b"
+    },
+    "source": {
+      "close_model.py": "525e0041dabe9600df70b28589f22c06c53d54c2da3f35b0ffecae0ae4316cfe",
+      "leads.py": "089e9b3e395605935d37f6e62e8706e1eeaab222e9dbbc7de9a83f48507e1305",
+      "rate_model.py": "89efbc5eff5efb3196d51af56ccb0eefd37618084152cea0c5b05fb27e4a01c6",
+      "rate_agreement.py": "70b513b7ee78a3c6d35d28c7dfd7c181e7347e2d464c52e3bde95e809b45d45c",
+      "pipeline.py": "ec1db9bf614fbd0c7f66d2940e69ef1f5b31e34475d19616dbeb710854a1aefc"
+    },
+    "operator_decision": "2026-12-29: pure direction from Open[t+1] to Close[t+H], no barriers, clear moves only in training",
+    "period": [
+      "2016-01-01",
+      "2026-06-30"
+    ],
+    "sealed_prices_read": false,
+    "outcomes_seen_before_lock": false,
+    "runs_allowed": 1,
+    "orders": false
   }
 }
