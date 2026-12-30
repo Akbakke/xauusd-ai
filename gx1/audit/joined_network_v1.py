@@ -16,10 +16,9 @@ joined_network_report_v1 holds the locked demands and judges.
 """
 
 from dataclasses import asdict, dataclass
-import hashlib
 import json
 import math
-from pathlib import Path
+import sys
 import time
 
 import numpy as np
@@ -27,9 +26,13 @@ import pandas as pd
 import torch
 from torch import nn
 
+from gx1.audit import long_history_networks_v1 as networks
 from gx1.audit.long_history_networks_v1 import half
-from gx1.features import joined_bars_v1 as joined
+from gx1 import data as sealed
+from gx1.data import checked, gold
+from gx1.features import joined_bars_v1 as joined, new_york
 from gx1.gbdt import config, data, evaluate, labels, pipeline
+from gx1.labels import net_move
 from gx1.models import native_m5_selective_direction_v1 as model, native_m5_selective_direction_v2 as second
 from gx1.scripts import run_selective_direction_v1 as tape
 from gx1.setups import close_model
@@ -349,15 +352,16 @@ def spoiled(kind):
 def ready(end, device):
     if end > "2026-07-01":
         raise SystemExit("SEALED_PRICES")
-    bars = joined.without_weekends(data.load(end))
+    bars = joined.without_weekends(data.load(end, "2010-01-01"))
     return bars, Market(bars, device), answers(bars, data.atr(bars))
 
 
 def source():
     """Fingerprints of the code that decides the inputs, the answers, the learning, the trees and the verdict."""
-    here = Path(__file__)
-    files = (here, here.with_name("joined_network_report_v1.py"), here.with_name("long_history_networks_v1.py"), *(m.__file__ for m in (joined, close_model, config, data, evaluate, labels, pipeline, model, second, tape)))
-    return {Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in files}
+    from gx1.audit import joined_network_report_v1 as report
+    from gx1.features import level_tests_v1
+
+    return checked.code(sys.modules[__name__], report, level_tests_v1, networks, joined, close_model, config, data, evaluate, labels, pipeline, model, second, tape, sealed, checked, gold, new_york, net_move)
 
 
 def publish(out, name, content):

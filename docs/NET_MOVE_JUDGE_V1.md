@@ -1,0 +1,77 @@
+# Den nye dommeren og rettelsene C1–C8
+
+Bestilt og bygget 30. desember 2026.
+
+## Hva som avgjør nå
+
+En modell består bare hvis den tjener mer enn spreaden, uten hjelp av at gull har steget. For hvert varsel regnes det i H1-ATR:
+
+    igjen = retning × (bevegelse − gulloppgang) − spread
+
+- **Bevegelsen** går fra åpningen av neste M5-stolpe til sluttprisen når tiden er ute.
+- **Gulloppgangen** er snittet av alle stolpene i samme år. En modell får ikke noe for at gull har steget.
+- **Spreaden** er halve spreaden ved åpningen og halve ved slutten, slik OANDA oppga dem.
+- **H1-ATR** er den siste som var kjent da varselet ble gitt.
+
+Kravet heter `EARNS_AFTER_SPREAD`. Snittet må ligge over 0 med et 95 %-intervall helt over 0, både for 2016–juni 2026 og for 2022–juni 2026
+alene. Intervallet lages ved å trekke hele uker 4 000 ganger. Treffandelen vises ved siden av og avgjør ingenting. Finansiering over natten og
+dårligere pris enn oppgitt er ikke med. Kravet gjelder de 10 % sikreste varslene fra begge trærne sammen, som før.
+I `three_gates.py` gjelder det varslene der alle tre portene er åpne.
+
+To vern kom til etter kontrollen, for uten dem kunne noen få heldige varsler bestå:
+
+- **Hele perioden må være testet.** Et hull på mer enn en uke, også i starten eller slutten, gir nei. Det gjør også en test av under
+  99,9 % av stolpene, eller en stolpe som er med to ganger.
+- **Nok varsler.** Det må være varsler i alle årene, og de må veie minst 30 uker både i 2016–2021 og fra 2022. Fire fulle uker og mange uker
+  med ett varsel veier fire. Disse kravene er valgt her og sto ikke i bestillingen.
+
+Ved siden av står også resultatet med gulloppgangen inne. En modell som mest selger i et stigende marked, kan bestå kravet og likevel ha tapt
+penger, fordi den får tilbake gullets oppgang.
+
+## Modellene vi allerede har
+
+De lagrede varslene er dømt på nytt. Ingenting er trent.
+
+| Modell | Horisont | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse etter 2022 | Spread etter 2022 | Riktig mot flaks |
+|---|---|---|---|---|---|---|
+| Selektiv modell, versjon 2 | 1 time | −0,066 [−0,080, −0,052] | −0,033 [−0,056, −0,007] | +0,032 | 0,065 | 49,5 % mot 50,0 % |
+| Selektiv modell, versjon 2 | 4 timer | −0,044 [−0,091, +0,003] | −0,006 [−0,083, +0,069] | +0,054 | 0,060 | 48,6 % mot 49,9 % |
+| Versjon 3 (MOVE) | 1 time | −0,047 [−0,060, −0,033] | −0,040 [−0,059, −0,021] | +0,026 | 0,066 | 55,5 % mot 50,1 % |
+| Versjon 3 (MOVE) | 4 timer | −0,000 [−0,067, +0,065] | +0,016 [−0,100, +0,132] | +0,084 | 0,068 | 54,0 % mot 51,3 % |
+| Versjon 4 (MOVE) | 30 min | −0,065 [−0,074, −0,057] | −0,060 [−0,071, −0,048] | +0,007 | 0,067 | 55,0 % mot 50,1 % |
+| Versjon 4 (MOVE) | 2 timer | −0,018 [−0,045, +0,007] | −0,007 [−0,050, +0,036] | +0,059 | 0,066 | 54,6 % mot 50,5 % |
+| Versjon 8, med statsnoten, fra 2018 | 1 time | −0,048 [−0,063, −0,033] | −0,041 [−0,060, −0,022] | +0,024 | 0,065 | 54,9 % mot 50,2 % |
+| Versjon 10, ren slutt | 15 min | −0,086 [−0,091, −0,081] | −0,063 [−0,069, −0,057] | +0,004 | 0,067 | 49,1 % mot 50,1 % |
+| Versjon 10, ren slutt | 30 min | −0,075 [−0,084, −0,067] | −0,062 [−0,073, −0,051] | +0,003 | 0,065 | 53,6 % mot 50,2 % |
+| Versjon 10, ren slutt | 1 time | −0,055 [−0,068, −0,042] | −0,043 [−0,060, −0,025] | +0,022 | 0,064 | 56,6 % mot 50,2 % |
+| Versjon 10, ren slutt | 4 timer | −0,045 [−0,086, −0,003] | −0,026 [−0,095, +0,040] | +0,035 | 0,062 | 56,3 % mot 50,7 % |
+| Versjon 11, tre porter | 1 time | −0,067 [−0,087, −0,046] | −0,050 [−0,084, −0,014] | +0,014 | 0,064 | 56,8 % mot 50,3 % |
+| Versjon 11, tre porter | 4 timer | −0,041 [−0,102, +0,022] | −0,032 [−0,140, +0,081] | +0,033 | 0,065 | 56,7 % mot 50,6 % |
+
+**Ingen består.** Den gamle dommeren sa at versjon 3 på én time, versjon 4 på 30 minutter og 2 timer, versjon 10 på tre horisonter og versjon 11 på
+to fant retning. Treffandelen var over flaks, men bevegelsen var mindre enn spreaden.
+
+## Ny måling med de rettede dataene
+
+Ikke kjørt ennå.
+
+## Hva som er rettet
+
+| Punkt | Hva | Hvor |
+|---|---|---|
+| C1 | Ny dommer. Kravet på ren treffprosent er fjernet | `gx1/judge/net_move.py`, brukt i `close_model.py`, `three_gates.py` og `gx1/gbdt/pipeline.py` |
+| C2 | `lightgbm==4.6.0` og `catboost==1.2.10` er låst | `requirements.txt` |
+| C3 | Målet er selve bevegelsen fra neste stolpes åpning, ikke bare opp eller ned. Den kuttes på 3 H1-ATR i treningen, men dømmes uten kutt | `gx1/labels/net_move.py`, `close_model.py`, `three_gates.py` |
+| C4 | 15 og 30 minutter lærer av alle bevegelser. 1 og 4 timer har fortsatt 0,4 H1-ATR, med 0,25 og 0 som kontroll | `close_model.py` |
+| C5 | Rensede priser uten døde helgestolper, oppvarming fra 2006, klokke i New York-tid, og minst 100 M5-stolper i gårsdagen | `gx1/data/gold.py`, `gx1/features/new_york.py`, `gx1/gbdt/data.py` |
+| C6 | `auc` er flyttet, og like prognoser får lik rang | `gx1/gbdt/evaluate.py` |
+| C7 | SHA-256 kontrolleres før gull, statsnoten, euro og nyhetskalenderen leses | `gx1/data/checked.py`, `gx1/data/outside.py` |
+| C8 | `ALL_FIELDS` heter `ALL_61` | `gx1/gbdt/config.py` |
+
+I `three_gates.py` lærer modell B og C bevegelsen. Modell A svarer fortsatt ja eller nei, fordi den ser etter fare og ikke retning.
+
+## Grenser
+
+- Årene 2016–juni 2026 er brukt mange ganger. En modell som består her, er ikke bevist. Det kan bare urørte priser gjøre, og de starter
+  1. januar 2027.
+- Lagrede varsler fra før 30. desember 2026 teller stolper i det gamle båndet. `gx1.gbdt.data.same_bars` finner samme stolpe i det nye.

@@ -5,18 +5,14 @@ All moves are counted in gold trading hours and divided by the market's own earl
 Not part of any active profile or of the frozen selective model.
 """
 
-import hashlib
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
+from gx1.data import SEALED_FROM as END, checked
 from gx1.models import native_m5_selective_direction_v1 as model
 
-PANEL = Path("/home/andre2/GX1_DATA/research/OANDA_PANEL_DAILY_20261011")
 MARKETS = {"eur": "EUR_USD", "jpy": "USD_JPY", "note": "USB10Y_USD", "silver": "XAG_USD", "spx": "SPX500_USD"}
 HOUR = pd.Timedelta("1h")
-END = pd.Timestamp("2026-07-01", tz="UTC")
 SPANS = (1, 4, 24, 120)
 MEMORY, RIDGE, OLDEST = 500, 0.05, pd.Timedelta("3h")
 
@@ -28,12 +24,13 @@ def need(ok, reason):
 
 def load(name):
     """Hourly closes indexed by the time they became known. Nothing from 1 July 2026 is kept."""
-    path = PANEL / f"{name}_D.parquet"
-    d = pd.read_parquet(path, columns=["time", "close"], filters=[("time", "<", END)])
+    path = checked.PANEL / f"{name}_D.parquet"
+    d = checked.table(path, ("time", "close"))
+    d = d[d.time < END]
     need(d.time.is_monotonic_increasing and d.time.is_unique and (d.close > 0).all(), "PANEL_" + name)
     need(((d.time.astype("datetime64[ns, UTC]").astype("int64") % HOUR.value) == 0).all(), "HOUR_GRID_" + name)
     known = d.time + HOUR
-    return pd.Series(np.log(d.close.to_numpy()), pd.DatetimeIndex(known)), hashlib.sha256(path.read_bytes()).hexdigest()
+    return pd.Series(np.log(d.close.to_numpy()), pd.DatetimeIndex(known)), checked.SHA[path]
 
 
 def gold_hours(bars):

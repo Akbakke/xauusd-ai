@@ -20,6 +20,7 @@ import numba
 import numpy as np
 import pandas as pd
 
+from gx1.data import gold
 from gx1.features import market_panel_v1 as panel
 from gx1.gbdt import data, evaluate
 from gx1.scripts import run_selective_direction_v1 as run
@@ -64,7 +65,7 @@ def _follow(rows, pay, open_, high, low, close, size, h4_end, stop, take, trail,
 def follow(bars, rows, size, h4_end, side, exit_, slip=SLIP):
     """Net R with its parts, per row. NaN where the tape ends before the time limit."""
     stop, take, trail, length = EXITS[exit_]
-    q = {k: bars[k].to_numpy(float) for k in data.QUOTES}
+    q = {k: bars[k].to_numpy(float) for k in gold.QUOTES}
     prices = (q["ask_open"], q["bid_open"], q["bid_high"], q["bid_low"], q["bid_close"]) if side > 0 else (-q["bid_open"], -q["ask_open"], -q["ask_low"], -q["ask_high"], -q["ask_close"])
     paid, got, last, target = _follow(rows, *prices, size, h4_end, stop, take, trail, length, slip)
     known, first = np.isfinite(paid), np.minimum(rows + 1, len(bars) - 1)
@@ -187,7 +188,7 @@ def main():
     a = parser.parse_args()
     if a.count == (a.out is not None):
         parser.error("choose --count or --out")
-    began, s, periods = time.time(), Scanner(data.load(END)), {**BEFORE, **EPOCHS}
+    began, s, periods = time.time(), Scanner(data.load(END, "2010-01-01")), {**BEFORE, **EPOCHS}
     found = {k: s.events(k) for k in swing.RULES}
     print("H4 bars", len(s.s.row), "last", s.about.time.iloc[-1], "| events per epoch:", *periods, flush=True)
     for name, e in found.items():

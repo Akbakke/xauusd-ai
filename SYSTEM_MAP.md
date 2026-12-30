@@ -14,6 +14,14 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - `gx1/models/native_m5_selective_direction_v1.py` og `_v2.py`, `gx1/scripts/build_selective_direction_v2.py`,
   `run_selective_direction_v1.py` – den selektive modellen (opp, ned eller usikker).
 
+## Data, fasit og dommer
+
+- `gx1/data/` – gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen. Alt leses med SHA-256 og stopper ved
+  1. juli 2026.
+- `gx1/labels/net_move.py` – bevegelsen fra neste stolpes åpning til en senere slutt, i H1-ATR, og hva spreaden koster.
+- `gx1/judge/net_move.py` – den eneste dommeren. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
+- `gx1/features/new_york.py` – klokke, handelsdag og gårsdagens topp og bunn i New York-tid.
+
 ## Grunnmuren på 256 felt per tidsramme
 
 - `gx1/features/htf_features.py` bygger M15, H1, H4 og D1 av lukkede stolper. Formlene ligger i `smc_v1`, `level_registry_v1`,

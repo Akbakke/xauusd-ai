@@ -17,11 +17,13 @@ class Config:
     horizons: dict = field(default_factory=lambda: {h: HORIZONS[h] for h in ("1h", "4h")})
 
     answer: str = "FIRST"  # FIRST: the side reached first, quiet moments left out. END: where time ran out, every moment. MOVE: END, weighed by the size of the move
+    target: str = "SIDE"  # SIDE: up or down. MOVE: the size of the move with its sign, learned as a number
     others: str = ""  # NOW: the 61 fields and 26 from five other markets. LATE: the same 26 delayed 28 days, a control that knows nothing new
     # Purged walk-forward, in months
     first_test: str = "2016-01-01"
     end: str = "2026-07-01"  # prices from this day are sealed
-    train_months: int = 24  # fit + tune + calibrate. 0 is everything since 2010
+    learn_from: str = "2010-01-01"  # older prices only warm up the averages
+    train_months: int = 24  # fit + tune + calibrate. 0 is everything since `learn_from`
     tune_months: int = 3  # early stopping and SHAP, never learned from
     calibrate_months: int = 3  # rank scale, probabilities and the limits for "surest"
     test_months: int = 2
@@ -57,11 +59,11 @@ def variant(cfg, name):
     deeper = dict(lightgbm=dict(cfg.lightgbm, max_depth=6, num_leaves=15, colsample_bytree=1.0), catboost=dict(cfg.catboost, depth=6, rsm=1.0))
     fields, even = dict(twins=1.01, keep=61), dict(overlap_weights=False)
     like = dict(**even, **deeper, **fields, half_life_months=1e6, most_rows=150000)
-    change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_FIELDS=fields, ALL_THREE=dict(**even, **deeper, **fields),
+    change = dict(LOCKED={}, EVEN_WEIGHTS=even, DEEPER=deeper, ALL_61=fields, ALL_THREE=dict(**even, **deeper, **fields),
                   LIKE_TODAY=like, END=dict(**like, answer="END"), MOVE=dict(**like, answer="MOVE"),
                   MOVE_FADED=dict(like, answer="MOVE", half_life_months=cfg.half_life_months),
                   **{name: dict(like, answer="MOVE", keep=999, others=when) for name, when in (("MOVE_OTHERS", "NOW"), ("MOVE_OTHERS_LATE", "LATE"))})
     return replace(cfg, **change[name])
 
 
-VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_FIELDS", "ALL_THREE", "LIKE_TODAY", "END", "MOVE", "MOVE_FADED", "MOVE_OTHERS", "MOVE_OTHERS_LATE")
+VARIANTS = ("LOCKED", "EVEN_WEIGHTS", "DEEPER", "ALL_61", "ALL_THREE", "LIKE_TODAY", "END", "MOVE", "MOVE_FADED", "MOVE_OTHERS", "MOVE_OTHERS_LATE")

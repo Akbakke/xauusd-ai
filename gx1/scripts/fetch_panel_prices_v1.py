@@ -19,11 +19,11 @@ SCHEMA = "gx1_panel_prices_manifest_v1"
 
 
 def scope(manifest):
-    """Start and stop, when the manifest asks for exactly the panel and nothing more."""
+    """Start and stop, when the manifest asks for exactly the panel, nothing more, and nothing from 1 July 2026."""
     mp.need(manifest["schema"] == SCHEMA and tuple(manifest["markets"]) == mp.MARKETS and manifest["granularity"] == "H1", "MANIFEST")
     mp.need(not any(manifest[k] for k in ("orders_allowed", "account_read_allowed", "spending_allowed", "fit_allowed")), "MANIFEST_SCOPE")
     start, stop = (pd.Timestamp(manifest[k]) for k in ("from_utc", "to_utc_exclusive"))
-    mp.need(start < stop and (stop - start) / pd.Timedelta("1h") <= 5000, "MANIFEST_TIMES")
+    mp.need(start < stop <= mp.END and (stop - start) / pd.Timedelta("1h") <= 5000, "MANIFEST_TIMES")
     return start, stop
 
 

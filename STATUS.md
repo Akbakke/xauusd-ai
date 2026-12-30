@@ -8,12 +8,15 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 1. **Ingen pris- eller markedsdata fra og med 1. juli 2026 leses eller røres.** Nytt endelig hvelv for gull starter 1. januar 2027.
 2. **Indikatorer slettes ikke.** Det modellen ikke bruker, kobles ut i feltlisten eller arkiveres i git.
 3. **Bevegelse og kostnad måles i rullerende H1-ATR**, regnet bare av stolper som var lukket.
-4. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
-5. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
+4. **Bare én dommer:** `gx1/judge/net_move.py`. Snittbevegelse etter spread og uten gulloppgangen, sikkert over 0 både for 2016–juni 2026
+   og for 2022–juni 2026. Treffandelen er bare til orientering.
+5. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
+6. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
 
 ## Hvor vi står
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
+- Etter den nye dommeren tjener ingen av modellene våre mer enn spreaden: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
 - Neste modell er fire små fagfelt-modeller (struktur, prisform, trend, regime og makro) med hver sin feltliste.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 

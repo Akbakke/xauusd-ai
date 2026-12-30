@@ -6,11 +6,12 @@ Nine fields from five-minute note prices, used once their bar has closed: how fa
 hours against their usual move, how much of the move gold has left to do, how closely the two follow each other, and the age of
 the price. Notes start in October 2015. Older rows have no such fields, and trees learn from them as before.
 
-Everything else is as in version 3: same rows, folds, trees and settings. Its stored forecasts are therefore the comparison.
+Everything else is as in version 3: same trees and settings. The comparison is the same model without the nine fields, taught in the
+same run on the same bars. Until 30 December 2026 it was the stored forecasts of version 3, but those were made with the clock in UTC.
 Tested from January 2018, when rates have been learned from for two years. `--late` gives the model rates that are 28 days old.
 
 RATES_HELP, both trees joined, surest 10 percent, every call judged by where the price stood an hour later:
-1. more points over luck than version 3 in all years, 95 percent interval above zero, whole weeks drawn,
+1. more points over luck than without rates in all years, 95 percent interval above zero, whole weeks drawn,
 2. not fewer points in 2018-2021 nor in 2022-June 2026,
 3. over luck in both periods, 95 percent interval above zero,
 4. more points over luck than the same model with late rates. Run only if 1 to 3 are true.
@@ -26,26 +27,19 @@ import time
 import numpy as np
 import pandas as pd
 
+from gx1.data import checked
+from gx1.features.regime_macro import usual
 from gx1.gbdt import data, evaluate, labels, pipeline
 from gx1.gbdt.config import HORIZONS, Config, variant
 from gx1.gbdt.splits import purged_walk_forward
+from gx1.judge.net_move import when
 from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.setups import leads
 
-BEFORE = Path("/home/andre2/GX1_RUNS/GBDT_V3_0M_MOVE_20261227_001/FORECASTS_1h.parquet")
 FIRST_TEST, HOUR, LEVEL = "2018-01-01", "1h", "top10"
 PERIODS = {"2018-2021": (2018, 2021), "2022-2026H1": (2022, 2026)}
 SPANS = {"15m": 3, "30m": 6, "60m": 12}
 SAME_UPSIDE_DOWN = ["rate_link", "rate_age"]
-
-
-def usual(x, n):
-    """Mean size of the 14 separate `n`-bar moves before the newest one. Up to seven may be missing, since notes trade less than gold."""
-    size = pd.Series(np.abs(leads.change(x, n)))
-    past = np.array([size.shift(n * k) for k in range(1, 15)])
-    there = np.isfinite(past)
-    count = there.sum(0)
-    return np.where(count >= 7, np.where(there, past, 0).sum(0) / np.maximum(count, 1), np.nan)
 
 
 def fields(bars, atr, note, late=None):
@@ -138,35 +132,37 @@ def main():
     began, cfg = time.time(), settings()
     bars, note = data.load(cfg.end), leads.outside("USB10Y_USD")
     atr = data.atr(bars)
-    names, answer, days = share(bars, cfg, fields(bars, atr, note, pd.Timedelta("28D") if a.late else None))
-    folds, told, notes = list(purged_walk_forward(bars.time, cfg, pipeline.WARMUP)), [], []
-    with pipeline.seated(a.workers) as pool:
-        for n, (name, _, rows, said) in enumerate(pool.map(pipeline.one_fold, [(f, HOUR) for f in folds]), 1):
-            told.append(rows)
-            notes.append(dict(fold=name, **said))
-            if n % 8 == 0:
-                print("done", n, "of", len(folds), "seconds", round(time.time() - began), flush=True)
-    table = pd.concat(told, ignore_index=True)
+    folds, taught, configs, rounds = list(purged_walk_forward(bars.time, cfg, pipeline.WARMUP)), {}, {}, {}
+    for part, extra in (("WITHOUT", None), ("WITH", fields(bars, atr, note, pd.Timedelta("28D") if a.late else None))):
+        names, answer, days = share(bars, cfg, extra)
+        told, notes = [], []
+        with pipeline.seated(a.workers) as pool:
+            for n, (name, _, rows, said) in enumerate(pool.map(pipeline.one_fold, [(f, HOUR) for f in folds]), 1):
+                told.append(rows)
+                notes.append(dict(fold=name, **said))
+                if n % 8 == 0:
+                    print(part, "done", n, "of", len(folds), "seconds", round(time.time() - began), flush=True)
+        taught[part], configs[part], rounds[part] = pd.concat(told, ignore_index=True), pipeline._SHARED["cfg"].as_dict(), {n["fold"]: n["rounds"] for n in notes}
+    table, stored = taught["WITH"], taught["WITHOUT"]
     table.to_parquet(a.out / "FORECASTS_1h.parquet")
-    stored = pd.read_parquet(BEFORE)
-    stored = stored[stored.row >= folds[0].test[0]]
-    year, week, result = bars.time.dt.year.to_numpy(), (days // 7).astype(int), dict(plan=__doc__, late=a.late, folds=len(folds), config=pipeline._SHARED["cfg"].as_dict(), against_version_3={})
+    stored.to_parquet(a.out / "FORECASTS_1h_WITHOUT.parquet")
+    year, week, result = bars.time.dt.year.to_numpy(), when(bars.time).week, dict(plan=__doc__, late=a.late, folds=len(folds), config=configs, rounds=rounds, against_the_same_without={})
     for v in ("BOTH", "LIGHTGBM", "CATBOOST"):
         new, old = (t[t.version == v] for t in (table, stored))
         model.need(np.array_equal(new.row, old.row), "ROWS")
-        result["against_version_3"][v] = compare(hits(new, answer, year), hits(old, answer, year), week)
+        result["against_the_same_without"][v] = compare(hits(new, answer, year), hits(old, answer, year), week)
     both = {k: t[t.version == "BOTH"] for k, t in (("new", table), ("old", stored))}
-    result["verdict"] = verdict(result["against_version_3"]["BOTH"])
+    result["verdict"] = verdict(result["against_the_same_without"]["BOTH"])
     result["every_bar_auc"] = {k: round(pipeline.auc(t.up.to_numpy()[ok], answer.side[t.row.to_numpy()[ok]] > 0), 4) for k, t in both.items() for ok in [answer.side[t.row.to_numpy()] != 0]}
     result["when_the_rate_rule_fires"] = moments(both, bars, atr, answer, note, week)
     result["by_year"] = {k: hits(t, answer, year).groupby("year").over.agg(["size", "mean"]).round(4).to_dict("index") for k, t in both.items()}
     size, lost = (np.mean([n[k] for n in notes], 0) for k in ("shap", "missed"))
     result["fields"] = sorted((dict(field=f, shap=round(float(s), 4), missed=round(float(m) * 1e5, 2)) for f, s, m in zip(names, size, lost)), key=lambda d: -d["shap"])
-    result["rounds"] = {n["fold"]: n["rounds"] for n in notes}
-    result["source"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), Path(leads.__file__), Path(pipeline.__file__))}
-    result["forecasts_sha256"], result["seconds"] = hashlib.sha256((a.out / "FORECASTS_1h.parquet").read_bytes()).hexdigest(), round(time.time() - began)
+    result["source"] = checked.code()
+    result["forecasts_sha256"] = {f: hashlib.sha256((a.out / f).read_bytes()).hexdigest() for f in ("FORECASTS_1h.parquet", "FORECASTS_1h_WITHOUT.parquet")}
+    result["seconds"] = round(time.time() - began)
     (a.out / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")
-    for v, c in result["against_version_3"].items():
+    for v, c in result["against_the_same_without"].items():
         for p, q in c.items():
             print(v, p, q)
     print(result["verdict"], result["every_bar_auc"], result["when_the_rate_rule_fires"], result["by_year"], sep="\n")

@@ -6,6 +6,7 @@
 - CURRENT_HANDOVER.md — kun siste status, gjort/ikke gjort og neste steg.
 - STATUS.md — hva som gjelder nå, og de låste reglene.
 - docs/PROTECTED_PATHS.md — filer slettingsverktøyet ikke får slette.
+- docs/NET_MOVE_JUDGE_V1.md — dommeren, rettelsene C1–C8 og målingen av modellene vi har.
 - docs/RUN_LOG.md — alle kjøringer, en linje hver.
 
 Eldre sider har lenker og kommandoer til kode som bare finnes i git-taggen `archive/full-codebase-before-cleanup-20261230`. STATUS.md viser hvordan

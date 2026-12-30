@@ -2,9 +2,13 @@
 
 python -m gx1.gbdt.pipeline --out <new folder> --train-months 24|60|0 [--variant LOCKED] [--horizons 1h 4h] [--workers 8]
 
-Judged by how often the direction is right and how far the price went that way, against luck and today's model. No trades, no spread.
+Judged by gx1.judge.net_move alone: the mean move the called way from the next open, in H1 ATR, after the spread and without gold's
+own rise. The share of right calls and the comparison with today's model are shown beside it and decide nothing. No trades.
 Every choice in a fold (fields, rounds, rank scale, probabilities, limits) uses only rows before its test period.
 TODAY is version 2 of the selective direction model, with its stored walk-forward forecasts on the same rows.
+
+This is the model we have, measured again: it learns which side the price reaches first or ends on, never how far. The one that learns
+the move itself is gx1.setups.close_model.
 """
 
 import argparse
@@ -21,11 +25,15 @@ import time
 import numpy as np
 import pandas as pd
 
-from gx1.audit.long_history_banks_v1 import auc
+from gx1.data import checked
+from gx1.features import new_york
 from gx1.gbdt import data, evaluate, importance, labels
 from gx1.gbdt.config import HORIZONS, VARIANTS, Config, variant
+from gx1.gbdt.evaluate import auc
 from gx1.gbdt.models import Ranks, Slope, Trees
 from gx1.gbdt.splits import purged_walk_forward
+from gx1.judge import net_move as rule
+from gx1.labels import net_move
 
 KINDS = ("LIGHTGBM", "CATBOOST")
 WARMUP = 20000  # bars before the slowest field is settled
@@ -56,6 +64,8 @@ def one_fold(job):
     """Twins out, CatBoost picks the fields, both kinds learn on them, ranks are joined, limits are set. All before the test period."""
     fold, horizon = job
     cfg, x, z, names, answer = *(_SHARED[k] for k in ("cfg", "x", "z", "names")), _SHARED["answers"][horizon]
+    if cfg.target != "SIDE":  # the rate models come straight here
+        raise ValueError("PIPELINE_LEARNS_A_SIDE")
     weight = _SHARED["weights"][horizon]
     if cfg.train_months != 24:
         weight = weight * labels.fade((_SHARED["days"][fold.test[0]] - _SHARED["days"]) / 30.44, cfg.half_life_months)
@@ -103,13 +113,14 @@ def one_fold(job):
     return fold.name, horizon, pd.concat(out, ignore_index=True), dict(note, shap=shap, missed=missed)
 
 
-def today(answers, years, surest):
+def today(answers, bars, surest):
     """Version 2 of the selective model as it is: its yearly forecasts, and calls beyond the limits from the year before. It knows 1h and 4h only."""
     from gx1.scripts import run_selective_direction_v1 as run
 
     stored = np.load(run.TAPE.parents[3] / "GX1_RUNS/SELECTIVE_DIRECTION_V2_20261226_001/FORECASTS.npz")
-    inside = stored["rows"] < len(years)
-    out, rows = {}, stored["rows"][inside]
+    years = bars.time.dt.year.to_numpy()
+    now, inside = data.same_bars(stored["rows"], bars)
+    out, rows = {}, now[inside]
     for name, key in (("1h", "ONE_HOUR"), ("4h", "FOUR_HOURS")):
         if name not in answers:
             continue
@@ -129,11 +140,12 @@ def regimes(bars, x, atr):
     rank = size.rolling(69000, min_periods=20000).rank(pct=True).to_numpy()
     return dict(year=bars.time.dt.year.to_numpy(), swings=np.select([rank < 1 / 3, rank < 2 / 3], ["calm", "usual"], "wild"),
                 slow_trend=np.where(x["ema200_h4"].to_numpy() > 0, "up", "down"),
-                hours_utc=np.array(["00-06", "06-12", "12-18", "18-24"])[bars.time.dt.hour.to_numpy() // 6])
+                hours_new_york=np.array(["00-06", "06-12", "12-18", "18-24"])[new_york.minute(bars.time) // 360])
 
 
-def judge(told, answer, groups, week, month, length, surest):
-    """One version on one horizon: every bar, then for each level of sureness all calls, the first of each run, periods and market states."""
+def judge(told, answer, groups, week, month, length, surest, outcome, atr, at):
+    """One version on one horizon. `net` is what counts. The rest is information: every bar, all calls, the first of each run, periods and market states."""
+    whole = told.sort_values("row")
     told = told[answer.known[told.row.to_numpy()]].sort_values("row")
     row, up = told.row.to_numpy(), told.up.to_numpy()
     side, later, year, w, m = answer.side[row], answer.later[row], groups["year"][row], week[row], month[row]
@@ -143,43 +155,47 @@ def judge(told, answer, groups, week, month, length, surest):
     for s in surest:
         sure = told[level(s)].to_numpy()
         parts = (sure, side, later, evaluate.luck(sure, side, year), w, m)
-        out[level(s)] = dict(all=show(sure), share_called=round(float((sure != 0).mean()), 4), first_calls=show(np.where(evaluate.first_of_run(row, sure, length), sure, 0)),
+        out[level(s)] = dict(net=rule.judge(whole.row.to_numpy(), whole[level(s)].to_numpy(), outcome, atr, at), all=show(sure), share_called=round(float((sure != 0).mean()), 4), first_calls=show(np.where(evaluate.first_of_run(row, sure, length), sure, 0)),
                              periods={p: show(sure, (year >= a) & (year <= b)) for p, (a, b) in PERIODS.items()}, by={name: evaluate.by_group(g[row], *parts) for name, g in groups.items()},
                              moved={p: evaluate.moved(sure[on], answer.move[row][on], year[on], w[on], m[on]) for p, on in {"all": year > 0, **{p: (year >= a) & (year <= b) for p, (a, b) in PERIODS.items()}}.items()},
                              up_calls=show(np.where(sure > 0, 1, 0)), down_calls=show(np.where(sure < 0, -1, 0)))
     return out
 
 
-def against(told, old, name, answer, years, week):
-    """Calls of a version minus those of TODAY at the same level of sureness, in points over luck, on the bars both have seen."""
+def against(told, old, name, outcome, atr, years, week):
+    """Calls of a version minus those of TODAY at the same level of sureness, in H1 ATR after drift and spread, on the bars both have seen."""
     both = np.intersect1d(told.row, old.row)
-    both, sets = both[answer.known[both]], []
-    side = answer.side[both]
+    both, sets = both[outcome.known[both]], []
+    if len(both) == 0:
+        return None
+    size, spread = outcome.size[both], outcome.cost[both] / atr[both]
+    usual = rule.drift(size, years[both])
     for t in (told, old):
         call = t.set_index("row")[name].reindex(both).to_numpy()
-        rows = np.flatnonzero((call != 0) & (side != 0))
+        rows = np.flatnonzero(call != 0)
         if len(rows) == 0:
             return None
-        sets.append(((call == side)[rows] - evaluate.luck(call, side, years[both])[rows], rows))
-    return evaluate.gap(*sets, week[both], 100 - 5 / LOOKS)
+        sets.append((rule.left(call, size, usual, spread)[rows], rows))
+    return evaluate.gap(*sets, week[both], 100 - 5 / LOOKS, scale=1, digits=4)
 
 
 def verdict(page, versus):
-    """The locked demand on direction for BOTH at 10 percent on one horizon."""
-    years = [v["over_luck"] > 0 for v in page["by"]["year"].values() if v["decided"]]
-    steady = all(p["decided"] and p["over_luck_95"][0] > 0 and p["over_luck_month_95"][0] > 0 for p in page["periods"].values())
-    far = all(page["moved"][p]["calls"] and min(page["moved"][p][k][0] for k in ("over_drift_95", "over_drift_month_95")) > 0 for p in page["periods"])
-    return dict(FINDS_DIRECTION=bool(steady and sum(years) >= 9), MOVES_THAT_WAY=bool(far), years_over_luck=f"{sum(years)} of {len(years)}", BETTER_THAN_TODAY=bool(versus is not None and versus["low"] > 0))
+    """The one demand, for BOTH at 10 percent on one horizon. Whether it beats today's model is told beside it."""
+    return dict(**rule.verdict(page["net"]), better_than_today=bool(versus is not None and versus["low"] > 0))
 
 
 def walk(cfg, workers, out, benchmark=today):
+    if cfg.target != "SIDE":
+        raise ValueError("PIPELINE_LEARNS_A_SIDE")
     began, bars = time.time(), data.load(cfg.end)
+    at = rule.when(bars.time)
     x, atr = data.fields(bars), data.atr(bars)
     z = data.turned(x)
     if cfg.others:
         more = data.others(bars, cfg.others == "LATE")
         x, z = pd.concat([x, more], axis=1), pd.concat([z, data.turned_others(more)], axis=1)
     answers, names = {h: labels.direction(bars, atr, how, cfg.answer) for h, how in cfg.horizons.items()}, list(x.columns)
+    outcomes = {h: net_move.outcome(bars, atr, how.bars) for h, how in cfg.horizons.items()}
     days = (bars.time - pd.Timestamp("2010-01-04", tz="UTC")).dt.total_seconds().to_numpy() / 86400
     _SHARED.update(cfg=cfg, days=days, x=x.to_numpy(np.float32), z=z.to_numpy(np.float32), names=names, answers=answers, weights={h: labels.weights(a, cfg) for h, a in answers.items()})
     folds = list(purged_walk_forward(bars.time, cfg, WARMUP))
@@ -190,20 +206,20 @@ def walk(cfg, workers, out, benchmark=today):
             notes.append(dict(fold=name, horizon=h, **note))
             if n % 14 == 0:
                 print("done", n, "of", len(folds) * len(cfg.horizons), "seconds", round(time.time() - began), flush=True)
-    groups, week = regimes(bars, x, atr), (days // 7).astype(int)
+    groups, week = regimes(bars, x, atr), at.week
     month = groups["year"] * 12 + bars.time.dt.month.to_numpy()
-    old, result = benchmark(answers, groups["year"], cfg.surest), dict(config=cfg.as_dict(), folds=len(folds), results={}, fields={}, verdict={})
+    old, result = benchmark(answers, bars, cfg.surest), dict(config=cfg.as_dict(), folds=len(folds), results={}, fields={}, verdict={})
     for h, parts in told.items():
         table = pd.concat(parts, ignore_index=True)
         table.to_parquet(out / f"FORECASTS_{h}.parquet")
-        page = lambda t: judge(t, answers[h], groups, week, month, cfg.horizons[h].bars, cfg.surest)  # noqa: B023, E731
+        page = lambda t: judge(t, answers[h], groups, week, month, cfg.horizons[h].bars, cfg.surest, outcomes[h], atr, at)  # noqa: B023, E731
         result["results"][h] = pages = {v: page(g) for v, g in table.groupby("version")}
         if h in old:
             seen = old[h][old[h].row.isin(table.row)]
             pages["TODAY"] = page(seen)
             for v, g in table.groupby("version"):
                 for s in cfg.surest:
-                    pages[v][level(s)]["against_today"] = against(g, seen, level(s), answers[h], groups["year"], week)
+                    pages[v][level(s)]["against_today"] = against(g, seen, level(s), outcomes[h], atr, groups["year"], week)
         best = pages["BOTH"][level(cfg.surest[0])]
         result["verdict"][h] = verdict(best, best.get("against_today"))
         mine = [n for n in notes if n["horizon"] == h]
@@ -215,7 +231,9 @@ def walk(cfg, workers, out, benchmark=today):
     result["no_opinion_share"] = {v: round(float(np.mean([n["slope"][v] == 0 for n in notes])), 3) for v in notes[0]["slope"]}
     result["rows_learned"] = [int(f([n["rows"] for n in notes])) for f in (min, np.median, max)]
     result["singles"] = [int(f([n["singles"] for n in notes])) for f in (min, np.median, max)]
-    result["drift"] = data.drift(x[WARMUP:], bars.time.dt.year[WARMUP:]).round(2).head(12).to_dict()
+    learned = (bars.time >= pd.Timestamp(cfg.learn_from, tz="UTC")).to_numpy()
+    result["drift"] = data.drift(x[learned], bars.time.dt.year[learned]).round(2).head(12).to_dict()
+    result["source"] = checked.code()
     result["seconds"] = round(time.time() - began)
     return result
 
@@ -240,9 +258,9 @@ def main():
             print(h, f"{v:8s} auc {r['auc']} every bar {r['every_bar']['right']}")
             for name in map(level, Config.surest):
                 q = r[name]
-                print("  ", f"{name:5s}", *(q["all"].get(k) for k in ("right", "right_95", "over_luck", "over_luck_month_95")), "called", q["share_called"], "first", q["first_calls"].get("right"),
-                      {p: c.get("right") for p, c in q["periods"].items()}, "against today", q.get("against_today"))
-                print("        moved", q["moved"])
+                print("  ", f"{name:5s}", "called", q["share_called"], "against today", q.get("against_today"))
+                for p, n in q["net"].items():
+                    print("       ", f"{p:12s}", rule.line(n))
     print("verdict", result["verdict"], "seconds", result["seconds"])
 
 

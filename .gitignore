@@ -1,5 +1,7 @@
 # Runtime outputs; never publish raw data, reports or model artifacts.
 data/
+# The code folder of that name holds no prices
+!gx1/data/
 runs/
 outputs/
 reports/

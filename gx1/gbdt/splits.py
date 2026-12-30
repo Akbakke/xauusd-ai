@@ -26,11 +26,12 @@ def purged_walk_forward(time, cfg, warmup=0):
     gap = cfg.longest + cfg.embargo
     month = lambda n: pd.DateOffset(months=n)  # noqa: E731
     begin, end = pd.Timestamp(cfg.first_test, tz="UTC"), pd.Timestamp(cfg.end, tz="UTC")
+    oldest = pd.Timestamp(cfg.learn_from, tz="UTC")
     while begin < end:
         stop = min(begin + month(cfg.test_months), end)
         calibrate = begin - month(cfg.calibrate_months)
         tune = calibrate - month(cfg.tune_months)
-        marks = [begin - month(cfg.train_months) if cfg.train_months else time.iloc[0], tune, calibrate, begin, stop]
+        marks = [max(begin - month(cfg.train_months), oldest) if cfg.train_months else oldest, tune, calibrate, begin, stop]
         at = [int((time < m).sum()) for m in marks]
         at[0] = max(at[0], warmup)
         parts = [np.arange(a, b - gap) for a, b in zip(at[:3], at[1:4])] + [np.arange(at[3], at[4])]

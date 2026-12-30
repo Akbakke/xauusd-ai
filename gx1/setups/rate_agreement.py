@@ -2,7 +2,7 @@
 
     python -m gx1.setups.rate_agreement --out NEW_FOLDER [--workers 8]
 
-The model is MOVE on one hour from version 3, unchanged and without rate fields, learned again every other month on everything
+The model is MOVE on one hour as in version 3, without rate fields and since 30 December 2026 with the clock of New York, learned again every other month on everything
 since 2010. The rate rule is `lead` from track 2, unchanged: the 15-minute rule, or the 30-minute one when that is silent.
 Both were made on 2016-June 2026. The gold prices of 2012-2015 have taught later models, but have judged neither of the two.
 
@@ -26,14 +26,15 @@ import time
 import numpy as np
 import pandas as pd
 
+from gx1.data import checked, outside
 from gx1.gbdt import data, evaluate, labels, pipeline
 from gx1.gbdt.config import Horizon
 from gx1.gbdt.splits import purged_walk_forward
-from gx1.models import native_m5_selective_direction_v1 as model
+from gx1.judge.net_move import when
 from gx1.setups import leads, market, rate_model, rules
 from gx1.setups import setup_scanner as scan
 
-OLDER = Path("/home/andre2/GX1_DATA/research/OANDA_NOTES_M5_2011_2015/USB10Y_USD_M5.parquet")
+OLDER = checked.NOTES_OLD / "USB10Y_USD_M5.parquet"
 YEARS, LEAST = (2012, 2015), 200
 
 
@@ -43,11 +44,7 @@ def settings():
 
 def notes(end):
     """Older and newer note closes in one row, by the end of the bar."""
-    old = pd.read_parquet(OLDER, columns=["time", "close"])
-    old = pd.Series(np.log(old.close.to_numpy(float)), pd.DatetimeIndex(old.time) + leads.FIVE)
-    both = pd.concat([old, leads.outside("USB10Y_USD")])
-    model.need(both.index.is_unique and both.index.is_monotonic_increasing, "NOTE_TIMES")
-    return both[both.index <= pd.Timestamp(end, tz="UTC")]
+    return outside.notes(end)
 
 
 def rate_rule(bars, atr, note):
@@ -117,18 +114,18 @@ def main():
     bars = data.load(cfg.end)
     atr, note = data.atr(bars), notes(cfg.end)
     rule = rate_rule(bars, atr, note)
-    _, answer, days = rate_model.share(bars, cfg, None)
+    answer = rate_model.share(bars, cfg, None)[1]
     with pipeline.seated(a.workers) as pool:
         told = [rows for _, _, rows, _ in pool.map(pipeline.one_fold, [(f, rate_model.HOUR) for f in purged_walk_forward(bars.time, cfg, pipeline.WARMUP)])]
     table = pd.concat(told, ignore_index=True)
     table.to_parquet(a.out / "FORECASTS_1h.parquet")
-    year, week = bars.time.dt.year.to_numpy(), (days // 7).astype(int)
+    year, week = bars.time.dt.year.to_numpy(), when(bars.time).week
     here = (year >= YEARS[0]) & (year <= YEARS[1])
     result = dict(plan=__doc__, config=cfg.as_dict(), bars=int(here.sum()), fresh_note=round(float(np.isfinite(leads.seen(note, bars, "20min"))[here].mean()), 4), rule_speaks=round(float((joined(rule) != 0)[here].mean()), 4))
     result["agreement"] = {v: agreement(g, answer, joined(rule), year, week) for v, g in table.groupby("version")}
     result["rule_alone"] = alone(bars, atr, rule, year, week)
     result["verdict"] = dict(agreement=says_agreement(result["agreement"]["BOTH"]), rule={k: v["says"] for k, v in result["rule_alone"].items()})
-    result["source"] = {Path(p).name: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (__file__, leads.__file__, rate_model.__file__, pipeline.__file__)}
+    result["source"] = checked.code()
     result["notes_sha256"], result["forecasts_sha256"] = (hashlib.sha256(p.read_bytes()).hexdigest() for p in (OLDER, a.out / "FORECASTS_1h.parquet"))
     result["seconds"] = round(time.time() - began)
     (a.out / "RESULT.json").write_text(json.dumps(result, indent=1) + "\n")

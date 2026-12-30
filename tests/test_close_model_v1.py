@@ -1,4 +1,4 @@
-"""Next open to a later close and nothing between, clear moves in learning only, limits from before the test, and the locked demands."""
+"""Next open to a later close and nothing between, clear moves in learning only on 1h and 4h, the move itself learned, limits from before the test."""
 
 import numpy as np
 import pandas as pd
@@ -48,8 +48,9 @@ def test_only_clear_moves_are_learned():
 
 def test_settings():
     cfg = cm.settings()
-    assert (cfg.train_months, cfg.twins, cfg.keep, cfg.longest, cfg.first_test, cfg.end, cfg.mirror, cfg.overlap_weights) == (0, 0.85, 18, 48, "2016-01-01", "2026-07-01", True, False)
-    assert cm.HORIZONS == {"15m": 3, "30m": 6, "1h": 12, "4h": 48} and cm.MAIN == 0.4 == cm.FILTERS[0]
+    assert (cfg.train_months, cfg.twins, cfg.keep, cfg.longest, cfg.first_test, cfg.end, cfg.mirror, cfg.overlap_weights, cfg.target) == (0, 0.85, 18, 48, "2016-01-01", "2026-07-01", True, False, "MOVE")
+    assert cm.HORIZONS == {"15m": 3, "30m": 6, "1h": 12, "4h": 48} and cm.MAIN == {"15m": 0.0, "30m": 0.0, "1h": 0.4, "4h": 0.4}
+    assert cm.FILTERS["15m"] == cm.FILTERS["30m"] == (0.0,)  # no filter at all on the short ones
 
 
 @pytest.fixture(scope="module")
@@ -77,6 +78,15 @@ def test_every_test_bar_is_told_and_later_prices_change_nothing(fold):
     cm._SHARED["size"] = {"1h": size}
 
 
+def test_the_expected_move_belongs_to_the_kind_on_its_row(fold):
+    parts, size = fold
+    told, _ = cm.one_fold((parts, "1h", 0.4))
+    kinds = {v: t.expected.to_numpy() for v, t in told.groupby("version")}
+    assert np.allclose(kinds["BOTH"], (kinds["LIGHTGBM"] + kinds["CATBOOST"]) / 2, atol=1e-6) and not np.allclose(kinds["LIGHTGBM"], kinds["CATBOOST"])
+    for v, t in told.groupby("version"):
+        assert (t.top10 * t.expected)[t.top10 != 0].min() > 0 and np.corrcoef(t.expected, size[t.row])[0, 1] > 0.3
+
+
 def test_limits_use_every_bar_before_the_test_and_not_only_the_clear_ones(fold):
     parts, size = fold
     told, _ = cm.one_fold((parts, "1h", 0.4))
@@ -87,16 +97,16 @@ def test_limits_use_every_bar_before_the_test_and_not_only_the_clear_ones(fold):
     cm._SHARED["size"] = {"1h": size}
 
 
-def test_the_judge():
-    n = 8000
-    move = np.where(np.arange(n) % 4 == 0, -1.0, 1.0)  # up three times of four
-    move[1] = 0.0
-    out = cm.Outcome(move, move / 2, np.full(n, 0.25), np.ones(n, bool))
-    year = np.repeat([2018, 2023, 2024, 2025], n // 4)
-    q = cm.judge(np.arange(n), np.ones(n, np.int8), out, np.full(n, 2.0), year, np.arange(n) // 40)
-    assert q["all"]["right"] == pytest.approx(0.75, abs=2e-4) and q["all"]["over"] == 0 and q["2016-2021"]["right"] < q["2022-2024"]["right"] == 0.75
-    assert q["2022-2024"]["usd"] == 0.5 and q["2022-2024"]["left_usd"] == 0.25 and q["2022-2024"]["left_atr"] == 0.125 and q["2022-2024"]["atr_without_drift"] == 0
-    assert cm.verdict(q) == dict(FINDS_DIRECTION=False, PAYS_SPREAD=True)
-    perfect = cm.judge(np.arange(n), np.sign(move).astype(np.int8), out, np.full(n, 2.0), year, np.arange(n) // 40)
-    assert cm.verdict(perfect) == dict(FINDS_DIRECTION=True, PAYS_SPREAD=True) and perfect["all"]["right"] == 1
-    assert cm.verdict({k: v for k, v in perfect.items() if k != "2025-2026H1"}) == dict(FINDS_DIRECTION=False, PAYS_SPREAD=False)
+def test_it_learns_the_size_and_not_only_the_side():
+    """One field tells the side of many small moves, another the side of a few large ones. Only the large ones pay."""
+    rng, n = np.random.default_rng(8), 16000
+    x = rng.normal(size=(n, 2)).astype(np.float32)
+    large = rng.random(n) < 0.1
+    size = np.where(large, 2.5 * np.sign(x[:, 1]), 0.05 * np.sign(x[:, 0])) + rng.normal(0, 0.01, n)
+    x[:, 1] = np.where(large, x[:, 1], 0)
+    cfg = cm.settings()
+    cfg = cm.replace(cfg, lightgbm=dict(cfg.lightgbm, n_estimators=60), catboost=dict(cfg.catboost, iterations=60))
+    cm._SHARED.update(cfg=cfg, x=x, z=-x, names=list("ab"), size={"15m": size})
+    told, _ = cm.one_fold((Fold("t", np.arange(8000), np.arange(8000, 10000), np.arange(10000, 13000), np.arange(13000, n)), "15m", 0.0))
+    top = told[(told.version == "BOTH") & (told.top5 != 0)]
+    assert large[top.row].mean() > 0.95 and (top.top5 * size[top.row]).mean() > 2

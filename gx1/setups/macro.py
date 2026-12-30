@@ -19,6 +19,7 @@ import time
 import numpy as np
 import pandas as pd
 
+from gx1.data import outside
 from gx1.gbdt import data, evaluate
 from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.scripts import run_selective_direction_v1 as run
@@ -58,9 +59,8 @@ def build():
 
 
 def calendar():
-    want = json.loads((HOME / "MANIFEST.json").read_text())["events_sha256"]
-    model.need(run.sha((HOME / "events.csv").read_bytes()) == want, "CALENDAR")
-    return pd.read_csv(HOME / "events.csv", parse_dates=["release_utc"])
+    """Read only when its checksum is the one in the code."""
+    return outside.events()
 
 
 def group(closes, releases):
@@ -137,7 +137,7 @@ def main():
     if a.calendar:
         print(build().event.value_counts().to_dict())
         return
-    began, s, cal = time.time(), scan.Scanner(data.load(scan.END)), calendar()
+    began, s, cal = time.time(), scan.Scanner(data.load(scan.END, "2010-01-01")), calendar()
     found = events(s, cal.release_utc)
     print("range at the release, H1 ATR:", sight(s, cal))
     for way, e in found.items():

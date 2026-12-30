@@ -278,7 +278,7 @@ def small(tmp_path, monkeypatch, bars, **change):
     monkeypatch.setattr(data, "load", lambda end: bars)
     monkeypatch.setattr(pipeline, "WARMUP", 15000)
 
-    def older(answers, years, surest):  # a rival that tosses a coin
+    def older(answers, bars, surest):  # a rival that tosses a coin
         rows, rng = np.arange(15000, len(bars)), np.random.default_rng(9)
         return {"1h": pd.DataFrame(dict(row=rows, up=rng.random(len(rows)), **{pipeline.level(s): rng.choice([-1, 0, 1], len(rows), p=[s / 2, 1 - s, s / 2]).astype(np.int8) for s in surest}))}
 
@@ -294,7 +294,10 @@ def test_the_whole_walk_finds_nothing_in_a_coin_toss_market(tmp_path, monkeypatc
     assert got["folds"] == 1 and set(pages) == {"LIGHTGBM", "CATBOOST", "BOTH", "TODAY"}
     for r in pages.values():
         assert 0.44 < r["auc"] < 0.56 and 0.44 < r["every_bar"]["right"] < 0.56 and r["top10"]["first_calls"]["calls"] <= r["top10"]["all"]["calls"]
-    assert not got["verdict"]["1h"]["BETTER_THAN_TODAY"]
+    assert not got["verdict"]["1h"]["better_than_today"] and not got["verdict"]["1h"]["EARNS_AFTER_SPREAD"]
+    assert all(r["top10"]["net"]["2016-2021"]["left_ci"][0] < 0 for r in pages.values()) and {"gbdt/pipeline.py", "labels/net_move.py", "judge/net_move.py", "models/native_m5_selective_direction_v1.py", "models/native_m5_selective_direction_v2.py", "features/new_york.py"} <= set(got["source"])
+    with pytest.raises(ValueError, match="LEARNS_A_SIDE"):
+        small(tmp_path / "move", monkeypatch, bars, target="MOVE")
     assert bars.time[told.row.min()] == pd.Timestamp("2020-07-01", tz="UTC") and len(got["fields"]["1h"]) == 61
 
 
@@ -321,7 +324,8 @@ def test_the_whole_walk_finds_a_direction_that_is_there(tmp_path, monkeypatch, m
     pytest.importorskip("catboost")
     got, _ = small(tmp_path, monkeypatch, windy(), **({} if months == 3 else dict(overlap_weights=False, twins=1.01, keep=61)))
     best = got["results"]["1h"]["BOTH"]
-    assert best["top10"]["all"]["right"] > 0.65 and best["auc"] > 0.57 and best["top10"]["against_today"]["low"] > 0 and got["verdict"]["1h"]["BETTER_THAN_TODAY"]
+    assert best["top10"]["all"]["right"] > 0.65 and best["auc"] > 0.57 and best["top10"]["against_today"]["low"] > 0 and got["verdict"]["1h"]["better_than_today"]
+    assert best["top10"]["net"]["2016-2021"]["left_ci"][0] > 0 and not got["verdict"]["1h"]["EARNS_AFTER_SPREAD"]  # one month can never pass
     assert best["top2"]["share_called"] < best["top5"]["share_called"] < best["top10"]["share_called"] < 0.25
     assert sum(f["chosen"] == 1 for f in got["fields"]["1h"]) == (Config().keep if months == 3 else 61)
 
@@ -348,7 +352,7 @@ def test_variants_change_what_they_say_and_locked_changes_nothing():
 
     base, trees, fields = Config(), {"lightgbm", "catboost"}, {"twins", "keep"}
     changed = {name: {k for k, v in variant(base, name).as_dict().items() if v != base.as_dict()[k]} for name in VARIANTS}
-    assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_FIELDS=fields, ALL_THREE={"overlap_weights"} | trees | fields, MOVE_FADED={"overlap_weights", "most_rows", "answer"} | trees | fields,
+    assert changed == dict(LOCKED=set(), EVEN_WEIGHTS={"overlap_weights"}, DEEPER=trees, ALL_61=fields, ALL_THREE={"overlap_weights"} | trees | fields, MOVE_FADED={"overlap_weights", "most_rows", "answer"} | trees | fields,
                            **{k: {"overlap_weights", "half_life_months", "most_rows", "answer", "others"} | trees | fields for k in ("MOVE_OTHERS", "MOVE_OTHERS_LATE")},
                            **{k: {"overlap_weights", "half_life_months", "most_rows"} | trees | fields | more for k, more in (("LIKE_TODAY", set()), ("END", {"answer"}), ("MOVE", {"answer"}))})
 
@@ -371,10 +375,9 @@ def test_a_length_of_time_todays_model_does_not_know_is_judged_without_it(tmp_pa
     pipeline.main()
     assert list(seen["cfg"].horizons) == ["30m", "2h"] and seen["cfg"].longest == 24 and seen["cfg"].answer == "MOVE"
     assert Config().horizons == {h: HORIZONS[h] for h in ("1h", "4h")}
-    good = dict(right=0.6, decided=9, over_luck=0.1, over_luck_95=(0.05, 0.2), over_luck_month_95=(0.05, 0.2))
-    far = dict(calls=9, over_drift_95=(0.01, 0.1), over_drift_month_95=(0.01, 0.1))
-    page = dict(by=dict(year={y: good for y in range(11)}), periods={p: good for p in pipeline.PERIODS}, moved={p: far for p in pipeline.PERIODS})
-    assert pipeline.verdict(page, None) == dict(FINDS_DIRECTION=True, MOVES_THAT_WAY=True, years_over_luck="11 of 11", BETTER_THAN_TODAY=False)
+    good = {p: dict(longest_hole_days=3.0, tested_share=1.0, years_with_calls=n, weeks_by_weight=200.0, left_atr=0.02, left_ci=(0.01, 0.03)) for p, n in (("2016-2026H1", 11), ("2022-2026H1", 5), ("2016-2021", 6))}
+    assert pipeline.verdict(dict(net=good), None) == dict(EARNS_AFTER_SPREAD=True, better_than_today=False)
+    assert pipeline.verdict(dict(net=good), dict(low=-0.1)) == dict(EARNS_AFTER_SPREAD=True, better_than_today=False)  # today's model is information only
 
 
 def test_the_walk_uses_a_market_that_knows_and_gains_nothing_from_the_same_market_late(tmp_path, monkeypatch):
@@ -414,6 +417,35 @@ def test_other_markets_upside_down_are_the_turned_fields(monkeypatch):
     world.update({k: -s for k, s in world.items()})
     pd.testing.assert_frame_equal(data.others(flipped), data.turned_others(a), atol=1e-3)
     assert a.shape[1] == 26
+
+
+@pytest.mark.parametrize("kind", ["LIGHTGBM", "CATBOOST"])
+def test_a_model_of_the_move_tells_the_move_and_its_shap_adds_up(kind):
+    if kind == "CATBOOST":
+        pytest.importorskip("catboost")
+    rng, cfg = np.random.default_rng(2), replace(Config(), target="MOVE")
+    x = rng.normal(size=(14000, 5)).astype(np.float32)
+    y, w = 0.6 * x[:, 0] - 0.3 * x[:, 1] + rng.normal(size=14000), np.ones(14000)
+    m = Trees(kind, cfg).fit(x[:9000], y[:9000], w[:9000], x[9000:12000], y[9000:12000], w[9000:12000])
+    told = m.score(x[12000:])
+    assert np.corrcoef(told, 0.6 * x[12000:, 0] - 0.3 * x[12000:, 1])[0, 1] > 0.95 and 0.7 < np.polyfit(told, y[12000:], 1)[0] < 1.4
+    np.testing.assert_allclose(np.ptp(told - m.shap(x[12000:]).sum(1)), 0, atol=1e-4)
+
+
+def test_equal_scores_share_their_rank():
+    up = np.array([True, False, True, False])
+    assert evaluate.auc(np.zeros(4), up) == 0.5 and evaluate.auc(np.zeros(4), ~up) == 0.5  # the order of the rows decides nothing
+    assert evaluate.auc(np.array([1, 0, 1, 1]), up) == 0.75 and evaluate.auc(np.array([2, 1, 3, 0]), up) == 1
+    rng = np.random.default_rng(1)
+    score, side = rng.integers(0, 5, 300), rng.random(300) < 0.4
+    pairs = np.sign(score[side][:, None] - score[~side][None])
+    assert evaluate.auc(score, side) == pytest.approx((pairs + 1).mean() / 2)
+
+
+def test_older_prices_warm_up_and_are_never_learned_from():
+    time = pd.Series(pd.date_range("2008-01-01", "2016-12-31", freq="1h", tz="UTC"))
+    cfg = replace(Config(), first_test="2016-01-01", end="2017-01-01", train_months=0)
+    assert time[next(iter(purged_walk_forward(time, cfg))).fit[0]] == pd.Timestamp("2010-01-01", tz="UTC")
 
 
 def test_first_calls_when_no_call_goes_one_way_or_none_at_all():

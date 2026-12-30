@@ -1,6 +1,14 @@
 """How often is the called direction right, and is that more than luck?"""
 
 import numpy as np
+from scipy.stats import rankdata
+
+
+def auc(score, up):
+    """Chance that a random up row has a higher score than a random down row. Equal scores share their rank, so a tie counts half."""
+    up = np.asarray(up, bool)
+    n1 = up.sum()
+    return float((rankdata(score)[up].sum() - n1 * (n1 + 1) / 2) / (n1 * (len(up) - n1)))
 
 
 def calls(chance_up, limit):
@@ -20,8 +28,8 @@ def interval(value, week, draws=2000, seed=11, percent=95.0):
     return round(float(low), 4), round(float(high), 4)
 
 
-def gap(one, two, week, percent, draws=4000, seed=12):
-    """Mean of `one` minus mean of `two`, two sets of (value, rows), with whole weeks drawn together for both."""
+def gap(one, two, week, percent, draws=4000, seed=12, scale=100, digits=2):
+    """Mean of `one` minus mean of `two`, two sets of (value, rows), with whole weeks drawn together for both. In points, unless `scale` says otherwise."""
     _, k = np.unique(week, return_inverse=True)
     pick, means, plain = np.random.default_rng(seed).integers(0, k.max() + 1, (draws, k.max() + 1)), [], []
     for value, rows in (one, two):
@@ -29,7 +37,7 @@ def gap(one, two, week, percent, draws=4000, seed=12):
         means.append(total[pick].sum(1) / np.maximum(count[pick].sum(1), 1))
         plain.append(value.mean())
     low, high = np.percentile(means[0] - means[1], [50 - percent / 2, 50 + percent / 2])
-    return dict(points=round(100 * float(plain[0] - plain[1]), 2), low=round(100 * float(low), 2), high=round(100 * float(high), 2))
+    return dict(points=round(scale * float(plain[0] - plain[1]), digits), low=round(scale * float(low), digits), high=round(scale * float(high), digits))
 
 
 def luck(call, side, year):

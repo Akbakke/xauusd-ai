@@ -222,6 +222,16 @@ def test_later_bars_must_join_the_tape(tmp_path):
         run.extend(tape, path)
 
 
+def test_sealed_prices_are_refused_before_one_of_them_is_read(tmp_path):
+    full = bars(300)
+    full["time"] += pd.Timestamp("2026-07-01", tz="UTC") - full.time.iloc[250]
+    broken = full.iloc[190:].copy()
+    broken.loc[broken.index[-1], "high"] = 0.0  # looking at this price would stop on something else
+    broken.to_parquet(tmp_path / "later.parquet")
+    with pytest.raises(ValueError, match="SEALED_PRICES"):
+        run.extend(full.iloc[:200], tmp_path / "later.parquet")
+
+
 def test_no_minute_data_network_or_orders_in_source():
     text = Path(model.__file__).read_text() + Path(run.__file__).read_text()
     for word in ("M1_NATIVE", "requests", "urllib", "oanda_client", "submit"):

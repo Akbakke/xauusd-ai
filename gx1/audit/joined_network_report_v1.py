@@ -44,7 +44,7 @@ from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.setups import close_model
 
 JUDGED = {"1h": 2, "4h": 3}  # place among the horizons of the network
-PERIODS = close_model.PERIODS
+PERIODS = {"2016-2021": (2016, 2021), "2022-2024": (2022, 2024), "2025-2026H1": (2025, 2026)}
 SPANS = {"all": (2016, 2026), "since 2022": (2022, 2026), **PERIODS}
 SURE, PERCENT, YEARS = 0.10, 97.5, (2016, 2026)
 TODAY = variant(Config(), "LIKE_TODAY")
@@ -181,7 +181,7 @@ def forecasts(root, folds):
 
 def judge(root, out, workers):
     began = time.time()
-    bars = joined.without_weekends(data.load("2026-07-01"))
+    bars = joined.without_weekends(data.load("2026-07-01", "2010-01-01"))
     atr, (x, shapes, charts) = data.atr(bars), joined.pictures(bars)
     folds = list(net.folds(bars, joined.first_ready(x, charts, net.LENGTH), f"{YEARS[0]}-01-01", "2026-07-01"))
     found, parts = forecasts(root, folds)

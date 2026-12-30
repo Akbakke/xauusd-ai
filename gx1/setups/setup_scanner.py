@@ -148,7 +148,7 @@ def main():
     a = parser.parse_args()
     if a.count == (a.out is not None):
         parser.error("choose --count or --out")
-    began, s = time.time(), Scanner(data.load(END))
+    began, s = time.time(), Scanner(data.load(END, "2010-01-01"))
     found = {name: s.events(name) for name in rules.RULES}
     print("bars", len(s.bars), "last", s.bars.time.iloc[-1], "| events per epoch:", *EPOCHS, flush=True)
     for name, e in found.items():

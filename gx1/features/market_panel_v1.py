@@ -4,15 +4,13 @@ Everything is built from log prices, so a market turned upside down gives exactl
 Nothing from 1 July 2026 is read. Financing rates are assumptions, not OANDA's quotes.
 """
 
-import hashlib
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
-PANEL = Path("/home/andre2/GX1_DATA/research/OANDA_PANEL_DAILY_20261011")
+from gx1.data import SEALED_FROM as END, checked
+
 MARKETS = ("XAU_USD", "XAG_USD", "XPT_USD", "XPD_USD", "XCU_USD", "WTICO_USD", "BCO_USD", "SPX500_USD", "USB10Y_USD", "EUR_USD", "USD_JPY")
-END, HOUR_NS = pd.Timestamp("2026-07-01", tz="UTC"), 3600 * 10**9
+HOUR_NS = 3600 * 10**9
 QUOTES = tuple(f"{s}_{k}" for s in ("bid", "ask") for k in ("open", "high", "low", "close"))
 FRAMES = (("h1", 1), ("h4", 4), ("d1", 23), ("w1", 115))
 RETURNS = (1, 2, 4, 8, 23, 46, 115, 230, 460, 1380)
@@ -31,13 +29,14 @@ def need(ok, reason):
 
 
 def load(name):
-    path = PANEL / f"{name}_D.parquet"
-    d = pd.read_parquet(path, columns=["time", "open", "high", "low", "close", "volume", *QUOTES], filters=[("time", "<", END)])
+    path = checked.PANEL / f"{name}_D.parquet"
+    d = checked.table(path, ("time", "open", "high", "low", "close", "volume", *QUOTES))
+    d = d[d.time < END].copy()
     d["time"] = d.time.astype("datetime64[ns, UTC]")
     p = d[["open", "high", "low", "close"]].to_numpy(float)
     need(d.time.is_monotonic_increasing and d.time.is_unique and (clock(d) % HOUR_NS == 0).all(), "HOUR_GRID_" + name)
     need(np.isfinite(p).all() and (p > 0).all() and (p[:, 1] >= p.max(1) - 1e-9).all() and (p[:, 2] <= p.min(1) + 1e-9).all(), "OHLC_" + name)
-    return d.reset_index(drop=True), hashlib.sha256(path.read_bytes()).hexdigest()
+    return d.reset_index(drop=True), checked.SHA[path]
 
 
 def clock(bars):

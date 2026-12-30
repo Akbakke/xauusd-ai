@@ -23,14 +23,13 @@ import time
 import numpy as np
 import pandas as pd
 
+from gx1.data import checked, outside as checked_outside
 from gx1.gbdt import data, evaluate, labels, trades
 from gx1.gbdt.config import Horizon
-from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.scripts import run_selective_direction_v1 as run
 from gx1.setups import rules, setup_scanner as scan
 
-EURO = Path("/home/andre2/GX1_EURUSD_DATA/data/native_eurusd/EURUSD_M1_NATIVE_20030102_20260701_WEEKCLOSED_V1")
-OUTSIDE = Path("/home/andre2/GX1_DATA/research/OANDA_OUTSIDE_M5_2015_2026H1")
+OUTSIDE = checked.OUTSIDE
 BASKET = {"EUR_USD": -0.576, "USD_JPY": 0.136, "GBP_USD": -0.119, "USD_CAD": 0.091}  # Swedish krona and Swiss franc are missing
 FIVE = pd.Timedelta("5min")
 SIZE, SHARE, MONTH, LEAST_LINK, LEAST_LEFT = 1.5, 0.5, 20 * 276, 0.1, 0.25
@@ -42,28 +41,17 @@ AFTER = {"15m": 3, "30m": 6, "60m": 12, "120m": 24}
 
 def euro(first=2015):
     """Five-minute euro closes from one-minute quotes, indexed by the end of the bar."""
-    d = pd.concat([pd.read_parquet(EURO / f"year={y}/part-000.parquet", columns=["time", "close"]) for y in range(first, 2027)], ignore_index=True)
-    d = d[d.time < pd.Timestamp(scan.END, tz="UTC")]
-    model.need(d.time.is_monotonic_increasing and d.time.is_unique and (d.close > 0).all(), "EURO")
-    five = d.set_index("time").close.resample("5min").last().dropna()
-    return pd.Series(np.log(five.to_numpy(float)), five.index + FIVE)
+    return checked_outside.euro(first)
 
 
 def outside(market):
-    """Log of five-minute closes by the end of the bar."""
-    d = pd.read_parquet(OUTSIDE / f"{market}_M5.parquet", columns=["time", "close"])
-    d = d[d.time < pd.Timestamp(scan.END, tz="UTC")]
-    model.need(d.time.is_monotonic_increasing and d.time.is_unique and (d.close > 0).all(), market)
-    return pd.Series(np.log(d.close.to_numpy(float)), pd.DatetimeIndex(d.time) + FIVE)
+    """Log of five-minute closes by the end of the bar. The file is read only when its checksum is right."""
+    return checked_outside.five_minute(market)
 
 
 def seen(series, bars, oldest):
     """The newest value known when each gold bar closes. Missing when it is older than `oldest`."""
-    ends = (pd.DatetimeIndex(bars.time) + FIVE).as_unit("ns").asi8
-    known = pd.DatetimeIndex(series.index).as_unit("ns").asi8
-    at = np.searchsorted(known, ends, side="right") - 1
-    ok = (at >= 0) & (ends - known[np.maximum(at, 0)] <= pd.Timedelta(oldest).value)
-    return np.where(ok, series.to_numpy()[np.maximum(at, 0)], np.nan)
+    return checked_outside.seen(series, pd.DatetimeIndex(bars.time) + FIVE, oldest)
 
 
 def change(x, n):
@@ -181,7 +169,7 @@ def main():
     a = parser.parse_args()
     if a.count == (a.out is not None):
         parser.error("choose --count or --out")
-    began, s = time.time(), scan.Scanner(data.load(scan.END))
+    began, s = time.time(), scan.Scanner(data.load(scan.END, "2010-01-01"))
     by, plain = drivers(s.bars)
     found = {k: events(s, *v) for k, v in signals(s, by).items()}
     beside = {f"EURO_ONLY_{k[7:]}": events(s, *v) for k, v in signals(s, {"DOLLAR": plain}).items()}

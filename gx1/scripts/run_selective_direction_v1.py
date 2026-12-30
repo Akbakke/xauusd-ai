@@ -21,6 +21,7 @@ import time
 import numpy as np
 import pandas as pd
 
+from gx1.data import SEALED_FROM
 from gx1.models import native_m5_selective_direction_v1 as model
 
 TAPE = Path("/home/andre2/GX1_DATA/data/native_xau/XAU_M5_NATIVE_2005_20260701_PAIR_20260927")
@@ -163,7 +164,8 @@ def restore(root):
 
 
 def extend(tape, path):
-    """The bound tape plus later complete bars, without a hole at the join or inside."""
+    """The bound tape plus later complete bars, without a hole at the join or inside. Nothing from 1 July 2026."""
+    model.need(pd.to_datetime(pd.read_parquet(path, columns=["time"]).time, utc=True).max() < SEALED_FROM, "SEALED_PRICES")  # before any price is read
     later = model.check_bars(pd.read_parquet(path))
     model.need("complete" not in later or later.complete.all(), "COMPLETE_BARS")
     later = later[list(model.COLUMNS)]

@@ -23,6 +23,7 @@ import time
 
 import numpy as np
 
+from gx1.gbdt.evaluate import auc
 from gx1.models import native_m5_selective_direction_v1 as model
 from gx1.scripts import run_selective_direction_v1 as run
 
@@ -172,14 +173,6 @@ def ridge(s, use, strengths):
         beta = cho_solve(cho_factor(g, lower=True, check_finite=False), c, check_finite=False) * inverse
         out[strength] = beta, s.y / s.n - mean @ beta
     return out
-
-
-def auc(score, up):
-    order = np.argsort(score, kind="stable")
-    rank = np.empty(len(score))
-    rank[order] = np.arange(1, len(score) + 1)
-    n1 = up.sum()
-    return float((rank[up].sum() - n1 * (n1 + 1) / 2) / (n1 * (len(up) - n1)))
 
 
 def choose(scores, side, year):

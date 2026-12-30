@@ -13,7 +13,7 @@ if CATBOOST.is_dir() and str(CATBOOST) not in sys.path:
 
 
 class Trees:
-    """One fitted model of either kind. `score` is log odds, `shap` one value per row and field."""
+    """One fitted model of either kind. `score` is log odds, or the expected move when `cfg.target` is MOVE. `shap` is one value per row and field."""
 
     def __init__(self, kind, cfg):
         self.kind, self.cfg = kind, cfg
@@ -22,14 +22,16 @@ class Trees:
         if self.kind == "LIGHTGBM":
             import lightgbm
 
-            self.model = lightgbm.LGBMClassifier(**self.cfg.lightgbm, random_state=self.cfg.seed, n_jobs=1, deterministic=True, verbose=-1)
-            self.model.fit(x, y, sample_weight=w, eval_set=[(x_tune, y_tune)], eval_sample_weight=[w_tune], eval_metric="binary_logloss",
+            made, how, loss = (lightgbm.LGBMRegressor, dict(self.cfg.lightgbm, objective="regression"), "l2") if self.cfg.target == "MOVE" else (lightgbm.LGBMClassifier, self.cfg.lightgbm, "binary_logloss")
+            self.model = made(**how, random_state=self.cfg.seed, n_jobs=1, deterministic=True, verbose=-1)
+            self.model.fit(x, y, sample_weight=w, eval_set=[(x_tune, y_tune)], eval_sample_weight=[w_tune], eval_metric=loss,
                            callbacks=[lightgbm.early_stopping(self.cfg.patience, verbose=False)])
             self.rounds = self.model.best_iteration_
         else:
             import catboost
 
-            self.model = catboost.CatBoostClassifier(**self.cfg.catboost, random_seed=self.cfg.seed, thread_count=1, verbose=False, allow_writing_files=False)
+            made, how = (catboost.CatBoostRegressor, dict(self.cfg.catboost, loss_function="RMSE")) if self.cfg.target == "MOVE" else (catboost.CatBoostClassifier, self.cfg.catboost)
+            self.model = made(**how, random_seed=self.cfg.seed, thread_count=1, verbose=False, allow_writing_files=False)
             self.model.fit(catboost.Pool(x, y, weight=w), eval_set=catboost.Pool(x_tune, y_tune, weight=w_tune), early_stopping_rounds=self.cfg.patience)
             self.rounds = self.model.tree_count_
         return self

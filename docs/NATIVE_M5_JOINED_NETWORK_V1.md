@@ -115,3 +115,6 @@ De 10 % sikreste varslene, bevegelse i H1-ATR uten gulloppgangen, med 97,5 % int
 Varsler, snittbevegelse, andel riktige og spread er regnet om fra råprisene med egen kode. Alle tall stemte, og ett varsel av 743 000 stolper var ulikt.
 
 **Følge:** Ingen nye innstillinger prøves på disse årene. Koden beholdes.
+
+Rapporten over de tre kjøringene kan bare lages på nytt fra taggen `archive/full-codebase-before-cleanup-20261230`. Koden er endret etterpå, og
+rapporten nekter å dømme en kjøring som er gjort med annen kode.

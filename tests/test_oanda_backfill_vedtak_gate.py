@@ -823,6 +823,20 @@ def test_native_observer_failure_is_closed_and_preserves_published_bundle(
             canonical_xau_source_descriptor_v1(retained_stage, timeframe="M5")
 
 
+def test_sealed_prices_are_never_asked_for(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="SEALED_PRICES"):
+        canonical_backfill.materialize_native_xau_snapshot(
+            client=None,
+            timeframe="M5",
+            vedtak_id="OANDA_PAIR_PRETEST_2009_WEEKCLOSED_20260927",
+            start_utc="2026-06-01T00:00:00Z",
+            end_utc="2026-07-01T00:05:00Z",
+            out_root=tmp_path / "out",
+        )
+    source = Path(canonical_backfill.__file__).read_text()
+    assert source.count("_refuse_sealed_prices(end, normalized)") == 2  # the snapshot and its successor
+
+
 def test_native_successor_rejects_wrong_parent_cas_before_request(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

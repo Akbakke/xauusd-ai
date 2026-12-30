@@ -1,7 +1,7 @@
 """Read closed five-minute bid, ask and mid prices for gold from the OANDA practice server, once.
 
 The manifest fixes market, times and folder before anything is asked for. Candles only: no account, order or other request
-is made, no price is printed, and an existing folder is never written to.
+is made, no price is printed, and an existing folder is never written to. Nothing from 1 July 2026 can be asked for.
 """
 
 import argparse
@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from gx1.data import SEALED_FROM
 from gx1.models import native_m5_selective_direction_v1 as model
 
 SCHEMA = "gx1_gold_m5_manifest_v1"
@@ -25,7 +26,7 @@ def scope(manifest):
     model.need(manifest["schema"] == SCHEMA and manifest["market"] == "XAU_USD" and manifest["granularity"] == "M5", "MANIFEST")
     model.need(not any(manifest[k] for k in ("orders_allowed", "account_read_allowed", "spending_allowed")), "MANIFEST_SCOPE")
     start, stop = (pd.Timestamp(manifest[k]) for k in ("from_utc", "to_utc_exclusive"))
-    model.need(start < stop and stop - start <= pd.Timedelta(days=MOST_DAYS), "MANIFEST_TIMES")
+    model.need(start < stop <= SEALED_FROM and stop - start <= pd.Timedelta(days=MOST_DAYS), "MANIFEST_TIMES")
     return start, stop
 
 

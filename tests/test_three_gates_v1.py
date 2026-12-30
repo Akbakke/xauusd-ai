@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from gx1.features import new_york
 from gx1.gbdt import data
 from gx1.gbdt.splits import Fold
 from gx1.setups import three_gates as tg
@@ -75,7 +76,7 @@ def test_clocks_and_closed_bars(tape):
     seen = bars[bars.time + five <= end.floor("15min")]
     assert quarter[row] == pytest.approx(tg.wilder(seen.time.dt.floor("15min").to_numpy(), *(seen[k].to_numpy() for k in ("high", "low", "close")))[-1])
     turn = np.flatnonzero(np.diff(day[2000:]) != 0) + 2001
-    assert set(tg.new_york(bars).dt.hour[turn]) <= {17, 18, 19, 20}  # a new day is known when New York passes 17:00, or when Monday starts in this tape
+    assert set(new_york.local(bars.time).dt.hour[turn]) <= {17, 18, 19, 20}  # a new day is known when New York passes 17:00, or when Monday starts in this tape
     x = tg.danger_fields(bars, data.atr(bars))
     assert x.weekday.between(0, 5).all() and x.ny_minute.max() < 1440
 
@@ -87,6 +88,20 @@ def test_settings_come_from_earlier_years_only():
     with pytest.raises(RuntimeError):
         tg.best_setting(told, years, 2012)
     assert len(tg.SETTINGS) == 6 and tg.trees(tg.settings(), "large_tight").catboost["l2_leaf_reg"] == 200
+    assert tg.trees(tg.settings(), "large_tight").target == "SIDE" and tg.trees(tg.settings(), "large_tight", True).target == "MOVE"
+
+
+def test_skill_counts_the_size_of_a_mistake():
+    y = np.array([0.1, 0.1, 0.1, -3.0])
+    assert tg.skill(np.array([1.0, 1, 1, -1]), y, False) > 0.99 > 0 > tg.skill(np.array([1.0, 1, 0, 2]), y, False)
+    assert tg.skill(np.zeros(4), y, False) == 0 and tg.skill(np.array([0.9, 0.2]), np.array([1.0, 0]), True) == 1
+
+
+def test_the_timing_and_compass_answers_are_the_move_itself(made):
+    for k, out in (("C", made[1]["1h"]), ("B", made[1]["4h"])):
+        ok = out.known
+        np.testing.assert_allclose(made[0][k].y[ok], np.clip(out.size[ok], -3, 3))
+    assert set(np.unique(made[0]["A"].y[np.isfinite(made[0]["A"].y)])) <= {0.0, 1.0}
 
 
 @pytest.fixture(scope="module")
@@ -96,7 +111,7 @@ def walked():
     size = 0.8 * x[:, 0] + rng.normal(size=n)
     ok = np.ones(n, bool)
     wild = (x[:, 1] + rng.normal(size=n) > 1).astype(float)
-    way = tg.Task(x, -x, list("abc"), (size > 0).astype(float), np.abs(size) > 0.3, ok)
+    way = tg.Task(x, -x, list("abc"), tg.target(size), np.abs(size) > 0.3, ok)
     made = {"A": tg.Task(x, None, list("abc"), wild, ok, ok), "B": way, "C": way}
     cfg = tg.settings()
     tg._SHARED.update(tasks=made, cfg=tg.replace(cfg, lightgbm=dict(cfg.lightgbm, n_estimators=30), catboost=dict(cfg.catboost, iterations=30)))
@@ -122,7 +137,7 @@ def test_the_rule_needs_all_three_gates(walked):
 def test_answers_in_the_test_period_change_nothing(walked):
     made, folds, fits, *_ = walked
     y = made["C"].y.copy()
-    y[folds[1].test] = 1 - y[folds[1].test]
+    y[folds[1].test] = -y[folds[1].test]
     tg._SHARED["tasks"] = dict(made, C=tg.replace(made["C"], y=y))
     again = {k: tg.one_fit((folds[k[0]], k[1], k[2])) if k[0] == 1 and k[1] == "C" else v for k, v in fits.items()}
     tg._SHARED["tasks"] = made

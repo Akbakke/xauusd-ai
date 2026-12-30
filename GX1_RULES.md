@@ -25,6 +25,11 @@ Brukerens vedtak. De gjelder foran alt eldre i denne filen.
    Den native Transformeren og nettene som bygger på den, er arkivert der.
 3. All bevegelse og kostnad måles i rullerende H1-ATR, regnet bare av stolper som var lukket da varselet ble gitt.
 4. `/home/andre2/src/GX1_ENGINE` slettes aldri.
+5. En modell dømmes bare av `gx1/judge/net_move.py`: snittbevegelsen i H1-ATR fra neste stolpes åpning, etter spreaden og uten gullets egen
+   oppgang. Intervallet på 95 % fra trekking av hele uker må ligge over 0 både for 2016–juni 2026 og for 2022–juni 2026 alene.
+   Begge periodene må være hele, med varsler i alle år som veier minst 30 uker både før og fra 2022.
+   Treffandelen vises ved siden av og avgjør ingenting.
+6. Gullpriser, statsnoten og nyhetskalenderen leses gjennom `gx1/data/`. Der kontrolleres SHA-256, og lesing fra 1. juli 2026 stoppes.
 
 Eldre tekst nedenfor viser til den arkiverte NEXT_RUN_POLICY.json. Den ligger i git-taggen `archive/full-codebase-before-cleanup-20261230` og gir
 ingen adgang til nye kjøringer.

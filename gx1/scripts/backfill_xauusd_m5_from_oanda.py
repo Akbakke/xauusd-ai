@@ -61,6 +61,7 @@ from gx1.contracts.xau_tape_provenance_v1 import (
     validate_canonical_native_frame,
     validate_canonical_native_source_bundle,
 )
+from gx1.data import SEALED_FROM
 from gx1.execution.oanda_client import OandaClient, OandaClientConfig
 from gx1.execution.oanda_credentials import load_oanda_credentials
 from gx1.utils.env_loader import load_dotenv_if_present
@@ -708,6 +709,15 @@ def _source_chunk(
     return apply_native_market_closure_contract(frame, contract=closure_contract), metadata
 
 
+def _refuse_sealed_prices(end: pd.Timestamp, timeframe: str) -> None:
+    """Operator decision 2026-12-30: no price from 1 July 2026 is fetched."""
+
+    if end > SEALED_FROM:
+        raise RuntimeError(
+            f"[NATIVE_{timeframe}_SEALED_PRICES] requested={end} sealed_from={SEALED_FROM}"
+        )
+
+
 def materialize_native_xau_snapshot(
     *,
     client: OandaClient,
@@ -735,6 +745,7 @@ def materialize_native_xau_snapshot(
         timeframe=normalized,
         label="END_UTC",
     )
+    _refuse_sealed_prices(end, normalized)
     if end <= start:
         raise RuntimeError(f"[NATIVE_{normalized}_INTERVAL_INVALID]")
     latest_safe_end = pd.Timestamp.now(tz="UTC").floor(
@@ -1065,6 +1076,7 @@ def materialize_native_xau_successor(
         timeframe=normalized,
         label="END_UTC",
     )
+    _refuse_sealed_prices(end, normalized)
     if end <= parent_end:
         raise RuntimeError(
             f"[NATIVE_{normalized}_SUCCESSOR_INTERVAL_NOT_ADVANCING]"
