@@ -148,9 +148,10 @@ rekkefølge, og ferdige samspill mellom tidsrammene ga ingen sikker gevinst på 
 0,132 mot 0,069 ATR på 4 timer (forskjell 0,063, −0,003 til +0,127), +0,032 etter spread, ikke bevist. Døm på snittbevegelse etter spread, ikke bare
 på andel riktige.
 
-**Ett samkjørt nettverk er låst 30.12. og prøves én gang.** Brukerens ordre 29.12. Fem tidsrammer med 64 steg hver, hele bildet på hvert steg, rekkefølgen bygget
-inn, størrelsen på bevegelsen som fasit. Læremåten er valgt på plantede svar. Krav og kontroll står i [notatet](docs/NATIVE_M5_JOINED_NETWORK_V1.md). Kjøringene
-heter `JOINED_WALK_*_20261230`. Ikke endre koden før dommen er lest, for dommen krever samme kodeavtrykk.
+**Ett samkjørt nettverk strøk 30.12.** Brukerens ordre 29.12. Fem tidsrammer med 64 steg hver, hele bildet på hvert steg, rekkefølgen bygget inn, størrelsen på
+bevegelsen som fasit. Krav låst i `9d3916b78`, prøvd én gang på 2016–juni 2026, se [resultatet](docs/NATIVE_M5_JOINED_NETWORK_V1.md). Siden 2022 flyttet de 10 % sikreste seg
+0,010 ATR på 1 time og −0,038 på 4 timer, mot 0,034 og 0,194 for trærne. **Varslene ble like gode med stolpene baklengs**, og nettet tilførte ikke trærne noe. Lagt bort.
+Ikke prøv nye innstillinger på de samme årene. Koden beholdes.
 
 **Uttømt per 27.12., ikke gjenta på de samme årene.** Trær, transformer, TS2Vec, nivåer,
 chart-oppsett, andre markeder og GC-ordreflyt er målt. Posisjonering, renter, VIX og gullfond på 5

@@ -2,7 +2,7 @@
 
 29. desember 2026. Brukerens ordre: «Sett opp det samkjørte nettverket.» Bare gullets egne M5-priser. Ingen handler.
 
-**Status:** KRAVENE ER LÅST 30. desember 2026, før noen ekte fasit var lært. Resultatet står nederst når prøven er kjørt.
+**Status:** STRØKET 30. desember 2026 på både 1 og 4 timer, med krav låst i `9d3916b78` før noen ekte fasit var lært. Nettet er lagt bort. Se [resultatet](#resultat).
 
 ## Hva som er nytt
 
@@ -87,3 +87,31 @@ I 1 600 par med verdiløse gjettere fikk ingen bestått. Dette ble rettet før l
 - Nettet lærte for fort. Nå stiger farten gjennom hele første gjennomgang.
 - Trærne som skulle slås, var ikke de sterkeste vi har. Nå må nettet slå begge utgavene.
 - Gulloppgangen trekkes fra i dollar, ukene begynner søndag kl. 17 i New York, og kodeavtrykket dekker også dommen.
+
+## Resultat
+
+Kjørt én gang 30. desember 2026: elleve år, tre startpunkter, 24 små nett per år. Kjøringene er `JOINED_WALK_1` til `_3` med endelsen `_2016-2026_20261230`, og dommen er
+`JOINED_RESULT_20261230_001`. **Strøket på alle tre krav, på begge horisonter.** READS_ORDER og ADDS ble også nei.
+
+De 10 % sikreste varslene, bevegelse i H1-ATR uten gulloppgangen, med 97,5 % intervall:
+
+| | Bevegelse, alle år | Siden 2022 | Etter spread siden 2022 | Riktig retning, alle år (flaks) |
+|---|---|---|---|---|
+| Nettet, 1 time | 0,029 [0,008, 0,049] | 0,010 [−0,020, 0,040] | −0,064 | 52,4 % (50,3) |
+| TREES, 1 time | 0,063 [0,042, 0,083] | 0,034 [0,003, 0,063] | −0,034 | 53,4 % (50,1) |
+| TREES_PLAIN, 1 time | 0,046 [0,025, 0,065] | 0,003 [−0,027, 0,033] | −0,062 | 53,0 % (50,0) |
+| Nettet, 4 timer | 0,042 [−0,046, 0,136] | −0,038 [−0,177, 0,102] | −0,113 | 50,7 % (50,5) |
+| TREES, 4 timer | 0,118 [0,031, 0,211] | 0,194 [0,064, 0,320] | 0,126 [−0,002, 0,252] | 52,2 % (50,5) |
+| TREES_PLAIN, 4 timer | 0,106 [0,025, 0,183] | 0,089 [−0,018, 0,188] | 0,019 [−0,087, 0,118] | 52,5 % (49,8) |
+
+- **Rekkefølgen ga ingenting.** Samsvaret på 1 time er 0,0135 som det er, 0,0141 med stolpene baklengs og 0,0136 når alle eldre stolper er tømt. På 4 timer 0,010, 0,012 og
+  0,011. Det samme nettet fant plantet rekkefølge (0,27–0,44), så det kan lese den. Det utelukker ikke svakere mønstre eller andre typer.
+- **Nettet er dårligere enn TREES.** Sikkert på 1 time over alle år (−0,034 [−0,058, −0,010]) og på 4 timer siden 2022 (−0,232 [−0,379, −0,097]).
+- **Nettet tilfører ikke trærne noe.** Sammen flytter varslene seg like langt eller kortere enn TREES alene. På 4 timer siden 2022 er det sikkert kortere.
+- **Svakest:** 2022–2024, 0,001 på 1 time og −0,071 på 4 timer. Verste enkeltår er 2022 på 1 time (−0,047) og 2019 på 4 timer (−0,282). Fra 2025 er 89 og 93 % av varslene
+  kjøp, og salgene tapte (−0,069 og −0,544).
+- **TREES på 4 timer siden 2022 er ikke bevist.** Tallet er høyt, men årene er brukt mange ganger, 2016–2021 gir bare 0,048, og intervallet etter spread går under null.
+
+Varsler, snittbevegelse, andel riktige og spread er regnet om fra råprisene med egen kode. Alle tall stemte, og ett varsel av 743 000 stolper var ulikt.
+
+**Følge:** Ingen nye innstillinger prøves på disse årene. Koden beholdes.
