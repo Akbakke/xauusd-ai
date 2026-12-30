@@ -50,15 +50,16 @@ som sirkel, volum mot vanlig volum på samme klokkeslett, statsnoten over 1 og 4
 - **Ingen fremtid.** Feltene er like når båndet kuttes midt i, og når alt etter et tidspunkt byttes ut. En H1-, H4- eller M15-stolpe teller
   først når den er lukket.
 - **Ingen epokedrift.** Verdiene i 2015–2017 er sammenlignet med 2022–2024. Avviket (Kolmogorov-Smirnov) er høyst 0,10 for alle felt som er
-  koblet på. Grensen var 0,12.
+  koblet på. Grensen var 0,12. Tomme verdier er ikke med i sammenligningen. H4-nivået over mangler oftere når gull står på nye topper: på
+  2 % av stolpene i 2015–2017, 5 % i 2022–2024 og 12 % i 2025–juni 2026.
 - **2025–juni 2026 er annerledes.** Målt alene mot 2015–2017 ligger sju felt over 0,12: `donch_d1` 0,19, H4-nivået under 0,15, snittprisen etter
   sveip ned på H4 0,14, kroppsoverlapp på H1 0,14 og M15 0,12, `donch_h4` 0,13 og `ema20_h4` 0,12. De fleste følger den sterke
   gulloppgangen. Ingen felt er valgt bort på grunn av dette, for de årene brukes også til å dømme modellene.
 - **Nyhetsdatoene er rettet.** Kilden førte opp 14 revisjonsdager som om de var nye tall, og fem GDP-datoer var feil. Rentemøtet
   30. januar 2013 sto et kvarter for tidlig. Rettelsene står i `gx1/data/outside.py`. Kildefilen er urørt.
-- **Neste nyhet er det planen sa den dagen.** Da staten stengte i 2013, 2025 og 2026, visste ingen når tallene ville komme.
-  «Minutter til neste» er tomt fra stengningen til de nye datoene var kunngjort. Det samme gjelder tre dager i januar 2018 og to uker i
-  januar 2019. «Minutter fra forrige» er kjent hele tiden.
+- **Neste nyhet er den neste med kjent dato den dagen.** Da staten stengte i 2013, 2018, 2019, 2025 og 2026, visste ingen når de stengte kontorene
+  ville komme med tallene. Da teller feltet til neste nyhet som hadde en dato, ofte et rentemøte. De nye datoene teller fra dagen etter at
+  de ble kunngjort. Den lengste ventetiden er 42 dager, etter rentemøtet 29. oktober 2025. En snøstorm i februar 2010 er behandlet likt.
 
 Testene ligger i `tests/test_feature_modules_v1.py`.
 
@@ -79,4 +80,6 @@ Testene ligger i `tests/test_feature_modules_v1.py`.
   nyhetsfeltene er tomme før det.
 - Statsnoten starter i november 2011. Feltene er tomme før det, og når siste pris er eldre enn 20 minutter.
 - Avstandene til nivåer, topper, bunner og sveip på H1 og H4 er målt fra sluttprisen på siste lukkede stolpe, ikke fra prisen akkurat nå. Slik
-  er det i grunnmuren også. Feltene fra de 61 er målt fra prisen nå, over de siste 12, 240, 600 eller 960 M5-stolpene og ikke hele klokketimer.
+  er det i grunnmuren også. Feltene fra de 61 er målt fra prisen nå, over et fast antall M5-stolper: fra 12 (`body_h1`) til 5 520
+  (`donch_d1` og `v276_5520`). `pdh` og `pdl` bruker siste hele handelsdag.
+- H4-stolpene følger grunnmuren og åpner 02, 06, 10, 14, 18 og 22 UTC. I New York flytter de seg derfor en time mellom sommer og vinter.

@@ -547,6 +547,7 @@ def main() -> int:
         for clock in ("M5", "M15", "H1", "H4", "D1")
     }
 
+    from gx1.data.checked import before_seal
     from gx1.features.htf_features import MULTI_TF_NATIVE_QUOTE_SOURCE_FIELDS
     columns = ["time", "open", "high", "low", "close", "volume", *MULTI_TF_NATIVE_QUOTE_SOURCE_FIELDS]
     missing = [
@@ -558,7 +559,7 @@ def main() -> int:
         raise RuntimeError(
             f"[CACHE_V4_SOURCE_CONTRACT] exact native-M5 OHLCV missing: {missing}"
         )
-    m5 = pd.read_parquet(source, columns=columns)
+    m5 = pd.read_parquet(before_seal(source), columns=columns)
     m5["time"] = pd.to_datetime(m5["time"], utc=True, errors="raise")
     m5 = m5.set_index("time")
     for name in ("open", "high", "low", "close", "volume"):

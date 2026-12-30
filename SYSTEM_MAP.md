@@ -19,8 +19,7 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - `gx1/data/` – gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen. Alt leses med SHA-256 og stopper ved
   1. juli 2026.
 - `gx1/labels/net_move.py` – bevegelsen fra neste stolpes åpning til en senere slutt, i H1-ATR, og hva spreaden koster.
-- `gx1/judge/net_move.py` – den eneste dommeren. Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`)
-  svarer bare på egne spørsmål om retning. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
+- `gx1/judge/net_move.py` – den eneste dommeren. Dommer i eldre verktøy og studier svarer bare på egne spørsmål. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
 - `gx1/features/new_york.py` – klokke, handelsdag og gårsdagens topp og bunn i New York-tid.
 
 ## De fire feltmodulene

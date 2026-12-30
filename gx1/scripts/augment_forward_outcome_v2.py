@@ -28,12 +28,14 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 
 # The repository this module belongs to (the canonical codebase); never the archived worktree.
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from gx1.data.checked import before_seal
 from gx1.features.htf_features import (
     build_multi_tf_per_bar_features_v4,
     HTF_V4_MATRIX_CONTRACT,
@@ -1901,6 +1903,9 @@ def finalize_attach_columns(
 
 def augment_week(week_pq: Path, out_pq: Path, ctx: AugmentContext,
                  smc_cache: pd.DataFrame | None = None) -> dict:
+    rows = pq.ParquetFile(week_pq)
+    if rows.metadata.num_rows and "decision_ts_utc" in rows.schema_arrow.names:
+        before_seal(week_pq, "decision_ts_utc")
     df = pd.read_parquet(week_pq)
     n = len(df)
     if n == 0:
@@ -2018,7 +2023,7 @@ def main() -> int:
 
     print("[AUG_V2] loading M5 prebuilt + building V2 multi-TF cache...")
     t0 = time.time()
-    m5_df = pd.read_parquet(args.m5_prebuilt, columns=["time", "open", "high", "low", "close", "volume"])
+    m5_df = pd.read_parquet(before_seal(args.m5_prebuilt), columns=["time", "open", "high", "low", "close", "volume"])
     m5_df["time"] = pd.to_datetime(m5_df["time"], utc=True)
     m5_df = m5_df.set_index("time").sort_index()
     from gx1.features.htf_features import load_v29_registry_constants_manifest

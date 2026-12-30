@@ -11,8 +11,9 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - En modell dømmes bare på snittbevegelsen i H1-ATR etter spread og uten gulloppgangen, for hele 2016–juni 2026 og for 2022–juni 2026 alene.
   Treffandelen er bare til orientering.
 - Ingen av de lagrede modellene består. Versjon 3 på fire timer er nærmest.
-- Dagens modell er målt på nytt med de rettede dataene, sammen med to oppsett som lærer bevegelsen. Ingen av de åtte prøvene består. På fire timer
-  ligger de som lærer bevegelsen litt over 0, men ikke sikkert.
+- Fire oppsett er målt på nytt med de rettede dataene. ALL_61 og MOVE bruker de 61 feltene, `close_model` velger 18 av dem og statsnoten, og
+  `three_gates` har egne feltlister. Ingen av de ti prøvene består.
+  På fire timer ligger MOVE og `close_model` litt over 0, men ikke sikkert.
 - `gx1/data/` leser gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen, alltid med SHA-256.
 - De fire feltmodulene er bygget, 59 felt er koblet på, og ingen modell er trent på dem: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
 - Ny mappestruktur: `gx1/data`, `features`, `labels`, `models`, `judge` og `studies`. Ingenting i `gx1/` kan importere en studie.
@@ -23,7 +24,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - De 1 319 gamle filene i `GX1_RUNS` på den kontrollerte listen er slettet med prosjektets eget verktøy, i tolv runder med plan,
   prøvekjøring, godkjenning og sletting. De udokumenterte kjøringene ble logget med en linje hver først.
 - Koden er merket med taggen `archive/full-codebase-before-cleanup-20261230`. Døde studier, trenere og testene deres er tatt ut av
-  arbeidsmappen. Feltberegningene, mønsterindikatorene, ordreflyten, retningsmodellene og nettene som virker alene, er beholdt.
+  arbeidsmappen: 902 kodefiler, 866 testfiler og 12 startskript. Bestillingen sa 984. Resten ble stående fordi kode vi beholder trenger dem,
+  eller fordi de er felt, ordreflyt, retning eller nett som skal beholdes. Feltberegningene, mønsterindikatorene, ordreflyten, retningsmodellene og nettene som virker alene, er beholdt.
   Den store Transformeren (`entry_v10_ctx_hybrid_transformer.py`) og nettene som bygger på den, ligger bare i taggen.
 - `NEXT_RUN_POLICY.json` er erstattet av `STATUS.md`. Stiene den beskyttet, står i [docs/PROTECTED_PATHS.md](docs/PROTECTED_PATHS.md).
 - Commit-sjekken kjører nå testene for feltene, ordreflyten og slettingsverktøyet. De tre den kjørte før, hørte til det arkiverte nettet.

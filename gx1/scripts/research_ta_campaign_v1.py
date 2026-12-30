@@ -37,11 +37,14 @@ from gx1.contracts.gc_order_flow_source_v1 import (
     required_gc_fields,
 )
 from gx1.contracts.gx1_capped_execution_v1 import require_capped_cpu_audit_execution
+from gx1.data import SEALED_FROM, until
+from gx1.data.checked import before_seal
 from gx1.features.htf_features import _resample_ohlc_for_model_native_scalars
 from gx1.features.technical_indicators_v1 import classic_ema, wilder_atr
 from gx1.time.session_detector import M5_BAR_DURATION, TRADING_SESSION_DURATION
 
 ROOT = Path(__file__).resolve().parents[2]
+SEALED_DAY = SEALED_FROM.tz_convert(None)  # daily files were fetched whole. Rows from this day are dropped before their values are used
 FEATURES = [*(f"momentum_{n}_atr14" for n in (21, 63, 126, 252)),
             "range_position_252", "atr14_over_atr252", "ema200_distance_atr14"]
 
@@ -445,7 +448,7 @@ def _prepare_macro_components(spec: dict, spec_path: Path, series: tuple[str, ..
         cache_path = Path(spec["clock_cache"]["path"])
         if sha(cache_path) != spec["clock_cache"]["sha256"]:
             raise RuntimeError("TA_B_CLOCK_CACHE_HASH")
-        clocks = pd.read_parquet(cache_path, columns=["session_open", "decision_time"])
+        clocks = pd.read_parquet(before_seal(cache_path, "decision_time"), columns=["session_open", "decision_time"])
         clocks = clocks.loc[(clocks.decision_time >= pd.Timestamp(spec["read_start"]))
                             & (clocks.decision_time < pd.Timestamp(spec["read_end_exclusive"]))].reset_index(drop=True)
         panel = clocks.copy()
@@ -533,7 +536,10 @@ def parse_gld_holdings_snapshot(raw: bytes) -> pd.DataFrame:
     for row in rows[headers[0] + 1:]:
         if len(row) != len(header):
             raise RuntimeError("TA_B_GLD_ROW_WIDTH")
-        observed = datetime.strptime(row[0].strip(), "%d-%b-%Y").date().isoformat()
+        day = datetime.strptime(row[0].strip(), "%d-%b-%Y")
+        if day >= SEALED_DAY:
+            continue
+        observed = day.date().isoformat()
         value = row[column].strip()
         if value in ("HOLIDAY", "NYSE Closed"):
             amount = np.nan
@@ -596,6 +602,8 @@ def parse_cot_gold_snapshot(raw: bytes) -> pd.DataFrame:
     expected = ["LONG", "SHORT", "SPREADS", "LONG", "SHORT", "LONG", "SHORT", "LONG", "SHORT"]
     if not position or not category or len(columns) != 1 or [x.strip() for x in columns[0].split("|")] != expected:
         raise RuntimeError("TA_B_COT_LEGACY_FUTURES_ONLY_SCHEMA")
+    if datetime.strptime(position[1], "%m/%d/%y") >= SEALED_DAY:
+        raise RuntimeError("TA_B_COT_SEALED_PRICES")
     commitments = re.search(
         r"\(CONTRACTS OF 100 TROY OUNCES\)[ \t]+OPEN INTEREST:[ \t]+([0-9,]+)\n"
         r"COMMITMENTS\n([ \t0-9,]+)\n", block)
@@ -689,6 +697,7 @@ def import_b_archived_snapshots(spec: dict, spec_path: Path) -> dict:
 
 def funding_dates(spec: dict) -> pd.DatetimeIndex:
     dates = pd.date_range(spec["start_date"], spec["end_date"], freq="D", tz="UTC")
+    until(pd.Timestamp(spec["end_date"]) + pd.Timedelta(days=1))  # this end is a day that is read
     if spec["series"] == "DFF":
         return dates
     if spec["series"] != "EFFR":
@@ -791,7 +800,7 @@ def load_market(spec: dict, *, columns: list[str] | None = None) -> tuple[pd.Dat
             or manifest["decision_available_offset_seconds"] != int(M5_BAR_DURATION.total_seconds())
             or manifest["market_closure_contract"] != "oanda_complete_true_source_absence_no_synthesis_v1"):
         raise RuntimeError("TA_TAPE_CLOCK")
-    start, end = pd.Timestamp(spec["read_start"]), pd.Timestamp(spec["read_end_exclusive"])
+    start, end = pd.Timestamp(spec["read_start"]), until(spec["read_end_exclusive"])
     frames, bindings = [], []
     # Construct only authorized year paths; do not enumerate or stat TEST-year files.
     for year in range(start.year, (end - pd.Timedelta(nanoseconds=1)).year + 1):
@@ -1181,7 +1190,7 @@ def load_macro_core_panel(spec: dict) -> tuple[pd.DataFrame, dict]:
             or sha(path) != cache["sha256"]
             or sha(Path(component["artifact"]["path"])) != component["artifact"]["sha256"]):
         raise RuntimeError("TA_MACRO_CORE_CACHE_HASH")
-    panel = pd.read_parquet(path)
+    panel = pd.read_parquet(before_seal(path, "decision_time"))
     components = pd.read_parquet(component["artifact"]["path"])
     panel = join_macro_core_components(panel, components)
     if (pd.Timestamp(panel.decision_time.min()) < pd.Timestamp(spec["read_start"])
@@ -1688,6 +1697,10 @@ def audit_dukascopy_cache(spec: dict, spec_path: Path) -> dict:
             path = Path(item["path"])
             if path.stat().st_size != item["bytes"] or sha(path) != item["sha256"]:
                 raise RuntimeError("TA_DUKA_SOURCE_CHANGED")
+            # The time inside a file is only the place within its hour, so the folders are the date. Their months may count from 0: 06 is July.
+            named = re.search(r"/([0-9]{4})/([0-9]{2})/[0-9]{2}/[0-9]{2}h_ticks\.bi5$", path.as_posix())
+            if not named or (int(named[1]), int(named[2])) >= (SEALED_DAY.year, SEALED_DAY.month - 1):
+                raise RuntimeError(f"TA_DUKA_SEALED_PRICES {path}")
             row = {**item}
             try:
                 ticks = decode_dukascopy_bi5(path.read_bytes())
@@ -2317,7 +2330,7 @@ def _entry_edge_portfolios(frame, spec, scope, out):
     from gx1.scripts.research_entry_direction_walkforward_v1 import Tape
     from gx1.scripts.research_model_free_baselines_v1 import ResearchFinancingCurve, portfolio_path, portfolio_summary
     start = pd.Timestamp(frame.decision_time.iloc[0])
-    end = pd.Timestamp(spec["train_end_exclusive"])
+    end = until(spec["train_end_exclusive"])
     m1 = pq.read_table(
         str(_entry_edge_bound(spec["m1_source"])),
         columns=["time", "open", "bid_open", "ask_open"],
@@ -2421,7 +2434,7 @@ def run_entry_edge_probe(spec, spec_path):
             raise RuntimeError("ENTRY_EDGE_PROBE_TARGET_BINDING")
         manifest = json.loads(_entry_edge_bound(spec["train_manifest"]).read_text())
         lineage = feature_fit_lineage(manifest["extra"]["multi_tf_cache_binding"])
-        table = pq.read_table(str(_entry_edge_bound(spec["train_parquet"])),
+        table = pq.read_table(str(before_seal(_entry_edge_bound(spec["train_parquet"]))),
                               columns=["time", "snap", *GROSS_TARGET_COLUMNS])
         clock = pd.DatetimeIndex(pd.to_datetime(table.column("time").to_pandas(), utc=True)).as_unit("ns")
         if (len(clock) != source["physical_rows"] or clock.has_duplicates
@@ -2608,7 +2621,7 @@ def entry_learning_horizon_references(spec, *, rows_by_role):
             raise RuntimeError("ENTRY_STUDY_REFERENCE_ROWS_INVALID: " + role)
         if split not in cache:
             source = scope["physical_sources"][split]
-            path = _entry_edge_bound(source["parquet"])
+            path = before_seal(_entry_edge_bound(source["parquet"]))
             frame = pq.read_table(str(path), columns=["time", *HORIZON_LABEL_COLUMNS]).to_pandas()
             clock = pd.DatetimeIndex(pd.to_datetime(frame["time"], utc=True)).as_unit("ns").asi8
             if (len(frame) != source["physical_rows"]
@@ -2747,7 +2760,7 @@ def run_entry_learning_baseline(spec, spec_path):
             names = manifest["feature_contract"]["signal_bridge_fields"]
             if len(names) != 254 or (split == "val" and names != manifests["train"]["feature_contract"]["signal_bridge_fields"]):
                 raise RuntimeError("ENTRY_STUDY_BASELINE_FEATURES")
-            table = pq.read_table(str(_entry_edge_bound(source["parquet"])),
+            table = pq.read_table(str(before_seal(_entry_edge_bound(source["parquet"]))),
                                   columns=["time","snap",*GROSS_TARGET_COLUMNS])
             clock = pd.DatetimeIndex(pd.to_datetime(table.column("time").to_pandas(),utc=True)).as_unit("ns")
             if (len(clock) != source["physical_rows"] or clock.has_duplicates or not clock.is_monotonic_increasing
@@ -3109,6 +3122,8 @@ def parse_cot_gold_archives(spec: dict, contract_market_code: str | None = None)
         for row in reader:
             if not row or row[index["code"]].strip() != str(cot["contract_market_code"]):
                 continue
+            if row[index["as_of"]].strip() >= f"{SEALED_FROM:%Y-%m-%d}":
+                continue
             rows.append({key: row[i].strip() for key, i in index.items()})
     if not rows:
         raise RuntimeError("TA_SWING_COT_EMPTY")
@@ -3318,7 +3333,11 @@ def _forward_journal_policy() -> dict:
 
 
 def sealed_period_read_end(spec: dict) -> pd.Timestamp:
-    """TEST seal, or the journal's bound end when the policy authorizes exactly this journal."""
+    """TEST seal, or the journal's bound end when the policy authorizes exactly this journal. Never later than gx1.data.SEALED_FROM."""
+    return until(_spec_read_end(spec))
+
+
+def _spec_read_end(spec: dict) -> pd.Timestamp:
     seal = pd.Timestamp(spec["test_seal_utc"])
     construction = spec.get("native_test_construction")
     if construction is not None:
@@ -3373,6 +3392,7 @@ def parse_treasury_yields(binding: dict) -> pd.DataFrame:
         frame = pd.read_csv(Path(record["raw_path"]))
         frame.columns = [str(c).strip() for c in frame.columns]
         frame["Date"] = pd.to_datetime(frame["Date"], format="%m/%d/%Y")
+        frame = frame[frame["Date"] < SEALED_DAY]
         if record["item"].startswith("TREASURY_NOMINAL_"):
             nominal.append(frame[["Date", "2 Yr", "10 Yr"]].rename(columns={"2 Yr": "nominal2y", "10 Yr": "nominal10y"}))
         elif record["item"].startswith("TREASURY_REAL_"):
@@ -3393,6 +3413,7 @@ def parse_vix_history(binding: dict) -> pd.DataFrame:
     frame.columns = [str(c).strip().upper() for c in frame.columns]
     if "DATE" not in frame.columns or "CLOSE" not in frame.columns:
         raise RuntimeError("TA_SWING_VIX_SCHEMA")
+    frame = frame[pd.to_datetime(frame["DATE"]) < SEALED_DAY]
     out = pd.DataFrame({"Date": pd.to_datetime(frame["DATE"]), "vix_close": pd.to_numeric(frame["CLOSE"], errors="coerce")})
     out = out.sort_values("Date").reset_index(drop=True)
     if out["Date"].duplicated().any() or (out["vix_close"].dropna() <= 0).any():
@@ -3416,7 +3437,10 @@ def parse_gld_archive_csv(binding: dict, item: str) -> pd.DataFrame:
         if len(row) != len(header):
             raise RuntimeError("TA_SWING_GLD_ROW_WIDTH")
         value = row[column].strip()
-        dates.append(datetime.strptime(row[0].strip(), "%d-%b-%Y"))
+        day = datetime.strptime(row[0].strip(), "%d-%b-%Y")
+        if day >= SEALED_DAY:
+            continue
+        dates.append(day)
         values.append(float(value) if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value) else np.nan)
     out = pd.DataFrame({"Date": pd.to_datetime(dates), "gld_tonnes": values}).sort_values("Date").reset_index(drop=True)
     if out["Date"].duplicated().any() or (out["gld_tonnes"].dropna() <= 0).any():
@@ -3462,7 +3486,10 @@ def parse_gld_archive_xlsx(binding: dict, item: str) -> pd.DataFrame:
         if not cells.get("A"):
             continue
         value = cells.get(tonnes_col, "")
-        dates.append(datetime.strptime(cells["A"], "%d-%b-%Y"))
+        day = datetime.strptime(cells["A"], "%d-%b-%Y")
+        if day >= SEALED_DAY:
+            continue
+        dates.append(day)
         values.append(float(value) if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value) else np.nan)
     out = pd.DataFrame({"Date": pd.to_datetime(dates), "gld_tonnes": values}).sort_values("Date").reset_index(drop=True)
     if out["Date"].duplicated().any() or (out["gld_tonnes"].dropna() <= 0).any() or not out["gld_tonnes"].notna().any():
@@ -3472,13 +3499,13 @@ def parse_gld_archive_xlsx(binding: dict, item: str) -> pd.DataFrame:
 
 def build_driver_components(spec: dict) -> pd.DataFrame:
     """Daily driver fields on their own observation clock, with availability stamps."""
-    drv = spec["drivers"]
+    drv, end = spec["drivers"], sealed_period_read_end(spec).tz_convert(None)
     treasury = parse_treasury_yields(drv["treasury"])
     vix = parse_vix_history(drv["vix"])
     gld = (parse_gld_archive_xlsx(drv["gld"], drv["gld_item"]) if drv.get("gld_format") == "xlsx"
            else parse_gld_archive_csv(drv["gld"], drv["gld_item"]))
     table = treasury.merge(vix, on="Date", how="outer").merge(gld, on="Date", how="outer").sort_values("Date").reset_index(drop=True)
-    table = table.loc[table["Date"] < sealed_period_read_end(spec).tz_convert(None)].reset_index(drop=True)
+    table = table.loc[table["Date"] < end].reset_index(drop=True)
     # Carry the last known observation across each series' own holidays (never backward).
     for column in ("nominal2y", "nominal10y", "real10y", "vix_close", "gld_tonnes"):
         table[column] = table[column].ffill()
@@ -3539,7 +3566,10 @@ def parse_fed_h10_broad_index(binding: dict, item: str) -> pd.DataFrame:
         if len(row) != len(header):
             raise RuntimeError("TA_SWING_H10_ROW_WIDTH")
         value = row[column].strip()
-        dates.append(datetime.strptime(row[0].strip(), "%Y-%m-%d"))
+        day = datetime.strptime(row[0].strip(), "%Y-%m-%d")
+        if day >= SEALED_DAY:
+            continue
+        dates.append(day)
         values.append(float(value) if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value) else np.nan)
     out = pd.DataFrame({"Date": pd.to_datetime(dates), "usd_broad": values}).sort_values("Date").reset_index(drop=True)
     if out["Date"].duplicated().any() or (out["usd_broad"].dropna() <= 0).any() or not out["usd_broad"].notna().any():
@@ -3556,9 +3586,9 @@ def _h10_available_at(observation_dates: pd.DatetimeIndex) -> pd.DatetimeIndex:
 
 def build_dollar_components(spec: dict) -> pd.DataFrame:
     """Broad dollar index on its published observation clock (ND days dropped, changes over published days)."""
-    dol = spec["dollar"]
+    dol, end = spec["dollar"], sealed_period_read_end(spec).tz_convert(None)
     table = parse_fed_h10_broad_index(dol["fed_h10"], dol["fed_h10_item"])
-    keep = table["usd_broad"].notna() & (table["Date"] < sealed_period_read_end(spec).tz_convert(None))
+    keep = table["usd_broad"].notna() & (table["Date"] < end)
     table = table.loc[keep].reset_index(drop=True)
     out = pd.DataFrame({"Date": table["Date"]})
     out["usd_broad_log_level"] = np.log(table["usd_broad"].to_numpy(float))
@@ -3962,7 +3992,7 @@ def load_instrument_h1(spec: dict, name: str) -> pd.DataFrame:
     path = Path(record["parquet_path"])
     if sha(path) != record["parquet_sha256"]:
         raise RuntimeError("TA_POOLED_PARQUET_HASH")
-    frame = pd.read_parquet(path, columns=["time", "open", "high", "low", "close", "bid_open", "ask_open"])
+    frame = pd.read_parquet(path, columns=["time", "open", "high", "low", "close", "bid_open", "ask_open"], filters=[("time", "<", SEALED_FROM)])
     frame["time"] = pd.to_datetime(frame["time"], utc=True)
     frame = frame.set_index("time").sort_index()
     if frame.index.has_duplicates or not np.isfinite(frame.to_numpy(float)).all() or (frame["ask_open"] < frame["bid_open"]).any():
@@ -4289,14 +4319,14 @@ def audit_d1_macro_context(spec: dict, spec_path: Path) -> dict:
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "STARTED.json", {"git_head": git("rev-parse", "HEAD"), "spec": str(spec_path), "spec_sha256": sha(spec_path)})
     try:
-        seal = pd.Timestamp(spec["test_seal_utc"])
+        seal = until(spec["test_seal_utc"])
         components = ctx.d1_macro_context_components(spec)
         fields = list(ctx.D1_MACRO_CONTEXT_FIELDS)
         # (a) parity with the forward-journal panel at its D1 decision times before the seal
         jp = spec["journal_panel"]
         if sha(Path(jp["path"])) != jp["sha256"]:
             raise RuntimeError("TA_D1_CONTEXT_JOURNAL_PANEL_HASH")
-        journal = pd.read_parquet(jp["path"])
+        journal = pd.read_parquet(jp["path"], filters=[("decision_time", "<", seal)])
         pre = journal.loc[pd.DatetimeIndex(journal["decision_time"]) < seal].reset_index(drop=True)
         built = ctx.build_d1_macro_context(pd.DatetimeIndex(pre["decision_time"]), components)
         expected = pre[fields].to_numpy(np.float64)
@@ -4382,7 +4412,7 @@ def audit_entry_horizon_clock(spec: dict, spec_path: Path) -> dict:
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "STARTED.json", {"git_head": git("rev-parse", "HEAD"), "spec": str(spec_path), "spec_sha256": sha(spec_path)})
     try:
-        seal = pd.Timestamp(spec["test_seal_utc"])
+        seal = until(spec["test_seal_utc"])
         m1_root = Path(spec["m1_tape"]["root"])
         if sha(m1_root / "MANIFEST.json") != spec["m1_tape"]["manifest_sha256"]:
             raise RuntimeError("TA_HORIZON_CLOCK_M1_MANIFEST_HASH")
@@ -4395,7 +4425,7 @@ def audit_entry_horizon_clock(spec: dict, spec_path: Path) -> dict:
             digest = sha(path)
             if digest != m1_manifest["year_sha256"][f"year={year}"]:
                 raise RuntimeError(f"TA_HORIZON_CLOCK_M1_YEAR_HASH: {year}")
-            frame = pq.read_table(path, columns=["time", "bid_open", "bid_high", "bid_low", "ask_open", "ask_high", "ask_low"]).to_pandas()
+            frame = pq.read_table(path, columns=["time", "bid_open", "bid_high", "bid_low", "ask_open", "ask_high", "ask_low"], filters=[("time", "<", seal.to_pydatetime())]).to_pandas()
             frames.append(frame)
             m1_binding.append({"path": str(path), "sha256": digest, "rows": int(len(frame))})
         m1 = pd.concat(frames, ignore_index=True)

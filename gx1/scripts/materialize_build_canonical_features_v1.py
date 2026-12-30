@@ -45,6 +45,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from gx1.data.checked import before_seal  # noqa: E402
 from gx1.features.basic_v1 import (  # noqa: E402
     PLUS5_FEATURES,
     build_basic_v1,
@@ -68,7 +69,7 @@ def load_m5_tape(m5_root: Path = DEFAULT_M5_TAPE_ROOT) -> pd.DataFrame:
     parts: list[pd.DataFrame] = []
     for year_dir in sorted(m5_root.glob("year=*")):
         for parquet in sorted(year_dir.glob("*.parquet")):
-            parts.append(pd.read_parquet(parquet))
+            parts.append(pd.read_parquet(before_seal(parquet)))
     if not parts:
         raise RuntimeError(f"[{ACTION}] no M5 parquets under {m5_root}")
     df = pd.concat(parts, ignore_index=True)

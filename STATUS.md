@@ -6,6 +6,7 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 ## Låste regler
 
 1. **Ingen pris- eller markedsdata fra og med 1. juli 2026 leses eller røres.** Nytt endelig hvelv for gull starter 1. januar 2027.
+   Noen daglige filer ble hentet hele i oktober 2026. De kuttes på dato før verdiene brukes.
 2. **Indikatorer slettes ikke.** Det modellen ikke bruker, kobles ut i feltlisten eller arkiveres i git.
 3. **Bevegelse og kostnad måles i rullerende H1-ATR**, regnet bare av stolper som var lukket.
 4. **Bare én dommer:** `gx1/judge/net_move.py`. Snittbevegelse etter spread og uten gulloppgangen, sikkert over 0 både for 2016–juni 2026

@@ -220,12 +220,15 @@ def test_minutes_to_and_from_the_news():
 
 def test_a_report_counts_only_while_it_stands_in_the_plans():
     t = lambda *x: pd.to_datetime(list(x), utc=True)  # noqa: E731
-    plan = pd.DataFrame(dict(release_utc=t("2024-01-02 12:00", "2024-01-05 12:00", "2024-01-09 12:00", "2024-01-12 12:00"), seen_to=t("2100-01-01", "2024-01-04", "2100-01-01", "2100-01-01"), came=[True, False, True, True]))
+    old, never = "1990-01-01", "2100-01-01"
+    plan = pd.DataFrame(dict(release_utc=t("2024-01-02 12:00", "2024-01-05 12:00", "2024-01-09 12:00", "2024-01-12 12:00"), known_from=t(old, old, old, old), seen_to=t(never, "2024-01-04", never, never), came=[True, False, True, True]))
     now = t("2024-01-03 12:00", "2024-01-04 12:00", "2024-01-05 13:00", "2024-01-06 12:00", "2024-01-10 12:00", "2024-01-13 00:00")
     after, before = regime_macro.minutes_to_and_from(now, plan)
     assert (after[:5] / 1440).round(4).tolist() == [2, 5, 3.9583, 3, 2] and np.isnan(after[5]) and (before / 1440).round(4).tolist() == [1, 2, 3.0417, 4, 1, 0.5]
-    unknown, same = regime_macro.minutes_to_and_from(now, plan, [("2024-01-04 12:00", "2024-01-06 12:00")])
-    assert np.isnan(unknown[[1, 2, 5]]).all() and (unknown[[0, 3, 4]] == after[[0, 3, 4]]).all() and np.array_equal(same, before)
+    # the report of the 9th is hidden from the 4th at noon until the 6th at noon: then the one of the 12th is the next with a date
+    hidden = pd.concat([plan.assign(seen_to=plan.seen_to.where(plan.release_utc != t("2024-01-09 12:00")[0], t("2024-01-04 12:00")[0])), plan.iloc[[2]].assign(known_from=t("2024-01-06 12:00"))])
+    later, same = regime_macro.minutes_to_and_from(now, hidden)
+    assert (later[:5] / 1440).round(4).tolist() == [2, 8, 6.9583, 3, 2] and np.isnan(later[5]) and np.array_equal(same, before)
 
 
 def test_the_clock_of_the_sessions():

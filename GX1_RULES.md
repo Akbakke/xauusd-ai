@@ -20,7 +20,7 @@ arkivfiler på disk er aldri kjøreautoritet.
 Brukerens vedtak. De gjelder foran alt eldre i denne filen.
 
 1. Ingen pris- eller markedsdata fra og med 1. juli 2026 leses eller røres. Nytt endelig hvelv for gull starter 1. januar 2027.
-   Prøvene på nye priser i juli–desember 2026 er brukt og gjentas ikke.
+   Prøvene på nye priser i juli–desember 2026 er brukt og gjentas ikke. Eneste unntak er de daglige filene i punkt 6, som kuttes på dato.
 2. Indikatorer slettes ikke. Det en modell ikke bruker, kobles ut i konfigurasjonen eller feltlisten, eller arkiveres i git.
    Den native Transformeren og nettene som bygger på den, er arkivert der.
 3. All bevegelse og kostnad måles i rullerende H1-ATR, regnet bare av stolper som var lukket da varselet ble gitt.
@@ -28,9 +28,12 @@ Brukerens vedtak. De gjelder foran alt eldre i denne filen.
 5. En modell dømmes bare av `gx1/judge/net_move.py`: snittbevegelsen i H1-ATR fra neste stolpes åpning, etter spreaden og uten gullets egen
    oppgang. Intervallet på 95 % fra trekking av hele uker må ligge over 0 både for 2016–juni 2026 og for 2022–juni 2026 alene.
    Begge periodene må være hele, med varsler i alle år som veier minst 30 uker både før og fra 2022.
-   Treffandelen vises ved siden av og avgjør ingenting. Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`) svarer på
-   egne spørsmål om retning. `HOLDS`, `HELPS` og lignende derfra gjør ingen modell godkjent.
+   Treffandelen vises ved siden av og avgjør ingenting. Enhver annen dom i koden, som `HOLDS`, `HELPS` og `PASSED`
+   i eldre verktøy og studier, svarer bare på sitt eget spørsmål og gjør ingen modell godkjent.
 6. Gullpriser, statsnoten og nyhetskalenderen leses gjennom `gx1/data/`. Der kontrolleres SHA-256, og lesing fra 1. juli 2026 stoppes.
+   Eldre verktøy som får filen eller sluttdatoen utenfra, går gjennom `checked.before_seal` eller `until` og stopper der de også.
+   Daglige filer som ble hentet hele i oktober 2026 (amerikanske renter, VIX, dollarindeks, gullfond og COT), kuttes på dato før
+   verdiene brukes.
 7. Ingen kode i `gx1/` importerer fra `gx1/studies/`. `tests/test_import_rules_v1.py` stopper det, også i commit-sjekken.
 8. De fire modellene ser bare feltene i `gx1/features/connected.py`. Et manglende nivå er tomt, aldri 0.
 
@@ -1165,6 +1168,8 @@ månedene med GC MBP-1 som ligger på disk. Det åpner ikke kjøp av data, GC i 
 profil, TEST, ordre eller handel.
 
 ## Operatørvedtak 11.10.2026 (kveld): forward-journal og native D1-kontekst
+
+**Punkt 1 er stengt 30. desember 2026.** Regel 1 øverst gjelder: ingen leser eller scorer priser fra 1. juli 2026, heller ikke journalen.
 
 Brukeren vedtok «Ja, gjør begge» på de to forslagene etter stage C:
 

@@ -72,6 +72,13 @@ def table(path, columns, sha=None):
     return pd.read_parquet(io.BytesIO(raw(path, sha)), columns=list(columns), filters=[("time", "<", SEALED_FROM)])
 
 
+def before_seal(path, column="time"):
+    """The path again, when no row in the file is from the seal or later. Only the times are read, so no such price is unpacked."""
+    times = pd.to_datetime(pd.read_parquet(path, columns=[column])[column], utc=True)
+    need(times.max() < SEALED_FROM, f"SEALED_PRICES {path}")
+    return path
+
+
 def years(folder, first, last, columns):
     """Yearly files of a tape. The manifest is in the table above and holds the checksum of every year."""
     sha = json.loads(raw(folder / "MANIFEST.json"))["year_sha256"]

@@ -20,6 +20,9 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+from gx1.data import until
+from gx1.data.checked import before_seal
+
 
 XAU_INSTRUMENT = "XAU_USD"
 BASE_REPAIR_SCHEMA = "m5_tape_dec2024_repair_manifest_v2"
@@ -1506,6 +1509,7 @@ def _validate_canonical_native_source_contract_impl(
         timeframe=normalized,
         label="MANIFEST_REQUEST_END",
     )
+    until(end)  # before the source files are unpacked
     if end <= start:
         raise RuntimeError("XAU_CANONICAL_M5_REQUEST_INTERVAL_INVALID")
     successor_context: dict[str, Any] | None = None
@@ -1821,7 +1825,7 @@ def _validate_canonical_native_source_contract_impl(
                     f"{key}"
                 )
             parent_year = _validate_canonical_native_frame(
-                pd.read_parquet(part),
+                pd.read_parquet(before_seal(part)),
                 timeframe=normalized,
                 label=f"SUCCESSOR_PARENT_{key}",
                 allow_empty=False,
@@ -1930,7 +1934,7 @@ def _validate_canonical_native_source_contract_impl(
     previous_parquet_time: pd.Timestamp | None = None
     for part in actual_parts:
         frame = _validate_canonical_native_frame(
-            pd.read_parquet(part),
+            pd.read_parquet(before_seal(part)),
             timeframe=normalized,
             label=f"PARQUET_{part.parent.name}",
             allow_empty=False,

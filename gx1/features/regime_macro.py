@@ -7,9 +7,9 @@ note_1h, note_4h  move of the ten-year note's price over 12 and 48 bars, divided
 news_next_minutes, news_last_minutes
                   from the close of the bar to the next CPI, jobs, Fed, GDP, PPI or retail sales, and from the last one. A number due at the
                   very moment the bar closes is the next one, 0 minutes away. Empty before the first known date, and the next one also after
-                  the last. The next one is what stood in the plans at that moment. While the state was shut nobody knew when the numbers
-                  would come, and it is empty until the new dates were told (`outside.UNSURE`). Fed meetings are in the calendar from 2013,
-                  and only the planned ones: the cuts of 3 and 15 March 2020 are not there
+                  the last. The next one is the first whose date was known at that moment. While an office was shut nobody knew when its numbers
+                  would come, so then it is the next one with a date, often a Fed meeting (`outside.UNSURE`). Fed meetings are in the
+                  calendar from 2013, and only the planned ones: the cuts of 3 and 15 March 2020 are not there
 session_minutes   since the last of 18:00 (Asia), 03:00 (London), 08:00 (New York) and 12:00 (London closes), all New York time. London itself
                   opens at 04:00 there for some weeks in March and around 1 November, when the two change their clocks on different days
 """
@@ -65,22 +65,20 @@ def nanoseconds(x):
     return pd.DatetimeIndex(pd.to_datetime(x, utc=True)).as_unit("ns").asi8
 
 
-def minutes_to_and_from(ends, plan, unsure=()):
-    """To the first release not before each time, of those that stood in the plans then, and from the last one that came before it.
+def minutes_to_and_from(ends, plan):
+    """To the first release not before each time, of those whose date was known then, and from the last one that came before it.
 
-    `plan` is outside.plans(), or just release times that were known all along. Inside the spells in `unsure` the next one is empty."""
+    `plan` is outside.plans(), or just release times that were known all along."""
     ends = nanoseconds(ends)
     if not isinstance(plan, pd.DataFrame):
-        plan = pd.DataFrame(dict(release_utc=plan)).assign(seen_to=pd.Timestamp("2200-01-01", tz="UTC"), came=True)
-    due, last = nanoseconds(plan.release_utc), nanoseconds(plan.seen_to)
-    after, edges = np.full(len(ends), np.nan), np.unique(last)
-    spell = np.searchsorted(edges, ends, side="right")  # inside one spell the plans do not change
+        plan = pd.DataFrame(dict(release_utc=plan)).assign(known_from=pd.Timestamp("1990-01-01", tz="UTC"), seen_to=pd.Timestamp("2200-01-01", tz="UTC"), came=True)
+    due, first, last = (nanoseconds(plan[k]) for k in ("release_utc", "known_from", "seen_to"))
+    after, edges = np.full(len(ends), np.nan), np.unique(np.r_[first, last])
+    spell = np.searchsorted(edges, ends, side="right") - 1  # inside one spell the plans do not change
     for s in np.unique(spell):
-        here, seen = spell == s, np.unique(due[last >= edges[s]]) if s < len(edges) else due[:0]
+        here, seen = spell == s, np.unique(due[(first <= edges[s]) & (last > edges[s])]) if s >= 0 else due[:0]
         at = np.searchsorted(seen, ends[here], side="left")
         after[here] = np.where(at < len(seen), (np.r_[seen, 0][at] - ends[here]) / 6e10, np.nan)
-    for first, told in unsure:
-        after[(ends >= nanoseconds([first])[0]) & (ends < nanoseconds([told])[0])] = np.nan
     came = np.unique(due[plan.came.to_numpy(bool)])
     at = np.searchsorted(came, ends, side="left")
     before = np.where(at > 0, (ends - np.r_[0, came][at]) / 6e10, np.nan)
@@ -90,7 +88,7 @@ def minutes_to_and_from(ends, plan, unsure=()):
 def fields(bars, base, note=None, releases=None):
     """`base` is the 61 fields of the same bars. Notes and news dates are read with checksum unless they are given."""
     note = outside.notes() if note is None else note
-    releases, unsure = (outside.plans(), outside.UNSURE) if releases is None else (releases, ())
+    releases = outside.plans() if releases is None else releases
     chart = closed_bars.closed(bars, "H1")
     at, minute, ends = closed_bars.newest(bars, chart, "H1"), new_york.minute(bars.time), pd.DatetimeIndex(bars.time) + closed_bars.FIVE
     price = outside.seen(note, ends, "20min")
@@ -99,5 +97,5 @@ def fields(bars, base, note=None, releases=None):
                hour_sin=np.sin(minute * np.pi / 720), hour_cos=np.cos(minute * np.pi / 720), dow_sin=np.sin(new_york.weekday(bars.time) * 2 * np.pi / 7), volz_tod=against_the_clock(bars.volume, minute))
     for name, n in (("note_1h", 12), ("note_4h", 48)):
         out[name] = pd.Series(price).diff(n).to_numpy() / usual(price, n)
-    out["news_next_minutes"], out["news_last_minutes"] = minutes_to_and_from(ends, releases, unsure)
+    out["news_next_minutes"], out["news_last_minutes"] = minutes_to_and_from(ends, releases)
     return pd.DataFrame(out).replace([np.inf, -np.inf], np.nan)[list(NAMES)].astype("float32")

@@ -16,10 +16,15 @@ WRONG = {"gdp": {"2009-08-17": "2009-08-27", "2011-08-08": None, "2013-11-01": "
                  "2021-08-20": "2021-08-26", "2021-09-24": "2021-09-30", "2023-11-17": None},
          "fomc": {"2013-01-30": "2013-01-30 14:15"},
          "retail": {k: None for k in ("2010-04-30", "2011-04-29", "2012-04-30", "2013-05-31", "2018-05-25", "2021-04-26", "2022-04-25", "2023-04-24")}}
-# Jobs reports that stood first in the plans when the state shut down, and never came on their day
-CALLED_OFF = ("2013-10-04 12:30", "2025-10-03 12:30", "2026-02-06 13:30")
-# From when a closed office had the next report in the plans, until the new dates were told. Nobody could say when the next number would come
-UNSURE = (("2013-10-01 04:00", "2013-10-18"), ("2018-01-20 05:00", "2018-01-23"), ("2019-01-15 13:30", "2019-01-31"), ("2025-10-01 04:00", "2025-11-22"), ("2026-01-31 05:00", "2026-02-05"))
+# Reports that stood first in the plans and did not come on their day: what, when, and from when that was known. The first was a snowstorm
+CALLED_OFF = (("retail", "2010-02-11 13:30", "2010-02-11"), ("nfp", "2013-10-04 12:30", "2013-10-01 04:00"), ("nfp", "2025-10-03 12:30", "2025-10-01 04:00"), ("nfp", "2026-02-06 13:30", "2026-01-31 05:00"))
+# While an office was shut nobody could say when its numbers would come: from, until the new dates were told, and whose. The Fed was never shut.
+# In 2019 the office for jobs and prices had its money and kept its dates, and in 2026 the other two had theirs
+JOBS_AND_PRICES, TRADE = ("nfp", "cpi", "ppi"), ("gdp", "retail")
+UNSURE = (("2013-10-01 04:00", "2013-10-18", JOBS_AND_PRICES + TRADE), ("2018-01-20 05:00", "2018-01-23", JOBS_AND_PRICES + TRADE), ("2019-01-15 13:30", "2019-01-31", TRADE),
+          ("2025-10-01 04:00", "2025-11-22", JOBS_AND_PRICES + TRADE), ("2026-01-31 05:00", "2026-02-05", JOBS_AND_PRICES))
+# New dates that were told by themselves, earlier than the rest: the day after it was told, in UTC
+TOLD = {("retail", "2010-02-12 13:30"): "2010-02-11", ("cpi", "2025-10-24 12:30"): "2025-10-11", ("nfp", "2025-11-20 13:30"): "2025-11-15"}
 
 
 def _log_close(d, name):
@@ -72,9 +77,23 @@ def events():
 
 
 def plans():
-    """`events` and the reports that were called off. Those stood in the plans until `seen_to`, and `came` is false for them."""
-    e = events().assign(seen_to=SEALED_FROM, came=True)
-    shut = [pd.Timestamp(first, tz="UTC") for first, _ in UNSURE]
-    due = [pd.Timestamp(t, tz="UTC") for t in CALLED_OFF]
-    off = pd.DataFrame([dict(release_utc=t, event="nfp", seen_to=max(s for s in shut if s < t), came=False) for t in due])
-    return pd.concat([e, off]).sort_values(["release_utc", "event"], ignore_index=True)
+    """`events` and the reports that were called off, each with when its date stood in the plans: from `known_from` until `seen_to`.
+
+    A date that was hidden while an office was shut has one row from before and one from when it was told again. `came` is false for a
+    report that did not come at that time."""
+    def at(t):
+        return pd.Timestamp(t, tz="UTC")
+
+    dates = [(due, event, SEALED_FROM, True) for due, event in events()[["release_utc", "event"]].itertuples(index=False)]
+    rows = []
+    for due, event, gone, came in dates + [(at(due), event, at(gone), False) for event, due, gone in CALLED_OFF]:
+        told = TOLD.get((event, due.strftime("%Y-%m-%d %H:%M")))
+        since = at("1990-01-01") if told is None else at(told)
+        for first, back, whose in UNSURE if told is None else ():
+            if event in whose and at(first) < min(due, gone):
+                rows.append((due, event, since, at(first), came))
+                since = at(back)
+        rows.append((due, event, since, gone, came))
+    e = pd.DataFrame(rows, columns=["release_utc", "event", "known_from", "seen_to", "came"])
+    need((e.known_from <= e.seen_to).all() and (e.known_from < e.release_utc).all(), "PLANS")
+    return e.sort_values(["release_utc", "event", "known_from"], ignore_index=True)

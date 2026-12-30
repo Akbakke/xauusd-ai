@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from gx1.data.checked import before_seal
+
 
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -40,7 +42,7 @@ def _require_artifact(path: Path, expected_sha256: str, *, label: str) -> Path:
 
 def _read_ohlcv(path: Path) -> pd.DataFrame:
     required = ["time", "open", "high", "low", "close", "volume"]
-    frame = pd.read_parquet(path, columns=required)
+    frame = pd.read_parquet(before_seal(path), columns=required)
     frame["time"] = pd.to_datetime(frame["time"], utc=True, errors="raise")
     # Preserve source order. The owner must reject a duplicate/reversed tape;
     # silently sorting would turn malformed provenance into a different input.

@@ -40,6 +40,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+from gx1.data import until
 from gx1.features.htf_features import (
     MULTI_TF_RESAMPLE_RULES,
     MULTI_TF_SHIFT,
@@ -95,7 +96,7 @@ def load_tape_ohlcv(root: Path, *, truncate_before: pd.Timestamp) -> pd.DataFram
     truncate_before = pd.Timestamp(truncate_before)
     if truncate_before.tzinfo is None:
         raise RuntimeError("PATTERN_TAPE_BOUNDARY_NOT_UTC_AWARE")
-    truncate_before = truncate_before.tz_convert("UTC")
+    truncate_before = until(truncate_before)
     files = sorted(p for p in root.glob("year=*/*.parquet") if int(p.parent.name.split("=", 1)[1]) <= truncate_before.year)
     if not files or not (root / "MANIFEST.json").is_file():
         raise RuntimeError("PATTERN_TAPE_MISSING")

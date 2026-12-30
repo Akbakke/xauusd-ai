@@ -28,8 +28,9 @@ To vern kom til etter kontrollen, for uten dem kunne noen få heldige varsler be
 Noen varsler kan ikke dømmes, og de er ikke med i tallene. Det er de som ville gått inn i helgen. For versjon 3 er det 2 % på én time og 3 % på
 fire. Et varsel rett før den daglige pausen går inn når markedet åpner igjen, omtrent en time senere. Det gjelder 0,3 % av stolpene.
 
-Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`) har egne krav fra da
-spørsmålet ble stilt. Svarene deres handler om retning og gjør ingen modell godkjent.
+Eldre verktøy har egne krav fra da spørsmålet ble stilt, for eksempel `setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement`,
+`swing_scanner`, `swing_panel` og studiene i `gx1/audit`. Hver dom utenfor `gx1/judge/net_move.py` svarer bare på sitt eget spørsmål og gjør
+ingen modell godkjent.
 
 Ved siden av står også resultatet med gulloppgangen inne. En modell som mest selger i et stigende marked, kan bestå kravet og likevel ha tapt
 penger, fordi den får tilbake gullets oppgang.
@@ -61,27 +62,48 @@ to fant retning. Treffandelen var over flaks, men bevegelsen var mindre enn spre
 
 | Modell | Horisont | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse etter 2022 | Spread etter 2022 | Riktig mot flaks, hele perioden |
 |---|---|---|---|---|---|---|
-| Dagens modell, alle 61 felt | 1 time | −0,096 [−0,108, −0,084] | −0,076 [−0,093, −0,059] | −0,010 | 0,066 | 47,4 % mot 50,1 % |
-| Dagens modell, alle 61 felt | 4 timer | −0,073 [−0,114, −0,033] | −0,063 [−0,119, −0,006] | +0,000 | 0,063 | 47,9 % mot 49,8 % |
-| Samme felt, MOVE (som versjon 3) | 1 time | −0,048 [−0,061, −0,034] | −0,046 [−0,065, −0,028] | +0,020 | 0,066 | 55,8 % mot 50,0 % |
-| Samme felt, MOVE (som versjon 3) | 4 timer | +0,019 [−0,048, +0,081] | +0,092 [−0,012, +0,197] | +0,158 | 0,066 | 54,6 % mot 51,2 % |
+| Alle 61 felt, trærne fra den låste metoden (ALL_61) | 1 time | −0,096 [−0,108, −0,084] | −0,076 [−0,093, −0,059] | −0,010 | 0,066 | 47,4 % mot 50,1 % |
+| Alle 61 felt, trærne fra den låste metoden (ALL_61) | 4 timer | −0,073 [−0,114, −0,033] | −0,063 [−0,119, −0,006] | +0,000 | 0,063 | 47,9 % mot 49,8 % |
+| 61 felt, store hopp teller mer (MOVE, som versjon 3) | 1 time | −0,048 [−0,061, −0,034] | −0,046 [−0,065, −0,028] | +0,020 | 0,066 | 55,7 % mot 50,0 % |
+| 61 felt, store hopp teller mer (MOVE, som versjon 3) | 4 timer | +0,019 [−0,048, +0,081] | +0,092 [−0,012, +0,197] | +0,158 | 0,066 | 54,6 % mot 51,2 % |
 | `close_model`, filter 0 | 15 min | −0,081 [−0,087, −0,074] | −0,066 [−0,074, −0,058] | −0,001 | 0,065 | 52,7 % mot 50,0 % |
 | `close_model`, filter 0 | 30 min | −0,072 [−0,081, −0,062] | −0,062 [−0,076, −0,048] | +0,003 | 0,064 | 53,2 % mot 50,1 % |
 | `close_model`, filter 0,4 | 1 time | −0,062 [−0,080, −0,044] | −0,080 [−0,104, −0,056] | −0,009 | 0,070 | 52,1 % mot 50,3 % |
-| `close_model`, filter 0,25 | 1 time | −0,054 [−0,072, −0,037] | −0,048 [−0,073, −0,025] | +0,019 | 0,067 | 53,1 % mot 50,2 % |
-| `close_model`, filter 0 | 1 time | −0,050 [−0,067, −0,032] | −0,053 [−0,077, −0,029] | +0,013 | 0,066 | 53,3 % mot 50,3 % |
-| `close_model`, filter 0,4 | 4 timer | +0,036 [−0,028, +0,101] | +0,059 [−0,032, +0,148] | +0,126 | 0,067 | 52,9 % mot 50,9 % |
+| `close_model`, filter 0,25 | 1 time | −0,054 [−0,072, −0,037] | −0,048 [−0,073, −0,024] | +0,019 | 0,067 | 53,2 % mot 50,2 % |
+| `close_model`, filter 0 | 1 time | −0,049 [−0,067, −0,032] | −0,053 [−0,077, −0,029] | +0,013 | 0,066 | 53,3 % mot 50,3 % |
+| `close_model`, filter 0,4 | 4 timer | +0,036 [−0,028, +0,101] | +0,058 [−0,032, +0,148] | +0,126 | 0,067 | 52,9 % mot 50,9 % |
 | `close_model`, filter 0,25 | 4 timer | +0,048 [−0,018, +0,108] | +0,063 [−0,024, +0,152] | +0,131 | 0,068 | 52,7 % mot 50,9 % |
 | `close_model`, filter 0 | 4 timer | +0,020 [−0,053, +0,093] | +0,044 [−0,054, +0,145] | +0,112 | 0,068 | 52,6 % mot 50,8 % |
+| Tre porter, B og C lærer bevegelsen | 1 time | −0,058 [−0,080, −0,035] | −0,024 [−0,060, +0,011] | +0,038 | 0,063 | 52,2 % mot 50,6 % |
+| Tre porter, B og C lærer bevegelsen | 4 timer | −0,003 [−0,079, +0,073] | +0,028 [−0,098, +0,150] | +0,090 | 0,062 | 51,2 % mot 51,1 % |
 
-**Ingen av de åtte prøvene består,** og de fire kontrollene med andre støyfiltre ville heller ikke bestått. Mappene heter `BASELINE_ALL_61`, `BASELINE_MOVE` og `BASELINE_CLOSE`, alle med dato 30. desember 2026.
+**Ingen av de ti prøvene består.** Heller ikke de fire kontrollene med andre støyfiltre gjør det, når begge trærne brukes sammen slik kravet sier.
+Mappene heter `BASELINE_ALL_61`, `BASELINE_MOVE`, `BASELINE_CLOSE` og `BASELINE_GATES`, alle med dato 30. desember 2026.
 
-- **15 minutter, 30 minutter og 1 time** ligger klart under 0 i begge periodene. Bevegelsen er alltid mindre enn spreaden.
-- **4 timer, når modellen lærer bevegelsen,** ligger over 0 i begge periodene i alle fire oppsettene. Alle intervallene går også under 0, så det
-  kan være flaks. Høyest etter 2022 er de 61 feltene med +0,092. Der var 80 % av varslene kjøp, og bare 2 av 5 år lå over 0.
-- **Dagens modell** lærer hvilken side prisen når først. Den ligger klart under 0 også på 4 timer.
-- MOVE-oppsettet lærer dessuten av flere rader og vekter alle år likt. Forskjellen mellom de to kommer derfor ikke sikkert av målet alene, og den er
-  ikke prøvd mot tilfeldigheter.
+- **15 minutter, 30 minutter og 1 time** ligger under 0 i begge periodene i alle oppsettene. Bevegelsen er mindre enn spreaden.
+- **ALL_61** er en endret utgave av den låste metoden fra 27. desember. Den har de samme grunne trærne og vekt for overlapp, men bruker alle 61 felt og
+  lærer av alt siden 2010, der eldre år teller mindre. Den låste metoden velger 18 felt i hver runde og lærer av de siste 24 eller 60 månedene. Den er
+  ikke målt med den nye dommeren. ALL_61 lærer hvilken side prisen når først, og ligger under 0 også på 4 timer.
+  Snittet er lavere enn for versjon 2 av den selektive modellen, som koden kaller `TODAY` og som står i tabellen over. Det er sikkert på 1 time
+  (−0,030 [−0,043, −0,017]), men ikke på 4 timer (−0,029 [−0,079, +0,019]).
+- **4 timer, når størrelsen på bevegelsen teller i læringen** (MOVE og `close_model`), ligger over 0 i begge periodene i alle fire oppsettene. Alle
+  intervallene går også under 0, så det kan være flaks.
+- **MOVE på 4 timer, +0,092 etter 2022, er skjørt.** 80 % av varslene var kjøp. Hadde vi bare kjøpt i de samme stolpene, var tallet +0,059, og forskjellen
+  på +0,032 [−0,034, +0,099] er ikke sikker. For hele perioden er den sikker: +0,088 [+0,029, +0,148]. Av årene fra 2022 ligger bare 2025 og 2026 over 0, og uten dem er tallet −0,061. Fem av 139 uker står for 95 % av
+  summen. Modellen varslet bare i 6 % av stolpene.
+- **MOVE og ALL_61 skiller seg i mer enn målet.** MOVE har dypere trær, bruker alle feltene i hvert tre, lærer av flere rader, vekter alle år likt og
+  har ingen vekt for overlapp. MOVE lærer opp eller ned der store hopp teller mer. Bare `close_model` og portene B og C lærer selve bevegelsen.
+- **De tre portene** er bygget om og kjørt på nytt. En time ligger under 0 i begge periodene, men ikke sikkert i begge. På fire timer er tallet −0,003 [−0,079, +0,073] for hele perioden og +0,028 [−0,098, +0,150] fra 2022.
+
+**To treff vi ikke regner som bestått.** De tre første resultatfilene inneholder 84 kombinasjoner av modell, horisont, filter og nivå, når `TODAY` ikke
+telles med. To av dem oppfyller tallkravet. Begge er LightGBM alene i `close_model` på 4 timer, der det er seks kombinasjoner:
+
+| Kombinasjon | 2016–juni 2026 | 2022–juni 2026 | Hele perioden med 99 % | 2016–2025 |
+|---|---|---|---|---|
+| Filter 0,25, de 10 % sikreste | +0,071 [+0,008, +0,136] | +0,124 [+0,037, +0,209] | [−0,011, +0,157] | +0,056 [−0,006, +0,121] |
+| Filter 0,4, de 5 % sikreste | +0,106 [+0,007, +0,212] | +0,166 [+0,033, +0,304] | [−0,022, +0,239] | +0,093 [−0,010, +0,199] |
+
+Ingen av dem var valgt på forhånd, og CatBoost med samme filter er ikke sikkert over 0. De kan låses som et spørsmål til de urørte prisene fra 1. januar 2027.
 
 ## Hva som er rettet
 

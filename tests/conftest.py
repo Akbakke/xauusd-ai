@@ -12,9 +12,19 @@ from __future__ import annotations
 import pytest
 
 
+def pytest_collection_modifyitems(items):
+    """A file marked `without_torch` tests code that stops when torch is loaded, and that forbids some files for the rest of the process.
+
+    It can only run alone. Together with other files it is skipped here, and tests/test_own_process_v1.py runs it in a process of its own."""
+    if len({item.path for item in items}) > 1:
+        for item in items:
+            if item.get_closest_marker("without_torch"):
+                item.add_marker(pytest.mark.skip(reason="run by tests/test_own_process_v1.py"))
+
+
 @pytest.fixture(autouse=True)
 def _restore_torch_global_state(request):
-    if request.node.get_closest_marker("without_torch"):  # code that refuses to run beside torch
+    if request.node.get_closest_marker("without_torch"):  # code that refuses to run beside torch, see below
         yield
         return
     try:

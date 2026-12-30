@@ -188,7 +188,8 @@ def iter_direction_raw_snapshot_batches(parquet_binding, *, expected_times_ns,
     _block_rows(block_rows)
     expected = _clock(expected_times_ns)
     binding = require_binding(parquet_binding, label="direction physical snapshot", verify_file=True)
-    pf = pq.ParquetFile(binding["path"])
+    from gx1.data.checked import before_seal
+    pf = pq.ParquetFile(before_seal(binding["path"]))
     columns = ["time", "snap", "ctx_cont", "ctx_cat"]
     _require(pf.metadata.num_rows == len(expected)
         and set(columns) <= set(pf.schema_arrow.names), "PARQUET_SCOPE")

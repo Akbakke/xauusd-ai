@@ -13,6 +13,7 @@ from typing import Iterable, Mapping
 import numpy as np
 import pandas as pd
 
+from gx1.data.checked import before_seal
 from gx1.features.entry_candle_primitives_v1 import (
     CANDLE_PRIMITIVE_FEATURE_NAMES,
     CANDLE_PRIMITIVE_SOURCE_FIELDS,
@@ -625,7 +626,7 @@ def build_price_derived_layer(
     if missing_ohlc:
         raise RuntimeError(f"{context}_SOURCE_OHLC_MISSING: {missing_ohlc}")
     src = pd.read_parquet(
-        source,
+        before_seal(source),
         columns=["time", *PRICE_DERIVED_SOURCE_OHLC_FIELDS],
         engine="pyarrow",
     )
@@ -773,7 +774,7 @@ def build_candle_primitive_derived_layer(
     missing = [name for name in CANDLE_PRIMITIVE_SOURCE_FIELDS if name not in available]
     if missing:
         raise RuntimeError(f"{context}_SOURCE_FIELDS_MISSING: {missing}")
-    src = pd.read_parquet(source, columns=list(CANDLE_PRIMITIVE_SOURCE_FIELDS), engine="pyarrow")
+    src = pd.read_parquet(before_seal(source), columns=list(CANDLE_PRIMITIVE_SOURCE_FIELDS), engine="pyarrow")
     src = _normalize_source_times(src, context=context)
     ohlc = {}
     for name in ("open", "high", "low", "close"):
@@ -832,7 +833,7 @@ def _read_v29_price_source(
     missing = [name for name in columns if name not in available]
     if missing:
         raise RuntimeError(f"{context}_SOURCE_FIELDS_MISSING: {missing}")
-    src = pd.read_parquet(source, columns=list(columns), engine="pyarrow")
+    src = pd.read_parquet(before_seal(source), columns=list(columns), engine="pyarrow")
     return _normalize_source_times(src, context=context)
 
 
