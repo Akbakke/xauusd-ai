@@ -1,6 +1,6 @@
 # GX1 – status
 
-Oppdatert 30. desember 2026. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
+Oppdatert 31. desember 2026. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
 Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 ## Låste regler
@@ -18,8 +18,11 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- Neste modell er fire små fagfelt-modeller (struktur, prisform, trend, regime og makro) med hver sin feltliste. Feltene er
-  bygget og kontrollert ([docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md)). Ingen modell er trent på dem ennå.
+- De fire fagfelt-modellene (struktur, prisform, trend, regime og makro) er trent og målt én gang, med fire timers horisont, og ingen besto.
+  De 10 % sikreste varslene fra snittet av de fire gir −0,050 H1-ATR etter spread og uten gulloppgangen for hele perioden, og −0,032 fra 2022.
+  De legges bort og justeres ikke på de samme årene: [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
+- Feltmodulene og treneren beholdes: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+- Neste steg er ikke bestemt.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 
 ## Koden

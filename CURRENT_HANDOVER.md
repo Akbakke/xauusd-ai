@@ -4,6 +4,18 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 [STATUS.md](STATUS.md) eier status og låste regler. Navn i `kodeskrift` nedenfor er nøkler i den arkiverte NEXT_RUN_POLICY.json.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
+## Status 31. desember 2026
+
+**De fire fagfelt-modellene er trent og målt én gang. Ingen besto.** Planen og kravet ble låst i `306373402` før treningen. Alt står i
+[docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
+
+- Fire timers horisont, de 10 % sikreste, i H1-ATR etter spread og uten gulloppgangen: Snittet av de fire ga −0,050 [−0,102, +0,000] for 2016–juni 2026 og
+  −0,032 [−0,102, +0,034] fra 2022.
+- Den femte modellen, som lærer hvem den skal høre på, ble ikke bedre. Oppdelingen er ikke vist å hjelpe mot én modell med de samme 59 feltene.
+- Gjort: tre uavhengige kontroller. Alle 450 treningene ble gjentatt med egen kode og ga de samme varslene.
+- Skal ikke gjøres: justere felt, filter, vekter eller nivå på de samme årene, eller kjøre planen på nytt.
+- Neste steg er ikke bestemt. Ingen trening pågår.
+
 ## Status 30. desember 2026
 
 **Ny dommer og C1–C8.** Brukerens ordre 30.12. Alt står i [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
@@ -15,7 +27,7 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
   `three_gates` har egne feltlister. Ingen av de ti prøvene består.
   På fire timer ligger MOVE og `close_model` litt over 0, men ikke sikkert.
 - `gx1/data/` leser gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen, alltid med SHA-256.
-- De fire feltmodulene er bygget, 59 felt er koblet på, og ingen modell er trent på dem: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+- De fire feltmodulene er bygget, og 59 felt er koblet på: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
 - Ny mappestruktur: `gx1/data`, `features`, `labels`, `models`, `judge` og `studies`. Ingenting i `gx1/` kan importere en studie.
 - Klokkefeltene følger New York-tid. Lagrede varsler fra før i dag har radnumre fra det gamle båndet; `gx1.gbdt.data.same_bars` oversetter.
 

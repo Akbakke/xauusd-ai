@@ -3,8 +3,8 @@
 Målet er en automatisk XAUUSD-bot som går inn på M5 og ser M15, H1, H4 og D1 i sammenheng. Kvalitet før antall. Bestillingen
 står ordrett i [docs/ORIGINAL_PROJECT_GOAL.md](docs/ORIGINAL_PROJECT_GOAL.md).
 
-Nå bygges retningen først, uten handler: fire små fagfelt-modeller som hver ser sin del av markedet. Ingen modell er god nok
-til å handle på ennå.
+Nå bygges retningen først, uten handler. Ingen modell er god nok til å handle på ennå, heller ikke de fire små fagfelt-modellene fra desember 2026.
+[STATUS.md](STATUS.md) sier hvor vi står.
 
 Start her:
 

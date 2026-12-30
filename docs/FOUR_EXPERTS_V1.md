@@ -75,4 +75,59 @@ bash scripts/gx1_capped_run.sh --class producer --mem 16G -- .venv/bin/python -m
 
 ## Resultat
 
-Ikke kjørt ennå.
+Kjørt én gang, 30. desember 2026 kl. 23.50, etter at planen var låst i commit `306373402`. Mappen er `FOUR_EXPERTS_V1_20261230_001`.
+
+**Ingen av de seks prøvene består.** Tabellen viser de 10 % sikreste varslene i H1-ATR, etter spread og uten gulloppgangen. Intervallene er på 95 %.
+
+| Modell | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse fra 2022 | Spread fra 2022 | Riktig vei fra 2022 |
+|---|---:|---:|---:|---:|---:|
+| **Samlet (hovedprøven)** | −0,050 [−0,102, +0,000] | −0,032 [−0,102, +0,034] | +0,034 | 0,065 | 50,0 % |
+| Vektet | −0,066 [−0,126, −0,008] | −0,047 [−0,133, +0,036] | +0,020 | 0,066 | 50,2 % |
+| Struktur | −0,055 [−0,116, +0,010] | +0,010 [−0,074, +0,095] | +0,076 | 0,066 | 51,1 % |
+| Prisform | −0,061 [−0,117, −0,005] | −0,044 [−0,117, +0,030] | +0,022 | 0,067 | 49,8 % |
+| Trend | −0,042 [−0,081, −0,002] | −0,027 [−0,087, +0,028] | +0,035 | 0,062 | 50,4 % |
+| Regime og makro | −0,070 [−0,118, −0,021] | −0,037 [−0,106, +0,034] | +0,025 | 0,063 | 51,0 % |
+| Én modell med alle feltene (kontroll) | +0,014 [−0,059, +0,085] | −0,027 [−0,134, +0,078] | +0,041 | 0,069 | 51,1 % |
+
+De fem sideprøvene krever 99 %, og med det er intervallene enda bredere. Ingen av intervallene ligger helt over 0.
+
+### Svarene
+
+1. **Bevegelsen er ikke større enn spreaden.** Samlet finner 0,047 H1-ATR før spread i hele perioden, og spreaden er 0,097. Fra 2022 er det
+   0,034 mot 0,065.
+2. **Oppdelingen er ikke vist å hjelpe.** Samlet minus kontrollen er −0,064 [−0,126, +0,001] for hele perioden og −0,004 [−0,101, +0,090] fra
+   2022. Vi kan heller ikke si sikkert at den skader. Det øvre tallet for hele perioden havner over eller under 0 etter hvordan ukene trekkes.
+3. **Å lære hvem man skal høre på, hjalp ikke.** Samlet minus Vektet er +0,016 [−0,040, +0,073] og +0,015 [−0,060, +0,089].
+4. **Ingen av de fire skiller seg ut.** Tar vi bort én av dem, endrer Samlet seg med høyst 0,016, og ingen av forskjellene er sikre.
+5. **Samlet er svakere enn `close_model` for hele perioden:** −0,086 [−0,158, −0,018]. Fra 2022 er forskjellen −0,090 [−0,187, +0,005], og den er ikke
+   sikker. `close_model` velger 18 av sine egne 70 felt i hver runde. Vi vet derfor ikke om det er feltene eller oppdelingen som gjør forskjellen. `close_model` består heller ikke.
+
+### Fant modellene retning i det hele tatt?
+
+Dette sto ikke i planen og avgjør ingenting. Varslene ble flyttet et helt antall uker i tid, på alle mulige måter, for å se hva ren flaks gir.
+
+- **De sikreste varslene til Samlet, Vektet og de fire er ikke sikkert bedre enn flaks** når vi regner med at det er sju modeller. Det gjelder både hele
+  perioden og fra 2022.
+- **Kontrollen er bedre enn flaks for hele perioden**, med 0,117 før spread, også når vi regner med sju modeller. Årene er brukt
+  mange ganger før, så det er ikke et bevis. Det meste kommer fra 2016–2021. Fra 2022 er det 0,041, og det kan være flaks.
+- **Over alle stolpene er det et svakt utslag** for Samlet i hele perioden: en sammenheng på 0,02 mellom svaret og bevegelsen. Litt av det er gulloppgangen,
+  og det er altfor lite til å betale spreaden.
+
+### Etterprøving
+
+- Alle 450 treningene ble gjort på nytt med egen kode. Svarene ble like på alle 743 481 stolpene, og ikke ett varsel var annerledes.
+- Tallene ble regnet på nytt fra prisene uten dommerens kode. Snittene er like til fjerde desimal.
+- Tapet for hele perioden kommer ikke av noen få uker. Uten de fem verste og de fem beste ukene er Samlet −0,047. Fra 2022 er tapet så lite at fem
+  uker avgjør fortegnet: Uten de fem verste er det +0,003.
+- Hovedprøven var trolig skarpere enn planen sa. Med svingningene Samlet faktisk hadde, ville en modell som tjener 0,10, bestått den omtrent åtte av ti
+  ganger, og en som tjener 0,05, omtrent én av fire. Dette er et anslag og gjelder ikke sideprøvene, som har strengere krav.
+- `RESULT.json` lagrer også innstillinger denne kjøringen ikke brukte: `most_rows` 150000, `every`, `keep`, `twins`, `answer`, `objective` og `loss_function`.
+  Den lærte av høyst 100 000 rader, som er grensen i `close_model.py`. Den brukte ikke feltvalg og hadde bevegelsen som fasit, slik planen sier.
+- Andelen varsler er 10 % i snitt, men går fra 5 til 16 % mellom rundene for Samlet.
+
+### Hva det betyr
+
+De fire modellene legges bort slik de er. Felt, filter, vekter og nivå justeres ikke på de samme årene. Feltmodulene og treneren beholdes.
+
+En prøve på nye priser tar lang tid. Med svingningene fra 2022 til 2026 må en modell som virkelig tjener 0,10 H1-ATR, måles i 2 til 5 år før den er sikkert
+over 0 i halvparten av tilfellene. Tjener den 0,05, tar det 9 år eller mer. Dette er et anslag.

@@ -1,6 +1,7 @@
 # De fire feltmodulene
 
-Bestilt og bygget 30. desember 2026. Hver modul er feltlisten til én av de fire fagfelt-modellene. Ingen modell er trent på dem ennå.
+Bestilt og bygget 30. desember 2026. Hver modul er feltlisten til én av de fire fagfelt-modellene. De fire ble trent
+og målt én gang natt til 31. desember, og ingen besto: [FOUR_EXPERTS_V1.md](FOUR_EXPERTS_V1.md).
 Alt annet blant de 256 feltene er koblet ut, men koden er beholdt.
 
 ```python

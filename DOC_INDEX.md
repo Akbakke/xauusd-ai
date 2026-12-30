@@ -7,6 +7,7 @@
 - STATUS.md — hva som gjelder nå, og de låste reglene.
 - docs/PROTECTED_PATHS.md — filer slettingsverktøyet ikke får slette.
 - docs/FEATURE_MODULES_V1.md — feltene til de fire fagfelt-modellene, og hvordan de er kontrollert.
+- docs/FOUR_EXPERTS_V1.md — planen, kravet og resultatet for de fire fagfelt-modellene.
 - docs/NET_MOVE_JUDGE_V1.md — dommeren, rettelsene C1–C8 og målingen av modellene vi har.
 - docs/RUN_LOG.md — alle kjøringer, en linje hver.
 
