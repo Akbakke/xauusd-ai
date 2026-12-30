@@ -22,8 +22,14 @@ To vern kom til etter kontrollen, for uten dem kunne noen få heldige varsler be
 
 - **Hele perioden må være testet.** Et hull på mer enn en uke, også i starten eller slutten, gir nei. Det gjør også en test av under
   99,9 % av stolpene, eller en stolpe som er med to ganger.
-- **Nok varsler.** Det må være varsler i alle årene, og de må veie minst 30 uker både i 2016–2021 og fra 2022. Fire fulle uker og mange uker
+- **Nok varsler.** Det må være minst ett varsel i hvert år, og til sammen må de veie minst 30 uker både i 2016–2021 og fra 2022. Fire fulle uker og mange uker
   med ett varsel veier fire. Disse kravene er valgt her og sto ikke i bestillingen.
+
+Noen varsler kan ikke dømmes, og de er ikke med i tallene. Det er de som ville gått inn i helgen. For versjon 3 er det 2 % på én time og 3 % på
+fire. Et varsel rett før den daglige pausen går inn når markedet åpner igjen, omtrent en time senere. Det gjelder 0,3 % av stolpene.
+
+Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`) har egne krav fra da
+spørsmålet ble stilt. Svarene deres handler om retning og gjør ingen modell godkjent.
 
 Ved siden av står også resultatet med gulloppgangen inne. En modell som mest selger i et stigende marked, kan bestå kravet og likevel ha tapt
 penger, fordi den får tilbake gullets oppgang.
@@ -32,7 +38,7 @@ penger, fordi den får tilbake gullets oppgang.
 
 De lagrede varslene er dømt på nytt. Ingenting er trent.
 
-| Modell | Horisont | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse etter 2022 | Spread etter 2022 | Riktig mot flaks |
+| Modell | Horisont | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse etter 2022 | Spread etter 2022 | Riktig mot flaks, hele perioden |
 |---|---|---|---|---|---|---|
 | Selektiv modell, versjon 2 | 1 time | −0,066 [−0,080, −0,052] | −0,033 [−0,056, −0,007] | +0,032 | 0,065 | 49,5 % mot 50,0 % |
 | Selektiv modell, versjon 2 | 4 timer | −0,044 [−0,091, +0,003] | −0,006 [−0,083, +0,069] | +0,054 | 0,060 | 48,6 % mot 49,9 % |
@@ -53,7 +59,29 @@ to fant retning. Treffandelen var over flaks, men bevegelsen var mindre enn spre
 
 ## Ny måling med de rettede dataene
 
-Ikke kjørt ennå.
+| Modell | Horisont | Igjen 2016–juni 2026 | Igjen 2022–juni 2026 | Bevegelse etter 2022 | Spread etter 2022 | Riktig mot flaks, hele perioden |
+|---|---|---|---|---|---|---|
+| Dagens modell, alle 61 felt | 1 time | −0,096 [−0,108, −0,084] | −0,076 [−0,093, −0,059] | −0,010 | 0,066 | 47,4 % mot 50,1 % |
+| Dagens modell, alle 61 felt | 4 timer | −0,073 [−0,114, −0,033] | −0,063 [−0,119, −0,006] | +0,000 | 0,063 | 47,9 % mot 49,8 % |
+| Samme felt, MOVE (som versjon 3) | 1 time | −0,048 [−0,061, −0,034] | −0,046 [−0,065, −0,028] | +0,020 | 0,066 | 55,8 % mot 50,0 % |
+| Samme felt, MOVE (som versjon 3) | 4 timer | +0,019 [−0,048, +0,081] | +0,092 [−0,012, +0,197] | +0,158 | 0,066 | 54,6 % mot 51,2 % |
+| `close_model`, filter 0 | 15 min | −0,081 [−0,087, −0,074] | −0,066 [−0,074, −0,058] | −0,001 | 0,065 | 52,7 % mot 50,0 % |
+| `close_model`, filter 0 | 30 min | −0,072 [−0,081, −0,062] | −0,062 [−0,076, −0,048] | +0,003 | 0,064 | 53,2 % mot 50,1 % |
+| `close_model`, filter 0,4 | 1 time | −0,062 [−0,080, −0,044] | −0,080 [−0,104, −0,056] | −0,009 | 0,070 | 52,1 % mot 50,3 % |
+| `close_model`, filter 0,25 | 1 time | −0,054 [−0,072, −0,037] | −0,048 [−0,073, −0,025] | +0,019 | 0,067 | 53,1 % mot 50,2 % |
+| `close_model`, filter 0 | 1 time | −0,050 [−0,067, −0,032] | −0,053 [−0,077, −0,029] | +0,013 | 0,066 | 53,3 % mot 50,3 % |
+| `close_model`, filter 0,4 | 4 timer | +0,036 [−0,028, +0,101] | +0,059 [−0,032, +0,148] | +0,126 | 0,067 | 52,9 % mot 50,9 % |
+| `close_model`, filter 0,25 | 4 timer | +0,048 [−0,018, +0,108] | +0,063 [−0,024, +0,152] | +0,131 | 0,068 | 52,7 % mot 50,9 % |
+| `close_model`, filter 0 | 4 timer | +0,020 [−0,053, +0,093] | +0,044 [−0,054, +0,145] | +0,112 | 0,068 | 52,6 % mot 50,8 % |
+
+**Ingen av de åtte prøvene består,** og de fire kontrollene med andre støyfiltre ville heller ikke bestått. Mappene heter `BASELINE_ALL_61`, `BASELINE_MOVE` og `BASELINE_CLOSE`, alle med dato 30. desember 2026.
+
+- **15 minutter, 30 minutter og 1 time** ligger klart under 0 i begge periodene. Bevegelsen er alltid mindre enn spreaden.
+- **4 timer, når modellen lærer bevegelsen,** ligger over 0 i begge periodene i alle fire oppsettene. Alle intervallene går også under 0, så det
+  kan være flaks. Høyest etter 2022 er de 61 feltene med +0,092. Der var 80 % av varslene kjøp, og bare 2 av 5 år lå over 0.
+- **Dagens modell** lærer hvilken side prisen når først. Den ligger klart under 0 også på 4 timer.
+- MOVE-oppsettet lærer dessuten av flere rader og vekter alle år likt. Forskjellen mellom de to kommer derfor ikke sikkert av målet alene, og den er
+  ikke prøvd mot tilfeldigheter.
 
 ## Hva som er rettet
 

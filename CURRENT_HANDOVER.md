@@ -11,6 +11,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - En modell dømmes bare på snittbevegelsen i H1-ATR etter spread og uten gulloppgangen, for hele 2016–juni 2026 og for 2022–juni 2026 alene.
   Treffandelen er bare til orientering.
 - Ingen av de lagrede modellene består. Versjon 3 på fire timer er nærmest.
+- Dagens modell er målt på nytt med de rettede dataene, sammen med to oppsett som lærer bevegelsen. Ingen av de åtte prøvene består. På fire timer
+  ligger de som lærer bevegelsen litt over 0, men ikke sikkert.
 - `gx1/data/` leser gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen, alltid med SHA-256.
 - Klokkefeltene følger New York-tid. Lagrede varsler fra før i dag har radnumre fra det gamle båndet; `gx1.gbdt.data.same_bars` oversetter.
 
