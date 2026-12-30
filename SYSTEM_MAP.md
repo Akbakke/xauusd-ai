@@ -27,6 +27,8 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - `gx1/features/structure_smc.py`, `price_action.py`, `trend_anchor.py` og `regime_macro.py` – feltene til hver sin fagfelt-modell.
 - `gx1/features/connected.py` – den låste listen over hva som er koblet på. `closed_bars.py` gir lukkede M15-, H1- og H4-stolper.
 - Beskrevet i [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+- `gx1/models/four_experts.py` – de fire modellene, én per modul, og hvordan svarene legges sammen. Plan, krav og resultat står i
+  [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 
 ## Mappene
 

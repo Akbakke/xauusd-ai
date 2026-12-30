@@ -64,6 +64,30 @@ def test_modules_give_the_names_they_promise(tape, whole):
     assert np.isfinite(whole.iloc[30000:].drop(columns=[k for k in whole if "level_" in k or k.startswith("channel")])).all().all()
 
 
+# ---- the market upside down
+
+def test_the_mirror_is_what_an_upside_down_tape_gives(tape, whole):
+    """The tape itself is turned and every field calculated again: once in dollars, and for the fields that are shares of the price once in percent."""
+    bars, note, releases = tape
+    turn = lambda f: made(bars.assign(open=f(bars.open), close=f(bars.close), high=f(bars.low), low=f(bars.high)), -note, releases).iloc[12000:]  # noqa: E731
+    dollars, percent = turn(lambda p: 1e4 - p), turn(lambda p: 1800.0**2 / p)
+    mirrored = connected.turned({"all": whole})["all"].iloc[12000:]
+    assert list(mirrored) == list(whole)
+    for k in whole:
+        shares = k in {"pdh", "pdl", *trend_anchor.NAMES, *regime_macro.FROM_61}
+        real = (percent if shares else dollars)[k]
+        gap = (real - mirrored[k]).abs().dropna()
+        alike = real.corr(mirrored[k]) > 0.999 and gap.median() < 0.05 * whole[k].std() if shares else (gap < 2e-3).mean() > 0.995
+        assert (real.isna() == mirrored[k].isna()).mean() > 0.999 and alike, k
+
+
+def test_turned_twice_is_the_same(whole):
+    twice = connected.turned(connected.turned({"all": whole}))["all"]
+    pd.testing.assert_frame_equal(twice, whole, atol=1e-5)
+    with pytest.raises(KeyError, match="NO_MIRROR"):
+        connected.mirror("something_new")
+
+
 # ---- no 0 for something that is not there
 
 def test_no_level_above_a_market_that_only_rises():

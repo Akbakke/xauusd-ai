@@ -13,7 +13,7 @@ import pandas as pd
 from gx1.features import closed_bars, level_registry_v1, smc_v1
 
 CHARTS = ("H1", "H4")
-# As fitted for the 256 fields on June 2009 to 1 January 2013. Nothing is tested before 2016. How long a level counts, in bars.
+# As fitted for the 256 fields on June 2009 to 1 January 2013. Nothing is forecast before January 2013 or judged before 2016. How long a level counts, in bars.
 LEVELS = {"H1": dict(recurrence_threshold_atr=0.21558904851116567, max_evidence_age_bars=964), "H4": dict(recurrence_threshold_atr=0.31731710039530436, max_evidence_age_bars=507)}
 ABSENT = {"mtf_level_above_dist_atr": "mtf_level_above_touch_count", "mtf_level_below_dist_atr": "mtf_level_below_present"}  # 0 there means no level
 LEVEL_FIELDS = ("mtf_level_above_dist_atr", "mtf_level_below_dist_atr", "mtf_level_round_number_dist_50_atr", "mtf_level_round_number_dist_100_atr")

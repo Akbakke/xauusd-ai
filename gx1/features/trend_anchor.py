@@ -1,4 +1,5 @@
-"""Module 3: the trend, and nothing slower than a day. Six of the 61 fields, unchanged. No daily average and no return over 17000 bars."""
+"""Module 3: the trend. Six of the 61 fields, unchanged. The slowest is the average of 20 H4 bars, about three and a half trading days.
+No daily average and no return over 17000 bars."""
 
 NAMES = ("ema20_h1", "ema50_h1", "ema20_h4", "ret12", "ret48", "ret276")
 

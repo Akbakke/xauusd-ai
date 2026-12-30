@@ -15,6 +15,33 @@ MOST_DRIFT = 0.12
 HELD_BACK = {f"mtf_level_round_number_dist_{n}_atr_{t}": "the grid is in dollars and ATR grows with the price, so the same distance means something else in 2016 and 2024" for n in (50, 100) for t in ("h1", "h4")}
 CONNECTED = {name: tuple(k for k in m.NAMES if k not in HELD_BACK) for name, m in MODULES.items()}
 
+# What each field is when gold stands upside down: the field on the other side, minus itself, from the other end, or the same
+SWAPPED = {"mtf_level_above": "mtf_level_below", "mtf_smc_sweep_up_depth": "mtf_smc_sweep_down_depth", "mtf_geometry_resistance": "mtf_geometry_support", "mtf_candle_raw_upper_wick": "mtf_candle_raw_lower_wick", "rejection_pdh": "rejection_pdl"}
+SWAPPED_AND_MINUS = {"smc_sweep_up_avwap": "smc_sweep_down_avwap", "pdh": "pdl"}
+MINUS = ("mtf_level_round_number", "mtf_smc_structure_bias", "mtf_smc_bos_displacement", "body_h1", "channel_", "ema", "ret", "note_")
+OTHER_END = ("donch_", "clv_")
+SAME = ("mtf_candle_raw_body_overlap", "v12_", "v276_", "bb_width_", "atr_z_", "ny_", "session_", "hour_", "dow_", "volz_", "news_")
+
+
+def mirror(name):
+    """(field, factor, constant) that give `name` on an upside-down market. Lower rates lift gold, so the notes turn with it."""
+    for pairs, factor in ((SWAPPED, 1), (SWAPPED_AND_MINUS, -1)):
+        for one, two in (*pairs.items(), *((b, a) for a, b in pairs.items())):
+            if name.startswith(one):
+                return two + name[len(one):], factor, 0
+    for begins, factor, constant in ((MINUS, -1, 0), (OTHER_END, -1, 1), (SAME, 1, 0)):
+        if name.startswith(begins):
+            return name, factor, constant
+    raise KeyError(f"NO_MIRROR {name}")
+
+
+def turned(x):
+    """The same moments with the market upside down, for the {module: frame} from `fields` or `everything`."""
+    def one(frame):
+        return pd.DataFrame({k: factor * frame[of] + constant for k, (of, factor, constant) in ((k, mirror(k)) for k in frame)}).astype("float32")
+
+    return {name: one(frame) for name, frame in x.items()}
+
 
 def everything(bars, base=None):
     """All fields of the four modules, held back or not, as {module: frame}."""
