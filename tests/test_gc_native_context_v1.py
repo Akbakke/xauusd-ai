@@ -54,17 +54,6 @@ def test_every_value_has_exactly_one_availability_and_specialist_owner():
         gc.masking_pairs([gc.VALUE_FIELDS[0]])
 
 
-def test_gc_liveness_labels_do_not_claim_dense_activity_or_learning():
-    from gx1.contracts.entry_full_input_liveness_v1 import classify_field_status
-    from gx1.features.gc_native_context_v1 import VALUE_FIELDS, OBSERVED_FIELDS
-    stats = dict(row_count=100, finite_count=100, nonfinite_count=0,
-                 min=0.0, max=0.0, std=0.0, value_range=0.0, active_count=0, active_rate=0.0)
-    assert classify_field_status(split='train',surface='ctx_cont',field=VALUE_FIELDS[0],stats=stats)[0] == 'OBSERVED_MASKED_SOURCE'
-    assert classify_field_status(split='train',surface='signal',field='ctx_cont.'+OBSERVED_FIELDS[0],stats=stats)[0] == 'STRUCTURAL_OBSERVATION_MASK'
-    assert classify_field_status(split='train',surface='ctx_cont',field=OBSERVED_FIELDS[0],stats={**stats,'min':0.5,'max':0.5})[0] == 'FAIL'
-    assert classify_field_status(split='train',surface='ctx_cont',field='hour_cos',stats=stats)[0] == 'FAIL'
-
-
 @pytest.mark.parametrize("prefix,surface", [("", "ctx_cont"), ("ctx_cont.", "signal")])
 @pytest.mark.parametrize("observed_values", [(0.0, 0.0), (1.0, 1.0), (0.0, 1.0)])
 def test_masked_structural_value_extrema_follow_binary_identity(prefix, surface, observed_values):
@@ -98,21 +87,3 @@ def test_masked_structural_value_extrema_follow_binary_identity(prefix, surface,
     corrupt["train_transformed_max"] = [float(np.arcsinh(1.0)), 1.0]
     with pytest.raises(RuntimeError, match="ENTRY_INPUT_NORMALIZATION_BINARY_CONTRACT_INVALID"):
         require_surface_normalization(corrupt, surface=surface, field_names=names)
-
-
-def test_structural_value_identity_is_explicit_even_constant_and_checks_all_runtime_paths(monkeypatch):
-    from gx1.contracts.entry_full_input_liveness_v1 import classify_field_status
-    name=gc.VALUE_FIELDS[0];observed=gc.OBSERVED_FIELDS[0];names=[name,observed]
-    from gx1.features import gc_native_field_catalog_v1 as catalog
-    monkeypatch.setattr(catalog,'STRUCTURAL_VALUE_FIELDS',frozenset({name}))
-    raw=np.array([[0.,1.],[0.,1.],[0.,1.]],np.float32)
-    contract=fit_surface_normalization(raw,surface='ctx_cont',field_names=names)
-    assert contract['binary_mask']==[1,1]
-    assert contract['center']==[0.,0.] and contract['scale']==[1.,1.]
-    np.testing.assert_array_equal(apply_surface_normalization(raw,contract),raw)
-    stats=dict(row_count=3,finite_count=3,nonfinite_count=0,min=0.,max=0.,std=0.,value_range=0.,active_count=0,active_rate=0.)
-    assert classify_field_status(split='train',surface='ctx_cont',field=name,stats=stats)[0]=='STRUCTURAL_OBSERVATION_MASK'
-    broken=raw.copy();broken[0,0]=0.5
-    with pytest.raises(RuntimeError,match='STRUCTURAL_VALUE_DOMAIN'):gc.require_masked_storage_numpy(broken,names)
-    with pytest.raises(RuntimeError,match='STRUCTURAL_VALUE_DOMAIN'):
-        gc.mask_normalized_torch(torch.tensor(broken),torch.tensor(broken),names)

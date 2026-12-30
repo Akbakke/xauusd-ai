@@ -459,52 +459,6 @@ def test_replay_state_and_owner_source_guards_fail_closed() -> None:
     assert "np.clip(" not in inspect.getsource(smc.compute_smc_mtf_primitives_v1)
 
 
-def test_retired_smc_aliases_have_no_active_producer_or_consumer() -> None:
-    repo = Path(__file__).resolve().parents[1]
-    active_paths = (
-        "gx1/features/smc_v1.py",
-        "gx1/scripts/materialize_canonical_v3_augment.py",
-        "gx1/execution/v12_canonical_incremental.py",
-        "gx1/scripts/build_entry_exit_m1_enriched_frame_v1.py",
-        "gx1/scripts/augment_forward_outcome_v2.py",
-    )
-    active_source = "\n".join(
-        (repo / relative).read_text(encoding="utf-8") for relative in active_paths
-    )
-    for retired in (
-        "smc_sweep_size_atr",
-        '"smc_bars_since_sweep"',
-        "smc_bars_since_sweep_norm",
-        "smc_premium_discount",
-        "smc_premium_state",
-        "mtf_smc_bars_since_sweep_event_norm",
-        "mtf_smc_premium_discount",
-    ):
-        assert retired not in active_source
-    owner_source = (repo / "gx1/features/smc_v1.py").read_text(encoding="utf-8")
-    for retired_formula in ("999", "log1p", "np.clip("):
-        assert retired_formula not in owner_source
-
-
-def test_five_local_additions_are_an_active_model_native_contract() -> None:
-    from gx1.features.entry_model_native_feature_layers_v1 import (
-        MODEL_NATIVE_SPECIALIST_LAYER_FEATURES,
-        SMC_LOCAL_EVENT_LAYER_FEATURE_NAMES,
-        build_smc_local_event_layer,
-    )
-
-    assert SMC_LOCAL_EVENT_LAYER_FEATURE_NAMES == (
-        smc.SMC_V30_ADDITION_NAMES_V1 + smc.SWEEP_ANCHORED_ACTIVITY_FEATURE_NAMES
-    )
-    assert (
-        "smc_local_event_layer",
-        SMC_LOCAL_EVENT_LAYER_FEATURE_NAMES,
-    ) in MODEL_NATIVE_SPECIALIST_LAYER_FEATURES
-    assert "include_v30_additions=True" in inspect.getsource(
-        build_smc_local_event_layer
-    )
-
-
 def test_envelope_encoding_preserves_raw_positions_and_distinguishes_true_zero():
     close = np.array([100., 100., 99., 104., 100.])
     lower = np.full(5, 100.)

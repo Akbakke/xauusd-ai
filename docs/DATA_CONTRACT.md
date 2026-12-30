@@ -1,7 +1,7 @@
 # GX1 data contract
 
 Dette dokumentet beskriver beholdte datakontrakter, ikke kjøreautorisasjon.
-Gjeldende input-/recipebindinger står bare i NEXT_RUN_POLICY.json.
+Input-/recipebindingene fra før 30.12.2026 står i den arkiverte NEXT_RUN_POLICY.json og gir ingen ny kjøring.
 Aktiv fase er native M5/MTF-tilstandsprognose før Entry/Exit. Profilvalget29.11
 beholder åtte tekniske XAUUSD-familier, femTF og fire egne nativeD1-felt;
 GC/57eksterne makrofelt er utsatt. M1-/Entry-/Exit-kontraktene nedenfor gjelder

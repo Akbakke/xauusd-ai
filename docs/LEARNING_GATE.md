@@ -5,8 +5,8 @@
 Gjeldende fase er native M5/MTF-tilstandsprognose før Entry/Exit, med den
 tekniske XAUUSD-profilen valgt29.11.2026. De historiske Entry-målingene nedenfor
 beholder sitt opprinnelige omfang; de er ikke den aktive profilens baseline
-eller kjøreautoritet. Aktuell funksjon, exact TRAIN-plan og terminalbevis eies
-av NEXT_RUN_POLICY.json og CURRENT_HANDOVER.md.
+eller kjøreautoritet. Aktuell funksjon, exact TRAIN-plan og terminalbevis eides
+av den arkiverte NEXT_RUN_POLICY.json og CURRENT_HANDOVER.md.
 
 Aktivitet, FLAT og sertifisert side må bruke samme masker/sannsynlighet i
 fasit, prior, loss og proper scores. M5-side-mean-trening har egen
@@ -37,7 +37,7 @@ outputs, checkpoints og separat ekte nullmåling er bevart.
 Den separate kontrollen av steg192–256 ga bit-for-bit identisk treningstilstand
 etter fysisk Windows-omstart; ingen nye unike TRAIN-rader eller CONTROL-forwards.
 Begge engangstillatelsene er lukket. Resume-PASS endrer ikke læringsporten.
-Nåstatus og launchomfang eies av NEXT_RUN_POLICY.json, ikke historiske resultater.
+Nåstatus og launchomfang eies av STATUS.md, ikke historiske resultater.
 
 ## Før mer omfattende trening
 
@@ -76,7 +76,7 @@ Entry-funksjon, og etterfølgende komplett økonomivurdering.
 For v38 gjelder fryst TRAIN256 og CONTROL256, høyst4096 Entries/256 optimizersteg,
 før eventuell separat, endelig budsjettregistrering. Ny målbaseline er
 verifisert og den ene smoken er konsumert. Review var forhåndsbundet i
-NEXT_RUN_POLICY.current_work.native_entry_observed_smoke_20261009 og er nå
+den arkiverte NEXT_RUN_POLICY.current_work.native_entry_observed_smoke_20261009 og er nå
 fullført med REJECT_EXPANSION_ENTRY_LEARNING_OR_ACTION_GATE_FAILED.
 LONG, SHORT og LONG-minus-SHORT må forbedre MSE og sentrert MSE mot
 initial og TRAIN-konstant på begge grupper. CONTROL krever også negativ
@@ -104,7 +104,7 @@ En særskilt forhåndsbundet resume-ekvivalenstest kan gjenskape en allerede
 trent del av samme prefix i en separat sesjon, uten nye unike rader eller
 CONTROL-målinger. Den sammenligner komplett tilstand med originalen og er
 driftsbevis; den endrer ikke den negative læringsporten eller treningsbudsjettet
-til den opprinnelige kandidaten. Bare eksakt scope i NEXT_RUN_POLICY gjelder.
+til den opprinnelige kandidaten. Bare eksakt scope i den arkiverte NEXT_RUN_POLICY.json gjaldt.
 
 ## Ny forhåndsregistrert læringsstudie
 

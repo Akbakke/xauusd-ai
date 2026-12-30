@@ -4,10 +4,15 @@
 
 - GX1_RULES.md og AGENTS.md / CLAUDE.md — bindende regler.
 - CURRENT_HANDOVER.md — kun siste status, gjort/ikke gjort og neste steg.
-- NEXT_RUN_POLICY.json — aktuelle kjøregrenser og eksakte bevisbindinger.
+- STATUS.md — hva som gjelder nå, og de låste reglene.
+- docs/PROTECTED_PATHS.md — filer slettingsverktøyet ikke får slette.
+- docs/RUN_LOG.md — alle kjøringer, en linje hver.
 
-`bash scripts/gx1_handover.sh --check` viser kompakt nåstatus, genuin siste
-terminal, CURRENT-prosesser og kildeidentitet. `--verbose` legger til bare
+Eldre sider har lenker og kommandoer til kode som bare finnes i git-taggen `archive/full-codebase-before-cleanup-20261230`. STATUS.md viser hvordan
+en fil hentes tilbake.
+
+`bash scripts/gx1_handover.sh --check` viser statussiden, koden,
+jobber som går og ledig plass. `--verbose` legger til bare
 den siste overleveringen. Gamle mål-/veikart-/renselogger finnes i Git.
 
 ## Les bare når oppgaven trenger det
@@ -30,7 +35,7 @@ den siste overleveringen. Gamle mål-/veikart-/renselogger finnes i Git.
 ## Beholdte immutable kilde-/designbindinger
 
 Frosne configs/research/NATIVE_V38_* og GC-protokoller redigeres ikke for
-dokumenthygiene. docs/RISK_OBJECTIVE_20260914.json er hash-bundet av policy.
+dokumenthygiene. docs/RISK_OBJECTIVE_20260914.json var hash-bundet av den gamle policyfilen.
 V29_EVENT_SURFACE_DESIGN_20260811.md, INDICATOR_FIDELITY_AUDIT_20260813.md og
 PROJECT_DEEP_REVIEW_20260919.md er referert av beholdte kontrakteiere.
 [Retningstesten](docs/PREREGISTERED_DIRECTION_TEST_20260820.md),

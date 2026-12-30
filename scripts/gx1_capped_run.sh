@@ -6724,7 +6724,7 @@ validate_target_command() {
   module="${3:-}"
   [[ "$module" == "$NATIVE_CANDIDATE_WINDOW_MODULE" \
     || "$module" == "$ATTENDED_HARDWARE_SMOKE_MODULE" ]] || {
-    echo "FATAL: retired training route; use the current native campaign and NEXT_RUN_POLICY.json" >&2
+    echo "FATAL: retired training route; see STATUS.md" >&2
     exit 75
   }
   if [[ "$module" == "$NATIVE_CANDIDATE_WINDOW_MODULE" ]]; then

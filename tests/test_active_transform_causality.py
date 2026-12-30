@@ -462,22 +462,3 @@ def test_closed_htf_alignment_owner_uses_last_closed_label() -> None:
     assert multi_tf_last_closed_label(target, "H1") == pd.Timestamp(
         "2026-07-08T12:00:00Z"
     )
-
-
-def test_active_regime_call_sites_have_no_environment_selected_surface() -> None:
-    from gx1.execution import v12_ctx_augment_live
-    from gx1.features import htf_features
-    from gx1.scripts import build_entry_exit_m1_enriched_frame_v1
-
-    for module in (
-        htf_features,
-        v12_ctx_augment_live,
-        build_entry_exit_m1_enriched_frame_v1,
-    ):
-        source = inspect.getsource(module)
-        retired_cross_feature_env = (
-            "GX1_" + "X" + "GB" + "_CV3_FOR_CROSSFEATS"
-        )
-        assert "GX1_REGIME_V4" not in source
-        assert "GX1_TREND_REGIME_FROM_D1" not in source
-        assert retired_cross_feature_env not in source

@@ -47,50 +47,6 @@ def _targets(observations, decisions):
         economics=_economics(), split_end_exclusive_ns=_ns("2026-01-01T00:00:00"))
 
 
-def test_direction_target_projection_exact_native_f32_then_f64_contrast():
-    from gx1.contracts.entry_observed_market_v1 import build_dynamic_m5_batch_targets
-    from gx1.contracts.entry_causal_m1_outcomes_v1 import DYNAMIC_M1_PREFIX_HORIZON_MINUTES
-    obs, decisions = _observations()
-    projected = _targets(obs, decisions)
-    full, _ = _observations(DYNAMIC_M1_PREFIX_HORIZON_MINUTES)
-    closed = {**full, "endpoint_kind": "closed_m1_prefix"}
-    native = build_dynamic_m5_batch_targets(observations=full, closed_observations=closed,
-        economics=_economics(), batch_rows=2, query_minutes=DYNAMIC_M1_PREFIX_HORIZON_MINUTES)
-    from gx1.contracts.entry_observed_market_v1 import DYNAMIC_M5_MARKOUT_TARGET_KEY
-    expected = native[DYNAMIC_M5_MARKOUT_TARGET_KEY][:, [0, 4, 14], :]
-    assert np.array_equal(projected["terminal_net_bps"], expected)
-    assert projected["terminal_net_bps"].dtype == np.float32
-    assert projected["contrast_bps"].dtype == np.float64
-    assert np.array_equal(projected["contrast_bps"],
-        (expected[:, :, 0].astype(np.float64) - expected[:, :, 1].astype(np.float64)) / 2)
-    assert projected["contrast_observed"].all()  # Path is entirely unobserved.
-
-
-def test_direction_target_projection_keeps_own_horizon_masks():
-    obs, decisions = _observations()
-    obs["terminal_gross_observed"][1] = False
-    obs["terminal_gross_return_bps"][1] = np.nan
-    result = _targets(obs, decisions)
-    assert result["contrast_observed"].tolist() == [[True, False, True], [True, True, True]]
-    assert np.array_equal(result["terminal_net_bps"][0, 1], np.zeros(3, np.float32))
-
-
-def test_direction_target_projection_rejects_cutoff_endpoint():
-    obs, decisions = _observations()
-    with pytest.raises(RuntimeError, match="CUTOFF"):
-        data.direction_targets_from_observations(obs,
-            parent_rows=np.arange(2, dtype=np.int64), decision_times_ns=decisions,
-            economics=_economics(), split_end_exclusive_ns=int(obs["terminal_time_ns"].max()))
-
-
-def test_direction_target_projection_rejects_asymmetric_terminal_mask():
-    obs, decisions = _observations()
-    obs["terminal_gross_observed"][0, 1] = False
-    obs["terminal_gross_return_bps"][0, 1] = np.nan
-    with pytest.raises(RuntimeError, match="TARGET_QUERY"):
-        _targets(obs, decisions)
-
-
 def _surface(timeframe="H1", warmup=0):
     from gx1.contracts.entry_exit_production_architecture_v1 import PRODUCTION_MTF_PER_TF_WINDOW_BARS
     from gx1.features.htf_features import MULTI_TF_PER_BAR_FEATURES_V4, MULTI_TF_SHIFT

@@ -1,8 +1,21 @@
 # GX1 – gjeldende overlevering
 
 Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
-NEXT_RUN_POLICY.json eier status og admisjon. Root eier policy, launch og Git.
+[STATUS.md](STATUS.md) eier status og låste regler. Navn i `kodeskrift` nedenfor er nøkler i den arkiverte NEXT_RUN_POLICY.json.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
+
+## Status 30. desember 2026
+
+**Oppryddingen.** Brukerens ordre 30.12. Se [STATUS.md](STATUS.md) og [kjøreloggen](docs/RUN_LOG.md).
+
+- De 1 319 gamle filene i `GX1_RUNS` på den kontrollerte listen er slettet med prosjektets eget verktøy, i tolv runder med plan,
+  prøvekjøring, godkjenning og sletting. De udokumenterte kjøringene ble logget med en linje hver først.
+- Koden er merket med taggen `archive/full-codebase-before-cleanup-20261230`. Døde studier, trenere og testene deres er tatt ut av
+  arbeidsmappen. Feltberegningene, mønsterindikatorene, ordreflyten, retningsmodellene og nettene som virker alene, er beholdt.
+  Den store Transformeren (`entry_v10_ctx_hybrid_transformer.py`) og nettene som bygger på den, ligger bare i taggen.
+- `NEXT_RUN_POLICY.json` er erstattet av `STATUS.md`. Stiene den beskyttet, står i [docs/PROTECTED_PATHS.md](docs/PROTECTED_PATHS.md).
+- Commit-sjekken kjører nå testene for feltene, ordreflyten og slettingsverktøyet. De tre den kjørte før, hørte til det arkiverte nettet.
+- `configs/research/NATIVE_GC_CONTEXT_FIELDS_20261018_049.json` er hentet tilbake fra git. Ordreflytfeltene trenger den.
 
 ## Status 26. desember 2026 UTC
 

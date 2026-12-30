@@ -13,7 +13,7 @@
   "external_decision_models_allowed": false,
   "latest_terminal_event_decision": "BLOCK",
   "latest_terminal_event_id": "NO_CURRENT_ADMITTED_EVENT",
-  "note": "No admitted model or active legacy training session. NEXT_RUN_POLICY.json owns CURRENT work and exact future native scope; feature widths/versions come from executable owners, never historical mirrors.",
+  "note": "No admitted model or active legacy training session. STATUS.md owns CURRENT work; feature widths/versions come from executable owners, never historical mirrors.",
   "pretraining_review_hold": {
     "activation_authority": false,
     "decision": "BLOCK",

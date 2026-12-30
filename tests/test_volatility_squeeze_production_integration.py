@@ -142,7 +142,7 @@ def test_local_surface_is_exact_owner_projection_and_requires_manifest(
         raw.loc[sample_times].to_numpy(dtype=np.float32),
     )
     assert tuple(aligned_names) == VOLATILITY_SQUEEZE_FEATURE_NAMES
-    with pytest.raises(RuntimeError, match="ARTIFACT_SET_REQUIRED"):
+    with pytest.raises(RuntimeError, match="ARTIFACT(_SET)?_REQUIRED"):
         build_volatility_squeeze_local_layer(
             pd.DataFrame({"time": sample_times}),
             parquet,

@@ -13,7 +13,10 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _restore_torch_global_state():
+def _restore_torch_global_state(request):
+    if request.node.get_closest_marker("without_torch"):  # code that refuses to run beside torch
+        yield
+        return
     try:
         import torch
     except ImportError:  # pragma: no cover - torch is a declared dependency

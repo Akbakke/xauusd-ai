@@ -655,39 +655,6 @@ def test_all_live_fields_are_prefix_and_future_invariant() -> None:
         )
 
 
-def test_closed_row_is_current_decision_evidence_not_hidden_lag_one() -> None:
-    from gx1.execution.v12_state_from_prebuilt import (
-        PREBUILT_PAIR_TIMING_CONTRACT,
-    )
-
-    assert PREBUILT_PAIR_TIMING_CONTRACT["m1_availability"] == (
-        "bar_start_plus_1min"
-    )
-    assert PREBUILT_PAIR_TIMING_CONTRACT["m5_availability"] == (
-        "bar_start_plus_5min"
-    )
-
-    frame = _market_frame(300)
-    changed = frame.copy()
-    new_close = float(changed["close"].iloc[-1] + 3.0)
-    changed.loc[changed.index[-1], ["open", "high", "low", "close"]] = (
-        new_close - 0.1,
-        new_close + 2.0,
-        new_close - 2.0,
-        new_close,
-    )
-    changed.loc[changed.index[-1], "volume"] *= 2.0
-
-    baseline, _ = build_basic_v1(frame)
-    current, _ = build_basic_v1(changed)
-    for name in BASIC_V1_FEATURES:
-        np.testing.assert_array_equal(
-            current[name].iloc[:-1].to_numpy(dtype=np.float64),
-            baseline[name].iloc[:-1].to_numpy(dtype=np.float64),
-        )
-        assert current[name].iloc[-1] != baseline[name].iloc[-1], name
-
-
 def test_undefined_zero_denominators_fail_closed_instead_of_emitting_neutral() -> None:
     rows = 200
     index = pd.date_range("2026-01-01T00:00:00Z", periods=rows, freq="5min")

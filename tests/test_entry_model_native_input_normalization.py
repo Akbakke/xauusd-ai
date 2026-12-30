@@ -438,74 +438,6 @@ def test_shared_population_fit_accepts_selected_sources_without_concatenation() 
     assert fitted["train_transformed_min"][0] < fitted["train_transformed_max"][0]
 
 
-def test_numpy_torch_asinh_transform_parity_and_source_guards() -> None:
-    values = np.array(
-        [
-            [-1.0e12, 0.0, 0.0],
-            [-2.0, 1.0, 1.0],
-            [0.0, 0.0, 2.0],
-            [3.0, 1.0, 3.0],
-            [1.0e12, 0.0, 4.0],
-        ],
-        dtype=np.float32,
-    )
-    fitted = fit_surface_normalization(
-        values,
-        surface="ctx_cont",
-        field_names=["continuous", "two_valued", "category"],
-        semantic_categorical_domains={"category": (0, 1, 2, 3, 4)},
-    )
-    numpy_result = apply_surface_normalization(values, fitted)
-    raw = torch.from_numpy(values.copy())
-    center = torch.tensor(fitted["center"], dtype=torch.float32)
-    scale = torch.tensor(fitted["scale"], dtype=torch.float32)
-    identity = torch.tensor(
-        np.logical_or(fitted["binary_mask"], fitted["categorical_mask"]),
-        dtype=torch.bool,
-    )
-    torch_result = torch.where(
-        identity,
-        raw.to(dtype=torch.float64),
-        torch.asinh(
-            (
-                raw.to(dtype=torch.float64)
-                - center.to(dtype=torch.float64)
-            )
-            / scale.to(dtype=torch.float64)
-        ),
-    ).to(dtype=raw.dtype)
-    np.testing.assert_allclose(
-        torch_result.numpy(),
-        numpy_result,
-        rtol=2e-6,
-        atol=2e-6,
-    )
-    # Only the DECLARED categorical passes through as identity. The
-    # two-valued column is fitted and transformed like any other field.
-    np.testing.assert_array_equal(numpy_result[:, 2], values[:, 2])
-    assert not np.array_equal(numpy_result[:, 1], values[:, 1])
-
-    contract_source = inspect.getsource(normalization_contract)
-    for retired in (
-        "CLIP_ABS",
-        "MAX_TRAIN_CLIP_RATE",
-        "SCALE_FLOOR",
-        "clip_cap_quantile",
-        "saturated_presence_mask_identity",
-        "np.clip",
-    ):
-        assert retired not in contract_source
-    from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import (
-        EntryV10CtxHybridTransformer,
-    )
-
-    model_source = inspect.getsource(
-        EntryV10CtxHybridTransformer._normalize_input_surface
-    )
-    assert "torch.asinh(" in model_source
-    assert "torch.clamp(" not in model_source
-
-
 def test_asinh_affine_avoids_float32_intermediate_overflow() -> None:
     train = np.array(
         [[-2.0e-38], [-1.0e-38], [0.0], [1.0e-38], [2.0e-38]],
@@ -528,121 +460,6 @@ def test_asinh_affine_avoids_float32_intermediate_overflow() -> None:
         runtime,
         rtol=2e-5,
     )
-
-
-def test_trainer_cgroup_preflight_rejects_uncapped_and_audit_without_training() -> None:
-    from gx1.models.entry_v10 import entry_v10_ctx_train_v3 as trainer
-
-    main_source = inspect.getsource(trainer.main)
-    assert main_source.index("_require_trainer_cgroup_preflight()") < (
-        main_source.index("_enforce_canonical_train_env_contract()")
-    )
-    assert main_source.index("_require_trainer_cgroup_preflight()") < (
-        main_source.index("_resolve_explicit_train_split_artifacts(")
-    )
-
-    reads: list[str] = []
-    memory = 10 * 1024**3
-    swap = 512 * 1024**2
-    files = {
-        "/proc/self/cgroup": "0::/gx1-test.scope\n",
-        "/sys/fs/cgroup/gx1-test.scope/memory.max": str(memory),
-        "/sys/fs/cgroup/gx1-test.scope/memory.high": str(memory),
-        "/sys/fs/cgroup/gx1-test.scope/memory.swap.max": str(swap),
-        "/sys/fs/cgroup/gx1-test.scope/pids.max": "128",
-    }
-
-    def read_text(path) -> str:
-        key = str(path)
-        reads.append(key)
-        return files[key]
-
-    base_env = {
-        "GX1_CAPPED_MEMORY_BYTES": str(memory),
-        "GX1_CAPPED_SWAP_BYTES": str(swap),
-        "GX1_CAPPED_TASKS_MAX": "128",
-    }
-    with pytest.raises(RuntimeError, match="CGROUP_CLASS_INVALID"):
-        trainer._require_trainer_cgroup_preflight(
-            environ=base_env,
-            read_text=read_text,
-        )
-    assert reads == []
-    with pytest.raises(RuntimeError, match="CGROUP_CLASS_INVALID"):
-        trainer._require_trainer_cgroup_preflight(
-            environ={**base_env, "GX1_CAPPED_CLASS": "audit"},
-            read_text=read_text,
-        )
-    assert reads == []
-
-    proof = trainer._require_trainer_cgroup_preflight(
-        environ={**base_env, "GX1_CAPPED_CLASS": "trainer"},
-        read_text=read_text,
-    )
-    assert proof["memory_max"] == proof["memory_high"] == memory
-    assert proof["swap"] == swap
-    assert proof["pids"] == 128
-
-    with pytest.raises(RuntimeError, match="ENV_LIMIT_EXCEEDED"):
-        trainer._require_trainer_cgroup_preflight(
-            environ={
-                **base_env,
-                "GX1_CAPPED_CLASS": "trainer",
-                "GX1_CAPPED_TASKS_MAX": "129",
-            },
-            read_text=read_text,
-        )
-
-    with pytest.raises(RuntimeError, match="ENV_ACTUAL_MISMATCH"):
-        trainer._require_trainer_cgroup_preflight(
-            environ={
-                **base_env,
-                "GX1_CAPPED_CLASS": "trainer",
-                "GX1_CAPPED_MEMORY_BYTES": str(9 * 1024**3),
-            },
-            read_text=read_text,
-        )
-
-
-def test_cuda_trainer_guard_requires_exact_execution_tier_before_cuda_probe() -> None:
-    from gx1.models.entry_v10 import entry_v10_ctx_train_v3 as trainer
-
-    memory = 10 * 1024**3
-    swap = 512 * 1024**2
-    files = {
-        "/proc/self/cgroup": "0::/gx1-cuda-trainer.scope\n",
-        "/sys/fs/cgroup/gx1-cuda-trainer.scope/memory.max": str(memory),
-        "/sys/fs/cgroup/gx1-cuda-trainer.scope/memory.high": str(memory),
-        "/sys/fs/cgroup/gx1-cuda-trainer.scope/memory.swap.max": str(swap),
-        "/sys/fs/cgroup/gx1-cuda-trainer.scope/pids.max": "64",
-    }
-    guarded_env = {
-        "GX1_CAPPED_CLASS": "trainer",
-        "GX1_CAPPED_MEMORY_BYTES": str(memory),
-        "GX1_CAPPED_SWAP_BYTES": str(swap),
-        "GX1_CAPPED_TASKS_MAX": "64",
-        "GX1_CUDA_PRODUCER_GUARD": "false",
-        "GX1_TRAINER_DEVICE": "cuda",
-        "GX1_TRAINER_EXECUTION_MODE": "canonical",
-    }
-
-    proof = trainer._require_cuda_trainer_guard_execution(
-        execution_tier="canonical",
-        environ=guarded_env,
-        read_text=lambda path: files[str(path)],
-    )
-    assert proof["class"] == "trainer"
-    assert proof["memory_max"] == memory
-
-    with pytest.raises(
-        RuntimeError,
-        match="ENTRY_TRAIN_CUDA_GUARD_GX1_TRAINER_EXECUTION_MODE_INVALID",
-    ):
-        trainer._require_cuda_trainer_guard_execution(
-            execution_tier="attended_only",
-            environ=guarded_env,
-            read_text=lambda _path: pytest.fail("must fail before cgroup read"),
-        )
 
 
 @pytest.mark.parametrize("surface,field", [
@@ -1088,7 +905,7 @@ def native_m5_normalization_fixture(*, technical_only=False):
     """Fresh synthetic native statistics without an Entry/Exit lineage packet."""
     from gx1.contracts import entry_model_native_input_normalization_v1 as owner
     from gx1.features import entry_specialist_feature_groups_v1 as groups
-    from tests.test_entry_v10_ctx_model_shapes import _valid_range_observation_input
+    from tests.native_input_support import _valid_range_observation_input
     profile = (groups.compile_technical_only_entry_execution_profile() if technical_only
                else groups.compile_full_ta_entry_execution_profile())
     fields = profile['physical_field_names']
@@ -1228,51 +1045,6 @@ def test_native_source_binary_flags_keep_opposite_future_state(surface, field, c
     forged = dict(fitted, native_domain_contract_sha256='0'*64)
     with pytest.raises(RuntimeError, match='SURFACE_DOMAIN_POLICY'):
         owner.require_surface_normalization(forged, surface=surface, field_names=[field])
-
-
-def test_native_m5_single_apex_uses_named_continuous_unit_without_legacy_metadata():
-    from types import SimpleNamespace
-    from gx1.models.entry_v10.entry_v10_ctx_hybrid_transformer import EntryV10CtxHybridTransformer
-    owner=normalization_contract;field='geomchan_apex_proximity';surface='mtf_m5'
-    train=np.zeros((29978,1),np.float32);train[123,0]=np.float32(.5902255773544312)
-    fitted=owner.fit_native_m5_surface_normalization(train,surface=surface,field_names=[field])
-    assert fitted['center']==[0.] and fitted['scale']==[1.]
-    assert fitted['binary_mask']==fitted['categorical_mask']==[0]
-    assert fitted['scale_source']==[owner.NATIVE_M5_BOUNDED_UNIT_SOURCE]
-    assert fitted['native_bounded_unit_dispersion_estimates']=={field:{
-        'dispersion_estimate':None,'positive_deviations':1,'observed_rows':29978}}
-    owner.require_surface_normalization(fitted,surface=surface,field_names=[field])
-    later=np.array([[0.],[.2],[.59],[1.]],np.float32)
-    result=owner.apply_surface_normalization(later,fitted)
-    assert np.all(np.diff(result[:,0])>0.)
-    np.testing.assert_allclose(owner.invert_surface_normalization(result,fitted),later,atol=1e-7)
-    runtime=SimpleNamespace(**{
-        'input_norm_mtf_m5_center':torch.tensor(fitted['center']),
-        'input_norm_mtf_m5_scale':torch.tensor(fitted['scale']),
-        'input_norm_mtf_m5_binary_mask':torch.tensor(fitted['binary_mask'],dtype=torch.bool),
-        'input_norm_mtf_m5_categorical_mask':torch.tensor(fitted['categorical_mask'],dtype=torch.bool),
-        '_input_normalization_field_names':{surface:[field]},
-        '_input_normalization_contract':{'surfaces':{surface:fitted}},'gc_mtf_history':None})
-    raw=torch.tensor(later,requires_grad=True)
-    actual=EntryV10CtxHybridTransformer._normalize_input_surface(runtime,raw,surface=surface)
-    np.testing.assert_allclose(actual.detach().numpy(),result,atol=1e-7)
-    actual.sum().backward();assert torch.all(raw.grad>0.)
-    for invalid in (-.01,1.01):
-        with pytest.raises(RuntimeError,match='NATIVE_M5_BOUNDED_UNIT_DOMAIN'):
-            owner.apply_surface_normalization(np.array([[invalid]],np.float32),fitted)
-        with pytest.raises(RuntimeError,match='NATIVE_M5_BOUNDED_UNIT_DOMAIN'):
-            EntryV10CtxHybridTransformer._normalize_input_surface(runtime,torch.tensor([[invalid]]),surface=surface)
-    for fit,surf,name in ((owner.fit_surface_normalization,surface,field),
-        (owner.fit_native_m5_surface_normalization,surface,'ordinary_unmasked'),
-        (owner.fit_native_m5_surface_normalization,'mtf_m15',field)):
-        with pytest.raises(RuntimeError,match='UNSCALEABLE'):
-            fit(train,surface=surf,field_names=[name])
-    bad=copy.deepcopy(fitted);bad['native_bounded_unit_dispersion_estimates'][field]['positive_deviations']=2
-    with pytest.raises(RuntimeError,match='NATIVE_M5_BOUNDED_UNIT_CONTRACT'):
-        owner.require_surface_normalization(bad,surface=surface,field_names=[field])
-    bad=copy.deepcopy(fitted);bad.pop('native_bounded_unit_dispersion_estimates')
-    with pytest.raises(RuntimeError,match='NATIVE_M5_BOUNDED_UNIT_PROOF'):
-        owner.require_surface_normalization(bad,surface=surface,field_names=[field])
 
 
 def test_native_gc_validation_catalog_work_is_bounded_and_guards_revalidate(monkeypatch):

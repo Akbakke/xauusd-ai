@@ -1100,29 +1100,6 @@ def test_v4_cache_surface_excludes_every_open_trailing_resample_bucket(
     assert built["D1"].index[-1] == pd.Timestamp("2021-01-04T22:00:00Z")
 
 
-def test_d1_atr_count_includes_the_partial_first_day_excluded_by_v4() -> None:
-    from gx1.contracts.entry_dynamic_mtf_state_targets_v1 import _build_input_tf_atr
-    from gx1.contracts.xau_tape_provenance_v1 import scheduled_weekly_closure_mask
-
-    # Synthetic weekly-only upper bound for the 35-day clock probe. No candle reads.
-    stop = pd.Timestamp("2026-11-05T13:25Z")
-    grid = pd.date_range(
-        "2026-10-01T13:25Z", stop, freq="5min", inclusive="left"
-    ).as_unit("ns")
-    starts = grid[~scheduled_weekly_closure_mask(grid)]
-    tape = _bars(len(starts), seed=21).set_axis(starts).assign(time=starts)
-    atr = _build_input_tf_atr(tape, cutoff_ns=stop.value + 60_000_000_000)
-    daily = atr["surfaces"]["D1"]
-    shift = htf.MULTI_TF_SHIFT["D1"]
-    labels = pd.to_datetime(daily["available_ns"], utc=True) - shift
-    closed = htf.build_multi_tf_v4_closed_timestamp_indices(starts)["D1"]
-
-    assert len(labels) == 25 and np.isfinite(daily["atr"]).sum() == 12
-    assert labels[0] < starts[0] < labels[0] + shift
-    assert len(closed) == 24 and closed.equals(labels[1:])
-    assert closed[-1] + shift <= stop < closed[-1] + 2 * shift
-
-
 def test_d1_fresh_source_requires_ema_slope_history_before_the_full_window() -> None:
     from gx1.contracts.entry_exit_production_architecture_v1 import (
         PRODUCTION_MTF_PER_TF_WINDOW_BARS,

@@ -84,55 +84,6 @@ def _require_base(contract, profile=None):
         expected_ctx_cat_names=list(norm.CTX_CAT_DOMAINS), unobserved_units_profile=profile)
 
 
-def test_base_build_and_require_need_explicit_units_opt_in(synthetic_profile):
-    kwargs = _base_kwargs(synthetic_profile)
-    original = deepcopy(kwargs)
-    with pytest.raises(RuntimeError, match="OPT_IN_REQUIRED"):
-        norm.build_input_normalization_contract(**kwargs)
-    contract = norm.build_input_normalization_contract(**kwargs, unobserved_units_profile=synthetic_profile)
-    assert _require_base(contract, synthetic_profile) == contract
-    with pytest.raises(RuntimeError, match="OPT_IN_REQUIRED"):
-        _require_base(contract)
-    assert contract["surfaces"] == kwargs["surfaces"]
-    assert kwargs == original
-    assert contract["contract_sha256"] == norm._canonical_sha256(
-        {k: v for k, v in contract.items() if k != "contract_sha256"})
-
-
-def test_actual_locked_profile_rejects_small_base_population():
-    profile = units.october_prefix_units_profile()
-    assert profile["fit_prefix"]["rows"] == 29849
-    with pytest.raises(RuntimeError, match="PREFIX_LINEAGE"):
-        norm.build_input_normalization_contract(**_base_kwargs(profile), unobserved_units_profile=profile)
-
-
-@pytest.mark.parametrize("fault", ["parents", "exit", "joint_phase", "decision_at_cutoff"])
-def test_base_units_lineage_is_checked_on_build_and_revalidation(synthetic_profile, fault):
-    kwargs = _base_kwargs(synthetic_profile)
-    good = norm.build_input_normalization_contract(**kwargs, unobserved_units_profile=synthetic_profile)
-    if fault == "parents":
-        for key in ("train_row_count", "entry_train_decision_row_count", "context_fit_row_count"):
-            kwargs["lineage"][key] -= 1
-    elif fault == "exit":
-        kwargs["lineage"]["entry_train_decision_row_count"] -= 1
-        kwargs["lineage"]["exit_train_decision_row_count"] = 1
-    elif fault == "joint_phase":
-        kwargs["lineage"]["entry_train_decision_row_count"] -= 1
-        kwargs["lineage"]["exit_train_decision_row_count"] = 1
-        kwargs["entry_training_phase"] = norm.JOINT_FITTED_Q_TRAINING_PHASE
-    else:
-        kwargs["fit_end_utc"] = kwargs["lineage"]["train_time_max_utc"] = "2024-09-30T23:55:00+00:00"
-    with pytest.raises(RuntimeError):
-        norm.build_input_normalization_contract(**kwargs, unobserved_units_profile=synthetic_profile)
-    bad = deepcopy(good)
-    bad["lineage"] = kwargs["lineage"]
-    bad["fit_end_utc"] = kwargs["fit_end_utc"]
-    bad["fit_population"] = norm.normalization_fit_population_for_phase(kwargs["entry_training_phase"])
-    bad["contract_sha256"] = norm._canonical_sha256({k: v for k, v in bad.items() if k != "contract_sha256"})
-    with pytest.raises(RuntimeError):
-        _require_base(bad, synthetic_profile)
-
-
 def _gc_case(profile, *, missing=True):
     layout = history.gc_mtf_history_layout()
     cutoff = profile["fit_prefix"]["cutoff_ns"]

@@ -156,7 +156,7 @@ def test_build_technical_path_never_reads_external_components(tmp_path,monkeypat
 def test_real_full_profile_normalization_canonical_aliases_and_shared_owner():
     """Real seven-surface fitting/validation, own native-D1 values, no model."""
     import torch
-    from tests.test_entry_v10_ctx_model_shapes import _valid_range_observation_input
+    from tests.native_input_support import _valid_range_observation_input
     p=o.compile_technical_only_entry_execution_profile();fields=p['physical_field_names'];n=300
     raw=_raw(days=n+21);times=raw.index[21:]+pd.Timedelta(days=1)
     own,_=f.build_native_xau_d1_technical_context(raw,times,source_binding=_binding(raw))

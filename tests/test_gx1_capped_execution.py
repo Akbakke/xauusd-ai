@@ -978,14 +978,6 @@ def _native_future_guard_parent():
     return value['source_owners'],value['metadata']['runtime']['source_commit']
 
 
-def test_native_future_state_guard_bridge_preserves_whole_previous_modules():
-    owners,commit=_native_future_guard_parent()
-    proof=capped_execution.native_future_state_guard_source_bridge(owners,producer_commit=commit)
-    assert proof['checked_guard_owners']==2 and proof['other_parent_owners_to_be_checked_by_caller']==56
-    assert set(proof['owners'])=={'scripts/gx1_capped_run.sh','gx1/contracts/gx1_capped_execution_v1.py'}
-    assert proof['owners']['scripts/gx1_capped_run.sh']['normalized_sha256']==owners['scripts/gx1_capped_run.sh']
-
-
 @pytest.mark.parametrize('fault',['commit','absolute','payload_suffix','parent_traversal','bad_sha','wrong_guard_sha','missing_guard'])
 def test_native_future_state_guard_bridge_rejects_invalid_inventory_before_source_IO(monkeypatch,fault):
     import subprocess
@@ -1195,26 +1187,6 @@ def test_temporal_initial_rejects_binding_geometry_or_budget_drift(monkeypatch, 
     assert events == ['metadata']
 
 
-def test_temporal_initial_source_bridge_rejects_changed_opt_in_block(monkeypatch):
-    import hashlib
-    import subprocess
-    g = capped_execution; repo = Path(__file__).resolve().parents[1]
-    names = ('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh',
-        'scripts/gx1_guarded_trainer_exec.sh')
-    before = {n:hashlib.sha256(subprocess.check_output(
-        ['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=repo)).hexdigest() for n in names}
-    original = Path.read_text
-    def changed(path, *args, **kwargs):
-        value = original(path,*args,**kwargs)
-        if path == repo/names[0]:
-            return value.replace('        forwards,rows,updates = 364,34926,0',
-                '        forwards,rows,updates = 365,34926,0',1)
-        return value
-    monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_INITIAL_BRIDGE_INSERTION'):
-        g.full_direction_cuda_scientific_source_bridge(before)
-
-
 def _temporal_mechanics_guard_fixture(monkeypatch, role='warm', preflight=False):
     plan,bound,events,sha = _temporal_initial_guard_fixture(monkeypatch,role=role,preflight=preflight)
     root = str(capped_execution._FULL_DIRECTION_CUDA_PROBE_ROOT)
@@ -1284,37 +1256,6 @@ def test_temporal_mechanics_rejects_unbound_or_old_prefix_replay(monkeypatch, ro
     with pytest.raises(RuntimeError,match='FULL_DIRECTION_'):
         capped_execution.require_full_direction_cuda_qualification_execution(plan_sha256=sha,role=role)
     assert events == ['metadata']
-
-
-def test_temporal_mechanics_source_bridge_rejects_changed_opt_in_block(monkeypatch):
-    import hashlib
-    import subprocess
-    g = capped_execution; repo = Path(__file__).resolve().parents[1]
-    names = ('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh',
-        'scripts/gx1_guarded_trainer_exec.sh')
-    before = {n:hashlib.sha256(subprocess.check_output(
-        ['git','show',g._FULL_DIRECTION_CUDA_SCIENTIFIC_BEFORE+':'+n],cwd=repo)).hexdigest() for n in names}
-    original = Path.read_text
-    def changed(path, *args, **kwargs):
-        value = original(path,*args,**kwargs)
-        if path == repo/names[0]:
-            return value.replace("        forwards,rows,updates = {'warm':(2,110,2),'cold':(1,14,1)}[role]",
-                "        forwards,rows,updates = {'warm':(2,111,2),'cold':(1,14,1)}[role]",1)
-        return value
-    monkeypatch.setattr(Path,'read_text',changed)
-    with pytest.raises(RuntimeError,match='FULL_DIRECTION_TEMPORAL_MECHANICS_BRIDGE_INSERTION'):
-        g.full_direction_cuda_scientific_source_bridge(before)
-
-
-def test_temporal_scientific_guard_bridge_retains_qualified_prefix_mechanics():
-    import hashlib,subprocess
-    g=capped_execution;repo=Path(__file__).resolve().parents[1]
-    names=('gx1/contracts/gx1_capped_execution_v1.py','scripts/gx1_capped_run.sh','scripts/gx1_guarded_trainer_exec.sh')
-    before={n:hashlib.sha256(subprocess.check_output(['git','show','ec2b3bf41:'+n],cwd=repo)).hexdigest()for n in names}
-    proof=g.full_direction_cuda_temporal_scientific_source_bridge(before)
-    assert proof['before_commit']=='ec2b3bf41864e1ac28fa511f9ac7840f52dbfcb0'
-    assert proof['old_routes_preserved'] is proof['telemetry_wrapper_unchanged'] is proof['temporal_guard_fragments_exact'] is True
-    assert all(proof['source_after_sha256'][n]==before[n]for n in names[1:])
 
 
 @pytest.mark.parametrize('fault',['scope','counters','callsite','old_guard','shell','expected_sha'])

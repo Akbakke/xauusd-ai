@@ -1,32 +1,30 @@
 #!/usr/bin/env bash
-# Show the durable project goal, current generation, explicit terminal and CURRENT workloads.
-# No historical checkpoint selection, native launch or model forward occurs.
+# Where does the project stand? Prints the status page, the code state, running jobs and free space. Reads only, starts nothing.
 set -euo pipefail
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-REPO=$(git -C "$SCRIPT_DIR/.." rev-parse --show-toplevel)
+REPO=$(git -C "$(dirname -- "${BASH_SOURCE[0]}")/.." rev-parse --show-toplevel)
 [[ $# -le 1 ]] || { echo "Expected at most one argument" >&2; exit 2; }
-case "${1:-}" in
-  ""|--check|--verbose|--source-only) ;;
+case "${1:---check}" in
+  --check|--verbose|--source-only) ;;
   -h|--help)
     cat <<'HELP'
 Usage: scripts/gx1_handover.sh [--check|--verbose|--source-only]
-  --check        Read policy, current scope, terminal, processes and source identity (default).
-  --verbose      Run the same check and append CURRENT_HANDOVER.md.
-  --source-only  Omit terminal and process checks. Never use for a full handover.
-
-Read AGENTS.md and GX1_RULES.md first. Inspect source_identity_gate, current_processes,
-next_run and next_action. Exit 0 alone does not authorize execution.
+  --check        Status page, code state, running jobs and free space (default).
+  --verbose      The same, then CURRENT_HANDOVER.md.
+  --source-only  Without running jobs and free space.
 HELP
     exit 0 ;;
   *) echo "Unsupported handover argument: $1" >&2; exit 2 ;;
 esac
-for required in NEXT_RUN_POLICY.json CURRENT_HANDOVER.md docs/LEARNING_GATE.md docs/ORIGINAL_PROJECT_GOAL.md; do
-  [[ -f "$REPO/$required" && -r "$REPO/$required" && -s "$REPO/$required" ]] || {
-    echo "FATAL: required handover file missing, unreadable or empty: $required; no legacy fallback" >&2
-    exit 78
-  }
+cd "$REPO"
+for f in STATUS.md CURRENT_HANDOVER.md GX1_RULES.md docs/PROTECTED_PATHS.md docs/ORIGINAL_PROJECT_GOAL.md; do
+  [[ -f $f && -r $f && -s $f ]] || { echo "FATAL: missing, unreadable or empty: $f" >&2; exit 78; }
 done
-args=()
-[[ "${1:-}" != --source-only ]] || args+=(--source-only)
-/usr/bin/python3 "$SCRIPT_DIR/collect_gx1_handover_readonly.py" "${args[@]}"
-[[ "${1:-}" != --verbose ]] || cat "$REPO/CURRENT_HANDOVER.md"
+goal=$(sha256sum docs/ORIGINAL_PROJECT_GOAL.md); goal=${goal%% *}
+grep -qF "$goal" STATUS.md || { echo "FATAL: docs/ORIGINAL_PROJECT_GOAL.md is not the text STATUS.md vouches for" >&2; exit 78; }
+cat STATUS.md
+printf '\n## Akkurat nå\n\nKode: %s, %s, %s filer endret og ikke committet\n' "$(git branch --show-current)" "$(git log -1 --format='%h %cs %s')" "$(git status --porcelain | wc -l)"
+if [[ ${1:-} != --source-only ]]; then
+  echo "Jobber som går:"; pgrep -af "$REPO/\.venv/bin/python|gx1_capped_run\.sh" | cut -c1-200 || echo "ingen"
+  echo "Ledig plass: $(df -h --output=avail "$REPO" | tail -1 | tr -d ' ')"
+fi
+[[ ${1:-} != --verbose ]] || cat CURRENT_HANDOVER.md

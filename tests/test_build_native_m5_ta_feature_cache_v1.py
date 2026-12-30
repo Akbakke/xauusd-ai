@@ -10,6 +10,7 @@ import pytest
 from gx1.audit import build_native_m5_ta_feature_cache_v1 as cache
 from gx1.contracts import market_state_native_m5_feature_inputs_v1 as features
 from gx1.contracts.immutable_event_authority_v1 import ImmutableEventAuthorityError
+pytestmark = pytest.mark.without_torch
 
 
 def _provider(*,missing_macro=False):
@@ -446,14 +447,6 @@ def test_cot_publication_correction_wrong_legacy_hash_fails_before_decode(monkey
     with pytest.raises(ValueError,match='LEGACY_JSON_HASH'):cache.cot_git_json(cache.COT_LEGACY_SPEC)
 
 
-def test_cot_publication_correction_invalid_inventory_never_hashes_named_payload(tmp_path,monkeypatch):
-    monkeypatch.setattr(cache,'COT_ROOT',tmp_path/'absent')
-    plan={'source_owners':{**{name:'1'*64 for name in cache.COT_SOURCE_PATHS},'/unit/weights.pt':'2'*64}}
-    monkeypatch.setattr(cache,'cot_read',lambda *a:plan)
-    monkeypatch.setattr(cache,'sha',lambda *a:pytest.fail('unvalidated inventory was hashed'))
-    with pytest.raises(ValueError,match='SOURCE_SET'):cache.cot_inspect('1'*64,admitted=False)
-
-
 def test_cot_publication_correction_alias_mask_axis_and_four_column_scope():
     surfaces,frame,spec,metadata=_cot_fixture()
     original_signal=surfaces['signal'].copy();original_ctx=surfaces['ctx_cont'].copy()
@@ -505,26 +498,6 @@ def test_cot_publication_correction_private_legacy_decode_then_current_reload(tm
     corrupted=dict(reloaded.surfaces);corrupted['ctx_cat']=reloaded.surfaces['ctx_cat'].copy()
     corrupted['ctx_cat'][0,0]+=1
     with pytest.raises(ValueError,match='PRESERVED_ARRAY:ctx_cat'):cache.cot_array_parity(corrupted,cache.read(snapshot))
-
-
-def test_cot_publication_correction_preflight_closed_gate_is_json_only(tmp_path,monkeypatch):
-    monkeypatch.setattr(cache,'COT_ROOT',tmp_path/'absent')
-    plan={'source_owners':{name:'1'*64 for name in cache.COT_SOURCE_PATHS},'source_base_commit':'unit'}
-    pr={'path':str(cache.COT_PLAN),'sha256':'1'*64};policy_ref={'path':str(cache.POLICY),'sha256':'2'*64}
-    gate={'plan':pr,'output_root':str(cache.COT_ROOT),'execution':cache.COT_EXECUTION,'limits':cache.COT_COUNTS,
-        'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0,
-        'relaunch_allowed':False,'training_authorized':False,'test_authorized':False,
-        'status':'PREPARED_NOT_ADMITTED','execution_authorized':False}
-    policy={key:False for key in cache.owner.data.CLOSED_FLAGS}
-    policy[cache.COT_PARENT]={'goal_status':'ACTIVE','large_training_qualified':False,cache.COT_GATE:gate}
-    monkeypatch.setattr(cache,'cot_read',lambda binding:plan if binding==pr else policy)
-    monkeypatch.setattr(cache,'cot_json_ref',lambda path:policy_ref)
-    monkeypatch.setattr(cache,'cot_build_plan',lambda **kwargs:plan);monkeypatch.setattr(cache,'cot_source_clean',lambda p:True)
-    calls=[];monkeypatch.setattr(cache,'cot_checked_inputs',lambda p,**kw:calls.append(kw))
-    assert cache.cot_inspect('1'*64,admitted=False)[0]is plan and calls==[{'payloads':False}]
-    policy['training_enabled']=True
-    with pytest.raises(ValueError,match='CLOSED_POLICY'):cache.cot_inspect('1'*64,admitted=False)
-    assert not cache.COT_ROOT.exists()
 
 
 def test_cot_publication_correction_consumed_failure_and_success_receipts(tmp_path,monkeypatch):
@@ -703,29 +676,6 @@ def test_cot_normalization_source_bridge_preserves_parent_functions_and_numeric_
     with pytest.raises(ValueError,match='OLD_FUNCTION_CHANGED:cot_run'):cache.cot_norm_parent_source_bridge(parent)
     (tmp_path/driver).write_text(after);(tmp_path/numeric).write_text('changed')
     with pytest.raises(ValueError,match='NUMERIC_SOURCE_CHANGED'):cache.cot_norm_parent_source_bridge(parent)
-
-
-def test_cot_normalization_preflight_validates_inventory_before_hash_and_closed_policy(tmp_path,monkeypatch):
-    monkeypatch.setattr(cache,'COT_NORM_ROOT',tmp_path/'absent')
-    pr={'path':str(cache.COT_NORM_PLAN),'sha256':'1'*64};policy_ref={'path':str(cache.POLICY),'sha256':'2'*64}
-    plan={'source_owners':{name:'1'*64 for name in cache.COT_SOURCE_PATHS},'source_base_commit':'unit'}
-    gate={'plan':pr,'output_root':str(cache.COT_NORM_ROOT),'execution':cache.COT_NORM_EXECUTION,'limits':cache.COT_NORM_COUNTS,
-        'max_invocations':1,'claimed_invocations':0,'completed_invocations':0,'remaining_invocations':0,
-        'relaunch_allowed':False,'training_authorized':False,'test_authorized':False,
-        'status':'PREPARED_NOT_ADMITTED','execution_authorized':False}
-    policy={key:False for key in cache.owner.data.CLOSED_FLAGS}
-    policy[cache.COT_NORM_PARENT]={'goal_status':'ACTIVE','large_training_qualified':False,cache.COT_NORM_GATE:gate}
-    monkeypatch.setattr(cache,'cot_read',lambda binding:plan if binding==pr else policy)
-    monkeypatch.setattr(cache,'cot_json_ref',lambda path:policy_ref)
-    monkeypatch.setattr(cache,'cot_norm_build_plan',lambda **kw:plan);monkeypatch.setattr(cache,'cot_source_clean',lambda p:True)
-    checks=[];monkeypatch.setattr(cache,'cot_norm_checked_inputs',lambda p,**kw:checks.append(kw))
-    assert cache.cot_norm_inspect('1'*64,admitted=False)[0]is plan and checks==[{'payloads':False}]
-    policy['training_enabled']=True
-    with pytest.raises(ValueError,match='CLOSED_POLICY'):cache.cot_norm_inspect('1'*64,admitted=False)
-    plan['source_owners']['/unit/weights.pt']='2'*64
-    monkeypatch.setattr(cache,'sha',lambda *a:pytest.fail('invalid inventory hash'))
-    with pytest.raises(ValueError,match='SOURCE_SET'):cache.cot_norm_inspect('1'*64,admitted=False)
-    assert not cache.COT_NORM_ROOT.exists()
 
 
 def test_cot_normalization_consumed_failure_and_success_are_separate_one_use_roots(tmp_path,monkeypatch):

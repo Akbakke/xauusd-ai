@@ -1,0 +1,37 @@
+# GX1 – status
+
+Oppdatert 30. desember 2026. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
+Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
+
+## Låste regler
+
+1. **Ingen pris- eller markedsdata fra og med 1. juli 2026 leses eller røres.** Nytt endelig hvelv for gull starter 1. januar 2027.
+2. **Indikatorer slettes ikke.** Det modellen ikke bruker, kobles ut i feltlisten eller arkiveres i git.
+3. **Bevegelse og kostnad måles i rullerende H1-ATR**, regnet bare av stolper som var lukket.
+4. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
+5. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
+
+## Hvor vi står
+
+- Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
+- Neste modell er fire små fagfelt-modeller (struktur, prisform, trend, regime og makro) med hver sin feltliste.
+- Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
+
+## Koden
+
+- Koden som er i bruk, står i [SYSTEM_MAP.md](SYSTEM_MAP.md).
+- Døde studier og trenere ble arkivert 30. desember 2026. Alt finnes i git-taggen `archive/full-codebase-before-cleanup-20261230`.
+  Én fil hentes tilbake med `git checkout archive/full-codebase-before-cleanup-20261230 -- STI`.
+- Eldre dokumenter og noen låste engangsruter nevner fortsatt `NEXT_RUN_POLICY.json`. For status betyr det denne siden. De gamle
+  bindingene står i samme fil i taggen. Uten filen er engangsrutene stengt, og det skal de være.
+
+## Data
+
+- Filer i `GX1_DATA` og `GX1_RUNS` slettes bare med `gx1.scripts.cleanup_gx1_evidence_v1`. Verktøyet nekter å slette det
+  [docs/PROTECTED_PATHS.md](docs/PROTECTED_PATHS.md) og de andre styrende dokumentene nevner.
+- `/home/andre2/src/GX1_ENGINE` slettes aldri. Der ligger git-lageret til dette prosjektet.
+
+## Originalbestillingen
+
+[docs/ORIGINAL_PROJECT_GOAL.md](docs/ORIGINAL_PROJECT_GOAL.md) står uendret. `scripts/gx1_handover.sh` kontrollerer den mot
+SHA-256 `4f6014796974d854d37d166a20afe49ccee2c6d3d0cb652e5b0f0a44a6c4bcc3`.

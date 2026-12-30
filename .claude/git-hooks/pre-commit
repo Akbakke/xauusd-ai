@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tracked, version-controlled pre-commit gate (activated via: git config core.hooksPath .claude/git-hooks).
 # Forward-workflow guardrail: a commit cannot land if the versioned guards or
-# model-native Entry contracts drift.
+# kept field, order flow or clean-up contracts drift.
 set -euo pipefail
 
 PY=.venv/bin/python
@@ -16,17 +16,18 @@ if ! "${CAP[@]}" "$PY" -m pytest tests/test_guard_hooks_versioned.py -q >/tmp/gx
   exit 1
 fi
 
-# 2) Exact model-native contracts — only when Entry model/contract/serving code
+# 2) Contract tests of the five-timeframe builder, the native inputs, order flow and the clean-up tool — only when that code
 # is staged, keeping unrelated commits fast without weakening this boundary.
 staged="$(git diff --cached --name-only)"
-if echo "$staged" | grep -qE 'gx1/models/entry_v10/|gx1/contracts/|gx1/execution/v12_(smart_entry_live|model_native_state_live)\.py|gx1/scripts/(build_entry_v10|evaluate_entry_candidate|verify_model_native_serve_parity|run_unified_exit_random_access_full_train_v1)'; then
-  echo "[pre-commit] model-native Entry boundary staged → running exact contract tests…"
+if echo "$staged" | grep -qE 'gx1/models/entry_v10/|gx1/contracts/|gx1/features/(htf_features|gc_|entry_model_native)|gx1/scripts/cleanup_gx1_evidence_v1'; then
+  echo "[pre-commit] field, order flow or clean-up contracts staged → running exact contract tests…"
   if ! "${CAP[@]}" "$PY" -m pytest -q \
-      tests/test_entry_model_native_signal_contract.py \
-      tests/test_entry_v10_direction_decision_contract.py \
-      tests/test_entry_model_native_sizing_authority.py \
+      tests/test_evidence_retention_v1.py \
+      tests/test_entry_model_native_feature_layers.py \
+      tests/test_market_state_native_m5_feature_inputs_v1.py \
+      tests/test_gc_native_context_v1.py \
       >/tmp/gx1_precommit_model_native.log 2>&1; then
-    echo "[pre-commit] MODEL-NATIVE CONTRACTS FAILED — commit blocked. See /tmp/gx1_precommit_model_native.log" >&2
+    echo "[pre-commit] CONTRACT TESTS FAILED — commit blocked. See /tmp/gx1_precommit_model_native.log" >&2
     tail -12 /tmp/gx1_precommit_model_native.log >&2 || true
     exit 1
   fi

@@ -45,7 +45,7 @@ def _fixture(tmp_path,monkeypatch,*,missing_macro_row=None,wrong_calibration_sou
         scalar_fields=owner.htf.MODEL_NATIVE_MTF_SCALAR_FIELDS_BY_TIMEFRAME_V4[tf]
         scalars=(np.arange(len(clock),dtype=np.float32)[:,None]+np.arange(len(scalar_fields),dtype=np.float32)[None,:])
         import torch
-        from tests.test_entry_v10_ctx_model_shapes import _valid_range_observation_input
+        from tests.native_input_support import _valid_range_observation_input
         values=_valid_range_observation_input(torch.from_numpy(values),fields['mtf']).numpy()
         frame=pd.DataFrame(values,index=clock,columns=fields['mtf'],copy=False)
         frame.attrs.update(ts_int64=clock.asi8.copy(),feats_np=values,causal_warmup_rows=0,
@@ -236,7 +236,7 @@ def test_normalization_cannot_fit_reused_development_val(tmp_path,monkeypatch):
 def test_real_provider_normalization_fit_alias_share_and_contract_boundary(tmp_path,monkeypatch):
     """Actual seven-surface fitter and validators, with canonical synthetic values."""
     import torch
-    from tests.test_entry_v10_ctx_model_shapes import _valid_range_observation_input
+    from tests.native_input_support import _valid_range_observation_input
     surfaces=_build(_fixture(tmp_path,monkeypatch))
     fields=surfaces['provider_contract']['field_names'];n=len(surfaces['bar_start_ns'])
     def matrix(names,rows,*,mtf=False):

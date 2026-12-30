@@ -419,40 +419,6 @@ def test_native_smc_and_momentum_layers_use_full_exact_source_history(
     )
 
 
-def test_inline_ctx_only_skips_smc_projection_and_preserves_bytes(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from gx1.features import entry_model_native_feature_layers_v1 as layers
-    from gx1.scripts.build_entry_v10_ctx_training_dataset_v3 import (
-        _build_inline_seq_structure_extension,
-    )
-    from tests.test_entry_exit_feature_base_bounded import (
-        _synthetic_enriched_sample_with_price_warmup,
-    )
-    frame, source = _synthetic_enriched_sample_with_price_warmup(7)
-    frame["atr_bps"] = (10.0 + np.arange(len(frame)) * 0.25).astype(np.float32)
-    frame["spread_bps"] = (1.0 + np.arange(len(frame)) * 0.125).astype(np.float32)
-    source_path = tmp_path / "ctx_only_source.parquet"
-    source.to_parquet(source_path, index=False)
-    before = frame.copy(deep=True)
-
-    def forbidden_smc_projection(*_args, **_kwargs):
-        raise AssertionError("ctx-only ranker inputs must not evaluate local SMC")
-
-    monkeypatch.setattr(layers, "build_smc_local_source_projection", forbidden_smc_projection)
-    requested = ["ctx_cont.spread_bps", "ctx_cont.atr_bps"]
-    values, names, metadata = _build_inline_seq_structure_extension(
-        frame, requested_features=requested,
-        ctx_cont_names=["atr_bps", "spread_bps"], ctx_cat_names=[],
-        source_parquet=source_path, local_timeframe="M5",
-    )
-    expected = frame[["spread_bps", "atr_bps"]].to_numpy(dtype=np.float32)
-    assert names == requested
-    assert values.tobytes() == expected.tobytes()
-    assert "base_source_projections" not in metadata
-    pd.testing.assert_frame_equal(frame, before)
-
-
 @pytest.mark.parametrize(
     ("timeframe", "frequency"),
     (("M1", "1min"), ("M5", "5min")),

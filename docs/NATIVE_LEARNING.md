@@ -1,5 +1,9 @@
 # Native læring — gjenværende metode
 
+> **Fra 30. desember 2026:** Status står i [STATUS.md](../STATUS.md). Moduler og ruter som denne siden kaller aktive eller beholdte, blant dem
+> `native_future_state_m5_side_mean_*` og `scripts/gx1_native_ta_campaign_*`, ligger bare i git-taggen
+> `archive/full-codebase-before-cleanup-20261230`. NEXT_RUN_POLICY nedenfor er den arkiverte filen. Siden er metode og historikk, ikke en plan.
+
 Nåstatus, utført arbeid og aktuell hindring står bare i CURRENT_HANDOVER.md
 og NEXT_RUN_POLICY.json. Dette er metodekrav, ikke en launchordre eller
 historikk over daglige forsøk. Bruk eksisterende eiere og genuine resultater;

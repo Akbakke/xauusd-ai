@@ -13,10 +13,10 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
   kildeendringer under en fryst kjøring. Start med git branch --show-current
   og git log -5; bygg på eksisterende arbeid.
 - Kjør bash scripts/gx1_handover.sh --check. Les kun siste CURRENT_HANDOVER.md
-  og aktuelle status-/scopefelt i NEXT_RUN_POLICY.json ved overtakelse.
+  og STATUS.md ved overtakelse. De låste reglene fra 30.12.2026 i GX1_RULES.md går foran alt eldre her.
   Eldre kvitteringer åpnes bare ved konkret avvik eller nødvendig ny gatekontroll.
   CURRENT_HANDOVER samler gjort,
-  ikke gjort, hindring og neste steg; NEXT_RUN_POLICY er eneste arbeidsstatus.
+  ikke gjort, hindring og neste steg; STATUS.md er eneste arbeidsstatus.
   Les øvrige metode-/designdokumenter bare når den aktuelle oppgaven trenger dem.
   Ingen daglige historikkvedlegg eller gjentatt gjennomgang av uendrede steg.
   Prosessobservasjon og eksakte terminalkvitteringer overstyrer prosa.

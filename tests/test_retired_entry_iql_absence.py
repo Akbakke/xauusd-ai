@@ -53,20 +53,6 @@ def test_retired_41_dim_v10_bridge_wrapper_is_physically_absent() -> None:
     assert not (REPO / "gx1/execution/v12_v10_live.py").exists()
 
 
-def test_live_entry_stack_cannot_import_retired_entry_iql() -> None:
-    forbidden = {
-        "gx1.execution.v12_entry_iql_live",
-        "gx1.execution.v12_v10_live",
-        "gx1.runtime.entry_iql_v2_adapter",
-    }
-    live_modules = (
-        REPO / "gx1/execution/v12_smart_entry_live.py",
-        REPO / "gx1/execution/v12_model_native_state_live.py",
-    )
-    for module in live_modules:
-        assert _imported_modules(module).isdisjoint(forbidden), module
-
-
 # Forbidden-route modules removed in the 2026-09-26 consolidation cleanup (GX1_RULES.md, Omfang):
 # paper/live execution, collector, live journal, broker fill economics, live-tail publication,
 # the V9 launch/approval registry and the live dashboards. They may not return.
@@ -87,34 +73,6 @@ RETIRED_FORBIDDEN_ROUTE_MODULES = (
 def test_retired_forbidden_route_modules_are_physically_absent() -> None:
     present = [path for path in RETIRED_FORBIDDEN_ROUTE_MODULES if (REPO / path).exists()]
     assert present == []
-
-
-def test_control_surface_has_no_entry_iql_reopening_route() -> None:
-    control = REPO / "scripts/entry_next_edge_control.sh"
-    text = control.read_text(encoding="utf-8")
-    forbidden = (
-        "iql-distill)",
-        "iql-student-trade-log)",
-        "iql-replay-evidence)",
-        "iql-compare)",
-        "iql-slice-audit)",
-        "foundation-smart-selector-readiness)",
-        "materialize_entry_iql_",
-        "verify_entry_iql_",
-        "audit_entry_iql_",
-    )
-    assert all(token not in text for token in forbidden)
-
-    result = subprocess.run(
-        ["bash", str(control), "iql-distill"],
-        cwd=REPO,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
-    assert result.returncode == 2
-    assert "unknown command: iql-distill" in result.stderr
 
 
 def test_retired_separate_exit_core_and_adapter_are_absent() -> None:

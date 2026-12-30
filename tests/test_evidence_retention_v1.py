@@ -40,7 +40,8 @@ def _isolated_current_documents(
     real_repo = Path(__file__).resolve().parents[1]
     documents = tmp_path / "current_documents"
     documents.mkdir()
-    for name in ("NEXT_RUN_POLICY.json", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md"):
+    for name in ("STATUS.md", "docs/PROTECTED_PATHS.md", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md"):
+        (documents / name).parent.mkdir(exist_ok=True)
         (documents / name).write_text("{}" if name.endswith(".json") else "clean")
     real_scan = retention_contract.current_document_named_paths
 
@@ -110,7 +111,7 @@ def test_canonical_source_directory_follows_real_policy_not_an_opaque_stub(
     repo.mkdir()
     payload = tmp_path / "input.bin"
     payload.write_bytes(b"synthetic input")
-    policy = repo / "NEXT_RUN_POLICY.json"
+    policy = repo / "PROJECT_STATE_xau_direction_launch.json"
     _write_json(policy, {"canonical_source_root": str(repo), "parquet_path": str(payload)})
     monkeypatch.setattr(retention_contract, "REPO_ROOT", repo)
     registry, launch = _authority_files(tmp_path, launch_extra={
@@ -121,7 +122,7 @@ def test_canonical_source_directory_follows_real_policy_not_an_opaque_stub(
         _published_plan(tmp_path, target=payload, registry=registry, launch=launch)
     unrelated = tmp_path / "not_source"
     unrelated.mkdir()
-    _write_json(unrelated / "NEXT_RUN_POLICY.json", {})
+    _write_json(unrelated / "PROJECT_STATE_xau_direction_launch.json", {})
     registry, launch = _authority_files(tmp_path, active={"artifact_dir": str(unrelated)})
     with pytest.raises(EvidenceRetentionError, match="unresolved authority directory"):
         _published_plan(tmp_path, target=payload, registry=registry, launch=launch)
@@ -1540,32 +1541,6 @@ def test_authority_graph_semantic_exemption_never_bypasses_inherited_test_seal(
         _graph_paths(tmp_path, active={"manifest_path": str(manifest)})
 
 
-def test_audit_semantic_metadata_uses_the_shared_owners(monkeypatch: pytest.MonkeyPatch) -> None:
-    from gx1.contracts.entry_model_native_signal_v1 import model_native_signal_contract_metadata
-    from gx1.scripts import audit_entry_foundation_targets_v1 as target_audit
-    from gx1.scripts import audit_entry_specialist_feature_groups_v1 as specialist_audit
-    from tests.model_native_signal_support import canonical_model_native_selected_fields
-
-    target_owner = target_audit.model_native_blocked_head_reasons
-    fusion_owner = specialist_audit.model_native_recommended_fusion_metadata
-    calls: list[str] = []
-
-    def target_metadata():
-        calls.append("target")
-        return target_owner()
-
-    def fusion_metadata():
-        calls.append("fusion")
-        return fusion_owner()
-
-    monkeypatch.setattr(target_audit, "model_native_blocked_head_reasons", target_metadata)
-    monkeypatch.setattr(specialist_audit, "model_native_recommended_fusion_metadata", fusion_metadata)
-    contract = model_native_signal_contract_metadata(canonical_model_native_selected_fields())
-    assert target_audit._head_contract([])["blocked_head_reasons"] == target_owner()
-    assert specialist_audit._architecture(contract["fields"])["recommended_fusion"] == fusion_owner()
-    assert calls == ["target", "fusion"]
-
-
 @pytest.mark.parametrize("timeframe", ["M1", "M5"])
 def test_authority_graph_native_source_labels_keep_exact_snapshot_dependencies(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timeframe: str,
@@ -2311,14 +2286,15 @@ def test_targets_named_by_current_documents_are_refused(
 ) -> None:
     # The default-root injection must still run the real named-path rejection.
     named = Path("/home/andre2/GX1_RUNS/SYNTHETIC_RETENTION_DEFAULT_DOCS")
-    _write_json(_isolated_current_documents / "NEXT_RUN_POLICY.json", {"input_path": str(named)})
-    with pytest.raises(EvidenceRetentionError, match="named by current document"):
-        retention_contract.require_targets_unnamed_in_current_documents([named])
-    _write_json(_isolated_current_documents / "NEXT_RUN_POLICY.json", {})
+    for name in ("STATUS.md", "docs/PROTECTED_PATHS.md"):
+        (_isolated_current_documents / name).write_text(f"keep\n{named}\n")
+        with pytest.raises(EvidenceRetentionError, match="named by current document"):
+            retention_contract.require_targets_unnamed_in_current_documents([named])
+        (_isolated_current_documents / name).write_text("clean")
     docs = tmp_path / "repo"
     (docs / "docs").mkdir(parents=True)
     (docs / "configs" / "research").mkdir(parents=True)
-    for name in ("NEXT_RUN_POLICY.json", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md", "PROJECT_STATE_x.json"):
+    for name in ("STATUS.md", "docs/PROTECTED_PATHS.md", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md", "PROJECT_STATE_x.json"):
         (docs / name).write_text("{}" if name.endswith(".json") else "clean")
     target = Path("/home/andre2/GX1_DATA/data/data/prebuilt/SYNTHETIC_RETENTION_TEST_ONLY")
     (docs / "docs" / "note.md").write_text("baseline lives at " + str(target) + "/CHAIN/x.parquet")
@@ -2493,7 +2469,7 @@ def test_new_document_reference_between_staged_deletes_stops_remaining_target(
 def test_current_json_document_storage_binding_blocks_exact_target(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     (repo / "docs").mkdir(parents=True)
-    for name in ("NEXT_RUN_POLICY.json", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md"):
+    for name in ("STATUS.md", "docs/PROTECTED_PATHS.md", "CURRENT_HANDOVER.md", "GX1_RULES.md", "AGENTS.md"):
         (repo / name).write_text("{}" if name.endswith(".json") else "clean")
     target = Path("/home/andre2/GX1_RUNS/synthetic-retention-json/context.mmap")
     document = repo / "docs" / "historical_context.json"
@@ -2622,12 +2598,11 @@ def test_retention_cli_help_requires_no_containment_or_target_io(
 def test_historical_path_archives_are_protected_via_data_and_checkpoint_parents():
     repo = Path(__file__).resolve().parents[1]
     launch = json.loads((repo / "PROJECT_STATE_xau_direction_launch.json").read_text())
-    policy = json.loads((repo / "NEXT_RUN_POLICY.json").read_text())
     leaves = set(map(Path, launch[retention_contract.RETENTION_PROTECTED_LEAVES_KEY]["paths"]))
     for name, member in (("learning_data_20261218_001", "YEAR_2025.npz"),
                          ("learning_fit_20261218_001", "EPOCH_01.npz"),
                          ("chrono_calibration_20261218_002", "EPOCH_01.npz")):
-        directory = Path(policy["m5_historical_path_" + name]["terminal"]["path"]).parent
+        directory = retention_contract.GX1_RUNS_ROOT / "GX1_DIRECTION_LOW_ADVERSE_20261203_001" / ("M5_HISTORICAL_PATH_" + name.upper())
         assert directory in leaves
         assert retention_contract._paths_overlap(directory, directory / member)
 

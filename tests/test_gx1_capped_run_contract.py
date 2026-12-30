@@ -473,55 +473,6 @@ def test_trainer_guard_deadline_survives_startup_and_clock_hazards(
         guard.communicate(timeout=5)
 
 
-def test_attended_smoke_sigterm_unwinds_python_for_temp_scratch_cleanup(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from gx1.models.entry_v10 import entry_v10_ctx_train_v3 as trainer
-
-    registered: dict[int, object] = {}
-    monkeypatch.setattr(
-        trainer.signal,
-        "signal",
-        lambda signum, handler: registered.__setitem__(int(signum), handler),
-    )
-
-    trainer._install_attended_smoke_termination_handler()
-
-    handler = registered[signal.SIGTERM]
-    assert callable(handler)
-    with pytest.raises(KeyboardInterrupt, match="attended smoke stopped"):
-        handler(signal.SIGTERM, None)
-
-
-def test_attended_preflight_marker_requires_an_attended_tier(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from gx1.models.entry_v10 import entry_v10_ctx_train_v3 as trainer
-
-    fifo = tmp_path / "preflight-ready"
-    os.mkfifo(fifo, 0o600)
-    reader = os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
-    token = "a" * 64
-    monkeypatch.setenv("GX1_TRAINER_ATTENDED_STAGE_FIFO", str(fifo))
-    monkeypatch.setenv("GX1_TRAINER_ATTENDED_STAGE_TOKEN", token)
-
-    try:
-        trainer._announce_attended_preflight_ready(execution_tier="attended_only")
-        expected = (
-            f"gx1_attended_preflight_ready_v1:{token}\n".encode("ascii")
-        )
-        assert os.read(reader, len(expected)) == expected
-        trainer._announce_attended_preflight_ready(
-            execution_tier="attended_cpu_only"
-        )
-        assert os.read(reader, len(expected)) == expected
-        with pytest.raises(RuntimeError, match="TIER_INVALID"):
-            trainer._announce_attended_preflight_ready(execution_tier="canonical")
-    finally:
-        os.close(reader)
-
-
 _SAFE_HOST_TELEMETRY = "40, 35, 68719476736, 51539607552, 8589934592, 68719476736, false, false, false"
 
 
@@ -1326,7 +1277,7 @@ def test_retired_direct_trainer_rejected_before_train_flag_validation(
     )
 
     assert result.returncode == 75
-    assert "retired training route" in result.stderr
+    assert "trainer class is reserved" in result.stderr or "retired training route" in result.stderr
     assert "nested capped job" not in result.stderr
 
 
@@ -1349,7 +1300,7 @@ def test_retired_direct_trainer_rejected_before_device_validation(
     )
 
     assert result.returncode == 75
-    assert "retired training route" in result.stderr
+    assert "trainer class is reserved" in result.stderr or "retired training route" in result.stderr
     assert "nested capped job" not in result.stderr
 
 

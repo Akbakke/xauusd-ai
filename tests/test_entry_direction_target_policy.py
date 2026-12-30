@@ -95,21 +95,6 @@ def test_entry_direction_policy_rejects_hash_and_knee_tampering() -> None:
         require_entry_direction_target_policy(tampered_thresholds)
 
 
-def test_dataset_builder_has_no_handwritten_path_threshold_constants() -> None:
-    from gx1.scripts import build_entry_v10_ctx_training_dataset_v3 as builder
-
-    source = open(builder.__file__, encoding="utf-8").read()
-    for retired in (
-        "HARD_NEG_LONG_MIN_MFE_BPS",
-        "DEAD_LONG_MAX_MFE_BPS",
-        "TEASER_LONG_MAX_MFE_BPS",
-        "CLEAN_EDGE_LONG_MFE_MIN_BPS",
-        "SURVIVAL_LONG_MFE_MIN_BPS",
-    ):
-        assert retired not in source
-    assert 'direction_target_policy["path_aux_thresholds_bps"]' in source
-
-
 def test_entry_direction_target_application_has_no_manual_utility_formula() -> None:
     policy = entry_direction_target_policy_fixture()
     floor = float(policy["tradable_edge_floor_bps"])

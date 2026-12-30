@@ -3,17 +3,31 @@
 Originalbestillingen er bevart ordrett i
 [docs/ORIGINAL_PROJECT_GOAL.md](docs/ORIGINAL_PROJECT_GOAL.md).
 Den faste retningen og senere uttrykkelige brukerpresiseringer skal bevares;
-status eller beståtte tester skal aldri omdefinere målet. `NEXT_RUN_POLICY.json`
+status eller beståtte tester skal aldri omdefinere målet. `STATUS.md`
 hashbinder originaldokumentet; handover kontrollerer bindingen ved overtakelse.
 
 Dette er den ene regelkilden. Claude leser den via `CLAUDE.md`, Codex via `AGENTS.md`.
 Status, gjort/ikke gjort og neste steg står bare i `CURRENT_HANDOVER.md` med
-maskinlesbare bindinger i `NEXT_RUN_POLICY.json`, aldri som daglig historikk her.
+de gjeldende reglene i `STATUS.md`, aldri som daglig historikk her.
 Den eksekverbare statuseieren `bash scripts/gx1_handover.sh --check` overstyrer all prosa;
 er dokument og kode uenige: stopp, og reparer dokument og kode sammen.
 
 Reglene gjelder beholdt kilde og alle nye planer. Tidligere versjoner finnes i Git;
 arkivfiler på disk er aldri kjøreautoritet.
+
+## Låste regler fra 30.12.2026
+
+Brukerens vedtak. De gjelder foran alt eldre i denne filen.
+
+1. Ingen pris- eller markedsdata fra og med 1. juli 2026 leses eller røres. Nytt endelig hvelv for gull starter 1. januar 2027.
+   Prøvene på nye priser i juli–desember 2026 er brukt og gjentas ikke.
+2. Indikatorer slettes ikke. Det en modell ikke bruker, kobles ut i konfigurasjonen eller feltlisten, eller arkiveres i git.
+   Den native Transformeren og nettene som bygger på den, er arkivert der.
+3. All bevegelse og kostnad måles i rullerende H1-ATR, regnet bare av stolper som var lukket da varselet ble gitt.
+4. `/home/andre2/src/GX1_ENGINE` slettes aldri.
+
+Eldre tekst nedenfor viser til den arkiverte NEXT_RUN_POLICY.json. Den ligger i git-taggen `archive/full-codebase-before-cleanup-20261230` og gir
+ingen adgang til nye kjøringer.
 
 ## Stående fullmakt 20.12.2026 for utviklingsdata og trening
 
@@ -293,7 +307,7 @@ GC/MBP-1/ekstern makro vurderes med faktisk as-of/roll/basis/dekning; de blir
 ikke automatisk aktive inputs. Alle åtte familier, M5/M15/H1/H4/D1 og fire
 native D1-felt, M1-forbud, forseglet TEST, én tung jobb, kildefrys og eksisterende
 maskinvare-/ressursvakter består. Entry/Exit/broker/ordre/spending/promotion
-forblir stengt. Faktisk status og bevis eies av NEXT_RUN_POLICY og handover.
+forblir stengt. Faktisk status og bevis eies av STATUS.md og handover.
 
 ## Operatørpresisering29.11.2026: rene tekniske indikatorer først
 
@@ -567,7 +581,7 @@ kvalifiserte, lokale ikke-GC-engangsplaner uten gjentatt operatørspørsmål.
 Konsumerte planer, desembergjenbruk, TEST, broker, handel, spending og Exit
 åpnes ikke. Uavklart fysisk UTC stenger
 påstander om ONLINE-punktlighet, ikke kilde-/syntetisk forberedelse av
-historisk TRAIN-OOF. Status og neste milepæl eies fortsatt av NEXT_RUN_POLICY;
+historisk TRAIN-OOF. Status og neste milepæl eies fortsatt av STATUS.md;
 teknisk kvalifikasjon, TRAIN-læring, uavhengig retningsverdi og økonomi er
 separate beviskrav.
 
@@ -657,7 +671,7 @@ Sannsynlighetsprognoser har ingen native Entry-/Exit-/ordreautoritet. Endret
 samlet forskningsfunksjon krever fersk egeninitial, faktisk gradient-/resume-
 kvalifikasjon og korrekt prefixnormalisering før genuine fit. Hel-TRAIN-
 statistikk kan ikke brukes som normalisering i tidligere kronologiske folds.
-NEXT_RUN_POLICY binder hver konkret source-/test-/fitadmisjon; dette vedtaket
+Den arkiverte NEXT_RUN_POLICY.json bandt hver konkret source-/test-/fitadmisjon; dette vedtaket
 åpner ingen kjøring eller TEST. Teknisk PASS er fortsatt ingen retningsedge.
 
 ## Operatørpresisering01.11.2026: OPP/NED/STILLE før handler
@@ -888,8 +902,8 @@ forbudt og kan ikke gjenåpnes av historiske moduler på disk.
    bygd av. Sammensetningen eies av tuplene i `gx1/contracts/entry_model_native_signal_v1.py`
    — les tall ved å eksekvere eieren, aldri fra dokumenter.
 5. **Mål og tap eies av kontraktene** (`gx1/contracts/entry_model_native_training_objective_v1.py`,
-   `entry_model_native_train_recipe_v1.py`, `entry_fitted_q_v1.py`,
-   `unified_exit_fitted_q_v1.py`, `unified_exit_reference_policy_v1.py`); les skjema, nøkler og
+   `entry_model_native_train_recipe_v1.py` (arkivert), `entry_fitted_q_v1.py`,
+   `unified_exit_fitted_q_v1.py`, `unified_exit_reference_policy_v1.py` (arkivert)); les skjema, nøkler og
    flagg ved eksekvering. Sizing har aldri retningsautoritet og kan aldri skape en ordre når
    retningen er FLAT eller ugyldig.
 6. **Train er lik serve**: eksakte ordnede felt, dimensjoner, normalisering,
@@ -998,7 +1012,7 @@ er stengt. Fullførte engangsplaner skal aldri relanseres.
 Den tidligere forskningsarmen B (FRED-serier, høyst 15 felt) og MACRO_CORE er
 avløst av swing-programmets manifestbundne primærkilder (CFTC, OANDA, Treasury,
 Cboe, SPDR). Gjeldende flate, kilder og tilgjengelighetsregler står i
-NEXT_RUN_POLICY.json. Manglende kilder lukkes eksplisitt, ikke ved stille
+den arkiverte NEXT_RUN_POLICY.json. Manglende kilder lukkes eksplisitt, ikke ved stille
 fjerning av målet. Native innføring krever egen vedtatt kontrakt/evidens.
 
 Kausal sweep-ankret pris-/aktivitetsrepresentasjon ble bestilt i eksisterende
@@ -1015,7 +1029,7 @@ scripts/gx1_capped_run.sh, eneste kapasitetsautoritet: én tung CURRENT-jobb,
 hard cgroup-grense, begrenset swap, CPU-affinitet og tråder. Verdiene eies av
 skriptet og bundne vakter, aldri av prosa eller ambient miljø.
 Native GPU-trening går bare via eksisterende native campaign og etablerte
-maskinvarevakter, innen NEXT_RUN_POLICY.json og eksakt kildebundet recipe.
+maskinvarevakter, innen den arkiverte NEXT_RUN_POLICY.json og eksakt kildebundet recipe.
 Manglende host-tilstand/cgroup, låskonflikt eller overskredet grense er hard feil.
 Aldri omgå, svekk, dupliser eller ubevoktet start en tung jobb.
 Delvis output etter stopp/krasj/reboot er ugyldig uten completion-manifest/hasher.
@@ -1065,11 +1079,11 @@ practice, 01.09.–24.12.2026, etter manifestet `configs/research/OANDA_GOLD_M5_
 Ingen kontolesing, justering av modellen, ny kjøring, ordre eller pengebruk. For alle andre modeller består
 seglet. Uttrekk og kjøring er konsumert 27.12.2026 og gjenåpnes ikke.
 
-Operatørunntak05.11.2026: «Ja, kjør plan 003 én gang» åpner bare `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_003.json`, SHA256 `197f1cf0bf330109989b471af8b60e4a5937a3b0ce3339da39053cb0c1c68de4`: én M5-kilde-/ATR-observasjon med høyst tre M5- og ett M1-candle-GET fra OANDA practice XAU_USD. Uendret 35 dagers oppvarming, ATR på fem TF, capped audit 2 GiB/512 MiB og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/ordreoppslag, modell, target/TEST, handel, spending eller klokkeendring. Begge tidligere forsøk er konsumert og gjenåpnes ikke. Status og faktisk konsum eies av NEXT_RUN_POLICY og immutable kvitteringer.
+Operatørunntak05.11.2026: «Ja, kjør plan 003 én gang» åpner bare `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_003.json`, SHA256 `197f1cf0bf330109989b471af8b60e4a5937a3b0ce3339da39053cb0c1c68de4`: én M5-kilde-/ATR-observasjon med høyst tre M5- og ett M1-candle-GET fra OANDA practice XAU_USD. Uendret 35 dagers oppvarming, ATR på fem TF, capped audit 2 GiB/512 MiB og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/ordreoppslag, modell, target/TEST, handel, spending eller klokkeendring. Begge tidligere forsøk er konsumert og gjenåpnes ikke. Status og faktisk konsum eies av den arkiverte NEXT_RUN_POLICY.json og immutable kvitteringer.
 
-Operatørunntak05.11.2026: «Ja, tillat ett diagnosekall» åpner bare `configs/research/XAU_HTTP400_DIAGNOSTIC_20261105_002.json`, SHA256 `4b1142d498713dc0f0c8db2fe4af18f426ea89ae3da8ccc9f8917c6c64572742`: ett identisk OANDA practice XAU_USD/M5/MBA-GET for 1.–16. oktober 2026 kl. 09:45 UTC. Det begrensede svaret bevares privat. Eksisterende capped audit-rute, 2 GiB minne/512 MiB swap og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, endret forespørsel, automatisk videreføring, ATR, modell, target/TEST, konto-/ordreoppslag, handel eller spending. Den gamle firekallsplanen forblir konsumert. Faktisk konsum og status står bare i NEXT_RUN_POLICY og immutable kvitteringer.
+Operatørunntak05.11.2026: «Ja, tillat ett diagnosekall» åpner bare `configs/research/XAU_HTTP400_DIAGNOSTIC_20261105_002.json`, SHA256 `4b1142d498713dc0f0c8db2fe4af18f426ea89ae3da8ccc9f8917c6c64572742`: ett identisk OANDA practice XAU_USD/M5/MBA-GET for 1.–16. oktober 2026 kl. 09:45 UTC. Det begrensede svaret bevares privat. Eksisterende capped audit-rute, 2 GiB minne/512 MiB swap og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, endret forespørsel, automatisk videreføring, ATR, modell, target/TEST, konto-/ordreoppslag, handel eller spending. Den gamle firekallsplanen forblir konsumert. Faktisk konsum og status står bare i den arkiverte NEXT_RUN_POLICY.json og immutable kvitteringer.
 
-Operatørunntak05.11.2026: «Ja, tillat disse fire lesekallene» åpner kun planen `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_001.json`, SHA256 `6fa21f44183032137c70330bd7af50c5e5abb68340c39efabbcd1500990f2d9e`: høyst tre M5-candle-GET for 35 dagers oppvarming og ett M1-candle-GET for fem minutter fra OANDA practice XAU_USD. Én M5-observasjon gjennom eksisterende capped audit-rute, 2 GiB minne/512 MiB swap og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/transaksjons-/ordreoppslag, modell, target-/TEST-tilgang, handel, spending eller klokkeendring. M1-beregningen beholdes; Entry bare på M5. Dette unntaket åpner ingen øvrig broker-adgang. Faktisk konsum og status står bare i NEXT_RUN_POLICY og immutable kvitteringer.
+Operatørunntak05.11.2026: «Ja, tillat disse fire lesekallene» åpner kun planen `configs/research/XAU_INPUT_PHYSICAL_CLOCK_20261105_001.json`, SHA256 `6fa21f44183032137c70330bd7af50c5e5abb68340c39efabbcd1500990f2d9e`: høyst tre M5-candle-GET for 35 dagers oppvarming og ett M1-candle-GET for fem minutter fra OANDA practice XAU_USD. Én M5-observasjon gjennom eksisterende capped audit-rute, 2 GiB minne/512 MiB swap og 900 sekunder pluss 10 sekunders kill-frist. Ingen retry, redirect, konto-/transaksjons-/ordreoppslag, modell, target-/TEST-tilgang, handel, spending eller klokkeendring. M1-beregningen beholdes; Entry bare på M5. Dette unntaket åpner ingen øvrig broker-adgang. Faktisk konsum og status står bare i den arkiverte NEXT_RUN_POLICY.json og immutable kvitteringer.
 
 COST_TERMS_REVALIDATION_001 brukte det særskilte lesekall-unntaket 02.10.2026:
 maksimalt ett GET for practice-kontovilkår og ett for XAUUSD-vilkår, ingen retry,
@@ -1083,7 +1097,7 @@ og ett GET for XAU_USD-instrumentvilkår. Ingen retry, redirect, kontolisting,
 nye transaksjonsoppslag, ordre eller kontoendring. Frosne tidligere
 observasjoner gjenbrukes; aktuelle vilkår beviser ikke historisk kostsannhet.
 Ingen øvrig broker-/live-/paperadgang følger av dette. Faktisk konsum står
-bare i NEXT_RUN_POLICY og immutable request-/terminalkvitteringer.
+bare i den arkiverte NEXT_RUN_POLICY.json og immutable request-/terminalkvitteringer.
 
 
 Repo-opprydding omfatter verifiserte repo-filer og regenererbare cacher;
@@ -1095,7 +1109,7 @@ Claude-vakter og tilhørende hook-kommandoer. Andre globale innstillinger er ur�
 
 De fire avgrensede Entry-edge-stegene og den endelige Entry-læringsundersøkelsen
 (ENTRY_LEARNING_CURVE_20261010_001) er gjennomført og lukket; resultat og
-bindinger står i NEXT_RUN_POLICY.json. De autoriserer ingen ny kjøring.
+bindinger står i den arkiverte NEXT_RUN_POLICY.json. De autoriserer ingen ny kjøring.
 Operatørvedtaket 09.10 om uavhengig Entry-læring (observert markedsmål uten
 Exit-estimat, trinnvis trening) består som grunnlag for etterfølgeren nedenfor.
 
@@ -1200,7 +1214,7 @@ akseptere en plan: launch-kontrakten beskytter eksplisitt deklarerte leaves
 som et gjeldende dokument navngir med absolutt sti nektes til dokumentet er
 endret. Opprydding av ureferert, foreldet evidens inntil omtrent 256 GB er
 vedtatt gjennom plan → godkjenn → utfør i bakgrunnen; målene og størrelsene
-bokføres per bølge i NEXT_RUN_POLICY.json. (b) Neste læringsfase bruker et
+bokføres per bølge i den arkiverte NEXT_RUN_POLICY.json. (b) Neste læringsfase bruker et
 mindre kronologisk vindu (størrelsesorden ett år av TRAIN) før noen full
 epoke; full epoke krever et læringssignal i det mindre vinduet og eget vedtak.
 Ingen seleksjon på CONTROL, ingen TEST-lesing, ingen featurekassering,
@@ -1213,8 +1227,8 @@ agenter; én tung jobb og fryst kilde består.
 Brukeren bestilte teknisk kartlegging, kvalifisering av korrigerte h20-mål og
 en separat avgrenset GC/M5-sekvensstudie med liten Transformer og TCN.
 Dette åpner kode og capped datakvalifisering i den nye bundne forskningsplanen,
-ikke relansering av P0 eller automatisk trening. Native Transformer beholdes;
-D1/h20 og GC/M5 skilles. Modellfits krever egen nødvendig NEXT_RUN_POLICY-binding
+ikke relansering av P0 eller automatisk trening. Native Transformer beholdes (fra 30.12.2026 i git-taggen archive/full-codebase-before-cleanup-20261230);
+D1/h20 og GC/M5 skilles. Modellfits krever egen nødvendig binding i den arkiverte NEXT_RUN_POLICY.json
 etter kvalifisering. All26GCmåneder er utvikling; TEST, native baseline/Exit,
 handel, broker, spending og omfattende GPU-trening forblir lukket.
 

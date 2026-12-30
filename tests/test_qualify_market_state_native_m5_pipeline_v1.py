@@ -134,25 +134,6 @@ def test_full_fit_axis_uses_input_readiness_and_per_head_maturity(tmp_path):
     assert report['fit_last_issue_ns'] == int(issue[23])
 
 
-def test_build_plan_rejects_partial_history_before_feature_or_macro_work(monkeypatch):
-    inputs = {key: {'path': '/synthetic/' + key, 'sha256': '1' * 64}
-              for key in audit.INPUT_KEYS}
-    inputs['native_source_plan']['path'] = str(audit.data.PLAN)
-    source = {'stage': audit.data.STAGE, 'source_spec': {
-        'issue_start_ns': audit.data.ISSUE_START_NS, 'cutoff_ns': audit.FIT_END_NS}}
-    monkeypatch.setattr(audit, 'fit_plans', lambda inputs: ({}, {}))
-    def source_only(binding):
-        assert binding == inputs['native_source_plan']
-        return source
-    monkeypatch.setattr(audit, 'read', source_only)
-    monkeypatch.setattr(audit, 'feature_spec',
-                        lambda source: pytest.fail('partial-history feature work reached'))
-    monkeypatch.setattr(audit, 'macro_metadata',
-                        lambda binding: pytest.fail('partial-history macro work reached'))
-    with pytest.raises(ValueError, match='FULL_HISTORY_003_IDENTITY'):
-        audit.build_plan(inputs=inputs)
-
-
 def history_fixture(monkeypatch):
     old_root = '/home/andre2/GX1_RUNS/NATIVE_M5_PIPELINE_20261119_001'
     def binding(path):
@@ -701,20 +682,3 @@ def test_new_transitive_formula_owners_preserve_full_numeric_ast_guards(monkeypa
         with pytest.raises(ValueError,match='CANDIDATE_NUMERIC_OWNER_CHANGED:'):
             audit.numeric_owner_identities(plan)
         path.write_bytes(original)
-
-
-def test_actual_006_candidate_receipt_keeps_17_owner_roles_after_all_21_validate_without_arrays(monkeypatch):
-    plan=json.loads((audit.REPO/'configs/research/NATIVE_M5_PIPELINE_20261119_006.json').read_text())
-    expected=plan['candidate_requalification'];calls=[]
-    def no_array_decode(*args,**kwargs):pytest.fail('candidate receipt compatibility must not decode arrays')
-    monkeypatch.setattr(np,'load',no_array_decode)
-    monkeypatch.setattr(audit,'candidate_clock_proof',lambda *args:expected['cached_clock_admission'])
-    validate=audit.numeric_owner_identities
-    def full_validation(original_plan):
-        result=validate(original_plan);calls.append(set(result));return result
-    monkeypatch.setattr(audit,'numeric_owner_identities',full_validation)
-    actual=audit.candidate_metadata(plan['inputs'],plan['feature_contract'])
-    assert len(audit.CANDIDATE_RECEIPT_NUMERIC_OWNER_PATHS)==17 and len(audit.NUMERIC_OWNER_PATHS)==21
-    assert calls==[set(audit.NUMERIC_OWNER_PATHS)]
-    assert len(actual['numeric_owner_ast_sha256'])==17
-    assert actual==expected

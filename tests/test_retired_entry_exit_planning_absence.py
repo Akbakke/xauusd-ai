@@ -49,9 +49,3 @@ def test_separate_exit_runtime_and_policy_components_are_absent() -> None:
         if (REPO / path).exists()
     ]
     assert present == []
-
-
-def test_entry_control_surface_keeps_retired_handoff_and_transformer_routes_closed() -> None:
-    control = (REPO / "scripts/entry_next_edge_control.sh").read_text(encoding="utf-8")
-    assert "  entry-exit-handoff)" not in control
-    assert "  entry-exit-transformer-train)" not in control

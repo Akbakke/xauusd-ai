@@ -55,32 +55,3 @@ def test_structural_aux_contract_rejects_ranking_owned_prerequisite() -> None:
         match="STRUCTURAL_AUX_LABEL_SIGNAL_REQUIREMENTS_NOT_MANDATORY",
     ):
         structural_aux_label_signal_contract_metadata(mandatory)
-
-
-def test_dataset_builder_uses_the_complete_named_requirement_registry() -> None:
-    source = Path(
-        "gx1/scripts/build_entry_v10_ctx_training_dataset_v3.py"
-    ).read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    used = {
-        str(call.args[0].value)
-        for call in ast.walk(tree)
-        if isinstance(call, ast.Call)
-        and isinstance(call.func, ast.Name)
-        and call.func.id == "_structural_signal"
-        and len(call.args) == 1
-        and isinstance(call.args[0], ast.Constant)
-        and isinstance(call.args[0].value, str)
-    }
-    assert used == set(STRUCTURAL_AUX_LABEL_SIGNAL_REQUIREMENTS)
-
-    direct_sig_calls = [
-        call
-        for call in ast.walk(tree)
-        if isinstance(call, ast.Call)
-        and isinstance(call.func, ast.Name)
-        and call.func.id == "_sig_col"
-    ]
-    # Schema v7 (2026-09-21): single-column path + difference minuend and
-    # subtrahend - three routed reads, all through the one _sig_col accessor.
-    assert len(direct_sig_calls) == 3
