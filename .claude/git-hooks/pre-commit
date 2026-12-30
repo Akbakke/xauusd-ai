@@ -16,21 +16,29 @@ if ! "${CAP[@]}" "$PY" -m pytest tests/test_guard_hooks_versioned.py -q >/tmp/gx
   exit 1
 fi
 
-# 2) Contract tests of the five-timeframe builder, the native inputs, order flow and the clean-up tool — only when that code
+# 2) Contract tests of the 256 fields, order flow and the clean-up tool — only when that code
 # is staged, keeping unrelated commits fast without weakening this boundary.
 staged="$(git diff --cached --name-only)"
-if echo "$staged" | grep -qE 'gx1/models/entry_v10/|gx1/contracts/|gx1/features/(htf_features|gc_|entry_model_native)|gx1/scripts/cleanup_gx1_evidence_v1'; then
+if echo "$staged" | grep -qE 'gx1/models/entry_v10/|gx1/contracts/|gx1/features/|gx1/scripts/(cleanup_gx1_evidence_v1|gc_|rebuild_native_gc|prebuild_multi_tf)'; then
   echo "[pre-commit] field, order flow or clean-up contracts staged → running exact contract tests…"
   if ! "${CAP[@]}" "$PY" -m pytest -q \
       tests/test_evidence_retention_v1.py \
       tests/test_entry_model_native_feature_layers.py \
       tests/test_market_state_native_m5_feature_inputs_v1.py \
-      tests/test_gc_native_context_v1.py \
+      tests/test_gc_native_context_v1.py tests/test_gc_flow_windows_v1.py tests/test_gc_order_flow_source_v1.py \
+      tests/test_gc_order_flow_features_v1.py tests/test_gc_native_m5_features_v1.py \
       >/tmp/gx1_precommit_model_native.log 2>&1; then
     echo "[pre-commit] CONTRACT TESTS FAILED — commit blocked. See /tmp/gx1_precommit_model_native.log" >&2
     tail -12 /tmp/gx1_precommit_model_native.log >&2 || true
     exit 1
   fi
+fi
+
+# 3) Nothing in gx1 may import a study.
+if echo "$staged" | grep -qE '^gx1/.*\.py$' && ! "${CAP[@]}" "$PY" -m pytest -q tests/test_import_rules_v1.py >/tmp/gx1_precommit_imports.log 2>&1; then
+  echo "[pre-commit] IMPORT RULES BROKEN — commit blocked. See /tmp/gx1_precommit_imports.log" >&2
+  tail -12 /tmp/gx1_precommit_imports.log >&2 || true
+  exit 1
 fi
 
 echo "[pre-commit] guardrails OK"

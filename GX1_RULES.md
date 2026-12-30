@@ -28,8 +28,11 @@ Brukerens vedtak. De gjelder foran alt eldre i denne filen.
 5. En modell dømmes bare av `gx1/judge/net_move.py`: snittbevegelsen i H1-ATR fra neste stolpes åpning, etter spreaden og uten gullets egen
    oppgang. Intervallet på 95 % fra trekking av hele uker må ligge over 0 både for 2016–juni 2026 og for 2022–juni 2026 alene.
    Begge periodene må være hele, med varsler i alle år som veier minst 30 uker både før og fra 2022.
-   Treffandelen vises ved siden av og avgjør ingenting.
+   Treffandelen vises ved siden av og avgjør ingenting. Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`) svarer på
+   egne spørsmål om retning. `HOLDS`, `HELPS` og lignende derfra gjør ingen modell godkjent.
 6. Gullpriser, statsnoten og nyhetskalenderen leses gjennom `gx1/data/`. Der kontrolleres SHA-256, og lesing fra 1. juli 2026 stoppes.
+7. Ingen kode i `gx1/` importerer fra `gx1/studies/`. `tests/test_import_rules_v1.py` stopper det, også i commit-sjekken.
+8. De fire modellene ser bare feltene i `gx1/features/connected.py`. Et manglende nivå er tomt, aldri 0.
 
 Eldre tekst nedenfor viser til den arkiverte NEXT_RUN_POLICY.json. Den ligger i git-taggen `archive/full-codebase-before-cleanup-20261230` og gir
 ingen adgang til nye kjøringer.
@@ -1016,7 +1019,7 @@ er stengt. Fullførte engangsplaner skal aldri relanseres.
 
 Den tidligere forskningsarmen B (FRED-serier, høyst 15 felt) og MACRO_CORE er
 avløst av swing-programmets manifestbundne primærkilder (CFTC, OANDA, Treasury,
-Cboe, SPDR). Gjeldende flate, kilder og tilgjengelighetsregler står i
+Cboe, SPDR). Flaten, kildene og tilgjengelighetsreglene sto i
 den arkiverte NEXT_RUN_POLICY.json. Manglende kilder lukkes eksplisitt, ikke ved stille
 fjerning av målet. Native innføring krever egen vedtatt kontrakt/evidens.
 
@@ -1033,8 +1036,8 @@ Hver tung produsent, datasett-build, audit, trening eller replay går gjennom
 scripts/gx1_capped_run.sh, eneste kapasitetsautoritet: én tung CURRENT-jobb,
 hard cgroup-grense, begrenset swap, CPU-affinitet og tråder. Verdiene eies av
 skriptet og bundne vakter, aldri av prosa eller ambient miljø.
-Native GPU-trening går bare via eksisterende native campaign og etablerte
-maskinvarevakter, innen den arkiverte NEXT_RUN_POLICY.json og eksakt kildebundet recipe.
+Den native treningsruten på GPU er arkivert. Ny trening på GPU krever en egen, kildebundet plan og går
+gjennom de etablerte maskinvarevaktene.
 Manglende host-tilstand/cgroup, låskonflikt eller overskredet grense er hard feil.
 Aldri omgå, svekk, dupliser eller ubevoktet start en tung jobb.
 Delvis output etter stopp/krasj/reboot er ugyldig uten completion-manifest/hasher.
@@ -1219,7 +1222,7 @@ akseptere en plan: launch-kontrakten beskytter eksplisitt deklarerte leaves
 som et gjeldende dokument navngir med absolutt sti nektes til dokumentet er
 endret. Opprydding av ureferert, foreldet evidens inntil omtrent 256 GB er
 vedtatt gjennom plan → godkjenn → utfør i bakgrunnen; målene og størrelsene
-bokføres per bølge i den arkiverte NEXT_RUN_POLICY.json. (b) Neste læringsfase bruker et
+bokføres per bølge i docs/RUN_LOG.md. (b) Neste læringsfase bruker et
 mindre kronologisk vindu (størrelsesorden ett år av TRAIN) før noen full
 epoke; full epoke krever et læringssignal i det mindre vinduet og eget vedtak.
 Ingen seleksjon på CONTROL, ingen TEST-lesing, ingen featurekassering,
@@ -1233,7 +1236,7 @@ Brukeren bestilte teknisk kartlegging, kvalifisering av korrigerte h20-mål og
 en separat avgrenset GC/M5-sekvensstudie med liten Transformer og TCN.
 Dette åpner kode og capped datakvalifisering i den nye bundne forskningsplanen,
 ikke relansering av P0 eller automatisk trening. Native Transformer beholdes (fra 30.12.2026 i git-taggen archive/full-codebase-before-cleanup-20261230);
-D1/h20 og GC/M5 skilles. Modellfits krever egen nødvendig binding i den arkiverte NEXT_RUN_POLICY.json
+D1/h20 og GC/M5 skilles. Modellfits krevde egen binding i den arkiverte NEXT_RUN_POLICY.json
 etter kvalifisering. All26GCmåneder er utvikling; TEST, native baseline/Exit,
 handel, broker, spending og omfattende GPU-trening forblir lukket.
 

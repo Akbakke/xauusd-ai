@@ -1,5 +1,7 @@
 # Ren retning med felt valgt i hver runde, v2
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Treffandelen avgjør ikke lenger, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 27. desember 2026. Brukeren låste metoden for feltvalg, terskler, vinduer og sammenslåing. Så, samme dag:
 «vi skal jo ikke konsentrere oss om handler nå, vi skal finne retning!» Derfor ingen spread, gevinst, stopp
 eller R her. `trades.py` ligger parkert. Bare priser til og med juni 2026.

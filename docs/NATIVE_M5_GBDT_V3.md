@@ -1,5 +1,7 @@
 # Retning der hvert øyeblikk teller, v3
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Etter den nye dommeren tjener varslene herfra ikke mer enn spreaden, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 27. desember 2026. Fortsetter [v2](NATIVE_M5_GBDT_V2.md). Bare retning, ingen handler. Priser til og med juni 2026.
 
 **Status:** kjørt 27.12. på brukte år og talt på nytt med egen kode uten avvik. MOVE på én time består alle tre kravene. Fortsetter i [v4](NATIVE_M5_GBDT_V4.md).

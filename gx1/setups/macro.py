@@ -8,6 +8,8 @@ A move is more than 2.2 H1 ATR inside twelve M5 bars. It is NEWS when jobs, CPI,
 was due inside those twelve bars, SAME_DAY when one was due at another time that New York trading day, else QUIET.
 REVERSAL trades against the move after the rejection of `PARABOLIC_22`. MOMENTUM trades with it at the first bar over 2.2.
 The calendar says when a number was due, not whether it surprised.
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse

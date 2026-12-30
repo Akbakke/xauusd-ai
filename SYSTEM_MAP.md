@@ -19,8 +19,20 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - `gx1/data/` – gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen. Alt leses med SHA-256 og stopper ved
   1. juli 2026.
 - `gx1/labels/net_move.py` – bevegelsen fra neste stolpes åpning til en senere slutt, i H1-ATR, og hva spreaden koster.
-- `gx1/judge/net_move.py` – den eneste dommeren. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
+- `gx1/judge/net_move.py` – den eneste dommeren. Eldre verktøy (`setup_scanner`, `leads`, `macro`, `rate_model`, `rate_agreement` og `build_selective_direction_v2`)
+  svarer bare på egne spørsmål om retning. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
 - `gx1/features/new_york.py` – klokke, handelsdag og gårsdagens topp og bunn i New York-tid.
+
+## De fire feltmodulene
+
+- `gx1/features/structure_smc.py`, `price_action.py`, `trend_anchor.py` og `regime_macro.py` – feltene til hver sin fagfelt-modell.
+- `gx1/features/connected.py` – den låste listen over hva som er koblet på. `closed_bars.py` gir lukkede M15-, H1- og H4-stolper.
+- Beskrevet i [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+
+## Mappene
+
+`gx1/data`, `features`, `labels`, `models` og `judge` er byggeklossene. `gx1/studies/` er for engangsspørsmål. En studie kan bruke alt i
+`gx1/`, men ingenting i `gx1/` kan bruke en studie.
 
 ## Grunnmuren på 256 felt per tidsramme
 
@@ -49,6 +61,7 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
   `gx1/contracts/gc_*`.
 - Felt: `gx1/features/gc_order_flow_v1.py`, `gc_native_*`, `gc_flow_windows_v1.py`, `gx1/scripts/gc_order_flow_features_v1.py`,
   `rebuild_native_gc_inputs_v1.py` og `gx1/audit/build_native_m5_gc_raw_components_v1.py`, `assemble_native_m5_gc_inputs_v1.py`.
+- `gx1/contracts/entry_closed_m1_ofi_window_v1.py` – ubalansen mellom kjøp og salg i de fem siste lukkede minuttene.
 - Studier: `gx1/audit/gc_flow_study_v1.py` og `gc_minute_decay_v1.py`.
 
 ## Studier som fortsatt er med
@@ -59,9 +72,12 @@ arkivert kode og kan ikke kjøres.
 
 ## Deler som ikke kan kjøres
 
-Noen filer er med fordi andre låner av dem, men har funksjoner som trenger arkivert kode. De stopper med `ModuleNotFoundError`:
+Noen filer er med fordi andre låner av dem, men har funksjoner som trenger arkivert kode. De stopper med en feil:
 
 - `gx1/audit/qualify_market_state_native_m5_pipeline_v1.py`: `build_plan` og `qualify_physical_pipeline`.
+- `gx1/audit/build_native_m5_ta_feature_cache_v1.py`: de tre som lager planer (`build_plan`, `cot_build_plan`, `cot_norm_build_plan`).
+- `gx1/contracts/gc_price_coordinate_contract_v1.py` og `gc_relative_price_coordinates_v1.py`: kildekontrakten for relative GC-priser. Den virket
+  ikke før arkiveringen heller.
 - `gx1/contracts/entry_direction_snapshot_data_v1.py`: det som skriver øyeblikksbilder og mål.
 - `gx1/contracts/entry_model_native_training_objective_v1.py`, `entry_model_native_aux_targets_v3.py` og `entry_causal_m1_outcomes_v1.py`: hver
   sin del av de gamle treningsmålene.
@@ -72,7 +88,8 @@ Noen filer er med fordi andre låner av dem, men har funksjoner som trenger arki
 - Priser fra OANDA: `gx1/scripts/fetch_*_v1.py`, `backfill_xauusd_m5_from_oanda.py`, `gx1/execution/oanda_*.py`. Bare lesing.
 - Tunge jobber: `scripts/gx1_capped_run.sh`, én om gangen, med `gx1/contracts/gx1_capped_execution_v1.py`. Filene nevner mange
   arkiverte engangsruter. De er stengt.
-- Maskinvakter: `scripts/windows/` og `scripts/gx1_host_telemetry_bridge_query.sh`.
+- Maskinvakter: `scripts/windows/` og `scripts/gx1_host_telemetry_bridge_query.sh`. Målemodusen i `GX1-GpuPowerAndIdleGuard.ps1` trenger et
+  arkivert skript og er stengt.
 - Sletting: `gx1/scripts/cleanup_gx1_evidence_v1.py` med `gx1/contracts/evidence_retention_v1.py`.
 - Overtakelse: `bash scripts/gx1_handover.sh`.
 - Commit-sjekken ligger i `.claude/git-hooks/pre-commit`.

@@ -14,6 +14,8 @@ RULE, each of the two by itself as in track 2 (limits 1.0 H1 ATR, two hours, two
 REPEATS     over luck, 97.5 percent interval above zero
 GONE        not over luck
 UNCLEAR     anything between
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse

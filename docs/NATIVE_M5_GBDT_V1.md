@@ -1,5 +1,7 @@
 # Retning med LightGBM og CatBoost, v1
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Treffandelen avgjør ikke lenger, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 27. desember 2026. Brukeren går bort fra dype nett til trær med streng bremsing, ATR-skalert
 fasit, renset walk-forward og SHAP. Så, samme dag: «Vi skal ikke legge inn trade nå, men heller
 konsentrere oss om markedsretningen». Bare M5-stolper til og med juni 2026. Ingen TEST eller ordre.

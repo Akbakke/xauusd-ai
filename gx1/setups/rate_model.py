@@ -15,6 +15,8 @@ RATES_HELP, both trees joined, surest 10 percent, every call judged by where the
 2. not fewer points in 2018-2021 nor in 2022-June 2026,
 3. over luck in both periods, 95 percent interval above zero,
 4. more points over luck than the same model with late rates. Run only if 1 to 3 are true.
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse

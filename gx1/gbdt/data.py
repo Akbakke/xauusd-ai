@@ -11,7 +11,8 @@ from gx1.scripts import run_selective_direction_v1 as run
 
 
 def load(end, since=gold.FIRST):
-    """The cleaned tape with quotes beside the mid prices. Nothing from `end` or later. Finished studies ask for 2010, as they were made."""
+    """The cleaned tape with quotes beside the mid prices. Nothing from `end` or later. Finished studies ask for 2010. They no
+    longer get the dead weekend bars, so a new run of them can differ a little from the stored one."""
     return gold.load(end, since)
 
 

@@ -1,5 +1,7 @@
 # Hjelper andre markeder når hvert øyeblikk teller? v6
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Treffandelen avgjør ikke lenger, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 27. desember 2026. Fortsetter [v5](NATIVE_M5_GBDT_V5.md). Bare retning, ingen handler. Priser til og med juni 2026.
 
 **Status:** kjørt 27.12. på brukte år og talt på nytt med egen kode uten avvik. Forkastet. MOVE på én time er kandidaten.

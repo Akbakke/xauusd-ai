@@ -6,6 +6,8 @@
 Limits lie 1.0 or 1.5 H1 ATR above and below the close, for one or four hours. RIGHT counts every event: the side reached
 first, or where the price stood when time ran out. LUCK is the same number for all moments in the same month, New York hour
 and direction, so gold's rise earns nothing. Net R enters at the next open, on real bid and ask, stop and target equally far.
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse

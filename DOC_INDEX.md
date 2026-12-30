@@ -6,6 +6,7 @@
 - CURRENT_HANDOVER.md — kun siste status, gjort/ikke gjort og neste steg.
 - STATUS.md — hva som gjelder nå, og de låste reglene.
 - docs/PROTECTED_PATHS.md — filer slettingsverktøyet ikke får slette.
+- docs/FEATURE_MODULES_V1.md — feltene til de fire fagfelt-modellene, og hvordan de er kontrollert.
 - docs/NET_MOVE_JUDGE_V1.md — dommeren, rettelsene C1–C8 og målingen av modellene vi har.
 - docs/RUN_LOG.md — alle kjøringer, en linje hver.
 
@@ -42,7 +43,7 @@ PROJECT_DEEP_REVIEW_20260919.md er referert av beholdte kontrakteiere.
 [Retningstesten](docs/PREREGISTERED_DIRECTION_TEST_20260820.md),
 [makroreferansene](docs/MACRO_EVENT_BASELINES_PREREG_20260927.md) og
 [de modellfrie referansene](docs/MODEL_FREE_BASELINES_PREREG_20260927.md)
-binder beholdte offline diagnoseinstrumenter. Ingen av dem er en aktuell kjøreordre.
+hører til diagnoseverktøy som nå bare ligger i git-taggen. Ingen av dem er en aktuell kjøreordre.
 
 Bevis-/retentionregistre, rådata, checkpoints og aktive inputmanifester er
 ikke fylldokumenter. Avsluttede statusoppdateringer beholdes ikke som nye

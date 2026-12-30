@@ -1,5 +1,7 @@
 # Tre modeller med hver sin oppgave, v11
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Etter den nye dommeren tjener varslene herfra ikke mer enn spreaden, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 29. desember 2026. Fortsetter [v10](NATIVE_M5_GBDT_V10.md). Bare retning, ingen handler.
 
 **Status:** kjørt én gang 29.12. og talt på nytt med egen kode. **Vokteren stopper 90 % av de store tapene, men varslene blir ikke sikkert mer verdt.

@@ -13,6 +13,8 @@ DIVERGENCE: in four hours dollar and rates both rise by more than half their usu
 HOLDS, for direction, limits 1.0 H1 ATR each way within two hours: at least 150 events in each epoch, over luck in each epoch,
 over luck in all years with a 100 - 5 / 7 % interval, and better than all moments where gold itself had just moved the same,
 with a 95 % interval. PAYS: net R above zero in each epoch, and in all years with a 95 % interval.
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse

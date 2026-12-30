@@ -17,7 +17,8 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- Neste modell er fire små fagfelt-modeller (struktur, prisform, trend, regime og makro) med hver sin feltliste.
+- Neste modell er fire små fagfelt-modeller (struktur, prisform, trend, regime og makro) med hver sin feltliste. Feltene er
+  bygget og kontrollert ([docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md)). Ingen modell er trent på dem ennå.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 
 ## Koden

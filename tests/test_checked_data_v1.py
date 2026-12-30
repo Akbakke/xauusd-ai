@@ -116,15 +116,27 @@ def test_the_outside_files():
 
 @HERE
 def test_the_plans_are_those_of_their_own_time():
-    """During a shutdown nobody knew when the numbers would come."""
+    """While the state was shut nobody knew when the numbers would come."""
     from gx1.features.regime_macro import minutes_to_and_from
 
-    def next_one(now):
-        after, before = minutes_to_and_from([pd.Timestamp(now, tz="UTC")], outside.plans())
-        return str(pd.Timestamp(now) + pd.Timedelta(minutes=round(after[0])))[:16], str(pd.Timestamp(now) - pd.Timedelta(minutes=round(before[0])))[:16]
+    def one(now):
+        after, before = minutes_to_and_from([pd.Timestamp(now, tz="UTC")], outside.plans(), outside.UNSURE)
+        return None if np.isnan(after[0]) else str(pd.Timestamp(now) + pd.Timedelta(minutes=round(after[0])))[:16], str(pd.Timestamp(now) - pd.Timedelta(minutes=round(before[0])))[:16]
 
-    assert next_one("2025-09-26 10:00") == ("2025-10-03 12:30", "2025-09-25 12:30") and next_one("2025-10-02 10:00") == ("2025-10-29 18:00", "2025-09-25 12:30")
-    assert next_one("2025-10-03 13:00") == ("2025-10-29 18:00", "2025-09-25 12:30") and next_one("2025-10-12 23:00") == ("2025-10-24 12:30", "2025-09-25 12:30")
-    assert next_one("2025-11-13 10:00") == ("2025-12-10 19:00", "2025-10-29 18:00") and next_one("2025-11-17 10:00") == ("2025-11-20 13:30", "2025-10-29 18:00")
-    assert next_one("2013-09-27 10:00")[0] == "2013-10-04 12:30" and next_one("2013-10-07 10:00")[0] == "2013-10-30 18:00" and next_one("2013-10-18 10:00")[0] == "2013-10-22 12:30"
-    assert next_one("2026-02-02 10:00")[0] == "2026-02-06 13:30" and next_one("2026-02-03 10:00")[0] == "2026-02-10 13:30" and next_one("2026-02-10 14:00")[0] == "2026-02-11 13:30"
+    assert one("2025-09-26 10:00") == ("2025-10-03 12:30", "2025-09-25 12:30") and one("2025-10-01 03:55")[0] == "2025-10-03 12:30"
+    for shut in ("2025-10-01 04:00", "2025-10-02 10:00", "2025-10-12 23:00", "2025-11-05 10:00", "2025-11-21 23:55", "2013-10-01 04:00", "2013-10-16 12:00", "2018-01-22 12:00", "2019-01-16 12:00", "2019-01-30 12:00", "2026-02-02 10:00", "2026-02-04 23:55"):
+        assert one(shut)[0] is None, shut
+    assert one("2025-10-12 23:00")[1] == "2025-09-25 12:30" and one("2025-11-05 10:00")[1] == "2025-10-29 18:00"  # the last one is known all the time
+    assert one("2025-11-22 00:00")[0] == "2025-11-25 13:30" and one("2013-09-27 10:00")[0] == "2013-10-04 12:30" and one("2013-10-18 10:00")[0] == "2013-10-22 12:30"
+    assert one("2018-01-23 00:00")[0] == "2018-01-26 13:30" and one("2019-01-15 13:25")[0] == "2019-01-15 13:30" and one("2019-01-31 00:00")[0] == "2019-02-01 13:30"
+    assert one("2026-01-30 20:00")[0] == "2026-02-06 13:30" and one("2026-02-05 00:00")[0] == "2026-02-10 13:30" and one("2026-02-10 14:00")[0] == "2026-02-11 13:30"
+
+
+@HERE
+def test_no_wait_for_news_is_longer_than_the_plans_were():
+    """A long wait that no plan showed would tell how long a shutdown lasted."""
+    from gx1.features.regime_macro import minutes_to_and_from
+
+    hours = pd.date_range("2013-01-31", "2026-06-20", freq="h", tz="UTC")
+    after, _ = minutes_to_and_from(hours, outside.plans(), outside.UNSURE)
+    assert np.nanmax(after) / 1440 < 23 and 0.01 < np.isnan(after).mean() < 0.025

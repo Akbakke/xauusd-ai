@@ -1,5 +1,7 @@
 # Ren retning fra neste åpning til slutt, v10
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Etter den nye dommeren tjener varslene herfra ikke mer enn spreaden, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 29. desember 2026. Fortsetter [v3](NATIVE_M5_GBDT_V3.md) og [v9](NATIVE_M5_GBDT_V9.md). Bare retning, ingen handler.
 
 **Status:** kjørt én gang 29.12. og talt på nytt med egen kode. **30 minutter, 1 time og 4 timer finner retning. 15 minutter gjør det ikke.

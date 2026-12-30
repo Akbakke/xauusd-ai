@@ -14,6 +14,8 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - Dagens modell er målt på nytt med de rettede dataene, sammen med to oppsett som lærer bevegelsen. Ingen av de åtte prøvene består. På fire timer
   ligger de som lærer bevegelsen litt over 0, men ikke sikkert.
 - `gx1/data/` leser gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen, alltid med SHA-256.
+- De fire feltmodulene er bygget, 59 felt er koblet på, og ingen modell er trent på dem: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+- Ny mappestruktur: `gx1/data`, `features`, `labels`, `models`, `judge` og `studies`. Ingenting i `gx1/` kan importere en studie.
 - Klokkefeltene følger New York-tid. Lagrede varsler fra før i dag har radnumre fra det gamle båndet; `gx1.gbdt.data.same_bars` oversetter.
 
 **Oppryddingen.** Brukerens ordre 30.12. Se [STATUS.md](STATUS.md) og [kjøreloggen](docs/RUN_LOG.md).

@@ -1,5 +1,7 @@
 # Skal nyere år telle mer? v5
 
+> **30. desember 2026:** Dømt etter den gamle regelen om treffandel. Treffandelen avgjør ikke lenger, se [NET_MOVE_JUDGE_V1.md](NET_MOVE_JUDGE_V1.md).
+
 27. desember 2026. Fortsetter [v4](NATIVE_M5_GBDT_V4.md). Bare retning, ingen handler. Priser til og med juni 2026.
 
 **Status:** kjørt 27.12. på brukte år og talt på nytt med egen kode uten avvik. Forkastet, MOVE beholdes. Fortsetter i [v6](NATIVE_M5_GBDT_V6.md).

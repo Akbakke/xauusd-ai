@@ -13,6 +13,8 @@ direction model with mirrored training.
 - SURER when the surest 10 percent itself meets the criterion of mirrored_direction_study_v1. Reported apart.
 - BOTH, the four-hour call is sure and the one-hour forecast points the same way, is description.
 - The frozen model learns from the whole tape before 2026-07-01. 2025-2026H1 is reused DEV. No TEST.
+
+This answers a question about direction, by a demand fixed when it was asked. It does not say that anything earns money: gx1.judge.net_move alone does that.
 """
 
 import argparse
