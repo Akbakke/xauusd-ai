@@ -626,17 +626,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows", "encoder", "deep"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows", "encoder", "deep", "joined"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
-    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE. windows: see WINDOWS")
-    parser.add_argument("--seed", type=int, choices=SEEDS, help="shared and ten_years")
+    parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE. windows: see WINDOWS. joined: WALK, or KNOWN: and names from joined_network_v1.TRIED")
+    parser.add_argument("--seed", type=int, choices=(*SEEDS, 3), help="shared, ten_years and joined, which has three")
     parser.add_argument("--resume", type=Path, help="shared: folder with the years already saved. ten_years: folder with UNFINISHED.pt")
     parser.add_argument("--encoder", type=Path, help="deep: folder of a finished encoder, for TS_DEEP")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))
     model.need(run.YEARS[0] <= first <= last <= run.YEARS[-1], "YEARS")
+    if a.kind == "joined":
+        from gx1.audit import joined_network_v1 as five
+
+        model.need(a.variant and a.seed in five.SEEDS, "JOINED_ARGUMENTS")
+        a.out_dir.mkdir(parents=True, exist_ok=False)
+        return five.run(a.variant, (first, last), a.seed, a.out_dir, device)
     if a.kind == "ten_years":
         model.need(a.variant in TEN_YEARS and a.seed in SEEDS and first == last == 2026, "TEN_YEARS_ARGUMENTS")
         a.out_dir.mkdir(parents=True, exist_ok=False)
