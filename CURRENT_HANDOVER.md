@@ -6,9 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 31. desember 2026
 
-**Neste prøve er låst: Fortsetter de største døgnbevegelsene?** Brukeren svarte «Ja, prøv den». Én regel uten modell prøves én gang på ti andre markeder fra 2010 og på gull
-fra juli 2006 til 2015. Planen og kravet står i [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md), koden i `gx1/studies/large_days_v1.py`. Ingen har sett hva regelen gir på
-disse prisene.
+**Fortsetter de største døgnbevegelsene? Regelen er prøvd én gang og holdt ikke.** Brukeren svarte «Ja, prøv den». Planen og kravet ble låst i `89e3ba3b4` før kjøringen.
+Alt står i [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md), koden i `gx1/studies/large_days_v1.py` med 28 tester.
+
+- **Ti andre markeder, 2010–juni 2026:** +1,05 poeng bedre enn flaks [+0,03, +2,09]. Består så vidt, men under grensen på +2, så ingenting bygges på det.
+- **Gull, juli 2006–2015:** +3,42 [−0,12, +6,85]. Over 0, men ikke sikkert.
+- **Bare det første varselet i hver klynge** (varsler samme vei rett etter hverandre) gir +0,2 på gammelt gull og 0,0 i de ti markedene. Det får den som handler straks varselet dukker
+  opp. Den som ser etter til ett fast klokkeslett hver dag, får i snitt omtrent det samme som alle varslene. Begge deler ble regnet ut etter at svaret var kjent.
+- Punkt 5 i kravet kan leses på to måter. Med snitt per varsel, som i koden, består de ti markedene. Med sum stryker de, og da skal regelen legges bort i stedet for å følges på nye
+  priser. Regelen holder ikke noen av veiene.
+- Gjort: tre uavhengige kontroller. Begge prøvene er regnet på nytt fra råprisene med egen kode, med samme svar. Hele testpakken er grønn.
+- Skal ikke gjøres: andre grenser, døgnlengder eller avstander på de samme prisene, heller ikke varianten målt i H1-ATR.
+- Etter planen skal regelen følges uendret på nye priser, uten at noe bygges på den. Måten må låses før første varsel leses. Ellers er neste steg ikke bestemt. Ingen trening pågår.
 
 **Tidligere samme dag. Ny bestilling: retning først, uten kostnad og handel.** Brukeren vil vite hvilken vei gull går minst 100 pips, med modeller som tunes hver for seg og så
 samkjøres. Planen og kravet ble låst i `47c73198e` før kjøringen. Alt står i [docs/HUNDRED_PIPS_V1.md](docs/HUNDRED_PIPS_V1.md).

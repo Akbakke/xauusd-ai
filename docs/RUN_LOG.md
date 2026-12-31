@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2104 i alt, til og med 31. desember 2026.
+Én linje per kjøringsmappe under kjøringsområdet, 2105 i alt, til og med 31. desember 2026.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1316.
+- **Disk:** slettet 552, store filer slettet 236, står 1317.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -147,6 +147,7 @@ versjoner er et bevis på de samme årene.
 | GX1_CODE_AUDIT_20261212_001 | 2026-12-12 | ny | slettet | Which code files exist and what is wrong with them? | no result stored | inventory of code on 12 December |
 | GX1_COOPERATION_PROJECT_REVIEW_20261121_001 | 2026-11-21 | ny | slettet | Administration, machine care or project review | no result stored | Finished administration |
 | HUNDRED_PIPS_V1_20261231_001 | 2026-12-31 |  | står | Hvilken vei går gull minst 100 pips? Fire fagfelt, tre slags modeller, tunet hver for seg og samkjørt | se [HUNDRED_PIPS_V1](HUNDRED_PIPS_V1.md) | Hovedprøven består så vidt fra 2022, men 96 % av varslene går samme vei som det siste døgnet, og mer om retningen er ikke vist. 2016–2021 støtter den ikke |
+| LARGE_DAYS_V1_20261231_001 | 2026-12-31 |  | står | Fortsetter de 10 % største døgnbevegelsene? Én regel uten modell, på ti andre markeder og på gull 2006–2015 | se [LARGE_DAYS_V1](LARGE_DAYS_V1.md) | Holder ikke. De ti andre består så vidt med +1,05 poeng, gammelt gull +3,4, men ikke sikkert. Det første varselet er ikke vist å være bedre enn flaks |
 | LOW/DIRECTION_ACT_SIDE_READOUT_20261203_001 | 2026-12-03 | ny | står | H1 direction, trained on 2021 and scored on 2022: the transformer beside five simpler models on the same rows | AUC on 13,203 of 70,881 rows (only rows where a limit was reached): TCN 0.536, transformer 0.532, frozen probe 0.531, patch network 0.530, linear 0.527, LightGBM 0.517, loss better than base by 0.003 (transformer, TCN), LightGBM worse by 0.012 (RESULT.json, models/*/pooled) | All rank a little better than chance, the transformer is not better than a simple network. Nothing chosen |
 | LOW/DIRECTION_H4_FIT_MARGIN_20261204_001 | 2026-12-04 | ny | står | Why did the H4 models fail after the training period? | no new score, only a breakdown of NATIVE_FULL_DIRECTION SCI_20261204_003 and H4_LINEAR SCIENTIFIC_20261204_002 (RESULT.json) | the link between inputs and direction was not there in the next half year |
 | LOW/DIRECTION_H4_FIT_TARGET_ALIGNMENT_20261204_001 | 2026-12-04 | ny | står | Why did the H4 models fail after the training period? | no new score, only a breakdown of NATIVE_FULL_DIRECTION SCI_20261204_003 and H4_LINEAR SCIENTIFIC_20261204_002 (RESULT.json) | the link between inputs and direction was not there in the next half year |

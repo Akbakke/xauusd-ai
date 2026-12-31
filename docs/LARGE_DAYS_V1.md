@@ -128,3 +128,119 @@ Ingen av dem viste hvordan regelen gjør det på prisene den skal prøves på.
   29 feil plantet på nytt, også i det nye kravet, og alle fanges.
 - **Endret etter kontrollene, før låsingen:** Punkt 5 og 6 i kravet er nye. Uten dem besto et mønster som bare fantes i metallene, 53 av 100 ganger, og et som bare fantes fra 2016, 99 av 100
   ganger. Nå er det 3 og 45 av 100. Tabellen over hva svaret betyr, fikk en egen rad for gammelt gull som er over 0, men ikke sikkert.
+
+## Resultat
+
+Kjørt én gang, 31. desember 2026 kl. 17.04–17.05, etter at planen var låst i commit `89e3ba3b4`. Mappen er `LARGE_DAYS_V1_20261231_001`.
+
+**Regelen holder ikke etter kravet.** De ti andre markedene består så vidt, og bare når punkt 5 i kravet leses som snitt per varsel. Gammelt gull ligger over 0, men ikke sikkert. De
+ti andre får bare +1,05 poeng, altså under grensen på +2, så ingenting bygges på regelen. Regnet ut etterpå: Den som handler straks varselet dukker opp, er ikke vist å gjøre det
+bedre enn flaks.
+
+Poeng er prosentpoeng bedre enn flaks. Intervallene er på 95 %. Når ingen av grensene nås, teller det som en halv, så poengene er ikke helt lik riktig minus flaks.
+
+| Prøve | Poeng | Riktig vei | Flaks | Kjøp / salg | Svar |
+|---|---:|---:|---:|---:|---|
+| **Ti andre markeder, 2010–juni 2026** (`OTHERS`) | **+1,05 [+0,03, +2,09]** | 50,9 % | 50,1 % | +0,5 / +1,5 | Består så vidt |
+| **Gull, juli 2006–2015** (`OLD_GOLD`) | **+3,42 [−0,12, +6,85]** | 52,6 % | 49,9 % | +4,2 / +2,7 | Over 0, ikke sikkert |
+
+### Svarene
+
+1. **De ti andre markedene består uten margin.** Ni av ti ligger over 0. Men nedre ende av intervallet er +0,03, og med andre tilfeldige trekninger havner den under 0 i rundt 15 av
+   100 tilfeller. Uten platina og palladium er svaret +0,61 [−0,49, +1,73]. Anslaget er mindre enn på gammelt gull, men forskjellen er ikke sikker.
+2. **Punkt 5 i kravet kan leses på to måter.** Koden, testene og tabellen over hvor mye prøven kan se, bruker snitt per varsel. Da er det oppfylt: +0,71 for de seks som ikke er
+   metaller, mot +0,52, som er halvparten av alle ti. Regnet som sum har de seks bare 41 % av poengene, med 61 % av varslene. Da ville `OTHERS` strøket, og regelen skulle legges
+   bort. Teksten burde sagt hvilket. `HOLDS` er nei begge veier, og ingenting bygges på regelen uansett.
+3. **Gammelt gull ligner på nyere gull, men er ikke sikkert.** Blokkene på fire uker kan starte i fire ulike uker, og alle fire gir en nedre
+   ende under 0. Med blokker på 1, 2, 8 eller 13 uker ligger den over 0 i 10 av 24 tilfeller. Det er altså nær, men planen bestemte inndelingen på forhånd, og med den er svaret nei.
+4. **Det første varselet er ikke vist å være bedre enn flaks.** Varslene kommer i klynger. En klynge er varsler samme vei på stolper rett etter hverandre, og de lange klyngene veier
+   mest i snittet over. Den som handler straks varselet dukker opp, får tallene i de to siste kolonnene:
+
+   | | Alle varsler | Bare det første i hver klynge | Ett om gangen, nytt når svaret er kommet |
+   |---|---:|---:|---:|
+   | Gull, juli 2006–2015 | +3,42 [−0,12, +6,85] | +0,23 [−3,58, +3,82] | +0,27 [−2,56, +3,02] |
+   | Gull, 2016–2021 | +3,95 [−0,19, +8,28] | +0,70 [−4,13, +5,44] | +1,24 [−2,41, +4,58] |
+   | Gull, 2022–juni 2026 | +4,18 [−0,45, +8,83] | +1,32 [−3,84, +5,93] | +1,28 [−2,78, +4,86] |
+   | Ti andre markeder | +1,05 [+0,03, +2,09] | +0,01 [−0,93, +0,93] | +0,13 [−0,71, +0,99] |
+
+   Regnes pauser på opptil ett døgn med i samme klynge, gir det første varselet +0,5 både på gammelt gull og i de ti markedene, og det er heller ikke sikkert. Den som i stedet ser
+   etter til ett fast klokkeslett hver dag, får i snitt omtrent det samme som alle varslene: +3,3 [−0,4, +6,9] på gammelt gull. Men det svinger fra −3,3 til +7,4 etter hvilken time
+   som velges. Svaret avhenger altså av hvordan varslene telles. Hvorfor forskjellen er så stor, er ikke funnet.
+5. **Trender over 20 og 60 handelsdager forklarer det ikke.** Å følge dem på alle stolper gir rundt 0 i de ti markedene. Andre lengder er ikke prøvd her, og grensen på +2 gjelder
+   likevel. Det er heller ikke vist at store døgn er noe eget: Resten av stolpene gir +0,19, og forskjellen er +0,85 [−0,14, +1,88].
+6. **Kjøp og salg er ikke vist å være ulike** i de ti markedene samlet eller i gammelt gull. I de seks markedene som ikke er metaller, er de ulike: Salgene gir +2,07 [+0,23, +3,91]
+   og kjøpene −0,86 [−2,49, +0,73]. Forskjellen er +2,93 [+0,48, +5,32] og kommer mest fra euro og tiårsnoten. Der er altså fortsettelse bare vist etter fall.
+
+### Hvert marked og hver periode
+
+| Marked | Poeng | Kjøp / salg |
+|---|---:|---:|
+| Palladium | +3,25 [+0,74, +5,73] | +4,2 / +2,3 |
+| Platina | +2,46 [+0,15, +4,87] | +3,6 / +1,4 |
+| Sølv | +1,34 [−1,50, +3,97] | +4,0 / −1,4 |
+| Yen | +1,14 [−1,43, +3,49] | +1,1 / +1,2 |
+| Euro | +0,98 [−1,55, +3,43] | −2,4 / +4,0 |
+| Brent-olje | +0,58 [−2,28, +3,17] | −0,6 / +1,5 |
+| WTI-olje | +0,54 [−1,75, +2,86] | −0,5 / +1,4 |
+| Amerikansk tiårsnote | +0,54 [−2,04, +2,99] | −2,6 / +3,5 |
+| S&P 500 | +0,48 [−1,87, +2,86] | −0,3 / +1,1 |
+| Kobber | −0,76 [−3,08, +1,47] | −1,6 / +0,0 |
+
+| Periode | Ti andre markeder | Gull |
+|---|---:|---:|
+| Juli 2006–2009 | – | +3,62 [−1,47, +7,90] |
+| 2010–2015 | +0,83 [−0,77, +2,47] | +3,31 [−1,67, +8,09] |
+| 2016–2021 | +0,94 [−0,89, +2,72] | +3,95 [−0,19, +8,28] |
+| 2022–juni 2026 | +1,47 [−0,28, +3,13] | +4,18 [−0,45, +8,83] |
+
+Gull ligger mellom +3,3 og +4,2 i alle fire periodene, men ingen av dem er sikker alene. Enkeltårene svinger fra −2,4 i 2018 til +15,8 i 2017. De to siste periodene er årene der
+regelen ble funnet, og de teller ikke som prøve.
+
+### Andre måter å velge på, bare vist
+
+| | Ti andre markeder | Gull, juli 2006–2015 |
+|---|---:|---:|
+| De 5 % største | +1,32 [−0,04, +2,61] | +2,25 [−2,23, +6,39] |
+| De 20 % største | +0,62 [−0,15, +1,42] | +1,62 [−1,27, +4,38] |
+| Alle stolper | +0,29 [−0,06, +0,66] | +1,06 [−0,24, +2,36] |
+| De 10 % største, målt i H1-ATR | +1,33 [+0,37, +2,34] | +5,05 [+1,50, +8,36] |
+
+**Målt i H1-ATR ser regelen bedre ut, men det er ikke et bestått krav.** Det var bestemt på forhånd at denne raden ikke avgjør noe, og den er en av fire. Den er heller ikke sikkert
+bedre enn regelen: +1,62 [−0,96, +4,14] på gammelt gull. Med bare det første varselet i hver klynge er den +0,64 [−2,36, +3,52].
+
+### Hvor langt prisen går imot
+
+Gull, i pips, målt på midtprisen uten spread. De tre siste kolonnene gjelder bare varslene som fikk rett, og det vet ingen på forhånd.
+
+| Periode | Avstand til målet, midterste | Imot, midterste | Imot, tre av fire under | Imot, ni av ti under |
+|---|---:|---:|---:|---:|
+| Juli 2006–2015 | 100 | 42 | 72 | 95 |
+| 2016–2021 | 100 | 40 | 71 | 95 |
+| 2022–juni 2026 | 158 | 56 | 110 | 237 |
+| Bare første halvår 2026 | 725 | 250 | 417 | 603 |
+
+- **Mer enn halvveis imot først:** 37, 35 og 31 % av de riktige varslene i de tre første radene. Får prisen bare gå halvveis imot, er regelen ikke sikkert bedre enn flaks i noen av dem.
+- **Varselet kommer sent.** Når det gis, har gull alt gått 251, 227 og 465 pips det siste døgnet, regnet som det midterste i de samme periodene.
+
+### Hva det betyr
+
+- **Regelen er ikke et grunnlag å bygge på.** Størrelsen går foran tabellen, og +1,05 er under +2. Regelen ligger låst i koden slik den er, og justeres ikke på de samme prisene. Det
+  gjelder også varianten målt i H1-ATR.
+- **Etter tabellen i planen skal den følges uendret på nye priser.** Hvordan det skal gjøres, er ikke bestemt og må låses før første varsel leses. Leses punkt 5 som en sum, skal
+  regelen legges bort i stedet.
+- **Nye gullpriser avgjør den ikke på lenge.** Er fordelen virkelig +3,4, tar det rundt ni år før intervallet ligger over 0 i halvparten av tilfellene. Dette er et anslag.
+- **Den samkjørte modellen får ingen sikker støtte herfra.** Den fulgte nesten bare det siste døgnet. Forskjellen mellom regelen og modellen er heller ikke sikker:
+  +0,74 [−2,75, +4,36] fra 2022. Den sammenligningen er til fordel for regelen, som ble funnet på de samme årene.
+
+### Kontrollert
+
+- **Regnet på nytt med egen kode** fra planen og råprisene, uten å se koden først. Svaret var kjent, og prisfilene ble lest med prosjektets egne lesere. Det ga de samme 107 547 og 72 227 varslene, med
+  samme retning, svar og poeng. Alle tallene i `RESULT.json` stemmer.
+- **Rekkefølgen:** Planen lå på GitHub 17.04.30, og kjøringen startet 17.04.37. Kildefilene er de samme som i den låste planen.
+- **Forseglet:** Siste stolpe som avgjorde noe varsel i de to prøvene, er fra 24. juni 2026. Ingen priser fra 1. juli 2026 er lest.
+- **Ikke kontrollert:** Prisene er ikke sammenlignet med OANDA på nytt.
+
+**Gjort etter at svaret var kjent, og ikke med i planen:** det første varselet i hver klynge, ett varsel om gangen, ett fast klokkeslett per dag, andre
+tilfeldige trekninger, andre inndelinger av ukene, punkt 5 regnet som sum, forskjellen mellom kjøp og salg, svaret uten enkelte markeder, sammenligningen med 20 og 60 dager, med resten
+av stolpene, med varianten målt i H1-ATR og med den samkjørte modellen, hvor langt gull alt hadde gått, og anslaget over hvor lang tid nye priser tar. De beskriver svaret og er ikke
+egne prøver.

@@ -238,3 +238,4 @@ uker, det første varselet hver dag, andre inndelinger av ukene og flaks fra kal
   må låses før første varsel leses.
 - **Mulig neste spørsmål:** De 10 % største døgnbevegelsene alene, uten modell, gir +4,2 fra 2022 og +3,9 til +5,6 i 2016–2021, etter hvordan bevegelsen måles. Bare ett av de
   fire intervallene ligger over 0. Dette ble funnet blant flere regler etter at svaret var kjent, og må prøves på priser det ikke er funnet på.
+  **Prøvd samme dag, og regelen holdt ikke:** [LARGE_DAYS_V1](LARGE_DAYS_V1.md).
