@@ -13,7 +13,7 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
    og for 2022–juni 2026. Treffandelen er bare til orientering.
    **Unntak fra 31. desember 2026:** Nå leter vi etter retning uten kostnad og handel. Hvilken vei gull går minst 100 pips, dømmes av
    `gx1/judge/right_way.py`. Det godkjenner ingenting for handel.
-   **Nytt vedtak samme dag:** Letingen etter retning i gullprisen alene er avsluttet. Statsnoten, nyhetskalenderen, klokken og nivåene prøves nå etter spread, i fire epoker.
+   **Nytt vedtak samme dag:** Letingen etter retning i gullprisen alene er avsluttet. Statsnoten, nyhetskalenderen, klokken og nivåene er prøvd etter spread, i fire epoker.
 5. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
 6. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
 
@@ -21,7 +21,12 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Fortsetter de største døgnbevegelsene?** Regelen holdt ikke kravet. Den kommer fra 100-pips-prøven og er prøvd én gang på andre priser. Ti andre markeder ga
+- **Nyest: Leder statsnoten gull, og finnes det en enkel regel som tjener i alle fire epoker?** Begge studiene er kjørt én gang, etter spread og uten gulloppgangen.
+  - Rykk i noten: 0 av 24 forsøk består. Etter 15-minutters rykk går gull i snitt samme vei de neste to timene, +0,059 H1-ATR [+0,018, +0,100], men spreaden koster 0,090:
+    [docs/US10Y_LEAD_V1.md](docs/US10Y_LEAD_V1.md).
+  - Regel-skanneren: **Ingen regel er vist å tjene.** 1 av 22 110 forsøk er et svakt spor, og ingen kom over den strenge grensen. Dommeren `net_move.py` sier også ja til den regelen, men det
+    teller ikke, for den er valgt på de samme årene. Uten den beste handelen er den ikke godkjent. Vårt beste anslag er at den egentlig taper litt: [docs/RULE_MINER_V1.md](docs/RULE_MINER_V1.md).
+- **Fortsetter de største døgnbevegelsene?** Regelen holdt ikke kravet. Den kommer fra 100-pips-prøven og er prøvd én gang på andre priser. Ti andre markeder ga
   +1,05 poeng bedre enn flaks [+0,03, +2,09]. Det er under grensen på +2 i planen, så ingenting bygges på regelen. Gull fra juli 2006 til 2015 ga +3,4 [−0,1, +6,9], og det er ikke
   sikkert. Regnet ut etterpå: Den som handler straks varselet dukker opp, er ikke vist å gjøre det bedre enn flaks:
   [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md).
@@ -34,8 +39,8 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
   De 10 % sikreste varslene fra snittet av de fire gir −0,050 H1-ATR etter spread og uten gulloppgangen for hele perioden, og −0,032 fra 2022.
   De legges bort og justeres ikke på de samme årene: [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 - Feltmodulene og treneren beholdes: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
-- Neste steg er ikke bestemt. Oppskriften for den samkjørte modellen og regelen for store døgnbevegelser er låst og justeres ikke. Etter planen skal regelen
-  følges uendret på nye priser, uten at noe bygges på den. Skal modellen eller regelen følges på priser fra 2027, må måten låses før første varsel leses.
+- Neste steg er ikke bestemt. Signalene fra statsnoten og reglene i skanneren justeres ikke på de samme årene. Oppskriften for den samkjørte modellen og regelen for store døgnbevegelser er låst og justeres ikke. Etter planen skal regelen
+  for store døgnbevegelser følges uendret på nye priser, uten at noe bygges på den. Skal en modell eller regel følges på priser fra 2027, må måten låses før første varsel leses.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 
 ## Koden

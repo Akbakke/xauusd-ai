@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2105 i alt, til og med 31. desember 2026.
+Én linje per kjøringsmappe under kjøringsområdet, 2107 i alt, til og med 31. desember 2026.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1317.
+- **Disk:** slettet 552, store filer slettet 236, står 1319.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -1992,6 +1992,7 @@ versjoner er et bevis på de samme årene.
 | RETENTION_UNUSED_20261101_001 | 2026-11-01 | ny | slettet | Administration, machine care or project review | no result stored | Finished administration |
 | RIDE_THE_MOVE_STUDY_20261226_001 | 2026-12-26 | ny | står | Gå inn i en bevegelse som er i gang, med stopp som følger etter | beste test, 4 t og stopp 2: +0,063 R [−0,012, +0,145] på 1 140 handler | Ingen av fire tester besto |
 | RIDE_THE_MOVE_V2_20261226_001 | 2026-12-26 | ny | står | Gå inn i en bevegelse som er i gang, med stopp som følger etter | beste test, 4 t og stopp 2: +0,063 R [−0,012, +0,145] på 1 140 handler | Ingen av fire tester besto |
+| RULE_MINER_V1_20261231_001 | 2026-12-31 |  | står | Finnes det en enkel regel med statsnoten, klokken og nivåer som tjener i alle fire epoker? 22 110 forsøk | se [RULE_MINER_V1](RULE_MINER_V1.md) | Ett forsøk er godkjent som spor, ingen som sikkert. Regelen er ikke vist å tjene, og regler valgt på tre epoker tapte i den fjerde |
 | SELECTIVE_DIRECTION_V1_20261226_001 | 2026-12-26 | ny | står | Selektiv retningsmodell, versjon 1 | se [NATIVE_M5_SELECTIVE_DIRECTION_V1](NATIVE_M5_SELECTIVE_DIRECTION_V1.md) | Avløst av versjon 2 |
 | SELECTIVE_DIRECTION_V1_LOG_20261226_001 | 2026-12-26 |  | står | Selektiv retningsmodell, versjon 1 | se [NATIVE_M5_SELECTIVE_DIRECTION_V1](NATIVE_M5_SELECTIVE_DIRECTION_V1.md) | Avløst av versjon 2 |
 | SELECTIVE_DIRECTION_V2_20261226_001 | 2026-12-26 |  | står | Selektiv retningsmodell, versjon 2 | se [NATIVE_M5_SELECTIVE_DIRECTION_V2](NATIVE_M5_SELECTIVE_DIRECTION_V2.md) | Besto på brukte år. Ikke lønnsom etter spread |
@@ -2098,6 +2099,7 @@ versjoner er et bevis på de samme årene.
 | UNIFIED_EXIT_RANDOM_ACCESS_V21_ADCE4082_BOOT363 | 2026-09-12 | ny | står | Exit model V21 with full check on new data | 5508 entry rows after 4081 steps: the model chose SHORT on all 5508, no net result stored (FULL_VAL_CPU_V34/rollout/VAL_RESULT.json) | NOTHING LEARNED - one fixed choice, not profitable |
 | UNIFIED_EXIT_RANDOM_ACCESS_V8_CBC95A1B | 2026-09-11 | ny | slettet | September start: unified exit random access v8 cbc95a1b | no result stored | no result stored (control logs and receipts only) |
 | UNIFIED_EXIT_RANDOM_ACCESS_V9_A42B19B9 | 2026-09-11 | ny | slettet | September start: unified exit random access v9 a42b19b9 | no result stored | no result stored (control logs and receipts only) |
+| US10Y_LEAD_V1_20261231_001 | 2026-12-31 |  | står | Tjener rykk i den amerikanske tiårsnoten noe på gull etter spread? 24 forsøk | se [US10Y_LEAD_V1](US10Y_LEAD_V1.md) | Ingen består. Gull følger 15-minutters rykk litt, men fordelen er mindre enn spreaden |
 | V12_EPOCH1_REVIEW_20260923 | 2026-11-17 | ny | står | Review of the older V12 model and many small direction studies: ridge and boosted trees on 1-48 bars, chart patterns, daily and FRED series, break of yesterday's high | Boosted trees and ridge, 1 h ahead, all rows: hit 47.4-51.6 % and -1.8 to -4.4 bps in the last check month (up to 5,509 rows, ENTRY_DIRECTION_WALKFORWARD_20260923/run*/summary.md). Break of yesterday's high with H4 trend up: 299 events of 313,399 rows, +9.56 bps over 4 h vs +3.19 for matched rows, +5.27 after costs (interval -0.51 to +11.04), 50.8 % winners (PDH_H4_STATE_CONTROL_20260924) | STOP decisions for all direction models, the break study is a weak lead, not proven. Some features were later found to be fitted after the test start |
 | WEEKLY_DIRECTION_20260926 | 2026-09-26 | ny | står | Can trees or ridge choose long or short 5, 10 and 20 days ahead (Jun 2023-May 2026, 3 periods)? | 48 cells, 36-144 non-overlapping blocks: the model beats always long in 0 of 3 periods in all 48 cells, example H4 trees 5 days -16.2 bps per block against always long, t -1.3 (h4_3folds/report.json, d1_3folds/report.json) | NOTHING ABOVE ALWAYS LONG |
 | WINDOWS_CHART_128_1_20261227_001 | 2026-12-27 | ny | står | Hvor mange stolper skal nettet se? | se [NATIVE_M5_TEN_YEAR_TRANSFORMER_V1](NATIVE_M5_TEN_YEAR_TRANSFORMER_V1.md) | 64 stolper valgt. De andre lengdene og trærne var like gode innenfor usikkerheten |

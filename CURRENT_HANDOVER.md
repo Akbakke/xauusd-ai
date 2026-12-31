@@ -6,9 +6,25 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 31. desember 2026
 
-**Ny bestilling, låst: statsnoten som ledesignal for gull, og en regel-skanner.** Brukeren avsluttet letingen etter retning i gullprisen alene. To studier kjøres én gang hver, og
-begge planene er låst før noe utfall er lest: [docs/US10Y_LEAD_V1.md](docs/US10Y_LEAD_V1.md) og [docs/RULE_MINER_V1.md](docs/RULE_MINER_V1.md). Koden står i
-`gx1/studies/us10y_lead_v1.py` og `gx1/studies/rule_miner_v1.py`.
+**Statsnoten som ledesignal for gull, og en regel-skanner: begge er kjørt én gang. Ingenting er vist å tjene etter spread.** Brukeren avsluttet letingen etter retning i gullprisen
+alene. Begge planene ble låst i `d12b49e9c` før noe utfall var lest. Alt står i [docs/US10Y_LEAD_V1.md](docs/US10Y_LEAD_V1.md) og [docs/RULE_MINER_V1.md](docs/RULE_MINER_V1.md),
+koden i `gx1/studies/us10y_lead_v1.py` og `gx1/studies/rule_miner_v1.py`, med 46 og 20 tester.
+
+- **Rykk i noten:** 0 av 24 forsøk er `APPROVED`. Best før spread er 15-minutters rykk i London og New York, ut etter to timer: +0,059 H1-ATR [+0,018, +0,100]. Etter spread er det −0,031
+  [−0,073, +0,011]. Rett etter slipp er ingenting vist.
+- **Skanneren:** 1 av 22 110 forsøk er `APPROVED`, 0 er `SURE`. Regelen er `+GOLD_WENT_OTHER_WAY & +SWEPT_PDL`, ut etter en time: 526 handler, +0,110 H1-ATR etter spread. Intervallet
+  [+0,013, +0,208] tar ikke hensyn til at regelen er plukket ut blant mange, og viser ikke at den tjener.
+- **Regelen er et svakt spor.** Den er den beste av 10 500. Uten den beste handelen, eller med rundt 3 cent mer i kostnad per unse, er den ikke godkjent. Vårt beste anslag er at den
+  egentlig taper litt.
+  `net_move.py` slipper den gjennom, men den er valgt på de samme årene, så det teller ikke.
+- **Det generelle funnet:** For regler som peker med noten, er retningen verdt +0,026 H1-ATR før spread, en firedel av det spreaden koster. Det var mest før 2016.
+- Gjort: fire uavhengige agenter før låsingen og fire etterpå. Rykk-studien er bygget på nytt fra planteksten, med samme svar. Skanneren ble først bygget fra teksten alene. Da kom samme regel først,
+  men uten å bli godkjent. Med valgene i koden ble alle forsøkene like.
+- **Testene (1. januar 2027):** Hele pakken i én prosess sto stille i fire timer. CatBoost startet 18 ekstra tråder etter hver trening, selv om det var bedt om å bruke én, og når de 64
+  trådene kjørevakten tillater er brukt opp, krasjer det eller blir stående. Det er rettet i `gx1/gbdt/models.py`, og modellene er like bit for bit.
+  `gx1/scripts/run_tests_v1.py` kjører hver fil i egen prosess, bare så lenge det er plass til trådene, og stopper det som henger. Kommandoen står i [AGENTS.md](AGENTS.md).
+- Skal ikke gjøres: flere betingelser, andre grenser eller andre utganger på de samme årene. Regelen kan følges uendret fra 2027, men med rundt 35 handler i året gir det ikke noe svar på mange år.
+- Neste steg er ikke bestemt. Ingen trening pågår.
 
 **Tidligere samme dag. Fortsetter de største døgnbevegelsene? Regelen er prøvd én gang og holdt ikke.** Brukeren svarte «Ja, prøv den». Planen og kravet ble låst i `89e3ba3b4` før kjøringen.
 Alt står i [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md), koden i `gx1/studies/large_days_v1.py` med 28 tester.

@@ -140,3 +140,65 @@ Fire uavhengige agenter gikk gjennom planen og koden før låsingen, uten å reg
 
 Rettet etter gjennomgangen: Handler kunne åpnes fra 17:00 i de eldste årene, med fire ganger vanlig spread. Regler mot trenden fikk litt gratis fra årssnittet. Taket uten
 spread brukte bare `FLIP`. Tallene ovenfor er målt på nytt etter rettelsene.
+
+## Resultat
+
+Kjørt én gang, 31. desember 2026 kl. 19.10, etter at begge planene var låst i commit `d12b49e9c`. Mappen er `US10Y_LEAD_V1_20261231_001`.
+
+**Ingen av de 24 forsøkene er `APPROVED`.** Rykk i statsnoten er ikke et eget handelssignal på M5 med OANDAs spread. Ingen forsøk tjener i alle fire epokene, og alle taper når
+årene regnes samlet. Tre forsøk er `DIRECTION`: Gull går i snitt den ventede veien, men fordelen er mindre enn spreaden.
+
+Tallene er H1-ATR per handel uten gulloppgangen. Epokene er etter spread.
+
+| Signal | Gruppe | Utgang | Handler | 2011–15 | 2016–21 | 2022–24 | 2025–26 | Alle, etter spread | Alle, før spread | Svar |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `JERK_M5` | `SESSION` | `1H` | 7 627 | −0,062 | −0,085 | −0,098 | −0,047 | −0,077 | +0,015 | – |
+| `JERK_M5` | `SESSION` | `2H` | 7 627 | −0,079 | −0,076 | −0,045 | −0,001 | −0,063 | +0,030 | – |
+| `JERK_M5` | `SESSION` | `BREAKOUT` | 7 627 | −0,085 | −0,111 | −0,070 | −0,029 | −0,087 | +0,029 | – |
+| `JERK_M5` | `EVENT` | `1H` | 776 | +0,079 | −0,177 | −0,006 | −0,113 | −0,062 | +0,053 | – |
+| `JERK_M5` | `EVENT` | `2H` | 776 | +0,113 | −0,262 | −0,180 | −0,047 | −0,121 | −0,007 | – |
+| `JERK_M5` | `EVENT` | `BREAKOUT` | 776 | −0,111 | −0,233 | −0,132 | +0,044 | −0,148 | −0,002 | – |
+| `JERK_M15` | `SESSION` | `1H` | 5 561 | −0,071 | −0,072 | −0,039 | −0,006 | −0,058 | +0,032 | – |
+| `JERK_M15` | `SESSION` | `2H` | 5 561 | −0,024 | −0,070 | +0,011 | +0,014 | −0,031 | +0,059 | `DIRECTION` |
+| `JERK_M15` | `SESSION` | `BREAKOUT` | 5 561 | −0,071 | −0,092 | −0,060 | −0,006 | −0,070 | +0,037 | `DIRECTION` |
+| `JERK_M15` | `EVENT` | `1H` | 702 | +0,023 | −0,125 | −0,011 | −0,287 | −0,075 | +0,038 | – |
+| `JERK_M15` | `EVENT` | `2H` | 702 | +0,173 | −0,209 | −0,216 | −0,098 | −0,098 | +0,014 | – |
+| `JERK_M15` | `EVENT` | `BREAKOUT` | 702 | −0,038 | −0,185 | −0,133 | −0,029 | −0,117 | +0,007 | – |
+| `LEAD_M5` | `SESSION` | `1H` | 7 684 | −0,122 | −0,112 | −0,067 | −0,036 | −0,099 | +0,001 | – |
+| `LEAD_M5` | `SESSION` | `2H` | 7 684 | −0,126 | −0,069 | −0,074 | +0,024 | −0,081 | +0,021 | – |
+| `LEAD_M5` | `SESSION` | `BREAKOUT` | 7 684 | −0,098 | −0,118 | −0,045 | −0,002 | −0,087 | +0,033 | `DIRECTION` |
+| `LEAD_M5` | `EVENT` | `1H` | 302 | −0,228 | −0,311 | −0,104 | −0,291 | −0,237 | −0,119 | for få |
+| `LEAD_M5` | `EVENT` | `2H` | 302 | −0,311 | −0,256 | −0,335 | +0,055 | −0,265 | −0,150 | for få |
+| `LEAD_M5` | `EVENT` | `BREAKOUT` | 302 | −0,080 | −0,191 | +0,023 | −0,085 | −0,099 | +0,000 | for få |
+| `LEAD_M15` | `SESSION` | `1H` | 10 093 | −0,078 | −0,097 | −0,079 | −0,023 | −0,082 | +0,016 | – |
+| `LEAD_M15` | `SESSION` | `2H` | 10 093 | −0,100 | −0,111 | −0,127 | +0,003 | −0,103 | −0,004 | – |
+| `LEAD_M15` | `SESSION` | `BREAKOUT` | 10 093 | −0,099 | −0,111 | −0,062 | −0,052 | −0,092 | +0,022 | – |
+| `LEAD_M15` | `EVENT` | `1H` | 444 | −0,299 | −0,101 | +0,107 | −0,451 | −0,137 | −0,028 | – |
+| `LEAD_M15` | `EVENT` | `2H` | 444 | −0,265 | −0,163 | +0,055 | −0,558 | −0,174 | −0,067 | – |
+| `LEAD_M15` | `EVENT` | `BREAKOUT` | 444 | −0,240 | −0,189 | −0,011 | −0,276 | −0,167 | −0,047 | – |
+
+### Svarene
+
+1. **Gull følger 15-minutters rykk i noten, men for lite.** De neste to timene ga `JERK_M15` i `SESSION` +0,059 [+0,018, +0,100] før spread. Spreaden kostet 0,090, så det ble
+   −0,031 [−0,073, +0,011] igjen. Fordelen dekker altså to tredeler av kostnaden. Med halv spread hadde det blitt +0,014,
+   men usikkerheten går fra omtrent −0,03 til +0,06. Det er altså ikke vist at det tjener med lavere spread heller.
+2. **Det gjelder snittet over alle årene, ikke hver epoke for seg.** Alle fire epokene ligger over 0 før spread, men hvert av de fire intervallene har 0 inni seg.
+3. **Lavere spread de siste årene er ikke vist å være nok.** Fra 2022 kostet spreaden 0,061, og resultatet ble +0,012 [−0,062, +0,087]. Det er ikke til å skille fra null.
+4. **Fordelen er kortvarig.** Åpnes handelen fem minutter senere, forsvinner 40–45 % av fordelen før spread i alle de tre forsøkene.
+5. **Stram stopp og løpende gevinst hjalp ikke.** Utgangen `BREAKOUT` ga mellom −0,167 og −0,070 etter spread. Noe av det den tjener før spread, får også den som handler motsatt vei.
+   For `JERK_M15` er bare 0,022 av 0,037 retning.
+6. **Rett etter slipp er ingenting vist.** Der er det 302–776 handler per signal, og tallene spriker mellom epokene. `LEAD_M5` hadde for få handler til å kunne bestå.
+7. **Den bekreftede renteregelen ga nesten ingenting her.** `LEAD_M15` i `SESSION` ga før spread +0,016 på én time og −0,004 på to. Begge er innenfor det
+   flaks kan gi, og lavere enn de 0,02–0,03 vi ventet. v9 målte noe annet: hvilken av to like grenser gull når først. Vi har ikke undersøkt om det forklarer forskjellen.
+8. **De tre `DIRECTION` er ikke tre funn.** De to med `JERK_M15` er de samme 5 561 handlene med hver sin utgang.
+
+### Kontrollert
+
+- **Regnet på nytt:** En uavhengig agent bygde studien fra planteksten uten å åpne koden. To handler ble først ulike, fordi ventetiden telles i stolper. Med det rettet ble alle
+  33 189 handlene, scorene og svarene like. Takene ble −0,13 til −0,16 med spread
+  og 0,92 til 0,93 uten. Ti tilfeldige handler er fulgt stolpe for stolpe i råprisene.
+- **Teksten var upresis tre steder:** «To timer» mellom handlene er 24 stolper. En stolpe som lukker akkurat 18:00, er ikke med. `1H` og `2H` følger klokken, mens `net_move.py`
+  teller stolper. Ingen av delene endrer et svar.
+- **Ikke kontrollert:** ekte fyllinger og glidning, og om prisene på noten i 2011 og 2012 er laget i ettertid.
+
+Etter planen justeres ikke grensene, lengdene, stoppen eller gruppene på de samme årene.
