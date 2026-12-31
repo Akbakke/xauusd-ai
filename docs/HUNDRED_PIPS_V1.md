@@ -132,3 +132,109 @@ Ingen av dem så hvordan et varsel gjorde det mot et ekte svar.
   mønster ga den +8,4 poeng [+5,1, +11,7] og besto. Disse tallene er fra grensen på tolv måneder. Med tre måneder ble de 0,0 og +8,5.
 - **Testene:** 48 tester. Den første utgaven fanget 62 av 129 innplantede feil. To av resten endret ingenting, og for de andre 65 er det skrevet egne tester. Etter
   rettelsene ble 20 nye feil plantet i den endrede koden, og alle fanges.
+
+## Resultat
+
+Kjørt én gang, 31. desember 2026 kl. 10.38–11.50, etter at planen var låst i commit `47c73198e`. Mappen er `HUNDRED_PIPS_V1_20261231_001`.
+
+**Hovedprøven består, men så vidt.** 96 % av varslene peker samme vei som gull gikk det siste døgnet, og regelen «følg det siste døgnet» gir like mye på de samme
+stolpene. Modellen er altså ikke vist å kunne mer om retningen enn det. Men stolpene er det modellen som har valgt. På alle stolper gir regelen bare +0,7 [−0,7, +2,2].
+Ingen av de fem sideprøvene består, og 2016–2021 støtter ikke svaret.
+
+De 10 % sikreste varslene, i prosentpoeng bedre enn flaks. Intervallene er på 95 %.
+
+| Modell | 2022–juni 2026 | Riktig vei | Kjøp / salg | 2016–2021 |
+|---|---:|---:|---:|---:|
+| **Samkjørt (hovedprøven)** | **+3,4 [+0,2, +6,4]** | 53,4 % | +5,4 / +1,0 | +1,2 [−2,4, +4,7] |
+| Lik vekt | +3,4 [−0,3, +6,9] | 53,3 % | +4,9 / +1,4 | +1,2 [−2,5, +5,0] |
+| Struktur | +2,0 [−2,5, +6,4] | 52,0 % | +3,8 / −0,6 | −1,2 [−5,0, +2,6] |
+| Prisform | +2,4 [−1,6, +6,6] | 52,5 % | +3,1 / +1,6 | +2,7 [−0,3, +5,7] |
+| Trend | +2,5 [−3,0, +7,7] | 53,0 % | +2,3 / +3,0 | −0,4 [−5,4, +4,3] |
+| Regime og makro | +0,0 [−2,3, +2,3] | 50,1 % | +1,6 / −1,4 | +1,6 [−0,5, +3,8] |
+| Alle feltene samlet (kontroll) | +2,7 [−1,4, +6,7] | 52,6 % | +3,4 / +1,7 | +0,9 [−2,6, +4,2] |
+| Bare de tre siste årene | +2,8 [−0,6, +6,0] | 52,6 % | +4,9 / +0,0 | +2,1 [−1,3, +5,3] |
+| Alt siden 2010 | +3,8 [+0,4, +7,0] | 53,6 % | +5,5 / +1,6 | +1,4 [−2,1, +4,8] |
+| `close_model` på de samme stolpene | +3,5 [−0,1, +7,2] | 54,3 % | +4,1 / +1,3 | +0,2 [−4,3, +4,8] |
+
+De fem sideprøvene krever 99 %, og med det er intervallene enda bredere.
+
+### Svarene
+
+1. **Kravet er oppfylt, med nesten ingen margin.** 53,4 % av varslene fikk rett, mot 50,0 % ved flaks. Uten den ene beste uken er det +3,0 [−0,2, +6,0], og uten både den
+   beste og den verste +3,4.
+2. **Retningen er trenden.** På de samme stolpene gir «følg det siste døgnet» +3,5 [+0,4, +6,5], og modellen minus regelen er −0,1 [−0,7, +0,6].
+3. **Det modellen kan ha lagt til, er valget av tidspunkt.** Regelen gir 3,1 poeng mer på stolpene modellen valgte enn på resten [+0,5, +5,7]. Men modellen velger gjerne
+   stolper etter store døgnbevegelser. Mot like store døgnbevegelser ellers i året er forskjellen +2,0 [−0,4, +4,4] og ikke sikker, og i 2016–2021 er den −0,1.
+4. **Nesten alt kommer fra 2025 og første halvår 2026:** +7,9 poeng. 2022–2024 gir +0,7 [−3,6, +4,9]. Året for året: +0,7 i 2022, +3,7 i 2023, −2,2 i 2024,
+   +7,2 i 2025 og +9,3 i 2026. Før det: +3,2 i 2016, +1,3 i 2017, +0,5 i 2018, −2,1 i 2019, +7,1 i 2020 og −2,3 i 2021.
+5. **Salgene er ikke vist å virke.** De gir +1,0 [−4,1, +5,4]. I 2025 og første halvår 2026, der nesten alt kommer fra, ga kjøpene +12,2 og salgene −1,3. Kravet spør bare om
+   snittet er over 0.
+6. **Alltid kjøp fikk rett like ofte.** På de samme stolpene ga det 54,1 %, fordi gull steg. Forskjellen er −0,7 [−4,8, +3,6]. Trekkes flaks fra begge, ligger modellen 0,8 poeng
+   foran [−3,2, +5,1]. Det er heller ikke sikkert.
+7. **Samkjøringen er ikke vist å hjelpe.** Mot lik vekt er den +0,0 [−1,9, +1,9]. Mot kontrollen, de samme tre slagene med alle feltene samlet, er den +0,7 [−1,9, +3,6]. De tolv
+   nye modellene er heller ikke bedre enn den gamle `close_model`: −0,0 [−3,9, +3,7].
+8. **De gamle årene er ikke vist å skade.** Bare de tre siste årene minus alt siden 2010 er −1,1 [−4,5, +2,5]. I 2025, der de tre siste årene er 2022–2024, ga tre år +3,1 og alt
+   siden 2010 +10,6. I første halvår 2026 var det omvendt, +12,4 mot +8,4. Det er ikke avgjort.
+9. **De 5 % sikreste** gir +4,2 [+0,8, +7,4], med +4,6 for kjøp og +3,5 for salg. I 2016–2021 gir de +1,5 [−2,9, +6,0].
+10. **Uten kravet om 2 H1-ATR**, altså nøyaktig 100 pips, er svaret +2,1 [−0,7, +4,8].
+
+### Hvor langt prisen går imot
+
+Den samkjørte modellen, 2022–juni 2026, i pips før prisen når målet. Målt på midtprisen, uten spread. De tre siste kolonnene gjelder bare varslene som fikk rett, og det vet
+ingen på forhånd.
+
+| År | Avstand til målet, midterste av alle varsler | Imot, midterste av de riktige | Imot, tre av fire riktige under | Imot, ni av ti riktige under |
+|---|---:|---:|---:|---:|
+| 2022 | 100 | 40 | 63 | 88 |
+| 2023 | 100 | 32 | 64 | 85 |
+| 2024 | 124 | 37 | 66 | 98 |
+| 2025 | 203 | 64 | 112 | 169 |
+| Første halvår 2026 | 446 | 123 | 230 | 370 |
+| Hele perioden | 125 | 48 | 88 | 145 |
+
+- **Alle varslene, også de som tok feil:** Det midterste gikk 105 pips imot, og 315 i første halvår 2026.
+- **Noe imot er det vanlige.** 49 % av de riktige varslene gikk først minst 50 pips imot, og 20 % minst 100 pips.
+- **Det verste kommer ofte tidlig, men ikke alltid.** Hos halvparten av de riktige varslene kom det innen 1,6 timer, og hos én av fire først etter 5,8 timer eller mer. Halvparten av
+  bevegelsene var ferdige innen 8,4 timer.
+- **Prisen går like langt imot som ved flaks.** Riktige varsler gikk vanligvis 32 % av avstanden imot. Det gjør også en tilfeldig stolpe som får rett samme vei.
+- **Får prisen bare gå halvparten så langt imot,** får 36,7 % rett mot 34,2 % ved flaks. Forskjellen er +2,5 [−0,4, +5,2] og ikke sikker.
+- **Planen sier «opptil rundt 435 pips imot» i 2026.** Det er den midterste avstanden og ikke et tak. Varsler som tok feil, gikk vanligvis 528 pips imot i 2026, og én av ti over 1 070.
+
+### Når bevegelsen kommer
+
+`KNOWS_WHEN` består i begge periodene. Når modellen lover minst 50 % sjanse for at grensen nås innen åtte timer, skjer det i 68 % av tilfellene fra 2022. Men det meste er
+klokken og avstanden, og en enkel tabell over de to ville også holdt løftet (67 %). Modellen skiller litt bedre enn tabellen (0,739 mot 0,713, der 0,5 er gjetting). I 2026 er den svak:
+0,593, og bommen er større enn om den hadde sagt det samme tallet hele tiden. Den sier ingenting om opp eller ned, og retningen ble ikke bedre når den lovet bevegelse.
+
+### Etterprøving
+
+- **Regnestykket stemmer.** ATR, fasit og dommer ble skrevet på nytt, og alle 3 238 tall som ble sammenlignet, er like.
+- **Varslene stemmer.** Den samkjørte modellen ble bygget på nytt for 2022–juni 2026, med prosjektets egne felt. Alle 318 630 stolpene fikk samme svar. Sideprøvene og 2016–2021 er ikke
+  bygget på nytt.
+- **Ingen bruk av framtiden funnet.** Feltene ble like da prisene ble kuttet på 456 tidspunkter i 2025–2026. Da fasiten fra og med 2022, 2025 og 2026 ble laget av omstokkede priser, mens
+  feltene var de samme, ble varslene for de samme årene uendret. Modellen har altså ikke sett svarene på forhånd.
+- **Ren flaks består kravet i 3–6 av 100 tilfeller.** Varslene ble flyttet i tid, fikk tilfeldig fortegn eller ble stokket om. Det er omtrent så sjeldent som et krav på 95 %
+  tilsier, og ikke sjeldnere.
+- **Årene er brukt mange ganger.** Prosjektet har stilt godt over hundre spørsmål til dem før. En tidligere modell besto alle kravene sine på brukte år og fikk så bare 45,5 % rett på nye
+  priser i juli–desember 2026.
+- **Svaret avhenger av hvordan ukene deles.** Nedre grense er +0,2 med blokkene i planen, men mellom −0,5 og +0,8 med andre lengder og startuker. 17 av 28 inndelinger holder
+  seg over 0.
+- **Svaret avhenger av hva flaks er.** Med kalenderåret i stedet for de neste tolv månedene blir det +2,6 [−0,5, +5,6]. Planen forklarer hvorfor vi ikke bruker det.
+- **32 448 varsler er få hendelser.** De er verdt omtrent 1 000 uavhengige kast. Bare det første varselet hver dag gir +5,0 [+1,5, +8,7], og det taler for modellen. Bare det første i hver
+  rekke av varsler gir +0,8 [−2,7, +4,4], og det taler imot.
+
+**Gjort etter at svaret var kjent, og ikke med i planen:** sammenligningen med det siste døgnet, delingen i 2022–2024 og 2025–2026, intervallet for salgene alene, svaret uten enkelte
+uker, det første varselet hver dag, andre inndelinger av ukene og flaks fra kalenderåret. De beskriver svaret og er ikke egne prøver.
+
+### Hva det betyr
+
+- **Det er et spor, ikke et bevis.** På stolpene modellen valgte, fortsatte gull oftere samme vei som det siste døgnet, særlig oppover og særlig fra 2025. Ingenting er godkjent for handel.
+- **Oppskriften låses slik den er.** Felt, innstillinger og nivå justeres ikke på de samme årene, og planen kjøres ikke på nytt. De trente modellene er ikke lagret. De lages på nytt med
+  den låste koden når oppskriften skal følges.
+- **Nye priser gir svar sakte.** Er modellen i virkeligheten 3,4 poeng bedre enn flaks, tar det rundt fire år med nye priser før den består i halvparten av tilfellene. Er den
+  8 poeng bedre, som i 2025 og 2026, tar det under ett år. Dette er et anslag.
+- **Ikke bestemt:** Oppfølgingen kan ikke starte uendret 1. januar 2027. Oppskriften trenger høsten 2026, som er forseglet: Feltene ser opptil fire måneder bakover, grensen for de 10 %
+  sikreste bruker varslene fra de tre siste månedene, og modellene trenes på nytt hvert år på alt som kom før. Regel 1 og koden stopper i dag også prisene fra 2027. Hvordan den skal følges,
+  må låses før første varsel leses.
+- **Mulig neste spørsmål:** De 10 % største døgnbevegelsene alene, uten modell, gir +4,2 fra 2022 og +3,9 til +5,6 i 2016–2021, etter hvordan bevegelsen måles. Bare ett av de
+  fire intervallene ligger over 0. Dette ble funnet blant flere regler etter at svaret var kjent, og må prøves på priser det ikke er funnet på.

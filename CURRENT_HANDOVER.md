@@ -6,7 +6,21 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 31. desember 2026
 
-**De fire fagfelt-modellene er trent og målt én gang. Ingen besto.** Planen og kravet ble låst i `306373402` før treningen. Alt står i
+**Ny bestilling: retning først, uten kostnad og handel.** Brukeren vil vite hvilken vei gull går minst 100 pips, med modeller som tunes hver for seg og så
+samkjøres. Planen og kravet ble låst i `47c73198e` før kjøringen. Alt står i [docs/HUNDRED_PIPS_V1.md](docs/HUNDRED_PIPS_V1.md).
+
+- **Hovedprøven består så vidt:** 53,4 % riktige fra 2022 til juni 2026, +3,4 poeng mot flaks [+0,2, +6,4]. Ingen av de fem sideprøvene består, og 2016–2021
+  gir +1,2 [−2,4, +4,7].
+- **Varslene følger trenden:** 96 % går samme vei som gull gikk det siste døgnet, og den regelen gir +3,5 på stolpene modellen valgte. På alle stolper gir den bare
+  +0,7 [−0,7, +2,2]. 2025 og 2026 gir nesten alt. Salgene er ikke vist å virke.
+- **Imot først:** De riktige varslene gikk vanligvis 48 pips imot, og 123 i 2026.
+- Nytt i koden: `gx1/labels/hundred_pips.py`, `gx1/judge/right_way.py` og `gx1/models/hundred_pips.py`, med 48 tester.
+- Gjort: fire uavhengige kontroller. Regnestykket er laget på nytt med egen kode. Det er også varslene fra den samkjørte modellen for 2022–juni 2026, men med prosjektets egne felt.
+  Sideprøvene og varslene for 2016–2021 er ikke bygget på nytt. Ingen bruk av framtiden er funnet.
+- Skal ikke gjøres: justere felt, innstillinger eller nivå på de samme årene, eller kjøre planen på nytt.
+- Oppskriften er låst. Hvordan den skal følges på priser fra 2027, må låses før første varsel leses. Ellers er neste steg ikke bestemt. Ingen trening pågår.
+
+**Tidligere samme dag. De fire fagfelt-modellene er trent og målt én gang. Ingen besto.** Planen og kravet ble låst i `306373402` før treningen. Alt står i
 [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 
 - Fire timers horisont, de 10 % sikreste, i H1-ATR etter spread og uten gulloppgangen: Snittet av de fire ga −0,050 [−0,102, +0,000] for 2016–juni 2026 og
@@ -14,7 +28,6 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - Den femte modellen, som lærer hvem den skal høre på, ble ikke bedre. Oppdelingen er ikke vist å hjelpe mot én modell med de samme 59 feltene.
 - Gjort: tre uavhengige kontroller. Alle 450 treningene ble gjentatt med egen kode og ga de samme varslene.
 - Skal ikke gjøres: justere felt, filter, vekter eller nivå på de samme årene, eller kjøre planen på nytt.
-- Neste steg er ikke bestemt. Ingen trening pågår.
 
 ## Status 30. desember 2026
 

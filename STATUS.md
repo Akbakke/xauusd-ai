@@ -20,11 +20,16 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
+- **Nyest: Hvilken vei går gull minst 100 pips?** Tolv modeller fra fire fagfelt er tunet hver for seg, samkjørt og målt én gang. De 10 % sikreste
+  varslene fikk rett i 53,4 % av tilfellene fra 2022, 3,4 poeng bedre enn flaks [+0,2, +6,4]. Kravet er bestått, men så vidt. 96 % av varslene peker samme vei
+  som gull gikk det siste døgnet, og modellen er ikke vist å kunne mer om retningen enn det. Det meste kommer fra 2025 og 2026, og 2016–2021 støtter det ikke. Et spor på
+  brukte år, ikke et bevis:
+  [docs/HUNDRED_PIPS_V1.md](docs/HUNDRED_PIPS_V1.md).
 - De fire fagfelt-modellene (struktur, prisform, trend, regime og makro) er trent og målt én gang, med fire timers horisont, og ingen besto.
   De 10 % sikreste varslene fra snittet av de fire gir −0,050 H1-ATR etter spread og uten gulloppgangen for hele perioden, og −0,032 fra 2022.
   De legges bort og justeres ikke på de samme årene: [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 - Feltmodulene og treneren beholdes: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
-- Neste steg er ikke bestemt.
+- Neste steg er ikke bestemt. Oppskriften for den samkjørte modellen er låst og justeres ikke. Hvordan den skal følges på priser fra 2027, må låses før første varsel leses.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 
 ## Koden
