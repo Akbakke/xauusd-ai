@@ -6,7 +6,11 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 31. desember 2026
 
-**Ny bestilling: retning først, uten kostnad og handel.** Brukeren vil vite hvilken vei gull går minst 100 pips, med modeller som tunes hver for seg og så
+**Neste prøve er låst: Fortsetter de største døgnbevegelsene?** Brukeren svarte «Ja, prøv den». Én regel uten modell prøves én gang på ti andre markeder fra 2010 og på gull
+fra juli 2006 til 2015. Planen og kravet står i [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md), koden i `gx1/studies/large_days_v1.py`. Ingen har sett hva regelen gir på
+disse prisene.
+
+**Tidligere samme dag. Ny bestilling: retning først, uten kostnad og handel.** Brukeren vil vite hvilken vei gull går minst 100 pips, med modeller som tunes hver for seg og så
 samkjøres. Planen og kravet ble låst i `47c73198e` før kjøringen. Alt står i [docs/HUNDRED_PIPS_V1.md](docs/HUNDRED_PIPS_V1.md).
 
 - **Hovedprøven består så vidt:** 53,4 % riktige fra 2022 til juni 2026, +3,4 poeng mot flaks [+0,2, +6,4]. Ingen av de fem sideprøvene består, og 2016–2021
