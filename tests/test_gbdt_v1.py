@@ -179,6 +179,37 @@ def test_each_worker_keeps_to_one_core_and_a_few_threads():
     assert all(threads <= 3 and len(cores) == 1 for threads, cores in got)
 
 
+def test_catboost_starts_no_threads_of_its_own_and_the_model_is_the_same():
+    """It once started 18 after every fit, and hung when the guarded runner had no threads left."""
+    catboost = pytest.importorskip("catboost")
+    from threading import Event, Thread
+
+    from gx1.models import hundred_pips
+
+    learn, tune, cfg = sample(3000, 1), sample(1000, 2), Config()
+    most, stop = [0], Event()
+
+    def look():
+        while not stop.is_set():
+            most[0] = max(most[0], len(os.listdir("/proc/self/task")))
+
+    eye = Thread(target=look)
+    eye.start()
+    before = len(os.listdir("/proc/self/task"))
+    try:
+        for _ in range(3):
+            m = Trees("CATBOOST", cfg).fit(*learn, *tune)
+            m.shap(tune[0])
+            hundred_pips.scores("CATBOOST", dict(learning_rate=0.05, depth=3), learn[0], learn[1] - 0.5, [tune[0]])
+    finally:
+        stop.set()
+        eye.join()
+    assert most[0] <= before + 1
+    free = catboost.CatBoostClassifier(**cfg.catboost, random_seed=cfg.seed, thread_count=1, verbose=False, allow_writing_files=False)
+    free.fit(catboost.Pool(learn[0], learn[1], weight=learn[2]), eval_set=catboost.Pool(tune[0], tune[1], weight=tune[2]), early_stopping_rounds=cfg.patience)
+    np.testing.assert_array_equal(m.score(tune[0]), free.predict(tune[0], prediction_type="RawFormulaVal"))
+
+
 def test_a_model_that_was_wrong_gives_no_calls_and_a_rising_quarter_gives_no_belief_in_up():
     rng = np.random.default_rng(1)
     score = rng.normal(size=4000)

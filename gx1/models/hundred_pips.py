@@ -42,7 +42,7 @@ import pandas as pd
 from gx1.data import SEALED_FROM, checked, need
 from gx1.features import connected, new_york
 from gx1.gbdt import data, pipeline
-from gx1.gbdt.models import Ranks, Trees  # Trees also makes CatBoost importable
+from gx1.gbdt.models import Ranks, Trees, one_thread  # Trees also makes CatBoost importable
 from gx1.judge import net_move, right_way
 from gx1.labels import hundred_pips as label
 from gx1.models.four_experts import baseline, called
@@ -109,7 +109,7 @@ def scores(kind, how, x, y, asked):
         return [[model.booster_.predict(a, num_iteration=k, num_threads=1) for a in asked] for k in TREES]
     import catboost
 
-    model = catboost.CatBoostRegressor(loss_function="RMSE", iterations=TREES[-1], bootstrap_type="Bernoulli", border_count=63, random_seed=7, thread_count=1, verbose=False, allow_writing_files=False, **how).fit(catboost.Pool(x, y))
+    model = one_thread(catboost.CatBoostRegressor(loss_function="RMSE", iterations=TREES[-1], bootstrap_type="Bernoulli", border_count=63, random_seed=7, thread_count=1, verbose=False, allow_writing_files=False, **how)).fit(catboost.Pool(x, y, thread_count=1))
     return [[model.predict(a, prediction_type="RawFormulaVal", ntree_end=k, thread_count=1) for a in asked] for k in TREES]
 
 

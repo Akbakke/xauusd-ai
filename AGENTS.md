@@ -72,6 +72,8 @@ Claude og Codex. En teknisk PASS er ikke bedre handelsbeslutninger eller profitt
   test- og eierskapskontroll. Git er gjenopprettingskilden, ikke nye historikkmapper.
 - Oppdater overlevering i samme bølge som koden. Avslutt med fokuserte tester,
   syntaks, stale-path-scan, git diff --check og ærlige ubeviste grenser.
+- Hele testpakken kjøres bare slik, på rundt fem minutter: `scripts/gx1_capped_run.sh --class producer --mem 16G -- .venv/bin/python -m gx1.scripts.run_tests_v1`.
+  Aldri alt i én pytest-prosess: Da kan de 64 trådene ta slutt, og CatBoost kan bli stående for alltid.
 - Stående brukerautorisasjon fra 17.09.2026 tillater push av ferdig kode,
   dokumentasjon, interne artefaktstier og aggregerte bevis til Akbakke/xauusd-ai,
   work/gx1-current. Aldri rådata, vekter eller hemmeligheter; aldri force-push

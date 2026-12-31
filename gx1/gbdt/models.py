@@ -1,5 +1,6 @@
 """LightGBM and CatBoost with small trees and strong brakes, put on the same scale before they are joined."""
 
+from functools import partial
 from pathlib import Path
 import sys
 
@@ -10,6 +11,13 @@ from scipy.special import expit
 CATBOOST = Path("/home/andre2/pylibs/catboost")  # version 1.2.10, kept apart from the project environment and searched last
 if CATBOOST.is_dir() and str(CATBOOST) not in sys.path:
     sys.path.append(str(CATBOOST))
+
+
+def one_thread(model):
+    """After every fit CatBoost works out how much each field matters, on all cores, whatever number of threads the model was given. The guarded
+    runner allows 64 threads in all, and when none are left CatBoost crashes or waits for ever. The fitted model is the same."""
+    model.get_feature_importance = partial(model.get_feature_importance, thread_count=1)
+    return model
 
 
 class Trees:
@@ -31,8 +39,9 @@ class Trees:
             import catboost
 
             made, how = (catboost.CatBoostRegressor, dict(self.cfg.catboost, loss_function="RMSE")) if self.cfg.target == "MOVE" else (catboost.CatBoostClassifier, self.cfg.catboost)
-            self.model = made(**how, random_seed=self.cfg.seed, thread_count=1, verbose=False, allow_writing_files=False)
-            self.model.fit(catboost.Pool(x, y, weight=w), eval_set=catboost.Pool(x_tune, y_tune, weight=w_tune), early_stopping_rounds=self.cfg.patience)
+            self.model = one_thread(made(**how, random_seed=self.cfg.seed, thread_count=1, verbose=False, allow_writing_files=False))
+            learn, tune = catboost.Pool(x, y, weight=w, thread_count=1), catboost.Pool(x_tune, y_tune, weight=w_tune, thread_count=1)
+            self.model.fit(learn, eval_set=tune, early_stopping_rounds=self.cfg.patience)
             self.rounds = self.model.tree_count_
         return self
 
@@ -46,7 +55,7 @@ class Trees:
             return self.model.booster_.predict(x, pred_contrib=True, num_iteration=self.rounds, num_threads=1)[:, :-1]
         import catboost
 
-        return self.model.get_feature_importance(catboost.Pool(x), type="ShapValues", thread_count=1)[:, :-1]
+        return self.model.get_feature_importance(catboost.Pool(x, thread_count=1), type="ShapValues", thread_count=1)[:, :-1]
 
 
 class Ranks:
