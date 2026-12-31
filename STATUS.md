@@ -13,6 +13,7 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
    og for 2022–juni 2026. Treffandelen er bare til orientering.
    **Unntak fra 31. desember 2026:** Nå leter vi etter retning uten kostnad og handel. Hvilken vei gull går minst 100 pips, dømmes av
    `gx1/judge/right_way.py`. Det godkjenner ingenting for handel.
+   **Nytt vedtak samme dag:** Letingen etter retning i gullprisen alene er avsluttet. Statsnoten, nyhetskalenderen, klokken og nivåene prøves nå etter spread, i fire epoker.
 5. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
 6. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
 

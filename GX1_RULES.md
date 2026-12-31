@@ -34,11 +34,14 @@ Brukerens vedtak. De gjelder foran alt eldre i denne filen.
    vi venter. Det spørsmålet dømmes av `gx1/judge/right_way.py`. Et bestått krav der er et spor på brukte år, ikke bevis, og godkjenner ingen
    modell for handel. Dommeren krever bare 2022–juni 2026 og viser 2016–2021 ved siden av. Det er agentens valg, ikke brukerens, og mildere enn kravet
    ovenfor. Når handel skal prøves, gjelder `net_move.py` igjen. Avstanden er det største av 10 dollar og 2 H1-ATR, så punkt 3 gjelder fortsatt.
+   **Nytt vedtak 31.12.2026:** Letingen etter retning i gullprisen alene er avsluttet. Nå prøves statsnoten (`USB10Y_USD`) sammen med nyhetskalenderen, klokken og
+   nivåene, målt etter spread og uten gulloppgangen i fire epoker fra desember 2011 til juni 2026. Kravene står i `docs/US10Y_LEAD_V1.md` og `docs/RULE_MINER_V1.md`. Et bestått krav der er et
+   spor på brukte år og godkjenner ingen modell eller regel for handel.
 6. Gullpriser, statsnoten og nyhetskalenderen leses gjennom `gx1/data/`. Der kontrolleres SHA-256, og lesing fra 1. juli 2026 stoppes.
    Eldre verktøy som får filen eller sluttdatoen utenfra, går gjennom `checked.before_seal` eller `until` og stopper der de også.
    Daglige filer som ble hentet hele i oktober 2026 (amerikanske renter, VIX, dollarindeks, gullfond og COT), kuttes på dato før
    verdiene brukes.
-7. Ingen kode i `gx1/` importerer fra `gx1/studies/`. `tests/test_import_rules_v1.py` stopper det, også i commit-sjekken.
+7. Ingen kode i `gx1/` importerer fra `gx1/studies/`. Studiene kan bruke hverandre. `tests/test_import_rules_v1.py` stopper det, også i commit-sjekken.
 8. De fire modellene ser bare feltene i `gx1/features/connected.py`. Et manglende nivå er tomt, aldri 0.
    I `gx1/models/hundred_pips.py` får trenden også `ret1380` og `ret5520`, gullets egen bevegelse over 5 og 20 døgn.
 

@@ -6,7 +6,11 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 31. desember 2026
 
-**Fortsetter de største døgnbevegelsene? Regelen er prøvd én gang og holdt ikke.** Brukeren svarte «Ja, prøv den». Planen og kravet ble låst i `89e3ba3b4` før kjøringen.
+**Ny bestilling, låst: statsnoten som ledesignal for gull, og en regel-skanner.** Brukeren avsluttet letingen etter retning i gullprisen alene. To studier kjøres én gang hver, og
+begge planene er låst før noe utfall er lest: [docs/US10Y_LEAD_V1.md](docs/US10Y_LEAD_V1.md) og [docs/RULE_MINER_V1.md](docs/RULE_MINER_V1.md). Koden står i
+`gx1/studies/us10y_lead_v1.py` og `gx1/studies/rule_miner_v1.py`.
+
+**Tidligere samme dag. Fortsetter de største døgnbevegelsene? Regelen er prøvd én gang og holdt ikke.** Brukeren svarte «Ja, prøv den». Planen og kravet ble låst i `89e3ba3b4` før kjøringen.
 Alt står i [docs/LARGE_DAYS_V1.md](docs/LARGE_DAYS_V1.md), koden i `gx1/studies/large_days_v1.py` med 28 tester.
 
 - **Ti andre markeder, 2010–juni 2026:** +1,05 poeng bedre enn flaks [+0,03, +2,09]. Består så vidt, men under grensen på +2, så ingenting bygges på det.
