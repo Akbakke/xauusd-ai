@@ -19,7 +19,9 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - `gx1/data/` – gullbåndet fra 2006 uten døde helgestolper, statsnoten, euro og nyhetskalenderen. Alt leses med SHA-256 og stopper ved
   1. juli 2026.
 - `gx1/labels/net_move.py` – bevegelsen fra neste stolpes åpning til en senere slutt, i H1-ATR, og hva spreaden koster.
-- `gx1/judge/net_move.py` – den eneste dommeren. Dommer i eldre verktøy og studier svarer bare på egne spørsmål. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
+- `gx1/labels/hundred_pips.py` – hvilken vei prisen går minst 100 pips først, og hvor langt den går imot før det.
+- `gx1/judge/right_way.py` – dommeren for retning på slike bevegelser. Den godkjenner ingenting for handel.
+- `gx1/judge/net_move.py` – den eneste dommeren for handel. Dommer i eldre verktøy og studier svarer bare på egne spørsmål. `gx1/gbdt/evaluate.py` har `auc` og trekkingen av uker.
 - `gx1/features/new_york.py` – klokke, handelsdag og gårsdagens topp og bunn i New York-tid.
 
 ## De fire feltmodulene
@@ -29,6 +31,8 @@ godkjent for kjøring. Kart over alt som er arkivert, finnes i samme fil i tagge
 - Beskrevet i [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
 - `gx1/models/four_experts.py` – de fire modellene, én per modul, og hvordan svarene legges sammen. Plan, krav og resultat står i
   [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
+- `gx1/models/hundred_pips.py` – de fire fagfeltene med logistisk regresjon, LightGBM og CatBoost, der hver modell tunes på årene før og så samkjøres.
+  Den spør hvilken vei gull går minst 100 pips. Plan, krav og resultat står i [docs/HUNDRED_PIPS_V1.md](docs/HUNDRED_PIPS_V1.md).
 
 ## Mappene
 

@@ -11,6 +11,8 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 3. **Bevegelse og kostnad måles i rullerende H1-ATR**, regnet bare av stolper som var lukket.
 4. **Bare én dommer:** `gx1/judge/net_move.py`. Snittbevegelse etter spread og uten gulloppgangen, sikkert over 0 både for 2016–juni 2026
    og for 2022–juni 2026. Treffandelen er bare til orientering.
+   **Unntak fra 31. desember 2026:** Nå leter vi etter retning uten kostnad og handel. Hvilken vei gull går minst 100 pips, dømmes av
+   `gx1/judge/right_way.py`. Det godkjenner ingenting for handel.
 5. Aldri M1 til retning. Ingen ordre, paper eller live. Rådata og vekter pushes aldri.
 6. År vi har sett på før, er ikke bevis. Bare urørte priser er det.
 

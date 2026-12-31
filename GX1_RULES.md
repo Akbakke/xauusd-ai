@@ -30,12 +30,17 @@ Brukerens vedtak. De gjelder foran alt eldre i denne filen.
    Begge periodene må være hele, med varsler i alle år som veier minst 30 uker både før og fra 2022.
    Treffandelen vises ved siden av og avgjør ingenting. Enhver annen dom i koden, som `HOLDS`, `HELPS` og `PASSED`
    i eldre verktøy og studier, svarer bare på sitt eget spørsmål og gjør ingen modell godkjent.
+   **Tillegg 31.12.2026, brukerens vedtak:** Nå skal vi finne retning først, uten kostnad og handel: hvor gull går minst 100 pips i den retningen
+   vi venter. Det spørsmålet dømmes av `gx1/judge/right_way.py`. Et bestått krav der er et spor på brukte år, ikke bevis, og godkjenner ingen
+   modell for handel. Dommeren krever bare 2022–juni 2026 og viser 2016–2021 ved siden av. Det er agentens valg, ikke brukerens, og mildere enn kravet
+   ovenfor. Når handel skal prøves, gjelder `net_move.py` igjen. Avstanden er det største av 10 dollar og 2 H1-ATR, så punkt 3 gjelder fortsatt.
 6. Gullpriser, statsnoten og nyhetskalenderen leses gjennom `gx1/data/`. Der kontrolleres SHA-256, og lesing fra 1. juli 2026 stoppes.
    Eldre verktøy som får filen eller sluttdatoen utenfra, går gjennom `checked.before_seal` eller `until` og stopper der de også.
    Daglige filer som ble hentet hele i oktober 2026 (amerikanske renter, VIX, dollarindeks, gullfond og COT), kuttes på dato før
    verdiene brukes.
 7. Ingen kode i `gx1/` importerer fra `gx1/studies/`. `tests/test_import_rules_v1.py` stopper det, også i commit-sjekken.
 8. De fire modellene ser bare feltene i `gx1/features/connected.py`. Et manglende nivå er tomt, aldri 0.
+   I `gx1/models/hundred_pips.py` får trenden også `ret1380` og `ret5520`, gullets egen bevegelse over 5 og 20 døgn.
 
 Eldre tekst nedenfor viser til den arkiverte NEXT_RUN_POLICY.json. Den ligger i git-taggen `archive/full-codebase-before-cleanup-20261230` og gir
 ingen adgang til nye kjøringer.
