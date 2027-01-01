@@ -15,6 +15,7 @@ BEGAN = time.time()
 GX1 = Path("/home/andre2/GX1_DATA")
 NATIVE, RESEARCH = GX1 / "data/native_xau", GX1 / "research"
 NOTES_OLD, OUTSIDE = RESEARCH / "OANDA_NOTES_M5_2011_2015", RESEARCH / "OANDA_OUTSIDE_M5_2015_2026H1"
+YEN_OLD = RESEARCH / "OANDA_USDJPY_M5_2005_2015"  # with dead weekend bars. `outside.yen` takes them out
 PANEL = RESEARCH / "OANDA_PANEL_DAILY_20261011"  # hourly bars of eleven markets
 CALENDAR = RESEARCH / "macro_calendar_20261228/events.csv"
 FRED = RESEARCH / "cross_asset_fred_20260924/raw"  # daily, fetched whole in September 2026. `outside.daily` cuts them by date
@@ -29,6 +30,7 @@ SHA = {
     GOLD_MINUTES / "MANIFEST.json": "138d2f0819d08086d05c3de2a510279b563e7a269e4600b87332926a35017e39",
     EURO / "MANIFEST.json": "9a6129fcc538182e0ab5af3fb3573bcec0185780781763dbe719a316a83720cf",
     NOTES_OLD / "USB10Y_USD_M5.parquet": "a73d77f0b2ce12a09e0267f7c31f0c7b5cdd15bd1367e9bb923a5267ebd32b37",
+    YEN_OLD / "USD_JPY_M5.parquet": "ff2fbf39f8310b4996b564c060e06d06ffcddecbca7dd2a98da4f8957652280f",
     OUTSIDE / "USB10Y_USD_M5.parquet": "b8c98a151ebb8ca930db1e1c65daba87c185d2a21d8d0a2a4e93c8694041e32d",
     OUTSIDE / "GBP_USD_M5.parquet": "561cb2d397df9dc5676e6f37e4fbc1ee2511003821246ac5b947fc0601fc159b",
     OUTSIDE / "USD_CAD_M5.parquet": "558ae452b4875caeb5b8d062a4a31ae024e4bf8ae662e95f6d59dbdab8939816",

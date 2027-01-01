@@ -44,11 +44,11 @@ def test_every_reader_of_an_outside_file_goes_through_the_check(monkeypatch):
 
     seen, bars = [], pd.DataFrame(dict(time=[], close=[]))
     monkeypatch.setattr(checked, "raw", lambda path, sha=None: seen.append((path, sha or checked.SHA.get(path))) or (_ for _ in ()).throw(ValueError("stopped")))
-    for read in (lambda: leads.outside("USB10Y_USD"), lambda: leads.outside("XAG_USD"), leads.euro, lambda: rate_agreement.notes("2026-07-01"), macro.calendar, outside.events, gold.load,
+    for read in (lambda: leads.outside("USB10Y_USD"), lambda: leads.outside("XAG_USD"), leads.euro, lambda: rate_agreement.notes("2026-07-01"), macro.calendar, outside.events, outside.yen, gold.load,
                  lambda: outside_markets_v1.load("USB10Y_USD"), lambda: market_panel_v1.load("USB10Y_USD"), lambda: data.others(bars)):
         with pytest.raises(ValueError, match="stopped"):
             read()
-    assert len(seen) == 10 and all(sha for _, sha in seen)
+    assert len(seen) == 11 and all(sha for _, sha in seen)
 
 
 def test_nothing_reads_an_outside_folder_behind_the_check():
@@ -112,6 +112,19 @@ def test_the_outside_files():
     assert e.release_utc[(e.event == "fomc") & (e.release_utc.dt.year == 2013)].iloc[0] == pd.Timestamp("2013-01-30 19:15", tz="UTC")
     by_month = e.groupby(["event", e.release_utc.dt.strftime("%Y-%m")]).size().unstack(0)
     assert set(by_month.index[by_month.retail > 1]) == {"2019-04", "2026-04"} and set(by_month.index[by_month.gdp > 1]) == {"2013-12", "2026-04"}  # moved by shutdowns
+
+
+@HERE
+def test_the_two_yen_files_join_without_overlap_and_without_weekends():
+    """The old file ends with the bar that the new one goes on from. 2026 has a close at the end of nearly every gold bar, and so has 2012."""
+    yen = outside.yen()
+    opened = (yen.index - outside.FIVE).tz_convert("America/New_York")
+    minute = opened.dayofweek * 1440 + opened.hour * 60 + opened.minute
+    assert yen.index.is_unique and yen.index.is_monotonic_increasing and np.isfinite(yen).all() and yen.index[0] < pd.Timestamp("2005-01-04", tz="UTC") and yen.index[-1] <= SEALED_FROM
+    assert not ((minute >= 4 * 1440 + 17 * 60) & (minute < 6 * 1440 + 17 * 60)).any() and (minute == 6 * 1440 + 17 * 60).sum() > 800
+    seam = pd.Timestamp("2015-10-01", tz="UTC")
+    assert {seam, seam + outside.FIVE} <= set(yen.index) and abs(yen[seam + outside.FIVE] - yen[seam]) < 0.002
+    pd.testing.assert_series_equal(yen[yen.index > "2026-06-01"], outside.five_minute("USD_JPY")[lambda s: s.index > "2026-06-01"])
 
 
 @HERE

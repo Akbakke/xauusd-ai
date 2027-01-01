@@ -39,6 +39,8 @@ def _log_close(d, name):
 def seen(series, ends, oldest):
     """The newest value known at each of the times `ends`. Missing when it is older than `oldest`."""
     ends, known = (pd.DatetimeIndex(x).as_unit("ns").asi8 for x in (ends, series.index))
+    if not len(known):
+        return np.full(len(ends), np.nan)
     at = np.searchsorted(known, ends, side="right") - 1
     ok = (at >= 0) & (ends - known[np.maximum(at, 0)] <= pd.Timedelta(oldest).value)
     return np.where(ok, series.to_numpy()[np.maximum(at, 0)], np.nan)
@@ -55,6 +57,15 @@ def notes(end=SEALED_FROM):
     both = pd.concat([old, five_minute("USB10Y_USD")])
     need(both.index.is_unique and both.index.is_monotonic_increasing, "NOTE_TIMES")
     return both[both.index <= until(end)]
+
+
+def yen():
+    """USDJPY since January 2005: two files in one row, by the end of the bar, without the dead bars that opened between Friday and Sunday 17:00 in New York."""
+    both = pd.concat([_log_close(checked.table(checked.YEN_OLD / "USD_JPY_M5.parquet", ("time", "close")), "USD_JPY"), five_minute("USD_JPY")])
+    need(both.index.is_unique and both.index.is_monotonic_increasing, "YEN_TIMES")
+    opened = (both.index - FIVE).tz_convert("America/New_York")
+    day, hour = opened.dayofweek, opened.hour
+    return both[~((day == 5) | ((day == 4) & (hour >= 17)) | ((day == 6) & (hour < 17)))]
 
 
 def euro(first=2015):
