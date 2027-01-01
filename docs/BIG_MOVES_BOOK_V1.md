@@ -136,3 +136,131 @@ bash scripts/gx1_capped_run.sh --class producer --mem 16G -- .venv/bin/python -m
 
 Med `--coins` velger en mynt om hver gullstolpe og handlene i den gikk opp eller ned. Målingen med `--out` kjøres én gang. Koden er `gx1/studies/big_moves_book_v1.py` og
 `gx1/studies/big_moves_book_state_v1.py`, med tester i `tests/test_big_moves_book_v1.py` og `tests/test_big_moves_book_by_hand_v1.py`.
+
+## Resultatet, 1. januar 2027
+
+Kjørt én gang fra `290bcbda4`. Mappen er `/home/andre2/GX1_RUNS/BIG_MOVES_BOOK_V1_20270101_001`. Fire tall med skråstrek er alltid mai–des. 2024 / jan.–juni 2025 / juli–des. 2025 / jan.–juni 2026. Alt ligger i to år med sterk oppgang i gull.
+
+**Kort sagt:**
+
+1. **Ikke ett tegn fra ordreboken er stabilt.** 0 av 648 felt, 0 av 352 tegn og 0 av 21 512 kombinasjoner er det. Små trær som får hele boken på én gang, finner en retning i de store bevegelsene, men ikke mer enn prisen alene gir.
+   **Boken legger ikke til noe vi kan vise.**
+2. **Point of control trekker ikke og vender ikke.** Store bevegelser starter omtrent like ofte der som ellers, og de går ikke oftere den ene veien.
+3. **Gårsdagens topp brytes oftere enn den holder.** Kommer gull opp til den og det blir stort, går det videre opp i 63 % målt i futures og 68 % målt i spot. Ved gårsdagens bunn kommer det flere store bevegelser enn vanlig, men retningen er usikker.
+4. **Kjøp og salg viser bevegelsen mens den skjer, ikke før.**
+
+### Hvor mange store bevegelser er det?
+
+|  | 60 min over 2 ATR | 120 min over 2 ATR | 120 min over 3 ATR |
+|---|---|---|---|
+| Andel av alle starter, % | 2,2 / 1,6 / 2,0 / 1,8 | 6,2 / 5,4 / 5,3 / 4,9 | 2,1 / 1,1 / 1,8 / 1,5 |
+| Atskilte bevegelser | 199 / 129 / 127 / 116 | 264 / 212 / 180 / 161 | 87 / 53 / 66 / 61 |
+| Gikk opp, % av de atskilte | 46 / 43 / 46 / 42 | 49 / 51 / 53 / 44 | 48 / 53 / 47 / 36 |
+| Gikk opp, % av alle store starter | 41 / 46 / 41 / 37 | 45 / 51 / 49 / 40 | 37 / 52 / 50 / 32 |
+| Midterste størrelse, dollar | 15 / 23 / 28 / 54 | 15 / 22 / 28 / 55 | 22 / 34 / 36 / 82 |
+
+### Point of control, verdiområde, topp og bunn
+
+120 minutter over 2 ATR, alle 112 ukene samlet, for delene har hver for seg for få. «Kommer dit» er høyst 0,25 H1-ATR unna nå, og mer for en time siden. **Til vanlig går 46 % av de store bevegelsene opp.** Tabellen er beskrivende og har ikke noe tak, så et par av så mange linjer vil skille seg ut ved ren flaks.
+
+| Nivå | Nedenfra: bevegelser | Ganger det vanlige | **Gikk opp, %** | Ovenfra: bevegelser | Ganger det vanlige | **Gikk opp, %** |
+|---|---|---|---|---|---|---|
+| POC siste 4 timer | 224 | 0,9 [0,8, 1,1] | 42 [35, 50] | 234 | 1,1 [1,0, 1,2] | 45 [38, 53] |
+| POC i dag | 206 | 1,1 [1,0, 1,2] | 46 [37, 54] | 208 | 1,2 [1,0, 1,4] | 45 [37, 53] |
+| POC i går | 81 | 1,0 [0,8, 1,3] | 57 [44, 69] | 70 | 1,1 [0,8, 1,4] | 35 [22, 51] |
+| POC fem dager | 45 | 1,0 [0,7, 1,5] | 47 [28, 67] | 36 | 0,8 [0,5, 1,1] | 37 [20, 58] |
+| VAH i dag | 278 | 1,0 [0,9, 1,1] | 57 [50, 64] | 29 | 0,7 [0,4, 1,0] | 47 [24, 68] |
+| VAL i dag | 50 | 1,2 [0,9, 1,6] | 27 [15, 42] | 255 | 1,1 [0,9, 1,2] | 44 [36, 52] |
+| VAH i går | 83 | 1,1 [0,8, 1,3] | 64 [50, 77] | 53 | 1,3 [0,9, 1,7] | 50 [32, 68] |
+| VAL i går | 44 | 0,7 [0,5, 1,0] | 41 [23, 58] | 91 | 1,2 [1,0, 1,5] | 41 [29, 54] |
+| Topp siste 4 timer | 300 | 0,9 [0,8, 1,0] | 55 [48, 62] | – | – | – |
+| Bunn siste 4 timer | – | – | – | 258 | 1,1 [1,0, 1,2] | 46 [38, 54] |
+| Topp i dag | 197 | 0,8 [0,7, 0,9] | 54 [45, 63] | – | – | – |
+| Bunn i dag | – | – | – | 164 | 1,0 [0,8, 1,1] | 47 [37, 57] |
+| Topp i går | 78 | 1,2 [0,9, 1,5] | 63 [50, 75] | 34 | 1,1 [0,8, 1,5] | 35 [18, 56] |
+| Bunn i går | – | – | – | 60 | 1,6 [1,2, 2,1] | 34 [19, 52] |
+
+Det samme målt med nivåene i prisen:
+
+| Nivå | Nedenfra: bevegelser | Ganger det vanlige | **Gikk opp, %** | Ovenfra: bevegelser | Ganger det vanlige | **Gikk opp, %** |
+|---|---|---|---|---|---|---|
+| `pdh`: gårsdagens topp | 76 | 1,2 [0,9, 1,5] | 68 [54, 81] | 37 | 1,1 [0,8, 1,5] | 39 [22, 60] |
+| `pdl`: gårsdagens bunn | – | – | – | 56 | 1,6 [1,2, 2,1] | 32 [17, 49] |
+| `donch_h4`, topp | 96 | 1,1 [0,8, 1,3] | 44 [32, 56] | – | – | – |
+| `donch_h4`, bunn | – | – | – | 32 | 1,0 [0,6, 1,5] | 30 [13, 56] |
+| H4-nivå over | 85 | 1,2 [1,0, 1,5] | 57 [44, 69] | – | – | – |
+| H4-nivå under | – | – | – | 83 | 1,5 [1,2, 1,9] | 38 [24, 53] |
+| Rund 50 | 108 | 0,8 [0,6, 1,0] | 51 [40, 62] | 115 | 1,2 [0,9, 1,4] | 32 [23, 43] |
+| Rund 100 | 55 | 0,8 [0,5, 1,2] | 49 [34, 63] | 57 | 1,0 [0,7, 1,4] | 22 [11, 33] |
+
+Prosentene teller store **starter**, der en lang bevegelse teller flere ganger. Kontrollen telte også hver atskilte bevegelse én gang. Da er gårsdagens topp nedenfra 66 %, men VAH i dag nedenfra bare 50 %, gårsdagens bunn ovenfra 42 % og rund 50 ovenfra 39 %. Av disse fire er det bare gårsdagens topp som fortsatt skiller seg klart ut.
+
+### Hvordan så boken ut før prisen steg, og før den falt?
+
+120 minutter over 2 ATR. De første fem linjene viser hvor ofte prisen sto **over** nivået.
+
+|  | Før oppgang | Før fall | Før stille timer | Forskjell, poeng | I hver av de fire delene |
+|---|---|---|---|---|---|
+| Over POC i dag | 54 % | 45 % | 52 % | +8,8 [+3,2, +14,5] | +10 / 0 / +8 / +20 |
+| Over POC i går | 57 % | 48 % | 53 % | +9,5 [+1,9, +16,9] | +12 / +16 / −3 / +9 |
+| Over POC fem dager | 63 % | 53 % | 54 % | +10,3 [+2,4, +18,3] | +9 / +16 / +3 / +10 |
+| Over VAL i går | 79 % | 66 % | 77 % | +12,3 [+5,6, +18,8] | +15 / +16 / +0 / +14 |
+| Over VAH i går | 38 % | 30 % | 33 % | +8,0 [+1,0, +15,0] | +12 / +16 / −8 / +9 |
+| Mest av dagens volum ligger under prisen | 56 % | 43 % | 56 % | +12,7 [+5,8, +19,8] | +12 / +10 / +6 / +25 |
+| Overvekt av kjøpere siste time | 46 % | 49 % | 50 % | −3,1 [−9,1, +2,6] | −1 / −5 / −7 / +0 |
+| Overvekt i ordrestrømmen siste time | 58 % | 51 % | 56 % | +6,5 [+1,4, +11,6] | +3 / +3 / −3 / +27 |
+| Volumet siste time over det vanlige | 43 % | 54 % | 33 % | −11,1 [−18,1, −4,0] | −14 / −6 / −15 / −8 |
+| Kjøpere møtt av selgere som ikke ga seg (`absorbed_1h`) | 45 % | 56 % | 47 % | −10,6 [−16,4, −4,6] | −7 / −9 / −10 / −20 |
+
+**Mens det skjer** ser det helt annerledes ut:
+
+|  | Under oppgang | Under fall | Under stille timer | Forskjell, poeng | I hver av de fire delene |
+|---|---|---|---|---|---|
+| Overvekt av kjøpere | 64 % | 27 % | 48 % | +36,8 [+28,1, +45,3] | +21 / +52 / +42 / +41 |
+| Overvekt i ordrestrømmen | 93 % | 16 % | 56 % | +76,4 [+70,9, +81,5] | +87 / +53 / +82 / +78 |
+
+`Forskjell` er hvor godt verdien skiller oppgang fra fall (AUC minus 50), ikke bare forskjellen mellom de to andelene. Det som skiller før start, er hvor prisen står mot nivåene fra i går og i dag. Det er trenden fra prisstudien en gang til.
+Volumet er oftere over det vanlige før et fall enn før en oppgang. Om kjøpere eller selgere har hatt overvekt siste time, skiller ikke.
+
+### Tegnene fra boken, og prisen på de samme ukene
+
+| Tegn | Riktig i de store, % | Poeng over flaks, samlet | Atskilte bevegelser | Stabil | **På alle starter, %** |
+|---|---|---|---|---|---|
+| `LOSERS_4H`, 120 min: de som er på feil side siste 4 timer, må ut | 59,5 / 63,3 / 61,4 / 61,6 | +11,9 [+5,3, +17,9] | 97 / 79 / 67 / 74 | Nei | 50,1 / 48,5 / 51,0 / 49,4 |
+| `LOSERS_YESTERDAY`, 120 min | 58,3 / 71,7 / 58,2 / 62,6 | +12,8 [+4,1, +20,0] | 48 / 36 / 41 / 47 | Nei | 50,2 / 53,1 / 51,3 / 50,4 |
+| `ROOM_FIVE_DAYS`, 60 min: lite volum på den siden | 62,9 / 52,3 / 60,8 / 54,1 | +9,7 [+0,5, +17,9] | 58 / 37 / 42 / 35 | Nei | 52,1 / 51,1 / 54,0 / 50,3 |
+| `SIDE_OF_POC_DAY`, 120 min: over eller under POC i dag | 56,5 / 49,4 / 55,9 / 65,0 | +6,4 [+2,5, +9,8] | 238 / 183 / 149 / 133 | Nei | 49,0 / 50,2 / 50,4 / 48,7 |
+| `SIDE_OF_POC_YESTERDAY`, 120 min | 55,5 / 59,3 / 48,3 / 58,0 | +5,0 [+1,3, +8,6] | 253 / 208 / 171 / 160 | Nei | 50,1 / 50,6 / 51,0 / 49,9 |
+| `OUT_OF_VALUE_DAY`, 120 min: ute av verdiområdet, fortsetter | 57,2 / 51,5 / 55,9 / 66,6 | +7,0 [+0,6, +12,7] | 154 / 105 / 99 / 74 | Nei | 48,9 / 51,2 / 51,6 / 48,6 |
+| `BACK_IN_VALUE_YESTERDAY`, 60 min: tilbake i verdiområdet, snur | 40,0 / 30,8 / 47,8 / 45,9 | −7,3 [−16,9, +2,3] | 32 / 22 / 36 / 23 | Nei | 50,7 / 49,4 / 48,6 / 53,7 |
+| `COMES_TO_POC_DAY`, 120 min: prisen snur ved POC | 46,8 / 54,1 / 45,1 / 56,3 | +0,1 [−5,2, +5,1] | 102 / 97 / 82 / 68 | Nei | 50,5 / 50,3 / 45,0 / 45,8 |
+| `DELTA_1H`, 120 min: kjøpere i overvekt | 49,9 / 47,6 / 46,4 / 50,2 | −1,6 [−4,4, +1,1] | 259 / 204 / 178 / 155 | Nei | 49,1 / 50,0 / 49,0 / 49,7 |
+| `FLOW_1H`, 120 min: ordrestrømmen | 51,4 / 51,6 / 48,5 / 62,3 | +3,2 [+0,7, +5,4] | 259 / 204 / 178 / 155 | Nei | 49,9 / 51,2 / 49,9 / 50,9 |
+| `WAITING_1H`, 120 min: flest som venter på å kjøpe | 54,2 / 50,5 / 52,8 / 52,9 | +2,8 [−0,1, +5,8] | 259 / 204 / 178 / 155 | Nei | 50,5 / 49,4 / 49,2 / 50,4 |
+| `ABSORBED_1H_STRONG`, 120 min | 53,7 / 48,1 / 65,4 / 62,6 | +6,5 [+0,4, +12,0] | 134 / 98 / 82 / 79 | Nei | 50,9 / 49,4 / 50,8 / 47,8 |
+
+Ingen av dem er stabile. `LOSERS_4H` kommer nærmest. Den sier i praksis at gull oftest går **mot** overvekten siste fire timer når det blir stort: etter fire timer med flest selgere går det oftere opp.
+
+| På de samme 112 ukene | Boken | Prisen |
+|---|---|---|
+| Stabile felt | 0 | 0 |
+| Stabile tegn | 0 | 0 |
+| Stabile kombinasjoner | 0 | 3 |
+| Beste score / tak, kombinasjoner | 2,02 / 2,09 | 2,56 / 2,00 |
+| De 20 beste fra tre deler, prøvd på den fjerde, poeng (flaks) | +2,3 ([−4,8, +5,8]) | +8,1 ([−5,3, +5,9]) |
+| Små trær, 60 min, lært bare på tidligere: poeng over flaks | +9,8 [+4,8, +14,7] | +7,0 [+1,2, +12,5] |
+| Små trær, 120 min, lært bare på tidligere: poeng over flaks | +5,5 [+1,1, +9,7] | +6,6 [+2,6, +10,6] |
+
+**Boken lagt til prisen** ga +2,9 poeng på 60 minutter [−0,7, +6,1] og −0,6 poeng på 120 minutter [−3,7, +2,7]. Null er med i begge, så boken legger ikke til noe vi kan vise. De stabile fra prisen er `GOLD_4H WITH GOLD_DAY & LEVELS_2_OR_MORE` (120 min: 71 / 72 / 69 / 75 %), `GOLD_DAY & V12_276_LOW` (120 min: 66 / 75 / 67 / 65 %), `GOLD_4H AGAINST CHANNEL_H1 & LEVELS_2_OR_MORE` (120 min: 72 / 68 / 76 / 79 %).
+
+**Hva dette ikke viser:** 112 uker er lite. Et svakere tegn enn det som står i tabellen øverst i planen, kan finnes uten at vi ser det.
+
+### Kontrollert etterpå
+
+- **Regnet på nytt:** En uavhengig agent bygde ATR, de fire profilene, kjøp og salg, tellingen og takene med egen kode fra rådata. Alle tallene som er prøvd, ble like, de fleste på andre desimal. Med egne tak er det fortsatt 0 stabile fra
+  boken og de samme 3 fra prisen.
+- **Det var nær:** Flaks alene slår det beste tegnet i 2,8 % av kjøringene og den beste kombinasjonen i 3,5 %. Grensen er 1,7 %. På alle starter er den beste kombinasjonen riktig i 49 / 51 / 53 / 49 %.
+- **Avvik fra planen:** Planen sier at `COMES_TO` skal tie til timen den ser på, er helt etter pausen. Koden gjorde ikke det. Det gjelder 1–7 % av startene der disse tegnene taler. Kontrollen regnet det også slik planen sier. Ingenting blir
+  stabilt da heller, og de fire tegnene som er sammenlignet, flytter seg høyst 1,8 prosentpoeng. Koden står slik den ble kjørt. Nivåtabellene sammenligner på samme måte over pausen, og der flytter tallene seg høyst to prosentpoeng.
+- **Ett avvik til:** Planen sier at boken må gi «mer riktig» enn prisen alene. Koden sammenligner poeng over flaks. Svaret er nei på begge måter.
+- **Ikke kontrollert:** trærne er ikke trent på nytt, og bare noen av linjene i nivåtabellen er regnet på nytt.

@@ -1,6 +1,6 @@
 # GX1 – status
 
-Oppdatert 31. desember 2026. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
+Oppdatert 1. januar 2027. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
 Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 ## Låste regler
@@ -21,7 +21,12 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Leder statsnoten gull, og finnes det en enkel regel som tjener i alle fire epoker?** Begge studiene er kjørt én gang, etter spread og uten gulloppgangen.
+- **Nyest: Når kommer de store bevegelsene i gull, og hva avslører retningen?** Tre studier med ren statistikk, uten handel og kostnad, er kjørt én gang hver.
+  - Pris: De kommer oftest 07–11 i New York, rundt nyheter og når gull alt er i bevegelse, ikke ut av lav volatilitet. Når det blir stort, går gull oftest med trenden, i alle fire epoker. Men på alle starter er de
+    samme tegnene riktige i 46–50 %, så de sier **ikke** retningen på forhånd: [docs/BIG_MOVES_V1.md](docs/BIG_MOVES_V1.md).
+  - Ordreboken: Ingen tegn er stabile, og boken legger ikke til noe utover prisen: [docs/BIG_MOVES_BOOK_V1.md](docs/BIG_MOVES_BOOK_V1.md).
+  - Andre markeder, faste klokkeslett og nyheter: De sier når, ikke hvilken vei. 4 av 5 726 forsøk er stabile, og alle er svake: [docs/BIG_MOVES_DRIVERS_V1.md](docs/BIG_MOVES_DRIVERS_V1.md).
+- **Leder statsnoten gull, og finnes det en enkel regel som tjener i alle fire epoker?** Begge studiene er kjørt én gang, etter spread og uten gulloppgangen.
   - Rykk i noten: 0 av 24 forsøk består. Etter 15-minutters rykk går gull i snitt samme vei de neste to timene, +0,059 H1-ATR [+0,018, +0,100], men spreaden koster 0,090:
     [docs/US10Y_LEAD_V1.md](docs/US10Y_LEAD_V1.md).
   - Regel-skanneren: **Ingen regel er vist å tjene.** 1 av 22 110 forsøk er et svakt spor, og ingen kom over den strenge grensen. Dommeren `net_move.py` sier også ja til den regelen, men det

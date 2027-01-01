@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2107 i alt, til og med 31. desember 2026.
+Én linje per kjøringsmappe under kjøringsområdet, 2110 i alt, til og med 1. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1319.
+- **Disk:** slettet 552, store filer slettet 236, står 1322.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -19,6 +19,9 @@ versjoner er et bevis på de samme årene.
 | BASELINE_CLOSE_20261230_001 | 2026-12-30 |  | står | `close_model` som lærer bevegelsen, med ny dommer og rettede data | se [NET_MOVE_JUDGE_V1](NET_MOVE_JUDGE_V1.md) | Ingen horisont tjener sikkert mer enn spreaden |
 | BASELINE_GATES_20261230_001 | 2026-12-30 |  | står | `three_gates` der B og C lærer bevegelsen, med ny dommer og rettede data | se [NET_MOVE_JUDGE_V1](NET_MOVE_JUDGE_V1.md) | Ingen horisont tjener sikkert mer enn spreaden |
 | BASELINE_MOVE_20261230_001 | 2026-12-30 |  | står | Samme 61 felt der store hopp teller mer, med ny dommer og rettede data | se [NET_MOVE_JUDGE_V1](NET_MOVE_JUDGE_V1.md) | Ingen horisont tjener sikkert mer enn spreaden |
+| BIG_MOVES_BOOK_V1_20270101_001 | 2027-01-01 |  | står | Avslører ordreboken (POC, verdiområde, topp, bunn, kjøp og salg) retningen på store bevegelser? 112 uker, 22 512 forsøk på boken | se [BIG_MOVES_BOOK_V1](BIG_MOVES_BOOK_V1.md) | Ingen stabile. Boken legger ikke til noe utover prisen. Gårsdagens topp brytes oftere enn den holder |
+| BIG_MOVES_DRIVERS_V1_20270101_001 | 2027-01-01 |  | står | Avslører andre markeder, faste klokkeslett eller nyheter retningen på store bevegelser? 5 726 forsøk | se [BIG_MOVES_DRIVERS_V1](BIG_MOVES_DRIVERS_V1.md) | 4 stabile, alle svake og bare i de store. Ingen marked går først, og første svar på nyheter er 50/50 |
+| BIG_MOVES_V1_20270101_001 | 2027-01-01 |  | står | Når og hvilken vei går store bevegelser i gull? Pris, note, klokke og nivåer i fire epoker, 51 520 forsøk | se [BIG_MOVES_V1](BIG_MOVES_V1.md) | Store bevegelser kommer 07–11 i New York og ved nyheter, og følger trenden. På alle starter er de samme tegnene 46–50 % riktige |
 | CHART_SETUP_STUDY_20261226_001 | 2026-12-26 | ny | står | 15 klassiske chart-oppsett | se [NATIVE_M5_ALL_FIELDS_AND_TURNS_V1](NATIVE_M5_ALL_FIELDS_AND_TURNS_V1.md) | Ingen tjente penger etter spread |
 | D1_TRENDLINE_LIFECYCLE_PHYSICAL_ORACLE_20261107_001 | 2026-11-07 |  | står | One source-only independent D1 lifecycle oracle audit on all 174 May-Dec2024 TRAIN D1 cache rows x 31 fields, four old anchors. Exact native M5 source/closed D1/ATR/cache alignment, no model/TEST/Entry/Exit/trade. | no hit rate or loss stored, other numbers: comparison/anchor_cells=124, comparison/anchor_mismatched_cells=0, comparison/anchor_rows=4, comparison/compared_cells=5394, comparison/fields=31, comparison/float_abs_tolerance=0.0 (RESULT.json) | BLOCKED |
 | DEEP_REHEARSAL_20261227_ENCODER | 2026-12-27 | ny | står | Generalprøve av dyp TS2Vec | se [NATIVE_M5_DEEP_TS2VEC_V1](NATIVE_M5_DEEP_TS2VEC_V1.md) | Teknisk prøve |

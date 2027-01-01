@@ -211,3 +211,172 @@ bash scripts/gx1_capped_run.sh --class producer --mem 16G -- .venv/bin/python -m
 Med `--coins` velger en mynt om hver gullstolpe gikk opp eller ned, og de andre markedene snus i de samme fem minuttene. De følger fortsatt gull, men ingen leder. Målingen med `--out` kjøres én gang. Koden er
 `gx1/studies/big_moves_drivers_v1.py` og `gx1/studies/big_moves_drivers_state_v1.py`, med tester i `tests/test_big_moves_drivers_v1.py` og
 `tests/test_big_moves_drivers_by_hand_v1.py`.
+
+## Resultatet, 1. januar 2027
+
+Kjørt én gang fra `290bcbda4`. Mappen er `/home/andre2/GX1_RUNS/BIG_MOVES_DRIVERS_V1_20270101_001`. Fire tall med skråstrek er alltid epokene 2011–2015 / 2016–2021 / 2022–2024 / 2025–juni 2026. Der det første er «–», begynner dataene i oktober 2015.
+
+**Kort sagt:**
+
+1. **Klokken sier når, ikke hvilken vei.** Store bevegelser kommer 2–6 ganger så ofte rundt COMEX-åpningen og ettermiddagsfiksen. Men gull verken snur eller skyter fart kl. 10:00.
+2. **Ingen av de andre markedene går først på en måte vi kan bruke.** Sammenhengen med gull ligger nesten helt i de samme fem minuttene. Fem minutter før er den rundt null.
+3. **Samstemte markeder gir flere store bevegelser, men ikke renere.** Retningen blir ikke lettere å se.
+4. **Det første svaret på nyhetene sier ikke hvor gull er en eller to timer etter.** Det er rundt 50/50.
+5. 4 av 5 726 forsøk er stabile. De gjelder bare når bevegelsen blir stor, og på alle starter er de rundt 50 %. De tre med euro og sølv er mest gulls
+   egen bevegelse som fortsetter, ikke noe de andre markedene avslører.
+
+### Hva som er stabilt
+
+Riktig i de store bevegelsene. Siste kolonne er det samme tegnet når ingen vet at det blir stort.
+
+| Tegn | Bevegelse | Riktig, % | Når det sier opp, % | Når det sier ned, % | Atskilte bevegelser | **På alle starter, %** |
+|---|---|---|---|---|---|---|
+| De første 5 minuttene etter COMEX-åpningen fortsetter (`FIRST_5M_AFTER_COMEX_OPEN`) | 120 min over 2 ATR | 55,6 / 54,3 / 56,6 / 58,9 | 57 / 55 / 55 / 53 | 54 / 54 / 58 / 65 | 272 / 371 / 220 / 75 | 54,2 / 51,3 / 50,8 / 50,0 |
+| Euroen har gått klart siste 15 min og gull **motsatt** vei: gull fortsetter sin egen vei (`OPPOSITE OF (EURO_15M_OTHER_WAY)`) | 60 min over 2 ATR | 55,3 / 56,6 / 58,4 / 64,3 | 51 / 55 / 57 / 64 | 60 / 59 / 60 / 65 | 311 / 352 / 216 / 86 | 48,3 / 48,9 / 50,0 / 49,2 |
+| Det samme i 5 min (`OPPOSITE OF (EURO_5M_OTHER_WAY)`) | 60 min over 3 ATR | 57,9 / 58,5 / 60,9 / 65,7 | 62 / 56 / 61 / 54 | 54 / 61 / 61 / 73 | 146 / 123 / 79 / 27 | 48,1 / 49,1 / 49,3 / 49,3 |
+| Sølv har gått klart siste 5 min: gull går samme vei (`SILVER_5M_CLEAR`) | 60 min over 2 ATR | – / 53,8 / 54,1 / 55,9 | – / 54 / 53 / 44 | – / 53 / 55 / 66 | – / 1 092 / 648 / 252 | – / 48,6 / 49,4 / 49,8 |
+
+| Familie | Forsøk | Stabile | Beste score / tak |
+|---|---|---|---|
+| `FIXED_TIMES` | 348 | 1 | 1,56 / 1,51 |
+| `WITH_MARKETS` | 1 304 | 0 | 1,49 / 1,63 |
+| `NEWS` | 186 | 0 | 0,77 / 1,35 |
+| `MARKETS` | 1 130 | 2 | 2,01 / 1,66 |
+| `HOURS` | 554 | 0 | 1,50 / 1,54 |
+| `MARKETS_FROM_2016` | 2 204 | 1 | 2,87 / 2,27 |
+
+**Hva de egentlig sier** (regnet av kontrollen etterpå): Gull som har gått minst halvparten av det vanlige på 15 minutter, fortsetter i 56 / 57 / 55 / 54 % av de store bevegelsene uansett hva euroen gjør. Når euroen går motsatt, er det 55 / 57 / 58 / 64 %. Bare den
+siste epoken skiller seg ut. Når sølv har gått klart og gull nesten har stått stille, har sølv rett i 50 / 51 / 52 %, altså flaks.
+
+### Steg 2: De faste klokkeslettene
+
+Hvor mange ganger så ofte som vanlig starter en stor bevegelse (60 minutter over 2 ATR) her?
+
+|  | 60 min før | 30 min før | 15 min før | Ved klokkeslettet | 15 min etter | 30 min etter | 60 min etter | 90 min etter |
+|---|---|---|---|---|---|---|---|---|
+| LBMA morgen (10:30 London) | 0,6 / 0,3 / 0,6 / 0,5 | 0,5 / 0,4 / 0,4 / 0,2 | 0,5 / 0,3 / 0,3 / 0,3 | 0,6 / 0,2 / 0,3 / 0,4 | 0,6 / 0,2 / 0,2 / 0,7 | 0,6 / 0,3 / 0,5 / 0,8 | 0,9 / 0,7 / 0,4 / 0,7 | 1,2 / 1,0 / 0,4 / 0,7 |
+| COMEX åpner 08:20 | 2,2 / 1,8 / 0,9 / 1,2 | 5,2 / 5,2 / 5,4 / 3,2 | 5,4 / 5,7 / 5,5 / 3,3 | 5,1 / 5,5 / 5,2 / 3,6 | 3,7 / 4,4 / 4,8 / 3,6 | 3,7 / 4,6 / 5,4 / 3,6 | 3,6 / 4,7 / 5,9 / 4,2 | 3,5 / 3,4 / 4,3 / 4,0 |
+| LBMA ettermiddag (15:00 London) | 3,3 / 4,1 / 4,8 / 4,2 | 3,8 / 4,3 / 5,6 / 4,6 | 3,6 / 3,9 / 4,6 / 3,8 | 2,7 / 2,4 / 3,3 / 2,7 | 1,8 / 2,0 / 2,5 / 1,6 | 1,4 / 1,8 / 1,7 / 1,9 | 0,9 / 1,0 / 0,7 / 1,0 | 0,8 / 0,6 / 0,5 / 0,8 |
+| Oppgjør 13:30 | 0,5 / 0,5 / 0,3 / 0,4 | 0,8 / 0,8 / 0,4 / 0,5 | 0,9 / 1,1 / 0,6 / 0,6 | 1,0 / 1,2 / 0,7 / 0,4 | 0,9 / 1,2 / 0,8 / 0,9 | 0,7 / 1,0 / 0,8 / 0,7 | 0,4 / 0,9 / 0,8 / 0,8 | 0,2 / 0,2 / 0,3 / 0,3 |
+
+Hele vinduet 13:00–13:35: 0,9 / 1,0 / 0,6 / 0,5 ganger det vanlige.
+
+**Presses prisen inn mot klokkeslettet, og snur den så?** Hver dag er én observasjon. Under 50 betyr at den snur oftere enn den fortsetter.
+
+|  | Neste 15 min samme vei som halvtimen før, % | Det samme etter et klart press, % | Neste time samme vei etter et klart press, % | Neste time samme vei som timen før, % | Neste time samme vei som de første 5 min, % | Gull steg neste time, % |
+|---|---|---|---|---|---|---|
+| LBMA morgen (10:30 London) | 44 / 47 / 47 / 43 | 39 / 37 / 45 / 40 | 45 / 44 / 48 / 48 | 48 / 49 / 49 / 42 | 45 / 47 / 50 / 42 | 54 / 54 / 51 / 54 |
+| COMEX åpner 08:20 | 46 / 46 / 47 / 48 | 46 / 48 / 48 / 47 | 47 / 52 / 50 / 45 | 48 / 48 / 50 / 49 | 52 / 50 / 48 / 48 | 47 / 52 / 50 / 52 |
+| LBMA ettermiddag (15:00 London) | 49 / 49 / 48 / 51 | 43 / 46 / 47 / 51 | 46 / 47 / 49 / 50 | 52 / 48 / 50 / 51 | 48 / 48 / 52 / 51 | 53 / 52 / 48 / 53 |
+| Oppgjør 13:30 | 43 / 45 / 47 / 54 | 37 / 41 / 44 / 57 | 44 / 39 / 47 / 50 | 43 / 44 / 48 / 48 | 52 / 48 / 50 / 48 | 49 / 50 / 52 / 56 |
+
+Etter et klart press inn mot 10:00 snur prisen litt oftere enn den fortsetter det første kvarteret, i de tre første epokene. Etter oppgjøret snur den litt oftere den neste timen. Ingen av delene er sterke nok til å være et funn. Etter 10:00 blir store bevegelser sjeldnere, ikke vanligere.
+
+**COMEX-åpningen og tallene kl. 08:30.** En stor bevegelse innen en time etter 08:20 kommer i 26 / 25 / 27 / 14 % av dagene med tall, 18 / 7 / 15 / 2 % av torsdagene med bare ledighetstall og 11 / 9 / 8 / 4 % av resten.
+
+**Runde priser**
+
+|  | Store bevegelser, ganger det vanlige | Riktig i de store, % | Atskilte bevegelser | **På alle starter, %** |
+|---|---|---|---|---|
+| Har krysset en rund 50: fortsetter | 1,9 / 1,7 / 2,2 / 1,7 | 57,1 / 63,2 / 58,1 / 54,4 | 88 / 104 / 100 / 90 | 50,4 / 49,4 / 50,1 / 49,8 |
+| Nærmer seg en rund 50: trekkes mot den | 1,0 / 1,0 / 1,1 / 1,0 | 54,4 / 57,0 / 53,5 / 56,4 | 133 / 168 / 150 / 147 | 49,5 / 48,9 / 49,8 / 48,8 |
+| Snudde ved en rund 50: går videre bort | 1,8 / 1,5 / 2,4 / 1,6 | 44,9 / 45,6 / 49,1 / 38,7 | 82 / 90 / 98 / 83 | 49,2 / 48,1 / 48,5 / 49,9 |
+| Har krysset en rund 100 | 1,9 / 1,6 / 2,8 / 1,5 | 58,8 / 59,8 / 57,9 / 53,3 | 54 / 51 / 46 / 44 | 51,4 / 49,7 / 49,8 / 49,4 |
+| Nærmer seg en rund 100 | 1,0 / 1,0 / 1,3 / 0,9 | 57,3 / 52,4 / 54,2 / 60,6 | 71 / 94 / 74 / 81 | 49,5 / 48,9 / 50,8 / 48,0 |
+| Krysset en rund 50, høyst 30 min fra et fast klokkeslett | 3,3 / 3,1 / 4,4 / 2,8 | 58,4 / 65,0 / 54,8 / 59,0 | 50 / 51 / 65 / 37 | 48,6 / 51,4 / 50,2 / 46,9 |
+
+Blir det stort når gull står ved et rundt tall, går det oftest gjennom. Det er ikke sterkt nok til å være stabilt, og på alle starter er det ingen forskjell.
+
+### Steg 3: Hvem går først?
+
+For hver stor bevegelse (60 minutter over 2 ATR): når gikk markedet klart første gang, målt mot gull? Og hvor tett følger markedet gull i den samme stolpen og stolpen før?
+
+|  | Klart **før** gull, % | Samtidig, % | Etter, % | Gikk samme vei 15 min før start, % (mynt) | Gikk samme vei de første 5 min, % (mynt) | Sammenheng i samme stolpe | Sammenheng når markedet er én stolpe foran |
+|---|---|---|---|---|---|---|---|
+| Statsnoten | 38 / 33 / 34 / 40 | 12 / 23 / 26 / 14 | 26 / 27 / 23 / 24 | 48 / 43 / 40 / 47 (49 / 41 / 40 / 46) | 51 / 56 / 57 / 60 (51 / 57 / 56 / 53) | 0,09 / 0,33 / 0,37 / 0,13 | 0,006 / 0,006 / 0,009 / 0,002 |
+| Euro | 33 / 34 / 33 / 31 | 20 / 23 / 24 / 19 | 26 / 26 / 29 / 29 | 45 / 43 / 42 / 44 (43 / 40 / 40 / 43) | 56 / 58 / 56 / 50 (55 / 57 / 56 / 54) | 0,29 / 0,38 / 0,39 / 0,30 | 0,006 / −0,006 / 0,003 / 0,015 |
+| Yen | – / 25 / 29 / 29 | – / 26 / 23 / 17 | – / 28 / 27 / 28 | – / 41 / 40 / 44 (– / 38 / 39 / 44) | – / 58 / 55 / 52 (– / 58 / 57 / 55) | – / 0,46 / 0,40 / 0,22 | – / −0,001 / 0,004 / 0,014 |
+| Sølv | – / 22 / 26 / 26 | – / 48 / 49 / 40 | – / 21 / 19 / 19 | – / 36 / 36 / 39 (– / 32 / 32 / 34) | – / 62 / 61 / 58 (– / 62 / 62 / 62) | – / 0,75 / 0,76 / 0,69 | – / −0,014 / −0,002 / 0,017 |
+| Pund | – / 33 / 35 / 33 | – / 18 / 26 / 20 | – / 28 / 27 / 28 | – / 44 / 41 / 44 (– / 43 / 40 / 43) | – / 53 / 55 / 48 (– / 55 / 56 / 55) | – / 0,25 / 0,39 / 0,30 | – / −0,005 / 0,002 / 0,014 |
+| Canadisk dollar | – / 34 / 34 / 37 | – / 19 / 24 / 20 | – / 27 / 29 / 23 | – / 47 / 42 / 48 (– / 44 / 40 / 43) | – / 53 / 57 / 48 (– / 54 / 56 / 55) | – / 0,23 / 0,38 / 0,27 | – / −0,003 / 0,001 / 0,012 |
+| *Gull selv* |  |  |  | 36 / 33 / 31 / 36 (29 / 27 / 27 / 27) | 61 / 64 / 64 / 62 (64 / 65 / 64 / 67) |  |  |
+
+Tallene før start er under 50 fordi en atskilt bevegelse regnes fra sin første start, og den ligger ofte der prisen har snudd. Slik er det også på markeder valgt av en mynt (i parentes), så det er forskjellen til dem som teller. Ingen går
+klart før gull oftere enn der i alle epoker. Sølv har gått litt oftere samme vei kvarteret før, men det har gull selv også.
+
+**Hvor ofte gir markedene riktig retning?** 60 minutter over 2 ATR:
+
+|  | Riktig i de store, % | Når det sier opp, % | Når det sier ned, % | Atskilte bevegelser | **På alle starter, %** |
+|---|---|---|---|---|---|
+| Noten, siste 15 min | 52,1 / 54,4 / 51,7 / 52,6 | 49 / 54 / 53 / 43 | 55 / 54 / 50 / 63 | 1 208 / 1 467 / 863 / 347 | 50,1 / 49,9 / 49,5 / 50,3 |
+| Noten klart først, gull står stille | 57,2 / 51,8 / 47,0 / 55,7 | 54 / 50 / 51 / 37 | 60 / 54 / 43 / 69 | 395 / 401 / 238 / 98 | 50,3 / 51,2 / 49,0 / 51,2 |
+| Euroen, siste 15 min | 51,7 / 52,6 / 52,0 / 49,8 | 48 / 53 / 53 / 40 | 55 / 53 / 51 / 58 | 1 255 / 1 538 / 899 / 368 | 49,7 / 49,5 / 49,8 / 50,2 |
+| Yenen, siste 15 min | – / 53,4 / 50,8 / 47,9 | – / 53 / 52 / 39 | – / 53 / 49 / 57 | 1 533 / 904 / 367 | – / 49,6 / 49,6 / 49,7 |
+| Sølv, siste 15 min | – / 53,8 / 52,8 / 53,3 | – / 54 / 54 / 44 | – / 54 / 51 / 62 | 1 542 / 905 / 368 | – / 49,0 / 49,3 / 49,5 |
+| Note og euro samme vei | 53,7 / 56,4 / 52,8 / 52,4 | 51 / 57 / 54 / 40 | 56 / 56 / 51 / 63 | 956 / 1 150 / 720 / 302 | 49,8 / 49,5 / 49,4 / 50,6 |
+| **Note, yen og sølv samme vei** (bestillingens eksempel) | – / 58,1 / 53,0 / 55,2 | – / 58 / 54 / 48 | – / 58 / 52 / 62 | 1 092 / 672 / 237 | – / 49,0 / 48,9 / 49,9 |
+| – klart | – / 63,0 / 53,3 / 56,0 | – / 63 / 55 / 48 | – / 63 / 51 / 63 | 715 / 476 / 142 | – / 48,8 / 48,3 / 50,1 |
+| – mens gull står stille | – / 50,2 / 49,3 / 59,5 | – / 48 / 47 / 45 | – / 52 / 52 / 70 | 385 / 235 / 90 | – / 50,7 / 49,9 / 50,3 |
+| Alle seks samme vei | – / 59,7 / 52,0 / 57,1 | – / 59 / 54 / 47 | – / 60 / 49 / 65 | 606 / 480 / 168 | – / 48,5 / 49,0 / 50,2 |
+| Aksjer ned, siste time (hele timer) | 49,1 / 53,8 / 52,9 / 48,5 | 45 / 55 / 54 / 39 | 54 / 53 / 52 / 62 | 553 / 600 / 352 / 135 | 50,9 / 50,0 / 49,7 / 50,4 |
+| Olje opp, siste time (hele timer) | 52,5 / 47,0 / 53,0 / 47,9 | 48 / 48 / 54 / 37 | 57 / 46 / 52 / 61 | 582 / 611 / 359 / 137 | 49,3 / 49,7 / 50,2 / 49,6 |
+| Sølv, siste 4 timer (hele timer) | 56,7 / 55,2 / 55,9 / 58,1 | 53 / 56 / 57 / 44 | 59 / 55 / 55 / 68 | 575 / 606 / 350 / 133 | 48,5 / 49,5 / 49,7 / 49,7 |
+| VIX opp siste dag | 56,0 / 50,8 / 52,1 / 52,5 | 52 / 52 / 54 / 42 | 59 / 50 / 51 / 65 | 578 / 615 / 358 / 138 | 50,4 / 49,5 / 49,8 / 50,2 |
+| Realrenten ned siste dag | 46,8 / 50,6 / 44,4 / 42,0 | 42 / 51 / 45 / 32 | 51 / 50 / 44 / 55 | 528 / 547 / 335 / 128 | 50,0 / 50,3 / 49,1 / 49,6 |
+
+**Er bevegelsene renere når alle drar sammen?** «Rett» er hvor stor del av veien som går samme vei (1 er en rett strek).
+
+| 60 minutter over 2 ATR | Andel av de store, % | Rett | Gull fortsatte sin vei fra før, % |
+|---|---|---|---|
+| Note og euro gikk med gull siste 15 min | 13 / 18 / 22 / 14 | 0,60 / 0,61 / 0,61 / 0,66 | 63 / 62 / 55 / 53 |
+| Gull gikk alene | 5 / 3 / 4 / 7 | 0,61 / 0,62 / 0,61 / 0,65 | 57 / 51 / 58 / 67 |
+| De gikk mot gull | 4 / 2 / 3 / 6 | 0,60 / 0,63 / 0,61 / 0,66 | 59 / 48 / 58 / 68 |
+| Note, yen og sølv med gull siste 15 min | – / 21 / 23 / 14 | – / 0,60 / 0,61 / 0,66 | – / 63 / 56 / 52 |
+| Gull alene | – / 6 / 7 / 12 | – / 0,62 / 0,62 / 0,65 | – / 56 / 62 / 63 |
+| Note, yen og sølv med gull **underveis** | – / 72 / 74 / 55 | – / 0,64 / 0,65 / 0,67 | – / – / – / – |
+| Gull alene underveis | – / 7 / 9 / 17 | – / 0,61 / 0,62 / 0,66 | – / – / – / – |
+
+- **Flere når markedene er enige:** når note og euro har gått klart samme vei siste time, kommer store bevegelser 1,9 / 2,1 / 2,4 / 2,2 ganger så ofte som ellers (1,1 / 1,2 / 1,2 / 1,4 mot samme klokkeslett). For note, yen og sølv er det – / 2,1 / 2,5 / 2,0.
+- **Ikke renere:** bevegelsene er litt rettere når alle går sammen underveis, men ikke mer enn på markeder valgt av en mynt. Går gull alene før start, fortsetter det like ofte.
+
+### Steg 4: Nyhetene, før og etter
+
+|  | Slipp | Stor bevegelse timen før, % | Stor innen 1 time, % | Stor innen 2 timer, % | Gull steg timen før, % | Timen etter går samme vei som timen før, % | **Første 5 min peker riktig vei for neste time, %** | **… for neste to timer, %** |
+|---|---|---|---|---|---|---|---|---|
+| Alle fem kl. 08:30 | 228 / 330 / 173 / 80 | 6 / 4 / 1 / 2 | 26 / 22 / 29 / 14 | 40 / 29 / 41 / 24 | 46 / 48 / 44 / 48 | 52 / 50 / 46 / 45 | 48 / 44 / 52 / 52 | 50 / 50 / 51 / 48 |
+| NFP | 48 / 71 / 35 / 16 | 8 / 3 / 0 / 0 | 66 / 39 / 43 / 31 | 81 / 49 / 57 / 62 | 38 / 39 / 37 / 44 | 49 / 38 / 46 / 62 | 49 / 42 / 46 / 56 | 53 / 56 / 54 / 56 |
+| CPI | 49 / 70 / 36 / 17 | 4 / 1 / 3 / 0 | 12 / 27 / 50 / 12 | 22 / 34 / 64 / 6 | 43 / 54 / 47 / 53 | 57 / 46 / 47 / 41 | 47 / 41 / 53 / 47 | 49 / 49 / 47 / 41 |
+| PPI | 49 / 72 / 36 / 17 | 8 / 7 / 0 / 12 | 16 / 15 / 19 / 0 | 37 / 21 / 22 / 12 | 53 / 50 / 44 / 29 | 53 / 54 / 58 / 41 | 54 / 50 / 58 / 53 | 50 / 49 / 50 / 65 |
+| Detaljhandel | 49 / 71 / 36 / 18 | 6 / 6 / 0 / 0 | 20 / 23 / 14 / 0 | 29 / 30 / 28 / 17 | 49 / 49 / 42 / 39 | 43 / 54 / 44 / 33 | 53 / 55 / 42 / 61 | 47 / 51 / 42 / 39 |
+| BNP | 49 / 70 / 36 / 17 | 6 / 3 / 0 / 0 | 16 / 13 / 19 / 24 | 33 / 16 / 31 / 24 | 51 / 44 / 47 / 76 | 55 / 53 / 42 / 47 | 39 / 34 / 61 / 47 | 49 / 44 / 64 / 47 |
+| Fed | 24 / 47 / 24 / 12 | 0 / 0 / 0 / 0 | 46 / 53 / 43 / 42 | 48 / 64 / 65 / 58 | 54 / 57 / 38 / 50 | 46 / 45 / 52 / 17 | 67 / 57 / 48 / 58 | 74 / 57 / 61 / 50 |
+
+Regnet fra fem minutter etter slippet. Det første svaret fra de andre markedene gjør det heller ikke bedre, målt på alle slipp uansett hvor langt gull gikk:
+
+| Alle slipp | Riktig neste time, % | Riktig neste to timer, % | Slipp |
+|---|---|---|---|
+| Gull, første 5 min | 50,0 / 45,4 / 51,5 / 53,3 | 51,8 / 51,2 / 52,5 / 47,8 | 250 / 377 / 196 / 92 |
+| Noten, første 5 min | 51,6 / 46,1 / 49,7 / 49,4 | 52,7 / 49,2 / 53,9 / 46,1 | 244 / 356 / 193 / 89 |
+| Euroen, første 5 min | 49,6 / 44,3 / 49,5 / 48,9 | 49,4 / 53,9 / 51,5 / 47,8 | 250 / 375 / 196 / 92 |
+| Alle tre samme vei | 50,6 / 44,5 / 50,3 / 51,5 | 51,9 / 52,0 / 52,8 / 47,0 | 162 / 256 / 161 / 66 |
+| Note og euro enige, gull har ikke gått | 53,6 / 33,3 / 40,0 / 35,7 | 53,6 / 53,3 / 53,3 / 50,0 | 28 / 15 / 15 / 14 |
+| Gull, første 15 min | 51,4 / 45,9 / 44,9 / 58,7 | 53,4 / 49,1 / 42,6 / 55,4 | 251 / 377 / 196 / 92 |
+| Driften timen før fortsetter | 50,5 / 51,5 / 44,1 / 38,2 | 52,4 / 48,5 / 52,2 / 48,5 | 188 / 262 / 136 / 68 |
+
+Til sammenligning kommer det en stor bevegelse innen en time etter 08:30 i 9 / 7 / 7 / 7 % av dagene uten slipp, og i 2 / 1 / 0 / 1 % etter 14:00.
+
+Etter Fed har gull oftere fortsatt (se tabellen), men det er bare 107 møter på fire epoker. Det er for få til å prøve, og kan være flaks. `NEWS` ville bare fanget et tegn med rett i rundt 60 av 100 i alle epoker. En svakere
+sammenheng kan finnes uten å bli funnet.
+
+### Hva som mangler
+
+Yen og sølv har ikke M5-stolper for 2011–2015, og aksjer og olje har det ikke i det hele tatt. Bestillingens eksempel med note, yen og sølv er derfor bare målt i tre epoker.
+
+### Kontrollert etterpå
+
+- **Regnet på nytt:** En uavhengig agent regnet de stabile tegnene, nyhetene, klokkeslettene, rekkefølgen og sammenhengen mellom markedene på nytt fra rådata med egen kode. Alle tallene ble like.
+- **`FIRST_5M_AFTER_COMEX_OPEN` går så vidt gjennom:** score 1,56 mot et tak på 1,51, og kontrollens eget tak er 1,50. Det er det beste av 45 klokkeslett den prøvde. På alle starter er det over flaks bare i 2011–2015.
+- **Noten foran gull:** Alle år samlet er det et lite spor av at noten går fem minutter foran (sammenheng 0,006). Det er sikkert mer enn flaks, men altfor lite til å bruke, og det er borte fra 2025.
+- **«Ingen går først»** betyr at ingen gjør det klart oftere enn på markeder valgt av en mynt i alle epoker. Enkelte epoker ligger over, og i snitt ligger markedene 1–2 prosentpoeng over.
+- **Avvik fra planen:** Planen sier at første start er 1. desember 2011. Koden tar hele uken, så 804 starter fra 27. november er med. Ingenting flytter seg mer enn 0,2 poeng.
+- **Ikke kontrollert:** `HOURS`, `NEWS` og `WITH_MARKETS` som familier, `WHEN`, `CLEAN` og trærne.

@@ -4,6 +4,22 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 [STATUS.md](STATUS.md) eier status og låste regler. Navn i `kodeskrift` nedenfor er nøkler i den arkiverte NEXT_RUN_POLICY.json.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
+## Status 1. januar 2027
+
+**Store bevegelser i gull: når de kommer, og hva som avslører retningen. Tre studier er kjørt én gang hver.** Brukeren vil bare ha statistikk: ingen handler, stopp, mål, spread eller kostnad. Alle planene ble låst i
+`290bcbda4` før noe retningstall var lest. Alt står i [docs/BIG_MOVES_V1.md](docs/BIG_MOVES_V1.md) (pris), [docs/BIG_MOVES_BOOK_V1.md](docs/BIG_MOVES_BOOK_V1.md) (ordrebok) og
+[docs/BIG_MOVES_DRIVERS_V1.md](docs/BIG_MOVES_DRIVERS_V1.md) (andre markeder, klokkeslett og nyheter). Koden er `gx1/studies/big_moves_*_v1.py`.
+
+- **Når:** 07–11 i New York, rundt slipp og når gull alt er i bevegelse. Ikke ut av kompresjon, og ikke oftere der EMA-er eller nivåer møtes.
+- **Hvilken vei:** Store bevegelser fortsetter den veien gull alt går. 26 tegn og 195 kombinasjoner er stabile i alle fire epoker. Best er en rolig Asia-økt med trenden, og trenden med minst to nivåer like ved.
+- **Forbeholdet som avgjør:** På alle starter er de samme tegnene riktige i 46–50 %. Ingen av de 103 kombinasjonene som er målt slik, er bedre enn flaks i alle fire epoker. De kan ikke brukes uten å vite når det blir stort.
+- **Ordreboken:** 0 stabile. POC trekker ikke og vender ikke. Kjøp og salg viser bevegelsen mens den skjer, ikke før.
+- **Utenfra:** Ingen marked går først. Samstemte markeder gir flere store bevegelser, men ikke renere. Første svar på nyheter er 50/50.
+- **Gjort:** Fire uavhengige kontroller etter kjøringen. Alle tallene som er regnet på nytt fra rådata, stemte. Fire små avvik mellom plan og kode er ført i dokumentene, og ingen av dem endrer et svar. Trærne er ikke trent på nytt.
+- **Mangler:** Yen og sølv har ikke M5-stolper for 2011–2015, og aksjer og olje har det ikke i det hele tatt. Ingenting er hentet.
+- Skal ikke gjøres: kjøre planene på nytt, eller endre grenser og tegn på de samme årene.
+- Neste steg er ikke bestemt. Ingen trening pågår.
+
 ## Status 31. desember 2026
 
 **Statsnoten som ledesignal for gull, og en regel-skanner: begge er kjørt én gang. Ingenting er vist å tjene etter spread.** Brukeren avsluttet letingen etter retning i gullprisen
