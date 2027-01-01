@@ -26,7 +26,7 @@ LIMIT = 300  # seconds for one file
 THREADS = {  # the most seen in one file on 2027-01-01, and a little more
     "test_hundred_pips_v1": 36, "test_four_experts_v1": 24, "test_gbdt_v1": 20, "test_run_tests_v1": 16, "test_checked_data_v1": 13,
     "test_close_model_v1": 12, "test_three_gates_v1": 12, "test_rule_miner_v1": 11, "test_us10y_lead_v1": 11,
-    "test_big_moves_v1": 10, "test_big_moves_by_hand_v1": 10, "test_big_moves_book_v1": 10}
+    "test_big_moves_v1": 10, "test_big_moves_by_hand_v1": 10, "test_big_moves_book_v1": 10, "test_expansion_v1": 10, "test_expansion_more_v1": 10}
 USUAL = 7  # threads for every other file
 FIRST = ("test_hundred_pips_v1", "test_active_transform_causality", "test_gx1_capped_run_contract", "test_big_moves_book_v1")  # the slowest
 
@@ -60,7 +60,8 @@ class File:
         with self.log.open("w") as log:
             self.p = subprocess.Popen(
                 [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--tb=short", f"--basetemp={folder / self.name}", f"--junitxml={self.page}", self.path],
-                cwd=REPO, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                cwd=REPO, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                env=os.environ | dict(OMP_WAIT_POLICY="PASSIVE"))  # threads that wait leave the core to the other files
 
     def end(self, why=""):
         """Stop what is left of it, and tell how it went."""
