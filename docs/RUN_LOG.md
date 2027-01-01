@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2111 i alt, til og med 1. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2112 i alt, til og med 1. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1323.
+- **Disk:** slettet 552, store filer slettet 236, står 1324.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -117,6 +117,7 @@ versjoner er et bevis på de samme årene.
 | FROZEN_EXIT_TRAIN_POLICY_20260919_BOOT470 | 2026-09-19 | ny | slettet | September start: frozen exit train policy 20260919 | no result stored, pointer to a model state at 512 steps | no result stored (control logs and receipts only) |
 | FULL_TRAIN_MARKET_STATE_ENDPOINT_CANDIDATE_20261107_001 | 2026-11-07 |  | står | One 20-month TRAIN-only 0.5/1.0 ATR five-TF endpoint candidate mask/coverage audit. M1 exact TRAIN OHLC, M5 historical OHLC and Jan2026 boundary group decoded then post-cutoff rows excluded before calculations. No July+ TEST, model, optimizer, forecast score, target lock, Entry or trade. | no hit rate or loss stored, other numbers: known_market_closure_count=413, m1_rows=591682, m5_issues=118706, D1/down=756, D1/exact_m1_endpoint=4913, D1/exact_singleton=1720 (RESULT.json) | BLOCKED |
 | FULL_TRAIN_XAU_CLOSURE_AUTHORITY_20261107_001 | 2026-11-07 | ny | står | Published trading hours and closing days for gold | no result stored (data) | Calendar and clock facts |
+| FX_FIXES_V1_20270101_001 | 2027-01-01 |  | står | Gir valutafiksene en retning? USDJPY rundt 09:55 i Tokyo på gotobi-dager, EURUSD og GBPUSD rundt 16:00 i London ved månedsslutt. Elleve hovedspørsmål | se [FX_FIXES_V1](FX_FIXES_V1.md) | USDJPY faller etter Tokyo-fiksen på gotobi-dager: 62,6 % av 321 dager fra 2022, 4,5 pips i snitt. EURUSD snur 0,7 pips etter London-fiksen, mindre enn spreaden. Månedsslutt er for få dager |
 | GBDT_V10_CLOSE_20261229_001 | 2026-12-29 | ny | står | Fra neste åpning til slutt: 15 min, 30 min, 1 t og 4 t | se [NATIVE_M5_GBDT_V10](NATIVE_M5_GBDT_V10.md) | Fant retning på 30 min, 1 t og 4 t. Ingen betalte spreaden |
 | GBDT_V11_GATES_20261229_001 | 2026-12-29 | ny | står | Tre små modeller og en fast regel | se [NATIVE_M5_GBDT_V11](NATIVE_M5_GBDT_V11.md) | Fant retning på 1 t og 4 t. Betalte ikke spreaden |
 | GBDT_V1_0M_20261227_004 | 2026-12-27 | ny | står | LightGBM og CatBoost med streng bremsing | se [NATIVE_M5_GBDT_V1](NATIVE_M5_GBDT_V1.md) | Avløst av v2 |

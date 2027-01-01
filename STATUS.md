@@ -47,6 +47,9 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
   De 10 % sikreste varslene fra snittet av de fire gir −0,050 H1-ATR etter spread og uten gulloppgangen for hele perioden, og −0,032 fra 2022.
   De legges bort og justeres ikke på de samme årene: [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 - Feltmodulene og treneren beholdes: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
+- **Sidestudie, valuta: gir de kjente fiksene en retning?** Kjørt én gang, uten handel og kostnad. USDJPY faller etter Tokyo-fiksen kl. 09:55 på gotobi-dager: 62,6 % av dagene fra 2022 [57,1, 67,7], 4,5 pips i snitt, mot 51,8 % på vanlige dager.
+  Det meste kommer på fem minutter. Det var slik også i 2015–2021. I første halvår 2026 var fallet hentet inn igjen til 10:30. EURUSD snur etter London-fiksen kl. 16:00, men bare 0,7 pips, under spreaden. Månedsslutt har for få dager. Det er et funn på brukte år og godkjenner ingen handel:
+  [docs/FX_FIXES_V1.md](docs/FX_FIXES_V1.md).
 - Neste steg er ikke bestemt. Utløserne, signalene fra statsnoten og reglene i skanneren justeres ikke på de samme årene. Oppskriften for den samkjørte modellen og regelen for store døgnbevegelser er låst og justeres ikke. Etter planen skal regelen
   for store døgnbevegelser følges uendret på nye priser, uten at noe bygges på den. Skal en modell eller regel følges på priser fra 2027, må måten låses før første varsel leses.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
