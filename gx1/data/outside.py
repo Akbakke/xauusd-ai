@@ -4,6 +4,8 @@ import io
 
 import numpy as np
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
+from pandas.tseries.offsets import CustomBusinessDay
 
 from gx1.data import SEALED_FROM, checked, need, until
 
@@ -62,6 +64,21 @@ def euro(first=2015):
     need(d.time.is_monotonic_increasing and d.time.is_unique and (d.close > 0).all(), "EURO")
     five = d.set_index("time").close.resample("5min").last().dropna()
     return pd.Series(np.log(five.to_numpy(float)), five.index + FIVE)
+
+
+def daily(name):
+    """VIX (VIXCLS) or the real ten-year yield (DFII10) by the time it was known: the VIX 17:00 in New York the same day, the yield 17:00 the next day that is no US holiday. No value
+    from the seal on is read."""
+    lines = checked.raw(checked.FRED / f"{name}.csv").decode().splitlines()[1:]
+    rows = [line.split(",") for line in lines if line[:10] < f"{SEALED_FROM:%Y-%m-%d}" and line[11:] not in ("", ".")]
+    known = pd.DatetimeIndex([d for d, _ in rows])
+    if {"VIXCLS": False, "DFII10": True}[name]:
+        open_ = pd.date_range(known[0], known[-1] + pd.Timedelta("20D"), freq=CustomBusinessDay(calendar=USFederalHolidayCalendar()))
+        known = open_[open_.searchsorted(known, side="right")]
+    known += pd.Timedelta("17h")
+    need(known.is_monotonic_increasing, name)
+    out = pd.Series([float(v) for _, v in rows], known.tz_localize("America/New_York").tz_convert("UTC"))
+    return out[out.index < SEALED_FROM]
 
 
 def events():

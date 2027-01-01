@@ -17,6 +17,7 @@ NATIVE, RESEARCH = GX1 / "data/native_xau", GX1 / "research"
 NOTES_OLD, OUTSIDE = RESEARCH / "OANDA_NOTES_M5_2011_2015", RESEARCH / "OANDA_OUTSIDE_M5_2015_2026H1"
 PANEL = RESEARCH / "OANDA_PANEL_DAILY_20261011"  # hourly bars of eleven markets
 CALENDAR = RESEARCH / "macro_calendar_20261228/events.csv"
+FRED = RESEARCH / "cross_asset_fred_20260924/raw"  # daily, fetched whole in September 2026. `outside.daily` cuts them by date
 EURO = Path("/home/andre2/GX1_EURUSD_DATA/data/native_eurusd/EURUSD_M1_NATIVE_20030102_20260701_WEEKCLOSED_V1")
 GOLD_OLD = NATIVE / "XAU_M5_NATIVE_2005_20260701_PAIR_20260927"  # from March 2006, with dead weekend bars
 GOLD = NATIVE / "XAU_M5_NATIVE_2009_20260701_PAIR_WEEKCLOSED_20260927"  # from June 2009, without them
@@ -32,6 +33,8 @@ SHA = {
     OUTSIDE / "USD_JPY_M5.parquet": "5cae4df09c99d6ab7ad11ed85cef7b5aee053af5188977d9e6ffc305e555f945",
     OUTSIDE / "XAG_USD_M5.parquet": "7b16fd5c4f24bceeb1c515f1917b24c680456bc28dd6a8504df33ae5ccd95417",
     CALENDAR: "a0842a7734d8d9190f480ce7bff9b4b1a802e113ababab7babbb0261d1c1ca0a",
+    FRED / "VIXCLS.csv": "675f9bcb86ee88799f8f7a8b7ee9c30f7a0be26a26df8f9549bddf9e84c4a598",
+    FRED / "DFII10.csv": "d87b209d9a81cf7acd1ad5e57a82549b508c5b438221b2dfd4f886659921f9e9",
     PANEL / "BCO_USD_D.parquet": "21be371ae4c4c3e6e04b4c642aa1bfc424e40054cb8bfd2c55efb38eafb5e8b6",
     PANEL / "EUR_USD_D.parquet": "4b3a4a77c6259d620d2658814181f9d9bddd5327432e17c875927371ea7c1e6f",
     PANEL / "SPX500_USD_D.parquet": "e5ee288723011b57a59f692d780183a5e94fa4bc12e027db8977495cc7e01eea",
