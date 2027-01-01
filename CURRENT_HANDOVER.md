@@ -6,6 +6,20 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 1. januar 2027
 
+**Fase 1C: vi vet når gull beveger seg mest, men ingenting viser sikkert hvilken vei.** Kjørt én gang, uten handel, stopp, mål, spread eller kostnad. Planen ble låst i `758cf25b4` før noe svar var lest. Alt står i
+[docs/PHASE_1C_V1.md](docs/PHASE_1C_V1.md), og tabellene i [docs/PHASE_1C_V1_TABLES.md](docs/PHASE_1C_V1_TABLES.md). Koden er `clock_check_v1.py`, `range_anatomy_v1.py`, `break_race_v1.py`, `multi_day_v1.py` og `phase_1c_v1.py` i `gx1/studies/`.
+
+- **Klokkene stemmer:** Slippene treffer på minuttet sommer og vinter, og gull og statsnoten går mest likt i samme femminutter. En feil i noten på ett eller to minutter ville ikke blitt sett.
+- **Slipp, median utslag på 60 minutter i H1-ATR** (1,0 er omtrent en vanlig time; 2011–2021 / 2022–2024 / 2025–juni 2026): KPI 2,0 / 5,5 / 2,0, jobbtall 4,6 / 4,7 / 2,7, Fed 4,5 / 4,5 / 2,7. Samme klokkeslett uten slipp: 1,5 / 1,6 / 1,3 kl. 08:30 og
+  0,7 / 0,6 / 0,6 kl. 14:00. For PPI og detaljsalg er det ikke vist større utslag på 60 minutter etter 2024. Fed er to hendelser: vedtaket 14:00 og pressekonferansen 14:30.
+- **Åpninger uten slipp:** Aksjeåpningen 09:30 er størst på 60 minutter, 1,7 / 1,9 / 1,7. Kontroll-timene er 0,7 / 0,7 / 0,8.
+- **Formen er ikke vist å være noe annet enn et myntkast:** hvor ofte prisen går begge veier, hvor mye som holder seg, og hvor ofte den kommer tilbake. Ingen av 30 spørsmål er sikre i begge de nye epokene. Med 12–18 slipp ville bare store forskjeller blitt sett.
+- **Brudd:** I New York er både rene løp og falske brudd vanligere enn i rolige timer. I London er det ikke sikkert i siste epoke. Ingen av 32 spørsmål om nivået er sikre i begge de nye epokene. Nærmest er brudd av de siste 12 timene i London, der rene løp er
+  vanligere enn det samme løpet den andre veien, men snittet ender på null.
+- **1, 3 og 5 dager:** 0 av 99 ruter er stabile. Den beste har score 1,74, og taket er 2,26. Prøven er grov: et ekte tegn måtte hatt rundt 6–8,5 poeng for å bli funnet halvparten av gangene.
+- **Gjort:** Hovedtallene er regnet på nytt fra råfilene av tre andre, med egen kode. Årstider og enkeltår i klokkesjekken er ikke regnet på nytt.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre nivåer, grenser, vinduer og tegn på de samme årene. Modelltrening er ikke startet.
+
 **Steg 2: en utløser som er enig med trenden, sier ikke hvilken vei gull går.** Kjørt én gang, uten handel, stopp, mål, spread eller kostnad. Planen ble låst i `42a9d261d` før noe retningstall var lest. Alt står i
 [docs/EXPANSION_V1.md](docs/EXPANSION_V1.md), og alle 922 kombinasjonene i [docs/EXPANSION_V1_TABLES.md](docs/EXPANSION_V1_TABLES.md). Koden er `gx1/studies/expansion_state_v1.py` og `gx1/studies/expansion_v1.py`.
 

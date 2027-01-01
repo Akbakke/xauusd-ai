@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2113 i alt, til og med 1. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2114 i alt, til og med 1. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1325.
+- **Disk:** slettet 552, store filer slettet 236, står 1326.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -1990,6 +1990,7 @@ versjoner er et bevis på de samme årene.
 | PANEL_BOT_V1_20261226 | 2026-12-26 |  | står | Én bot på elleve markeder | se [PANEL_BOT_V1](PANEL_BOT_V1.md) | Besto gamle år, strøk to ganger på nye priser. Lagt bort |
 | PANEL_MODELS_STUDY_20261226_001 | 2026-12-26 | ny | står | Én bot på elleve markeder | se [PANEL_BOT_V1](PANEL_BOT_V1.md) | Besto gamle år, strøk to ganger på nye priser. Lagt bort |
 | PANEL_VALUE_STUDY_20261226_001 | 2026-12-26 | ny | står | Én bot på elleve markeder | se [PANEL_BOT_V1](PANEL_BOT_V1.md) | Besto gamle år, strøk to ganger på nye priser. Lagt bort |
+| PHASE_1C_V1_20270101_001 | 2027-01-01 |  | står | Hvor mye beveger gull seg etter slipp, åpninger og brudd, går klokkene likt, og sier renter, andre markeder eller trend retningen på 1–5 dager? 78 + 48 hovedspørsmål og 99 ruter | se [PHASE_1C_V1](PHASE_1C_V1.md) | Klokkene stemmer. KPI, jobbtall, Fed og aksjeåpningen gir store utslag i alle epoker, men formen er ikke vist å være noe annet enn et myntkast. Brudd viser ingen sikker vei. 0 av 99 ruter er stabile på 1–5 dager |
 | PROJECT_DIRECTION_ALTERNATIVE_CAUSES_20261025_278 | 2026-10-25 | ny | står | Which causes other than the features can explain the missing direction? | no result stored | Written reviews of learning, market information and data truth (SYNTHESIS json) |
 | REPO_REVIEW_20261001_001 | 2026-10-01 | ny | slettet | Clean-up or code review receipt | no result stored | no result stored |
 | RESTORED_NATIVE_BAR_OBSERVATIONS_20261125_001 | 2026-11-25 |  | står | M15/H1/H4/D1 bars corrected against the broker's own bars | no result stored (data) | Corrected bars |

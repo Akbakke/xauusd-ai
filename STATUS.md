@@ -21,7 +21,11 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Kan en utløser skille ekte ekspansjon fra støy, slik at trenden sier retningen?** **Nei.** 17 utløsere (brudd av Asia, gårsdagen, siste timer, verdiområde, luftlommer og nyhetsrekkevidde) er prøvd med trenden og de tre filtrene fra
+- **Nyest: Hvor mye beveger gull seg etter slipp, åpninger og brudd, og sier noe retningen på 1–5 dager?** Ren kartlegging, uten handel og kostnad. **Vi vet når gull beveger seg mest. Hvor mye, skifter fra år til år. Ingenting viser sikkert hvilken vei.**
+  Klokkene i gull, kalender og statsnote går likt. KPI, jobbtall, Fed og aksjeåpningen gir store utslag i alle epoker, men det er ikke vist at formen er noe annet enn et myntkast. Brudd av gårsdagen og de siste 12 timene viser ingen sikker vei, og det
+  er ikke vist at stop-hunt er vanligere enn det motsatte. Renter, VIX, andre markeder og gulls egen trend: 0 av 99 ruter er stabile. Prøven er grov: et ekte tegn på 3–5 poeng ville oftest ikke blitt sett:
+  [docs/PHASE_1C_V1.md](docs/PHASE_1C_V1.md).
+- **Kan en utløser skille ekte ekspansjon fra støy, slik at trenden sier retningen?** **Nei.** 17 utløsere (brudd av Asia, gårsdagen, siste timer, verdiområde, luftlommer og nyhetsrekkevidde) er prøvd med trenden og de tre filtrene fra
   steg 1, uten handel og kostnad. På alle signalene er retningen riktig i 46–52 %, ikke bedre enn flaks og ikke bedre enn trenden alene. 0 av 498 ruter er stabile. Brudd av gårsdagen og av de siste 12 timene gir litt flere store bevegelser, men nesten
   like ofte feil vei: [docs/EXPANSION_V1.md](docs/EXPANSION_V1.md).
 - **Når kommer de store bevegelsene i gull, og hva avslører retningen?** Tre studier med ren statistikk, uten handel og kostnad, er kjørt én gang hver.
