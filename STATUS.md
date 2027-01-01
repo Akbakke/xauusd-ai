@@ -21,7 +21,10 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Når kommer de store bevegelsene i gull, og hva avslører retningen?** Tre studier med ren statistikk, uten handel og kostnad, er kjørt én gang hver.
+- **Nyest: Kan en utløser skille ekte ekspansjon fra støy, slik at trenden sier retningen?** **Nei.** 17 utløsere (brudd av Asia, gårsdagen, siste timer, verdiområde, luftlommer og nyhetsrekkevidde) er prøvd med trenden og de tre filtrene fra
+  steg 1, uten handel og kostnad. På alle signalene er retningen riktig i 46–52 %, ikke bedre enn flaks og ikke bedre enn trenden alene. 0 av 498 ruter er stabile. Brudd av gårsdagen og av de siste 12 timene gir litt flere store bevegelser, men nesten
+  like ofte feil vei: [docs/EXPANSION_V1.md](docs/EXPANSION_V1.md).
+- **Når kommer de store bevegelsene i gull, og hva avslører retningen?** Tre studier med ren statistikk, uten handel og kostnad, er kjørt én gang hver.
   - Pris: De kommer oftest 07–11 i New York, rundt nyheter og når gull alt er i bevegelse, ikke ut av lav volatilitet. Når det blir stort, går gull oftest med trenden, i alle fire epoker. Men på alle starter er de
     samme tegnene riktige i 46–50 %, så de sier **ikke** retningen på forhånd: [docs/BIG_MOVES_V1.md](docs/BIG_MOVES_V1.md).
   - Ordreboken: Ingen tegn er stabile, og boken legger ikke til noe utover prisen: [docs/BIG_MOVES_BOOK_V1.md](docs/BIG_MOVES_BOOK_V1.md).
@@ -44,7 +47,7 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
   De 10 % sikreste varslene fra snittet av de fire gir −0,050 H1-ATR etter spread og uten gulloppgangen for hele perioden, og −0,032 fra 2022.
   De legges bort og justeres ikke på de samme årene: [docs/FOUR_EXPERTS_V1.md](docs/FOUR_EXPERTS_V1.md).
 - Feltmodulene og treneren beholdes: [docs/FEATURE_MODULES_V1.md](docs/FEATURE_MODULES_V1.md).
-- Neste steg er ikke bestemt. Signalene fra statsnoten og reglene i skanneren justeres ikke på de samme årene. Oppskriften for den samkjørte modellen og regelen for store døgnbevegelser er låst og justeres ikke. Etter planen skal regelen
+- Neste steg er ikke bestemt. Utløserne, signalene fra statsnoten og reglene i skanneren justeres ikke på de samme årene. Oppskriften for den samkjørte modellen og regelen for store døgnbevegelser er låst og justeres ikke. Etter planen skal regelen
   for store døgnbevegelser følges uendret på nye priser, uten at noe bygges på den. Skal en modell eller regel følges på priser fra 2027, må måten låses før første varsel leses.
 - Ingen trening pågår, og ingen gammel engangsplan kan kjøres på nytt.
 

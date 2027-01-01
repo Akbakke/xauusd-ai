@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2110 i alt, til og med 1. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2111 i alt, til og med 1. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1322.
+- **Disk:** slettet 552, store filer slettet 236, står 1323.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -110,6 +110,7 @@ versjoner er et bevis på de samme årene.
 | ENTRY_EDGE_TRAIN_20261010_001 | 2026-10-10 |  | store filer slettet | Does a simple model on the entry features beat a constant over 12 time periods? | 529545 rows in 12 periods 2014-May 2025: squared error only 0.0075 percent better than a constant, no trade chosen on any row (PROBE_001/RESULT.json, COMPLETION_REVIEW_001.json) | NOTHING ABOVE CHANCE - FOUR_STEPS_COMPLETE_NO_ENTRY_EDGE_ADMITTED |
 | ENTRY_LEARNING_CURVE_20261010_001 | 2026-10-10 |  | står | Does the entry transformer learn more with more steps (16384)? | Hit 0.503 against up share 0.5205, AUC 0.510, correlation 0.017/0.049/0.031 on 4096 rows Jun 2025-30 Jun 2026, memorises 256 rows (correlation 0.96) | NOTHING ABOVE CHANCE, chose no trade 4095 of 4096 times - REJECT_ENTRY_QUALIFICATION |
 | ENTRY_TIMING_STUDY_20261226_001 | 2026-12-26 | ny | står | Når i en varselserie bør man gå inn? | se [NATIVE_M5_ENTRY_TIMING_V1](NATIVE_M5_ENTRY_TIMING_V1.md) | Ingen inngang bevist lønnsom |
+| EXPANSION_V1_20270101_001 | 2027-01-01 |  | står | Sier en utløser (brudd av nivå, verdiområde eller nyhetsrekkevidde) som er enig med trenden, hvilken vei gull går? 922 kombinasjoner | se [EXPANSION_V1](EXPANSION_V1.md) | Nei. 46–52 % riktig på alle signalene, ikke bedre enn flaks eller trenden alene. 0 stabile |
 | FEATURE_REPAIR_REBUILD_20261010_001 | 2026-10-11 |  | store filer slettet | Rebuild after the feature repair | 0 training steps, 9637663 untrained parameters | Technical build |
 | FEATURE_SEMANTIC_AUDIT_20261010_001 | 2026-10-10 |  | store filer slettet | What does each input field mean, and is it computed right? | 254 M5 fields, 71 context, 1 category, 190 fields from higher time frames described (FIELD_LEDGER_FINAL.json) | All fields described and exercised, no direction result |
 | FOUR_EXPERTS_V1_20261230_001 | 2026-12-30 |  | står | Fire små modeller med hvert sitt fagfelt, sammen, vektet og hver for seg, på fire timer | se [FOUR_EXPERTS_V1](FOUR_EXPERTS_V1.md) | Ingen av de seks prøvene tjener sikkert mer enn spreaden |

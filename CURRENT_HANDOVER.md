@@ -6,6 +6,18 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 1. januar 2027
 
+**Steg 2: en utløser som er enig med trenden, sier ikke hvilken vei gull går.** Kjørt én gang, uten handel, stopp, mål, spread eller kostnad. Planen ble låst i `42a9d261d` før noe retningstall var lest. Alt står i
+[docs/EXPANSION_V1.md](docs/EXPANSION_V1.md), og alle 922 kombinasjonene i [docs/EXPANSION_V1_TABLES.md](docs/EXPANSION_V1_TABLES.md). Koden er `gx1/studies/expansion_state_v1.py` og `gx1/studies/expansion_v1.py`.
+
+- **Svaret:** `ANY` med `TREND` er riktig i 47,1 / 47,4 / 49,6 % på 60 minutter og 47,3 / 48,6 / 52,2 % på 120 (2011–2021 / 2022–2024 / 2025–juni 2026). Trenden alene på de samme halvtimene er litt bedre. Alle fire hovedspørsmålene er nei, 0 av 498 ruter
+  er `STABLE`, og 1 er klart dårligere enn flaks.
+- **Hvorfor 70–83 % fra steg 1 ikke hjelper:** Det gjaldt to utvalgte steder og bare de bevegelsene som ble store. Der blir bare 1–3 % av startene store.
+- **Filtrene:** Filter 1 og 3 er ikke bedre enn flaks. Filter 2 har under ett signal i uken og kan ikke prøves.
+- **Ingenting skiller ekte ekspansjon fra støy:** Små trær på 76 felt treffer som en mynt. Brudd av gårsdagen og av de siste 12 timene gir litt flere store bevegelser, men nesten like ofte feil vei.
+- **Grensen for prøven:** En fordel på noen få poeng hos en enkelt utløser kan ikke utelukkes. 424 ruter hadde for få signaler.
+- **Gjort:** Tre uavhengige kontroller etter kjøringen. Alle 922 rutene er regnet på nytt fra råprisene med egen kode, og svarene ble de samme. Trærne er ikke trent på nytt.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre utløsere, filtre og grenser på de samme årene.
+
 **Store bevegelser i gull: når de kommer, og hva som avslører retningen. Tre studier er kjørt én gang hver.** Brukeren vil bare ha statistikk: ingen handler, stopp, mål, spread eller kostnad. Alle planene ble låst i
 `290bcbda4` før noe retningstall var lest. Alt står i [docs/BIG_MOVES_V1.md](docs/BIG_MOVES_V1.md) (pris), [docs/BIG_MOVES_BOOK_V1.md](docs/BIG_MOVES_BOOK_V1.md) (ordrebok) og
 [docs/BIG_MOVES_DRIVERS_V1.md](docs/BIG_MOVES_DRIVERS_V1.md) (andre markeder, klokkeslett og nyheter). Koden er `gx1/studies/big_moves_*_v1.py`.
