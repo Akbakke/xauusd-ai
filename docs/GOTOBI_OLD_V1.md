@@ -74,6 +74,21 @@ Er mønsteret like sterkt som i 2015–2026, blir det nesten sikkert funnet. Et 
 `--rehearse` viser bare antall dager og spread. Mellom henting og kjøring kontrolleres klokken, hull og helgestolper, uten å lese retning. Må noe rettes da, føres det inn og legges på GitHub før kjøringen. Målingen kjøres én gang.
 Etterpå regnes alt på nytt fra råprisene av en annen, ut fra denne teksten og uten å se koden.
 
+## Kontroller etter hentingen, før kjøringen
+
+Gjort uten å lese retning. Koden og kravene er ikke endret.
+
+| Spørsmål | Svar |
+|---|---|
+| Kom alt? | Ja: 814 522 stolper fra 2. januar 2005 til 30. september 2015. 12 916 døde helgestolper er tatt bort |
+| Mangler det priser? | 17 av 2803 hverdager mangler prisen 09:55, 10:00 eller 10:30. Tolv av dem er jul og nyttår, og fem er enkeltdager. Det blir 770 gotobi-dager og rundt 2018 vanlige |
+| Stemmer klokken? | Ja. Stolpen 09:55 er den tetteste eller blant de tetteste i Tokyo-morgenen hvert eneste år, sommer og vinter |
+| Stemmer prisene? | Ja. Timesfilen fra 2009 har samme pris kl. 10:00 på alle 1644 dager og kl. 11:00 på alle 1645 |
+| Hvor stor er spreaden? | I median 2,0 pips i 2005–2009 og 1,2 i 2010–2015 kl. 09:55 |
+
+**Sett før kjøringen:** Japan grep inn i valutamarkedet 15. september 2010, 18. mars, 4. august og 31. oktober 2011 og 1.–4. november 2011. Den 31. oktober 2011, som er en gotobi-dag, er det et hopp på 221 pips kl. 10:30. Slike dager betyr lite for andelen, men mye for snittet i pips.
+Dagene er med, og kravene gjelder som de står. Tallet uten dem vises i tillegg, uten dom.
+
 ## Resultatet
 
 Ikke kjørt ennå.
