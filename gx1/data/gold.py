@@ -33,3 +33,10 @@ def load(end=SEALED_FROM, first=FIRST):
     need((bars.ask_close >= bars.bid_close).all() and (bars.ask_open >= bars.bid_open).all(), "QUOTE_SIDES")
     need(bars.time.iloc[-1] < SEALED_FROM, "SEALED_PRICES")
     return bars
+
+
+def minutes(first=2011, last=2026):
+    """One-minute bars, mid prices. Only to see whether the clock of the files is right: they are never used for a direction."""
+    bars = checked.years(checked.GOLD_MINUTES, first, last, ("time", "open", "high", "low", "close", "volume"))
+    need(bars.time.is_monotonic_increasing and bars.time.is_unique and bars.time.iloc[-1] < SEALED_FROM, "MINUTES")
+    return bars
