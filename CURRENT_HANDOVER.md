@@ -21,10 +21,12 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 **Sidestudie, valuta: USDJPY faller etter Tokyo-fiksen på gotobi-dager.** Planen ble låst i `ae3f71de9` og kjørt én gang, uten handel, stopp, mål eller spread. Alt står i [docs/FX_FIXES_V1.md](docs/FX_FIXES_V1.md), koden i `gx1/studies/fx_fixes_v1.py`.
 
 - **Funnet:** 09:55–10:30 i Tokyo faller den i 62,6 % av 321 dager fra 2022 [57,1, 67,7], i snitt 4,5 pips. Vanlige dager: 51,8 %. I 2015–2021: 63,2 %. 2025–juni 2026 alene: 58,1 % av 107 dager, for få til å være sikkert alene. Det meste kommer 09:55–10:00, og det var der hvert år fra 2015 (sett på etterpå). I første halvår 2026 var det hentet inn igjen til 10:30 (54 %, −1,1 pips, 36 dager).
+- **Prøvd på eldre år, og den holdt:** Regelen ble låst i `e0e843bfb` før prisene ble hentet, og kjørt én gang uendret på januar 2005–september 2015 ([docs/GOTOBI_OLD_V1.md](docs/GOTOBI_OLD_V1.md)). 63,8 % av 770 gotobi-dager [60,4, 67,2], vanlige dager 55,8 %, forskjell +8,0 poeng [+3,8, +12,3].
+  Snittet er 2,6 pips mot en spread på 1,8. I 2010–2015 var fallet bare 1,2 pips, omtrent som spreaden. 43 % av gotobi-dagene er fredager. Med like ukedager er forskjellen +7,0 poeng [+2,5, +11,6]. De fem første minuttene besto etter kravene, men ga i disse årene bare tilbake oppgangen fra 09:50, og skal ikke brukes alene. Prisene ligger i `OANDA_USDJPY_M5_2005_2015`.
 - **Ikke funn:** Stigningen før fiksen er lik på vanlige dager etter 2022. EURUSD snur etter 16:00 i London, men bare 0,7 pips. GBPUSD ved månedsslutt er et spor på 48 dager som ikke fantes før 2022.
 - **Gjort:** Regnet på nytt fra råprisene av en annen, ut fra planteksten alene.
 - Nyhetskalenderen har ingen slipp i de to vinduene, så filteret tok ikke bort noen dag. ISM, forbrukertillit og japanske tall mangler i den.
-- Skal ikke gjøres: endre datoer, klokkeslett eller grensen på 0,3 på de samme årene. En regel må låses før den prøves på nye priser.
+- Skal ikke gjøres: endre datoer, klokkeslett eller grensen på 0,3 på de samme årene. En regel må låses, med kostnad og forsinkelse, før den prøves på nye priser.
 
 **Store bevegelser i gull: når de kommer, og hva som avslører retningen. Tre studier er kjørt én gang hver.** Brukeren vil bare ha statistikk: ingen handler, stopp, mål, spread eller kostnad. Alle planene ble låst i
 `290bcbda4` før noe retningstall var lest. Alt står i [docs/BIG_MOVES_V1.md](docs/BIG_MOVES_V1.md) (pris), [docs/BIG_MOVES_BOOK_V1.md](docs/BIG_MOVES_BOOK_V1.md) (ordrebok) og

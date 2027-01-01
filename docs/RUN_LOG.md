@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2112 i alt, til og med 1. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2113 i alt, til og med 1. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1324.
+- **Disk:** slettet 552, store filer slettet 236, står 1325.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -145,6 +145,7 @@ versjoner er et bevis på de samme årene.
 | GC_FLOW_STUDY_20261226_001 | 2026-12-26 | ny | står | Vet ordreboken hvor gull skal? | se [NATIVE_M5_ORDER_BOOK_V1](NATIVE_M5_ORDER_BOOK_V1.md) | Ingen av seks tester slo modellen |
 | GC_MINUTE_DECAY_20261226_001 | 2026-12-26 | ny | står | Hvor fort dør ordreflyten ut? | se [NATIVE_M5_ORDER_BOOK_V1](NATIVE_M5_ORDER_BOOK_V1.md) | Følger samme minutt, ikke neste |
 | GC_ORDER_FLOW_RESEARCH_001 | 2026-11-19 |  | store filer slettet | Order flow in gold futures (Databento, 26 months): download, checks, features, first M5 tests in October 2026 | First M5 tests: tree with order flow -99.1 bps in total after costs, rank correlation on later rows -0.018 and -0.098 (training 0.208) (GC_P0_CLOSING_DIAGNOSIS_20261017_023/DECISION_SUMMARY.json, GC_M5_TRADE_FLOW_PROBE_20261017_007) | NO_GO_STOP_GC_M5_P0, probe INCONCLUSIVE. The features are sound and reusable |
+| GOTOBI_OLD_V1_20270101_001 | 2027-01-01 |  | står | Faller USDJPY etter Tokyo-fiksen på gotobi-dager også i januar 2005–september 2015? Regelen fra FX_FIXES_V1, uendret | se [GOTOBI_OLD_V1](GOTOBI_OLD_V1.md) | Ja. 63,8 % av 770 dager mot 55,8 % på vanlige, 2,6 pips i snitt. Svakest i 2010–2015, der fallet var omtrent like stort som spreaden |
 | GX1_CLEANUP_20261213_001 | 2026-12-13 | ny | slettet | Plan for a clean-up | no result stored | plan only, carried out in the _002 folder |
 | GX1_CLEANUP_20261213_002 | 2026-12-13 |  | står | Which files did the earlier clean-up remove? | no result stored | list of removed files |
 | GX1_CLEANUP_20261217_001 | 2026-12-17 | ny | slettet | Plan for a clean-up | no result stored | plan only, carried out in the _002 folder |

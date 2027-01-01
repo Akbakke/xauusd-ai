@@ -430,3 +430,6 @@ Fem-minutters-fallet har vært der hvert eneste år, i 61–76 % av dagene. Det 
 - **London-fiksen på vanlige dager er et ekte, men lite utslag.** Den er mindre enn spreaden og kan ikke brukes alene.
 - **Månedsslutt kan ikke avgjøres** med 54 måneder. GBPUSD og «mot dagen» kan følges uendret, men det kommer bare tolv nye i året.
 - Datoer, klokkeslett og grensen på 0,3 justeres ikke på de samme årene.
+
+**Prøvd videre samme dag:** Gotobi-regelen ble låst og kjørt uendret på januar 2005–september 2015, og den holdt: 63,8 % av 770 dager. Fallet var mindre, 2,6 pips i snitt. De fem første minuttene besto også, men tålte ikke etterprøvingen.
+For årene her, oktober 2015–juni 2026, er forskjellen fra vanlige dager +9,6 poeng [+4,9, +14,3] når gruppene har like mange av hver ukedag. Se [GOTOBI_OLD_V1](GOTOBI_OLD_V1.md).
