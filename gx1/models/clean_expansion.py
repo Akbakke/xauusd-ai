@@ -171,17 +171,19 @@ def shared(rows, x, hours):
     return dict(rows=rows[["time", "end", "clean", "size"]], x=np.ascontiguousarray(x.to_numpy(np.float32)), columns=list(x.columns), hours=hours, cell=cell, due=due, how=HOW)
 
 
-def walk(rows, x, hours, years=range(FIRST, LAST + 1), processes=7):
-    """Forecasts for every start in `years`: {model: log odds}, {model: three quantiles of log size}, and a note for each year. NaN for starts in no test year."""
+def walk(rows, x, hours, years=range(FIRST, LAST + 1), processes=7, job=None, what=None):
+    """Forecasts for every start in `years`: {model: log odds}, {model: three quantiles of log size}, and a note for each year. NaN for starts in no test year.
+    Another study may bring its own `job` for one year, and `what` it needs."""
     began, before = time.time(), dict(os.environ)
-    scores = {n: np.full(len(rows), np.nan, np.float32) for n in ("TABLE", *SETS)}
-    sizes, notes = {n: np.full((len(rows), len(QUANTILES)), np.nan, np.float32) for n in SIZED}, []
+    scores, sizes, notes = {}, {}, []
     os.environ.update(ALONE)  # read by each process when it starts. The guarded runner allows 64 threads to all of them together
     try:
-        with ProcessPoolExecutor(processes, get_context("spawn"), _hold, (shared(rows, x, hours),)) as pool:
-            for test, told, large, note in pool.map(one_fold, sorted(years, reverse=True)):  # the longest first
+        with ProcessPoolExecutor(processes, get_context("spawn"), _hold, (shared(rows, x, hours) if what is None else what,)) as pool:
+            for test, told, large, note in pool.map(job or one_fold, sorted(years, reverse=True)):  # the longest first
                 for whole, part in ((scores, told), (sizes, large)):
                     for name, v in part.items():
+                        if name not in whole:
+                            whole[name] = np.full((len(rows), *v.shape[1:]), np.nan, np.float32)
                         whole[name][test] = v
                 notes.append(note)
                 print("trees", note["year"], "done after", round(time.time() - began), "seconds", flush=True)

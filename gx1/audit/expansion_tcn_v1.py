@@ -83,7 +83,7 @@ class Inputs:
     """All that the network is given for a start, with every scale measured on the rows `learn`."""
 
     def __init__(self, market, rows, x, hours, learn):
-        regime = regime_hmm.fields(hours, rows.end.iloc[learn].max(), rows.time)
+        regime = {} if hours is None else regime_hmm.fields(hours, rows.end.iloc[learn].max(), rows.time)
         x = x.reset_index(drop=True).assign(**{n: regime[n].to_numpy() for n in regime})
         self.market, self.device = market, market.device
         self.fields = torch.from_numpy(known(x, 5 * rows.bars.to_numpy(), learn)).to(self.device)
@@ -198,15 +198,16 @@ def walk(rows, x, hours, bars, atr, years, seed, device, markets=None):
     return score, sizes, notes
 
 
-def run(years, seed, out, device, end):
-    """Every year from `years[0]` to `years[1]` with prices before `end`. Writes NET_<seed>.npz, one line per row of `clean_expansion.ready(end)` with its `at`, and NET_<seed>.json."""
-    began, ready = time.time(), trees.ready(end)
+def run(years, seed, out, device, end, question=trees, markets=None):
+    """Every year from `years[0]` to `years[1]` with prices before `end`. Writes NET_<seed>.npz, one line per row of `question.ready(end)` with its `at`, and NET_<seed>.json.
+    With `question` steady_expansion everything in H1 ATR above is in its ruler, there is no regime, and the empty `markets` say nothing, as STILL tells."""
+    began, ready = time.time(), question.ready(end)
     code = checked.code()
     print("loaded", len(ready.bars), "bars,", len(ready.rows), "rows, seconds", round(time.time() - began), flush=True)
-    score, size, notes = walk(ready.rows, ready.x, ready.hours, ready.bars, ready.atr, range(years[0], years[1] + 1), seed, device)
+    score, size, notes = walk(ready.rows, ready.x, ready.hours, ready.bars, ready.atr, range(years[0], years[1] + 1), seed, device, markets)
     with open(out / f"NET_{seed}.npz", "xb") as handle:
         np.savez(handle, at=ready.rows["at"], score=score, size=size)
     how = dict(length=LENGTH, dilations=DILATIONS, width=WIDTH, slot=SLOT, dropout=DROPOUT, passes=PASSES, batch=BATCH, rate=RATE, decay=DECAY, average=AVERAGE, quantiles=QUANTILES, steps=NAMES)
     with open(out / f"NET_{seed}.json", "x") as handle:
-        handle.write(json.dumps(dict(plan=__doc__, seed=seed, years=list(years), end=str(end), how=how, notes=notes, source=code, seconds=round(time.time() - began),
+        handle.write(json.dumps(dict(plan=__doc__, question=question.__name__, seed=seed, years=list(years), end=str(end), how=how, notes=notes, source=code, seconds=round(time.time() - began),
                                      peak_mib=torch.cuda.max_memory_reserved() >> 20 if device.type == "cuda" else None), indent=1) + "\n")

@@ -626,23 +626,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", choices=["cuda"], required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows", "encoder", "deep", "joined", "expansion"], required=True)
+    parser.add_argument("--kind", choices=["transformer", "ts2vec", "shared", "ten_years", "windows", "encoder", "deep", "joined", "expansion", "steady"], required=True)
     parser.add_argument("--years", required=True, help="first-last forecast year, for example 2015-2018")
     parser.add_argument("--rehearse", action="store_true", help="time a short slice, saves and prints no scores")
     parser.add_argument("--variant", help="shared: see shared_direction_network_v1. ten_years: ASKED, CALM or LARGE. windows: see WINDOWS. joined: WALK, or KNOWN: and names from joined_network_v1.TRIED")
-    parser.add_argument("--seed", type=int, choices=(*SEEDS, 3), help="shared, ten_years, and joined and expansion, which have three")
+    parser.add_argument("--seed", type=int, choices=(*SEEDS, 3), help="shared, ten_years, and joined, expansion and steady, which have three")
     parser.add_argument("--resume", type=Path, help="shared: folder with the years already saved. ten_years: folder with UNFINISHED.pt")
     parser.add_argument("--encoder", type=Path, help="deep: folder of a finished encoder, for TS_DEEP")
     a = parser.parse_args()
     began, device = time.time(), torch.device(a.device)
     first, last = map(int, a.years.split("-"))
-    model.need((2010 if a.kind == "expansion" else run.YEARS[0]) <= first <= last <= run.YEARS[-1], "YEARS")
-    if a.kind == "expansion":
+    model.need((2010 if a.kind in ("expansion", "steady") else run.YEARS[0]) <= first <= last <= run.YEARS[-1], "YEARS")
+    if a.kind in ("expansion", "steady"):
         from gx1.audit import expansion_tcn_v1 as expansion
+        from gx1.models import steady_expansion as steady
 
         model.need(a.seed in expansion.SEEDS and not (a.variant or a.rehearse or a.resume), "EXPANSION_ARGUMENTS")
         a.out_dir.mkdir(parents=True, exist_ok=False)
-        return expansion.run((first, last), a.seed, a.out_dir, device, min(f"{last + 1}-01-01", "2026-07-01"))
+        return expansion.run((first, last), a.seed, a.out_dir, device, min(f"{last + 1}-01-01", "2026-07-01"), *((steady, steady.NO_MARKETS) if a.kind == "steady" else ()))
     if a.kind == "joined":
         from gx1.audit import joined_network_v1 as five
 

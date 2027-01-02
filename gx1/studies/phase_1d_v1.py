@@ -52,8 +52,8 @@ def learn(out, years, null, processes):
     (out / "TREES.json").write_text(json.dumps(dict(plan=trees.__doc__, years=[years[0], years[-1]], null=null, how=trees.HOW, sets=trees.SETS, notes=notes, source=source, seconds=round(time.time() - began)), indent=1) + "\n")
 
 
-def forecasts(out, rows, network=True, source=None):
-    """Raw scores and sizes of every model, one per line of `rows`. A network is the mean of its seeds, and BLEND the mean of FULL and the network.
+def forecasts(out, rows, network=True, source=None, main="FULL"):
+    """Raw scores and sizes of every model, one per line of `rows`. A network is the mean of its seeds, and BLEND the mean of `main` and the network.
     `source` is the code that asks. Labels, fields and models must be those of the forecasts, while the score itself may be another."""
     t = np.load(out / "TREES.npz")
     need(np.array_equal(t["at"], rows["at"]), "TREES_OF_OTHER_ROWS")
@@ -66,7 +66,7 @@ def forecasts(out, rows, network=True, source=None):
         need(len(nets) == len(NETS) and all(np.array_equal(n["at"], rows["at"]) for n in nets), "NETS_OF_OTHER_ROWS")
         need(all(same(json.loads((out / f"NET_{s}/NET_{s}.json").read_text())["source"]) for s in NETS), "STEPS_OF_DIFFERENT_CODE")
         raw["TCN"], sizes["TCN"] = (np.mean([n[k] for n in nets], 0, dtype=float) for k in ("score", "size"))
-        raw["BLEND"], sizes["BLEND"] = (raw["FULL"] + raw["TCN"]) / 2, (sizes["FULL"] + sizes["TCN"]) / 2
+        raw["BLEND"], sizes["BLEND"] = (raw[main] + raw["TCN"]) / 2, (sizes[main] + sizes["TCN"]) / 2
     return raw, sizes
 
 
