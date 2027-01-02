@@ -144,7 +144,7 @@ def test_fields_are_scaled_by_the_rows_that_are_learned_from():
     x = pd.DataFrame(dict(a=np.r_[np.random.default_rng(1).normal(5, 2, 200), np.full(200, 1e6)], holes=[np.nan, 1.0, 3.0, 5.0] * 100, to_cpi=[0, 30, 55, np.nan] * 100, since_cpi=[5, 1440, 35, 60] * 100, still=[2.0] * 200 + [9.0] * 200,
                           late=[np.nan] * 200 + [1.0] * 200), dtype="float32")
     minutes = np.tile([60, 60, 55, 60], 100)
-    v = net.known(x, minutes, np.arange(200))
+    v = net.known(x, minutes, np.arange(200))[0]
     assert v.shape == (n, 2 * 6 + 2) and v.dtype == np.float32 and np.isfinite(v).all()
     np.testing.assert_allclose([v[:200, 0].mean(), v[:200, 0].std()], [0, 1], atol=0.02)
     assert (v[200:, 0] == 5).all()

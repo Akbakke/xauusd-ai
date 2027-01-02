@@ -6,6 +6,13 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 2. januar 2027
 
+**Prøven på gullpriser fra 2027 er låst og venter.** Planen er [docs/PHASE_1D_2027_V1.md](docs/PHASE_1D_2027_V1.md). Ingen pris fra 2027 er hentet eller lest.
+
+- **Modellene** ligger i `/home/andre2/GX1_RUNS/PHASE_1D_2027_V1_MODELS`, med en kopi i `C:\Users\Andre\GX1_2027_MODELLER`. Sjekksummen til `LOCK.json` står i `gx1/data/checked.py`. Mappen, kopien og begge mappene `PHASE_1D_2027_V1_DEV_20270102_004` slettes aldri før prøven er gjort.
+- **Koden er låst sammen med modellene.** Kjøringen (`gx1/studies/phase_1d_2027_v1.py`) nekter å svare hvis noen del av `gx1` som den bruker, er endret. Du kan endre koden fritt: I 2028 hentes den låste commiten fram i en egen arbeidskopi, som planen sier.
+- **Hvelvet** er `gx1/data/vault.py`. Det åpner ikke før 9. september 2028. Å hente prisene krever et eget ja fra brukeren.
+- **Desember 2027:** Datoene for slipp i 2028 føres inn. Det trengs ingen priser til det.
+
 **Fase 1D med rolig målestokk er bestått, men det sier mest at uro varer.** Kjørt én gang, uten retning, handel, stopp, mål, spread eller kostnad. Planen ble låst i `bcecc724e` før noen ny modell var lært på årene fra 2015. Alt står i
 [docs/PHASE_1D_V2.md](docs/PHASE_1D_V2.md), og tabellene i [docs/PHASE_1D_V2_TABLES.md](docs/PHASE_1D_V2_TABLES.md). Kjøringen er `gx1/studies/phase_1d_v2.py`, modellene er i `gx1/models/steady_expansion.py`, og nettet i `gx1/audit/expansion_tcn_v1.py` (kjøres med `gx1.audit.long_history_networks_v1 --kind steady`).
 

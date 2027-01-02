@@ -37,11 +37,15 @@ def ruler(atr):
 
 def ready(end):
     """Everything the models learn from and are asked about, from prices before `end`. `atr` is the ruler here, and there are no hours for a HMM."""
-    bars = data.load(end, trees.SINCE)
+    return made(data.load(end, trees.SINCE))
+
+
+def made(bars, **given):
+    """The same from any bars. `plans` and `vix` are read when they are not given."""
     atr = data.atr(bars)
     wide = ruler(atr)
     rows = label.rows(bars, wide)
-    return trees.Ready(bars, wide, rows, fields(bars, atr, rows), None)
+    return trees.Ready(bars, wide, rows, fields(bars, atr, rows, **given), None)
 
 
 def fields(bars, atr, rows, **given):
@@ -78,10 +82,24 @@ def unseen(odds, cell, due, clean, learn):
 
 def rule(odds, x, clean, learn, asked):
     """Log odds of RULE for the starts in `asked`. `odds` is what TABLE says of every start. Every scale is measured on `learn`, and a number that is missing counts as the usual one."""
-    v = np.c_[odds, np.log(np.maximum(x[list(RULED[:3])].to_numpy(float), 1e-3)), x[RULED[3]].to_numpy(float)]
-    z = np.nan_to_num((v - np.nanmean(v[learn], 0)) / np.nanstd(v[learn], 0)).clip(-5, 5)
-    z = np.c_[np.ones(len(z)), z, z**2]
+    v = five(odds, x)
+    z = bent(v, *scale(v[learn]))
     return z[asked] @ fitted(z[learn], clean[learn])
+
+
+def five(odds, x):
+    """The numbers RULE sees."""
+    return np.c_[odds, np.log(np.maximum(x[list(RULED[:3])].to_numpy(float), 1e-3)), x[RULED[3]].to_numpy(float)]
+
+
+def scale(v):
+    return np.nanmean(v, 0), np.nanstd(v, 0)
+
+
+def bent(v, middle, wide):
+    """What RULE gives a weight: one, each number on its scale, and its square."""
+    z = np.nan_to_num((v - middle) / wide).clip(-5, 5)
+    return np.c_[np.ones(len(z)), z, z**2]
 
 
 def one_fold(year):

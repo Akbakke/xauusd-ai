@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2125 i alt, til og med 2. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2135 i alt, til og med 2. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1337.
+- **Disk:** slettet 552, store filer slettet 236, står 1347.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -1991,6 +1991,16 @@ versjoner er et bevis på de samme årene.
 | PANEL_MODELS_STUDY_20261226_001 | 2026-12-26 | ny | står | Én bot på elleve markeder | se [PANEL_BOT_V1](PANEL_BOT_V1.md) | Besto gamle år, strøk to ganger på nye priser. Lagt bort |
 | PANEL_VALUE_STUDY_20261226_001 | 2026-12-26 | ny | står | Én bot på elleve markeder | se [PANEL_BOT_V1](PANEL_BOT_V1.md) | Besto gamle år, strøk to ganger på nye priser. Lagt bort |
 | PHASE_1C_V1_20270101_001 | 2027-01-01 |  | står | Hvor mye beveger gull seg etter slipp, åpninger og brudd, går klokkene likt, og sier renter, andre markeder eller trend retningen på 1–5 dager? 78 + 48 hovedspørsmål og 99 ruter | se [PHASE_1C_V1](PHASE_1C_V1.md) | Klokkene stemmer. KPI, jobbtall, Fed og aksjeåpningen gir store utslag i alle epoker, men formen er ikke vist å være noe annet enn et myntkast. Brudd viser ingen sikker vei. 0 av 99 ruter er stabile på 1–5 dager |
+| PHASE_1D_2027_V1_DEV_20270102_001 | 2027-01-02 |  | står | Generalprøve av PHASE_1D_2027_V1 med 2024 i stedet for 2027: modellene | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Fem kontrollører fant feil i kode og plan etter den. Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_001_ANSWER | 2027-01-02 |  | står | Samme: svarene | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_002 | 2027-01-02 |  | står | Samme etter rettingen: modellene, lært på nytt | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Alle tall ble de samme. To nye kontrollører fant feil i kontrollen av nye priser. Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_002_ANSWER | 2027-01-02 |  | står | Samme: svarene | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_003 | 2027-01-02 |  | står | Samme etter den rettingen: modellene | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Alle tall ble de samme. To nye kontrollører fant fire svakheter til i kontrollen av nye priser. Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_003_ANSWER | 2027-01-02 |  | står | Samme: svarene | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Ikke et resultat |
+| PHASE_1D_2027_V1_DEV_20270102_004 | 2027-01-02 |  | står | Siste generalprøve, med den låste koden: modellene. **Skal ikke slettes før prøven i 2028 er gjort** | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Kjøres på nytt før prøven, for å vise at koden virker som før |
+| PHASE_1D_2027_V1_DEV_20270102_004_ANSWER | 2027-01-02 |  | står | Samme: svarene. **Skal ikke slettes før prøven i 2028 er gjort** | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Tabellen i planen kommer herfra. Ikke et resultat |
+| STOPPED_PHASE_1D_2027_V1_MODELS_20270102_001 | 2027-01-02 |  | står | Første lås av modellene til prøven på gullpriser fra 2027 | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Erstattet samme dag, før noe var lagt på GitHub, fordi koden for kontrollen ble rettet. Modellene er de samme |
+| PHASE_1D_2027_V1_MODELS | 2027-01-02 |  | står | De låste modellene til prøven på gullpriser fra 2027. **Skal aldri slettes** | se [PHASE_1D_2027_V1](PHASE_1D_2027_V1.md) | Låst 2. januar 2027. Ikke spurt om en eneste ny pris |
 | PHASE_1D_V1_20270101_001 | 2027-01-02 |  | står | Kan trær, HMM og nett si når gull går langt og rent den neste timen, bedre enn klokke og kalender? Ni spørsmål, lært år for år framover 2010–juni 2026 | se [PHASE_1D_V1](PHASE_1D_V1.md) | Ja, litt: AUC 0,803 mot 0,783 i 2022–2024 og 0,757 mot 0,711 i 2025–juni 2026. Ikke vist at topp 10 % er renere enn et myntkast, eller at gull går lenger der enn i timene klokken velger. HMM og andre markeder ga ikke noe som er vist, nettet ga lite |
 | PHASE_1D_V1_20270101_001_STOPPED_004545 | 2027-01-02 |  | står | Læring av det tredje nettet til PHASE_1D_V1_20270101_001 | ingen svar | Stoppet fordi varmevakten ikke fikk måling i tide. Kjørt på nytt uten endringer |
 | PHASE_1D_V1_DEV_20270101_001 | 2027-01-01 |  | står | Generalprøve av PHASE_1D_V1 på priser til og med 2014, før låsing | se [PHASE_1D_V1](PHASE_1D_V1.md) | Første prøve av trær, nett og måling. Ikke et resultat |

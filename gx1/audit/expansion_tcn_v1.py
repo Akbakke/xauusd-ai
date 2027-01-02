@@ -67,27 +67,34 @@ class Market:
         return torch.cat([gold, bar[..., 2:5], others, others.isnan().float()], -1)
 
 
-def known(x, minutes, learn):
-    """FIELDS as numbers about one wide, measured on the rows `learn` only: the fields, which of them are missing, and which releases are due within the window and right now."""
+def known(x, minutes, learn, scale=None):
+    """FIELDS as numbers about one wide, measured on the rows `learn` only, or on the `scale` that was measured earlier: the fields, which of them are missing, and which releases are due
+    within the window and right now. Gives the scale too."""
     v, due = x.astype(float), x.filter(regex="^to_").to_numpy()
     far = [n for n in v if n.startswith(("to_", "since_"))]
     v[far] = np.log1p(v[far])
     flags = np.c_[v.isna(), due < np.asarray(minutes)[:, None], due == 0]
-    past, some = v.iloc[learn], flags[learn]
-    spread = past.std(ddof=0)
-    v = ((v - past.mean()) / spread.where(spread > 1e-6, np.inf)).fillna(0.0).clip(-5, 5)
-    return np.c_[v.to_numpy(), flags & some.any(0) & ~some.all(0)].astype(np.float32)
+    if scale is None:
+        past, some = v.iloc[learn], flags[learn]
+        spread = past.std(ddof=0)
+        scale = dict(middle=past.mean().to_numpy(), spread=spread.where(spread > 1e-6, np.inf).to_numpy(), kept=some.any(0) & ~some.all(0))
+    v = ((v - scale["middle"]) / scale["spread"]).fillna(0.0).clip(-5, 5)
+    return np.c_[v.to_numpy(), flags & scale["kept"]].astype(np.float32), scale
 
 
 class Inputs:
-    """All that the network is given for a start, with every scale measured on the rows `learn`."""
+    """All that the network is given for a start, with every scale measured on the rows `learn`, or given: the `scale` of an earlier one."""
 
-    def __init__(self, market, rows, x, hours, learn):
+    def __init__(self, market, rows, x, hours, learn, scale=None):
         regime = {} if hours is None else regime_hmm.fields(hours, rows.end.iloc[learn].max(), rows.time)
         x = x.reset_index(drop=True).assign(**{n: regime[n].to_numpy() for n in regime})
         self.market, self.device = market, market.device
-        self.fields = torch.from_numpy(known(x, 5 * rows.bars.to_numpy(), learn)).to(self.device)
+        fields, of_fields = known(x, 5 * rows.bars.to_numpy(), learn, scale)
+        self.fields = torch.from_numpy(fields).to(self.device)
         self.slot = torch.from_numpy((x.ny_minute.to_numpy() // 30 + 48 * (rows.bars.to_numpy() == 11)).astype(np.int64)).to(self.device)
+        if scale is not None:
+            self.middle, self.spread, self.scale = *(torch.from_numpy(scale[k]).to(self.device) for k in ("step_middle", "step_spread")), scale
+            return
         some = torch.as_tensor(np.random.default_rng(0).choice(learn, min(len(learn), 4096), replace=False), device=self.device)
         v = market.steps(some, torch.ones(len(some), device=self.device)).flatten(0, 1).double()
         middle = v.nanmean(0)
@@ -97,6 +104,7 @@ class Inputs:
         middle[PLAIN], spread[PLAIN] = 0, 1
         spread[still] = torch.inf
         self.middle, self.spread = middle.nan_to_num().float(), spread.float()
+        self.scale = of_fields | dict(step_middle=self.middle.cpu().numpy(), step_spread=self.spread.cpu().numpy())
 
     def __call__(self, pick, way):
         steps = (self.market.steps(pick, way) - self.middle) / self.spread
@@ -180,22 +188,57 @@ def teach(inputs, clean, size, learn, seed, passes, stop=None):
     return kept, told
 
 
+def learned(market, rows, x, hours, fold, seed):
+    """The network that learned on all of `learn`, what it is given, and how many passes `stop` asked for."""
+    clean, size = (torch.from_numpy(v.to_numpy(np.float32)).to(market.device) for v in (rows.clean, np.log(rows["size"].clip(lower=trees.SMALLEST))))
+    told = teach(Inputs(market, rows, x, hours, fold.fit), clean, size, fold.fit, seed, PASSES, fold.stop)[1]
+    need(np.isfinite(told).all(), f"FINITE_LOSS {fold.year}")
+    passes, inputs = 1 + int(np.argmin(told)), Inputs(market, rows, x, hours, fold.learn)
+    return teach(inputs, clean, size, fold.learn, seed, passes)[0], inputs, passes
+
+
+def answers(net, inputs, rows):
+    """Raw log odds and the quantiles of log(size) of some rows. Quantiles that cross change places."""
+    out = forecast(net, inputs, rows).cpu().numpy()
+    need(np.isfinite(out).all(), "FINITE_FORECAST")
+    return out[:, 0], np.sort(out[:, 1:], 1)
+
+
 def walk(rows, x, hours, bars, atr, years, seed, device, markets=None):
     """Yearly walk-forward with the folds of the trees. Gives the raw log odds and the quantiles of log(size) of every row, NaN where not tested, and for each year how many passes it took."""
     market = Market(bars, atr, rows, unrest_v1.outside_prices() if markets is None else markets, device)
-    clean, size = (torch.from_numpy(v.to_numpy(np.float32)).to(device) for v in (rows.clean, np.log(rows["size"].clip(lower=trees.SMALLEST))))
     score, sizes, notes = np.full(len(rows), np.nan, np.float32), np.full((len(rows), len(QUANTILES)), np.nan, np.float32), {}
     for fold in trees.folds(rows, years):
         began = time.time()
-        told = teach(Inputs(market, rows, x, hours, fold.fit), clean, size, fold.fit, seed, PASSES, fold.stop)[1]
-        need(np.isfinite(told).all(), f"FINITE_LOSS {fold.year}")
-        passes, inputs = 1 + int(np.argmin(told)), Inputs(market, rows, x, hours, fold.learn)
-        out = forecast(teach(inputs, clean, size, fold.learn, seed, passes)[0], inputs, fold.test).cpu().numpy()
-        need(np.isfinite(out).all(), f"FINITE_FORECAST {fold.year}")
-        score[fold.test], sizes[fold.test] = out[:, 0], np.sort(out[:, 1:], 1)  # quantiles that cross change places
+        net, inputs, passes = learned(market, rows, x, hours, fold, seed)
+        score[fold.test], sizes[fold.test] = answers(net, inputs, fold.test)
         notes[int(fold.year)] = dict(passes=passes, fit=len(fold.fit), stop=len(fold.stop), learn=len(fold.learn), test=len(fold.test), seconds=round(time.time() - began, 1))
         print("done", fold.year, notes[int(fold.year)], flush=True)
     return score, sizes, notes
+
+
+def keep(end, seed, out, device, question, markets):
+    """One network, learned on what ended five days or more before `end`, for times that are still to come. Writes FROZEN_<seed>.npz with the weights and every scale, and FROZEN_<seed>.json."""
+    began, ready, code = time.time(), question.ready(end), checked.code()
+    fold = trees.fold(ready.rows, pd.Timestamp(end, tz="UTC"), asked=False)
+    net, inputs, passes = learned(Market(ready.bars, ready.atr, ready.rows, markets, device), ready.rows, ready.x, ready.hours, fold, seed)
+    with open(out / f"FROZEN_{seed}.npz", "xb") as handle:
+        np.savez(handle, **{f"weight {k}": v.cpu().numpy() for k, v in net.state_dict().items()}, **{f"scale {k}": v for k, v in inputs.scale.items()})
+    note = dict(plan=__doc__, question=question.__name__, seed=seed, end=str(end), passes=passes, learn=len(fold.learn), fit=len(fold.fit), stop=len(fold.stop), last=str(ready.rows.end.iloc[fold.learn].max()),
+                source=code, seconds=round(time.time() - began))
+    with open(out / f"FROZEN_{seed}.json", "x") as handle:
+        handle.write(json.dumps(note, indent=1) + "\n")
+    print("kept", {k: note[k] for k in ("seed", "end", "passes", "learn", "seconds")}, flush=True)
+
+
+def told(path, ready, device, markets):
+    """The raw log odds and the quantiles of log(size) that a kept network gives each row of `ready`. Nothing is learned or measured."""
+    kept = np.load(path)
+    weight, scale = ({k.split(" ", 1)[1]: kept[k] for k in kept.files if k.startswith(kind)} for kind in ("weight ", "scale "))
+    inputs = Inputs(Market(ready.bars, ready.atr, ready.rows, markets, device), ready.rows, ready.x, ready.hours, None, scale)
+    net = Network(inputs.fields.shape[1], [0.0] * (1 + len(QUANTILES))).to(device)
+    net.load_state_dict({k: torch.from_numpy(v) for k, v in weight.items()})
+    return answers(net, inputs, np.arange(len(ready.rows)))
 
 
 def run(years, seed, out, device, end, question=trees, markets=None):

@@ -84,53 +84,71 @@ class Fold:
 
 def folds(rows, years):
     """One Fold for each test year, as row numbers."""
-    begins, ends, out = pd.DatetimeIndex(rows.time), pd.DatetimeIndex(rows.end), []
-    for year in years:
-        new_year = pd.Timestamp(year=year, month=1, day=1, tz="UTC")
-        last = new_year - GAP
-        learn, test = ends <= last, (begins >= new_year) & (begins < new_year + pd.DateOffset(years=1))
-        need(learn.any() and test.any(), f"EMPTY_YEAR {year}")
-        oldest = begins[learn].min()
-        stop = learn & (begins >= (last - pd.DateOffset(months=12) if oldest + pd.DateOffset(months=36) <= last else last - (last - oldest) / 4))
-        need(stop.any(), f"NOTHING_TO_STOP_ON {year}")
-        fit = ends <= begins[stop].min() - GAP
-        need(fit.any(), f"NOTHING_TO_FIT {year}")
-        out.append(Fold(year, *map(np.flatnonzero, (fit, stop, learn, test))))
-    return out
+    return [fold(rows, pd.Timestamp(year=year, month=1, day=1, tz="UTC")) for year in years]
+
+
+def fold(rows, first, asked=True):
+    """The Fold of the year that begins at `first`. It may begin on any day when nothing of it is `asked`: then there is no test, and the models are to be kept for later."""
+    begins, ends, name, last = pd.DatetimeIndex(rows.time), pd.DatetimeIndex(rows.end), first.year, first - GAP
+    learn, test = ends <= last, (begins >= first) & (begins < first + pd.DateOffset(years=1)) & asked
+    need(learn.any() and (test.any() or not asked), f"EMPTY_YEAR {name}")
+    oldest = begins[learn].min()
+    stop = learn & (begins >= (last - pd.DateOffset(months=12) if oldest + pd.DateOffset(months=36) <= last else last - (last - oldest) / 4))
+    need(stop.any(), f"NOTHING_TO_STOP_ON {name}")
+    fit = ends <= begins[stop].min() - GAP
+    need(fit.any(), f"NOTHING_TO_FIT {name}")
+    return Fold(name, *map(np.flatnonzero, (fit, stop, learn, test)))
 
 
 def cells(rows, x):
     """Which line of TABLE each start belongs to, and whether a release is due in its window or came five minutes before it."""
+    of, due = lines(rows, x)
+    return of.groupby(list(of), sort=False).ngroup().to_numpy(), due
+
+
+def lines(rows, x):
+    """The same, each line by what it stands for: bars in the window, half-hour or -1 with a release, and the minutes to each kind, -5 when it came five minutes ago and -1 when it is not near."""
     waits, been = (x[[f"{way}_{k}" for k in outside.EVENTS]].to_numpy() for way in ("to", "since"))
     waits = np.where(waits < x.offset.to_numpy()[:, None], waits, np.where(been == 5, -5, -1))
     due = (waits != -1).any(1)
-    lines = pd.DataFrame(np.c_[rows.bars, np.where(due, -1, x.ny_minute // 30), waits])
-    return lines.groupby(list(lines), sort=False).ngroup().to_numpy(), due
+    return pd.DataFrame(np.c_[rows.bars, np.where(due, -1, x.ny_minute // 30), waits]), due
 
 
 def table(cell, due, clean, learn, asked):
     """Log odds of TABLE for the starts in `asked`, counted in `learn`."""
     often, good = (np.bincount(cell[learn], w, cell.max() + 1)[cell[asked]] for w in (None, clean[learn]))
-    usual = clean[learn].mean()
-    release = clean[learn][due[learn]].mean() if due[learn].any() else usual
-    extra, towards = np.where(due[asked], RELEASE_ROWS, SLOT_ROWS), np.where(due[asked], release, usual)
+    return drawn(often, good, due[asked], *shares(clean[learn], due[learn]))
+
+
+def shares(clean, due):
+    """The share of clean among all starts, and among those with a release."""
+    return clean.mean(), clean[due].mean() if due.any() else clean.mean()
+
+
+def drawn(often, good, due, usual, release):
+    """Log odds of a line that was seen `often` times and was clean `good` of them, drawn towards the usual share."""
+    extra, towards = np.where(due, RELEASE_ROWS, SLOT_ROWS), np.where(due, release, usual)
     return logit(np.clip((good + extra * towards) / (often + extra), SURE, 1 - SURE))
 
 
 def grown(see, y, fold, hows):
-    """One model for each of `hows`, which differ in seed or question only: raw forecasts of the test rows, how many trees, and how much each field took off the loss.
+    """One model for each of `hows`: raw forecasts of the test rows, how many trees, and how much each field took off the loss."""
+    models, trees = learned(see, y, fold, hows)
+    test = see(fold.test, 1)
+    return np.array([m.predict(test, raw_score=True, num_threads=1) for m in models]), trees, np.sum([m.feature_importance("gain") for m in models], 0)
+
+
+def learned(see, y, fold, hows):
+    """One model for each of `hows`, which differ in seed or question only, and how many trees each has.
 
     `see` gives the fields of a part, with the HMM as it was learned until the end of `fit` (0) or of `learn` (1)."""
     fit, learn = (lightgbm.Dataset(see(part, k), y[part], params=hows[0]) for k, part in enumerate((fold.fit, fold.learn)))
-    stop, test = lightgbm.Dataset(see(fold.stop, 0), y[fold.stop], reference=fit, params=hows[0]), see(fold.test, 1)
-    told, trees, gain = [], [], []
+    stop, models, trees = lightgbm.Dataset(see(fold.stop, 0), y[fold.stop], reference=fit, params=hows[0]), [], []
     for how in hows:
         first = lightgbm.train(how, fit, MOST, valid_sets=[stop], callbacks=[lightgbm.early_stopping(PATIENCE, verbose=False)])
         trees.append(max(LEAST, first.best_iteration))
-        model = lightgbm.train(how, learn, trees[-1])
-        told.append(model.predict(test, raw_score=True, num_threads=1))
-        gain.append(model.feature_importance("gain"))
-    return np.array(told), trees, np.sum(gain, 0)
+        models.append(lightgbm.train(how, learn, trees[-1]))
+    return models, trees
 
 
 def one_fold(year):
