@@ -4,6 +4,21 @@ Kun `/home/andre2/src/GX1_CURRENT`, branch `work/gx1-current`.
 [STATUS.md](STATUS.md) eier status og låste regler. Navn i `kodeskrift` nedenfor er nøkler i den arkiverte NEXT_RUN_POLICY.json.
 E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
+## Status 2. januar 2027
+
+**Fase 1D: en modell varsler store og rene timer litt bedre enn klokken og kalenderen.** Kjørt én gang, uten retning, handel, stopp, mål, spread eller kostnad. Planen ble låst i `007a80119` før noen modell var lært på årene fra 2015. Alt står i
+[docs/PHASE_1D_V1.md](docs/PHASE_1D_V1.md), og tabellene i [docs/PHASE_1D_V1_TABLES.md](docs/PHASE_1D_V1_TABLES.md). Kjøringen er `gx1/studies/phase_1d_v1.py`, og svarene regnes i `gx1/studies/expansion_score_v1.py`. Målet er i `gx1/labels/clean_expansion.py`, feltene i
+`gx1/features/unrest_v1.py`, modellene i `gx1/models/clean_expansion.py` og `gx1/models/regime_hmm.py`, og nettet i `gx1/audit/expansion_tcn_v1.py`.
+
+- **Målet:** Gull går minst 1,5 H1-ATR én vei og under 0,5 den andre veien de neste 60 minuttene. Det skjer i 8,7 / 8,3 / 7,8 % av timene (2011–2021 / 2022–2024 / 2025–juni 2026).
+- **Svaret:** Nr. 1 ble ja, og bare det avgjør om Fase 1D er bestått. AUC er 0,773 / 0,803 / 0,757 mot 0,751 / 0,783 / 0,711 for klokke og kalender, og Brier er 2,0 / 1,5 / 2,8 % bedre. I topp 10 % ble 29,4 / 32,8 / 26,1 % rene, mot 27,7 / 31,6 / 24,2 %. Prosentene kan tas på ordet for alle timer samlet, men ved slipp var de for lave, mest ved Fed og jobbtall. Det siste er regnet etterpå, og slippene får ingen dom.
+- **Ikke vist:** at timene i topp 10 % er renere enn et myntkast med like store stolper, og at gull går lenger i dem enn i timene klokken velger (målt mot snittet av H1-ATR de siste 20 dagene). Modellen er ikke et filter mot whipsaw: Høy sjanse betyr oftere stor, men også oftere begge veier.
+- **Delene:** Uro i gull og VIX gir nesten hele løftet. HMM og andre markeder blir ikke med videre. Nettet blir med, men gir lite. Snittet av trærne uten HMM og andre markeder (`VOL`) og nettet er ikke målt.
+- **Gjort:** 98 499 tall er regnet på nytt fra råfilene uten avvik. Fire kontrollører prøvde å velte svaret: lekkasje, hvor løftet kommer fra, hvor jevnt det er, og om teksten holder. Nr. 1 står.
+- **Teknisk:** Etter omstarten 1. januar måtte videresendingen til telemetribroen (172.30.224.1:38128 til 127.0.0.1:38127) legges inn på nytt, som 27. desember. Steget for det tredje nettet stoppet én gang fordi broen ikke svarte i tide, og ble kjørt på nytt uten endringer. Den stoppede mappen er
+  `PHASE_1D_V1_20270101_001_STOPPED_004545`.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre mål, felter og innstillinger på de samme årene. Nye priser ligger i hvelvet og krever brukerens vedtak.
+
 ## Status 1. januar 2027
 
 **Fase 1C: vi vet når gull beveger seg mest, men ingenting viser sikkert hvilken vei.** Kjørt én gang, uten handel, stopp, mål, spread eller kostnad. Planen ble låst i `758cf25b4` før noe svar var lest. Alt står i

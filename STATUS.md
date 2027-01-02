@@ -1,6 +1,6 @@
 # GX1 – status
 
-Oppdatert 1. januar 2027. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
+Oppdatert 2. januar 2027. Denne siden erstatter `NEXT_RUN_POLICY.json`. Den sier hva som gjelder nå, og ikke mer.
 Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 ## Låste regler
@@ -21,7 +21,10 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Hvor mye beveger gull seg etter slipp, åpninger og brudd, og sier noe retningen på 1–5 dager?** Ren kartlegging, uten handel og kostnad. **Vi vet når gull beveger seg mest. Hvor mye, skifter fra år til år. Ingenting viser sikkert hvilken vei.**
+- **Nyest: Kan en modell si når gull kommer til å gå langt og rent den neste timen?** Trær, HMM og nett er lært år for år framover og kjørt én gang, uten handel og kostnad. **Modellen varsler litt bedre enn klokken og kalenderen. Det var det eneste som
+  måtte til for at Fase 1D er bestått.** Blant timene med høyest sjanse (topp 10 %) ble 32,8 % rene i 2022–2024 og 26,1 % i 2025–juni 2026, mot 31,6 og 24,2 % med klokke og kalender alene. Det er **ikke vist** at den kjenner igjen rene bevegelser, eller at gull går lenger i timene den velger enn i dem klokken velger. Den er ikke et filter mot whipsaw. Nesten hele løftet kommer fra uro i gull og VIX. HMM og andre
+  markeder ga ikke noe som er vist, og nettet ga lite. Den sier ikke hvilken vei, og den er ikke godkjent for handel: [docs/PHASE_1D_V1.md](docs/PHASE_1D_V1.md).
+- **Hvor mye beveger gull seg etter slipp, åpninger og brudd, og sier noe retningen på 1–5 dager?** Ren kartlegging, uten handel og kostnad. **Vi vet når gull beveger seg mest. Hvor mye, skifter fra år til år. Ingenting viser sikkert hvilken vei.**
   Klokkene i gull, kalender og statsnote går likt. KPI, jobbtall, Fed og aksjeåpningen gir store utslag i alle epoker, men det er ikke vist at formen er noe annet enn et myntkast. Brudd av gårsdagen og de siste 12 timene viser ingen sikker vei, og det
   er ikke vist at stop-hunt er vanligere enn det motsatte. Renter, VIX, andre markeder og gulls egen trend: 0 av 99 ruter er stabile. Prøven er grov: et ekte tegn på 3–5 poeng ville oftest ikke blitt sett:
   [docs/PHASE_1C_V1.md](docs/PHASE_1C_V1.md).
