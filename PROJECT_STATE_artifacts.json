@@ -1,46 +1,7 @@
 {
-  "schema_version": "gx1_artifact_selection_v2",
-  "project": "XAUUSD",
-  "updated_utc": "2026-07-30T15:57:19Z",
-  "note": "No decision artifact is active. The integrated Entry/Exit source path is implemented, but Entry and Exit must be emitted by one freshly trained contract-admitted model bundle. PROJECT_STATE_xau_direction_launch.json remains BLOCK until that exact bundle, its shared feature encoder, both output heads, immutable OOS evidence, full replay, and runtime parity are proven.",
-  "production_admission": {
-    "status": "BLOCK",
-    "entry_artifact": null,
-    "entry_contract": "xau_seq513_model_native_direction_v4",
-    "exit_artifact_set": null,
-    "reason": "No accepted unified Entry/Exit model bundle has passed immutable OOS, full replay, feature-movement, and runtime-parity gates.",
-    "selection_registry_is_launch_authority": false
-  },
-  "active": {},
-  "retired": {
-        "v10_entry": {
-            "path": null,
-            "status": "RETIRED_ARTIFACT_DELETION_APPROVED",
-            "in_sample_only": false,
-            "contract_mode": "smart_seq520_candidate",
-            "artifact_present": false,
-            "note": "The rejected external-bridge bundle is permanently retired and has no decision or comparison authority."
-    },
-    "entry_iql": {
-      "path": null,
-      "sha256": null,
-      "status": "RETIRED_ARTIFACT_ABSENT",
-      "artifact_present": false,
-      "in_sample_only": false,
-      "note": "The formerly registered historical Entry-IQL directory is absent as of 2026-07-19. No benchmark bytes are registered, and Entry-IQL is not an Entry authority or fallback."
-    }
-  },
-  "history": [
-        {
-            "role": "v10_entry",
-            "path": null,
-            "status": "RETIRED_ARTIFACT_DELETION_APPROVED",
-            "reason": "Retired external-bridge input surface and hard-red direction smoke; current registry retains no artifact path."
-    },
-    {
-      "role": "entry_iql",
-      "status": "RETIRED",
-      "reason": "No Entry-IQL authority or fallback exists in the model-native Entry path."
-    }
-  ]
+ "schema_version": "gx1_artifact_selection_v2",
+ "project": "XAUUSD",
+ "active": {},
+ "retired": {},
+ "history": []
 }
