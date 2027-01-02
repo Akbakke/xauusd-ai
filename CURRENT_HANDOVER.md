@@ -6,6 +6,19 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 2. januar 2027
 
+**Fase 1D med rolig målestokk er bestått, men det sier mest at uro varer.** Kjørt én gang, uten retning, handel, stopp, mål, spread eller kostnad. Planen ble låst i `bcecc724e` før noen ny modell var lært på årene fra 2015. Alt står i
+[docs/PHASE_1D_V2.md](docs/PHASE_1D_V2.md), og tabellene i [docs/PHASE_1D_V2_TABLES.md](docs/PHASE_1D_V2_TABLES.md). Kjøringen er `gx1/studies/phase_1d_v2.py`, modellene er i `gx1/models/steady_expansion.py`, og nettet i `gx1/audit/expansion_tcn_v1.py` (kjøres med `gx1.audit.long_history_networks_v1 --kind steady`).
+
+- **Målet:** Som i PHASE_1D_V1, men målt mot snittet av H1-ATR de siste 20 dagene. 8,7 / 8,3 / 8,9 % av timene er rene (2011–2021 / 2022–2024 / 2025–juni 2026).
+- **Svaret:** Nr. 1, 2 og 3 ble ja. AUC er 0,796 / 0,830 / 0,802 mot 0,727 / 0,771 / 0,671 for klokke og kalender. I topp 10 % ble 31,0 / 33,7 / 32,0 % rene, mot 26,2 / 30,8 / 23,1 %, og gull svingte 0,25 / 0,15 / 0,52 ganger målestokken mer. I prosent av prisen er det også mer, men så vidt i 2022–2024.
+- **Ikke et bevis:** Årene er de samme som i PHASE_1D_V1, og et ja var ventet. Modellen sier ikke hvilken vei gull går, og ingen modell er godkjent for handel. Nr. 5, 7 og 10 ble også ja, og nr. 8 er ikke vist.
+- **Ikke vist:** at topp 10 % er renere enn et myntkast (nr. 4), og at egne sjanser for slipp hjelper (nr. 6). Modellen er ikke et filter mot whipsaw.
+- **En enkel formel med fem tall (`RULE`) er nesten like god i timene med høyest sjanse.** Hovedmodellen (`MODEL`: trærne og nettet sammen, med egne sjanser for slipp) er sikkert bedre på AUC og Brier (nr. 9: ja). I topp 10 % er det +1,2 poeng i 2022–2024 og ikke vist i 2025–juni 2026.
+- **Videre blir `PLAIN`:** trærne og nettet uten egne sjanser for slipp, med `RULE` ved siden av. Det er valgt etter at svarene var kjent. «Bestått» gjelder `MODEL`, og det er ikke vist at `PLAIN` er bedre. Kjent svakhet: Ved Fed-vedtaket lover `PLAIN` omtrent halvparten av det som har kommet.
+- **Gjort:** 105 035 tall er regnet på nytt fra råfilene uten avvik. Tre kontrollører prøvde å velte svaret: lekkasje, hvor løftet kommer fra, og hvorfor slippdelen ikke hjalp. Nr. 1, 2 og 3 står. Forspranget i 2025–juni 2026 hviler mye på få uker. Med en strengere regnemåte, der 13 uker tas ut om gangen, er nr. 3 ikke lenger sikkert der (bare sju slike blokker). Nettet er ikke lært på nytt i kontrollen.
+- **Teknisk:** Det første nettet ble nektet start én gang fordi vakten ikke fikk svar fra telemetribroen. Ingenting var lært. Steget ble startet på nytt uten endringer.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre mål, felter, flytting og innstillinger på de samme årene. Bare priser fra 1. januar 2027 kan vise om det holder, og de finnes knapt ennå. Brukeren bestemmer om `PLAIN` og `RULE` skal låses i en ny plan for dem.
+
 **Fase 1D: en modell varsler store og rene timer litt bedre enn klokken og kalenderen.** Kjørt én gang, uten retning, handel, stopp, mål, spread eller kostnad. Planen ble låst i `007a80119` før noen modell var lært på årene fra 2015. Alt står i
 [docs/PHASE_1D_V1.md](docs/PHASE_1D_V1.md), og tabellene i [docs/PHASE_1D_V1_TABLES.md](docs/PHASE_1D_V1_TABLES.md). Kjøringen er `gx1/studies/phase_1d_v1.py`, og svarene regnes i `gx1/studies/expansion_score_v1.py`. Målet er i `gx1/labels/clean_expansion.py`, feltene i
 `gx1/features/unrest_v1.py`, modellene i `gx1/models/clean_expansion.py` og `gx1/models/regime_hmm.py`, og nettet i `gx1/audit/expansion_tcn_v1.py`.
@@ -17,7 +30,7 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 - **Gjort:** 98 499 tall er regnet på nytt fra råfilene uten avvik. Fire kontrollører prøvde å velte svaret: lekkasje, hvor løftet kommer fra, hvor jevnt det er, og om teksten holder. Nr. 1 står.
 - **Teknisk:** Etter omstarten 1. januar måtte videresendingen til telemetribroen (172.30.224.1:38128 til 127.0.0.1:38127) legges inn på nytt, som 27. desember. Steget for det tredje nettet stoppet én gang fordi broen ikke svarte i tide, og ble kjørt på nytt uten endringer. Den stoppede mappen er
   `PHASE_1D_V1_20270101_001_STOPPED_004545`.
-- Skal ikke gjøres: kjøre planen på nytt, eller endre mål, felter og innstillinger på de samme årene. Nye priser ligger i hvelvet og krever brukerens vedtak.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre mål, felter og innstillinger på de samme årene. Nye priser betyr priser fra 1. januar 2027, og de krever brukerens vedtak.
 
 ## Status 1. januar 2027
 

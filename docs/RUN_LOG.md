@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2121 i alt, til og med 2. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2125 i alt, til og med 2. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1333.
+- **Disk:** slettet 552, store filer slettet 236, står 1337.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -1998,6 +1998,10 @@ versjoner er et bevis på de samme årene.
 | PHASE_1D_V1_DEV_20270101_003 | 2027-01-01 |  | står | Samme, etter strengere krav | se [PHASE_1D_V1](PHASE_1D_V1.md) | Ikke et resultat |
 | PHASE_1D_V1_DEV_20270101_003_NULL | 2027-01-01 |  | står | Samme, med svarene fra en annen uke på samme klokkeslett | se [PHASE_1D_V1](PHASE_1D_V1.md) | Ingen spørsmål ga ja, slik det skal være |
 | PHASE_1D_V1_DEV_20270101_004 | 2027-01-01 |  | står | Siste generalprøve før låsing | se [PHASE_1D_V1](PHASE_1D_V1.md) | Tabellen i planen kommer herfra. Ikke et resultat |
+| PHASE_1D_V2_20270102_001 | 2027-01-02 |  | står | Som PHASE_1D_V1, men målt mot snittet av H1-ATR de siste 20 dagene, og med egne sjanser for slipp. Ti spørsmål, lært år for år framover 2010–juni 2026 | se [PHASE_1D_V2](PHASE_1D_V2.md) | Bestått, men det sier mest at uro varer: AUC 0,830 i 2022–2024 og 0,802 i 2025–juni 2026, mot 0,771 og 0,671 for klokke og kalender. Gull svingte også mer i topp 10 %, målt mot de siste 20 dagene. Ikke vist renere enn et myntkast. Sikkert bedre enn en enkel formel med fem tall når alle timer regnes med, men formelen er nesten like god i topp 10 %. Ikke vist at egne sjanser for slipp hjelper. De samme årene som før, så det er ikke et bevis |
+| PHASE_1D_V2_CHECK_ROBUST_001 | 2027-01-02 |  | står | Ferdige sjanser fra PHASE_1D_V2_20270102_001, lagret for kontrollen av hvor løftet kommer fra | se [PHASE_1D_V2](PHASE_1D_V2.md) | Bare kontroll. Ikke et resultat |
+| PHASE_1D_V2_DEV_20270102_001 | 2027-01-02 |  | står | Generalprøve av PHASE_1D_V2 på priser til og med 2014, før låsing | se [PHASE_1D_V2](PHASE_1D_V2.md) | Fire ting ble rettet etter den. Ikke et resultat |
+| PHASE_1D_V2_DEV_20270102_002 | 2027-01-02 |  | står | Siste generalprøve før låsing | se [PHASE_1D_V2](PHASE_1D_V2.md) | Tabellen i planen kommer herfra. Ikke et resultat |
 | PROJECT_DIRECTION_ALTERNATIVE_CAUSES_20261025_278 | 2026-10-25 | ny | står | Which causes other than the features can explain the missing direction? | no result stored | Written reviews of learning, market information and data truth (SYNTHESIS json) |
 | REPO_REVIEW_20261001_001 | 2026-10-01 | ny | slettet | Clean-up or code review receipt | no result stored | no result stored |
 | RESTORED_NATIVE_BAR_OBSERVATIONS_20261125_001 | 2026-11-25 |  | står | M15/H1/H4/D1 bars corrected against the broker's own bars | no result stored (data) | Corrected bars |

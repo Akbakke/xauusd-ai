@@ -198,3 +198,184 @@ scripts/gx1_capped_run.sh --class producer --mem 16G -- .venv/bin/python -m gx1.
 Den første lærer `TABLE`, `RULE` og trærne, de tre neste nettet, og den siste regner svarene. De første lagrer varslene, men sier ikke hvor godt de traff. Den siste stopper hvis noe mangler, eller hvis målet, feltene eller modellene er endret etter læringen. Den svarer bare én gang.
 
 Alt kjøres én gang fra den låste koden. Stopper noe av tekniske grunner, føres årsaken inn her, og steget kjøres på nytt uten endringer. Etterpå regnes hovedtallene på nytt fra råfilene av andre, med egen kode.
+
+## Resultatet, 2. januar 2027
+
+Kjørt én gang, etter at planen var låst i `bcecc724e`. Mappen er `PHASE_1D_V2_20270102_001`. Alle tabellene står i [PHASE_1D_V2_TABLES](PHASE_1D_V2_TABLES.md).
+
+**Nr. 1, 2 og 3 ble ja, så planen er bestått.** Av timene modellen ga høyest sjanse, ble flere rene enn av dem klokke og kalender ga høyest sjanse. Gull svingte også mer i dem, målt mot de siste 20 dagene. **Det sier mest at uro varer:** Er gull mer urolig enn vanlig nå, svinger det ofte mye den neste timen også.
+
+To andre svar må alltid leses sammen med dette:
+
+- **Nr. 4 er ikke vist.** Hadde en mynt bestemt om hver stolpe gikk opp eller ned, ville omtrent like mange av timene med høyest sjanse blitt rene. Det kan altså være at modellen bare vet når det blir stort, ikke når det blir rent.
+- **Nr. 9 er ja, men forskjellen er liten.** Modellen slår den enkle formelen vi prøvde den mot. Det betyr ikke at ingen formel holder. Formelen med egne sjanser for slipp ville også ha klart kravene i nr. 1, 2 og 3. Uten dem er nr. 3 ikke vist for formelen i 2022–2024 (begge deler er regnet etterpå).
+
+**Nr. 6 er heller ikke vist:** I snitt ble varslene litt dårligere av at slipp fikk egne sjanser, men heller ikke det er sikkert.
+
+**Bestått er ikke et bevis, og et ja var ventet.** Årene er de samme som i PHASE_1D_V1, og endringene ble valgt fordi vi så hva som gikk galt der. Modellen sier ikke hvilken vei gull går, og det er ikke vist at noe kan tjenes. Ingen modell er godkjent for handel. Det krever `gx1/judge/net_move.py`, nye priser og ditt vedtak.
+
+**Hva nå?** Det er ikke mer å hente på disse årene. Bare priser fra 2027 kan vise om det holder. Hva du må bestemme, står under «Hva det betyr for modellene» nederst.
+
+### Ordene
+
+- **Målestokken** er snittet av H1-ATR de siste 20 handelsdagene.
+- En **ren** time går minst 1,5 ganger målestokken én vei og under 0,5 ganger den andre. `size` er høyeste minus laveste i timen, delt på målestokken.
+- **Topp 10 %** er timene som fikk høyest sjanse i epoken.
+- **Modellene:** `MODEL` er hovedmodellen, trærne og nettet sammen med egne sjanser for slipp. `PLAIN` er den samme uten egne sjanser for slipp. `CLOCK` er trær som bare ser klokke og kalender. `TABLE` er en enkel telling, `RULE` en enkel formel med fem tall, og `V1` er modellen fra PHASE_1D_V1.
+- **AUC** på 0,50 er ren gjetning, og 1,00 er feilfritt. Lavere **Brier** er bedre.
+- **Hakeparenteser** viser hvor 95 av 100 svar havner når enkeltuker trekkes på nytt. En **uthevet** forskjell er sikker både med enkeltuker og med åtte uker på rad.
+- To tall med skråstrek er 2022–2024 / 2025–juni 2026 når ikke annet står.
+
+### Hovedtallene
+
+| | 2011–2021 (referanse) | 2022–2024 | 2025–juni 2026 |
+|---|---:|---:|---:|
+| Antall timer | 124 129 | 33 904 | 16 862 |
+| Rene, alle timer, % | 8,7 | 8,3 | 8,9 |
+| AUC, `CLOCK` | 0,727 [0,715, 0,739] | 0,771 [0,753, 0,789] | 0,671 [0,644, 0,699] |
+| AUC, `RULE` | 0,785 [0,779, 0,792] | 0,814 [0,801, 0,825] | 0,790 [0,773, 0,805] |
+| AUC, `MODEL` | 0,796 [0,789, 0,802] | 0,830 [0,818, 0,841] | 0,802 [0,786, 0,816] |
+| AUC, `MODEL` mot `CLOCK` | **+0,068** [+0,057, +0,080] | **+0,059** [+0,047, +0,071] | **+0,131** [+0,103, +0,159] |
+| Brier, `CLOCK` / `RULE` / `MODEL` | 0,0749 / 0,0717 / 0,0707 | 0,0683 / 0,0667 / 0,0652 | 0,0781 / 0,0733 / 0,0712 |
+| Rene i topp 10 %, `CLOCK`, % | 26,2 | 30,8 | 23,1 |
+| Rene i topp 10 %, `RULE`, % | 29,9 | 32,5 | 31,1 |
+| Rene i topp 10 %, `MODEL`, % | 31,0 | 33,7 | 32,0 |
+| `MODEL` mot `CLOCK`, poeng | **+4,8** [+3,9, +5,7] | **+2,9** [+1,7, +4,1] | **+8,9** [+5,9, +12,1] |
+| Rene i topp 20 %, `CLOCK` / `RULE` / `MODEL`, % | 22,2 / 24,2 / 25,2 | 23,9 / 25,7 / 26,7 | 19,1 / 24,8 / 26,0 |
+| Hvor mye gull svingte i topp 10 % (`size`, ganger målestokken), `CLOCK` / `RULE` / `MODEL` | 1,89 / 2,08 / 2,14 | 2,12 / 2,19 / 2,27 | 1,70 / 2,14 / 2,22 |
+
+- **Omtrent to av tre timer i topp 10 % ble fortsatt ikke rene.**
+- **Det store forspranget i 2025–juni 2026 hviler på få uker.** Uten de ti beste av 79 uker er det 3,5 poeng, ikke 8,9. I 2022–2024 faller det fra 2,9 til 1,6. Det er fortsatt sikkert i begge epokene, men ikke vent 8,9 poeng i en vanlig periode. Dette er regnet etterpå.
+- **Det holder også med en grense som var kjent på forhånd.** Med grensen fra året før ble 33,4 / 32,6 % rene hos `MODEL`, mot 29,3 / 24,9 % hos `CLOCK`. Det er **+4,1** [+2,9, +5,3] og **+7,8** [+4,9, +10,8] poeng. Mot `RULE` er det da ikke vist at en større andel ble ren.
+- **Regnet i måneder:** Med ett vindu hver hele time ligger i snitt 47 timer i måneden i topp 10 %. I 2022–2024 ble 15,9 av dem rene hos `MODEL`, 15,2 hos `RULE` og 14,7 hos `CLOCK`. I 2025–juni 2026 var det 15,1, 15,1 og 11,0. Mot `RULE` ga `MODEL` altså omtrent én ren time mer i måneden i 2022–2024, +0,8 [+0,1, +1,5], og ingen forskjell er vist i 2025–juni 2026, +0,0 [−1,6, +1,7]. Dette er regnet etterpå.
+
+### De ti spørsmålene
+
+| Nr. | Spørsmål | Svar | 2022–2024 | 2025–juni 2026 |
+|---|---|---|---|---|
+| 1 | Vet modellen noe som klokke og kalender ikke vet? | **ja** |  |  |
+|  | `MODEL` mot `CLOCK` | ja | AUC **+0,059**, Brier **+3,07** | AUC **+0,131**, Brier **+6,92** |
+|  | `MODEL` mot `TABLE` | ja | AUC **+0,077**, Brier **+3,62** | AUC **+0,149**, Brier **+7,37** |
+| 2 | Blir flere av de øverste 10 % rene enn hos klokken? | **ja** |  |  |
+|  | `MODEL` mot `CLOCK` | ja | **+2,9** [+1,7, +4,1] poeng | **+8,9** [+5,9, +12,1] poeng |
+|  | `MODEL` mot `TABLE` | ja | **+3,5** [+2,3, +4,6] poeng | **+8,2** [+5,4, +11,1] poeng |
+| 3 | Svinger gull mer i dem, målt mot de siste 20 dagene? | **ja** | `size` **+0,15** [+0,11, +0,19] | `size` **+0,52** [+0,35, +0,72] |
+| 4 | Blir de øverste 10 % renere enn mynten gir? | ikke vist | +0,3 [−1,0, +1,6] poeng | +1,8 [−0,8, +4,2] poeng |
+|  | Samme, minus forspranget alle timer har | ikke vist | −0,2 [−1,4, +1,1] poeng | +0,8 [−1,6, +2,9] poeng |
+| 5 | Kan prosentene tas på ordet? | **ja** | helning 0,97, lovet 8,1, ble 8,3 % | helning 0,97, lovet 8,7, ble 8,9 % |
+| 6 | Blir sjansene bedre av at slipp får sine egne? | ikke vist | Brier −4,75 | Brier +1,26 |
+| 7 | Hjelper nettet ved siden av trærne? | **ja** | AUC **+0,0034**, Brier **+0,32** | AUC **+0,0033**, Brier **+0,35** |
+| 8 | Lønte det seg å lære på den rolige målestokken? `MODEL` mot `V1` | ikke vist | AUC +0,0022, Brier **+0,59** | AUC +0,0011, Brier **+1,05** |
+| 9 | Trengs maskinlæring, eller holder en formel? `MODEL` mot `RULE` | **ja** | AUC **+0,016**, Brier **+1,52** | AUC **+0,013**, Brier **+2,08** |
+| 10 | Kan størrelsen varsles bedre enn klokke og kalender gjør? | **ja** | bommer **15,2** % [13,3, 17,2] mindre | bommer **26,3** % [21,7, 31,1] mindre |
+
+**Slik leses tallene:**
+
+- En time er et vindu på 60 minutter. Det begynner et nytt hver hele og halve time, så de ligger delvis oppå hverandre.
+- Pluss er alltid bedre for den som står først, også for Brier. Forskjellene i Brier er ganget med 1 000.
+- «Ikke vist» betyr ikke at det ikke er noe der. Det kan være for lite til å ses.
+- **Nr. 5 gjelder alle timer samlet.** I topp 10 % lovet `MODEL` 34,0 / 32,7 %, og 33,7 / 32,0 % ble rene. Ved slipp kan prosentene ikke tas på ordet: Der er helningen bare 0,50, så forskjellene modellen lover, er omtrent dobbelt så store som dem vi ser.
+- **Nr. 6** dømmes på 2022–juni 2026 samlet: Brier −2,82 [−7,10, +1,35]. `MODEL` lovet 35,2 % i snitt, og 32,3 % ble rene. I 2022–2024 alene var sjansene sikkert dårligere med åtte uker på rad, men ikke med enkeltuker.
+- Intervallene er litt for smale, for urolige tider varer lenger enn en uke. I 2025–juni 2026 er det bare ti blokker på åtte uker, så også den prøven er grov.
+
+### Hva hver del gir
+
+Løftet er forspranget `MODEL` har på `CLOCK`. Andelene av det er regnet etter at svarene var kjent, og gir ingen dom.
+
+- **Ett tall gir omtrent halvparten til to tredeler av løftet i AUC:** hvor høy H1-ATR er nå mot snittet av 20 dager. Klokkens sjanse og dette tallet alene gir 52 / 66 % av løftet i AUC og 20 / 45 % i Brier. Det er «uro varer» i ett tall.
+- **Modellen vet likevel noe mer.** Blant timer der dette tallet er omtrent likt, er 60 / 49 % av løftet i AUC igjen. De to prøvene måler på hver sin måte, så prosentene skal ikke legges sammen til 100.
+- **Formelen `RULE` gir 72 / 90 % av løftet i AUC** og 51 / 70 % i Brier. Den er selv sikkert bedre enn `CLOCK` og `TABLE`, også i topp 10 %.
+- **`MODEL` mot `RULE`:** I topp 20 % ble flere rene hos `MODEL`, sikkert i begge epokene: **+1,1** [+0,5, +1,5] / **+1,2** [+0,3, +2,0] poeng. I topp 10 % er det sikkert bare i 2022–2024: **+1,2** [+0,3, +2,0] / +0,8 [−0,3, +2,8]. Gull svingte omtrent 4 % mer i topp 10 % hos `MODEL` enn hos formelen, sikkert i begge (regnet etterpå).
+- **Nettet blir med videre (nr. 7), men det gir lite.** Et ja betyr at to læremetoder sammen er bedre enn én, ikke at rekkefølgen av stolpene gir noe. I topp 10 % er det ikke vist noen forskjell fra trærne alene. Trærne alene klarer også kravene i nr. 1, 2 og 3, så «bestått» hviler ikke på nettet (regnet etterpå).
+- **Nr. 8 er ikke vist, som ventet.** Når den gamle modellen får vite hvor høy H1-ATR er mot målestokken, sorterer den nesten like godt. I topp 10 % ble like mange rene: 33,8 / 32,3 %, mot 33,7 / 32,0 %. Sjansene til `MODEL` bommer likevel sikkert litt mindre (Brier).
+
+### Svingte gull faktisk mer?
+
+| `MODEL` minus `CLOCK` | 2011–2021 | 2022–2024 | 2025–juni 2026 |
+|---|---:|---:|---:|
+| Topp 10 %, `size`, ganger målestokken | **+0,25** [+0,21, +0,31] | **+0,15** [+0,11, +0,19] | **+0,52** [+0,35, +0,72] |
+| Topp 10 %, prosent av prisen | **+0,041** [+0,025, +0,060] | **+0,017** [+0,005, +0,031] | **+0,221** [+0,060, +0,377] |
+| Topp 20 %, `size`, ganger målestokken | **+0,14** [+0,12, +0,17] | **+0,12** [+0,09, +0,15] | **+0,33** [+0,24, +0,44] |
+| Topp 20 %, prosent av prisen | **+0,033** [+0,023, +0,044] | **+0,023** [+0,016, +0,030] | **+0,119** [+0,042, +0,205] |
+
+- **Mot målestokken svingte gull 7 / 30 % mer** i topp 10 % hos `MODEL` enn hos `CLOCK`. Det var dette PHASE_1D_V1 ikke klarte å vise.
+- **Mer også i prosent av prisen, men så vidt.** Kravet i planen er nådd. I 2022–2024 er det likevel bare 0,524 mot 0,507 % av prisen, og med åtte uker på rad går intervallet helt ned til +0,0003. I 2025–juni 2026 er det 0,83 mot 0,61 %.
+- **Det henger på få uker** (regnet etterpå). Uten én uke, den fra 7. mars 2022, er forskjellen i prosent av prisen ikke lenger sikker i 2022–2024. Tre uker tidlig i 2026 gir omtrent tre firedeler av den i 2025–juni 2026.
+- **Større, ikke mer ensidig** (regnet etterpå). `size` er høyeste minus laveste, altså begge veier. Den lengste veien ble lengre, +0,12 / +0,42 ganger målestokken, men den korteste ble det også. Den lengste veien er 79–80 % av hele utslaget både i alle timer og i topp 10 % hos hver modell.
+
+### Rent eller bare stort?
+
+- **Mynten (nr. 4):** Forspranget på mynten ligger på høyde med det alle timer har. I 2011–2021 lå det sikkert under: **−0,8** [−1,4, −0,1] poeng.
+- **Alle timer samlet** ble litt renere enn mynten gir: **+0,6** / **+0,5** / **+1,0** poeng i de tre epokene.
+- **Modellen er ikke et filter mot whipsaw**, altså store sving begge veier. Av de store bevegelsene i topp 10 % gikk 34 / 32 % også minst 0,5 ganger målestokken den andre veien. Hos klokken var det 32 / 22 %, og i alle timer 21 / 18 %.
+- **Blant de store timene** er AUC 0,25 / 0,25. Det er under 0,50, så de som gikk begge veier, fikk oftest høyere sjanse enn de rene. Høy sjanse betyr oftere stor, men også oftere begge veier.
+- **Topp 10 % hos `MODEL`:** 34 / 32 % ble rene, 17 / 15 % gikk langt og begge veier, 21 / 22 % gikk minst 0,5 begge veier uten å nå 1,5, og 28 / 31 % nådde verken 1,5 den ene veien eller 0,5 den andre.
+
+### Slipp
+
+Egne sjanser betyr at sjansen ved slipp flyttes etter hvor mye modellen bommet ved slipp i årene før. Det kalles flyttingen her.
+
+**Det er ikke vist at flyttingen hjelper (nr. 6).** Brier er 0,2199 med og 0,2170 uten. Dommen gjelder alle slippene samlet. Hvert slag for seg får ingen dom, for de er for få.
+
+| 2022–juni 2026 | Antall | Ble rene, % | `MODEL` lovet, % | `PLAIN` lovet, % |
+|---|---:|---:|---:|---:|
+| Timen fra selve slippet | 287 | 36 | 39 | 33 |
+| Fra 5 til 60 minutter etter slippet | 287 | 32 | 32 | 28 |
+| Slipp senere i timen | 288 | 30 | 35 | 32 |
+| **Alle slippvinduer** | 862 | 32 | 35 | 31 |
+| Fed, timen fra selve vedtaket | 35 | 34 | 31 | 17 |
+| Fed, fra 5 til 60 minutter etter vedtaket | 35 | 29 | 41 | 29 |
+| Fed, vedtaket senere i timen | 36 | 25 | 32 | 15 |
+
+Punktene under er regnet etterpå:
+
+- **Akkurat ved Fed-vedtaket stemte sjansen mye bedre:** 31 % lovet, og 12 av 35 ble rene. (I PHASE_1D_V1 var det 13, med den gamle målestokken.) Men fra fem minutter etter lovet modellen for mye: 41 %, og 10 av 35 ble rene. Samlet for Fed er det ikke vist at varslene ble bedre.
+- **Trolig grunn til at flyttingen ikke hjalp:** Den ble lært av alle slipp fra 2012. I 2012–2016 lovet modellen for lite: 28 %, og 35 % ble rene. Senere ble bommen mye mindre også uten flytting. Utenom Fed lovet `PLAIN` 32,5 % i 2022–juni 2026, og 32,7 % ble rene. Flyttingen løftet det likevel til 35,3 %.
+- **Den løfter også alle slipp av samme slag ved samme tidspunkt like mye.** Men de høyeste sjansene var litt for høye fra før: I den øverste tredelen lovet `PLAIN` 42 %, `MODEL` 48 %, og 38 % ble rene.
+- **Det var neppe bare uflaks.** Hadde sjansene i `MODEL` vært helt riktige, ville et så dårlig svar kommet i rundt 1 av 1 000 forsøk. At halve flyttingen er riktig, kan ikke utelukkes.
+- **Ved slipp er verken `MODEL` eller `PLAIN` vist å bomme mindre enn å si 33 % hver gang.** Så ofte ble slippvinduer rene i årene før. `MODEL` sorterer dem litt bedre enn gjetning: AUC er 0,58 [0,53, 0,63].
+- **Vær forsiktig med `CLOCK` og `TABLE` i slipptabellene i [PHASE_1D_V2_TABLES](PHASE_1D_V2_TABLES.md).** Flyttingen gjorde dem klart dårligere. Uten den lovet `CLOCK` 33 %, med den 41 %, og 32 % ble rene. Derfor ser `MODEL` bedre ut mot dem ved slipp enn den er.
+- **Bestått hviler ikke på slippdelen.** Nr. 1, 2, 3, 7, 8 og 9 får samme svar uten flytting. Nr. 1, 2 og 3 holder også når alle slippvinduer tas helt ut (prøvd på hele timer).
+
+### Hvor stor timen blir
+
+`MODEL` bommer 15 / 26 % mindre enn `CLOCK` på størrelsen (nr. 10). For hver time gir modellen tre grenser, som 50, 75 og 90 % av timene skal holde seg under. I virkeligheten holdt 49 / 50 % seg under den første, 74 / 74 % under den andre og 89 / 89 % under den tredje. Grensene holder altså godt.
+
+Modellen kan altså si omtrent hvor mye gull trolig svinger den neste timen, og det klart bedre enn klokke og kalender. Om en enkel formel kunne gjort det like godt, er ikke prøvd.
+
+### Kontroll etter kjøringen
+
+Hovedtallene ble regnet på nytt fra råfilene med egen kode: 105 035 tall, ingen avvik, og samme svar på alle ti spørsmålene. Så prøvde tre kontrollører å velte svaret, hver på sin måte. **Nr. 1, 2 og 3 står.** Resten av denne delen er regnet etter at svaret var kjent, og gir ingen dom.
+
+**Lekkasje:** Ingen funnet.
+
+- Alt etter et tidspunkt ble ødelagt, og trærne ble lært på nytt. Det ble prøvd med 21 tidspunkter, sju i hvert av årene 2022, 2024 og 2026. Varslene før tidspunktene ble sammenlignet 63 336 ganger, og ingen hadde flyttet seg.
+- Da vi la inn lekkasjer i trærne med vilje, fant prøven dem i 20 av 21 forsøk. Det ble prøvd i 2024 og 2026, ikke i 2022.
+- Rettingen av sjansene og flyttingen for slipp brukte bare år før teståret, i alle år fra 2011.
+- **VIX** først fra klokken 10:00 neste hverdag endret nesten ingenting for trærne: AUC var fortsatt +0,055 / +0,128 mot `CLOCK`. Det er bare regnet med enkeltuker, og nr. 3 ble ikke regnet på nytt.
+- **Nettet ble ikke lært på nytt.** Det er bare kontrollert gjennom det det får se, koden og filene.
+
+**Hvor jevnt det er:**
+
+- `MODEL` hadde bedre AUC og Brier enn `CLOCK` i alle ni halvår fra 2022, og bommet mindre i 80 / 89 % av ukene. I topp 10 % er det mindre jevnt: Både for andelen rene og for `size` var forspranget sikkert i seks av ni halvår, og i prosent av prisen bare i to av ni. Halvårene er bare regnet med enkeltuker.
+- **Nr. 1, 2 og 3 holder uten de ti ukene som hjalp mest**, og også med bare hele timer. Men forspranget i prosent av prisen er borte i begge epokene uten de ti ukene som hjalp det mest.
+- **I 2025–juni 2026 er det få uker som teller.** Fem av 79 uker har 32 % av topp 10 %, og ti uker har halvparten. Uten de ti beste ukene faller forspranget i `size` fra +0,52 til +0,15.
+- **Nr. 3 er mindre sikkert i 2025–juni 2026 enn tabellen tyder på.** Med en strengere regnemåte, der åtte uker tas ut om gangen, går intervallet fra +0,06 til +0,98, og det er fortsatt over 0. Tas 13 uker ut om gangen, går det fra −0,10 til +1,14, og da er det ikke sikkert. Det er bare sju slike blokker.
+
+Til slutt leste tre andre gjennom et utkast av denne teksten, og én av dem sjekket over 2 000 tall. Ett galt tall, to unøyaktige og flere setninger som sa for mye eller for lite, ble rettet.
+
+### Om kjøringen
+
+- **Det første nettet startet ikke på første forsøk.** Vakten som måler varmen på skjermkortet, fikk ikke svar og nektet å starte. Ingenting var lært da. Steget ble startet på nytt rett etterpå, uten endringer.
+- Hvert testår er varslet av modeller som bare hadde lært av årene før, med minst fem døgn mellom. Ingen priser fra 1. juli 2026 eller senere er lest.
+- **Ikke kontrollert:** om kildefilene med priser, VIX og kalender er rettet i ettertid, og hvorfor trærne bommer ved Fed. Uten flytting lovet de 7,5 % akkurat ved vedtaket, og nettet 34 %.
+
+### Hva det betyr for modellene
+
+- **Modellen er et varsel om uro og størrelse.** Den er ikke vist å kjenne igjen rene bevegelser, og den sier ikke hvilken vei.
+- **Den rolige målestokken gjorde det den skulle:** På de gamle årene svinger timene modellen velger, mer enn dem klokken velger. Men den gjør det også lettere å få ja, for modellen ser når gull er uroligere enn vanlig, og det gjør ikke klokken. Det er ikke vist at dette er den beste målestokken.
+- **Videre blir `PLAIN`:** trærne og nettet uten egne sjanser for slipp. Dette er valgt etter at svarene var kjent, fordi nr. 6 ikke er vist og `PLAIN` er enklere. «Bestått» gjelder `MODEL`, for det var den planen prøvde. Det er ikke vist at `PLAIN` er bedre. Over alle timer er de like gode: AUC er 0,830 / 0,802 hos begge. Kjent svakhet: Ved Fed-vedtaket lover `PLAIN` omtrent halvparten av det som har kommet.
+- **`RULE` tas med ved siden av.** Den finner nesten like mange rene timer i topp 10 %, og den er mye enklere å forstå. Også dette er valgt etter at svarene var kjent. Tallene for `RULE` over er med egne sjanser for slipp. Uten dem ble 32,2 / 30,5 % rene i topp 10 %, og da er det ikke vist at gull svingte mer enn hos klokken i 2022–2024: +0,03 [−0,02, +0,08] ganger målestokken (regnet etterpå). En ny plan må si om `RULE` skal ha dem.
+- **Skal ikke gjøres:** kjøre planen på nytt, eller endre mål, felter, flytting og innstillinger og prøve igjen på de samme årene.
+- **Bare nye priser kan vise at det holder.** Det betyr priser fra 1. januar 2027, og de finnes knapt ennå. Prøvene på juli–desember 2026 er brukt og gjentas ikke.
+- **Det du må bestemme:** Skal `PLAIN` og `RULE` låses uendret i en ny plan, og prøves én gang på de nye prisene når det er nok av dem? Planen må låses før den første prisen leses.

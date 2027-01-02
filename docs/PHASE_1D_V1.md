@@ -372,4 +372,4 @@ Til slutt leste fire andre gjennom denne teksten. To av dem regnet tallene i den
 - **Videre blir trærne uten HMM og uten andre markeder, og nettet ved siden av.** Slike trær er `VOL`, og de traff nesten like godt som `FULL`. Men snittet av `VOL` og nettet er ikke målt, og nettet som ble prøvd, så også HMM og de andre markedene. Koden for alt blir stående.
 - **Modellen sier litt bedre enn klokken hvor stor den neste timen trolig blir.** Det er ikke vist at den vet om bevegelsen blir ren, og den sier ikke hvilken vei.
 - **Skal ikke gjøres:** kjøre planen på nytt, eller endre mål, felter og innstillinger og prøve igjen på de samme årene til noe består.
-- **Kan bare prøves med en ny plan låst først:** det samme målet på den rolige målestokken, egne sjanser for slipp, eller den låste modellen uendret på nye priser. Nye priser ligger i hvelvet og krever ditt vedtak.
+- **Kan bare prøves med en ny plan låst først:** det samme målet på den rolige målestokken, egne sjanser for slipp, eller den låste modellen uendret på nye priser. Nye priser betyr priser fra 1. januar 2027, og de krever ditt vedtak.
