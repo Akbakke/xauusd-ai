@@ -6,6 +6,16 @@ E=/home/andre2/GX1_RUNS/GX1_DIRECTION_LOW_ADVERSE_20261203_001.
 
 ## Status 2. januar 2027
 
+**Trinn 2: det er ikke vist at det vi ser idet gull bryter ut i en urolig time, skiller rene utbrudd fra whipsaw.** Kjørt én gang, uten handel, stopp, mål, spread eller kostnad. Planen ble låst i `351c32fdd` før noe utfall fra 2015 og senere var lest. Alt står i
+[docs/HOUR_BREAK_V1.md](docs/HOUR_BREAK_V1.md), og tabellene i [docs/HOUR_BREAK_V1_TABLES.md](docs/HOUR_BREAK_V1_TABLES.md). Kjøringen er `gx1/studies/hour_break_v1.py`, og utbrudd, svar og felter er i `gx1/studies/hour_break_state_v1.py`.
+
+- **Spørsmålet:** I timene der `PLAIN` ga høyest sjanse (topp 15 %, grensen fra året før) venter vi til en M5-stolpe slutter 0,4 ganger målestokken fra timens åpning. Går gull så 1,2 videre før 0,5 tilbake, innen 60 minutter?
+- **Alltid følge:** 21,8 / 23,5 / 22,0 % (2011–2021 / 2022–2024 / 2025–juni 2026), 15–17 utbrudd i uken. Flaks gir 21,7 / 22,8 / 21,2 %.
+- **Hovedmodellen** velger 5–6 i uken og treffer 25,9 / 27,7 / 29,0 %. Flaks for de samme er 25,2 / 26,8 / 26,3 %. Nr. 1 (løft) ble ja, nr. 2–7 ble nei. I myntmarkedet ble nr. 1 også ja, så **et løft over «alltid følge» er ikke et tegn på noe**. Vis alltid flaks ved siden av.
+- **Ordreboken** (1 671 utbrudd fra mai 2024) hjalp ikke, verken som trær, MiniRocket på 15 minutter eller enkle filtre. Alle tolv filtre fikk nei.
+- **Gjort:** Et eget program, skrevet fra planen av en som ikke har sett koden, fant de samme utbruddene, utfallene og svarene fra råfilene. Tre felter og måten åtteukersblokkene legges på, ble gjort like underveis og er ikke bekreftet uavhengig. De fleste modellene er ikke lært på nytt i kontrollen.
+- Skal ikke gjøres: kjøre planen på nytt, eller endre grenser, vinduer, felter og filtre på de samme årene.
+
 **Prøven på gullpriser fra 2027 er låst og venter.** Planen er [docs/PHASE_1D_2027_V1.md](docs/PHASE_1D_2027_V1.md). Ingen pris fra 2027 er hentet eller lest.
 
 - **Modellene** ligger i `/home/andre2/GX1_RUNS/PHASE_1D_2027_V1_MODELS`, med en kopi i `C:\Users\Andre\GX1_2027_MODELLER`. Sjekksummen til `LOCK.json` står i `gx1/data/checked.py`. Mappen, kopien og begge mappene `PHASE_1D_2027_V1_DEV_20270102_004` slettes aldri før prøven er gjort.

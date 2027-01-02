@@ -165,3 +165,122 @@ scripts/gx1_capped_run.sh --class producer --mem 14G -- .venv/bin/python -m gx1.
 ```
 
 Kjøres én gang fra den låste koden. Stopper den av tekniske grunner, føres årsaken inn her, og den kjøres på nytt uten endringer. Etterpå regnes hovedtallene på nytt fra råfilene med egen kode, av en som ikke har sett denne koden.
+
+---
+
+# Resultatet
+
+Kjørt én gang 2. januar 2027, fra den låste koden (`351c32fdd`): `/home/andre2/GX1_RUNS/HOUR_BREAK_V1_20270102_001`. Alle tabellene: [HOUR_BREAK_V1_TABLES.md](HOUR_BREAK_V1_TABLES.md).
+
+**Ikke bestått. Det er ikke vist at noe vi ser idet gull bryter ut, skiller utbruddene som går videre, fra dem som snur.** Modellen finner utbrudd med store stolper. Der når gull oftere 1,2 videre, men det ville det gjort med et myntkast også.
+
+## De sju svarene
+
+| Nr. | Spørsmål | Svar | |
+|---|---|---|---|
+| 1 | Slår de valgte det å alltid følge? | ja | Ble også ja i myntmarkedet, der det ikke var noe å finne |
+| 2 | Er det mer enn store stolper? | **nei** | Treff minus flaks er ikke sikkert over 0 i noen av epokene |
+| 3 | Noe utover klokke, sjanse og uro? | **nei** | Ikke sikkert i 2022–2024. Forskjellen i AUC (+0,014 og +0,024) ligner den i myntmarkedet (+0,014 og +0,018) |
+| 4 | Hjelper noten og sølv? | nei | Ikke sikkert i 2022–2024 |
+| 5 | Hjelper pris og volum i utbruddet? | nei | 2022–2024: −0,005, 2025–juni 2026: 0,000 |
+| 6 | Hjelper ordreboken? | nei | AUC 0,587 mot 0,598 uten den |
+| 7 | Hjelper de 15 siste minuttene? | nei | AUC 0,573 mot 0,598. Det er sikkert dårligere |
+
+Alle tolv enkle filtre fikk nei. Med bare resten av timen i stedet for 60 minutter blir svaret det samme: løft, men ikke mer enn flaks.
+
+## Løftet over «alltid følge»
+
+Prosent og poeng. Hakeparentesene er 95 % med enkeltuker.
+
+| | 2011–2021 | 2022–2024 | 2025–juni 2026 |
+|---|---:|---:|---:|
+| **Alltid følge:** utbrudd i uken | 15,1 | 16,4 | 16,8 |
+| Treff | 21,8 | 23,5 | 22,0 |
+| Flaks | 21,7 | 22,8 | 21,2 |
+| Snudde | 61,7 | 61,3 | 59,6 |
+| Motsatt vei: 1,2 tilbake før 0,5 videre | 20,6 | 21,2 | 19,5 |
+| **`ALL`, de valgte:** utbrudd i uken | 5,1 | 5,4 | 6,0 |
+| Treff | 25,9 | 27,7 | 29,0 |
+| Løft over alltid følge | +4,6 [+3,1, +6,1] | +4,2 [+1,9, +6,7] | +7,0 [+2,7, +11,0] |
+| Flaks for de samme utbruddene | 25,2 | 26,8 | 26,3 |
+| **Treff minus flaks** | +0,7 [−1,0, +2,4] | +0,9 [−1,6, +3,7] | +2,7 [−2,6, +8,0] |
+| Snudde | 65,4 | 66,2 | 63,6 |
+
+For modellen gjelder 2011–2021 bare våren 2013–2021, der «alltid følge» ga 21,3 %.
+
+- **Seks av ti utbrudd i de urolige timene snur.** Det er nesten like vanlig at gull går 1,2 tilbake som at det går 1,2 videre.
+- **De valgte snudde også oftere**, 64–66 mot 60–62 %. Modellen plukker altså ikke bort whipsaw. Den plukker ut utbrudd der det skjer mer begge veier.
+- Løftet er 4–7 poeng. I myntmarkedet, der det ikke var noe å finne, var det 4,6–5,3 i snitt.
+
+## Med ordreboken
+
+November 2024–juni 2026, 1 358 utbrudd. «Alltid følge» ga 21,8 %.
+
+| | `ALL` (uten boken) | `BOOK` | `ROCKET` |
+|---|---:|---:|---:|
+| Valgt i uken | 5,7 | 5,8 | 4,9 |
+| Treff | 28,8 | 27,0 | 27,8 |
+| Løft | +7,0 [+2,9, +10,9] | +5,2 [+1,0, +9,0] | +6,0 [+1,4, +10,1] |
+| Flaks for de samme | 26,1 | 25,6 | 25,2 |
+| Treff minus flaks | +2,7 [−2,5, +7,7] | +1,4 [−4,1, +6,6] | +2,5 [−3,1, +8,0] |
+
+De enkle filtrene på ordreboken, mai 2024–juni 2026, 1 671 utbrudd. «Alltid følge» ga 22,6 %:
+
+| Filter | Valgt i uken | Treff | Løft |
+|---|---:|---:|---:|
+| OFI samme vei | 13,8 | 22,2 | −0,3 [−1,0, +0,4] |
+| Sterk CVD | 7,5 | 21,7 | −0,8 [−2,9, +1,1] |
+| OFI og CVD samme vei siste minutt | 7,1 | 20,1 | −2,5 [−5,0, +0,0] |
+| Lite absorpsjon | 8,0 | 23,5 | +0,9 [−0,7, +2,6] |
+| Mye absorpsjon | 0,8 | 19,3 | −3,3 [−11,2, +6,2] |
+| OFI, sterk CVD og høyst halv absorpsjon | 4,0 | 20,1 | −2,4 [−5,2, +0,6] |
+
+**Mye kjøp bak et utbrudd opp, eller salg bak et ned, gjorde det ikke bedre.** Tallene peker heller svakt den andre veien, men det er ikke sikkert, og det var ikke et av spørsmålene.
+
+## Enkle filtre uten ordrebok
+
+Løft i poeng over «alltid følge»:
+
+| Filter | 2011–2021 | 2022–2024 | 2025–juni 2026 |
+|---|---:|---:|---:|
+| Noten samme vei | −0,1 | +0,1 | +0,3 |
+| Sølv samme vei | +0,1 | −0,3 | +0,3 |
+| Begge | −0,4 | −0,2 | +0,9 |
+| Kropp på minst 0,7 | −0,4 | +1,2 | −1,2 |
+| Volum på minst 1,5 ganger det vanlige | **+2,9** | +2,0 | **+3,7** |
+| Alle fire | +1,0 | +1,4 | −1,6 |
+
+Bare volum løfter, og det er igjen store stolper: Treff minus flaks er +0,9, +0,8 og +1,8 poeng, og ingen av dem er sikre. Sølv gikk samme vei som gull i rundt ni av ti utbrudd, så det skiller nesten ingenting.
+
+## Hva svaret ikke sier
+
+- **Små forskjeller kan finnes.** For de valgte mot alle går treff minus flaks fra −1,8 til +2,6 poeng i 2022–2024 og fra −2,4 til +6,0 i 2025–juni 2026. Ordreboken har bare 20 måneder, og der er prøven grov.
+- Svaret gjelder dette utbruddet (0,4), disse grensene (1,2 og 0,5), 60 minutter og stolper på fem minutter. Andre tall er ikke prøvd, og skal ikke prøves på de samme årene.
+- Gullprisen er lest i M5. Selve minuttet prisen brøt ut, er ikke undersøkt.
+
+**Lagt merke til, ikke spurt om:** I alle hele timer, ikke bare de urolige, går utbrudd videre litt oftere enn flaks: +0,8, +0,6 og +1,4 poeng. Det er sikkert over 0 i alle tre epokene, men treffprosenten er bare 11–12 %, og gull endte i snitt ikke sikkert lenger ut. I de urolige timene, som denne prøven gjelder, er det ikke vist.
+
+## Kontrollen
+
+Et eget program er skrevet fra denne planen av en som ikke har sett koden. Det regnet alt på nytt fra råfilene: M5-prisene, noten, sølv, ordreboken og de lagrede sjansene fra 1D. Kontrollens egne tall var lagret før den åpnet kjøringen.
+
+- **Utbruddene og utfallene er like:** alle 119 041 utbrudd i alle timer, med side, pris, målestokk, treff og snudd. Flaks er regnet på en annen måte (alle veier i stedet for 400 kast) og stemmer innenfor det kastene gir.
+- **Alle svarene er like:** nr. 1–7, bestått, `BOOK`, `ROCKET`, resten av timen og de tolv filtrene. Antall valgte, treff, løft og AUC er også like for hver modell, regnet fra de lagrede sjansene.
+- **Ett utbrudd** ligger ved grensen for topp 15 % (31. juli 2017, 12:00 UTC). Kontrollen teller det med, kjøringen gjør det ikke. Det ble ikke treff.
+- **Ordreboken over fem minutter** ble først litt ulik når ett av minuttene er dårlig. Kjøringen bruker det som er brukbart i minuttet, kontrollen hoppet over hele minuttet. Planen sa det ikke tydelig. Det flytter høyst fire valgte i et filter. Med kjøringens måte blir alt likt.
+- **Ingen tegn til at varslene har sett framover i tid.** Antallet utbrudd modellen lærte av, stemmer i alle 54 kvartaler. `ALL` er lært på nytt for to kvartaler med kontrollens egne felter, og rekkefølgen er nesten den samme:
+
+| | Korrelasjon | AUC, lagret | AUC, kontrollen | AUC når kontrollen får jukse |
+|---|---:|---:|---:|---:|
+| 2. kvartal 2023 | 0,95 | 0,585 | 0,564 | 0,701 |
+| 3. kvartal 2025 | 0,96 | 0,566 | 0,571 | 0,708 |
+
+**Rettelse til generalprøven over:** Der står det at kontrollen fant de samme feltene og tabellene på 2011–2014. Det gjaldt andre forsøk. Første gang skilte tre felter seg (målestokken for noten siste fem minutter og fra P0, som også brukes for sølv, og hvor rett veien var) og hvordan åtteukersblokkene er lagt. Kontrollen la seg da på kjøringens måte. De fire er altså gjort like, ikke bekreftet uavhengig. Utbruddene og utfallene var like fra første stund.
+
+**Dette manglet i planen:**
+
+- Hvor rett veien var, er hvor langt P ligger fra P0, delt på hele avstanden mellom høyeste og laveste pris siden timen begynte.
+- Antall trær i hver modell velges på de siste 12 månedene før kvartalet og varierer derfor. `BOOK` har alltid 60.
+- Der ordreboken mangler, står sjansen fra `ALL` uendret i `BOOK` og `ROCKET`. Det gjelder 42 av de dømte utbruddene fra august 2024.
+
+**Ikke kontrollert:** koden linje for linje, myntmarkedet og det plantede tegnet. `LINE`, `WIDE`, `NO_PRICE`, `NO_CONFIRM`, `ROCKET` og modellene for resten av timen er ikke lært på nytt, og `ALL` bare for to kvartaler. Påfyll, ventende kontrakter og volum i ordreboken er ikke regnet på nytt. Sjansene fra 1D, slippkalenderen og råfilene er de samme hos begge.

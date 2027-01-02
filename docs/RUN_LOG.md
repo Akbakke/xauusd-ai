@@ -1,12 +1,12 @@
 # Kjøringsloggen
 
-Én linje per kjøringsmappe under kjøringsområdet, 2135 i alt, til og med 2. januar 2027.
+Én linje per kjøringsmappe under kjøringsområdet, 2141 i alt, til og med 2. januar 2027.
 1756 av dem var ikke nevnt ved navn i noe dokument eller oppsett før denne loggen (merket «ny»).
 Årene er altså brukt langt flere ganger enn de andre dokumentene viser. Ingen forskjell på 1–2 poeng mellom to
 versjoner er et bevis på de samme årene.
 
 - `LOW/` betyr mappen `GX1_DIRECTION_LOW_ADVERSE_20261203_001/`.
-- **Disk:** slettet 552, store filer slettet 236, står 1347.
+- **Disk:** slettet 552, store filer slettet 236, står 1353.
 - De fleste forklaringene er skrevet på engelsk av leserne som gikk gjennom mappene 29. desember 2026. Filnavn i tallkolonnen
   gjelder da kjøringen ble lest, og kan være slettet nå.
 - Nye kjøringer: legg til én linje her, og én side i `docs/` hvis kjøringen svarer på et spørsmål.
@@ -152,6 +152,12 @@ versjoner er et bevis på de samme årene.
 | GX1_CLEANUP_20261217_002 | 2026-12-17 | ny | står | Which files did the earlier clean-up remove? | no result stored | list of removed files |
 | GX1_CODE_AUDIT_20261212_001 | 2026-12-12 | ny | slettet | Which code files exist and what is wrong with them? | no result stored | inventory of code on 12 December |
 | GX1_COOPERATION_PROJECT_REVIEW_20261121_001 | 2026-11-21 | ny | slettet | Administration, machine care or project review | no result stored | Finished administration |
+| HOUR_BREAK_V1_20270102_001 | 2027-01-02 |  | står | Går et utbrudd i en urolig time videre, eller snur det? Alltid følge mot modeller, tolv enkle filtre og ordreboken, lært framover i tid 2013–juni 2026 | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Nei. De valgte traff 27,7 % i 2022–2024 og 29,0 % i 2025–juni 2026 mot 23,5 og 22,0 % for alle, men flaks gir 26,8 og 26,3 % på de samme stolpene. Ordreboken hjalp ikke |
+| HOUR_BREAK_V1_DEV_20270102_001 | 2027-01-02 |  | står | Generalprøve av HOUR_BREAK_V1 på priser før 2015 | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Stoppet da tabellen med utbruddene skulle skrives: samme kolonne to ganger. Rettet. Ikke et resultat |
+| HOUR_BREAK_V1_DEV_20270102_002 | 2027-01-02 |  | står | Samme, etter rettingen | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Ikke et resultat |
+| HOUR_BREAK_V1_DEV_20270102_003_COIN | 2027-01-02 |  | står | Myntmarkedet: alle årene med ekte stolper og oppdiktede svar | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Stoppet med en gang av en tallfeil. Mappen er tom |
+| HOUR_BREAK_V1_DEV_20270102_004_COIN | 2027-01-02 |  | står | Samme, etter rettingen | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Nr. 1 ble ja uten at det var noe å finne, alt annet nei. Ikke et resultat |
+| HOUR_BREAK_V1_DEV_20270102_005 | 2027-01-02 |  | står | Siste generalprøve før låsing, 2011–2014 | se [HOUR_BREAK_V1](HOUR_BREAK_V1.md) | Tallene i planen kommer herfra. Ikke et resultat |
 | HUNDRED_PIPS_V1_20261231_001 | 2026-12-31 |  | står | Hvilken vei går gull minst 100 pips? Fire fagfelt, tre slags modeller, tunet hver for seg og samkjørt | se [HUNDRED_PIPS_V1](HUNDRED_PIPS_V1.md) | Hovedprøven består så vidt fra 2022, men 96 % av varslene går samme vei som det siste døgnet, og mer om retningen er ikke vist. 2016–2021 støtter den ikke |
 | LARGE_DAYS_V1_20261231_001 | 2026-12-31 |  | står | Fortsetter de 10 % største døgnbevegelsene? Én regel uten modell, på ti andre markeder og på gull 2006–2015 | se [LARGE_DAYS_V1](LARGE_DAYS_V1.md) | Holder ikke. De ti andre består så vidt med +1,05 poeng, gammelt gull +3,4, men ikke sikkert. Det første varselet er ikke vist å være bedre enn flaks |
 | LOW/DIRECTION_ACT_SIDE_READOUT_20261203_001 | 2026-12-03 | ny | står | H1 direction, trained on 2021 and scored on 2022: the transformer beside five simpler models on the same rows | AUC on 13,203 of 70,881 rows (only rows where a limit was reached): TCN 0.536, transformer 0.532, frozen probe 0.531, patch network 0.530, linear 0.527, LightGBM 0.517, loss better than base by 0.003 (transformer, TCN), LightGBM worse by 0.012 (RESULT.json, models/*/pooled) | All rank a little better than chance, the transformer is not better than a simple network. Nothing chosen |

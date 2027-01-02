@@ -21,7 +21,10 @@ Historikken står i [CURRENT_HANDOVER.md](CURRENT_HANDOVER.md) og i git.
 
 - Ingen modell er god nok til å handle på. Målingene er samlet i [docs/RUN_LOG.md](docs/RUN_LOG.md), en linje per kjøring.
 - Etter den nye dommeren tjener ingen av modellene våre sikkert mer enn spreaden, heller ikke etter ny trening på rettede data: [docs/NET_MOVE_JUDGE_V1.md](docs/NET_MOVE_JUDGE_V1.md).
-- **Nyest: Prøven på gullpriser fra 2027 er låst, men ikke kjørt.** Modellen og formelen fra PHASE_1D_V2 er lært en siste gang og låst. De får **én** prøve på 78 uker, fra 8. mars 2027 til 1. september 2028. Svaret kan tidligst regnes ut
+- **Nyest: Kan det vi ser idet gull bryter ut i en urolig time, skille utbrudd som går videre, fra dem som snur?** Kjørt én gang, uten handel og kostnad. **Nei, det er ikke vist.** Følger man alle utbrudd, går 21,8 / 23,5 / 22,0 % videre
+  (2011–2021 / 2022–2024 / 2025–juni 2026), og rundt 60 % snur. De modellen velger, gir 25,9 / 27,7 / 29,0 %, men et myntkast med de samme stolpene gir 25,2 / 26,8 / 26,3 %. Statsnoten, sølv, kropp, volum, OFI, CVD og absorpsjon ga ikke noe som er vist.
+  Ordreboken gjorde ikke modellen bedre. Det var bestilt som den siste prøven i gull-utforskningen: [docs/HOUR_BREAK_V1.md](docs/HOUR_BREAK_V1.md).
+- **Prøven på gullpriser fra 2027 er låst, men ikke kjørt.** Modellen og formelen fra PHASE_1D_V2 er lært en siste gang og låst. De får **én** prøve på 78 uker, fra 8. mars 2027 til 1. september 2028. Svaret kan tidligst regnes ut
   9. september 2028, og da må du først si ja til at prisene hentes. Den gjelder når gull svinger mye, ikke hvilken vei. Mappen `PHASE_1D_2027_V1_MODELS` og begge mappene `PHASE_1D_2027_V1_DEV_20270102_004` skal ikke slettes:
   [docs/PHASE_1D_2027_V1.md](docs/PHASE_1D_2027_V1.md).
 - **Kan en modell si når gull svinger mye og rent den neste timen, målt mot en rolig målestokk (snittet av H1-ATR de siste 20 dagene)?** Kjørt én gang, uten handel og kostnad. **Planen er bestått: Av timene modellen gir høyest sjanse (topp 10 %), blir flere rene enn med klokke og kalender, og gull svinger mer i dem, målt mot de siste 20 dagene. Men det sier mest at uro varer.**
